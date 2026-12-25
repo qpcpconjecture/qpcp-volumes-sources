@@ -1,0 +1,655 @@
+\section{Terminal implementation and actual-source structure}
+\label{sec:terminal}
+
+The original terminal return removes primitive data coordinates and
+replaces each affected main effect by a one-qubit proper dilation and
+its pin. Its generic exact query can be exponential in the growing
+support. This section separates two possible responses: change the
+emitted list by paying for private simulator registers, or identify an
+additional algebraic property that implements the original list.
+Neither response makes physical locality uniformly bounded.
+
+The first workspace output (C28) and the separate spectrum diagnostic
+and conditional reducing-kernel theorem (C29) passed distinct fresh
+review at 21:09:39 UTC on 9 December 2026. The precompensated workspace
+variant (C31) passed its distinct fresh review at 21:14:16 UTC. The
+actual C18 sandwich refinement (C30) passed its distinct resource
+review at 21:23:00 UTC. This chapter is a
+synthesis, not an additional decisive review. In particular, a
+conditional theorem can be accepted while its extra promise remains
+unproved on the actual C18 family.
+Section~\ref{sec:two-probe} uses the accepted actual sandwich for a
+new terminal output with both polynomial queries and net qubit saving.
+
+\subsection{The common decoder and the different output lists}
+
+Use the actual aligned paired input, with \(L\) families of \(M\)
+unit occurrences and \(N_{\rm main}=(L-2)M\) main occurrences.
+The current private auxiliaries number \(d_{\rm current}=M\).
+For a primitive block \(X_j\), write
+\[
+ r_j=\dim\ker D_j\geq1,\quad
+ \ell_j=\lceil\log_2r_j\rceil,\quad
+ \sigma_j=|X_j|-\ell_j,\quad |X_j|\leq K.
+\]
+The nonempty-kernel branch is required throughout the normal formulas
+below. The separately promised full-rank NO-only branch has its own
+output and is not assigned these masses or qubit counts.
+
+Let \(m\) count main occurrences touching a primitive block. With the
+accepted local validity projection \(\Pi_a\) and kernel encoder \(V_a\),
+an affected row has completed contraction
+\[
+ E_a=\Pi_aV_a^\dagger A_aV_a\Pi_a+I-\Pi_a.
+ \tag{T1}
+\]
+The common full-space CPTP decoder \(\mathcal D\) supplies
+\[
+ H_{\rm eff}:=\sum_{\rm unaffected}A_a+\sum_{\rm affected}E_a
+       \succeq\mathcal D^*(H_{\rm current}).
+ \tag{T2}
+\]
+It inserts the old auxiliaries at zero and decodes every binary word,
+including invalid codes. This is also valid for the specified actual
+compiled input: its B/R terms vanish exactly on the decoded primitive
+kernel, while its main atoms remain the exact represented ORs.
+
+There are three different accepted terminal lists, compared
+below for the workspace parameter \(\lambda=2\). Put
+\[
+ K_t=\max\{4,6(L-2)/\delta_t\},\qquad
+ K_t^{(1)}=\max\{2,3(L-2)/\delta_t\}.
+\]
+The compiled-input versions replace \(\delta_t\) by
+\((1-\eta)\delta_t\), using the same matched-pair charge as before.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}Xccc@{}}
+\toprule
+Terminal output & Literal mass & Raw NO factor & Raw YES factor\\
+\midrule
+Original precompensated pair &
+\(N_{\rm main}+m\) & \(1\) & \(K_t\)\\
+Private workspace v1, accepted C28 &
+\(N_{\rm main}+2m\) & \(2-\sqrt2\) & \(K_t^{(1)}\)\\
+Precompensated workspace v2, accepted C31 &
+\(N_{\rm main}+2m\) & \(1\) & \(K_t\)\\
+\bottomrule
+\end{tabularx}
+\caption{Each normalized NO and YES coefficient also includes its own
+ratio \(LM/W_{\rm out}\). The mass, energy and qubit advantages of
+different rows cannot be combined.}
+\end{table}
+
+\subsection{Accepted workspace v1: a proper extension and a paid penalty}
+
+\reviewed
+
+For every affected \emph{occurrence} \(a\), allocate a private workspace
+\(W_a^0\). It contains \(\sigma_j\) simulator qubits for every touched
+primitive block \(j\in J_a\), and one invalidity flag \(f_a\):
+\[
+ q_a^0=|W_a^0|=1+\sum_{j\in J_a}\sigma_j.
+ \tag{T3}
+\]
+The code coordinates remain shared; different rows receive different
+simulator registers. These are counted Hamiltonian coordinates,
+arbitrary on NO inputs, rather than clean borrowed query helpers.
+
+For each fixed primitive catalog type, choose an exact algebraic
+unitary \(T_j\) extending
+\[
+ T_j\bigl(\ket{x}_{\rm code}\ket{0^{\sigma_j}}_{\rm sim}\bigr)
+       =V_j\ket{x}
+\]
+on valid codewords. Complete its other columns orthonormally. The
+dimension is fixed by the entry catalog, even when \(\ell_j=0\) or
+\(\sigma_j=0\). On one occurrence, these unitaries act on its shared
+code and its own private simulators; no unknown data is copied.
+
+With \(F_a=I-\Pi_a\), define
+\[
+ U_a=\left(\prod_{j\in J_a}T_j\right)
+             {\rm Query}(F_a)_{f_a},\qquad
+ S_a=U_a^\dagger(A_a\vee n_{f_a})U_a.
+ \tag{T4}
+\]
+Rightmost operations act first: the invalidity test reads the original
+code before the simulator encoding. On a zero workspace, valid input
+sees \(V_a^\dagger A_aV_a\); invalid input sets \(f_a=1\), where the
+middle OR is identity. Its diagonal flag structure kills cross
+valid/invalid matrix elements. Thus, on arbitrary code and reference
+inputs,
+\[
+ \bra{0_{W_a^0}}S_a\ket{0_{W_a^0}}=E_a.
+ \tag{T5}
+\]
+The middle OR is proper: its \(f_a=1\) sector rejects, while
+\(\ker A_a\otimes\ket0_{f_a}\) is nonempty. Unitary conjugation
+makes \(S_a\) a proper projector on the complete row space.
+
+The soundness inequality does not assume that this workspace is zero.
+For any positive contraction \(S\) with zero-workspace block \(E\),
+let \(R=I-\ket0\bra0_W\), with identity on data implicit. A weighted
+norm split gives, for \(\theta>0\),
+\[
+ E\otimes I_W\preceq(1+\theta)S+(2+\theta^{-1})R.
+\]
+For a positive integer \(\lambda\), choose
+\[
+ \alpha_\lambda=
+       \frac{\lambda+2-\sqrt{\lambda^2+4}}2,\qquad
+ \theta=\alpha_\lambda^{-1}-1.
+\]
+The two coefficients then give the full-space bound
+\[
+ S+\lambda R\succeq\alpha_\lambda E\otimes I_W,
+ \qquad
+ \ker(S+\lambda R)=\ker E\otimes\ket0_W.
+ \tag{T6}
+\]
+There is no spectral-floor assumption on \(E\). In particular,
+\(\alpha_2=2-\sqrt2\).
+
+Emit \(S_a\) and \(\lambda\) unit copies of
+\(R_a^0=I-\ket0\bra0_{W_a^0}\) for each affected occurrence, keep
+unaffected main atoms, and remove every old B/R occurrence. The flag
+ensures that \(R_a^0\) is proper. Repeated pin labels share one physical
+workspace and contribute their full literal mass and incidence.
+Tracing all workspaces out before the common decoder gives
+\[
+ \begin{gathered}
+ W_1=N_{\rm main}+\lambda m,\qquad
+ E_0(H_1)\geq\alpha_\lambda E_0(H_{\rm current}),\\
+ \langle H_1\rangle_{\rm newcan}
+       \leq K_t^{(1)}\langle H_{\rm current}\rangle_{\rm can}.
+ \end{gathered}
+ \tag{T7}
+\]
+For YES, repair and encode as before, then set the workspaces to zero.
+Equation (T5) gives exactly the repaired main energy, so there is no
+last factor two. NO holds on arbitrary, mutually entangled workspace
+inputs through one global trace-preserving decoder.
+
+For \(L=3,\lambda=2\), \(M\leq W_1\leq3M\), giving conservative
+normalized NO factor \(2-\sqrt2\) and YES factor \(3K_t^{(1)}\).
+This terminal step can lose normalized NO. A separately paid preceding
+exact paired step has
+\((384/127)(2-\sqrt2)>1\), under that step's own public and size
+premises. This observation composes those specific two lists and is
+not a new graph amplification inside the terminal construction.
+
+\subsection{Accepted workspace v2: coherent precompensation}
+
+\reviewed
+
+The second workspace output uses the same proper extension \(S_a\)
+inside a circuit, and adds one counted private probe \(p_a\). Write
+\[
+ \begin{gathered}
+ W_a=W_a^0\cup\{p_a\},\qquad
+ q_a=2+\sum_{j\in J_a}\sigma_j,\\
+ R_a=I-\ket0\bra0_{W_a},\qquad
+ L_a={\rm Query}(S_a)_{p_a},\qquad
+ P_a=L_a^\dagger R_aL_a .
+ \end{gathered}
+ \tag{T8}
+\]
+\(P_a\) and \(R_a\) are proper projectors on the complete Hamiltonian
+space. Neither the flag nor the probe is assumed clean in their
+query identities. The internal extension \(S_a\) is not an extra
+emitted atom.
+
+On a zero workspace the amplitude to return every workspace coordinate
+to zero after \(L_a\) is \(I-E_a\). Therefore
+\[
+ \bra0_{W_a}P_a\ket0_{W_a}
+       =I-(I-E_a)^\dagger(I-E_a)=2E_a-E_a^2.
+ \tag{T9}
+\]
+This is coherent precompensation, with no measurement, postselection,
+or numerical square-root computation.
+
+The full-space lemma is particularly useful. If \(P\) is
+any projector with zero-workspace block \(B=2E-E^2\), \(0\preceq E
+\preceq I\), and \(R\) is the workspace-zero complement, then
+\[
+ P+2R\succeq E\otimes I_W.
+ \tag{T10}
+\]
+Here is the analytic argument supplied in the frozen packet. Decompose
+\(P=\left(\begin{smallmatrix}B&X\\X^\dagger&D\end{smallmatrix}\right)\)
+into the zero-workspace sector and its orthogonal complement.
+Projectivity gives
+\[
+ XX^\dagger=B-B^2,\qquad
+ X(D+I)=(2I-B)X.
+\]
+The lower-right block of \(P+2R-E\otimes I_W\) is at least \(D+I\).
+It suffices to test the Schur complement with that smaller positive
+block. The identities yield
+\[
+ \begin{aligned}
+ X(D+I)^{-1}X^\dagger&=\frac{B(I-B)}{2I-B},\\
+ B-E-\frac{B(I-B)}{2I-B}
+       &=\frac{E^2(I-E)}{2I-2E+E^2}\succeq0.
+ \end{aligned}
+ \tag{T11}
+\]
+The denominator is at least \(I\). No commutation between the dirty
+copy of \(E\) and \(D\) is assumed. Endpoint effects \(E=0,I\) are
+included.
+
+The emitted list has \(P_a\) and \emph{two unit copies} of
+\(R_a\) per affected occurrence. It contains neither \(S_a\) nor the
+old proper-dilation pair. Summing (T10) and using the common decoder
+gives the exact ledger
+\[
+ \begin{gathered}
+ W_2=N_{\rm main}+2m,\qquad
+ E_0(H_2)\geq E_0(H_{\rm current}),\\
+ \langle H_2\rangle_{\rm newcan}
+       \leq K_t\langle H_{\rm current}\rangle_{\rm can},\\
+ b_2\geq\frac{LM}{W_2}b_{\rm current},\qquad
+ a_2\leq\frac{LM}{W_2}K_t a_{\rm current}.
+ \end{gathered}
+ \tag{T12}
+\]
+For the specified compiled input use \(K_t^{\rm compiled}\), with no
+new query approximation loss. The new workspace is zero only for
+the canonical comparison, where its energy is \(2E_a-E_a^2\leq2E_a\).
+For \(L=3\), \(W_2=M+2m\leq3M\), so normalized NO is nondecreasing.
+The original list's at-least-\(3/2\) terminal NO factor is not retained
+for this changed denominator.
+
+\subsection{Exact queries and the complete workspace bill}
+
+Both accepted workspace implementations
+use the exact dirty-helper Boolean lemma on three genuine commuting
+families: bounded local invalid-code tests, flattened initial main
+leaves plus the independent flag pin, and independent workspace pins.
+The \(T_j\) and inverse words belong to a fixed finite algebraic entry
+catalog. A single inverse-closed alphabet includes those decompositions,
+the bounded leaf queries, and the finite permutation gates.
+
+The complete queries are explicit conjugations:
+\[
+ {\rm Query}(S_a)_z
+       =U_a^\dagger{\rm Query}(A_a\vee n_{f_a})_zU_a,\qquad
+ {\rm Query}(P_a)_z
+       =L_a^\dagger{\rm Query}(R_a)_zL_a.
+ \tag{T13}
+\]
+The inner query in \(L_a\) uses the counted probe \(p_a\); the outer
+query has its separate arbitrary operational target \(z\). Every
+subquery restores the same two arbitrary dirty helpers exactly,
+including their correlations with data and a reference. The primary
+ledger adds two free identity-spectator qubits to own those helpers.
+They require no pins and have Hamiltonian occurrence zero.
+
+If \(s_a\) is the number of flattened initial main leaves and
+\(u_a=|J_a|\), the v1 query length is
+\(O((s_a+1)^2+(u_a+1)^2+u_a)\), with \(O((q_a^0)^2)\) for its pin.
+The v2 allowance is
+\[
+ O((s_a+1)^2+(u_a+1)^2+q_a^2)
+ \quad\hbox{for }{\rm Query}(P_a),\qquad
+ O(q_a^2)\quad\hbox{for }{\rm Query}(R_a).
+ \tag{T14}
+\]
+At fixed entry parameters and logarithmic paired depth these give
+polynomial exact query words and polynomial total list/workspace size.
+The construction never forms the growing dense \(E_a\), its spectrum,
+or its square root. Exact Clifford+T synthesis of arbitrary algebraic
+catalog entries is not asserted.
+
+Let \(d_j^A\) count current main \emph{occurrences} whose declared
+support touches \(X_j\). Every restored copy of a lost primitive
+coordinate is charged separately:
+\[
+ \begin{aligned}
+ n_1&=n_{\rm current}-d_{\rm current}-\sum_j\sigma_j
+                  +m+\sum_j\sigma_jd_j^A+2,\\
+ n_2&=n_{\rm current}-d_{\rm current}-\sum_j\sigma_j
+                  +2m+\sum_j\sigma_jd_j^A+2.
+ \end{aligned}
+ \tag{T15}
+\]
+These counts are respectively
+\(\sum_j\sigma_jd_j^A+2\) and
+\(m+\sum_j\sigma_jd_j^A+2\) above the original one-qubit terminal
+list. If two external dirty helpers are already supplied, subtract
+two once; the primary formulas keep them paid.
+
+The corresponding physical bounds are
+\[
+ \begin{array}{c|c|c}
+ &k_{\rm out}&\Delta_{\rm out}\\ \hline
+ {\rm v1}&Kk_t+1&\max\{K\Delta_t,\lambda+1\}\\
+ {\rm v2}&Kk_t+2&\max\{K\Delta_t,3\}.
+ \end{array}
+ \tag{T16}
+\]
+Each private workspace coordinate appears in its one main projector
+and its literal pin copies. Different main projectors can still
+fail to commute because their encoders share code coordinates and
+use different simulators. Any subsequent coloring and balancing has
+its own growing support bound and real padding cost.
+
+In particular, the rank savings of Section~\ref{subsec:middle-rank}
+cannot be transferred to either workspace list. A primitive guard
+deleted once can be restored in many row-private simulators.
+Polynomial exact queries are the advantage of these changed outputs;
+net qubit reduction is not guaranteed.
+
+\subsection{Accepted spectrum control: an abstract-format limitation}
+
+\reviewed
+
+C29 gives a precise reason not to reuse the primitive spectral floor
+as a floor for an arbitrary terminal main compression. For an isometry
+\(V\), a projector \(A\), and \(K_{\rm im}=VV^\dagger\),
+\[
+ E-E^2=V^\dagger A(I-K_{\rm im})AV,\qquad E=V^\dagger AV.
+ \tag{T17}
+\]
+Consequently \(E\) is projective exactly when
+\([A,K_{\rm im}]=0\). Commutation among the old main leaves is a
+different condition.
+
+The exact diagnostic uses \(\nu\) two-qubit blocks with ports
+\(l_i,r_i\), and a fixed one-qubit encoder
+\[
+ V_i\ket0=\ket{00},\qquad
+ V_i\ket1=\alpha\ket{10}+\beta\ket{01},\qquad
+ \alpha=1/\sqrt5,\quad\beta=2/\sqrt5.
+\]
+Every primitive \(D_i=I-V_iV_i^\dagger\) is a proper projector with
+positive spectral floor one, kernel dimension two, and one saved
+physical qubit. There are no invalid codewords.
+The main leaves are \(P_0=n_{l_1}\) and
+\[
+ P_i=\ket{s}\bra{s}_{r_i,l_{i+1}},\qquad
+ \ket{s}=(\ket{10}-\ket{01})/\sqrt2,\quad 1\leq i<\nu.
+\]
+They act on pairwise disjoint physical ports and hence commute.
+Set \(A_\nu=\OR_iP_i\) and \(E_\nu=V^\dagger A_\nu V\), with
+\(V=\bigotimes_iV_i\).
+
+Excitation number is preserved. On the one-excitation sector,
+different rejecting leaves cannot both act, so the OR equals their
+sum exactly. In the code basis \(\ket i\) the resulting invariant block is
+\[
+ H_\nu=
+ \frac12\sum_{i=1}^{\nu-1}
+  (\beta\ket i-\alpha\ket{i+1})
+  (\beta\bra i-\alpha\bra{i+1})
+       +\alpha^2\ket1\bra1.
+ \tag{T18}
+\]
+For \(\nu\geq2\), \(10H_\nu\) has diagonal \(6,5,\ldots,5,1\)
+and adjacent off-diagonal entries \(-2\); \(H_1=1/5\).
+The boundary term and successive edge squares prove strict positivity,
+and the exact determinant is \(2/10^\nu\). The normalized geometric
+trial vector proportional to \(\sum_i2^{i-1}\ket i\) annihilates
+every edge square. Thus \(E_\nu\) has a strictly positive eigenvalue
+\[
+ 0<\lambda_\nu\leq\frac3{5(4^\nu-1)}.
+ \tag{T19}
+\]
+The full kernel is nevertheless simple:
+\(\ker E_\nu=\operatorname{span}\{\ket{0^\nu}\}\).
+Positivity of the boundary leaf forces the first code bit to zero;
+successively compressing each next edge forces every remaining bit
+to zero.
+
+This is an accepted control for an \emph{abstract} balanced
+three-family format with a fixed primitive catalog. No proof makes
+it an actual P16/C18 output or a row of an admitted synchronized sparse
+history. It proves no query-complexity lower bound. Its conclusion
+is that the listed format properties alone do not supply a constant
+or inverse-polynomial terminal positive floor.
+
+The related approximation warning is also exact:
+\[
+ \|\mathcal Q(\lambda)-\mathcal Q(0)\|
+       =\sqrt{2\lambda-\lambda^2}.
+ \tag{T20}
+\]
+Rounding just \(\lambda_\nu\) down to zero changes the proper projector
+by exponentially small operator norm but creates a new joint zero of
+its matched projector/pin pair. No positive relative lower form
+comparison can survive on that vector. This defeats an inference
+from additive error alone. It does not contradict the earlier
+pin-charged compiler, which separately uses a fixed primitive floor
+and exact support-block behavior, or the workspace alternatives,
+which need no terminal floor.
+
+\subsection{Accepted conditional route: reducing primitive kernels}
+
+C29 also proves a constructive theorem under an extra local promise.
+Let \(L_\ell\) be every bounded initial main leaf, and let \(K_j\)
+be each primitive kernel projector, including the new D4 guards.
+Require
+\[
+ [L_\ell,K_j]=0\qquad\hbox{for every initial main leaf and primitive block.}
+ \tag{T21}
+\]
+Only overlapping supports need testing, so these are fixed-size
+algebraic checks at fixed entry parameters. This promise has not
+been established for the actual C08/C18 input.
+
+For a leaf, complete its encoded compression by
+\[
+ L_\ell^{\rm code}
+   =\Pi_\ell V_\ell^\dagger L_\ell V_\ell\Pi_\ell+I-\Pi_\ell.
+ \tag{T22}
+\]
+Under (T21) this is a bounded-size projector. Zero and identity
+endpoints are allowed as query leaves; they are not counted as
+improper emitted Hamiltonian atoms. Decomposing by every block's
+validity flag proves complete-space commutation within each old
+main color. A leaf touching an invalid block is identity, and
+the others restrict a common reducing algebra.
+
+For a current main row, its exact completed effect is therefore
+\[
+ E=\OR_{\ell\ {\rm in\ the\ row}}L_\ell^{\rm code}.
+ \tag{T23}
+\]
+On all-valid codes this is a reducing compression of the OR
+polynomial. On an invalid touched block, at least one declared leaf
+supplies the required identity. This covers redundant declared
+support as well as every actual dependency.
+
+Since \(E\) is projective, the original precompensated dilation simplifies:
+\[
+ \mathcal Q(E)=E\otimes\ket0\bra0_y
+              +(I-E)\otimes\ket1\bra1_y,\qquad
+ {\rm Query}(\mathcal Q(E))_z
+              ={\rm Query}(E)_z\,{\rm CNOT}_{y,z}.
+ \tag{T24}
+\]
+The exact OR-query lemma gives \(O(s^2)\) fixed-catalog operations
+for \(s\) flattened leaves and two arbitrary dirty helpers restored
+exactly. No per-row simulator is needed. The original mass
+\(N_{\rm main}+m\) and qubit count remain unchanged, apart from
+two free spectators if the Hamiltonian must own those reusable helpers.
+
+The promise also sharpens repair. The good kernel projection commutes
+with the row, so
+\(\operatorname{Repair}^*(A_a)\preceq A_a+Z_a\).
+There is no final factor two because the zero-auxiliary block in
+(T24) is exactly \(E\). The raw same-list coefficient becomes
+\[
+ \max\{1,(L-2)/\delta_t\},
+ \tag{T25}
+\]
+or the compiled denominator \((1-\eta)\delta_t\).
+The normalized coefficient still includes
+\(LM/(N_{\rm main}+m)\). Commuting main colors are preserved,
+but any unequal-family balancing must be paid and physical support
+can still grow. This is an accepted conditional theorem, not an
+unconditional improvement to the actual C18 output.
+
+\subsection{Accepted actual C18 refinement: an ordered sandwich}
+
+\reviewed
+
+The root structural packet analyzes the existing C18 and terminal
+lists without emitting a new Hamiltonian. Choose each full retained
+old-data patch as its primitive block \(X_g\). Old D4 registers
+are wholly inside one such block or wholly outside; essential-support
+minimization that splits this ownership would need a separate argument.
+
+Let \(A\) now denote the selected copier-label set, \(D\) the removed
+old features, and \(J_{\rm data}=V_DJ_{\rm star}\) the actual old-data
+insertion. The copied quantum rows \(F_a\) commute before restriction.
+For an outside copier \(a\notin A\), its actual scope omits \(D\) and
+the entire selected small star supports. Therefore
+\[
+ F_aJ_{\rm data}=J_{\rm data}\bar F_a,\qquad
+ [\bar F_a,\widetilde E_b]
+       =J_{\rm data}^\dagger[F_a,F_b]J_{\rm data}=0.
+ \tag{T26}
+\]
+It follows that every \(\bar F_a\) commutes with the grouped \(C_g\)
+and its support projector \(P_g=\supp(C_g)\). This uses physical
+omission of the whole star, not merely of the deleted center.
+
+The residual main atom is
+\[
+ P_c^{\rm rem}
+   =\bar U[G_c^{\rm rem}\Gamma_c^{\rm rem}
+                          +I-\Gamma_c^{\rm rem}]\bar U^\dagger,
+\]
+where \(\bar U\) is the common product of outside controlled copiers.
+The exact test for an old grouped block is
+\[
+ [P_c^{\rm rem},P_g]
+       =\bar U[G_c^{\rm rem},P_g]\Gamma_c^{\rm rem}\bar U^\dagger.
+ \tag{T27}
+\]
+The selector is a nonzero zero-projection on separate new targets.
+Thus the commutator vanishes exactly when the residual old-unary
+commutator does.
+
+New D4 guard kernels require an additional test. For a target \(z_a\)
+included in the row selector, with \(R_{z_a}=I-\ket{00}\bra{00}\),
+\[
+ [P_c^{\rm rem},R_{z_a}]
+       =\bar U[G_c^{\rm rem},\bar F_a]
+                          \Gamma_c^{\rm rem}\bar U^\dagger.
+ \tag{T28}
+\]
+For an outside-selector target the row omits it by the completion
+incidence rule. Thus checking old grouped kernels alone does not
+establish (T21). The tests are bounded algebraic tests on
+actual initial scopes, but the packet does not assert that they pass.
+
+For a current main ancestry \(S\), let \(I_S\) be the union of its
+surviving copier selectors. Let \(T_S\) be the product of its old
+feature passing tests and independent main-padding passing pins.
+The common frame gives
+\[
+ A_S=I-\bar U[T_S\Gamma_{I_S}]\bar U^\dagger,\qquad
+ L_S=\prod_{a\in I_S}(I-\bar F_a).
+\]
+Outside-selector copiers omit the features in \(T_S\) and cancel.
+Taking all surviving new D4 targets to \(\ket{00}\) then gives
+\[
+ \bra{0_Z}A_S\ket{0_Z}=I-L_ST_SL_S.
+ \tag{T29}
+\]
+The order matters: replacing this by \(I-L_ST_S\) would assume the
+very commutation that remains to be established.
+
+The outside copiers reduce every old grouped kernel by (T26).
+Their completed encoded leaves
+\[
+ \widehat F_a
+   =\Pi_{J_a}V_X^\dagger\bar F_aV_X\Pi_{J_a}+I-\Pi_{J_a}
+\]
+are therefore commuting projectors on every validity pattern.
+For the entire declared set \(J_S\) of touched old grouped blocks,
+put
+\[
+ \widehat L_S=\prod_{a\in I_S}(I-\widehat F_a),\qquad
+ \widehat T_S=\Pi_{J_S}V_X^\dagger T_SV_X\Pi_{J_S}.
+\]
+The latter is zero-extended on every locally invalid pattern. The
+accepted full-space factorization of the existing completed effect is
+\[
+ \boxed{\ E_S=I-\widehat L_S\widehat T_S\widehat L_S.\ }
+ \tag{T30}
+\]
+On valid words it follows from the reducing copier relation and
+(T29); on invalid words the zero middle factor supplies identity.
+The new D4 guards have rank-one kernels and no encoded validity sector.
+
+Whole-D4-block ownership further gives
+\[
+ \widehat T_S
+       =T_{{\rm out},S}\prod_{g\in J_S}T_{g,S},\qquad
+ T_{g,S}=\Pi_gV_g^\dagger P_{g,S}V_g\Pi_g.
+ \tag{T31}
+\]
+Here \(P_{g,S}\) is the selected old-feature passing product in \(X_g\);
+if it is empty, the local factor is \(\Pi_g\). Factors in this product
+act on disjoint fixed-size blocks and belong to a finite algebraic
+catalog. Different rows can choose noncommuting factors on the same
+code block. No simultaneous eigenbasis for all middle factors is
+claimed.
+
+This narrows the remaining actual algebraic target. The query for
+\(\widehat L_S\) is a polynomial Boolean query on commuting encoded
+copier leaves, with two paid or externally provided dirty helpers.
+\(\widehat T_S\) has a compact product description. Neither statement
+by itself implements the original one-qubit dilation of the potentially
+noncommuting sandwich (T30), or proves a terminal spectral floor.
+The packet changes no mass, qubit count, energy coefficient, or source
+cost. Its actual-source structure is the input to the separate
+two-probe construction in Section~\ref{sec:two-probe}.
+
+\subsection{Provenance and the route-specific remaining obligations}
+
+The accepted packets and their distinct reviews are recorded below.
+The fresh reviewer froze an independent reconstruction before opening
+the C28/C29 targets, then froze a separate derivation of the C31 probe
+construction before opening that new target. Prior v1 exposure and
+root's disclosed proposal are recorded in the latter review. No
+author-checker premise or substantive repair was used.
+
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt]
+\item[C28: private workspace v1.]
+{\small\raggedright
+\path{packets/historical/terminal_private_workspace_projector_return_v1.md}\par
+\path{reviews/fresh/terminal_private_workspace_projector_return_v1_review.md}\par}
+\item[C29: spectrum diagnostic and conditional implementation.]
+{\small\raggedright
+\path{packets/historical/terminal_kernel_spectrum_and_reducing_promise_v1.md}\par
+\path{reviews/fresh/terminal_kernel_spectrum_and_reducing_promise_v1_review.md}\par}
+\item[C31: precompensated private workspace v2.]
+{\small\raggedright
+\path{packets/historical/terminal_private_workspace_precompensated_return_v2.md}\par
+\path{reviews/fresh/terminal_private_workspace_precompensated_return_v2_review.md}\par}
+\item[C30: actual-source sandwich structure.]
+{\small\raggedright
+\path{packets/root/actual_c18_terminal_sandwich_structure_v1.md}\par
+\path{reviews/resources/actual_c18_terminal_sandwich_distinct_review_v1.md}\par}
+\end{description}
+The C30 reviewer separately reconstructed the source identities before
+opening that target and used no author checker or substantive repair.
+
+The query question depends on the output. Exact polynomial queries
+are accepted for both fully paid workspace lists. The original
+rank-saving terminal list still needs either an unconditional actual
+polynomial-query construction or a verified extra promise such as (T21).
+The accepted v2 workspace list strengthens the raw terminal NO
+comparison to one, while retaining its separate simulator bill and
+adding one private probe per affected occurrence.
+The next section resolves polynomial queries together with net qubit
+saving for a separate two-probe list using (T30). Growing physical
+interaction support and a justified succeeding commuting-family
+format remain open for that new output as well.

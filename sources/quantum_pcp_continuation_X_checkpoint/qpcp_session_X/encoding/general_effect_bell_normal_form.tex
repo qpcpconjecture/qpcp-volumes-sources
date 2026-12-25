@@ -1,0 +1,605 @@
+% Authors: Agents operated from Codex.
+\section{A Bell normal form for arbitrary local effects}
+\label{sec:x-general-effect-bell-normal-form}
+
+The preceding Pauli compiler has a stronger form when its attenuation
+is reduced. Every fixed-locality positive effect can be represented by
+a diagonal readout on two physical qubits per logical qubit. All of the
+remaining quantum terms can be copies of one fixed two-qubit projection
+on disjoint blocks. A local all-state comparison gives an explicit
+promise reduction without a degree or load assumption. This section
+proves that statement, including a rational implementation and a finite
+alphabet corollary. The promise separation is quadratic in the input
+separation. No amplification to a constant separation is established.
+
+The construction is an explicit normal form, not a claim of literature
+priority. In particular, the earlier continuation VIII already had an
+all-state commuting-readout compiler for positive Pauli sums and an
+exact linear-gap compiler with retained, noncommuting data readouts.
+The additional statements here are the arbitrary-effect Bell frame,
+the common fixed rational field, incidence weighting, and their
+fully normalized finite-list reduction.
+
+\subsection{The local Bell frame and its exact inverse}
+
+Write $\sigma_X=X$, $\sigma_Y=Y$, and $\sigma_Z=Z$. Fix a pure
+reference qubit
+\begin{equation}
+ \tau=\frac12\left(I+t_XX+t_YY+t_ZZ\right),\qquad
+ t_X^2+t_Y^2+t_Z^2=1,\quad t_Xt_Yt_Z\ne0.
+ \label{eq:x-general-reference}
+\end{equation}
+For each data-reference pair use the Bell unitary
+\[
+ U_{\rm B}=\operatorname{CNOT}_{D\to A}(H_D\otimes I_A),
+\]
+where $H_D$ is the Hadamard gate. Its four columns are simultaneous
+eigenvectors of $XX,YY,ZZ$. Label a column by
+\[
+ s=(s_X,s_Y,s_Z)\in\mathcal S
+ :=\{\pm1\}^3\cap\{s_Xs_Ys_Z=-1\}.
+\]
+For the computational input label $z=(z_1,z_2)$ the convention is
+$s_X=(-1)^{z_1}$, $s_Z=(-1)^{z_2}$, and $s_Y=-s_Xs_Z$.
+The corresponding Bell projection is
+\[
+ \Pi_s=\frac14\left(I+s_XXX+s_YYY+s_ZZZ\right).
+\]
+Appending the reference induces the data POVM
+\begin{equation}
+ E_s=\operatorname{Tr}_A[(I\otimes\tau)\Pi_s]
+     =\frac14\left(I+\sum_{\alpha=X,Y,Z}
+                              s_\alpha t_\alpha\sigma_\alpha\right).
+ \label{eq:x-general-bell-povm}
+\end{equation}
+It has the following dual basis of Hermitian operators:
+\begin{equation}
+ K_s=\frac12\left(I+\sum_{\alpha=X,Y,Z}
+                         \frac{s_\alpha}{t_\alpha}\sigma_\alpha\right).
+ \label{eq:x-general-bell-dual}
+\end{equation}
+Indeed,
+\[
+ \operatorname{Tr}(E_sK_{s'})
+   =\frac14\left(1+\sum_\alpha s_\alpha s'_\alpha\right)
+   =\begin{cases}1,&s=s',\\0,&s\ne s'.\end{cases}
+\]
+Two distinct elements of $\mathcal S$ differ in exactly two signs.
+Consequently the four $E_s$ are linearly independent and, for every
+one-qubit Hermitian $h$,
+\[
+ h=\sum_{s\in\mathcal S}\operatorname{Tr}(hK_s)E_s.
+\]
+For an ordered set of $r$ data qubits, write
+$E_{\boldsymbol s}=\bigotimes_{j=1}^rE_{s_j}$ and
+$K_{\boldsymbol s}=\bigotimes_{j=1}^rK_{s_j}$. Tensoring the dual
+basis identity gives
+\begin{equation}
+ h=\sum_{\boldsymbol s\in\mathcal S^r}
+                      \operatorname{Tr}(hK_{\boldsymbol s})
+                      E_{\boldsymbol s}.
+ \label{eq:x-general-tensor-dual}
+\end{equation}
+This identity holds for every Hermitian operator on those $r$ qubits,
+including entangled effects. No Pauli-positivity hypothesis is used.
+
+Define
+\begin{equation}
+ \kappa(t)=\left(t_X^{-2}+t_Y^{-2}+t_Z^{-2}\right)^{1/2}.
+ \label{eq:x-general-dual-norm}
+\end{equation}
+The eigenvalues of $K_s$ are $(1\pm\kappa(t))/2$, so
+$\operatorname{Tr}K_s=1$ and $\|K_s\|_1=\kappa(t)$.
+Thus $\operatorname{Tr}K_{\boldsymbol s}=1$ and
+$\|K_{\boldsymbol s}\|_1=\kappa(t)^r$.
+
+\begin{proposition}[Every local effect has a diagonal readout]
+\label{prop:x-general-effect-readout}
+Fix an integer $k\ge1$ and $0<\lambda\le\kappa(t)^{-k}$.
+Put $c_\pm=(1\pm\lambda)/2$. For every $0\le h\le I$ of
+support size $0\le r\le k$, define
+\begin{equation}
+ b_h(\boldsymbol s)=\frac12+
+       \lambda\operatorname{Tr}\big[(h-I/2)K_{\boldsymbol s}\big],
+ \qquad
+ B_h=\sum_{\boldsymbol s\in\mathcal S^r}
+                         b_h(\boldsymbol s)\Pi_{\boldsymbol s}.
+ \label{eq:x-general-effect-readout}
+\end{equation}
+Then $0\le B_h\le I$. If $V_S$ appends $\tau^{\otimes r}$ to
+the data support, then
+\begin{equation}
+ V_S^\dagger B_hV_S=c_-I+\lambda h.
+ \label{eq:x-general-effect-compression}
+\end{equation}
+After conjugation by the product Bell unitary, $B_h$ is diagonal on
+$2r$ physical qubits. Readouts for arbitrary overlapping supports all
+commute in this common physical basis.
+\end{proposition}
+\begin{proof}
+The Hermitian contraction $h-I/2$ has norm at most $1/2$. Therefore
+\[
+ \left|\operatorname{Tr}\big[(h-I/2)K_{\boldsymbol s}\big]\right|
+ \le\frac12\|K_{\boldsymbol s}\|_1
+ =\frac12\kappa(t)^r,
+\]
+which puts each $b_h$ in $[0,1]$. Applying
+\eqref{eq:x-general-tensor-dual} and $\sum E_{\boldsymbol s}=I$
+gives the compression. The tensor products of the Bell projections
+are all diagonalized by the same product of two-qubit unitaries.
+For $r=0$ the empty tensor is the scalar $1$, and the definitions
+give $B_h=c_-+\lambda h$ without adding a support qubit.
+\end{proof}
+
+\paragraph{Optimal attenuation for this fixed interface.}
+For a fixed full-support reference $t$, the largest attenuation
+that works for \emph{every} $k$-qubit effect with this diagonal
+Bell readout is $\kappa(t)^{-k}$. To see necessity, the diagonal
+coefficients in \eqref{eq:x-general-effect-compression} are unique
+by duality. For a chosen outcome $\boldsymbol s$, the effect
+\[
+ h=\frac12\left(I+\operatorname{sign}K_{\boldsymbol s}\right)
+\]
+has the coefficient $(1+\lambda\kappa(t)^k)/2$, which exceeds one
+when $\lambda>\kappa(t)^{-k}$. The opposite sign similarly gives
+a negative coefficient. Moreover Cauchy--Schwarz gives
+\[
+ \kappa(t)^2\sum_\alpha t_\alpha^2\ge(1+1+1)^2=9.
+\]
+Equality holds exactly when all $|t_\alpha|=1/\sqrt3$.
+Thus the balanced pure reference has optimal attenuation $3^{-k}$
+within this interface. If a coordinate $t_\alpha$ is zero, the
+POVM is not informationally complete and cannot represent every
+effect at any positive attenuation.
+
+For the positive balanced reference, $E_s$ is the qubit tetrahedral
+informationally complete POVM and $K_s$ has eigenvalues $2,-1$.
+The underlying informationally complete measurement is standard;
+see Renes, Blume-Kohout, Scott, and Caves~\cite{xnf-sic} for the
+general SIC-POVM context. The identities needed here were proved
+directly above. The optimality claim concerns only a fixed product
+Bell-reference interface and its prescribed affine compression.
+It does not bound other encodings, joint reference states, other
+physical readouts, or Hamiltonian reductions in general.
+
+\subsection{A rational reference and one fixed quantum field}
+
+For an exact finite-bit implementation choose
+\begin{equation}
+ (t_X,t_Y,t_Z)=(2/3,2/3,1/3),\qquad
+ \tau=\begin{pmatrix}2/3&(1-i)/3\\(1+i)/3&1/3\end{pmatrix},
+ \qquad \lambda=4^{-k}.
+ \label{eq:x-general-rational-reference}
+\end{equation}
+Here $\tau=|\tau\rangle\langle\tau|$ with
+$|\tau\rangle=(2,1+i)^T/\sqrt6$, and
+$\kappa(t)=\sqrt{27/2}<4$. The dual matrices in
+\eqref{eq:x-general-bell-dual} have Gaussian-rational entries.
+If the input $h$ is Gaussian-rational and Hermitian, each
+$b_h(\boldsymbol s)$ is real and rational. The square root in the
+displayed state vector is never needed to describe an output term.
+
+Before the Bell change of basis, the reference penalty at one site
+is $Q=I_D\otimes(I_A-\tau_A)$. In Bell coordinates this is the
+same fixed projection at every physical block:
+\begin{equation}
+ F:=U_{\rm B}^\dagger Q U_{\rm B}
+   =\frac12 I-\frac13(I\otimes X)
+               -\frac13(X\otimes Y)-\frac16(X\otimes Z).
+ \label{eq:x-general-fixed-field}
+\end{equation}
+For clarity, the conjugations used here are
+\[
+ U_{\rm B}^\dagger(I\otimes X)U_{\rm B}=I\otimes X,\quad
+ U_{\rm B}^\dagger(I\otimes Y)U_{\rm B}=X\otimes Y,\quad
+ U_{\rm B}^\dagger(I\otimes Z)U_{\rm B}=X\otimes Z.
+\]
+The three displayed nonidentity Paulis anticommute, and their
+Bloch coefficients have squared sum one. Equivalently, by unitary
+conjugation of $Q$, $F^2=F$ and $\operatorname{rank}F=2$.
+Every entry of $F$ is Gaussian-rational.
+
+The resulting Hamiltonians have two commuting families of terms.
+All readout terms are diagonal in the computational basis.
+All quantum field terms are copies of $F$ on disjoint two-qubit
+blocks, possibly with repetitions on the same block. Each family
+commutes internally. Terms in the two different families need not
+commute. In particular this is not a reduction to a classical
+Hamiltonian or to an entirely commuting quantum Hamiltonian.
+
+\subsection{One decoder and an inequality on every physical state}
+
+The decoder before the Bell change of basis is
+$\mathcal D(\rho)=\operatorname{Tr}_A\rho$.
+It exactly reverses the encoding
+$V|\psi\rangle=|\psi\rangle_D|\tau\rangle_A^{\otimes n}$.
+After the change of basis the encoding is $U^\dagger V$ and the
+decoder is $\rho\mapsto\operatorname{Tr}_A(U\rho U^\dagger)$,
+where $U=\bigotimes_jU_{{\rm B},j}$. There is one common decoder
+for all effects and all terms, even for globally entangled inputs.
+
+\begin{lemma}[A general effect comparison]
+\label{lem:x-general-effect-schur}
+Suppose $0\le B\le I$, $P$ is a projection, $Q=I-P$, and
+$PBP=R$ on $\operatorname{ran}P$, with
+$c_-P\preceq R\preceq c_+P$ and $c_-=(1-\lambda)/2>0$.
+Suppose also that a Hermitian target $\widehat R$ is block diagonal
+relative to $P,Q$, has $P\widehat RP=R$, and satisfies
+$Q\widehat RQ\preceq c_+Q$. For every $A>1$,
+\begin{equation}
+ \widehat R\preceq AB+K_AQ,\qquad
+ K_A=c_+\left(1+\frac{A}{A-1}\right)
+     =c_+\left(2+\frac1{A-1}\right).
+ \label{eq:x-general-effect-schur}
+\end{equation}
+This is a sufficient universal coefficient; no sharpness for this
+general class is asserted.
+\end{lemma}
+\begin{proof}
+In the $P,Q$ decomposition write
+\[
+ B=\begin{pmatrix}R&X\\X^\dagger&T\end{pmatrix},\qquad
+ \widehat R=\begin{pmatrix}R&0\\0&Y\end{pmatrix},\qquad
+ G=X^\dagger R^{-1}X.
+\]
+The inverse is on $\operatorname{ran}P$. Positivity of $B$ gives
+$T\succeq G$. The inequality $B^2\preceq B$ gives
+$XX^\dagger\preceq R-R^2$, so
+\[
+ R^{-1/2}XX^\dagger R^{-1/2}\preceq I-R\preceq c_+P.
+\]
+The nonzero singular values of $R^{-1/2}X$ therefore give
+$G\preceq c_+Q$. The upper-left block of
+$AB+K_AQ-\widehat R$ is $(A-1)R\succ0$. Its Schur complement is
+\begin{align*}
+ AT+K_AQ-Y-\frac{A^2}{A-1}G
+ &\succeq K_AQ-Y-\frac{A}{A-1}G\\
+ &\succeq\left[K_A-c_+-\frac{A}{A-1}c_+\right]Q=0.
+\end{align*}
+This proves the operator inequality, without assumptions about the
+state on which it is evaluated.
+\end{proof}
+
+Apply the lemma to a term with data support $S$ by taking
+\[
+ P_S=I_{D_S}\otimes\tau_A^{\otimes S},\qquad Q_S=I-P_S,
+ \qquad\widehat R_S=(c_-I+\lambda h)_D\otimes I_{A_S}.
+\]
+The target is block diagonal because it acts only on data. Thus
+\begin{equation}
+ c_-I+\lambda\mathcal D^*(h)
+                  \preceq AB_h+K_AQ_S.
+ \label{eq:x-general-local-all-state}
+\end{equation}
+The identity is understood on the term's physical support and then
+extended by identity to all other blocks. For $S=\varnothing$,
+the same statement follows from $B_h=c_-+\lambda h\ge0$ and
+$A>1$, with $Q_S=0$.
+
+\paragraph{Incidence weighting removes a load hypothesis.}
+Let $H=\sum_aw_ah_a$, with $w_a\ge0$, $\sum_aw_a=1$, and
+$h_a$ supported on $S_a$, $|S_a|\le k$. Define
+\begin{equation}
+ \ell_j=\sum_{a:j\in S_a}w_a,\qquad
+ \Lambda=\sum_j\ell_j=\sum_aw_a|S_a|\le k,
+ \qquad B=\sum_aw_aB_{h_a}.
+ \label{eq:x-general-incidence-weights}
+\end{equation}
+With $Q_j=I_D\otimes(I-\tau)_{A_j}$, the commuting reference
+projections satisfy
+\[
+ Q_{S_a}=I-\prod_{j\in S_a}(I-Q_j)
+               \preceq\sum_{j\in S_a}Q_j.
+\]
+Consequently
+\begin{equation}
+ c_-I+\lambda\mathcal D^*(H)
+       \preceq AB+K_A\sum_j\ell_jQ_j.
+ \label{eq:x-general-weighted-all-state}
+\end{equation}
+If $\Lambda>0$, the last sum is
+$\Lambda H_{\rm ref}$ for
+$H_{\rm ref}=\Lambda^{-1}\sum_j\ell_jQ_j$.
+The sum itself is used when $\Lambda=0$, in which case it is zero.
+There is no division by zero, and no hypothesis on the largest
+degree, the number of sites, or $n/m$ is needed. Isolated input
+qubits can be omitted or retained without changing any term.
+
+\subsection{A uniformly weighted promise reduction}
+
+\begin{theorem}[Rational fixed-field normal form]
+\label{thm:x-general-effect-normal-form}
+Fix $k\ge1$. Let
+\[
+ H=\frac1m\sum_{a=1}^mh_a,\qquad
+ 0\preceq h_a\preceq I,\qquad |S_a|=r_a\le k,
+\]
+be a qubit Hamiltonian with explicitly given Gaussian-rational
+local matrices. Let $0\le a<b\le1$ be rational thresholds and
+$\delta=b-a$. Set
+\begin{equation}
+ \lambda=4^{-k},\quad c_\pm=\frac{1\pm\lambda}{2},\quad
+ u=c_-+\lambda a,\quad
+ s=\frac{\lambda\delta}{2u},\quad A=1+s,\quad
+ K=c_+\left(2+\frac1s\right).
+ \label{eq:x-general-reduction-parameters}
+\end{equation}
+There is an explicit Hamiltonian $J$ on $2n$ qubits which is a
+uniform average of exactly $m(k+1)$ effects of locality at most
+$2k$. Each nonzero term is either a computationally diagonal effect
+or a copy of the same fixed two-qubit projection $F$ from
+\eqref{eq:x-general-fixed-field}. Define
+\begin{equation}
+ a'=\frac{A(c_-+\lambda a)}{K(k+1)},\qquad
+ b'=\frac{c_-+\lambda b}{K(k+1)}.
+ \label{eq:x-general-output-thresholds}
+\end{equation}
+Then
+\begin{align}
+ \lambda_{\min}(H)\le a&\ \Longrightarrow\quad
+                              \lambda_{\min}(J)\le a',\label{eq:x-general-completeness}\\
+ \lambda_{\min}(H)\ge b&\ \Longrightarrow\quad
+                              \lambda_{\min}(J)\ge b'.\label{eq:x-general-soundness}
+\end{align}
+The certified separation is exactly
+\begin{equation}
+ \Delta:=b'-a'
+  =\frac{\lambda^2\delta^2}
+     {4(k+1)c_+(c_-+\lambda b)}
+  \ge\frac{\lambda^2\delta^2}{4(k+1)c_+^2}>0.
+ \label{eq:x-general-output-gap}
+\end{equation}
+For fixed $k$, all terms and thresholds are computable in time
+polynomial in the input description length and their bit lengths
+are polynomial in that length. The construction requires no bound
+on input degree. If every logical qubit occurs in at most $d$
+input terms, every physical qubit occurs in at most $2d$ nonzero
+output terms.
+\end{theorem}
+\begin{proof}
+It is convenient to specify $J$ first in data-reference coordinates:
+\begin{equation}
+ J_0=\frac1{m(k+1)}\sum_{a=1}^m
+       \left[\frac AK B_{h_a}+\sum_{j\in S_a}Q_j\right].
+ \label{eq:x-general-list-hamiltonian}
+\end{equation}
+For each $a$, its list consists of one readout $(A/K)B_{h_a}$,
+one $Q_j$ for each of its $r_a$ incidences, and $k-r_a$ zero
+effects. Thus there are exactly $k+1$ slots per input term.
+Conjugate $J_0$ by $U=\bigotimes_jU_{{\rm B},j}$ to obtain
+$J=U^\dagger J_0U$. The readouts become diagonal and the
+reference terms become copies of $F$.
+
+Every listed operator is an effect. Indeed $\lambda\le1/3$ and
+\[
+ 0<s\le\frac{\lambda}{1-\lambda}\le\frac12,
+ \qquad A\le\frac32,
+ \qquad K=c_+(2+1/s)\ge4c_+\ge2>A.
+\]
+For a YES witness encoded by $V$, every $Q_j$ has zero energy,
+and the average readout energy is $c_-+\lambda\langle H\rangle$.
+This proves \eqref{eq:x-general-completeness}.
+Summing \eqref{eq:x-general-local-all-state} and dividing by
+$K(k+1)$ gives the operator inequality
+\begin{equation}
+ \frac{c_-I+\lambda\mathcal D^*(H)}{K(k+1)}
+                         \preceq J_0.
+ \label{eq:x-general-list-all-state}
+\end{equation}
+For any physical state $\rho$, $\mathcal D(\rho)$ is a valid
+input state. The NO premise therefore proves
+\eqref{eq:x-general-soundness} for every physical state.
+
+The numerator in $b'-a'$ is
+$\lambda\delta-su=\lambda\delta/2$. Also
+\[
+ K=\frac{2c_+(c_-+\lambda b)}{\lambda\delta}.
+\]
+These identities give \eqref{eq:x-general-output-gap}. In
+particular $b'=\lambda\delta/[2c_+(k+1)]$.
+The lower estimate follows from $c_-+\lambda b\le c_+$.
+
+For fixed $k$, each input matrix has constant dimension and each
+readout has at most $4^k$ rational diagonal entries. The duals,
+$\lambda$, and $F$ are fixed rational or Gaussian-rational data.
+Taking the indicated traces, sums, products, and divisions is exact
+rational arithmetic with polynomial bit growth. The rational
+parameters $s,A,K$ add polynomially many bits even when $\delta$
+is inverse-polynomially small. Each physical member of a block
+appears in at most $d$ readouts and $d$ incidence copies of its
+field. Zero effects can have empty support and add no degree.
+\end{proof}
+
+The theorem also holds with the balanced reference and
+$\lambda=3^{-k}$, with $F$ replaced by the corresponding fixed
+algebraic field. The proof and all bounds are unchanged; its
+description can use a fixed algebraic number field. The rational
+choice deliberately accepts weaker attenuation to avoid any
+algebraic-number or approximation convention in the finite-bit
+normal form. Neither choice asserts that the generic Schur
+coefficient $K$ is optimal.
+
+\paragraph{Scalar and empty-support cases.}
+An input term $h_a=\gamma_a I$ with empty support contributes the
+scalar $B_{h_a}=c_-+\lambda\gamma_a$, followed by $k$ zero slots.
+All equations above remain valid. If every support is empty, the
+input is a scalar instance and can alternatively be decided
+directly; the construction itself still works. An all-zero input
+Hamiltonian is covered in the same way. The theorem assumes
+$m\ge1$, as required to define an averaged input; a completely
+empty list can first be represented by one zero term. No reference
+parent is normalized by a possibly vanishing number of incidences.
+
+\paragraph{Precision accounting.}
+No rounding is needed for Gaussian-rational effects and the rational
+reference. For other effectively specified input matrices, uniform
+local approximation can be included with an explicit promise margin.
+For Hermitian $h,\widetilde h$, the readout coefficients satisfy
+\[
+ |b_h(\boldsymbol s)-b_{\widetilde h}(\boldsymbol s)|
+ \le\lambda\kappa(t)^r\|h-\widetilde h\|
+ \le\|h-\widetilde h\|.
+\]
+If a rational Hermitian approximation $\widetilde h$ obeys
+$\|\widetilde h-h\|\le\varepsilon$, then
+\[
+ h^{\rm safe}=\frac{\widetilde h+\varepsilon I}{1+2\varepsilon}
+\]
+is an effect and differs from $h$ by at most $2\varepsilon$.
+Approximating each term this way changes an averaged Hamiltonian
+by at most $2\varepsilon$ in operator norm. Thresholds can be
+widened by this amount before applying the theorem. For example,
+$\varepsilon\le\delta/16$ leaves at least $3\delta/4$ separation.
+If an output description is subsequently approximated with uniform
+per-term norm error $\eta$, its average changes by at most $\eta$;
+widening both output thresholds by $\eta$ spends $2\eta$ of the
+certified separation. Thus polynomial precision is sufficient for
+an inverse-polynomial promise. These are explicit perturbation
+margins, not claims about an unaccounted rounding operation.
+
+\subsection{A fixed finite projector alphabet}
+
+\begin{corollary}[Finite alphabet with uniform weights]
+\label{cor:x-general-finite-alphabet}
+Use the rational theorem above and let $\Delta=b'-a'>0$.
+Set
+\begin{equation}
+ D_k=4^k,\qquad
+ M=\left\lceil\frac{2}{(k+1)\Delta}\right\rceil.
+ \label{eq:x-general-alphabet-grid}
+\end{equation}
+There is a uniformly weighted output Hamiltonian $J_{\rm fin}$ on
+the same $2n$ qubits with exactly
+$m(k+1)D_kM$ terms. Its fixed local alphabet consists of
+computational-basis rank-one projections on at most $2k$ qubits,
+the single two-qubit projection $F$, and the zero effect.
+Its certified promise separation is at least
+\begin{equation}
+ \frac{\Delta}{2D_k}.
+ \label{eq:x-general-finite-alphabet-gap}
+\end{equation}
+For constant input locality and constant input separation, both
+$M$ and all size and degree overhead factors are constants. For
+an inverse-polynomial input separation, $M$ and the output size
+are polynomial. If the input degree is at most $d$, the output
+degree is at most $M(D_k+1)d$.
+\end{corollary}
+\begin{proof}
+Round each entry of each diagonal readout $(A/K)B_{h_a}$ to the
+nearest multiple of $1/M$ in $[0,1]$, resolving ties by a fixed
+rule. The resulting matrix $D_a^{(M)}$ is an effect and differs
+from the original by at most $1/(2M)$ in operator norm. Leave
+all $F$ and zero terms unchanged, and call the uniformly averaged
+Hamiltonian $J^{(M)}$. Only $m$ out of its $m(k+1)$ slots were
+rounded, so
+\begin{equation}
+ \|J^{(M)}-J\|\le\varepsilon_M
+ :=\frac1{2M(k+1)}.
+ \label{eq:x-general-alphabet-rounding-error}
+\end{equation}
+For a diagonal effect on $2r_a$ qubits write
+\[
+ D_a^{(M)}=\frac1M\sum_{z\in\{0,1\}^{2r_a}}
+                      q_{a,z}|z\rangle\langle z|,
+ \qquad q_{a,z}\in\{0,1,\ldots,M\}.
+\]
+Replace its slot by $q_{a,z}$ copies of
+$|z\rangle\langle z|$ for each $z$, and fill unused slots by zero
+until there are exactly $D_kM$ slots. This is possible because
+$\sum_zq_{a,z}\le4^{r_a}M\le D_kM$.
+Replace each field slot by $M$ copies of $F$ and $D_kM-M$ zeros.
+Replace each zero slot by $D_kM$ zeros. The average over all new
+slots is exactly
+\begin{equation}
+ J_{\rm fin}=\frac1{D_k}J^{(M)}.
+ \label{eq:x-general-alphabet-exact-normalization}
+\end{equation}
+Valid thresholds are therefore
+\[
+ a''=\frac{a'+\varepsilon_M}{D_k},\qquad
+ b''=\frac{b'-\varepsilon_M}{D_k}.
+\]
+Their difference is at least $\Delta/(2D_k)$ by the choice of $M$.
+All rounding and multiplicity decisions are exact rational
+operations. The number of permitted local matrix types is finite
+for fixed $k$, independent of $n$, the instance, and $M$.
+Placements on different named qubits are instances of these fixed
+types, rather than new alphabet elements.
+
+Each original diagonal incidence creates at most $D_kM$ projector
+incidences, and each original field incidence creates $M$ field
+incidences. This proves the degree bound. Zero slots have empty
+support. The empty computational pattern is the scalar identity
+on zero qubits, so scalar terms are covered as well; alternatively
+wholly scalar instances may be handled directly.
+\end{proof}
+
+\subsection{Complexity consequence and the remaining QPCP issue}
+
+\begin{corollary}[Inverse-polynomial hardness and constant-gap equivalence]
+\label{cor:x-general-normalform-complexity}
+For fixed locality, the rational fixed-field normal form preserves
+inverse-polynomial promise gaps up to polynomial loss and preserves
+constant promise gaps up to a constant change. In particular,
+deciding inverse-polynomial-gap ground energy is QMA-complete
+already for uniform lists of the finite alphabet in
+Corollary~\ref{cor:x-general-finite-alphabet} with locality at most
+four. The ordinary uniformly normalized qubit Hamiltonian QPCP
+conjecture is equivalent
+to constant-gap QMA-hardness for this fixed-field finite-alphabet
+family, with a suitable fixed locality. The same equivalence holds
+for the corresponding bounded-degree formulations.
+\end{corollary}
+\begin{proof}
+QMA-completeness of the two-local qubit Hamiltonian problem is the
+standard theorem of Kempe, Kitaev, and Regev~\cite{xnf-kkr}.
+Their polynomially bounded Hermitian summands can be put in the
+input convention here by a common rational bound $L$ and
+$h_a=(H_a+LI)/(2L)$. Then
+\[
+ \frac1m\sum_ah_a=\frac1{2Lm}\sum_aH_a+\frac12I,
+\]
+so a nonzero inverse-polynomial promise remains inverse-polynomial.
+Thresholds outside the possible spectral interval can be handled as
+trivial promise instances before this normalization.
+The theorem with $k=2$ and the finite-alphabet corollary give a
+polynomial reduction to locality at most four. Membership in QMA
+follows from the usual verification of a constant-locality
+Hamiltonian with polynomially described effects and an
+inverse-polynomial promise. This uses only the conventional
+finite-bit input model; if needed, rational approximations with
+the explicit margins above precede normalization.
+
+For the constant-gap claim, a hypothetical qubit Hamiltonian QPCP
+reduction has fixed locality $k$ and constant separation $\delta$.
+Theorem~\ref{thm:x-general-effect-normal-form} and
+Corollary~\ref{cor:x-general-finite-alphabet} replace it by the
+displayed family with a positive constant separation and constant
+overhead. Conversely, any constant-gap hard subfamily of ordinary
+fixed-locality qubit Hamiltonians establishes that formulation of
+QPCP. The degree bounds in the theorem and corollary give the same
+two implications when bounded degree is included in the input and
+target formulations. No claim equating a bounded-degree version
+to an unrestricted-degree version is needed for this statement.
+\end{proof}
+
+This construction identifies a narrow remaining task: a gap
+amplification or proof-encoding argument would have to control
+both the classical diagonal constraints and the fixed quantum
+fields on arbitrary physical states. Applying a classical PCP
+transformation to the diagonal constraints alone does not provide
+such control. The present all-state proof has a positive rejection
+baseline $c_-$, uses $A-1$ proportional to the input separation,
+and consequently uses a field coefficient proportional to its
+reciprocal before normalization. Its certified gap is therefore
+of order $\delta^2$ for fixed $k$. This is a promise-preserving
+normal form, not a proof of QPCP and not an obstruction to every
+possible amplification method.
+
+\paragraph{Verification scope.}
+The companion exact-arithmetic certificate checks the Bell
+conjugations, rational projector, dual frame, representative
+arbitrary-effect compressions, and all normalization identities.
+These finite checks supplement the proofs above; they do not
+replace the quantified Schur or complexity arguments. No claim of
+external peer review or first discovery is made.

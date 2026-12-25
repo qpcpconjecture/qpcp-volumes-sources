@@ -1,0 +1,354 @@
+% Credit: Agents operated from Codex.
+% Frozen before controls in OVERLAP_ANALYTIC_FREEZE_01.
+\section{Exact compilation with overlapping monotone bottom features}
+\label{sec:xvii-proof-overlap-bottom}
+
+The bottom features need not occupy disjoint data blocks when
+they are monotone and share the zero reset assignment.  A
+systematic coordinate map computes all syndromes before any
+repair, and the decoder resets individual data qubits selected
+by those syndromes.  Overlap then causes only decreases in
+other feature values.  The resulting decoder has exact local
+adjoints, including on nonstoquastic quantum terms.
+
+\subsection{Features, formulas, and the all-syndrome coordinate map}
+
+There are $n$ data qubits and $m$ explicitly given Boolean
+features $f_a$ on supports $S_a$.  Assume
+\[
+ |S_a|\le b,\qquad f_a(0)=0,
+ \qquad f_a\text{ is coordinatewise nondecreasing}.
+\]
+The supports may overlap, and each data site belongs to at
+most $L$ of them.  Several read-once upper AND/OR formulas
+use overlapping subsets of the common feature flags, with
+every root rejecting output one.  Formula $c$ has $t_c$
+feature leaves and depth $D_c$; each feature occurs in at
+most $\Delta$ formulas.  Store each bottom flag once and
+each formula's upper outputs, for
+\[
+ G=m+\sum_c(t_c-1)
+\]
+proof sites.  Let $J$ coherently compute this joint proof.
+
+For arbitrary physical data $x$ and proof $p$, define
+\begin{equation}
+ W|x,p\rangle=|x,s,e\rangle,
+ \qquad s_a=p_a\oplus f_a(x),\qquad
+ e_v=p_v\oplus g_v(\text{supplied children of }v).
+ \label{eq:xvii-proof-overlap-coordinates}
+\end{equation}
+This is a permutation.  Its inverse reconstructs bottom
+flags $p_a=s_a\oplus f_a(x)$ and then evaluates all upper
+flags recursively at fixed $e$.  An implementation first
+uncomputes upper gates in reverse topological order, then
+uncomputes the bottom features.  Both syndrome families
+use the original physical data and proof, before any reset.
+In particular,
+\begin{equation}
+ WJ|\psi\rangle=|\psi\rangle|0_s,0_e\rangle.
+ \label{eq:xvii-proof-overlap-honest-coordinates}
+\end{equation}
+
+A feature is bad if its bottom syndrome is one or an upper
+syndrome on any of its formula paths is one.  A data site is
+bad if it belongs to any bad feature's support.  The decoder
+$\mathcal D$ measures $(s,e)$, resets each bad data qubit to
+zero, leaves each good data qubit unchanged, and discards
+the syndrome registers.  It is a polynomial-circuit CPTP
+channel.  Equation~\eqref{eq:xvii-proof-overlap-honest-coordinates}
+proves its exact left-inverse property, including references:
+\[
+ \mathcal D(J\rho J^\dagger)=\rho.
+\]
+
+\begin{lemma}[Simultaneous root domination with overlapping features]
+\label{lem:xvii-proof-overlap-root-domination}
+For every source formula rejection $F_c$ and its physical
+root-one projector $\widehat F_c$,
+\begin{equation}
+ \mathcal D^*(F_c)\preceq\widehat F_c.
+ \label{eq:xvii-proof-overlap-root-domination}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix $(s,e)$ and computational input $x$, and let $x'$ be
+the selected reset of $x$.  If feature $a$ is bad, all of
+its inputs are reset, so $f_a(x')=f_a(0)=0\le p_a$.
+If it is good, $s_a=0$ and $p_a=f_a(x)$; monotonicity gives
+$f_a(x')\le f_a(x)=p_a$, even when an overlapping bad
+feature resets only some of its inputs.
+
+At a faulty upper gate every descendant feature is bad,
+so its decoded honest subtree has all zero feature inputs
+and output zero.  At a consistent upper gate, monotonicity
+of AND or OR propagates the inequalities of its children.
+This proves the root inequalities simultaneously.
+The adjoint of a diagonal source predicate is its value
+on $x'$ in the $(x,s,e)$ coordinates.  Thus the pointwise
+inequalities are diagonal operator inequalities and include
+arbitrary coherent and entangled physical states.
+\end{proof}
+
+\subsection{The actual logical Pauli representatives}
+
+Let $W_{\rm upper}$ change proof coordinates from $p$ to its
+supplied bottom flags and upper syndromes, and put
+\[
+ U_a=W_{\rm upper}^\dagger X_{p_a}W_{\rm upper}.
+\]
+These are the commuting full-space feature updaters from the
+ancestor-path construction.  Each changes its bottom flag
+and recomputes every affected formula path at fixed upper
+syndrome.  Its support is contained in that flag and the
+union of its ancestor paths and sibling roots.
+
+For data site $i\in S_a$, define the Boolean derivative
+\[
+ d_{a,i}(x_{S_a\setminus\{i\}})
+   =f_a(x_i=0,x_{\rm other})\oplus f_a(x_i=1,x_{\rm other}),
+\]
+and let $D_{a,i}$ be its diagonal projector on the other
+data in that feature.  The exact logical representatives are
+\begin{equation}
+ \widetilde X_i=W^\dagger X_iW
+  =X_i\prod_{a\ni i}\bigl[(I-D_{a,i})+D_{a,i}U_a\bigr],
+ \qquad
+ \widetilde Z_i=Z_i,\quad
+ \widetilde Y_i=i\widetilde X_iZ_i.
+ \label{eq:xvii-proof-overlap-logical-Paulis}
+\end{equation}
+Indeed, changing $x_i$ at fixed $(s,e)$ changes bottom flag
+$a$ by precisely $d_{a,i}$; the product of the $U_a$ then
+reconstructs the upper flags at fixed $e$.
+
+For fixed $i$, the derivative controls are independent of
+$x_i$, and all controlled $U_a$ factors commute.  The full
+operators $\widetilde X_i$ commute with one another because
+they are conjugates of logical Paulis.  The controlled updater factors themselves commute.  A data flip
+$X_i$ can nevertheless fail to commute with another site's
+derivative-controlled factor when that derivative depends on $x_i$.
+Also, physical updater actions must be composed on the
+updated proof record: XORing masks separately evaluated on
+the original record can miss mixed changes when two bottom
+flags entering one gate both change.
+
+Let $\Gamma_i$ be the physical projector onto site $i$ being
+good.  It requires zero bottom syndrome and zero relevant
+upper syndromes for every feature containing $i$.  It uses
+the original data in its bottom checks.  Since the logical
+representatives preserve every measured syndrome,
+\begin{equation}
+ [\Gamma_i,\widetilde X_j]=[\Gamma_i,Z_j]=0
+ \quad\text{for all }i,j.
+ \label{eq:xvii-proof-overlap-status-commutation}
+\end{equation}
+
+\subsection{Exact local adjoints and a charged neighborhood bound}
+
+For a data set $Q$, let
+\[
+ A(Q)=\{a:S_a\cap Q\ne\varnothing\},\qquad
+ N(Q)=Q\cup\bigcup_{a\in A(Q)}S_a.
+\]
+Let $P(Q)$ be the union of the incident bottom flags and all
+their formula ancestor paths and sibling roots.  The notation
+$P(Q)$ denotes a set of proof sites, not a projector.
+
+\begin{lemma}[Local all-syndrome decoder adjoint]
+\label{lem:xvii-proof-overlap-local-adjoint}
+Let $0\preceq h\preceq I$ be supported on $Q$, $|Q|\le q$.
+For $g\in\{0,1\}^{Q}$, let $M_g$ be the adjoint of identity
+channels on good source bits and reset-to-zero channels on
+bad source bits, applied to $h$.  Equivalently, take the
+computational-zero matrix element on the bad output bits
+and tensor identity on their input bits.  Put
+\[
+ \Pi_g=\prod_{i\in Q}\Gamma_i^{g_i}(I-\Gamma_i)^{1-g_i}.
+\]
+Then
+\begin{equation}
+ \mathcal D^*(h)=
+     \sum_g\Pi_g W^\dagger(M_g\otimes I_{s,e})W.
+ \label{eq:xvii-proof-overlap-adjoint-formula}
+\end{equation}
+This is a positive contraction supported within $N(Q)\cup P(Q)$,
+with
+\begin{align}
+ |\operatorname{supp}\mathcal D^*(h)|
+ &\le q+|A(Q)|b
+           +2\sum_{a\in A(Q)}\sum_{c\ni a}D_c\nonumber\\
+ &\le q[1+Lb+2L\Delta D_{\max}].
+ \label{eq:xvii-proof-overlap-support}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+In a fixed syndrome sector, the decoder is a tensor product
+of identity or reset channels on the original data qubits.
+The adjoints of channels outside $Q$ send identity to
+identity.  Thus only the good/bad status of $Q$ remains.
+Regrouping the syndrome sectors by this status gives
+\eqref{eq:xvii-proof-overlap-adjoint-formula}; it does not
+require a product input state or independent feature supports.
+
+Each $M_g$ is a positive contraction on the original $q$
+data sites.  Its Pauli expansion is represented by
+\eqref{eq:xvii-proof-overlap-logical-Paulis}.  The derivative
+controls use $N(Q)$, and the feature updaters use $P(Q)$.
+The good-status projectors use exactly those same regions:
+bottom syndromes inspect the feature supports and upper
+syndromes inspect the path gates.  Equations
+\eqref{eq:xvii-proof-overlap-status-commutation} show that
+these projectors commute with the represented matrices.
+They form orthogonal sectors summing to identity, proving
+the full-space positivity and norm bound.
+
+Every incident feature meets $Q$, so
+$|N(Q)|\le q+|A(Q)|(b-1)$.  The proof union has at most
+$|A(Q)|+2\sum_{a\in A(Q)}\sum_{c\ni a}D_c$ sites, and
+$|A(Q)|\le qL$.  This gives
+\eqref{eq:xvii-proof-overlap-support}.
+\end{proof}
+
+For fixed $q,b,L,\Delta$ and logarithmic upper depth, the
+dense local matrices have polynomial size and can be
+constructed from the explicit feature truth tables,
+conditional reset matrices, and represented Paulis.
+For growing parameters the displayed support, circuit
+description, and exponential-in-support dense output cost
+must be charged separately.
+
+\subsection{Exact energy and an invariant honest subspace}
+
+\begin{theorem}[Exact overlapping-monotone compiler]
+\label{thm:xvii-proof-overlap-exact-energy}
+Let $H_Q=\sum_\alpha w_\alpha h_\alpha$, where
+$w_\alpha\ge0$, $\sum_\alpha w_\alpha=1$, and the
+$h_\alpha$ are arbitrary complex bounded-local positive
+contractions.  Let $R$ be a normalized nonnegative weighted
+average of the specified monotone root rejections, and put
+$H=(H_Q+R)/2$.  Use the explicit target
+\begin{equation}
+ T=\frac12\left(\sum_\alpha w_\alpha
+                    \mathcal D^*(h_\alpha)+\widehat R\right),
+ \label{eq:xvii-proof-overlap-target}
+\end{equation}
+with each adjoint implemented by
+\eqref{eq:xvii-proof-overlap-adjoint-formula}.  Then
+\begin{equation}
+ T\succeq\mathcal D^*(H),\qquad
+ TJ=JH,\qquad J^\dagger TJ=H,\qquad E_0(T)=E_0(H).
+ \label{eq:xvii-proof-overlap-energy}
+\end{equation}
+There is no consistency parent or phase attenuation.  The
+target has $n+G$ qubits, positive-contraction terms retaining
+the specified source weights, and locality
+\eqref{eq:xvii-proof-overlap-support}.
+\end{theorem}
+
+\begin{proof}
+Root domination gives
+$T-\mathcal D^*(H)=(\widehat R-\mathcal D^*(R))/2\succeq0$.
+The zero-syndrome branch of the decoder has Kraus operator
+$J^\dagger$; every other Kraus operator annihilates $J$.
+Consequently $\mathcal D^*(h)J=Jh$ for every source operator
+$h$.  The physical root readout also obeys
+$\widehat R J=JR$, since it is correct on every honest
+computational graph word.  Thus $TJ=JH$, proving exact
+honest compression and an invariant encoded source subspace.
+Unitality of $\mathcal D^*$ gives the lower bound on ground
+energy, and an encoded source ground state gives the reverse
+bound.
+\end{proof}
+
+The reference-preserving identity
+\eqref{eq:xvii-proof-overlap-honest-coordinates} supplies the
+honest channel recovery as well as the Hamiltonian identities.
+For uniform quantum and root lists of lengths $M,N$, an
+exact uniform target uses $2MN$ terms by cross-repetition.
+No bounded-degree claim follows: a proof root can enter
+many compiled quantum terms.  In an actual neighborhood
+amplifier, feature membership $\Delta$ can grow with the
+neighborhood size, and it remains in the support bound.
+An arbitrary wide complementary term also has growing $q$.
+The honest source spectrum embeds into the target, but extra
+physical sectors need not preserve the excitation gap or
+the complete spectrum.
+
+\subsection{Why the monotone common-reset premise is substantive}
+
+Zero preservation alone does not suffice.  Take
+\[
+ f_0(x_0,x_1)=x_0\oplus x_1,\qquad f_1(x_1)=x_1,
+ \qquad F=f_0\lor f_1=x_0\lor x_1.
+\]
+Both features vanish at all zero, but $f_0$ is not monotone.
+Supply physical data $(1,1)$, bottom flags $(0,0)$, and a
+consistent OR root zero.  Only the bottom syndrome of $f_1$
+is faulty.  The decoder resets $x_1$ and leaves $x_0$, giving
+decoded data $(1,0)$ and decoded root one.  The purported
+root domination fails.
+
+This produces an actual false NO for the same proposed
+target, rather than just a discrepancy of readouts.  With
+$H_Q=I-|10\rangle\langle10|$ in coordinate order $(x_0,x_1)$,
+\[
+ E_0\bigl((H_Q+F)/2\bigr)=\frac12.
+\]
+The physical trial above decodes to $10$, so the exact
+quantum adjoint has zero energy, and its supplied root also
+has zero rejection.  The resulting target has minimum zero.
+The local quantum adjoint remains correct; failure is
+isolated to the nonmonotone root domination step.
+
+Featurewise preferred resets are also insufficient when
+they have no common realization.  The features $x$ and
+$1-x$ each have a zero input, but their OR is identically
+one.  Both physical flags and their root can nevertheless
+be supplied as zero.  A zero quantum part then gives source
+minimum $1/2$ and a false physical zero without a valid
+range repair.  These examples scope the present decoder;
+additional constraints or a different encoding are not
+excluded.
+
+\paragraph{Controls.}
+Claims and control targets were frozen before execution.
+The full measured-syndrome adjoint is compared to a separate
+physical derivative-controlled Pauli construction.  Examples
+include overlapping AND and OR features, a three-input
+majority feature, and nonlaminar upper formula scopes.
+All 4096 physical words of the larger example are checked,
+including invalid records; 16384 logical translations
+preserve the entire syndrome vector.  Complex local-term
+adjoints agree within $3.1\times10^{-16}$, outside-support
+$X/Z$ checks pass, and both honest compression and the
+intertwining identity are checked directly.
+
+A positive-ground-energy source/target pair has ground energies
+$0.08313293090564912$ and $0.08313293090564915$.
+A correlated complex coherent YES has target energy below
+$4\times10^{-17}$ and proof reduced purity $1/2$.
+The actual coordinate-channel recovery is checked by
+$WJ=I\otimes|0\rangle$, including its reference extension.
+Partial resets strictly decrease other valid overlapping
+features in hundreds of tested records, exercising the
+monotonicity argument rather than only the disjoint case.
+
+Two implementation errors have explicit negative controls.
+One data flip changes two bottom flags entering an OR from
+$00$ to $11$: sequential updater operators give root one,
+while XORing masks evaluated on the original proof gives
+the incorrect root zero.  In another record, recomputing
+syndromes after a partial reset changes a previously good
+data site's status, confirming why syndromes must be taken
+from the original input.  Finally, the nonmonotone
+zero-preserving example has complete source/target minima
+$1/2$ and zero as predicted.
+
+The result is exact preservation for a structured family,
+with logarithmic locality under bounded parameters.  It
+does not establish a constant-locality QPCP reset, bounded
+physical degree, a simultaneous wide complementary verifier,
+or the required amplified hard-source interface.

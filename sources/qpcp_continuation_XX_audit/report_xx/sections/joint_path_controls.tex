@@ -1,0 +1,213 @@
+\section{Joint Pauli path atoms and their compatibility ceiling}
+\label{sec:joint-path-controls}
+\status{An exact constant-locality joint construction, with an explicit
+inverse-size energy ceiling and a support--mixing bound}
+
+The one-port limitation does not cover a positive atom depending jointly
+on several source projectors. There is a simple such construction for
+Pauli edge constraints: an entire reflection word telescopes to its
+endpoints. Its exact energy calculation exposes a different limitation.
+
+\subsection{Exact path cancellation and ordinary-energy comparison}
+
+Label each vertex $v$ of a graph by a Hermitian one-qubit Pauli
+observable $O_v$, with $O_v^2=I$. Different graph vertices may carry
+different axes of the same physical qubit. Require the endpoints of
+every original edge to commute, and define
+\begin{equation}
+ P_{uv}=\frac12(I-O_uO_v).
+ \label{eq:jpc-edge}
+\end{equation}
+This is a positive projector on at most two physical qubits. Along a
+path $v_0,\ldots,v_r$, the ordered reflection product cancels exactly:
+\begin{equation}
+ \prod_{t=1}^r(I-2P_{v_{t-1}v_t})
+ =(O_{v_0}O_{v_1})(O_{v_1}O_{v_2})\cdots
+ (O_{v_{r-1}}O_{v_r})=O_{v_0}O_{v_r}.
+ \label{eq:jpc-telescoping}
+\end{equation}
+No commutation between distant factors is needed. Hence the positive
+joint check
+\begin{equation}
+ q_{\rm path}=\frac12[I-\operatorname{Re}(O_{v_0}O_{v_r})]
+ \label{eq:jpc-check}
+\end{equation}
+is at most two-local for every path length. It is a Pauli projector
+for distinct physical endpoint qubits, zero for identical endpoint
+observables, and $I/2$ for different axes of one qubit.
+
+\begin{theorem}[Endpoint energy and stationary compatibility]
+\label{thm:jpc-ceiling}
+Let $T$ be real symmetric and doubly stochastic on $N$ vertices, with
+$0\le T\le I$ and $\|T-\Pi\|\le\mu<1$, where
+$\Pi=N^{-1}{\bf1}{\bf1}^{\mathsf T}$. Let
+\[
+ V\psi=N^{-1/2}\sum_v|v\rangle\otimes\psi,\qquad
+ D=\operatorname{diag}(O_v),\qquad M=N^{-1}\sum_vO_v.
+\]
+The stationary length-$r$ average of \eqref{eq:jpc-check} is
+\begin{equation}
+ H_r=\frac12[I-V^\dagger DT^rDV]
+ =\frac12V^\dagger D(I-T^r)DV.
+ \label{eq:jpc-average}
+\end{equation}
+With $H_\infty=(I-M^2)/2$, one has
+\begin{equation}
+ (1-\mu^r)H_\infty\le H_r\le H_\infty,\qquad
+ H_1\le H_r\le H_{r+1}.
+ \label{eq:jpc-operator-ceiling}
+\end{equation}
+Consequently, if $\delta=\Ezero(H_\infty)$,
+\begin{equation}
+ (1-\mu^r)\delta\le\Ezero(H_r)\le\delta.
+ \label{eq:jpc-energy-ceiling}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Expanding the endpoint transition probabilities proves
+\eqref{eq:jpc-average}. Since $D^2=I$,
+$V^\dagger D\Pi DV=M^2$. On the complement of the stationary vector,
+the spectrum of $T$ lies in $[0,\mu]$. Thus
+\[
+ (1-\mu^r)(I-\Pi)\le I-T^r\le I-\Pi,
+ \qquad I-T^r\le I-T^{r+1}.
+\]
+Compressing through $DV$ proves the assertions.
+\end{proof}
+
+Longer paths remove nonstationary graph modes. They retain the
+compatibility defect represented by $I-M^2$.
+
+\subsection{A bounded-degree noncommuting family}
+
+Take a connected lazy constant-degree expander on $N=n+1$ vertices
+with two nonadjacent vertices. Label those vertices $Z_1,X_1$, and
+label every remaining vertex by one of $Z_2,\ldots,Z_n$.
+Original edges connect distinct physical qubits, so every source
+term in \eqref{eq:jpc-edge} is a two-local projector. Terms incident
+to the first qubit are genuinely noncommuting. Physical incidence is
+bounded by a constant multiple of graph incidence.
+
+For these labels,
+\begin{equation}
+ M=\frac{Z_1+X_1+\sum_{j=2}^nZ_j}{n+1},\qquad
+ \|M\|=\frac{n-1+\sqrt2}{n+1},
+ \label{eq:jpc-label-mean}
+\end{equation}
+because $Z_1+X_1$ has eigenvalues $\pm\sqrt2$ and commutes with all
+remaining $Z_j$. Therefore
+\begin{equation}
+ \boxed{\delta=
+ \frac12\left[1-
+ \left(\frac{n-1+\sqrt2}{n+1}\right)^2\right]
+ =\Theta(n^{-1}).}
+ \label{eq:jpc-explicit-ceiling}
+\end{equation}
+Writing $\gamma=1-\mu$, the original source satisfies
+$\gamma\delta\le\Ezero(H_1)\le\delta$. Every direct path length,
+however large, remains below $\delta$. The total possible gain from
+powering the original walk is at most $1/\gamma$.
+
+More generally, for any symmetric stochastic endpoint kernel $K$ on
+the same uniform label set,
+$I-K\le2(I-\Pi)$. Its endpoint Hamiltonian is therefore at most
+$2H_\infty$. Uniform rewiring within this endpoint format also keeps
+the inverse-size ceiling. This control family is not asserted to be
+QMA-hard, and the conclusion is not a general joint-gadget no-go.
+
+\subsection{Resources and the iteration hypothesis}
+
+For a $d$-regular multigraph presentation, the literal length-$r$ path
+list has $Nd^r$ positive contractions with coefficients $1/(Nd^r)$,
+so its normalized mass is one. Grouping equal endpoint checks gives
+at most $N^2$ weighted atoms, with coefficient
+$N^{-1}(T^r)_{uv}$. This changes neither the operator nor its mass.
+The weighted endpoint graph can have growing degree despite constant
+locality.
+
+A fresh compiler iteration needs a separate proof. When endpoint
+labels are different axes of one qubit, the emitted atom is $I/2$.
+Its reflection is zero, rather than the latent unitary $O_uO_v$.
+Thus reapplying the word compiler to those emitted positive terms
+does not automatically retain \eqref{eq:jpc-telescoping}. The ceiling
+above concerns direct words of the original walk and the stated
+endpoint format.
+
+There is also no contradiction with the accepted clause-index
+expander amplifier. Consecutive graph edges follow the oriented-edge
+process $(u,v)\mapsto(v,w)$. This process is not reversible, and its
+one-step mean-zero singular norm is one: it maps $f(u,v)=g(u)$ to
+$g(v)$ without changing its stationary $L^2$ norm. Vertex expansion
+does not supply the absolute clause-index mixing hypothesis used by
+the earlier amplification theorem.
+
+\subsection{Additive support growth has a mixing cost}
+
+Let a reversible index transition have stationary law $\pi$, spectral
+gap $\gamma=1-\lambda_2(T)$, and source supports $S_i$. Put
+\[
+ p_x=\Pr_{i\sim\pi}[x\in S_i],\qquad
+ \mathcal V=\sum_xp_x(1-p_x).
+\]
+Poincare's inequality for each support indicator, summed over physical
+sites, gives the exact bound
+\begin{equation}
+ \boxed{\gamma\mathcal V\le
+ \frac12\sum_{i,j}\pi_iT_{ij}|S_i\triangle S_j|.}
+ \label{eq:jpc-support-poincare}
+\end{equation}
+Indeed the variance of the $x$-indicator is $p_x(1-p_x)$, and its
+Dirichlet form counts transitions changing that indicator.
+
+If every support has size $k$ and every allowed pair has union size
+at most $k+c$, then
+\begin{equation}
+ \gamma\left(k-\sum_xp_x^2\right)\le c.
+ \label{eq:jpc-overlap-cost}
+\end{equation}
+If also $p_x\le\alpha<1$, it follows that
+$\gamma\le c/[k(1-\alpha)]$. The two-sided mixing parameter satisfies
+$1-\mu\le\gamma$ and obeys the same upper bound.
+
+Thus a genuinely joint quadratic atom can be only $(k+c)$-local on
+sufficiently overlapping pairs, but constant mixing and constant
+additive support growth are incompatible for distributed growing
+supports. A large common support core is the stated exception. In
+the weak-mixing regime, the tuned quadratic's certified small-energy
+slope $2/(1+\mu)$ is then at most $1+O(c/k)$. This limits that
+mixing-based certificate, not the actual gain of every Hamiltonian.
+
+The positive-product word does not share the full reflection word's
+cancellation: its expansion contains selected edge subwords with many
+separate runs, each retaining its own endpoints. On a self-avoiding
+path, most coefficient mass has an increasing number of such endpoints.
+No constant-support replacement of those components is supplied here.
+The general locality reset remains unresolved.
+
+\paragraph{Exact cancellation of entangling edge unitaries.}
+There is a further restriction when graph vertices are distinct physical
+registers. For disjoint $A,B,C$, suppose
+\[
+ U_{AB}U_{BC}=V_{AC}\otimes I_B.
+\]
+Conjugating an arbitrary $A$-operator shows that its image under $U_{AB}$
+lies in both the $AB$ and $AC$ algebras, hence in $A$ alone.
+An automorphism of the full $A$ matrix algebra is implemented by a local
+unitary. Therefore
+\[
+ U_{AB}=X_A\otimes Y_B,\qquad
+ U_{BC}=Y_B^\dagger\otimes Z_C,\qquad
+ V_{AC}=X_A\otimes Z_C.
+\]
+Thus exact removal of the middle register cannot use entangling edge
+unitaries. On a connected simple graph with at least three distinct
+physical vertices, if every length-two path has this cancellation and
+edge unitaries are Hermitian, incident local factors agree up to signs.
+Every edge is then $s_{uv}O_u\otimes O_v$ for one fixed local involution
+$O_v$ per vertex, so all edge checks commute. An isolated edge is a
+vacuous exception. The reused-qubit operator-label construction above
+falls outside the distinct-physical-vertex premise. Approximate or
+code-restricted cancellation is not covered.
+
+

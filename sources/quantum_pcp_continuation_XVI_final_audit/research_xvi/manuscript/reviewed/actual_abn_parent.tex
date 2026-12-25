@@ -1,0 +1,348 @@
+% Author: Agents operated from Codex.
+% Integration of the independently reconstructed mathematical packet.
+\begingroup
+\providecommand{\Id}{\mathrm I}
+\providecommand{\wt}{\operatorname{wt}}
+\providecommand{\ket}[1]{\lvert #1\rangle}
+\providecommand{\bra}[1]{\langle #1\rvert}
+\providecommand{\proj}[1]{\ket{#1}\bra{#1}}
+\providecommand{\F}{\mathbb F_2}
+\providecommand{\E}{\mathbb E}
+\providecommand{\cC}{\mathcal C}
+\section{The actual ABN parent and the one-wire benchmark}
+
+The construction in this section is the actual tensor-network parent of
+Anshu--Breuckmann--Nguyen \cite{xvi-abn24}. The new estimates below were
+independently reconstructed before comparison with their original checkers.
+
+Write \(\Phi=\proj{\Phi_I}\), where
+\(\ket{\Phi_I}=(\ket{00}+\ket{11})/\sqrt2\), and set
+\[
+ Q=\Phi+\delta(\Id-\Phi),\qquad
+ \Lambda=\delta\Phi+(\Id-\Phi),\qquad \Lambda Q=\delta\Id.
+\]
+Here \(0<\delta\le1\). A raw gate term is the Choi rejection projector
+filtered on both sides by every shifted-pair \(\Lambda\) intersecting it.
+For such a positive contraction \(h\), let \(p=\supp(h)\) denote its
+orthogonal support projector. Then \(0\preceq h\preceq p\preceq\Id\), but
+\(h\ne p\) in general. We use
+\[
+ H_{\rm raw}=\sum_a h_a,\qquad H_{\rm proj}=\sum_a p_a,
+ \qquad K_{\rm kind}=H_{\rm kind}/M.
+\]
+The exact term count \(M\) is part of each statement.
+
+For a depth-\(D\) identity wire in physical order
+\(a_0,b_1,a_1,\ldots,b_D,a_D\), let
+\(R_t=(a_{t-1},b_t)\). The actual terms are
+\begin{align*}
+ h_0&=\Lambda_1\proj1_{a_0}\Lambda_1,\\
+ h_t&=\Lambda_t\Lambda_{t+1}
+       (\Id-\Phi_{b_t,a_t})\Lambda_t\Lambda_{t+1},
+       &&1\le t<D,\\
+ h_D&=\Lambda_D(\Id-\Phi_{b_D,a_D})\Lambda_D.
+\end{align*}
+Thus \(M=D+1\). The fully initialized ground state is unique.
+
+Let \(G=\F^2\) label the Paulis modulo phase, with
+\(q_0=1\), \(q_g=\delta\) for \(g\ne0\),
+\(Z=1+3\delta^2\), and
+\(\ket q=Z^{-1/2}\sum_gq_g\ket g\).
+ABN's controlled noisy-circuit rotation gives the product-record ground
+state \(\ket q^{\otimes D}\ket0\). An interior identity term has four
+blocks \(g+h=s\), each a diagonal filtering of \(\Id-J_4/4\).
+Its kernel vector in block \(s\) has amplitudes \(q_gq_{g+s}\).
+Consequently its support projector dominates
+\(A_t=(\Id-\mathrm{SWAP}_{t,t+1})/2\), and its raw version dominates
+\(\delta^2A_t\). The last term has nonzero eigenvalues
+\(1,1,Z/4\) and kernel \(\ket q\).
+
+\begin{proposition}[Audited one-wire bounds]
+Let \(\Omega\) be the normalized ground state and
+\(B=\proj0_{a_D}\) the physical output penalty. Then
+\begin{align}
+ H_{\rm raw}&\succeq
+ \frac{\delta^4}{4D(D+1)}(\Id-\proj\Omega),
+ &H_{\rm proj}&\succeq
+ \frac{\delta^2}{4D(D+1)}(\Id-\proj\Omega),\label{eq:xvi-abn-wiregap}\\
+ \beta:=\bra\Omega B\ket\Omega
+ &=\frac{1+((1-\delta^2)/(1+3\delta^2))^D}{2}.
+ \label{eq:xvi-abn-wirebeta}
+\end{align}
+If a density matrix has \(\Tr(\rho B)\le e<\beta\), its ground-state
+overlap is at most
+\[
+ F_{\max}(e)=
+ \bigl(\sqrt{\beta e}+\sqrt{(1-\beta)(1-e)}\bigr)^2.
+\]
+Its parent energy is therefore at least the corresponding coefficient in
+\eqref{eq:xvi-abn-wiregap} times \(1-F_{\max}(e)\), or that quantity divided by
+\(D+1\) for normalized energy.
+\end{proposition}
+
+\begin{proof}
+For \(P_j=\Id-\proj q_j\), a swap telescope gives
+\[
+ \langle P_j\rangle\le(D-j+1)
+ \left(\langle P_D\rangle+4\sum_{t=j}^{D-1}\langle A_t\rangle\right).
+\]
+One may use
+\(S_{D-1}\cdots S_j-\Id
+=\sum_t S_{D-1}\cdots S_{t+1}(S_t-\Id)\);
+there is no right suffix acting on the test vector. Summing proves
+propagation gaps
+\(\gamma_r=\delta^2/[2D(D+1)]\) and
+\(\gamma_p=1/[2D(D+1)]\).
+
+The actual input term has nonzero eigenvalues
+\(1,(1+\delta^2)/2\). Its support projector, compressed into the
+propagation kernel, has the single nonzero logical eigenvalue
+\[
+ \alpha=\frac{2\delta^2(3+\delta^2)}{(1+\delta^2)(1+3\delta^2)}
+ \ge\delta^2.
+\]
+The raw input compression is \(4\delta^2/Z\). The two-projector
+principal-angle calculation gives a gap at least
+\(\gamma b\alpha/(\gamma+b)\), where
+\(b_r=(1+\delta^2)/2\) and \(b_p=1\). This implies
+\eqref{eq:xvi-abn-wiregap}. Independent record X-components have probability
+\(\epsilon=2\delta^2/Z\); their parity gives \eqref{eq:xvi-abn-wirebeta}.
+The overlap bound is Cauchy--Schwarz in the two physical output sectors.
+\end{proof}
+
+\paragraph{Boundary-floor caution.}
+Even after deleting the input and all earlier propagation, fixing the
+last physical output to \(\ket1\) leaves raw energy at least
+\[
+ \frac{3(1+\delta^2)-\sqrt{9-14\delta^2+9\delta^4}}8,
+\]
+and projector energy at least \(2\delta^2/Z\). The corresponding
+additive-output floors are also present without a computation. Such bounds
+must not be cited as a YES/NO promise-gap separation.
+
+\section{Fanout: the low-energy state and its exact scope}
+
+At macrolevel \(\ell\), each active control creates two fresh children
+by two CNOT layers. All unused locations are single-qubit identities and
+there is one final identity layer. With \(n=3^L\) and \(D=2L+1\),
+there are \(n-1\) CNOTs, \(Dn-(n-1)\) propagation terms, and \(n\)
+input terms. Hence \(M=Dn+1\), with maximum locality eight.
+
+A node at level \(\ell\) owns its two control record errors \(r_1,r_2\)
+and all \(2\ell\) errors accumulated on each fresh target. Let \(A,B\)
+be the two target parities. Its outputs are exactly
+\[
+ u+r_1+r_2,\qquad u+r_1+A,\qquad u+r_1+r_2+B
+ \quad\text{in }\F.
+\]
+These node blocks have size \(4\ell+2\). Together with the final leaf
+records they partition all \(nD\) faults; in particular pre-activation
+identity errors are not shared between node blocks.
+
+Let \(F\) be recursive ternary majority and let
+\(p=2D\epsilon\), \(\epsilon=2\delta^2/Z\). For \(p\le1/12\),
+the subtree error recurrence \(r_h\le p+3r_{h-1}^2\) yields
+\(r_h\le2p\). For a fixed leaf, pivotality requires disagreement of
+the two off-path child decoders at every ancestor. The common input bit
+cancels in each disagreement. An ancestor event depends only on its own
+node block and its off-path subtrees, so these events along the path depend
+on disjoint independent variables. Each probability is at most \(5p\),
+giving
+\[
+ \sum_j\Pr(E_j)\le(15p)^L.
+\]
+Flipping the first root record complements every final output, so oddness
+of \(F\) gives
+\(\alpha:=\Pr(F=1)=\epsilon+(1-2\epsilon)r\ge\epsilon\), while
+\(\alpha\le2p\).
+
+\begin{proposition}[Audited physical fanout certificate]
+The physical state
+\(\ket{\psi_{\rm bad}}=P_F\ket\Omega/\sqrt\alpha\) satisfies
+\begin{align*}
+ \langle H_{\rm raw}\rangle
+ &=\frac{\epsilon}{2\alpha}\sum_j\Pr(E_j),&
+ \langle H_{\rm proj}\rangle
+ &=\frac{\epsilon(1-\epsilon)}\alpha\sum_j\Pr(E_j).
+\end{align*}
+For the output wire that always follows the original control,
+\[
+ \langle\psi_{\rm bad}|\proj0|\psi_{\rm bad}\rangle
+ \le114D^2\epsilon,
+ \qquad
+ \langle\Omega|\proj0|\Omega\rangle\ge1-D\epsilon.
+\]
+In particular, choosing \(\delta=1/(20D^2)\) gives
+\[
+ \langle H_{\rm raw}\rangle\le\frac12
+ \left(\frac3{20D^3}\right)^L,
+ \qquad
+ \langle H_{\rm proj}\rangle\le
+ \left(\frac3{20D^3}\right)^L,
+\]
+and bad-state correct-output probability at most \(0.57/D^2\).
+\end{proposition}
+
+\begin{proof}
+Every nonfinal term is physically disjoint from the output column, so
+conditioning preserves its kernel. A final record has raw matrix
+\(L(\Id-J_4/4)L\). On a pivotal restriction the predicate selects two
+of the four record labels, yielding the exact form \(\delta^2/Z=\epsilon/2\).
+The support-projector form is the variance \(\epsilon(1-\epsilon)\).
+
+Set \(C=r_1+r_2\) at the first macrolevel. On \(r_1=r_2=0\), the
+three child decoder errors are independent and each at most \(3p\).
+The majority-failure probability is at most \(27p^2\); the alternative
+\(r_1=r_2=1\) costs \(\epsilon^2\). Thus
+\(\Pr(F=1,C=0)\le28p^2\). On \(C=1\), making the chosen control
+leaf zero requires a later error on that wire. Those errors are independent
+of \(C\), so the additional probability is at most \(2D\epsilon^2\).
+Divide by \(\alpha\ge\epsilon\).
+\end{proof}
+
+The ground overlap is \(\alpha\); orthogonalizing the trial state costs
+exactly \(1/(1-\alpha)\). Thus the global parent gap can be
+\(\exp[-\Omega(D\log D)]\), which is superpolynomially small in
+\(N=n(2D+1)\), not exponentially small in \(N\). The construction is
+unprotected against one early root fault and is compatible with ABN's
+adversarial-fault interpretation. The output penalty itself is only bounded
+here by a polynomially small quantity: the parent-energy upper bound must
+not be converted into a claim of superpolynomially small
+\(\lambda_{\min}(K+B)\).
+
+\section{The bounded-spread all-state comparison}
+
+\begin{theorem}[Audited comparison with explicit uniform hypotheses]
+Consider a Clifford circuit of gate arity at most \(k\), with \(D\) record
+layers and a final single-qubit identity layer. All filters use the same
+\(0<\delta\le1\). For every contiguous layer interval, assume that
+forward conjugation of every single-site Pauli has weight at most \(w\)
+and backward conjugation has weight at most \(b\). Then
+\begin{equation}
+ H_{\rm ref}\otimes\Id_{\rm ref}
+ \preceq C_{\rm sp}V^\dagger H_{\rm prop,raw}V,
+ \quad
+ H_{\rm ref}=\sum_{j=1}^{nD}(\Id-\proj q_j),
+ \quad
+ C_{\rm sp}=12k4^kbwD^2\delta^{-(4k+4w+2)}.
+ \label{eq:xvi-abn-spread}
+\end{equation}
+The same conservative bound holds for the support-projector parent.
+The unnormalized propagation gap is at least \(1/C_{\rm sp}\).
+\end{theorem}
+
+\begin{proof}
+In the rotated record basis, an arity-\(a\) Clifford gate permits
+\((x,y)\mapsto(x+r,y+Cr)\), \(r\ne0\). The ground-state transform
+with \(\pi(c)=\prod_jq_{c_j}^2/Z\) gives rates
+\[
+ R(c,c')=\frac{\delta^{4a}}{4^a q(c_{\rm loc})^2}
+ \ge\frac{\delta^{4k}}{4^k}.
+\]
+The final identity refresh rate \(\delta^2/(4q_g^2)\) has the same
+lower bound. Reference heat-bath rates are at most one.
+
+Route a reference update by introducing its Pauli at its gate, carrying
+it forward, removing it from each current layer while adding its image in
+the next, and erasing the last carry by final refreshes. The endpoint is
+the single intended record change. Every full carry is the image of one
+single-site Pauli through an interval, so has weight at most \(w\).
+During a partial layer the old and new carries each have weight at most
+\(w\): disjoint gate outputs make the partial new carry a restriction of
+the complete new carry. The path length is at most \(Dw\), and at most
+\(1+2w\) records differ from the original configuration. Therefore
+\[
+ \frac{\pi(c)}{\pi(z)}\le\delta^{-2(1+2w)}.
+\]
+
+Fix an oriented actual edge at one gate. If a source Pauli reaches an input
+qubit of this gate, it anticommutes there with \(X\) or \(Z\).
+Pulling that test Pauli backward preserves anticommutation, so the source
+site lies in one of at most \(2k\) backward supports. There are at most
+\(2kb\) possible source sites per earlier layer and hence at most
+\(6kbD\) source site/Pauli patterns. For a fixed pattern, the path increments
+are independent of the background configuration. The current configuration
+and path prefix uniquely recover the original configuration. Thus this is
+also a bound on the number of reference transitions using the fixed edge.
+
+The weighted congestion is at most
+\[
+ 6k4^kbwD^2\delta^{-(4k+4w+2)}.
+\]
+Path Cauchy--Schwarz proves the Dirichlet-form comparison; the displayed
+constant in \eqref{eq:xvi-abn-spread} includes an extra factor two. The proof uses
+only sums of squared norms and therefore applies to complex Hilbert-space
+valued functions \(F(c)\). Writing an arbitrary quantum vector as
+\(\sum_c\sqrt{\pi(c)}\ket c F(c)\) proves the full operator inequality,
+not only a statement about diagonal changes to one ground state.
+\end{proof}
+
+\paragraph{Normalization and frame corrections.}
+The width independence above concerns the unnormalized sum. Dividing the
+parent by \(M\) divides its spectral-gap lower bound by \(M\).
+For source checks \(H_C=\sum_a\Pi_a\) of weight at most \(k_{\rm in}\)
+and incidence at most \(\Delta\), the teleported operator on the rotated
+final register is \emph{the original input-frame operator} \(H_C^{\rm ref}\).
+It is not \(UH_CU^\dagger\). Indeed \(V\) applies the noisy circuit
+\(W(c)\) to this reference register, and \(W(0)=U\). The physical ideal
+code image is \(U\cC\).
+
+The exact input compression and the elementary good/bad decomposition give
+\begin{align}
+ H_C^{\rm ref}&\preceq
+ 3\Delta C_{\rm sp}\delta^{-2k_{\rm in}}H_{\rm parent}',\label{eq:xvi-abn-codecompare}\\
+ N_{\rm err}&\preceq6nD\delta^2\Id+2C_{\rm sp}H_{\rm prop}'.
+ \label{eq:xvi-abn-errcount}
+\end{align}
+If
+\(H_C/m\succeq\kappa a(\Id-\Pi_{\cC_{\le an}})\), the two good
+projectors in \eqref{eq:xvi-abn-codecompare}--\eqref{eq:xvi-abn-errcount} commute, because
+one acts on the reference system and one on records. Their joint range
+maps into \((U\cC)_{\le w(a+s)n}\). For energy \(E\) this yields
+\[
+ \Tr\bigl(\rho_{\rm out}\Pi_{(U\cC)_{\le w(a+s)n}}\bigr)
+ \ge1-
+ \frac{3\Delta C_{\rm sp}\delta^{-2k_{\rm in}}E}{\kappa ma}
+ -\frac{6D\delta^2}{s}-\frac{2C_{\rm sp}E}{sn}.
+\]
+For normalized energy substitute \(E=Me\) with the actual gate and input
+term count. When \(m=\Theta(n)\), the resulting code-validity estimate has
+no hidden width loss. It is not a local acceptance test for an arbitrary
+logical computation.
+
+\paragraph{A fixed number of exceptional layers.}
+ABN Lemma 4.14 implies, as an all-state operator inequality,
+\[
+ \sum_{\rm in}P_j\preceq
+ k\delta^{-8k}\left(h'_{\rm gate}+\sum_{\rm out}P_j\right).
+\]
+Partition records into disjoint Clifford segments ending at the input
+records of successive exceptions; the last segment ends at the final
+identity layer. Artificial end pins and the preceding inequality give
+\(S_i\preceq C_{\rm sp}k\delta^{-8k}(E_i+S_{i+1})\), with
+\(S_r\preceq4C_{\rm sp}E_r\). Hence, for
+\(A=4C_{\rm sp}k\delta^{-8k}\ge1\),
+\[
+ H_{\rm ref}\preceq(r+1)A^{r+1}H_{\rm prop}'.
+\]
+For fixed \(r,k,w,b\), this is polynomial in \(D,\delta^{-1}\).
+For physical neighborhoods, non-Clifford propagated errors need a separate
+operator-support bound. A coarse sufficient bound is
+\(W\le(2w)^{r+1}k^r\); the union of forward images of \(X,Z\) bounds
+the support of a general operator through a Clifford segment.
+
+
+\paragraph{Independent finite coverage.}
+The fresh audit directly reconstructed twelve identity-wire physical
+matrices and a 21-qubit conditioned fanout state, including both raw and
+support-projector final-energy factors. Ten small full fanout distributions
+confirmed the ancestor-event factorization. For the bounded-spread proof,
+442,368 oriented reference transitions were exhausted using Clifford
+actions derived from actual CNOT, Hadamard, and phase-gate matrices.
+The checks include weighted congestion and complex vector-valued
+Dirichlet forms, rather than merely fitting small spectral gaps.
+Bell-state input comparisons and five actual non-Clifford-gate operator
+inequalities were also checked. All analytic and result freezes preceded
+access to the authors' implementations. Finite coverage does not supply
+a hard universal computation with the required bounded spread.
+\endgroup

@@ -1,0 +1,163 @@
+\chapterx{Finite oscillator grids}{Phase checks and adversarial inputs on finite grids}
+\tagline{C924\quad A numerical diagnostic of the C921 entrance and controlled action}
+
+A finite number register cannot distinguish oscillator numbers differing by its modulus. This exact obstruction motivates a numerical question. How well do the momentum check and position taper suppress an input chosen specifically to pass the entrance? A separate check tests the scalar phases that become relative phases under control.
+
+We use grids of \(M=256,512\) positions per mode and a six-bit number register for the one-mode entrance. Both grids are far smaller than the sufficient sizes in C921. The identities below specify what is measured. The numerical estimates use complex double precision without interval certification. They provide no asymptotic error estimate.
+
+\subsection{One mode and the modular ambiguity}
+
+Use integers \(-M/2,\ldots,M/2-1\) represented modulo \(M\), with \(x_j=\Delta j\) and \(\Delta=\sqrt{2\pi/M}\). Let \(J_1\) embed each grid basis vector as the normalized indicator of its width-\(\Delta\) bin centered at \(x_j\). For the normalized real Hermite functions distinguish samples and projections,
+\[
+ s_n(j)=\sqrt{\Delta}\,h_n(x_j),\qquad
+ q_n(j)=(J_1^*h_n)(j)
+     =\Delta^{-1/2}\int_{x_j-\Delta/2}^{x_j+\Delta/2}h_n(x)\,dx.
+\]
+Use \(h_0(x)=\pi^{-1/4}e^{-x^2/2}\), \(h_1(x)=\sqrt2\,x h_0(x)\) and
+\[
+ h_{n+1}(x)=\sqrt{\frac{2}{n+1}}\,x h_n(x)
+                     -\sqrt{\frac n{n+1}}\,h_{n-1}(x),
+\]
+obtained by adding the raising and lowering identities of C921. Evaluate the integrals by 24-point Gauss--Legendre quadrature per bin and compare with 12 points. Normalize each tested sample individually. We never renormalize a successful branch.
+
+Let \(Q=64\) and accept residues \(r=0,2\). The controlled powers use angles \(\theta_\ell=2\pi 2^\ell/Q\), \(0\le\ell\le5\), with negative number evolution \(e^{-i\theta_\ell N}\). For the normalized negative-sign Fourier matrix \(F_M\) put
+\[
+ D_x(a)=\operatorname{diag}_j e^{-iax_j^2/2},\qquad
+ D_p(a)=F_M^*D_x(a)F_M .
+\]
+The finite power at angle \(\theta=\theta_\ell\) uses four equal steps of the C921 shear factorization,
+\[
+ L_\ell=e^{i\theta/2}
+ \left[D_x\bigl(\tan(\theta/8)\bigr)D_p\bigl(\sin(\theta/4)\bigr)
+                     D_x\bigl(\tan(\theta/8)\bigr)\right]^4 .
+\]
+The scalar cancels the oscillator zero-point contribution. With powers applied in increasing \(\ell\), the positive-sign label transform gives the block
+\[
+ \begin{aligned}
+ A_r
+ &=\frac1Q\sum_{a=0}^{Q-1}e^{2\pi i r a/Q}
+                 L_5^{a_5}\cdots L_0^{a_0}\\
+ &=\frac{\Id+e^{ir\theta_5}L_5}{2}\cdots
+                         \frac{\Id+e^{ir\theta_0}L_0}{2},
+ \end{aligned}
+\]
+where \(a_\ell\) are the binary digits of \(a\). Expansion gives this equality in the indicated order without any commutation assumption on finite-grid powers. The calculation compares the ordered product to the direct 64-term sum on the test columns.
+
+In the exact oscillator model the control word \(a\) contributes the phase \(e^{-2\pi ian/Q}\) on \(h_n\). The sum for label \(r\) is one for \(n\equiv r\pmod Q\) and zero otherwise. Thus numbers \(64,66\) pass exactly like \(0,2\) in that model. This ambiguity occurs at every finite modulus with an accepted residue on the untruncated oscillator spectrum.
+
+\boxnote{A plain modular estimate cannot exclude high energy on arbitrary inputs. The exact alias identity concerns the oscillator. The agreement of particular grid samples with it is a separate numerical observation.}
+
+\notehead{A phase control at the vacuum}
+Omitting every scalar correction contributes \(e^{-\pi ia/Q}\) to the ideal vacuum calculation. By the finite geometric series the resulting label-zero probability is
+\[
+ \left|\frac1Q\sum_{a=0}^{Q-1}e^{-\pi ia/Q}\right|^2
+        =\frac1{[Q\sin(\pi/(2Q))]^2}
+        \simeq 0.405366124583193 .
+\]
+The correct scalar gives probability one in the ideal model. The finite negative control removes each included scalar once and retains the same ordering. Its two observed probabilities differ from the displayed prediction by less than \(6\cdot10^{-16}\).
+
+\subsection{Maximization over adversarial subspaces}
+
+Use the cutoff and two checks
+\[
+ \begin{aligned}
+ m_0&=\left\lfloor\sqrt M\,Q^{1/4}/2\right\rfloor,\qquad
+ P=F_M^*\one_{\{\abs j\le m_0\}}F_M,\\
+ T_{jj}&=\begin{cases}
+ \cos(\pi j/(2m_0)),&\abs j\le m_0,\\
+ 0,&\abs j>m_0 .
+ \end{cases}
+ \end{aligned}
+\]
+The values of \(m_0\) are \(22,32\), respectively. Compare \(C=\Id,P,T,TP\), with momentum checked first in the joint case. For \(L_r^{(C)}=A_r C\) the success probability on a unit input \(v\) is \(\bra v G_C\ket v\), where
+\[
+                   G_C=\sum_{r=0,2}(L_r^{(C)})^*L_r^{(C)}.
+\]
+Use two different orthogonal complements,
+\[
+ \mathcal W_{\rm out}=\operatorname{span}\{q_0,q_2\}^{\perp},\qquad
+ \mathcal W_{\rm high}=\operatorname{span}\{q_0,\ldots,q_{63}\}^{\perp}.
+\]
+The first excludes the legal projections. The second excludes all first 64 projected columns, including low numbers with unaccepted residues. These subspaces define diagnostic input classes only.
+
+For an isometry \(W\) onto either complement the maximum success is
+\(\lambda_{\max}(W^*G_CW)\), by the variational principle. Use a complete real QR decomposition of the projected columns and take the remaining columns for \(W\). In exact arithmetic the first 64 projections are independent. A vanishing real combination would give a polynomial of degree at most 63 times a positive Gaussian integrating to zero in every bin. Unless identically zero the polynomial would have an interior root in each bin, more than its degree permits. Separate real and imaginary parts for complex combinations. For each numerical extremizer check the eigenvector residual in the reduced space, the original orthogonality constraints and the norm.
+
+\notehead{An error norm including the outgoing bins}
+Let \(E_1f\) have blocks \(h_r\langle h_r,f\rangle\) for \(r=0,2\). The error of the successful map against \(E_1J_1\) has continuum blocks
+\[
+       J_1 L_r^{(C)}-h_r q_r^* .
+\]
+Since \(J_1^* h_r=q_r\) and \(\norm{h_r}=1\), the exact Gram matrix of this error is
+\[
+ H_C=G_C+\sum_{r=0,2}
+          \left(q_r q_r^*-z_r q_r^*-q_r z_r^*\right),
+             \qquad z_r=(L_r^{(C)})^*q_r .
+\]
+The full operator error is \(\sqrt{\lambda_{\max}(H_C)}\). Projecting the output back onto the bins before evaluating the difference would discard part of this norm. Separately, writing \(Q_{\rm leg}=[q_0\ q_2]\), the legal projection loss is
+\[
+     \sqrt{1-\lambda_{\min}(Q_{\rm leg}^*Q_{\rm leg})},
+\]
+by maximizing the squared lost norm over the two continuum basis coefficients. Quadrature enters both continuum comparisons through the \(q_r\).
+
+\subsection{A two-mode relative phase}
+
+Choose \(k=3\) so the occupation sectors are \(m=1,3\). Put
+\[
+ \begin{aligned}
+ D(\alpha)&=\operatorname{diag}(e^{i\alpha},e^{-i\alpha}),\qquad
+ R(t)=\begin{pmatrix}\cos t&-\sin t\\ \sin t&\cos t\end{pmatrix},\\
+ V&=D(\pi/7)R(\pi/5)D(-\pi/9),\qquad U=e^{i\pi/11}V .
+ \end{aligned}
+\]
+Both sectors require the same factor \(e^{3\pi i/11}\) multiplying \(\Sym^m(V)\). To compute the reference action directly, let \(i\) denote the occupation of the first mode and expand
+\[
+                    (V_{00}x+V_{10}y)^i(V_{01}x+V_{11}y)^{m-i}.
+\]
+The coefficient of \(x^jy^{m-j}\) times \(\sqrt{\binom mi/\binom mj}\) gives entry \(j,i\) of \(\Sym^m(V)\). Indeed normalized occupation monomials are \(x^iy^{m-i}/\sqrt{i!(m-i)!}\). Check the small resulting matrices for unitarity and include the common phase.
+
+Apply the right diagonal, the three real shears and then the left diagonal to each of the six normalized tensor sample columns. For \(D(\alpha)\) the number angles are \(-\alpha,+\alpha\) in the negative-sign convention. The first and third shears transform the first coordinate with coefficient \(-\tan(t/2)\). The middle shear transforms the second with coefficient \(\sin t\). In each case Fourier transform the specified coordinate, multiply by \(e^{-icpx}\) with \(c\) the coefficient, \(p\) the transformed coordinate and \(x\) the other coordinate, and transform back. The calculation uses \(M\)-by-\(M\) amplitude arrays and avoids forming a square operator on all \(M^2\) positions.
+
+Include the phase on the active branch and compare to the polynomial action on sampled columns. As a negative control omit just \(e^{3\pi i/11}\) in the grid action. The ideal overlap with the target then becomes \(e^{-3\pi i/11}\) and the active vector distance is
+\[
+                   \abs{1-e^{3\pi i/11}}\simeq0.830830026004 .
+\]
+On a balanced controlled input with identical data in both branches the difference in the inactive branch vanishes. The distance is therefore divided by \(\sqrt2\), giving \(0.587485545401\) for this negative control. We make no optimization over a free phase. The two-mode comparison uses sampled functions on both sides and can miss the continuum projection loss.
+
+\subsection{Measured values and limits}
+
+The first four probability columns are for individual normalized samples. The next two are the maxima on \(\mathcal W_{\rm out}\) and \(\mathcal W_{\rm high}\). The last column is the full map error in operator norm. All entries are rounded, including those displayed as one. The check \(I\) leaves the input unchanged.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rc rrrr rr r@{}}
+\toprule
+&&\multicolumn{4}{c}{Sample success probability}&\multicolumn{2}{c}{Maximum success}&\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-8}
+\(M\)&\(C\)&\(n=0\)&\(n=2\)&\(n=64\)&\(n=66\)&Outside&High only&Error\\
+\midrule
+256&\(I\) &1&1&1&1&1&1&1\\
+   &\(P\) &0.999999&0.999604&0.073494&0.070844&0.380013&0.271133&0.616454\\
+   &\(T\) &0.906217&0.578427&0.029532&0.029096&0.190579&0.135937&0.436554\\
+   &\(TP\)&0.906212&0.577830&\(5.100\cdot10^{-6}\)&\(3.432\cdot10^{-6}\)&0.025587&\(9.103\cdot10^{-5}\)&0.309028\\
+\midrule
+512&\(I\) &1&1&1&1&1&1&1\\
+   &\(P\) &0.999999&0.999749&0.076451&0.076536&0.395780&0.306657&0.629111\\
+   &\(T\) &0.910859&0.596890&0.031215&0.030691&0.195947&0.139825&0.442660\\
+   &\(TP\)&0.910856&0.596503&\(1.686\cdot10^{-6}\)&\(1.146\cdot10^{-7}\)&0.023059&\(6.914\cdot10^{-5}\)&0.292329\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The two high sample columns understate the adversarial probability after both checks. At \(M=512\) their largest success was about \(1.69\cdot10^{-6}\), while maximization on \(\mathcal W_{\rm high}\) gave \(6.91\cdot10^{-5}\). The sampled aliases themselves are not assumed to satisfy the projected-column constraints. The maximum on \(\mathcal W_{\rm out}\) is larger still. The joint check also reduces completeness at these scales, particularly on number two.
+
+\notehead{Predictions fixed before measurement}
+On each grid the prescribed tolerance was \(10^{-7}\) for bare sampled vector errors, the vacuum scalar prediction, active two-mode errors and the omitted-phase distance prediction. Bare alias samples and the high-only optimum were expected above \(0.99\). For the joint check the predicted high-only maximum was below \(0.4\), full error below \(0.8\) and both legal sample probabilities above \(0.25\). All predictions passed. No threshold was imposed on either partial check.
+
+\notehead{Numerical cross-checks}
+The 24-versus-12 quadrature differences in Frobenius norm were below \(5.5\cdot10^{-15}\). Reduced extremizer and constraint residuals were below \(1.5\cdot10^{-15}\). The direct control sum and the ordered product differed by less than \(1.1\cdot10^{-15}\) on the test columns, with bare sampled vector errors below \(5.1\cdot10^{-14}\). The legal projection losses were \(0.074539\) and \(0.052747\), far larger than the sampled errors. Correct active two-mode errors were below \(2.9\cdot10^{-15}\), and the omitted-phase distances were within \(2\cdot10^{-15}\) of the prediction.
+
+Two sequential runs using Python 3.12.16, NumPy 2.3.5 and one OpenBLAS 0.3.30 thread produced identical result bytes. Peak resident sizes were \(94{,}089{,}216\) and \(94{,}093{,}312\) bytes, both below the \(400\) MB budget. Floating-point values and eigenvector bases can vary between libraries. Tiny negative eigenvalues and probabilities slightly above one in the unrounded results reflect roundoff. Residuals check numerical consistency and give no interval bounds on the extremal spectrum.
+
+The two mesh sizes establish no monotonicity under refinement. These data test implementation choices in the entrance and the controlled action. The analytic C921 bounds still depend on their full scale assumptions, and the diagnostic gives no Hamiltonian energy estimate.

@@ -1,0 +1,370 @@
+% Credit: Agents operated from Codex.
+\section{All-angle quadratic comparison for symmetric pair constraints}
+\label{xviii-pairwise-rounding}
+
+\paragraph{Outcome and scope.}
+For paired two-local parity constraints built from the canonical
+acceptance states, a fixed overlap bound $\gamma_i\le g<1$ implies
+\[
+ E_Q\ge c_{\rm pair}(g)E_C^2,\qquad
+ c_{\rm pair}(g)=\frac{2(1-g)^3(1+g)}{1+g^2}>0.
+\]
+The normalization below gives classical cost one half per violated
+paired edge.  The comparison allows nonuniform overlaps, arbitrary
+nonnegative edge weights, and arbitrary graph degree.  Unary pins
+also admit a size-independent quadratic comparison.  A
+polynomial-size semidefinite program decides the resulting
+negligible-YES versus constant-NO quantum promise in polynomial
+time, with the explicit separation stated below.  This does not
+compute an optimal classical assignment, settle general monotone
+predicates of arity at least three, or resolve quantum PCP.
+
+\subsection{Canonical data, paired clauses, and exact normalization}
+At site $i$, fix the real, nonnegative phase convention
+\[
+ u_i^0=|0\rangle,\qquad
+ u_i^1=\gamma_i|0\rangle+s_i|1\rangle,
+ \qquad s_i=\sqrt{1-\gamma_i^2},\quad 0\le\gamma_i\le g<1,
+ \qquad r_i^a=I-|u_i^a\rangle\langle u_i^a|.
+\]
+Let $K_i=[u_i^0\ u_i^1]$.  Each edge $e=(i,j)$ joins distinct
+sites and has a preferred classical parity $b_e\in\{0,1\}$.
+Define the paired quantum edge operator
+\begin{equation}
+ h_e=\frac12\sum_{a=0}^1
+ r_i^a r_j^{\,a\oplus(1-b_e)}.
+ \label{eq:xviii-pair-1}
+\end{equation}
+For $b_e=1$, this is
+$(r_i^0r_j^0+r_i^1r_j^1)/2$, the symmetric not-all-equal pair.
+Each summand is a rank-one product projector.  The coefficients
+inside each pair are equal; this assumption is part of the
+subclass.  Each edge can have an arbitrary nonnegative total
+weight $w_e$.
+
+Optionally, unary pins $(i,a)$ have nonnegative weights
+$\nu_{ia}$ and operator $r_i^a$.  Set
+\begin{equation}
+ T=\sum_e w_eh_e+\sum_{i,a}\nu_{ia}r_i^a,
+ \qquad \sum_e w_e+\sum_{i,a}\nu_{ia}=1.
+ \label{eq:xviii-pair-2}
+\end{equation}
+Viewed as a projector list, an edge contributes two projectors
+of weight $w_e/2$, and a pin contributes one of weight $\nu_{ia}$;
+the total projector weight is exactly one.
+The associated classical objective is
+\begin{equation}
+ C(x)=\frac12\sum_e w_e\mathbf1[x_i\oplus x_j\ne b_e]
+       +\sum_{i,a}\nu_{ia}\mathbf1[x_i\ne a].
+ \label{eq:xviii-pair-3}
+\end{equation}
+Write $E_Q=\lambda_{\min}(T)$ and $E_C=\min_xC(x)$.
+For every $x$, the normalized product state
+$\bigotimes_i u_i^{x_i}$ has zero energy on its satisfied clauses
+and at most the corresponding classical cost on every violated
+clause.  Therefore
+\begin{equation}
+ E_Q\le E_C.
+ \label{eq:xviii-pair-4}
+\end{equation}
+
+The all-$b_e=1$ case belongs to the original single-family monotone
+canonical format.  Signed edges with $b_e=0$ use mixed-family
+product clauses; they are an explicitly stated extension.  If a
+fixed choice of variable label flips makes all edge parities one,
+local acceptance-state swaps recover the original format.
+The bound itself does not require such a choice to exist.
+
+\subsection{Local non-Hermitian involutions and their norms}
+Define
+\begin{equation}
+ A_i=K_i ZK_i^{-1}
+ =\begin{pmatrix}1&-2\gamma_i/s_i\\0&-1\end{pmatrix}.
+ \label{eq:xviii-pair-5}
+\end{equation}
+Then $A_i^2=I$, $A_i u_i^0=u_i^0$, and
+$A_i u_i^1=-u_i^1$.  Its two singular values are
+\[
+ M_i=\sqrt{\frac{1+\gamma_i}{1-\gamma_i}},\qquad M_i^{-1}.
+\]
+In particular, with
+\[
+ M=\sqrt{\frac{1+g}{1-g}},
+\]
+we have $\|A_i\|=\|A_i^{-1}\|\le M$.
+These are local operators.  No norm estimate on the global
+product $\bigotimes_iK_i$ will be used.
+
+For an edge, put $\sigma_e=(-1)^{b_e}$ and
+$B_e=A_i-\sigma_e A_j$, with identities on the other sites.
+Its kernel is exactly the span of the two accepted parity words,
+\[
+ \ker B_e=\operatorname{span}
+ \{u_i^{x_i}u_j^{x_j}:x_i\oplus x_j=b_e\}
+ =\ker h_e.
+\]
+More quantitatively the following comparison holds.
+
+\begin{lemma}[Exact local comparison constant]
+For every edge with unequal overlaps allowed,
+\begin{equation}
+ h_e\succeq\kappa_{ij}B_e^\dagger B_e,
+ \qquad
+ \kappa_{ij}=
+ \frac{(1-\gamma_i^2)(1-\gamma_j^2)}
+      {8(1+\gamma_i\gamma_j)}.
+ \label{eq:xviii-pair-6}
+\end{equation}
+This is the largest possible coefficient for that local operator
+inequality.  Uniformly,
+\begin{equation}
+ \kappa_{ij}\ge\kappa(g):=
+ \frac{(1-g^2)^2}{8(1+g^2)}.
+ \label{eq:xviii-pair-7}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write a local physical vector as $(K_i\otimes K_j)x$.  Let
+$\alpha,\beta$ be the two coordinates of $x$ on the forbidden
+parity words, ordered by the bit at $i$.  Directly,
+\[
+ \langle Kx|h_e|Kx\rangle
+ =\frac{s_i^2s_j^2}{2}(|\alpha|^2+|\beta|^2).
+\]
+The two corresponding physical product vectors have norm one and
+inner product $\gamma_i\gamma_j$.  The operator $B_e$ has
+coordinate eigenvalues $+2,-2$ on them and zero on the two
+accepted words.  Hence
+\[
+ \|B_eKx\|^2
+ =4\bigl(|\alpha|^2+|\beta|^2
+    -2\gamma_i\gamma_j\operatorname{Re}(\overline\alpha\beta)\bigr)
+ \le4(1+\gamma_i\gamma_j)(|\alpha|^2+|\beta|^2).
+\]
+This proves \eqref{eq:xviii-pair-6}.  Taking $\alpha=-\beta\ne0$ attains the upper
+ratio, proving optimality of its coefficient.  The bounds on the
+numerator and denominator give \eqref{eq:xviii-pair-7}.
+\end{proof}
+
+For a unary pin, put $t_{ia}=(-1)^a$.  A direct one-qubit
+calculation gives the exact identity
+\begin{equation}
+ r_i^a=\frac{1-\gamma_i^2}{4}
+       (A_i-t_{ia}I)^\dagger(A_i-t_{ia}I).
+ \label{eq:xviii-pair-8}
+\end{equation}
+All these inequalities tensor with identity and therefore apply
+to arbitrary entangled states on the full system.
+
+\subsection{Vector normalization, realification, and hyperplane rounding}
+Fix any normalized quantum vector $\psi$, possibly complex, and
+let
+\[
+ v_i=A_i\psi,\qquad v_0=\psi,\qquad a_i=\|v_i\|,
+ \qquad a_0=1.
+\]
+Since $A_i$ is invertible with inverse norm at most $M$,
+$a_i\ge M^{-1}$, and this also holds for $a_0$.
+Realify each complex vector by taking its real and imaginary
+parts as a vector in a real Euclidean space.  This preserves
+norms and replaces inner products by their real parts.  Let
+$z_i=v_i/a_i$ after this realification; all $z_i$ are unit vectors.
+For any sign $\sigma\in\{+1,-1\}$, the exact identity is
+\begin{equation}
+ \|v_i-\sigma v_j\|^2
+ =(a_i-a_j)^2+a_i a_j\|z_i-\sigma z_j\|^2.
+ \label{eq:xviii-pair-9}
+\end{equation}
+Consequently
+\begin{equation}
+ \|z_i-\sigma z_j\|^2
+ \le M^2\|v_i-\sigma v_j\|^2.
+ \label{eq:xviii-pair-10}
+\end{equation}
+For the anchor $j=0$ this is conservative but valid.
+
+Choose one rotationally invariant random hyperplane for all
+vectors and write $s_i$ for the sign of its normal's inner
+product with $z_i$.  Define the classical labels by
+$(-1)^{x_i}=s_i s_0$.  The common anchor makes unary pins
+meaningful; it cancels from the product on every edge.
+For two unit real vectors $u,v$ at angle $\phi$, the probability
+that the hyperplane gives different signs is $\phi/\pi$.
+Moreover
+\begin{equation}
+ \frac\phi\pi
+ =\frac2\pi\arcsin\frac{\|u-v\|}{2}
+ \le\frac{\|u-v\|}{2}.
+ \label{eq:xviii-pair-11}
+\end{equation}
+The probability formula follows by rotational symmetry in their
+two-dimensional span; it is the standard hyperplane-rounding
+identity of Goemans--Williamson~\cite{xviii-gw}.  The inequality follows from
+convexity of $\arcsin$ and its chord from zero to one.
+Thus the expected classical cost on edge $e$ is at most
+$\|z_i-\sigma_e z_j\|/4$; the factor one quarter includes the
+paired-clause factor one half in \eqref{eq:xviii-pair-3}.  The expected cost of pin
+$(i,a)$ is at most $\|z_i-t_{ia}z_0\|/2$.
+
+Define the quadratic vector objective
+\begin{equation}
+ R(z)=\sum_e\frac{w_e}{16}\|z_i-\sigma_e z_j\|^2
+       +\sum_{i,a}\frac{\nu_{ia}}4\|z_i-t_{ia}z_0\|^2.
+ \label{eq:xviii-pair-12}
+\end{equation}
+Weighted Cauchy--Schwarz, using the normalization in \eqref{eq:xviii-pair-2}, gives
+\begin{equation}
+ E_C\le\mathbb E[C(x)]\le\sqrt{R(z)}.
+ \label{eq:xviii-pair-13}
+\end{equation}
+This is an existence argument for a classical assignment.  The
+vectors obtained from $\psi$ can have exponential dimension;
+\eqref{eq:xviii-pair-13} alone is not a classical algorithm for constructing them.
+
+\subsection{A quadratic energy modulus at every fixed angle}
+Combining \eqref{eq:xviii-pair-6}, \eqref{eq:xviii-pair-7}, and \eqref{eq:xviii-pair-10}, the edge contribution to \eqref{eq:xviii-pair-12} is
+at most
+\[
+ \frac{M^2}{16\kappa(g)}w_e\langle\psi|h_e|\psi\rangle
+ =\frac1{c_{\rm pair}(g)}w_e\langle\psi|h_e|\psi\rangle,
+\]
+where
+\begin{equation}
+ c_{\rm pair}(g)=\frac{16\kappa(g)}{M^2}
+ =\frac{2(1-g)^3(1+g)}{1+g^2}.
+ \label{eq:xviii-pair-14}
+\end{equation}
+For pins, \eqref{eq:xviii-pair-8} and \eqref{eq:xviii-pair-10} give a coefficient at most
+\[
+ \frac{M^2}{1-g^2}=\frac1{(1-g)^2}.
+\]
+Thus set
+\begin{equation}
+ c(g)=\begin{cases}
+ c_{\rm pair}(g),&\text{if there are no unary pins},\\
+ \min\{c_{\rm pair}(g),(1-g)^2\},&\text{if pins are allowed}.
+ \end{cases}
+ \label{eq:xviii-pair-15}
+\end{equation}
+For every normalized quantum state,
+$R(z)\le\langle\psi|T|\psi\rangle/c(g)$.
+Equation \eqref{eq:xviii-pair-13} proves
+\begin{equation}
+ \boxed{\qquad c(g)E_C^2\le E_Q\le E_C.\qquad}
+ \label{eq:xviii-pair-16}
+\end{equation}
+In particular, any fixed classical density $E_C\ge\delta>0$
+forces $E_Q\ge c(g)\delta^2>0$, uniformly in the number of
+sites, the graph, and all allowed weight distributions.  The
+constant depends only on the overlap bound.  Equal weights of
+the two projectors within each paired edge remain essential to
+the stated local coefficient; arbitrary relative weights within
+pairs have not been included.
+
+\subsection{A polynomial-size SDP and a positive-completeness algorithm}
+For unit real vectors, let $G_{ij}=z_i\cdot z_j$.  Minimizing \eqref{eq:xviii-pair-12}
+over all such vectors is precisely the semidefinite program
+\begin{equation}
+ R_{\min}=\min_{G\succeq0,\ G_{ii}=1}
+ \left\{
+ \sum_e\frac{w_e}{8}(1-\sigma_eG_{ij})
+ +\sum_{i,a}\frac{\nu_{ia}}2(1-t_{ia}G_{i0})
+ \right\}.
+ \label{eq:xviii-pair-17}
+\end{equation}
+The matrix has dimension $n+1$.  Every feasible Gram matrix has
+real unit vector representatives in at most that dimension.
+Rounding any of them proves $E_C^2\le R_{\min}$ by \eqref{eq:xviii-pair-13}.
+Conversely the vectors constructed from a quantum ground state
+are feasible and obey the preceding energy bound.  Therefore
+\begin{equation}
+ E_C^2\le R_{\min}\le E_Q/c(g).
+ \label{eq:xviii-pair-18}
+\end{equation}
+No exact classical optimization is claimed by \eqref{eq:xviii-pair-17}; its objective
+is the explicitly scaled rounding relaxation \eqref{eq:xviii-pair-12}.
+
+For a quantum promise $E_Q\le a$ versus $E_Q\ge b$, combine
+\eqref{eq:xviii-pair-4} and \eqref{eq:xviii-pair-18}:
+\[
+ \text{YES}:\ R_{\min}\le a/c(g),\qquad
+ \text{NO}:\ R_{\min}\ge E_C^2\ge b^2.
+\]
+Let $\Delta=b^2-a/c(g)>0$.  Compute $R_{\min}$ to additive
+error at most $\Delta/4$ and compare the estimate with
+$(b^2+a/c(g))/2$.  This separates the two promised cases.
+
+With polynomial-bit rational weights and thresholds, a certified
+rational overlap bound $g<1$, and $\Delta\ge1/\operatorname{poly}(L)$
+for input length $L$, this computation runs in deterministic
+polynomial time.  The feasible elliptope has the required quantitative regularity.
+For $d=n+1$, use its $d(d-1)/2$ upper-triangle off-diagonal entries
+as Euclidean coordinates. A ball of radius $1/(2\sqrt2)$ around
+the identity has matrix Frobenius perturbation at most $1/2$, and
+hence smallest eigenvalue at least $1/2$. Conversely, every feasible
+off-diagonal entry has absolute value at most one, so the feasible
+set lies in a ball of radius $\sqrt{d(d-1)/2}$. These polynomial
+size bounds and positive-semidefinite separation justify the stated
+polynomial-precision optimization; strict feasibility alone is not
+being used as a quantitative bound for an arbitrary SDP.  Local overlaps
+may be exactly specified algebraic numbers with certified
+polynomial-time approximations; the SDP itself uses only the
+classical weights and parity/pin labels, while $g$ certifies the
+comparison constant.  Arbitrary unrepresented real coefficients
+are outside this input contract.
+
+If the supplied Hamiltonian differs from an exact canonical model
+by a certified operator error $\eta$, use thresholds $a+\eta$
+and $b-\eta$ for that model.  Provided $b>\eta$, the sufficient
+separation becomes
+\[
+ (b-\eta)^2-\frac{a+\eta}{c(g)}
+ \ge\frac1{\operatorname{poly}(L)}.
+\]
+Thus the algorithm does not rely on exact zero completeness or
+ignore coefficient precision.  A polynomial-time reduction from
+an ordinary QMA-hard promise into this parameter regime would
+imply $\mathrm{QMA}\subseteq\mathrm P$.  No complexity-class
+separation is assumed or proved.
+
+\subsection{Relation to the broader compiler question}
+This proves an all-angle positive-density comparison for the
+symmetric two-local not-all-equal subclass, and for the stated
+signed-parity/unary extension.  It goes beyond the earlier
+small-angle column-radius argument: $g$ can be any fixed number
+strictly below one.  The proof uses only well-conditioned local
+involutions, real vector geometry, and a small Gram SDP.
+The earlier three-local percolation counterfamily is not of this
+symmetric pair form and has vanishing classical density, so there
+is no conflict.  General monotone clauses of arity at least three,
+and unsymmetrized two-local clause mixtures, remain outside the
+proved comparison.
+
+\paragraph{Primary reference.}
+M.~X.~Goemans and D.~P.~Williamson,
+\emph{Improved approximation algorithms for maximum cut and
+satisfiability problems using semidefinite programming}, Journal
+of the ACM 42 (1995), 1115--1145.  The random-hyperplane angle
+identity is in Section 3, and polynomial-precision SDP
+optimization is discussed in Section 2.
+\url{https://math.mit.edu/~goemans/PAPERS/maxcut-jacm.pdf}.
+The local quantum comparisons and the precise normalization above
+are proved within this packet; no publication novelty is asserted.
+
+\paragraph{Predeclared focused controls.}
+The analytic derivation was frozen at 10:54:18 UTC. Completed checks
+covered: unequal-overlap local PSD comparisons and saturation of \eqref{eq:xviii-pair-6};
+both parity signs and the unary identity; an odd not-all-equal
+cycle with exact classical cost; a weighted signed instance with
+unary pins; complex witness realification and the exact
+normalization identity \eqref{eq:xviii-pair-9}; analytic hyperplane probabilities
+versus \eqref{eq:xviii-pair-13}; and a small Gram SDP against the explicit energy
+sandwich.  These controls check factors, signs, and finite
+implementation, not the asymptotic theorem or complexity classes.
+
+
+All author controls passed at 10:58:00 UTC. The small SDP certificates
+were analytic identities, not an execution of an SDP solver. The
+independent review was frozen at 11:04:25 UTC; two exact pin/parity
+controls passed at 11:04:58 UTC. No mathematical correction was
+required. All frozen sources and the review are retained.

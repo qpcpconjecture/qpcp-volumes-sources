@@ -1,0 +1,310 @@
+\section{Projector closure without initialization penalties}
+\label{sec:projectors}
+
+This construction changes a supplied measurement effect into a constant
+number of projectors with an all-state comparison. It preserves the
+measurement's data support. It therefore solves a different interface
+problem from locality reduction.
+
+For fixed small matrices and unrestricted positive weights, threshold
+spectral decomposition is already lossless:
+\[
+ F=\sum_\ell(\lambda_\ell-\lambda_{\ell-1})
+       \Pi_{\ge\lambda_\ell}.
+\]
+The construction below is useful when an actual succinct measurement
+projector is supplied and spectral decomposition or $\sqrt F$ is not
+available as an efficient operation. The standard dilation theorem is
+background; an efficient, local supplied dilation is an explicit premise,
+not a consequence of its abstract existence~\cite{watrous}.
+
+\subsection{Identity-extended copies of one supplied projector}
+
+Let $\mathcal H_0$ be the clean data subspace and $\mathcal H_1$ its
+measurement-workspace complement. Write an arbitrary supplied orthogonal
+projector as
+\[
+ P=\begin{pmatrix}F&B\\B^*&E\end{pmatrix}
+ \quad\text{on }\mathcal H_0\oplus\mathcal H_1.
+\]
+Its clean compression $F$ is a positive contraction. Choose unit selector
+vectors $v_1,\ldots,v_R$ and positive probabilities $p_a$.
+Let $J_a$ embed $\mathcal H_0$ identically and embed the dirty subspace
+along $v_a$. Emit
+\begin{equation}
+ P_a=J_aPJ_a^*+I-J_aJ_a^*.
+ \label{eq:selector-projectors}
+\end{equation}
+Each term is an exact projector: it is a copy of $P$ on the image of
+$J_a$ and identity on its orthogonal complement. No ancilla initialization
+penalty is emitted.
+
+Put
+\[
+ m=\sum_ap_av_a,\quad
+ S=\sum_ap_a\proj{v_a},\quad
+ \mu=\|m\|,\quad\lambda=\|S\|.
+\]
+The average has the exact block form
+\begin{equation}
+ K=\sum_ap_aP_a=
+ \begin{pmatrix}
+ F&B\otimes m^*\\
+ B^*\otimes m&I-(I-E)\otimes S
+ \end{pmatrix}.
+ \label{eq:selector-block}
+\end{equation}
+
+\begin{theorem}[Exact retention for a fixed selector family]
+\label{thm:selector-fixed}
+The largest constant valid uniformly over all supplied projectors $P$,
+including arbitrary data dimension, is
+\[
+ \boxed{c(v,p)=1-\max\{\lambda,\mu\}}.
+\]
+In particular
+\begin{equation}
+ K\succeq c(F\oplus I_{\rm dirty})
+ \succeq c(F\otimes I_{\rm anc}),
+ \qquad J_0^*KJ_0=F.
+ \label{eq:selector-comparison}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For $c<1$, the clean block after subtracting the stronger comparator is
+$(1-c)F$. Positivity of $P$ implies the generalized Schur conditions
+$\ran B\subseteq\ran F$ and $B^*F^+B\preceq E$.
+The dirty Schur complement is bounded below by
+\[
+ [(1-c)I-S]\otimes(I-E)
+ +\left[(1-c)I-\frac{mm^*}{1-c}\right]\otimes E.
+\]
+Both terms are positive if $\lambda,\mu\le1-c$. Singular $F$ is handled
+by the range condition. The endpoint $c=0$ follows from positivity.
+
+For necessity of $\lambda$, take $F=I$ and $P=\diag(I,0)$.
+The dirty block is $I-S$, so $c\le1-\lambda$.
+Necessity of $\mu$ needs a genuine data-dependent witness. With two
+data basis states and one dirty workspace direction, use
+\[
+ P_f=\proj{1,\mathrm{clean}}+\proj{z_f},\qquad
+ \ket{z_f}=\sqrt f\,\ket{0,\mathrm{clean}}
+              +\sqrt{1-f}\,\ket{1,\mathrm{dirty}},
+ \quad0<f<1.
+\]
+Then $F=\diag(f,1)$. On clean data0 coupled to dirty data1, conjugating
+the comparison by $\diag(f^{-1/2},I)$ gives the matrix
+\[
+ \begin{pmatrix}
+ 1&\sqrt{1-f}\,m^*\\
+ \sqrt{1-f}\,m&I-fS
+ \end{pmatrix}.
+\]
+As $f\to0$, its least eigenvalue tends to $1-\mu$. The actual
+$F\otimes I$ comparator is identity on dirty data1, so this is a witness
+for the stated comparator, not merely for an artificially stronger one.
+\end{proof}
+
+The first sharpness draft used scalar data, which only certified the
+stronger block comparator. The independent reviewer caught that gap;
+the two-data-state witness above is the repaired proof.
+
+\subsection{The optimal number-of-projectors tradeoff}
+
+\begin{theorem}[Optimum in the fixed-selector construction]
+\label{thm:selector-optimum}
+For $R\ge2$ identity-extended selector copies, allowing arbitrary selector
+dimension and positive weights, the best universal retention is
+\begin{equation}
+ \boxed{c_R^*=1-x_R,\qquad
+ x_R=\frac{\sqrt{(R-1)^2+4}-(R-1)}2}.
+ \label{eq:selector-optimum}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The covariance $C=S-mm^*$ is positive, has trace $1-\mu^2$, and rank
+at most $R-1$, because the centered vectors satisfy
+$\sum_ap_a(v_a-m)=0$. Since $C\preceq S$,
+\[
+ \lambda\ge\frac{1-\mu^2}{R-1}.
+\]
+For $x=\max(\lambda,\mu)$ this gives
+$x\ge(1-x^2)/(R-1)$ and hence $x\ge x_R$.
+
+For equality, let $w_a$ be an equal-weight regular simplex in dimension
+$R-1$, with mean zero and covariance $I/(R-1)$, and let $e_0$ be
+perpendicular to it. Choose
+\[
+ v_a=x_Re_0+\sqrt{1-x_R^2}\,w_a.
+\]
+Since $1-x_R^2=(R-1)x_R$,
+\[
+ m=x_Re_0,\qquad
+ S=x_R^2\proj{e_0}+x_RI_{\rm simplex}.
+\]
+Thus $\lambda=\mu=x_R$, proving attainability.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+$R$&Exact optimum&Approximate retention\\
+\midrule
+2&$(3-\sqrt5)/2$&0.381966\\
+3&$2-\sqrt2$&0.585786\\
+4&$(5-\sqrt{13})/2$&0.697224\\
+5&$3-\sqrt5$&0.763932\\
+10&$(11-\sqrt{85})/2$&0.890228\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+This optimality is restricted to fixed selector embeddings and identity
+extension of an arbitrary supplied projector. It does not cover spectral
+processing, source-dependent selectors, other circuit constructions, or
+functional dilations.
+
+For comparison, a zero-mean regular simplex cancels the off-diagonal
+blocks exactly and gives $c=(R-2)/(R-1)$. A rational realization for
+$R=t^2+1$ is
+\[
+ w_a=e_a-\frac1R\mathbf1,\qquad
+ v_a=w_a\oplus\frac1t w_a.
+\]
+It has unit norm and the required simplex Gram matrix. The biased optimum
+is a modest but exact improvement over this simpler construction.
+
+\subsection{A rational five-projector implementation}
+
+For $a=1,\ldots,5$, take a vector in $\mathbb R^5$ whose distinguished
+coordinate is $667/685$ and whose other four coordinates are $-78/685$.
+Its norm is one because
+\[
+ 667^2+4\cdot78^2=685^2.
+\]
+The mean has all coordinates $71/685$. The frame eigenvalues are
+\[
+ \lambda_\perp=\frac{22201}{93845},\qquad
+ \lambda_\parallel=\|m\|^2=\frac{5041}{93845}.
+\]
+The transverse eigenvalue also dominates $\|m\|$:
+$22201^2\ge5041\cdot93845$. Hence the exact retention is
+\begin{equation}
+ \boxed{c_{\rm rat}=\frac{71644}{93845}> \frac34}.
+ \label{eq:rational-selector}
+\end{equation}
+
+For a supplied four-dimensional workspace, the enlarged ancilla dimension
+is $1+5(4-1)=16$, exactly four qubits. A rational Householder matrix $U_a$
+takes a fixed selector basis vector to $v_a$. With a consistent packing,
+\[
+ W_a=1\oplus(U_a\otimes I_3),\qquad
+ P_a=W_a(P\oplus I_{12})W_a^*.
+\]
+This supplies both the compact dimension and an actual fixed rational
+unitary representation. No matrix square root of $F$ is used. These fixed
+selector gates need not belong to the older Gaussian-dyadic two-qubit
+alphabet, so its old query counts are not reused here.
+
+For a Hamiltonian $\sum_iw_iF_i$, give each term a private selector
+workspace and weights $w_ip_a$. The coefficient mass remains
+$\sum_iw_i$, while
+\[
+ c_{\rm rat}\,H\otimes I\preceq H_{\rm out},
+ \qquad J^*H_{\rm out}J=H.
+\]
+Equal weights can instead be represented as an unweighted five-projector
+list; normalization by its actual fivefold term count gives the same
+retention, with no additional factor of five.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/selector_retention.pdf}
+\caption{The proved retention tradeoff within the fixed-selector,
+identity-extension construction. The rational five-selector point is
+close to the exact optimum. The comparison does not optimize over
+arbitrary projectorization procedures. All curves are evaluations of
+the displayed formulas, not numerical evidence for the theorem.}
+\label{fig:selector-retention}
+\end{figure}
+
+A nonempty dirty workspace is needed to guarantee each emitted projector
+has a nonzero identity sector. A dummy workspace qubit handles a
+one-dimensional supplied workspace. Zero terms may not be silently
+deleted while keeping their old normalization.
+
+\subsection{A stronger special case and an access limitation}
+
+If the supplied dilation additionally satisfies $[P,F\otimes I]=0$,
+two \emph{orthogonal} dirty selector branches retain $F/2$.
+On an $F$-eigenspace with $0<f<1$, projectorhood gives
+$BB^*=f(1-f)I$ and $EB^*=(1-f)B^*$. The coupled symmetric block of the
+two-copy average is
+\[
+ \begin{pmatrix}
+ f&\sqrt{f(1-f)/2}\\
+ \sqrt{f(1-f)/2}&1-f/2
+ \end{pmatrix},
+\]
+with eigenvalues $1$ and $f/2$. The antisymmetric direction has
+eigenvalue $1-f/2$, and remaining dirty directions have energy at least
+$1/2$. Endpoint cases follow directly.
+
+This does not contradict Theorem~\ref{thm:selector-optimum}: its worst-case
+supplied dilations need not commute with $F\otimes I$. Constructing a
+canonical functional dilation of an arbitrary succinct effect requires
+additional access to its functional calculus. Such access is not free.
+
+\subsection{A complete growing-locality demonstration}
+
+The inherited palindromic amplifier~\cite{cont20,cont21} starts from
+$H=m^{-1}\sum_iP_i$, $Q_i=I-P_i$, and a symmetric doubly stochastic
+matrix $T$ with $\|T-J\|\le\mu$. Its effects are
+\[
+ F_{ij}=I-Q_iQ_jQ_i.
+\]
+Its established lower map and an honest operator upper bound are
+\[
+ E_0\!\left(\frac1m\sum_{ij}T_{ij}F_{ij}\right)
+ \ge h+(1-\mu)^2h(1-h)^2,\qquad
+ \frac1m\sum_{ij}T_{ij}F_{ij}\preceq(3+2\mu)H,
+\]
+where $h=E_0(H)$. The lower map is increasing on $[0,1]$.
+Two sequential coherent tests with two flags implement exactly $F_{ij}$
+as their rejection effect. In contrast, the inherited bilinear
+Hadamard-test interface measures $F_{ij}/2$; dropping that factor would
+invalidate the composition.
+
+Using $\mu\le1/4$, $0<b\le1/8$, and the rational five-selector construction,
+the normalized NO multiplier is
+\[
+ \frac{71644}{93845}\cdot\frac{1465}{1024}
+ =\frac{5247923}{4804864}>1,
+\]
+while honest energy is at most $(7/2)a$. With the inherited degree128
+directed-edge interface, the literal ledger is
+\[
+ \begin{array}{c|c}
+ \text{projectors}&640m\\
+ \text{new qubits}&512m\\
+ \text{locality}&2k+4\\
+ \text{data occurrence}&1280\Delta\\
+ \text{private-ancilla occurrence}&5\\
+ \text{overlap}&\le2560(g+1)-1.
+ \end{array}
+\]
+The graph-family availability and any padding have exactly the inherited
+qualification. This construction is not stronger than the cheaper
+$39/32$ disjoint-support amplifier on that amplifier's domain. It
+demonstrates a general supplied-measurement closure.
+
+\scope{Locality obeys $k_{s+1}\le2k_s+4$. A polynomial-size measurement
+description is not a fixed-locality Hamiltonian term. This result cannot
+replace the locality-reset step, and its selector gates cannot be inserted
+into the separate seven-local return ledger without a new synthesis proof.}
+
+\audit{agents/constructive_return.md; agents/root_optimal_selector.md;
+agents/projector_adversary.md; agents/root_projector_additions_review.md.}
+

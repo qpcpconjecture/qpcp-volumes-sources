@@ -1,0 +1,300 @@
+\clearpage
+\section[Degree six and mixed singletons]{Exact consistency at degree six with maximally mixed singletons}
+\label{sec:symmetric}
+
+We can prescribe just one Pauli correlation per pair. All the single-qubit information can be fixed in advance to $I/2$. The construction uses the placement method of C561, a weighted input from C558 and a change in the classical representation. Its lower bound has to recover the behavior of the pins even though the prescribed one-site states no longer record any bias.
+
+\begin{theorem}[C564]
+\label{thm:symmetric}
+For each fixed positive rational gap and fixed locality and dimension in Theorem~\ref{th:main}, there is a deterministic polynomial-time reduction to prescribed two-qubit states on a simple bipartite graph of maximum degree six. There is one target per edge, with unit price, of the form
+\begin{equation}
+ \Omega(C,v)=\frac{I+v\,C\otimes C}{4},
+ \qquad C\in\{X,Y,Z\},\qquad |v|\leq 1-\nu .
+ \label{eq:sym-target}
+\end{equation}
+The possible $v$ belong to a finite rational catalogue at the fixed parameters, and $\nu>0$ is an effective rational constant. The matrices are real, separable and of least eigenvalue at least $\nu/4$. On YES a single global density matrix has exactly the given pair marginals. On NO every global density matrix has mean half trace distance from the prescribed pairs at least $\nu$.
+
+Conversely this promise problem reduces deterministically to a fixed-gap local Hamiltonian. The graph size in the forward direction is polynomial. The constants and the degree of the polynomial can depend on the fixed parameters.
+\end{theorem}
+
+The exact YES promise has slack even against changes of all the matrix entries. At the end of the section we prove that the full ball of radius $\nu/48$ in maximum half trace distance, relative to agreement of the one-site partial traces and normalization, is still exactly consistent on YES. Nearby pairs may have complex entries and their one-site states may change.
+
+\subsection{From a weighted graph to an exact law of placements}
+
+Take the simple bipartite parity graph from C558 with one leaf per field. Its maximum degree is four, its prices are in $\{1,3,4,7\}$ and it obeys the opposite-component condition of Theorem~\ref{thm:pair-distance}. We prove a slightly more general construction for any such graph of maximum degree $\Delta\leq9$ with integer prices from one through seven, obtaining output degree at most $\max\{\Delta+2,6\}$. The unit-price graph of degree nine would thus give degree eleven.
+
+Use fixed rational thresholds $0\leq a<b\leq1$ for the normalized linear parity minimum and put
+\begin{align*}
+ \gamma&=b-a, &\lambda&=1/72, &x&=\lambda\gamma,\\
+ \eta&=1-2a, &\tau&=\lambda\eta+(1-\lambda)/18, &d&=x/100 .
+\end{align*}
+Delete isolates. Take $k=\lceil1/d\rceil$ disjoint copies of the graph, preserving its normalized minimum by restriction of states and the converse product trial. Use $m,n,W$ for the combined edge count, vertex count and total price. In particular $n\leq 2m\leq 2W$. Set
+\[
+ P_e=s_e C_i C_j,\qquad d_i=\sum_{e\ni i}w_e,\qquad
+ \sum_i d_i=2W,\qquad d_i\leq 63 .
+\]
+These $d_i$ are the sums of incident prices. Each vertex $i$ has a label $T_i$ in an alphabet of 32 symbols, represented by five bits. A switch $g$ has prescribed probability $\lambda$ of being one. Call an edge enabled if $T_i=T_j$.
+
+\begin{itemize}
+ \item At $g=1$ require a common label for all vertices.
+ \item At $g=0$ require total price at most $(1/18+d)W$ on the enabled edges.
+\end{itemize}
+
+For YES fix one optimizing state of one original graph with parity means $\theta_e=\tr(P_e\rho)$. The same means will be used on each copy. Their weighted average is at least $\eta$. As in C560 define
+\begin{equation}
+ p_e=\frac{\tau-\lambda\theta_e}{1-\lambda}
+     =\frac1{18}+\frac{\eta-\theta_e}{71}.
+ \label{eq:sym-p}
+\end{equation}
+These lie in $[1/18-2/71,1/18+2/71]\subset[0,1/9]$. We need a hard upper bound on the total price in each realization of the inactive branch.
+
+\begin{lemma}[Weighted matchings on the copies]
+\label{lem:sym-matching}
+There is a distribution on matchings of the $k$ copies with inclusion probabilities $p_e$ on each copy and total price at most $(1/18+d)W$ in every outcome.
+\end{lemma}
+
+\begin{proof}
+For one original graph put $W_0=W/k$. The incident sums of $p_e$ are at most one and $\sum_e w_e p_e\leq W_0/18$ there. Use the bipartite circulation of Section~\ref{sec:perfect} with unit capacities except for a return capacity equal to the original edge count. Its decomposition gives a finite matching law with these inclusion probabilities. The expected price bound follows from the $p_e$. It remains to control individual outcomes.
+
+List this law's outcomes in order of nondecreasing total price. Give them consecutive half-open intervals partitioning $[0,1)$ of lengths equal to their probabilities. Let $M(t)$ be the assigned matching at $t$, of price $f(t)\in[0,W_0]$. For one uniform $t$ use
+\[
+ M\bigl((t+j/k)\bmod 1\bigr),\qquad 0\leq j<k ,
+\]
+on the respective copies. Each argument is uniform and there is exactly one point in each half-open grid interval of length $1/k$. By monotonicity of $f$ the average price is at most $\int_0^1 f(t)\,dt+W_0/k$, since this bounds the upper sum by the total variation estimate. The combined price is at most $W(1/18+1/k)$. This proves the lemma even for arbitrary real inclusion probabilities.
+\end{proof}
+
+At $g=0$ take such a matching and contract every matched pair. There are no remaining loops by simplicity. A contracted vertex has at most $2(\Delta-1)\leq16$ neighbors and an uncontracted vertex at most $\Delta$. Greedy coloring gives a proper coloring with 32 colors. Uniformly permute the colors and lift the coloring to all vertices. The enabled edges are exactly the matching. Every vertex has a uniform label even given this matching, and each enabled edge has a uniform common label. At $g=1$ choose one uniform label for the whole graph. These choices give valid words and the required balanced bits. The law, the coloring and the old state are used only in proving existence of an exact trial.
+
+\subsection{The prescribed signals and the pins}
+
+Use 32 qubits $Q_{i,t}$ per vertex, one for each label $t$. The state at vertex $i$ is placed at $Q_{i,T_i}$. For each old edge let $U_e=X$ for $C=X$ and $U_e=Y$ for $C=Z$. For every edge $e=ij$ and every label $t$ prescribe the signal pair
+\begin{equation}
+ \Omega(U_e,s_e\tau/32)\qquad
+ \text{on } Q_{i,t},Q_{j,t}.
+ \label{eq:sym-signal}
+\end{equation}
+In particular a price-seven edge gives the same number of signals as a price-one edge.
+
+In the active branch apply Theorem~\ref{thm:pair-distance} on the replicated input and conjugate each spin by $\exp(i\pi X/4)$, which takes $Z$ to $Y$ and preserves $X$. A single state now has every edge reduction
+\[
+ \frac{I+s_e\theta_e U_e\otimes U_e}{4}
+\]
+and all singletons maximally mixed. Place it jointly on the selected qubits. In the inactive branch use $(I+s_e U_e\otimes U_e)/4$ on each selected pair belonging to the matching, with maximally mixed selected qubits at uncovered vertices. Use the product over these factors.
+
+In both branches pin every unselected qubit independently to a fair computational bit $l$. Its state averaged over its pin value is $I/2$. Consequently a signal with any unselected endpoint has marginal $I/4$ after averaging these pins. For any specified $t$, both endpoints are selected at $t$ with probability $1/32$ in the active branch and $p_e/32$ in the inactive branch. The latter event requires that edge to be matched. Equation~\eqref{eq:sym-p} gives the unconditional coefficient
+\[
+ s_e\frac{\lambda\theta_e+(1-\lambda)p_e}{32}
+       = s_e\tau/32 .
+\]
+This gives all of \eqref{eq:sym-signal} together.
+
+The following classical indicators account for the unused locations. The vertex index is implicit in $A_t,B_t^0,B_t^1$.
+\begin{enumerate}
+ \item Require a one-hot group $(A_t)_t$ of means $1/32$ with $A_t=1$ selecting $T_i=t$. Test each $A_t$ separately against the five label bits, using for each bit the pair law with that bit unbiased and forced to its value in $t$ when $A_t=1$.
+ \item At each $t$ require a one-hot triple $A_t,B_t^0,B_t^1$ with means $1/32,31/64,31/64$. In the trial $B_t^l=1$ exactly for an unselected location with pin $l$.
+\end{enumerate}
+Test all singleton and pair laws inside each group. At one vertex this gives
+\[
+ 32\cdot33/2+32\cdot5+32\cdot6=880
+\]
+classical rows. Pad to $H=1024$ by repeating a singleton and repeat the block $d_i$ times. The laws follow from uniformity of the individual labels and the independent pins.
+
+Use the convention $Z_j=(-1)^j$ for a classical bit $j$. Before the common randomization below, the expectation of $Z_{B_t^l}Z_{Q_{i,t}}$ is
+\begin{equation}
+ -2\Pr[B_t^l=1](-1)^l=-\frac{31}{32}(-1)^l.
+ \label{eq:sym-pin}
+\end{equation}
+Indeed the data singleton is mixed, and the indicated pin holds exactly when requested. This pair is diagonal even at a selected location after tracing out the other data sites. The two pin correlations per location will suffice to control the unused qubits.
+
+\subsection{Representing all classical tests by balanced pairs}
+
+Write the classical word with $W$ copies of $g$ and $d_i$ copies of the five-bit label of vertex $i$. Its length is $11W$. Require all repetitions to agree and impose the stated switch conditions. Use the same physical and Boolean addresses on repeated positions. The validity circuit checks the repetitions and either all-label equality or the total price of enabled edges. These are polynomial-time operations with integer comparisons after clearing the fixed denominator.
+
+Use the PCPP, palette and joint-symbol construction of Section~\ref{sec:perfect} on this new circuit at distance $d$, with $R$ tapes and $J=100(q+2)2^{q+1}$ inequalities per tape. Each word position now uses ordinary bit one for Boolean truth. On the trial one can choose a perfect extension of each valid word, color all the gadgets and apply one independent random permutation of the palette as before. Each link law uses just the known probability of that physical bit. In particular no additional data about the choice of matching appear in these prescribed pairs.
+
+Introduce a common independent fair reference sign $r$. Store each classical sign $Z_j$ as $\widetilde Z_j=rZ_j$, including all proof, selector, pin, switch and palette bits. Simultaneously conjugate all data by $X$ if $r=-1$. This leaves every $XX$ and $YY$ signal unchanged. It also preserves the product in \eqref{eq:sym-pin} since both signs are reversed together. All individual classical signs and data $Z$ signs now have mean zero. The pin pairs are thus exactly the two states
+\[
+ \Omega\bigl(Z,-(31/32)(-1)^l\bigr),\qquad l=0,1 ,
+\]
+on the representative of $B_t^l$ and the indicated data site.
+
+Replace each old classical pair by three balanced $ZZ$ targets on
+\[
+ (r,\widetilde Z_i),\qquad(r,\widetilde Z_j),\qquad
+ (\widetilde Z_i,\widetilde Z_j),
+\]
+using the two old sign means and the old product mean respectively as $v$ in \eqref{eq:sym-target}. For a singleton use its reference pair three times. The same common sign makes every one of these targets exact in the trial. All printed correlations are computable without using any $\theta_e$.
+
+\begin{center}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Group & Rows before final repetition & Count\\\midrule
+$G$ & Switch & $3$\\
+$L$ & Word links & $33WH$\\
+$P$ & Palette & $9H$\\
+$V$ & Tape constraints & $3RJH$\\
+$F$ & Vertex blocks & $6WH$\\
+$S$ & Data signals and pins & $N=32m+64n$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Let $U$ be the product of the six lengths. Repeat each group at the same addresses to length $U$, for total price $6U$. The data group satisfies $N\leq160W$. There are $32n$ data qubits, $96n$ vertex indicators, $5n$ label bits, one switch and one reference, plus the classical sites from the tester and its indicator construction. All counts are polynomial at fixed parameters. The output graph will use separate data registers for the repetitions.
+
+\subsection{Decoding arbitrary states and cancelling the unknown bias}
+
+For an arbitrary joint state dephase every classical qubit, keeping all data quantum. This can only reduce the half trace errors. Denote the six group means after dephasing by $G,L,P,V,F,S$ and their arithmetic mean by $D$. In each classical assignment recover $Z_j=r\widetilde Z_j$ and conjugate all data by $X$ if the reference is negative. This decoding is defined even if the reference has arbitrary bias or correlations with the other registers.
+
+The two means and one product mean of each decoded classical pair are exactly the three physical correlations tested for it. Each moment differs from its target by at most twice the corresponding half trace error. A law with sign means $\mu_1,\mu_2$ and product mean $\mu_{12}$ has probabilities
+\[
+ \Pr[(Z_i,Z_j)=(a',b')]=
+ \frac{1+a'\mu_1+b'\mu_2+a'b'\mu_{12}}4 .
+\]
+Its half trace error is therefore at most the sum of the three physical errors. The same bound holds for a singleton. In particular the four error means used by the classical comparison of Section~\ref{sec:perfect} are bounded by $3G,3L,3P,3V$.
+
+At vertex $i$ write $\epsilon_i$ for the sum of the $3H$ physical errors in one transformed classical block and $\pi_i$ for the sum of its 64 pin errors. The probability of any invalid one-hot group or label link there is at most $2\epsilon_i$ by the indicator-square estimate. Outside this event $A_{T_i}=1$ and each unselected location has a unique pin request. We always take $T_i$ directly from the five decoded label bits, including on bad assignments.
+
+The reference products give the two $B$ probabilities. A data singleton after decoding could have an unknown bias. To eliminate it fix a location, suppress its indices and write $Z_Q$ for the data observable. The two wrong-pin probabilities sum to
+\begin{align}
+ &\Pr[B^0=1,Z_Q=-1]+\Pr[B^1=1,Z_Q=+1]\notag\\
+ &\qquad=\frac{\Pr[B^0=1]+\Pr[B^1=1]}2
+     +\frac{\bkt{Z_{B^0}Z_Q}-\bkt{Z_{B^1}Z_Q}}4 .
+ \label{eq:sym-cancel}
+\end{align}
+The same data observable occurs twice with opposite coefficients. Both products on the right are invariant under the reference decoding. The target values make this expression zero. Summing over $t$, the total probability cost at $i$ is at most $(\epsilon_i+\pi_i)/2$, since each required $B$ singleton has its own classical rows and each product error is at most twice the pin distance. These are bounds on probabilities in the indicated measurements. The data have remained quantum.
+
+Set $l_i=\epsilon_i+\pi_i$. The different repetitions of the classical blocks and of the data family give
+\begin{equation}
+ \sum_i d_i\epsilon_i=6WHF,\qquad
+ \sum_i d_i l_i\leq 6WHF+63NS\leq10WH(F+S).
+ \label{eq:sym-inc}
+\end{equation}
+Here $63\cdot160\leq10H$. For any signal letter $U_e$ at $Q_{i,t}$ and observable $O$ of norm at most one on a different data site, we claim
+\begin{equation}
+ \E\left[\mathbf1_{\{t\ne T_i\}}\,
+    \big|\bkt{U_e(Q_{i,t})O}\big|\right]\leq 2\epsilon_i+2\sqrt{l_i}.
+ \label{eq:sym-off}
+\end{equation}
+The expectation is over classical assignments, and the brackets are conditional quantum expectations. Allow one unit of error on a bad vertex event. On a good event with $t\ne T_i$ there is a definite requested pin. If its conditional failure probability is $p$, the two off-diagonal terms in the computational basis of the data qubit give the bound $2\sqrt{p(1-p)}$. This follows by applying Cauchy--Schwarz to the two projected vectors of a purification. Both $X$ and $Y$ have zero diagonal here. Average using Cauchy--Schwarz and \eqref{eq:sym-cancel} to obtain \eqref{eq:sym-off}.
+
+\subsection{The mean signal comparison}
+
+Define a scalar in each decoded sector by
+\[
+ A=\frac1W\sum_{e=ij}w_e\sum_{t=1}^{32}
+       s_e\bkt{U_e(Q_{i,t})U_e(Q_{j,t})}.
+\]
+These product readings survive the reference decoding. The targets give the value $\tau$ in this normalization. Allowing twice the half trace error per signal and using $w_e\leq7$ yields
+\begin{equation}
+ \E A\geq\tau-\frac{14NS}{W}\geq\tau-2240S .
+ \label{eq:sym-a}
+\end{equation}
+This is where the proof statistic accounts for the original prices, although the printed comparisons have unit prices.
+
+Let $A_0$ keep only the selected pair for each enabled edge in $A$. Every omitted pair touches an unselected location. Apply \eqref{eq:sym-off} to both endpoints with at most 32 locations per edge. Using \eqref{eq:sym-inc} and $\sum_i d_i=2W$ gives
+\begin{align}
+ \E|A-A_0|
+ &\leq\frac{64}{W}\sum_i d_i(l_i+\sqrt{l_i})\notag\\
+ &\leq64\left[10H(F+S)+\sqrt{20H(F+S)}\right]
+ \leq4608H\sqrt D .
+ \label{eq:sym-omit}
+\end{align}
+The last bound uses $F+S\leq6D$ and $D\leq1$.
+
+In this sector retain the selected sites and undo the rotation of the data axes. Let $\alpha_e$ be the signed old parity means in the resulting \emph{one common state}. We have
+\[
+ A_0=\frac1W\sum_{e=ij} w_e\,\mathbf1_{\{T_i=T_j\}}\alpha_e .
+\]
+In correcting the classical word we now fix all the $\alpha_e$. The correction changes only the equality indicators in this formula.
+
+Write $w$ for the decoded physical word and $v$ for its logical word from the palette. From the classical comparison and the threefold error bound,
+\begin{align*}
+ \E\dist(w,v)&\leq6HL,&
+ \Pr[v\text{ is }d\text{-far}]&\leq36HP+12HJV,\\
+ |\Pr[g=1]-\lambda|&\leq3G .
+\end{align*}
+On the near event choose a valid word at relative distance $t\leq d+\dist(w,v)$ from $w$. Changing a label takes at least $d_i$ bit changes, since both words repeat their fields consistently. The total price of edges whose equality indicator changes is at most the sum of $d_i$ over the changed vertices, hence at most $11Wt$. This costs at most $11t$ in the scalar average. Changing $g$ would take $W$ bit changes, in which case $t\geq1/11$. Thus going back from the corrected branch bound to the actual branch bound costs at most another $22t$.
+
+For a valid active word the bound on the NO promise is $1-2b$ by the unrestricted old minimum. For a valid inactive word the count gives $1/18+d$. On the far event allow an excess of two. Combining the estimates yields
+\begin{align*}
+ \E A_0
+ &\leq\lambda(1-2b)+(1-\lambda)(1/18+d)\\
+ &\quad+6G+33d+198HL+72HP+24HJV .
+\end{align*}
+By \eqref{eq:sym-a} and \eqref{eq:sym-omit},
+\begin{align*}
+ 2x-34d
+ &\leq2240S+4608H\sqrt D+6G+198HL+72HP+24HJV\\
+ &\leq10000 HJ\sqrt D .
+\end{align*}
+Indeed $2240S\leq13440D\leq14HD$ and the last four terms together cost at most $1800HJD$. The $34d$ includes the allowance for the matching law. Since $2x-34d\geq x$, the raw list on the whole space has mean error at least
+\begin{equation}
+ \delta_0=\left(\frac{x}{10000HJ}\right)^2.
+ \label{eq:sym-raw}
+\end{equation}
+
+\subsection{Giving each pair one edge}
+
+\begin{proof}[Completion of Theorem~\ref{thm:symmetric}]
+Let $M=6U$. Replace the $U/N$ repetitions of $S$ by separate sets of data qubits and keep the entire classical register shared. Conditional on the full classical assignment take one copy of the conditional data state for each repetition. As in C563 this preserves exact consistency. Conversely restricting any joint state to each one data set with the shared classical sites and averaging the lower comparisons gives precisely the new mean bound $\delta_0$. Each restriction uses all the original multiplicities.
+
+Give every classical appearance its own qubit, including the uses of the reference. Within each data set keep the original bipartition for all 32 labels. Assign a classical pin endpoint to the side opposite its data qubit. Every other raw classical pair has independent side choices for its two new endpoints, which we place on opposite sides. Each data vertex has one signal for each old neighbor and two pin tests. Thus its degree is at most $\Delta+2$. The pairs are distinct by simplicity of the old graph and the separate classical appearances.
+
+We need a smaller classical degree than in C563. For every variable with $j$ appearances pad to the next square $p^2\leq2j$ as there. At each padded position use \emph{two} vertices. The first has the real appearance, if present, and the four forward paths. The second receives the incoming paths. Join the two vertices at each position with a further private path. More precisely, use the four forward grid maps of C516, omitting loops and keeping multiplicities. The path for an occurrence runs from the first vertex at its source to the second vertex at its destination. Assign any unassigned vertices to either side. Every path has fresh interiors, with length two between like sides and three between opposite sides. Each segment prescribes $\Omega(Z,1)$.
+
+The first vertex has degree at most $1+4+1=6$ and the second at most $4+1=5$. The paths give neither loops nor repeated edges. There are at most $2M$ classical appearances and $4M$ padded positions before doubling. At most $20M$ paths therefore contribute at most $60M$ new edges. Use one unit per edge. If $M'$ denotes $M$ plus the sum of all actual path lengths, then $M'\leq61M$. All these operations take polynomial bit time at fixed parameters.
+
+For YES copy the classical sign of each variable throughout its grid and all its paths. Every sign is balanced, so the common state realizes the new targets too. For NO dephase the classical sites, including the paths. Choose the majority on the \emph{first} vertices of each grid, counting padded positions and breaking ties deterministically. If $j'$ of these vertices are in the minority, at least $j'/4$ forward occurrences cross by the C516 grid estimate. Each crossing forces a failed equality either on the forward path or on the path joining the two vertices at its destination. At most four incoming occurrences use any one destination. Therefore the number of changed real appearances is at most 16 times the total number of unequal segments.
+
+As in C563 keep the same conditional quantum states while correcting all classical labels simultaneously. Each raw pair marginal changes in half trace distance by at most the probability that some endpoint in that pair changed. Each appearance is used only once. In particular this comparison also controls data correlated with the pin labels. The expected number of unequal segments is bounded by the sum of the path half trace errors. Consequently the corrected summed error of the $M$ raw rows is at most 16 times the new summed error. By \eqref{eq:sym-raw} the mean error is at least
+\[
+ \frac{M\delta_0}{16 M'}\geq\frac{\delta_0}{976}.
+\]
+
+Finally set $\nu=\delta_0/1952$ and mix every pair target with $I/4$ at fraction $\nu$. The same mixture of the global trial with the global maximally mixed state realizes all these targets on YES. The mean NO error loses at most $\nu$ by the triangle inequality. The correlation coefficient of every pair is multiplied by $1-\nu$. The resulting states have both one-site marginals $I/2$. They are separable by diagonalization in the indicated local bases and their eigenvalues are at least $\nu/4$. Even $Y\otimes Y$ has real rational entries. The finite catalogue at fixed parameters follows from the fixed bit probabilities, signal and pin coefficients, palette laws and common mixing fraction.
+
+Taking the compressed weighted graph from C558 gives degree six. The converse is the Pauli and empirical-mean construction of Section~\ref{sec:perfect} at locality two. As before the mean lower bound gives a maximum-error lower bound, and the reversal uses the mean promise. A deterministic reduction from initialized verification to the first fixed-gap list remains open.
+\end{proof}
+
+\subsection{Exact consistency throughout a relative neighborhood}
+
+The final common mixture gives more than a lower bound on the eigenvalues of the prescribed pairs. It permits changes on all edges at once, including changes in the one-site partial traces.
+
+\begin{theorem}[C565]
+\label{thm:interior}
+On a nonempty simple bipartite graph of degree at most $D$, suppose
+\[
+ \tau_e=(1-\nu)\rho_e+\nu I/4,\qquad 0<\nu\leq1 ,
+\]
+where the $\rho_e$ are the reductions of one global state. Let $\sigma_e$ be Hermitian trace-one matrices with consistent one-site partial traces at every shared vertex, satisfying
+\[
+ \max_e \tfrac12\norm{\sigma_e-\tau_e}_1\leq\frac{\nu}{8D}.
+\]
+Then one global state realizes every $\sigma_e$ exactly. For an instance with mean half trace distance at least $\nu$ on every state, perturbations of this size leave a mean error floor at least $\nu(1-1/(8D))$.
+\end{theorem}
+
+\begin{proof}
+Let $k$ be the actual maximum degree. Partition the edges into $k$ matchings. For completeness, add edges one by one with $k$ available colors. To insert $uv$, use any common missing color. If none exists, let $a$ be missing at $u$ and $b$ missing at $v$. The two-color path from $u$ starts with $b$. It cannot reach $v$, since ending there with $a$ would give an even-length path between opposite sides. Interchanging the colors on this path frees $b$ at both endpoints.
+
+Write $B_e=(\sigma_e-\tau_e)/\nu$, with one-site reductions $B_i$ well defined by overlap agreement. Use zero at isolates. All these matrices are traceless Hermitian of half trace norm at most $t=1/(8D)$ by contractivity. Their operator norms are at most $t$ as well, by separating the positive and negative eigenvalues. Define
+\[
+ q_i=I/2+B_i,\qquad
+ T_e=k(I/4+B_e)-(k-1)q_i\otimes q_j,\qquad e=ij .
+\]
+The $q_i$ are density matrices. Each $T_e$ has trace one and reductions $q_i,q_j$. Moreover,
+\begin{align*}
+ \norm{q_i\otimes q_j-I/4}&\leq t+t^2,\\
+ \norm{T_e-I/4}
+ &\leq kt+(k-1)(t+t^2)\\
+ &\leq\frac{2k-1}{8k}+\frac{k-1}{64k^2}
+ =\frac14-\frac{7k+1}{64k^2}<\frac14 .
+\end{align*}
+Thus every $T_e$ is positive definite.
+
+For one matching take the tensor product of the $T_e$ there and of $q_i$ on all uncovered sites. On every other edge $ij$, the endpoints lie in distinct factors by simplicity, giving reduction $q_i\otimes q_j$. The uniform mixture $\xi$ of the $k$ matching states therefore satisfies
+\[
+ \xi_e=\frac{T_e+(k-1)q_i\otimes q_j}{k}=I/4+B_e .
+\]
+Now $(1-\nu)\rho+\nu\xi$ has all the required pair marginals. These operations allow arbitrary complex Hermitian perturbations. The NO assertion follows by the triangle inequality on each pair.
+\end{proof}
+
+For Theorem~\ref{thm:symmetric} the radius is $\nu/48$ and the remaining NO floor is $47\nu/48$. For the degree-36 construction they are $\nu/288$ and $287\nu/288$ with its own $\nu$. The neighborhood is relative to normalization and agreement on overlaps. Arbitrarily small inconsistent changes at a shared vertex would already rule out a global state. The perturbed matrices need not belong to the original catalogue.

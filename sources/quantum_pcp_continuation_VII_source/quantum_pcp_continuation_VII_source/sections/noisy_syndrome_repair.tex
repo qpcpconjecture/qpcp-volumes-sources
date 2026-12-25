@@ -1,0 +1,146 @@
+\section{Constructive repair of noisy syndromes under adjacent-degree expansion}
+\label{sec:noisy-syndrome-repair}
+
+Metacheck repair is an established mechanism for adversarial single-shot error correction~\cite{Campbell}. Nguyen--Pattison~\cite{NP}, Theorem~1.5 and Section~6, give stronger parallel decoding results for the Dinur--Lin--Vidick cubical construction. The purpose here is narrower: to give a completely explicit reduction from the constructive fillings above, including all homology conditions, and to explain how the extra degrees can be obtained within the Gay--Jeronimo parameter selection. We do not import a parallel-decoding theorem across different compatible-chart constructions.
+
+Let a stabilizer code on $n$ qubits have $m$ measured checks, syndrome image
+$\mathcal S\subseteq\mathbb F_2^m$, and quantum distance $d$.
+The syndrome map of a Pauli $E$ is denoted $s(E)$. Let $\Delta$ be the maximum number of measured checks incident on one physical qubit, so that
+\[
+ |s(E)|\le\Delta\operatorname{wt}(E).
+\]
+A binary metacheck matrix $M:\mathbb F_2^m\to\mathbb F_2^r$ satisfies $M\mathcal S=0$. Write $\Delta_M$ for its maximum column weight and define
+\begin{equation}
+ d_{\rm syn}=\min\{|z|:z\in\ker M\setminus\mathcal S\},
+ \qquad\min\varnothing=+\infty.
+ \label{eq:syndrome-homology-distance}
+\end{equation}
+Thus passing all metachecks need not by itself make a string a valid syndrome; the distance in \eqref{eq:syndrome-homology-distance} quantifies this obstruction.
+
+Assume deterministic polynomial-time routines with the following guarantees:
+\begin{align}
+ &s\in\mathcal S:\quad
+ s(D(s))=s,\qquad \operatorname{wt}(D(s))\le C_D|s|,
+ \qquad D(0)=I;
+ \label{eq:data-syndrome-routine}\\
+ &w\in\operatorname{im}M:\quad
+ M R_M(w)=w,\qquad |R_M(w)|\le C_M|w|,
+ \qquad R_M(0)=0.
+ \label{eq:meta-syndrome-routine}
+\end{align}
+Here $D(s)$ is a Pauli, whereas $R_M(w)$ is a binary vector of length $m$. The distinction matters because metacheck repair modifies a classical record, not the data directly. Put
+\[
+ L=1+C_M\Delta_M.
+\]
+
+\begin{theorem}[One-round adversarial syndrome repair]
+\label{thm:one-round-noisy-syndrome}
+Suppose a code state has suffered a Pauli error $E$ of weight at most $e$, and the measured syndrome is
+\[
+ y=s(E)+\nu,\qquad |\nu|\le v.
+\]
+Compute
+\[
+ \nu'=R_M(My),\qquad \widehat s=y+\nu',
+\]
+and apply $D(\widehat s)$ to the data. If
+\begin{equation}
+ Lv<d_{\rm syn},\qquad
+ (1+C_D\Delta)e+2C_DLv<d,
+ \label{eq:noisy-syndrome-radius}
+\end{equation}
+then $\widehat s$ is valid, and the resulting state equals the original logical state up to a residual Pauli of weight at most $C_DLv$. More precisely, setting
+\[
+ r(\nu)=\nu+R_M(M\nu),
+\]
+the residual can be chosen to be exactly $D(r(\nu))$, up to a stabilizer and a phase. It depends only on the classical syndrome-flip pattern, not on the original data error. The true output syndrome has weight at most $Lv$.
+
+For a fixed flip pattern $\nu$, the same conclusion holds for a noise channel whose Kraus operators lie in the linear span of Pauli errors of weight at most $e$, on any code input entangled with an external reference. Internal randomness of either routine can instead be conditioned on, provided its stated guarantees hold for every chosen seed.
+\end{theorem}
+\begin{proof}
+Since $Ms(E)=0$, one has $My=M\nu$. Therefore
+\[
+ |\nu'|\le C_M|M\nu|\le C_M\Delta_Mv,
+ \qquad Mr(\nu)=0,
+ \qquad |r(\nu)|\le Lv.
+\]
+The first strict inequality in \eqref{eq:noisy-syndrome-radius} implies $r(\nu)\in\mathcal S$. Consequently $\widehat s=s(E)+r(\nu)$ belongs to $\mathcal S$, and the data correction is defined. It obeys
+\[
+ \operatorname{wt}(D(\widehat s))
+ \le C_D|s(E)+r(\nu)|
+ \le C_D\Delta e+C_DLv.
+\]
+The Pauli
+\[
+ F=D(r(\nu))^\dagger D(\widehat s)E
+\]
+has zero syndrome. Its weight is at most
+\[
+ C_DLv+(C_D\Delta e+C_DLv)+e<d.
+\]
+By the definition of quantum distance, $F$ acts as a stabilizer up to phase on the code. This proves the asserted residual and logical preservation. Its syndrome is $r(\nu)$, which proves the final syndrome-weight bound.
+
+For coherent errors, condition first on a true syndrome outcome. Every Pauli branch in that outcome is mapped to $D(r(\nu))$ times a stabilizer phase on the code. Because $My=M\nu$ is independent of the true syndrome, the same residual applies to all syndrome outcomes. The branch-dependent scalar phases can be absorbed into the noise environment; the encoded state and any reference entanglement are unchanged. Linearity proves the channel statement.
+\end{proof}
+
+\paragraph{Normalized tester energy and local observables.}
+For the normalized stabilizer tester
+$K=m^{-1}\sum_j(I-S_j)/2$, the output in the theorem satisfies
+\begin{equation}
+ \operatorname{Tr}(K\rho_{\rm out})\le Lv/m.
+ \label{eq:noisy-syndrome-tester-energy}
+\end{equation}
+Let $B=\sum_iw_iB_i$ be an average of positive contractions, with $\sum_iw_i=1$, and let
+$L_q=n\max_q\sum_{i:q\in\operatorname{supp}B_i}w_i$.
+For the original encoded state $\rho_{\mathcal C}$, including any unchanged external registers,
+\begin{equation}
+ \left|\operatorname{Tr}(B\rho_{\rm out})-
+        \operatorname{Tr}(B\rho_{\mathcal C})\right|
+ \le\frac{L_qC_DLv}{n}.
+ \label{eq:noisy-syndrome-local-objective}
+\end{equation}
+Indeed, conjugation by the residual Pauli changes only terms meeting its support, and each changed positive contraction contributes at most its weight. The same bounds hold for a classical distribution of admissible flip patterns. In bounded-degree families with $m=\Theta(n)$, both errors scale linearly in the measurement-error fraction.
+
+\paragraph{Repeated rounds.}
+Suppose new data faults of weight at most $w$ occur between rounds, and each round has at most $v$ syndrome flips. After the first successful round, the incoming data-error representative has weight at most $w+C_DLv$. Hence the conditions
+\[
+ Lv<d_{\rm syn},\qquad
+ (1+C_D\Delta)(w+C_DLv)+2C_DLv<d
+\]
+guarantee that every subsequent round leaves residual weight at most $C_DLv$, with no accumulation in the number of rounds. This is an adversarial weight statement with noiseless classical processing and ideal application of the proposed correction. Additional circuit faults must be included explicitly in the data/measurement model.
+
+\subsection{Obtaining the needed extra degrees in the GJ family}
+
+Choose a fixed cubical dimension $t\ge6$ and a data degree
+$3\le k\le t-3$. For the upward syndrome map $\delta^k$, take the metacheck map $\delta^{k+1}$. For the transpose syndrome map $(\delta^{k-1})^{\mathsf T}$, take $(\delta^{k-2})^{\mathsf T}$. Their compositions vanish. The syndrome-homology distances are respectively the cohomological distance in degree $k+1$ and the homological distance in degree $k-1$.
+
+Assume linear local-cominimal distance bounds for
+\begin{equation}
+ \begin{aligned}
+ &m^j(\mathcal F)\ge cZ_j
+       &&(j=k,k+1,k+2),\\
+ &m^j(\mathcal K)\ge cZ_j
+       &&(j=t-k,t-k+1,t-k+2).
+ \end{aligned}
+ \label{eq:six-degree-hypotheses}
+\end{equation}
+All these degrees are below $t$. The constructive local-descent argument supplies the upward data and metasyndrome routines. The constructive replacement in Proposition~7.3.3 supplies the corresponding transpose routines, now also at data degree $k-1$. The code-distance and syndrome-homology bounds follow from Lemma~6.4.1 and Theorem~7.0.1 of Gay--Jeronimo~\cite{GJ}. Their transpose distance transfer loses only the fixed factor $(2tq)^t$. After fixed-dimensional binary conversion, the constants $C_D,C_M,\Delta,\Delta_M$ are independent of block length, and both $d$ and $d_{\rm syn}$ are linear in that length.
+
+The extra two degrees in \eqref{eq:six-degree-hypotheses} are not part of the four-degree statement of their Corollary~6.3.2. They can be obtained by a stronger fixed parameter choice. Theorem~4.0.1 supplies local filling inequalities at every degree below $t$, and Theorem~6.3.1 states
+\[
+ m^j(\mathcal G)\ge
+ \frac{1-\lambda L_j}{Q_j}Z_j
+ \quad\text{whenever }j<t\text{ and }\lambda L_j<1.
+\]
+Replace the finite maximum $\mathcal L$ in their equation~(6.9) by
+\[
+ \mathcal L_*=
+ \max_{j\in\{k,k+1,k+2,t-k,t-k+1,t-k+2\}}
+       \widehat L_j,
+\]
+and similarly take a maximum of the corresponding $\widehat Q_j$.
+Their Section~13 fixes the product-expansion constant before choosing the local directional lengths. Increasing the fixed parameter $r$ in equation~(13.3) so that
+$2^{r+a_-}>16\mathcal L_*^2$ ensures the strengthened spectral condition. The rate requirement is unchanged, and the local field, stalk dimensions, check weights, and degrees remain constants as the tower grows. This is a stated modification of the parameter selection, rather than a claim that the four-degree corollary alone implies \eqref{eq:six-degree-hypotheses}.
+
+\paragraph{What this provides for the QPCP route.}
+The result gives a constructive, weight-robust syndrome correction interface for these strengthened parameters. It does not imply that arbitrary low Hamiltonian energy produces a local-stochastic fault distribution, nor that the decoder is a constant-depth circuit. The correction may depend on the entire syndrome, and its residual support need not be geometrically near the flipped measurement bits. A bounded-weight theorem also does not directly give a composable local-stochastic output model. Finally, correction preserves an already encoded logical input; it does not supply locally measurable encoded computational predicates or remove the logical-indistinguishability obstruction. Those energetic and locality interfaces remain separate requirements.

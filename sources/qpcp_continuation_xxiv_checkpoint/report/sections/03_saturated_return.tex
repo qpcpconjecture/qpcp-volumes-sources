@@ -1,0 +1,541 @@
+\section{A seven-local return with an exact finite interface}
+\label{sec:return}
+
+The previous continuation's packed return had format
+$(k,\Delta,g,q_{\rm nc})=(9,5,8,4)$. Here $k$ is maximum support,
+$\Delta$ is site occurrence, $g$ is overlap degree, and $q_{\rm nc}$
+bounds cross-layer noncommuting neighbors. A new separated routing and
+local saturation construction improves the first entry to seven while
+retaining the other three entries and two commuting layers. It supplies
+an actual return on the generated hard image. Its normalized energy
+still contracts, as both a lower certificate and a separate variational
+upper bound show.
+
+The direct guarded-clock comparison, legal-ideal history, and finite
+gate alphabet are inherited from XXII--XXIII~\cite{cont22,cont23}.
+The new ingredients are the literal placement of separate SWAP events,
+the saturated local patches, their smaller support, the sharpened honest
+compression, and their closed query implementation. This section first
+records the independently reviewed two-spacer construction.
+
+\subsection{Separated routing and the local projectors}
+
+Let a circuit contain $G$ elementary one- or two-qubit gates at disjoint
+gate depth $D$. Call these events black. Whenever a logical wire has a
+later black event, route it to a fresh physical site by a separate SWAP,
+called a white event. In the interior variant there are no terminal
+output pins and no terminal SWAPs. If $E$ is the number of dependencies
+between consecutive black events, counted separately for distinct wires,
+there are exactly $E$ white events. Each dependency becomes
+black--white--black. Every white event has one predecessor and one
+successor; every black event has at most two of each.
+
+Give event $v$ its own clock qubit $c_v$. For an edge $u\to v$, write
+\[
+ J_{uv}=P_0(c_u)P_1(c_v),\qquad
+ G_v=\prod_{u\in\operatorname{Pred}(v)}P_1(c_u)
+     \prod_{w\in\operatorname{Succ}(v)}P_0(c_w).
+\]
+The normalized guarded propagation projector is
+\begin{equation}
+ T_v=\frac{G_v}{2}\left[
+ I-\ket1\bra0_{c_v}\otimes U_v
+   -\ket0\bra1_{c_v}\otimes U_v^*\right].
+ \label{eq:routed-propagation}
+\end{equation}
+At a white event $U_v$ is a literal SWAP. All $T_v$ commute with all
+illegal-edge projectors. A white event $w$, with black endpoints $u,v$,
+has
+\begin{equation}
+ J_w=P_0(c_u)P_1(c_w)+P_0(c_w)P_1(c_v).
+ \label{eq:white-legality}
+\end{equation}
+Its two summands are orthogonal, as are $J_w$ and $T_w$.
+Every edge has exactly one white endpoint, so $\sum_wJ_w=\sum_eJ_e$.
+
+For a black event let $B_v^{\rm in}$ contain its assigned initial
+computational pins. In the actual private-query construction there is
+at most one such pin. For a marked white event let $B_w^{\rm mid}$ be
+the midpoint pin specified below. Emit
+\begin{equation}
+ Q_v=\operatorname{proj}\ran(T_v+B_v^{\rm in}),\qquad
+ Q_w=\operatorname{proj}\ran(T_w+J_w+B_w^{\rm mid}).
+ \label{eq:saturated-atoms}
+\end{equation}
+An unmarked white event has $B_w^{\rm mid}=0$.
+The emitted Hamiltonian is $\mathcal K=\sum_vQ_v$, with literal unit
+coefficient mass $W=G+E$.
+
+These range projections have an explicit finite formula. In an active
+guard sector, an input-pinned patch is $T_U+P_0(c)A$, where $A$ is a
+sum of computational rejecting pins. Put
+$C_U=P_0(c)I+P_1(c)U$ and let $A_{\rm OR}$ be the Boolean OR of those
+pins. Its range projector is
+\begin{equation}
+ C_U\left[I-\proj{+}_c\otimes(I-A_{\rm OR})\right]C_U^*.
+ \label{eq:saturated-formula}
+\end{equation}
+For an output-only pin, use
+$C_U^{\rm out}=P_0(c)U^*+P_1(c)I$. Outside the guard, the black patch
+is its diagonal pin OR and the white patch is its illegality projector.
+Thus no arbitrary local eigensolver or square root is needed to specify
+the emitted projectors.
+
+For completeness, every nonzero patch has positive gap at least
+$1-1/\sqrt2$. In an active input sector, for a pin-sum eigenvalue
+$a\in\{0,1,2\}$ the two clock eigenvalues are
+$(1+a\pm\sqrt{1+a^2})/2$. At $a=0$ the positive eigenvalue is one;
+inactive sectors have integral positive eigenvalues. This local gap is
+an arithmetic check on the saturation, not an assertion about the
+global unpinned parent gap.
+
+\subsection{An interior source for arbitrary projectors}
+
+Let $H=\sum_{i=1}^MP_i$ be a list of nonzero source projectors; they
+need not commute. Supply an exact private controlled flip
+\[
+ C_i=(I-P_i)\otimes I+P_i\otimes X_{f_i}
+\]
+with at most $q$ elementary gates and all borrowed helpers restored on
+the entire Hilbert space. Use a distinct flag $f_i$ for each source
+atom. Compute $C_i$, insert a one-qubit identity on the flag, insert a
+second identity on the flag, and uncompute $C_i$. Both identities are
+charged black events. On the full source and flag space,
+\begin{equation}
+ S_{\rm mid}=\sum_i(n_i+C_i^*n_iC_i)
+ =H\otimes I+2\sum_i(I-P_i)n_i\succeq H\otimes I.
+ \label{eq:interior-source}
+\end{equation}
+Clean flags compress it exactly to $H$, and its ground energy equals
+$E_0(H)$. Complete earlier compute/uncompute pairs cancel identically;
+no initialization premise on dirty helpers is used.
+
+Let the two charged flag identities be $u_i,v_i$, with their routed
+white SWAP $w_i$ between them. If $x_i$ is the new flag site, put
+\begin{equation}
+ B_i^{\rm mid}=P_1(c_{w_i})P_0(c_{v_i})n_{x_i}.
+ \label{eq:midpoint-selector}
+\end{equation}
+Its pulled-back observable is $C_i^*n_iC_i$. In the active sector
+$c_{u_i}=1,c_{v_i}=0$, it is the output pin of the white propagation.
+Outside this sector it vanishes or lies in incoming illegality.
+Every marked white event has exactly one midpoint pin.
+
+The successor-zero selector in~\eqref{eq:midpoint-selector} is
+essential. The next white SWAP touching $x_i$ is guarded by
+$c_{v_i}=1$. Its potentially noncommuting product with the midpoint
+pin vanishes in both orders. Omitting that selector would invalidate
+the claimed same-layer commutation.
+
+\subsection{Full-space commutation and physical support}
+
+Black work supports are physically disjoint. Two black patches share
+only diagonal white-clock factors. Hence all black summands commute.
+Two white SWAPs that share a work site have a black event between them:
+the earlier is guarded by that black clock being zero and the later
+by its being one. Their propagation products vanish. White illegality
+factors are diagonal on the shared black clocks. The midpoint-selector
+argument just given handles white pin/propagation intersections.
+Thus every summand of two distinct white patches commutes, and
+functional calculus preserves commutation of their range projections.
+This is full-Hilbert-space commutation, not commutation only after
+restriction to a legal clock or code subspace.
+
+A black atom touches at most two work sites, its own clock, and four
+white neighbor clocks: seven sites. A white atom touches two work
+sites, its own clock, and two black clocks: five sites. A black clock
+occurs in its own atom and at most four white atoms; a white clock in
+its own atom and at most two black atoms. A work site occurs in at
+most its creating SWAP, one black event, and its retiring SWAP.
+The resulting bounds are
+\begin{equation}
+ \boxed{(k,\Delta,g,q_{\rm nc})\le(7,5,8,4)}.
+ \label{eq:seven-format}
+\end{equation}
+For the overlap count, a black atom meets at most four adjacent whites
+and four black endpoints across its white clocks. A white atom meets
+its two black endpoints and at most three other whites at either
+endpoint. Work intersections are already included in those sets.
+
+\subsection{Honest completeness without a saturation penalty}
+
+The inherited uniform legal-ideal history is annihilated by every
+propagation and legality projector. Locally, saturation gives only
+$\langle Q_v\rangle\le2\langle B_v\rangle$ on a propagation kernel.
+The actual clock counting removes this extra factor at the source
+level.
+
+Fix every clock except that of a marked white event. Each active
+exterior configuration gives exactly two legal ideals with equal
+amplitude. If $Z$ is the total number of legal ideals, the saturated
+projector contributes $2C_i^*n_iC_i/Z$ on this pair. The pairs are
+disjoint; their total coefficient is at most one. Inactive legal
+sectors contribute zero. All initial patches annihilate the honest
+clean flags. Therefore
+\begin{equation}
+ E_{\rm honest}(\mathcal K)
+ \le\langle\psi,H\psi\rangle.
+ \label{eq:honest-saturated}
+\end{equation}
+The same reasoning handles the paired-boundary variant using input
+and terminal-output pins. A source zero stays an exact zero; nonzero
+honest energy is explicitly retained in the inequality.
+
+\subsection{All-state soundness and the changed clock cones}
+
+For the interior circuit there are no terminal white leaves. A valid
+bound on every ancestor or descendant cone is
+\[
+ L=2^{D+1}-3,
+ \qquad A_L=2^{L+1}(L+1),
+ \qquad\kappa_{
+ \rm clk}=4(L+L^2).
+\]
+For a midpoint pin use update set
+$\Anc(w_i)\cup\Desc(v_i)$ and protection set
+$\Desc(\Anc(w_i))$. If the predecessor spacer has black depth $a$,
+the update set has size at most
+\[
+ (2^{a+1}-2)+(2^{D-a+1}-3)\le2^D-1\le L.
+\]
+The inherited direct per-pin comparison applies to these actual
+sets. Its aggregate propagation congestion is at most $6L$ and its
+illegal-edge congestion at most $\kappa_{\rm clk}$.
+
+To combine this comparison with saturation, mask each pin by validity
+of the edges incident to its event. These edges already belong to its
+protection set. On the passing protection sector the pin is unchanged;
+on the failing sector the existing illegality charge covers it. The
+diagonal sectors reduce the comparison, so no coherent cross term is
+discarded. Assign every illegal edge to its unique white endpoint.
+At a white patch the masked pin is zero on the illegality sector. The
+weighted patch has norm $\kappa_{\rm clk}$ on that sector and at most
+$6L+1\le\kappa_{\rm clk}$ on its complement. Its range lies in $Q_w$.
+The corresponding black patch satisfies the same domination. Summing
+the inherited per-pin inequalities therefore proves
+\begin{equation}
+ \boxed{E_0(\mathcal K)\ge
+ \frac{E_0(H)}{A_L\kappa_{\rm clk}}}.
+ \label{eq:all-space-return}
+\end{equation}
+This includes illegal clocks, arbitrary dirty routing spectators, and
+coherent superpositions. It does not use a global parent-gap premise.
+The constants are extremely large, but explicit and input independent
+for the fixed interface below.
+
+\subsection{Exact gate and coefficient ledgers}
+
+The inherited finite alphabet contains the stated powers of $V,J,S$
+and their single-controlled versions, with scalar phases retained.
+The XXIII dirty-helper synthesis gives conjunction costs
+$x_1=1$, $x_2=5$, and $x_r=20(r-2)$ for $r\ge3$.
+One extra control on an arbitrary two-qubit elementary gate costs at
+most 136 gates with five restored dirty helpers. For an order-four
+gate the corresponding bound is $2(x_2+x_3)+4=54$.
+
+Formula~\eqref{eq:saturated-formula} diagonalizes the active patch
+using $R=C_c(U)J_c$. The active test is a guarded Boolean OR; the
+inactive test is diagonal. Orthogonality makes their controlled flips
+multiply to the desired controlled flip. The worst unpinned black
+cost is
+\[
+ 2(136+1)+x_5+4=338.
+\]
+In the generated class a new query target is touched only by $X$ or by
+the target legs of the standard Toffoli decomposition. Its first gate
+has order at most four. At most one current private input flag occurs
+in a black event; the resulting pinned-black cost is at most 269.
+The explicit midpoint-white query costs at most 103. Hence
+\begin{equation}
+ q_{\rm template}\le338,\qquad h_{\rm dirty}=5.
+ \label{eq:template-query}
+\end{equation}
+The invariant is preserved when these templates are queried again.
+An arbitrary external two-input-pin patch instead has the broader
+safe bound 500; it cannot silently use the restricted 338 bound.
+
+The local entries are Gaussian dyadic, with denominator at most eight.
+The fixed alphabet and the full-space helper identities introduce no
+round-dependent synthesis error. These statements concern this finite
+template family, not the separate projector-closure construction in
+Section~\ref{sec:projectors}.
+
+Prune a gate component containing no private initial flag. It contains
+no midpoint flag and its complete compute/uncompute action is identity.
+The remaining dependency graph has at most $M$ components, so
+$E\ge G-M$. Gate arity and active private flags give $E\le2G-M$.
+Since every nonzero query has a gate and both spacers are charged,
+\begin{equation}
+ 4M\le G\le2(q+1)M,
+ \quad 7M\le W=G+E\le[6(q+1)-1]M.
+ \label{eq:literal-return-mass}
+\end{equation}
+If $n_{\rm circ}$ includes source work, private flags and dirty helpers,
+\[
+ n_{\rm out}=n_{\rm circ}+G+2E
+ \le n_{\rm circ}+5G-2M.
+\]
+The interior interface needs no balancing. If a later construction
+requires equal layers, add and charge $|G-E|$ independent pins.
+
+\subsection{The compatible degree-six amplification block}
+
+For $N\ge108$ source atoms in~\eqref{eq:seven-format}, the inherited
+degree-six disjoint-edge projector amplifier emits $M=6N$ atoms with
+$(k,\Delta,g)\le(14,60,215)$ and
+\[
+ b_{\rm amp}\ge\frac{39}{32}b\quad(0\le b\le1/8),
+ \qquad a_{\rm amp}\le2a.
+\]
+Its loss of the original two-layer partition is permitted by the
+arbitrary-projector interior identity~\eqref{eq:interior-source}.
+The exact pair query has cost
+\[
+ q_{\rm pair}\le1+4(338+1+5)=1377
+\]
+and seven restored dirty helpers. The two-spacer return therefore has
+\begin{align}
+ D&\le595296,&G&\le2756M,\\
+ 42N&\le N_{\rm next}\le49602N,
+ &n_{\rm next}&\le n+82716N.
+ \label{eq:seven-resource-recursion}
+\end{align}
+With $\theta=M/N_{\rm next}\in[1/8267,1/7]$, the actual public
+energy recurrences are
+\begin{equation}
+ b_{\rm next}\ge
+ \theta\frac{39}{32}\frac{b}{A_L\kappa_{\rm clk}},
+ \qquad a_{\rm next}\le2\theta a.
+ \label{eq:seven-energy-recursion}
+\end{equation}
+The NO certificate contracts even before the clock factor. Fixed
+locality, alphabet, and constant size multipliers do imply polynomial
+total size over $O(\log n)$ formal rounds; they do not turn this
+contracting energy recurrence into QPCP amplification.
+
+\subsection{A variational ceiling for the actual private construction}
+
+A weak lower certificate alone would not show the construction fails
+to amplify. The following upper bound concerns its actual target
+ground energy. Assume proper nonzero projectors, private exact
+queries for each amplified pair, distinct compute and inverse halves,
+two charged spacers, and the unbalanced unit-coefficient list just
+described. Let $S=\sum_i s_i$ be the pre-amplification source's actual
+support sum, $N$ its atom count, and $\epsilon$ its ground density.
+
+The degree-$d$ disjoint amplifier has $M=dN$ atoms and actual support
+sum $2dS$. Properness and disjointness ensure the OR predicate depends
+on the full union. An exact readout of an $s$-site predicate requires
+at least $s$ two-qubit gates: starting from the target wire, each gate
+in its backward cone can add at most one new source site. Restored
+dirty helpers do not remove the dependence. Thus
+\[
+ G\ge4dS+2M,\qquad W\ge2G-M\ge8dS+3M.
+\]
+The honest history has energy at most the amplified source energy,
+which is at most $2dN\epsilon$. Consequently
+\begin{equation}
+ \epsilon_{\rm next}\le
+ \frac{2N}{8S+3N}\epsilon\le\frac2{11}\epsilon.
+ \label{eq:private-ceiling}
+\end{equation}
+
+For a pure generated interior source with black/white counts $G_0,E_0$,
+every black atom depends on its own clock and all incident guard clocks.
+Its allowed-input off-diagonal block is nonzero, and toggling any guard
+changes an expectation with the other guards active. Every interior
+white atom depends on both work sites, its own clock, and both endpoint
+clocks, even after midpoint saturation. Therefore
+\[
+ S\ge G_0+7E_0.
+\]
+The charged-spacer count gives $G_0\ge4M_0$ and
+$E_0\ge G_0-M_0\ge3G_0/4$. Hence $S/N\ge25/7$, yielding
+\begin{equation}
+ \boxed{\epsilon_{\rm next}\le\frac{14}{221}\epsilon}.
+ \label{eq:generated-private-ceiling}
+\end{equation}
+This excludes net amplification within the stated literal private
+architecture. It does not cover shared quantum circuits, different
+weights, additional balancing atoms, or arbitrary reductions.
+
+\subsection{The distinct paired-boundary variant}
+
+For paired input/output pins on $N$ private readout wires, retain a
+terminal white SWAP exactly when a wire has an output pin. The white
+count is $E+N$, and the same local saturation and commutation arguments
+apply. Its valid cone bound is $L=3(2^D-1)$; the interior cone bound
+would omit terminal white leaves. Balancing the layers with independent
+fresh pins gives exact mass
+\[
+ W=2\max\{G,E+N\},\qquad2N\le W\le4G,
+\]
+and at most $n+6G$ qubits when $n$ already includes circuit flags and
+helpers. A doubly pinned wire untouched by the original circuit first
+receives a charged black identity and white SWAP. This is a different
+resource interface and is not substituted into
+\eqref{eq:seven-energy-recursion}.
+
+\subsection{Reviewed refinement: removing both identity spacers}
+\label{subsec:spacer-free}
+
+The separated-SWAP geometry supplies a valid midpoint without either
+identity spacer. This is a different literal circuit with its own
+recomputed charges, not a deletion of costs from the preceding circuit.
+For query $i$, let $u_i$ be the last compute gate touching its private
+flag and $v_i$ the first inverse gate touching it. The intervening tail
+and inverse-tail gates avoid the flag. If the complete query is $C_i=RA$
+with $[R,n_i]=0$, then $C_i^*n_iC_i=A^*n_iA$ at every intervening cut.
+Routing already inserts a white SWAP $w_i$ between these consecutive
+flag uses. Place the same actual pin
+$P_1(c_{w_i})P_0(c_{v_i})n_{x_i}$ there.
+
+The source identity~\eqref{eq:interior-source}, the one-sided saturated
+formula, format~\eqref{eq:seven-format}, honest coefficient one and
+exact query cost 338 are unchanged. The consumer $v_i$ may be two-qubit:
+the later white propagation on the flagged site still has the
+complementary $c_{v_i}=1$ guard. Its other outgoing SWAP uses a
+different physical work site.
+
+The actual endpoint capacities give a better direct congestion count.
+A fixed event belongs to at most $L$ initial update sets, $L$ ancestor
+halves of midpoint update sets, and $L$ descendant halves. A fixed
+edge belongs to at most $2L$ initial protections. For a midpoint
+protection, choose an ancestor of either edge endpoint and then a
+marked white descendant: at most $2L^2$ choices. Hence propagation
+charge is at most $3L$ and illegal-edge charge at most
+\begin{equation}
+ \kappa_{\rm sf}=2(L+L^2).
+ \label{eq:spacer-free-charge}
+\end{equation}
+Masked pins vanish on local illegality, and
+$3L+1\le2(L+L^2)$ for $L\ge1$. The same full-space comparison
+therefore gives $E_0(\mathcal K)\ge E_0(H)/(A_L\kappa_{\rm sf})$.
+These capacities also hold in the actual two-spacer class, so its
+clock coefficient may be improved in the same way, using its own
+larger depth in $L$.
+
+For the spacer-free circuit,
+\[
+ 2M\le G\le2qM,
+ \quad D\le2q(g+1),
+ \quad3M\le W\le(6q-1)M.
+\]
+These elementary bounds allow an identity input projector. Stronger
+bounds require the properness hypothesis below. Zero input projectors
+have empty queries and must be handled before constructing flag-touch
+endpoints; omitting them preserves the unnormalized operator but does
+not make their original coefficient mass disappear from the promise
+conversion.
+
+\subsection{Proper-query incidence and the corrected source premise}
+
+Assume every queried projector is proper and nonzero, and prune whole
+wire-interaction components without a current private flag. Every
+retained logical wire must meet a two-qubit gate. Otherwise it is an
+isolated one-wire component containing a flag, whose evolution is
+independent of the source. A proper controlled readout has operator
+Schmidt rank two between source and flag and cannot factor in this way.
+Its literal inverse supplies a second two-qubit incidence on the same
+wire. If $N_2$ counts two-qubit black gates and $n_{\rm act}$ active
+logical wires,
+\begin{equation}
+ N_2\ge n_{\rm act},\qquad
+ E=G+N_2-n_{\rm act}\ge G.
+ \label{eq:proper-edge-count}
+\end{equation}
+Pruning is valid on arbitrary helper states: different components
+are tensor factors, commute with every retained flag observable, and
+cancel with their own inverse factors. One-qubit midpoint identities
+increase $G$ and $E$ equally.
+
+For a generated source, the already proved support count is
+$S\ge G_0+7E_0$. Applying~\eqref{eq:proper-edge-count} to its
+\emph{generating circuit} gives $S\ge4N$, where $N=G_0+E_0$.
+This needs proper inputs to that generating return, or an independently
+verified count $E_0\ge G_0$. Properness of its current emitted atoms
+alone does not suffice. Identity input $P=I$ with a literal $X/X$
+query gives $G_0=2,E_0=1$ and three proper output atoms of supports
+$3,5,3$, averaging $11/3<4$. With two spacers its actual support
+sum is 27 over seven atoms, also below four. These counterexamples
+are retained to delimit the stronger claim.
+
+For a return with $s\in\{0,2\}$ charged one-qubit midpoint identities,
+private query counting gives $G\ge4dS+sM$. Combining with
+\eqref{eq:proper-edge-count} and the honest trial gives
+\begin{equation}
+ \epsilon_{\rm next}\le\frac{N}{4S+sN}\epsilon.
+ \label{eq:unified-proper-ceiling}
+\end{equation}
+Under the stronger source-generating premise $S\ge4N$, this yields
+$1/16$ without spacers and $1/18$ with two spacers. A proper-input
+round emits proper atoms and establishes its own count $E\ge G$,
+so the premise persists in the actual recursive sequence.
+
+The disjoint-pair target gives a short further refinement. Every
+queried OR depends on at least two old source sites. If the pruned
+wire-interaction graph has $c$ components, each contains at least two
+old sites and its share of the $M$ fresh current flags, so
+$n_{\rm act}\ge M+2c$. The compute-half graph has at least
+$n_{\rm act}-c$ interaction edges and its literal inverse doubles
+their occurrences. Therefore
+\[
+ N_2\ge2(n_{\rm act}-c),\qquad E\ge G+M,
+ \qquad W\ge8dS+(2s+1)M.
+\]
+For the same source-generating premise, the actual private ceilings
+sharpen to
+\begin{equation}
+ \boxed{\epsilon_{\rm next}\le
+ \begin{cases}
+ (2/33)\epsilon,&s=0,\\
+ (2/37)\epsilon,&s=2.
+ \end{cases}}
+ \label{eq:pair-refined-ceilings}
+\end{equation}
+These optional refinements exclude the same already-failing private
+architecture. They are not additional general obstructions to QPCP.
+
+\subsection{The revised compatible recurrence}
+
+For proper source atoms in the closed saturated-template family, or
+with the same supplied exact338-gate query contract, keep the degree-six
+pair query $q=1377$ and seven dirty helpers. The numerical format alone
+does not imply this query contract. Without spacers,
+\[
+ D\le594864,\qquad G\le2754M,\qquad W\le8261M.
+\]
+Each pair predicate has at least two actual old sites, hence
+$G\ge4M$ and the refined count gives $W\ge9M$. With $M=6N$,
+\begin{equation}
+ 54N\le N_{\rm next}\le49566N,
+ \qquad n_{\rm next}\le n+82656N.
+ \label{eq:spacer-free-recursion}
+\end{equation}
+The size bound includes $M$ flags and $7M$ dirty helpers. For
+$\theta=M/N_{\rm next}\in[1/8261,1/9]$,
+\[
+ b_{\rm next}\ge\theta\frac{39}{32}
+ \frac{b}{A_L\kappa_{\rm sf}},
+ \qquad a_{\rm next}\le2\theta a.
+\]
+The stronger generated-source support premise further gives
+$\theta\le1/33$, but is not needed to see contraction. This is the
+preferred refined fixed-format interface in the checkpoint; the
+two-spacer construction remains available with its separate ledger.
+
+\audit{agents/hard_image_constructor.md;
+experiments/hard_image_constructor/interior_saturated_return.md;
+agents/saturated_return_adversary.md;
+experiments/hard_image_constructor/spacer_free_saturated_return.md;
+agents/spacer_free_saturated_adversary.md;
+agents/proper_query_return_addendum.md;
+agents/private_pair_component_refinement.md;
+agents/root_proper_return_review.md;
+agents/root_quantum_and_component_review.md.}
+
+\input{sections/03b_shared_returns}
+\input{sections/03c_packed_frame}
+\input{sections/03d_nonisometric_witness}
+\input{sections/03e_shared_record_support}
+\input{sections/03f_aggregate_core_return}

@@ -1,0 +1,129 @@
+\chapterx{Residue probe support}{Which residue probe outcomes can occur?}
+
+\pin{C898}\quad
+To verify the ten layers of C893 it sufficed to find one selected bit equal to one on each disagreeing branch. A more detailed question is which \emph{weights} of that branch can occur. The exact answer distinguishes a failure of a component test from an error that can actually reach the output. We give the support formula and a finite check through $B=65\,536$. Throughout we use the ideal gates and clean new work bits. Exact zeros matter here, so the calculation uses integer identities.
+
+\subsection{All weights on a selected branch}
+
+Fix a count $x$ of the old query answers, $B=2^b$ and $D=2b+4$. For each modulus $2\le q\le D$, offset $0\le a<q$ and designated difference $1\le r<q$, put $g=\gcd(q,r)$ and $h=q/g$. As in C893 use the unique $0\le k<h$ such that $k(r/g)\equiv\lfloor h/2\rfloor\bmod h$. Write
+\[
+  Z=e^{2\pi i k(x-a)/q},\qquad W=e^{2\pi i kr/q},\qquad
+  c=-\Re W,\qquad p=\sqrt{\frac{c}{1+c}},\qquad
+  s=\frac{1}{\sqrt{2(1+c)}}.
+\]
+On $00,10,01$ the amplitudes before the inverse preparation are $p,sZ,s\overline Z$. The reflection subtracts the vector $(1-p,-s,-s)$ times
+$[p(1-p)-2s^2\Re Z]/(1-p)$. The amplitudes after layer four are therefore
+\[
+ \begin{aligned}
+ A_{00}&=\frac{c+\Re Z}{1+c}
+          =\frac{Z+Z^{-1}-W-W^{-1}}{2(1+c)},\qquad A_{11}=0,\\
+ A_{10}&=s\big[p(1-\Re Z)+i\Im Z\big],\qquad A_{01}=\overline{A_{10}}.
+ \end{aligned}
+\]
+The fourth basis state is absent throughout because both the preparation and the phase preserve its orthogonal complement. Multiplying the last numerator for $A_{00}$ by $ZW$ gives $(Z-W)(ZW-1)$. Thus weight zero is forbidden exactly when $Z=W$ or $Z=W^{-1}$. Weight one is forbidden exactly when $Z=1$, since $p,s>0$. The two exclusions are disjoint by $c\ge1/2$.
+
+For candidate $t$ take $a=t\bmod q$ and put $\delta=x-t$. Define two even functions, with $k$ chosen separately for each $q,r$,
+\[
+ \begin{aligned}
+ L(\delta)&=\sum_{q=2}^D\sum_{r=1}^{q-1}
+   \mathbf1_{\{k\delta\equiv kr\ \mathrm{or}\ -kr\bmod q\}},\\
+ H(\delta)&=\sum_{q=2}^D\sum_{r=1}^{q-1}
+   \mathbf1_{\{k\delta\not\equiv0\bmod q\}}.
+ \end{aligned}
+\]
+Count a coincident pair of signs only once. The selected weight $z_t$ has support
+\[
+        [L(\delta),H(\delta)]\cap\mathbb Z,\qquad
+            0\le L(\delta)\le H(\delta)\le K/2,\qquad K=D(D-1).
+\]
+Indeed, each of the $K/2$ selected pairs contributes a singleton or $\{0,1\}$. At fixed old answer the pairs are in product, so every intermediate integer occurs. The endpoints are zero at $\delta=0$. For $0<|\delta|\le B$ the least common multiple bound in C893 gives some $q$ with $q\nmid\delta$. Taking $r=\delta\bmod q$ forces a contribution to $L$. Hence on each joint word of the retained pairs, $z_t=0$ holds precisely at $t=x$. Different candidates can share pairs. The interval describes one marginal at a time.
+
+\newpage
+\subsection{The secondary test and the strict cut}
+
+Test the $h'=\lceil\log_2(K+1)\rceil$ secondary probes at every $z=0,\ldots,K$, including unreachable weights. At position $j$ the amplitude for bit $y$ is
+\[
+                 \frac{1+(-1)^y\exp(2\pi i z/2^j)}{2}.
+\]
+If $z\bmod 2^j$ is zero, the bit must be zero. If the residue is $2^{j-1}$, the bit must be one. Both outcomes occur at every other residue. With the selected pair word held fixed, the probe states factor. At $z=0$ only the all-zero word occurs. At $z>0$ the first $1$ is forced at $j=1+\nu_2(z)$, and all larger positions are free. The number of supported secondary words for each size, summed over $z$, is
+\[
+               P_b=1+\sum_{z=1}^K 2^{h'-1-\nu_2(z)}.
+\]
+For each word $w$ the computation counted all nonempty subset masks having odd parity on $w$. The count is zero for $w=0$ and $2^{h'-1}$ otherwise by toggling a set bit of $w$ in the mask. The resulting phases $1,-1$ on the flag give respectively $1,0$ after $XH_2$. The check went through every compatible word at each $z$. A prefix sum of the indicators of a forced one then tested each whole interval in the pair enumeration. The pair bits remain as controls. On every supported word the flags select exactly $x$, including when the different candidate tests are correlated.
+
+For an integer cut $C=-1,\ldots,B$ the output probability is $x\mathbf1_{\{x>C\}}/B$. For threshold $B\Delta$ take $C=\min(B,\max(-1,\lfloor B\Delta\rfloor))$. For a fixed $x$ there are $x+1$ cuts from $-1$ to $x-1$ and $B-x+1$ from $x$ to $B$. The enumeration checked $-1,x-1,x,B$ and summed the exact numerators using this partition. It gives
+\[
+                 \sum_{x=0}^B x(x+1)=B(B+1)(B+2)/3.
+\]
+This covers the strict boundary at both extremes. At $x=0$ even the triggering side pays zero. Over the sixteen sizes the partition represents $5\,727\,016\,302$ triples $(b,x,C)$.
+
+\subsection{Two ways of counting the intervals}
+
+For each $q$ the direct run built a table on $(x\bmod q,t\bmod q)$, finding $k$ by search and summing the two indicators over $r$. For every ordered pair $0\le x,t\le B$ it added the entries over $q$ and checked the bounds, diagonal test and secondary response. The $x$ range was partitioned at $\lfloor i(B+1)/w\rfloor$ for $0\le i\le w$, taking all $t$ each time. Here $w=1$ through $b=12$, then $2,8,32,128$ in order. All 182 parts completed with assertions and undefined-behavior checks enabled. Each has an order-dependent 64-bit fingerprint.
+
+An alternative computes $k$ by modular inverse. With $j=\delta\bmod q$, reduce $X^{kj}+X^{-kj}-X^{kr}-X^{-kr}$ and $X^{kj}-1$ modulo $\Phi_q$, taking exponents modulo $q$ first. Divide $X^q-1$ by the factors for proper divisors to obtain $\Phi_q$. Vanishing remainders test the two exclusions because $\Phi_q$ is the minimal polynomial of a primitive $q$th root. The $15\,540$ triples $(q,r,j)$ for $2\le q\le36$ and $0\le j<q$ include $6\,022$ with $\gcd(q,r)>1$. There were $2\,553$ forcing zero, $3\,026$ forcing one and $9\,961$ admitting both. For the full count use $\delta$ in absolute value from zero to $B$. Its multiplicity is $B+1$ at zero and $2(B+1-|\delta|)$ elsewhere. After the local tables this takes $O(BD)$ additions and lookups per size.
+
+\newpage
+\subsection{Exact totals for the sixteen sizes}
+In the table, $N_b$ counts ordered pairs, $A$ sums $1+H-L$, $S$ counts singleton intervals, $L_*$ is the minimum of $L$ off the diagonal and $H^*$ is the maximum of $H$. No pair had $L=1$. The last column counts compatible secondary words with their weights, once per size.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$b$ & $N_b$ & $\sum L$ & $\sum H$ & $A$ & $S$ & $L_*$ & $H^*$ & $P_b$\\
+\midrule
+1  & 9          & 54           & 80            & 35            & 3     & 7  & 15  & 326\\
+2  & 25         & 268          & 470           & 227           & 5     & 9  & 28  & 1198\\
+3  & 81         & 1302         & 2648          & 1427          & 9     & 11 & 45  & 3856\\
+4  & 289        & 6180         & 14358         & 8467          & 17    & 11 & 66  & 11276\\
+5  & 1089       & 30124        & 76470         & 47435         & 33    & 14 & 91  & 15568\\
+6  & 4225       & 148462       & 392592        & 248355        & 65    & 13 & 120 & 20486\\
+7  & 16641      & 694780       & 2012580       & 1334441       & 129   & 15 & 153 & 52276\\
+8  & 66049      & 3282564      & 9996788       & 6780273       & 257   & 15 & 190 & 64896\\
+9  & 263169     & 15367678     & 48814574      & 33710065      & 513   & 17 & 231 & 78926\\
+10 & 1050625    & 70058902     & 234585746     & 165577469     & 1025  & 17 & 276 & 188444\\
+11 & 4198401    & 319188648    & 1110861956    & 795871709     & 2049  & 20 & 325 & 221976\\
+12 & 16785409   & 1450535964   & 5179261982    & 3745511427    & 4097  & 19 & 378 & 258112\\
+13 & 67125249   & 6362188532   & 24092945722   & 17797882439   & 8193  & 19 & 435 & 297098\\
+14 & 268468225  & 28826129192  & 109615913088  & 81058252121   & 16385 & 21 & 496 & 338614\\
+15 & 1073807361 & 127908496082 & 497617846454  & 370783157733  & 32769 & 23 & 561 & 766140\\
+16 & 4295098369 & 561151764252 & 2243811224500 & 1686954558617 & 65537 & 21 & 630 & 860308\\
+\midrule
+ & 5726885216 & 726107892984 & 2881723950008 & 2161342942240 & 131086 & & & 3179500\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every singleton in this finite range is on the diagonal because each diagonal interval is $\{0\}$ and $S=B+1$. The $3\,179\,500$ compatible words count $8\,096$ cases $(b,z)$ with multiplicity given by their supports.
+
+\notehead{Extent of the comparison}
+A separate reviewer froze the derivation, an implementation and numerical predictions before accessing the matched proof and programs. Both the original alternative calculation and the reviewer's calculation used cyclotomic reductions and difference multiplicities. All ten arithmetic fields at each size, including the cut sum, agreed with the direct run.
+
+The reviewer also checked the individual parts after seeing their format. At each $x$ the differences split into the diagonal point and two lists of absolute distances,
+\[
+                   1,\ldots,x \qquad\text{and}\qquad 1,\ldots,B-x .
+\]
+Thus prefix sums furnish all additive counts of a part in linear time after tabulating the contributions at each distance. For $a\le x<c$ the union of positive distances runs through $\max(c-1,B-a)$, giving both extrema by the same method. All subtotals agreed.
+
+The comparison checked the format and distinctness of all fingerprints. Their values had no independent prediction. The reviewer did not repeat the large pair loop.
+
+\newpage
+\subsection{Deliberate defects}
+
+\notehead{An order-two phase at modulus three}
+At $q=3$, $r=2$ and $x-a=2$, replacing the required phase by $\exp(i\pi(x-a))$ makes it one. The pair returns to $00$ when it should exclude that outcome. A whole-circuit example replaces the residue phases and their conjugates in this way throughout. Set $b=1$, $x=0$, $t=2$. All offsets selected by $t$ are even, either zero or two. Every selected pair now returns to $00$, so $e_2=1$. At cut $1$ only $t=2$ acts nontrivially on the output. Its probability of one is now $1$ in place of zero.
+
+The independent check also changed a single pair. At $b=2$, replace $(q,a,r)=(3,0,1)$ by one bit with two Hadamards enclosing $\operatorname{diag}(1,(-1)^x)$ and leave the other bit at zero. At $x=t=3$ this gives one, destroying the correct match. Every $t\ne3$ is still rejected by the unchanged modulus $5$. No flag is set and the probability at cut $2$ falls from $3/4$ to zero.
+
+\notehead{Omitting a secondary probe}
+If position $h'$ is omitted, at $z=2^{h'-1}$ all smaller probes have phase one. The shortened detector accepts a nonzero weight. For instance, $b=1$ gives $K=30$ and $h'=5$. The failure at $z=16$ comes from the missing sign $e^{2\pi i16/32}=-1$. This fault occurs in the abstract component test at all sixteen sizes, since
+\[
+                       K/2<2^{h'-1}\le K.
+\]
+The same inequality and $H\le K/2$ exclude that weight on every actual branch. The example tests the promised range of the secondary detector.
+
+One position lower the deletion can affect the circuit itself. With $b=1$ we have $D=6$, $K=30$ and $h'=5$. At $x=0,t=2$ the interval is $[7,10]$, so $z=8$ occurs with positive probability. Hold probe four at zero. The first three are then zero with certainty at this weight, and probe five has phase $i$, allowing zero with probability $1/2$. This gives a positive chance of setting $e_2$. At cut $1$ there is no other nontrivial output rotation, so the erroneous probability survives. To see why, fix a supported pair word giving this weight. The other candidate weights may be correlated with this one. Their flags affect only identity rotations. Distinct pair words remain orthogonal, and the test retains the secondary words as well. The contribution from the chosen word with all five probes zero therefore cannot cancel against a different outcome.
+
+\boxnote{The finite calculation checks the exact support and decoding of C893 on the stated inputs. It does not simulate the full quantum state or certify hardware, all C449 programs, a price bound or a fixed gap.}

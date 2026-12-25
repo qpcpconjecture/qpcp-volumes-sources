@@ -1,0 +1,141 @@
+% Credit: Agents operated from Codex.
+\section{The measurement interface needed to convert a game into one proof}
+\label{sec:xviii-shared-measurement-interface}
+
+The literature does not provide a license to identify game
+soundness with a local-Hamiltonian lower bound. The 2018
+Natarajan--Vidick QMA games-PCP claim has a documented
+energy-amplification error; Natarajan--Nirkhe distinguish that
+claim from the retained quantum low-degree testing machinery
+\cite{xviii-nn-games-status}. The inspected CCC 2026
+derandomized-amplification paper still leaves the succinct-answer,
+efficient-prover games-PCP problem open, and discusses a possible
+protocol with polynomial answer length
+\cite{xviii-bmvz-games-context}. Sun--Vidick instead prove an
+interactive quantum proof-checking theorem
+\cite{xviii-sv-qipcp}. These statements have different endpoint
+promises.
+
+There is, however, a simple exact conversion once the right
+physical measurement interface is supplied. Stating it precisely
+identifies what is missing, and avoids requiring a stronger
+full-state extraction theorem than the conversion actually needs.
+
+\begin{theorem}[Explicit fixed-measurement conversion]
+\label{thm:xviii-fixed-measurement-conversion}
+Let a nonlocal game have a fixed number $r$ of players, a
+polynomial-size list of question tuples $q$ with probabilities
+$\pi_q$ supplied as polynomial-bit rationals or approximable in
+polynomial time to the required accuracy, and completeness $c$
+and entangled
+soundness $s<c$. Suppose the reduction also supplies:
+\begin{enumerate}
+ \item one polynomial-qubit Hilbert space
+ $\mathcal H=\bigotimes_{i=1}^r\mathcal H_i$;
+ \item for each player and question, a fixed POVM
+ $\{M_{i,q_i}^a\}_a$ supported on at most $k=O(1)$ qubits in
+ $\mathcal H_i$, with explicit local matrices;
+ \item a polynomial-time classical procedure for computing the
+ constant-size rejecting effect matrices below;
+ \item on every YES instance, a state in this common space that
+ attains success at least $c$ using exactly these POVMs.
+\end{enumerate}
+Each player's POVM depends only on its own question. Soundness
+is against all shared states and strategies, not only efficiently
+preparable states. Then there is an explicit normalized weighted
+$rk$-local Hamiltonian, with positive contractions as effects,
+whose ground energy is at most $1-c$ on YES instances and at
+least $1-s$ on NO instances. Its NO assertion is over the entire
+physical Hilbert space.
+The constant-gap algorithmic endpoint assumes $c-s=\Omega(1)$;
+the weighted energy inequality itself holds for any $c>s$.
+\end{theorem}
+
+\begin{proof}
+If $V(q,a)$ is the accepting predicate, emit
+\begin{equation}
+ h_q=\sum_{a:\,V(q,a)=0}
+             \bigotimes_{i=1}^r M_{i,q_i}^{a_i},
+ \qquad H=\sum_q\pi_qh_q.
+ \label{eq:xviii-game-reject-effect}
+\end{equation}
+Every summand is positive. Summing over all answers gives the
+identity, so $0\preceq h_q\preceq I$. Its support is the union
+of the $r$ local POVM supports. The assumed local-matrix
+procedure constructs it in polynomial time; polynomially many
+answer tuples is one sufficient way to supply that procedure.
+
+For every physical density operator $\rho$, the value
+$1-\operatorname{Tr}(H\rho)$ is exactly the success probability
+of a legitimate game strategy: use shared state $\rho$ and the
+fixed separate-player POVMs. Thus NO soundness gives
+$\operatorname{Tr}(H\rho)\ge1-s$ for every $\rho$. The specified
+YES state gives the converse upper bound.
+\end{proof}
+
+The weighted form is not hiding an exponentially large
+denominator. If there are $m$ question tuples, approximate their
+probabilities by integer multiplicities $n_q$ summing to
+$L=O(m/\zeta)$, with
+$\sum_q|\pi_q-n_q/L|\le\zeta$. The uniform average of the $L$
+listed copies of $h_q$ differs from $H$ in operator norm by at
+most $\zeta$. Taking $\zeta<(c-s)/4$ preserves a constant gap
+with polynomially many explicit terms. If local matrices are
+computed approximately, their additional operator error is
+included in the same budget. In particular, if a rational
+Hermitian matrix $A_q$ approximates $h_q$ in operator norm by
+at most a known rational $\epsilon>0$, emit the rational matrix
+\[
+ \widetilde h_q=\frac{A_q+\epsilon I}{1+2\epsilon}.
+\]
+The eigenvalue interval of $A_q$ is contained in
+$[-\epsilon,1+\epsilon]$, so
+$0\preceq\widetilde h_q\preceq I$. Also
+$\|\widetilde h_q-h_q\|\le2\epsilon/(1+2\epsilon)
+\le2\epsilon$. This correction preserves the local support and
+uses only rational arithmetic, without an exact spectral-clipping
+operation.
+
+This theorem does not say that the missing hypotheses hold.
+A short answer need not be produced by a bounded-support
+measurement. An efficient measurement circuit may touch a
+polynomial number of qubits. A tensor product of Pauli matrices
+can have large physical weight. Separate question-dependent
+isometries need not give one common representation of all
+measurements. Allowing a player's matrix to depend on other
+players' questions would invalidate the NO proof altogether.
+The extraction guarantees of a self-test must be checked against
+these actual physical-support and uniformity requirements.
+
+The standard equivalence between static constant-query proof
+checking and local Hamiltonians also does not remove interaction.
+Buhrman--Helsen--Weggemans treat adaptive access to a fixed proof
+and give a quantum reduction for that model
+\cite{xviii-bhw-static}. They do not authorize replacing new
+quantum responses after the verifier returns proof registers by
+independent static branch states.
+
+\paragraph{A precise remaining interface.}
+For the retrieved low-degree and interactive approaches, one must
+supply a single polynomial-size proof and a common explicit
+bounded-support measurement family with the YES guarantee above,
+or supply a different local parent that enforces equivalent
+relations with a proved arbitrary-state energy bound. Merely
+postulating this interface would restate a central difficulty
+of the Hamiltonian endpoint. The static branch analysis in
+Section~\ref{sec:xviii-static-branch-binding} examines a concrete
+construction and shows why its proposed binding tests do not
+provide it.
+
+
+\paragraph{Independent audit disposition.}
+The complete packet was frozen at 13:35:55 UTC. Independent
+review accepted this result at 13:51:11 UTC after reading the
+relevant primary statements and checking all twelve packet
+files plus both physical-resource dependencies against their
+hashes. The report includes the review's precision, padding,
+and parameter qualifications where applicable. No new numerical
+control was needed. In particular, finite code diagnostics do
+not certify the recent large-code construction or the whole
+interactive proof; those applications retain their explicit
+external hypotheses.

@@ -1,0 +1,196 @@
+\section{When local Gram spectra are flat, and when they are not}
+\label{sec:local-gram-conditioning}
+
+The output-support charge of Section~\ref{sec:output-gram-support}
+and the one-sided ideal-output charge are independent of local
+conditioning. Additive operator-norm approximation of the surviving
+filtered process by its ideal Bell contraction need not be.
+This section establishes a tractable stabilizer case
+and gives explicit counterexamples to extending it to arbitrary
+short local circuits with retained classical records.
+
+\begin{proposition}[Flat stabilizer Gram]
+\label{prop:flat-stabilizer-gram}
+Let $J$ be a stabilizer isometry: it appends a pure stabilizer ancilla
+and applies a Clifford. Let $P$ be the joint $+1$ projector of $q$
+independent commuting Pauli observables. Then
+\[
+ J^\dagger PJ=0\quad\text{or}\quad
+ J^\dagger PJ=2^{-j}\Pi
+\]
+for a stabilizer projector $\Pi$ on the input ports and an integer
+$0\le j\le q$.
+For a group of $k\ge1$ Bell projections, $q=2k$, so every nonzero
+Gram eigenvalue is at least $4^{-k}$. If the filter is parameterized
+as $t=\delta/\sqrt{4^k-1}$, $0<\delta\le1$, the mixing weight in
+\eqref{eq:surviving-output-filter} obeys
+\begin{equation}
+ r_t\le\frac{4^k}{4^k-1}\frac{\delta^2}{1+\delta^2}
+       \le\frac43\frac{\delta^2}{1+\delta^2}.
+ \label{eq:stabilizer-gram-dimension-free}
+\end{equation}
+\end{proposition}
+\begin{proof}
+Conjugate by the Clifford defining $J$ and take the appended
+stabilizer ancilla to be computational $0$ qubits. Expand
+$P=2^{-q}\sum_{g\in\mathcal S}g$ in its Pauli stabilizer group.
+Only those group elements whose ancilla restriction contains $I,Z$
+survive the ancilla expectation. They form a subgroup. Their port
+restrictions commute, because their ancilla restrictions commute.
+If the resulting signed port subgroup contains $-I$, the sum is zero.
+Otherwise it is a positive scalar times its stabilizer projector.
+Writing $d$ for the dimension of the surviving subgroup, the scalar
+is $2^{d-q}$, including the multiplicity of the kernel of restriction
+to the ports. Hence $j=q-d\in[0,q]$.
+Substitute $\kappa\ge4^{-k}$ and
+$t^2=\delta^2/(4^k-1)$ into
+$r_t=t^2/[t^2+(1-t^2)\kappa]$ to obtain the displayed bound.
+\end{proof}
+
+This proposition explains why group normalization can compensate for
+tape size in the stabilizer case. It does not apply to arbitrary
+non-Clifford local resources or to arbitrary friendly postselection.
+For instance, if an invertible readout filter $D$ has smallest and
+largest squared singular values $d_-^2,d_+^2$, and
+$J^\dagger D^2J=\alpha I$, then on the unchanged support of the Gram
+\[
+ \frac{d_-^2}{\alpha}\,2^{-j}\Pi
+ \ \le\ J_D^\dagger PJ_D
+ \ \le\frac{d_+^2}{\alpha}\,2^{-j}\Pi.
+\]
+For $M$ maximally mixed readout bits and the friendly product filter
+with parameter $\eta\le1/2$, this gives
+$\lambda_{\min}^+(J_D^\dagger PJ_D)\ge2^{-j}(2\eta)^M$.
+The exact invalid-subspace output penalty remains unaffected by this
+conditioning issue.
+
+\subsection{A seven-qubit nonflat example with a retained record}
+
+Use two initialized qubits $a,b$, a two-qubit unitary Choi resource
+on $A,B,C,D$, and one outgoing port $p$. Choose a unitary $U_p$ with
+\[
+ U_p\ket{00}=\sqrt p\ket{00}+\sqrt{1-p}\ket{11},
+ \qquad 0<p<1.
+\]
+Its other columns can be any orthonormal completion; a one-qubit
+rotation followed by a CNOT realizes this preparation. Project the
+pairs $(a,A),(b,B),(C,p)$ onto Bell states and retain $D$ as the
+classical outcome record. The isometry $J$ appends
+$\ket{00}_{ab}\ket{\Phi_{U_p}}_{ABCD}$ to the free port.
+The ideal contraction is
+\[
+ PJ\ket0=\frac{\sqrt p}{4\sqrt2}
+              \ket\Phi^{\otimes3}\ket0_D,
+ \qquad
+ PJ\ket1=\frac{\sqrt{1-p}}{4\sqrt2}
+              \ket\Phi^{\otimes3}\ket1_D.
+\]
+Consequently
+\begin{equation}
+ J^\dagger PJ=\frac1{32}
+                  \operatorname{diag}(p,1-p).
+ \label{eq:retained-record-nonflat-gram}
+\end{equation}
+The record states are perfectly orthogonal, yet the Gram is nonflat
+unless $p=1/2$. Thus record distinguishability alone does not imply
+flat singular values. Biased local randomness and friendly readout
+postselection can create this elementary source of nonflatness.
+
+\subsection{Short fixed-gate circuits can have much worse conditioning}
+
+One might hope that polynomial local work at least forces every
+nonzero ideal Gram eigenvalue to be $\exp[-\operatorname{poly}(w)]$,
+where $w$ is that work. This is false in general. The following
+construction uses only a fixed finite gate set and retains every
+classical outcome record it produces.
+
+\begin{proposition}[A doubly exponentially small nonzero Gram eigenvalue]
+\label{prop:succinct-illconditioned-gram}
+For each integer $r\ge1$, there is an open local circuit using
+$\operatorname{poly}(r)$ Hadamard, CNOT, Toffoli and one-qubit Pauli
+gates such that its ideal Bell-contraction Gram has a nonzero
+eigenvalue at most
+\[
+ c_r^2\frac{3}{16(4^{2^r}-1)},
+\]
+where $c_r=2^{-\operatorname{poly}(r)}$ is a common nonzero
+teleportation normalization. All communicated classical outcome
+bits are copied into retained orthogonal records. In particular,
+polynomial work and retained classical branch records do not imply
+a generic lower bound $\exp[-\operatorname{poly}(w)]$ on the
+smallest positive local Gram eigenvalue.
+\end{proposition}
+
+\begin{proof}
+Let $D=2^r$ and let $S$ be the truncated increment
+\[
+ S=\sum_{j=0}^{D-2}\ket{j+1}\!\bra j.
+\]
+The matrix $T=(I-2S)/4$ is invertible. Since $S^D=0$,
+\[
+ T^{-1}=4\sum_{k=0}^{D-1}2^kS^k,
+ \qquad \|T^{-1}\|\le4(2^D-1).
+\]
+On the other hand, for
+$z=(1,2,\ldots,2^{D-1})^T/\sqrt{(4^D-1)/3}$,
+\[
+ Tz=\frac{\ket0}{4\sqrt{(4^D-1)/3}}.
+\]
+Therefore
+\begin{equation}
+ \frac1{16(2^D-1)^2}
+ \le\sigma_{\min}(T)^2
+ \le\frac3{16(4^D-1)}.
+ \label{eq:succinct-triangular-conditioning}
+\end{equation}
+The scale is doubly exponentially small in $r$.
+
+For completeness, here is an exact circuit realizing $T$ as one
+recorded branch; no approximate matrix synthesis is used. Add a
+carry bit $f$ and let $U_{\mathrm{inc}}$ increment the $(r+1)$-bit
+integer modulo $2D$. Its $f=0$ input/output block is $S$.
+A reversible ripple-carry circuit implements this permutation with
+polynomially many Toffoli and Clifford gates and clean ancillas.
+Add two control bits, apply $H^{\otimes2}$, perform the block-diagonal
+unitary whose four control branches are
+\[
+ I,\qquad -U_{\mathrm{inc}},\qquad
+ -U_{\mathrm{inc}},\qquad X_f,
+\]
+and apply $H^{\otimes2}$ again. On initial and final control state
+$00$ and carry state $0$, the data block is
+\[
+ \frac14\bigl(I-S-S+0\bigr)=T.
+\]
+The minus signs are implemented by Pauli phases on the control
+branches. This is an elementary linear-combination-of-unitaries
+construction~\cite{CW2012}; the particular
+matrix calculation above is explicit.
+
+After this unitary, copy the two control bits and the carry bit
+into three fresh record bits by CNOTs. Keep the data and these
+records, and transmit the three original ancilla bits out of the
+local vertex. Regard the incoming data and outgoing ancilla ports
+as free boundary ports. Conditioning the outgoing ports to $000$
+selects the map $T$ and leaves the retained record $000$.
+Different outgoing-port values have orthogonal retained records.
+Thus the ideal local map has an orthogonal block proportional to
+$T$, and its Gram has a block $c_r^2T^\dagger T$.
+All other working ancillas may be uncomputed and retained as zero
+outputs. Converting the polynomial-size circuit into unitary Choi
+resources and Bell projections multiplies every branch by the same
+power-of-two scalar $c_r$, without changing its relative condition
+number. The asserted nonzero eigenvalue now follows from
+\eqref{eq:succinct-triangular-conditioning}.
+\end{proof}
+
+The example does not claim that a BNZ local protocol contains this
+ill-conditioned block. It rules out obtaining the required spectral
+control from a short circuit description alone. The source-specific
+structure of the MPC gadgets, biased readout, and boundary registers
+must be used if a lower bound on their nonzero Gram eigenvalues is
+needed. Conversely, both the exact charge on $\ker A$ and the
+constant one-sided ideal-output comparison proved previously
+remain valid even in this example. The small spectrum obstructs a
+uniform additive operator-norm approximation on the surviving
+support based only on the local work bound.

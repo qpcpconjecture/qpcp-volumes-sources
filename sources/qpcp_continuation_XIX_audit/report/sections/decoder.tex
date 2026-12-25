@@ -1,0 +1,222 @@
+\section{A conditional noisy-syndrome decoder and constant-depth suppressor}
+\label{sec:decoder}
+\status{Independent analytic review accepted, with the explicit hypotheses below}
+
+This result upgrades the exact-valid-syndrome filler of continuation XVIII.
+It supplies an algorithm that accepts arbitrary syndrome strings, tolerates
+adversarial syndrome-bit noise in a fixed radius, and has a separate
+constant-depth suppression version. Its application to the recent proposed
+good-qLTC family remains conditional on that construction's structural
+claims. The audit did not certify the entire arithmetic or product-expansion
+argument of that preprint \cite{GJ}.
+
+\subsection{Structural premises}
+Work first over a fixed characteristic-two field with fixed-dimensional
+blocks. In a cochain complex put
+\[
+ H=d_{j-1}:C^{j-1}\longrightarrow C^j,
+ \qquad T=d_j:C^j\longrightarrow C^{j+1},\qquad TH=0.
+\]
+Block weight is denoted $\abs{\cdot}_b$. Fix a uniformly bounded-degree
+cubical family and $1\le j<t$. For every vertex $v$, a fixed finite table
+lists allowed local corrections $y$ in its upper data star. Each such
+correction has weight at most $a$, and its syndrome support lies in a fixed
+set $W_v$. Let $q$ bound the number of degree-$j$ faces above a vertex,
+and let $c_0=2^{j+1}$ bound the number of vertices of a defect face.
+
+The source local-filling and face-walk mixing inequalities must imply the
+pointwise support recursion used below. If the recursion has total
+coefficient mass at most $L_0$, assume
+$\lambda L_0\le1/2$ and a uniform small-weight radius
+$\abs b_b\le Z_j/(4C_{\rm mix}L_0)$. Both primal and dual complexes
+must satisfy these assumptions in the degrees actually used.
+
+\begin{lemma}[Density of local improvements with defects]
+Let $A(b)$ be the vertices admitting a strictly weight-decreasing local
+correction for an arbitrary syndrome $b\in C^j$. In the stated small-weight
+radius,
+\begin{equation}
+ \abs{A(b)}\ge \frac{\abs b_b}{4q}-c_0\abs{Tb}_b.
+ \label{eq:density-defects}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Mark the vertices in $A(b)$ and all vertices of the supported faces of
+$Tb$. At most $q\abs{A(b)}+qc_0\abs{Tb}_b$ degree-$j$ faces meet a
+marked vertex. At an unmarked starting face $f$, every local correction
+above every subface of $f$ is also an allowed correction at a vertex of
+$f$ and cannot decrease weight. Moreover, each cocycle equation used by
+the local recursion is at a coface containing that same unmarked vertex,
+so it has zero defect. Thus the original local-support recursion applies
+at $f$ without enlarging the marked neighborhood.
+
+At marked starting faces use the trivial bound one. Sum the nonnegative
+walk inequalities and apply mixing. The result has the form
+\[
+ \abs b_b\le
+ \left(\lambda L_0+C_{\rm mix}L_0\abs b_b/Z_j\right)\abs b_b
+ +q\abs{A(b)}+qc_0\abs{Tb}_b.
+\]
+The coefficient in parentheses is at most $3/4$. Rearrangement proves
+\eqref{eq:density-defects}. No membership of $b$ in $\ker T$ or $\im H$
+was assumed. The walks can visit other faces; only their starting-face
+recursion requires the local minimality and defect-free conditions.
+\end{proof}
+
+\subsection{Two algorithms with different guarantees}
+Define a fixed conflict graph by $v\sim w$ whenever $W_v\cap W_w\ne
+\varnothing$, using the union of all possible output supports, not the
+currently selected corrections. Let its degree be at most $\Delta$ and
+fix a coloring with $\Delta+1$ colors. A sweep processes colors in order
+and applies the first improving correction at each active vertex.
+Same-color changes have disjoint syndrome support.
+
+An initially active vertex either updates or has its local decision data
+changed by an earlier neighboring update. Charge it to that update.
+Every update receives at most $\Delta+1$ charges and decreases integer
+block weight by at least one. Consequently, with
+\[
+ \theta=1-\frac1{4q(\Delta+1)},\qquad \Gamma=4qc_0,
+\]
+the syndrome and accumulated correction after $r$ sweeps obey
+\begin{align}
+ \abs{b_r}_b&\le\theta^r\abs{b_0}_b+\Gamma\abs{Tb_0}_b,
+ \label{eq:decoder-sweep}\\
+ \abs{f_r}_b&\le a\abs{b_0}_b.
+ \label{eq:decoder-cost}
+\end{align}
+The defect $Tb$ is invariant and the syndrome weight never increases,
+so the small-weight premise persists.
+
+For the second algorithm, keep applying improving corrections until none
+remain. There are at most $\abs{b_0}_b$ successful updates on every input.
+At the terminal syndrome, \eqref{eq:density-defects} gives directly
+\begin{equation}
+ \abs{b_*}_b\le\Gamma\abs{Tb_0}_b.
+ \label{eq:terminal-defect}
+\end{equation}
+A queue initially inspects all vertices. Each successful update causes
+only a bounded number of neighboring decisions to be reconsidered; a
+membership bit avoids duplicate queue growth. With fixed local tables,
+the total sequential work is $O(N)$. This exact terminal routine need
+not have constant circuit depth.
+
+\subsection{From syndrome weight to data weight modulo stabilizers}
+Let the preceding differential be $G$, so $HG=0$, and write
+\[
+ E=\min_{z\in\im G}\abs{e+z}_b,\qquad S=\abs s_b,
+ \qquad b_0=He+s.
+\]
+Assume nontrivial classes in $\ker H/\im G$ have weight at least
+$d_0N$. Let $w,v$ bound the block column weights of $H,T$, respectively.
+Choose a minimum representative $e_0$ only for the correctness proof;
+the algorithm does not compute it. Then
+$\abs{b_0}_b\le wE+S$ and $\abs{Tb_0}_b\le vS$.
+
+The true residual syndrome is
+$c_r=H(e_0+f_r)=b_r+s$. It is in $\im H$. An arbitrary noisy measured
+syndrome need not be in that image and must not be treated as exactly
+fillable. Applying terminal descent to any small exact syndrome yields
+a fill $g_r$ with $Hg_r=c_r$ and $\abs{g_r}_b\le a\abs{c_r}_b$.
+If $e_0+f_r+g_r$ has weight below $d_0N$, it is a stabilizer. Hence
+\begin{equation}
+ \abs{e+f_r}_R\le a\abs{c_r}_b.
+ \label{eq:reduced-decoder}
+\end{equation}
+
+For an explicit simultaneous radius, let $\rho N$ be a lower bound on
+the syndrome-density radius and take
+\begin{align*}
+ \alpha&\ge\max\{1,a(\Gamma v+2)\},\\
+ \delta&\le\min\left\{
+ \frac{\rho}{2\max\{w,2\}},
+ \frac{d_0}{2\max\{1+2aw,3a\}}\right\}.
+\end{align*}
+The premise $E+\alpha S\le\delta N$ puts every needed syndrome in
+the filling radius and gives
+$\abs{e_0+f_r+g_r}_b\le(1+2aw)E+3aS\le d_0N/2$.
+For any fixed $\eta>0$, choose a fixed number of sweeps so that
+$aw\theta^r\le\eta$. Equations \eqref{eq:decoder-sweep} and
+\eqref{eq:reduced-decoder} give
+\begin{equation}
+ \abs{e+f_r}_R\le\eta E+\alpha S,
+ \qquad
+ \abs{e+f_*}_R\le\alpha S.
+ \label{eq:two-decoder-guarantees}
+\end{equation}
+Distance is indispensable: a small nontrivial logical error has zero
+syndrome and cannot be distinguished from no error by a syndrome-only
+algorithm.
+
+\subsection{Transpose sector and binary implementation}
+For chain data $e\in C_p$ and measured syndrome
+$y=\partial_pe+s$, use comparison maps
+\[
+ \phi_p:C_p\to D^{t-p},\qquad
+ \psi_p:D^{t-p}\to C_p,
+ \qquad h_p:C_p\to C_{p+1},
+\]
+with the exact homotopy
+$\psi_p\phi_p+I=\partial_{p+1}h_p+h_{p-1}\partial_p$.
+Decode $\phi_{p-1}y$ in the cochain complex to obtain $g$, then set
+\begin{equation}
+ f=\psi_pg+h_{p-1}y.
+ \label{eq:transpose-correction}
+\end{equation}
+Direct substitution yields
+\[
+ e+f=\psi_p(\phi_pe+g)+\partial_{p+1}h_pe+h_{p-1}s.
+\]
+The middle term is a boundary. If the relevant weight norms are bounded
+by $M_0$, residual coefficients transfer as
+\[
+ \eta_C=M_0^2\eta_D,
+ \qquad \alpha_C=M_0^2\alpha_D+M_0,
+\]
+with a constant-factor radius adjustment for the block-count ratio.
+
+Weight norms alone do not prove constant depth: the parity map from
+$N$ bits to one has weight norm one but bounded-fanin depth at least
+$\lceil\log_2N\rceil$. Here the explicit comparison maps must have
+bounded input and output dependence, as supplied by fixed cubes and
+bounded anchor stars in the structural construction. Each color stage
+then consists of bounded-size decisions and bounded-fanin updates.
+A fixed number of sweeps, including accumulation and application of
+the Pauli correction, has constant bounded-arity circuit depth.
+
+Use trace-dual field bases in the two CSS sectors. If one block has at
+most $Q_0$ binary coordinates, then after minimization modulo the exact
+stabilizer subspace,
+$E_b\le E_{\rm bit}\le Q_0E_b$. Request block suppression small
+enough to obtain binary suppression $1/100$ and enlarge the noise
+coefficient by the corresponding fixed factor. With data degree $k$,
+the two syndrome degrees are $k+1$ and $t-k+1$; the condition
+$2\le k\le t-2$ puts both below the top degree.
+
+\begin{theorem}[Conditional cubical decoder interface]
+For a uniformly explicit bounded-degree family satisfying the stated
+primal and dual local-filling, mixing, linear-distance, and bounded
+comparison-map dependence hypotheses, there are constants $\alpha,
+\delta>0$ and syndrome-only binary decoders in both CSS sectors such
+that
+\[
+ \abs e_R+\alpha\abs s\le\delta N
+ \quad\Longrightarrow\quad
+ \begin{cases}
+  \abs{e+f_*}_R\le\alpha\abs s,&\text{linear sequential work},\\
+  \abs{e+f_r}_R\le\abs e_R/100+\alpha\abs s,
+       &\text{constant bounded-arity depth}.
+ \end{cases}
+\]
+All constants and local tables are fixed before the family grows.
+\end{theorem}
+
+This supplies the algorithmic part of the ``nice qLTC'' interface used
+by BNZ \cite{BNZ}, conditional on the construction hypotheses, positive
+rate, and appropriate code-length availability. Use the minimum of
+the decoder radius and test soundness as the shared parameter. Bounded
+ratios between available lengths, or an explicit padding construction,
+must be supplied when a reduction requests all lengths. The conclusion
+does not change BNZ's combinatorial soundness into ordinary energy
+soundness, and it does not reduce a growing local alphabet to qubits.

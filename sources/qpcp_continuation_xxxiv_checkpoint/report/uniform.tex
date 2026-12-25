@@ -1,0 +1,327 @@
+\clearpage
+\section[Uniform control of small marginals]{Uniform control of all small marginals}
+\label{sec:uniform}
+
+A weighted estimate on local marginals can give very little information about a set of small total weight. Here we ask for one approximation that works on \emph{every} set of at most $k$ sites. We allow a mixture, but impose a strong condition on each member. Given the member, the joint state on a small set and the entire system beyond its immediate neighbors must be close to a product.
+
+The number of members matters. For example, take a product of many groups of qubits, each group in a coherent superposition of all zeros and all ones. Two $Z$ measurements in the same group agree perfectly. Measurements in different groups are independent. We will see that these two kinds of correlations already force logarithmically many members if each member has bounded degree and decouples distant pairs. Logarithmically many suffice for arbitrary quantum states, even with control against an external reference.
+
+\subsection{The uniform statement}
+
+Use $n\geq 1$ qubits, a fixed integer $k\geq1$ and rational $0<\eps\leq1$. Write
+\[
+ K=4^k,\qquad m=\sum_{j=0}^{\min(k,n)}\binom{n}{j},\qquad
+ L=\left\lceil 8 K^2\eps^{-2}\left\lceil\log_2(4Km)\right\rceil\right\rceil .
+\]
+We call one copy of the $n$ sites with its own Hamiltonian a layer. Copies have the same site names when comparing marginals. Pure states may denote vectors or their projectors. All trace norms below are unhalved.
+
+\begin{theorem}[C553, uniform marginals and low energies]
+\label{thm:uniform}
+Let $\rho$ be any $n$-qubit state. One may prescribe a partition $\cP$ across which $\rho$ is a mixture of products. The one-part partition allows every state.
+
+There exist $L$ layers, with repetitions allowed. Each layer $a$ has a simple graph $G_a$ of degree at most $D$, a unit-price list with unnormalized sum $Q_a$, and a pure ground state $\psi_a$ product across $\cP$. Every edge stays within a part. The list has between $n$ and $Cn$ positive contractions, each supported on a clique in $G_a$, with bounded arity and bounded occurrences per qubit. All tables come from one finite catalogue with rational real and imaginary parts. The bounds, catalogue and a rational $\theta>0$ below depend effectively only on $k,\eps$.
+
+Every $S$ of at most $k$ sites satisfies
+\begin{equation}
+ \left\|\rho_S-\frac1L\sum_{a=1}^L(\psi_a)_S\right\|_1\leq \frac{3\eps}{4}.
+ \label{eq:um-mean}
+\end{equation}
+In any one layer, take an arbitrary joint state $\zeta$ with a finite reference $R$, supported on
+\[
+ \mathbf 1_{[0,\theta]}\bigl(Q_a-\lambda_{\min}(Q_a)I\bigr)\otimes I_R .
+\]
+Let $G$ be any graph containing $G_a$ on these sites, $J$ the sites outside the closed neighborhood of $S$ in $G$, and $\mathcal C_G(S)$ the connected components of the graph induced on $S$. Simultaneously for all such $S,G$,
+\begin{align}
+ \left\|\zeta_{SJR}-(\psi_a)_S\otimes\zeta_{JR}\right\|_1
+    &\leq \eps/4,\label{eq:um-ref}\\
+ \left\|\zeta_{SJR}-
+   \left(\bigotimes_{A\in\mathcal C_G(S)}(\psi_a)_A\right)
+      \otimes\zeta_{JR}\right\|_1
+    &\leq \eps/4.\label{eq:um-comp}
+\end{align}
+In particular one graph of degree at most $LD$ works for all layers.
+\end{theorem}
+
+\begin{corollary}[Decoding an entangled input]
+\label{cor:um-decoding}
+On the disjoint union of the lists take any state with reference $R$ supported within total energy $\theta$ of the ground energy. Keep one layer uniformly at random, discarding the others and forgetting its index. The decoded state on $S R$ is within trace norm $\eps$ of $\rho_S\otimes\zeta_R$ for every $|S|\leq k$.
+\end{corollary}
+
+\begin{proof}
+The disjoint Hamiltonians commute. In a simultaneous eigenbasis the total excess is a sum of nonnegative excesses. Hence the entire specified subspace lies in the tensor product of the individual low-energy subspaces. Trace out $J$ in \eqref{eq:um-ref} and average. The reference marginal stays the same under every choice. Equation~\eqref{eq:um-mean} supplies the remaining $3\eps/4$.
+\end{proof}
+
+\boxnote{Scope of the energy guarantee.}{The width $\theta$ is absolute in the sum of the unit costs. If the list has $W$ terms, its normalized width is $\theta/W$, with $nL\leq W\leq CnL$. The hypothesis is spectral support. A bound on expected energy alone can allow weight outside this interval. The theorem is existential and gives no efficient method for finding or preparing the layers from $\rho$.}
+
+\subsection{Starting with a single linear objective}
+
+We first obtain one layer for each signed objective on the small sets. We require the low-energy conclusions on that layer, along with
+\begin{equation}
+ \tr(H\psi)\leq \tr(H\rho)+\eps/4,
+ \qquad H=\sum_S w_S h_S,
+ \qquad \norm{h_S}\leq1,
+ \qquad \sum_S w_S=1 .
+ \label{eq:um-objective}
+\end{equation}
+Here the $h_S$ are Hermitian, the $w_S$ are nonnegative and we initially take rational weights. The chosen layer may depend on $H$. Later a convex separation argument will remove this dependence from the approximation in \eqref{eq:um-mean}.
+
+Use C544 at tolerance $\eps/16$ on all $m$ sets, retaining zero prices. Write $M=n+m+1$. Let $Z_{\rm raw}$ denote its operator after undoing the public scale and shift, and $\mathcal E$ its channel retaining one data copy per band. The two comparisons we use are
+\begin{align}
+ \lambda_{\min}(Z_{\rm raw})&\leq \tr(H\rho)+\eps/16,\notag\\
+ \tr(H\mathcal E(\sigma))&\leq \tr(Z_{\rm raw}\sigma)+\eps/16
+                      \quad\text{for every physical state }\sigma.
+ \label{eq:um-raw}
+\end{align}
+Fix a sector of all binary label registers attaining this minimum. The readouts and disagreement terms are then scalars. All remaining data terms are validators, each acting on a single copy of a single band. Separate off their sum and multiply it by $M$, obtaining
+\[
+ A=\sum_i c_i B_i,\qquad c_i\geq0,\qquad B_i=L_i^*L_i .
+\]
+The fixed mesh of C544 gives a finite collection of possible $B_i$ up to ordered placement. No knowledge of the minimizing sector is needed to bound this collection.
+
+Choose an integer $b\geq k$ bounding each of the following quantities, uniformly over all the scales of C544 at the stated tolerance.
+\begin{itemize}
+ \item Bound the number of data sites and the number of validator occurrences, each divided by $M$.
+ \item Bound the arity of a data term, the number incident to one data site, and every $c_i$ and $\norm{B_i}$.
+\end{itemize}
+In C544's notation the six bounds can be taken as
+\[
+ \Lambda+1,\quad Q(\Lambda+1),\quad kD_g^R,\quad D_g^R Q,\quad K\alpha,\quad U^2 .
+\]
+For the fifth bound use $M w_i'/l_D\leq1$. From here on $b$ is this common integer bound. Round the coefficients $c_i$ down to multiples of $\eps/(32b^2)$, preserving the declared supports. For the resulting $A_0$,
+\begin{equation}
+ 0\leq A-A_0\leq (\eps M/32) I .
+ \label{eq:um-round}
+\end{equation}
+The sum of term norms at any site is at most $b^3$. This step lets us use one finite catalogue even when the original weights have arbitrarily large denominators.
+
+\subsection{Choosing fields and graph neighborhoods in order}
+
+The sites in the next construction are the data sites before the channel chooses copies. The graphs $G_0,\ldots,G_k$ here index stages on these data sites. The final graph of an individual layer will be a restriction of the last stage, with idle sites restored. Start with $G_0$ joining every pair in a declared support of $A_0$. Put
+\[
+ D_0=2+b^2,\qquad B=1+b^3,\qquad
+ \delta=\frac{\eps}{256 k K},\qquad \xi_0=\frac{\eps}{16 b}.
+\]
+We use $D_j$ for an upper bound on the size of a \emph{closed} neighborhood in $G_j$. A graph power $G^r$ joins distinct vertices at distance at most $r$.
+
+At stage $j=1,\ldots,k$, include every set $A$ of size $j$ for which $G_{j-1}[A]$ is connected. On that whole declared set use every tensor Pauli $P$ with local letters $I,X,Y,Z$. The field index $i=(A,P)$ distinguishes sets even if the operators agree after adjoining identities. At most
+\[
+ Q_j^{\rm count}=(1+4D_{j-1}^{\,k})^k
+\]
+indices pass through any fixed site. Indeed the set lies in its radius-$k$ ball. A list of $k$ entries, with blanks allowed, can specify every choice of sites and letters there.
+
+Select the field strength, excitation cutoff, damping and integration time by
+\[
+ h_j=\frac{\xi_{j-1}}{4 Q_j^{\rm count}},\qquad
+ \beta_j=h_j\delta^2,\qquad
+ b_j=\beta_j\delta,\qquad
+ T_j=\left\lceil\frac{2}{b_j\delta}\right\rceil .
+\]
+Choose the least positive integer $r_j\geq4bB T_j$ such that
+\[
+ 4bB\frac{(2bB T_j)^{r_j}}{r_j!}\leq\frac{\delta}{T_j}.
+\]
+The factorial tail makes this a finite search. Define
+\begin{equation}
+ \begin{aligned}
+ R_j&=b r_j,\qquad G_j=(G_{j-1})^{R_j},\qquad D_j=D_{j-1}^{\,R_j},\\
+ \xi_j&=\min\left\{\frac{\xi_{j-1}}2,
+       \frac{\delta}{2 T_j k D_{j-1}^{\,R_j}}\right\}.
+ \end{aligned}
+ \label{eq:um-stages}
+\end{equation}
+The order is important. We choose the stage-$j$ perturbations using the previous graph. After determining their propagation radius, we limit \emph{all later} perturbations using the size of this new ball. No edge at any stage crosses between data copies.
+
+\subsection{A discrete variational estimate for the entire low subspace}
+
+For each field index $i=(A,P)$ in stage $j$ write $P_i=P$ and $h(i)=h_j$. Let $q_i$ range over the multiples of $1/\lceil1/\delta\rceil$ in $[-1,1]$. Minimize jointly over these finitely many choices and over unit vectors $\psi$ on the data the quantity
+\begin{equation}
+ \bkt{H'}_\psi+\sum_i h(i)q_i^2,
+ \qquad H'=A_0-2\sum_i h(i)q_iP_i .
+ \label{eq:um-fields}
+\end{equation}
+This is the quadratic regularization of C551 on a fixed grid. The scalar sum in the optimization serves only to select the fields. A minimizing pair exists. At any minimizing fields we can take a product of individual ground vectors of the data copies, since their terms are disjoint. For an empty collection of data registers use the one-dimensional empty tensor product.
+
+The sum of field norms through any site is at most $\sum_j 2h_j Q_j^{\rm count}\leq\xi_0$, so the total local norm bound is $B$. The stages strictly after $j$ contribute at most $\xi_j$ per site. Comparing \eqref{eq:um-fields} to a ground vector of $A_0$ at zero fields and using $q^2-2q\bkt{P}\geq-1$ gives
+\[
+ \bkt{A_0}_\psi\leq \lambda_{\min}(A_0)+\sum_i h(i)
+ \leq \lambda_{\min}(A_0)+bM\xi_0/2 .
+\]
+Together with \eqref{eq:um-round} this implies
+\begin{equation}
+ \bkt{A}_\psi\leq \lambda_{\min}(A)+\eps M/16 .
+ \label{eq:um-penalty}
+\end{equation}
+
+Write $F=H'-\lambda_{\min}(H')I$ and $\Pi_s=\mathbf 1_{[0,s]}(F)$. Let
+\[
+ \lambda=\min\left\{\frac12,\ \min_j\beta_j,\ \min_j\frac{\delta}{4T_j}\right\}.
+\]
+
+\begin{lemma}[Compression through each stage cutoff]
+\label{lem:um-comp}
+Every stage-$j$ index satisfies
+\[
+ \norm{\Pi_{\beta_j}(P_i-q_i I)\Pi_{\beta_j}}\leq 2\delta .
+\]
+\end{lemma}
+\begin{proof}
+Take any unit vector $\phi$ in the range of $\Pi_{\beta_j}$. At the chosen fields its cost in \eqref{eq:um-fields} exceeds the joint minimum by at most $\beta_j$. At this vector change just $q_i$ to a grid point $q'$ nearest to $p=\bkt{P_i}_\phi$. The possible saving satisfies
+\[
+ h_j\bigl[(q_i-p)^2-(q'-p)^2\bigr]\leq\beta_j .
+\]
+As $|q'-p|\leq\delta$ and $\beta_j=h_j\delta^2$, we get $|q_i-p|\leq2\delta$. This tests every quadratic form of the Hermitian compression, including all superpositions in a degenerate eigenspace.
+\end{proof}
+
+\subsection{Local lowering operators with a spread of input energies}
+
+Fix a stage-$j$ index $(A,P)$ and let $V$ be the radius-$R_j$ ball of $A$ in $G_{j-1}$. Take $H_V$ to be the sum of the terms through stage $j$ wholly contained in $V$, including the corresponding terms of $A_0$. Write
+\[
+ O(s)=e^{\mathrm i s H_V}P e^{-\mathrm i s H_V}.
+\]
+All terms through this stage have connected declared supports in $G_{j-1}$, each of size at most $b$.
+
+\begin{lemma}[Propagation with later fields present]
+For $|s|\leq T_j$,
+\begin{equation}
+ \norm{e^{\mathrm i s F}P e^{-\mathrm i s F}-O(s)}
+ \leq 2 |s|\delta/T_j .
+ \label{eq:um-propagation}
+\end{equation}
+\end{lemma}
+\begin{proof}
+First bound the commutator of $O(s)$ with the omitted terms through stage $j$. We give the argument to make the dependence on the ball explicit. For a target $Y$, let $c(X,s)$ be the supremum of the commutator norm with $Y$ after evolving a norm-one observable on $X$ by $H_V$. For positive times and the interactions $\Phi_Z$ of $H_V$,
+\[
+ c(X,s)\leq c(X,0)+2\sum_{Z\cap X\ne\varnothing}
+             \norm{\Phi_Z}\int_0^s c(Z,u)\,du .
+\]
+Only terms meeting $X$ enter the initial derivative. Commuting the evolved equation with $Y$ gives a homogeneous commutator generated by their evolved sum, preserving the norm under its propagator. The remaining commutators give the displayed integral by the Jacobi identity. Reversing the Hamiltonian covers negative times.
+
+Iterate and sum over all targets $Y$ that are omitted terms through this stage. For $l$ internal steps and a final target the distance reached is at most $(l+1)(b-1)$, so leaving $V$ requires $l\geq r_j$. At each step the sum of norms meeting the preceding support is at most $bB$. The initial commutator bound is $2\norm{Y}$. For each finite system the factorial iteration remainder tends to zero. Thus the sum is bounded by
+\[
+ 2bB\sum_{l\geq r_j}\frac{(2bB T_j)^l}{l!}\leq \delta/T_j ,
+\]
+by the cutoff and a successive ratio at most $1/2$.
+
+For the later stages, their commutator costs at most $2|V|\xi_j\leq\delta/T_j$ by \eqref{eq:um-stages}, since $|V|\leq kD_{j-1}^{\,R_j}$. Differentiate the full evolution for remaining time $s-u$ of $O(u)$ and integrate the two bounds. The scalar shift in $F$ does not affect the commutator.
+\end{proof}
+
+For $X=P-q_i I$ introduce an auxiliary operator supported on $V$,
+\begin{equation}
+ L^{\rm loc}_i=\frac{X}{2}+
+   \frac{\mathrm i}{2\pi}\int_0^{T_j}
+   e^{-b_j s}\frac{O(s)-O(-s)}{s}\,ds .
+ \label{eq:um-lowering}
+\end{equation}
+The integrand has a finite limit at zero. The integral correction is skew-adjoint, so $L^{\rm loc}_i+(L^{\rm loc}_i)^*=X$.
+
+\begin{lemma}[Small action on all low inputs]
+\label{lem:um-lowering}
+Uniformly in the index $i$,
+\[
+ \norm{L^{\rm loc}_i\Pi_\lambda}\leq8\delta .
+\]
+\end{lemma}
+\begin{proof}
+Compare \eqref{eq:um-lowering} on this subspace to $f(F)X\Pi_\lambda$, where
+\[
+ f(\omega)=\frac12-\frac{1}{\pi}\arctan(\omega/b_j).
+\]
+The latter uses the integral to infinity with the difference replaced by $(e^{\mathrm i s F}-e^{-\mathrm i s F})X$. This follows by differentiating the damped sine integral in $\omega$ and using its value at zero. The part through $\beta_j$ has norm at most $2\delta$ by Lemma~\ref{lem:um-comp} and $\lambda\leq\beta_j$. Above $\beta_j$ the multiplier is at most $b_j/\beta_j=\delta$. Since $\norm{X}\leq2$, this part costs at most $2\delta$ as well.
+
+The discarded integral above $T_j$ has norm at most $2/(b_j T_j)\leq\delta$. For the retained integral the input may contain a superposition of different energies. For either sign of $s$,
+\[
+ \norm{\bigl(e^{\mathrm i s F}X-e^{\mathrm i s F}X e^{-\mathrm i s F}\bigr)\Pi_\lambda}
+     \leq 2\lambda |s| .
+\]
+Integrating both signs costs at most $2\lambda T_j\leq\delta/2$. The scalar part of $X$ cancels in the difference of conjugations. Applying \eqref{eq:um-propagation} then costs at most $2\delta$. These errors sum to less than $8\delta$.
+\end{proof}
+
+\subsection{From a tested set to any small set}
+
+Let $\zeta$ be supported on $\Pi_\lambda$ with any finite reference. Use $Y$ for a subsystem consisting of sites outside $V$ and any reference. For every Hermitian contraction $O_Y$, commutation with $L^{\rm loc}_i$ gives
+\[
+ \left|\tr\bigl(\zeta(P-q_i I)O_Y\bigr)\right|\leq16\delta .
+\]
+Indeed purify the state and move $O_Y$ past the local factor as needed, so that in each of the two terms the operator of Lemma~\ref{lem:um-lowering} acts on the low-energy input. The expectation of $P$ in the chosen ground state $\psi$ is within $2\delta$ of $q_i$ by Lemma~\ref{lem:um-comp}. Trace-norm duality on $Y$ now bounds each partial Pauli expectation of $\zeta_{AY}-\psi_A\otimes\zeta_Y$ by $18\delta$ in trace norm. Expanding on $A$ alone gives
+\begin{equation}
+ \norm{\zeta_{AY}-\psi_A\otimes\zeta_Y}_1\leq18K\delta .
+ \label{eq:um-piece}
+\end{equation}
+The factor $2^{-|A|}$ in this expansion cancels $\norm{P}_1=2^{|A|}$. No factor depends on the dimension of $Y$.
+
+For a nonempty set $S$ with $|S|\leq k$, test connectivity in $G_{|S|-1}[S]$. If it is connected, stop. Otherwise split it into those induced components and repeat on each smaller piece. Every terminal piece $A$ of size $j$ is tested at stage $j$. All other pieces lie outside its ball $V$. Indeed a split separating two such pieces occurred at a parent of size $l>j$, with no edge between its children in $G_{l-1}$. This graph contains $G_j$, and the closed neighborhood of $A$ in $G_j$ is precisely $V$.
+
+Take any graph $G$ containing $G_k$. Every site outside the closed $G$-neighborhood of $S$ lies outside every relevant $V$. Apply \eqref{eq:um-piece} successively to the terminal pieces, including the remaining pieces and all of $JR$ in $Y$ at each step. Tensoring by a state preserves trace norm. We obtain
+\begin{equation}
+ \left\|\zeta_{SJR}-
+     \left(\bigotimes_{A\text{ terminal}}\psi_A\right)
+         \otimes\zeta_{JR}\right\|_1\leq18Kk\delta .
+ \label{eq:um-telescope}
+\end{equation}
+Applying the same estimate to $\psi$ alone costs at most $18Kk\delta$ to replace the product by $\psi_S$. To replace it by the product over $\mathcal C_G(S)$, observe that every terminal piece is inside a single component. Apply \eqref{eq:um-piece} to the pieces within each component on $\psi$ and sum the errors. This again costs at most $18Kk\delta$ in total. Either conclusion costs at most $36Kk\delta\leq\eps/4$. The empty set has zero error.
+
+\subsection{Selecting and printing a layer}
+
+Put the data state $\psi$ of \eqref{eq:um-penalty} in the original minimizing sector. All the scalar charges in that sector are unchanged. Dividing the data loss by $M$ and using both comparisons in \eqref{eq:um-raw} gives
+\[
+ \tr(H\mathcal E(\sigma))\leq\tr(H\rho)+3\eps/16 .
+\]
+The channel chooses one data copy per band and appends zero idle sites. Each choice gives a pure state product across $\cP$ by our choice of data ground vector. Some choice has cost at most the average. Keep that choice, proving \eqref{eq:um-objective}.
+
+On these $n$ sites take the terms of $H'$ in the selected copies and append one projector $\ket{1}\bra{1}$ on each original idle site. Retain $G_k$ on these copies and make the idles isolated. Every term is supported on a clique. In fact the initial terms were cliqued and a stage-$j$ support has diameter at most $j-1$ in $G_{j-1}$, which is covered by the power in \eqref{eq:um-stages}. Each edge is internal to a part of $\cP$.
+
+A state in the new interval of width $\lambda$ has every idle site zero because $\lambda\leq1/2$ and the idle penalties commute separately. Tensoring the unchosen copies' exact ground vectors lifts the remaining state into the original low subspace. Thus the preceding remote comparisons apply by restriction. If $S$ contains idles, use its active subset and append the exact idle factors. Adding edges may shrink $J$ and may join components of $S$. The comparison with the product over the new components is already included in the argument following \eqref{eq:um-telescope}.
+
+For each retained term $A'$, including the pins, print the positive table
+\[
+ \frac{I+A'/b^2}{2}\qquad\text{at unit price}.
+\]
+Each rounded validator has norm at most $b^2$, every field term has norm at most $2h_j\leq1$, and every pin has norm one. Keep the declared nonempty supports even for constants. The finite mesh, rounded coefficients and rational field grids give a single finite rational catalogue. The common scaling and scalar shift preserve all low subspaces with printed width $\theta=\lambda/(2b^2)$. Valid bounds for the layer are
+\[
+ D=D_k,\qquad C=1+b+\sum_{j=1}^k Q_j^{\rm count},
+ \qquad \text{arity at most } b .
+\]
+The same $C$ bounds occurrences per site. A nonidle site has at least the singleton fields and an idle site has its pin. This proves the term count and both low-energy conclusions required of a layer in \eqref{eq:um-objective}.
+
+\subsection{One collection of layers for all marginals}
+
+For fixed $n,\cP$, take all layers, graphs and product ground projectors satisfying the bounds and low-energy conclusions just proved. There are only finitely many labelled lists and graphs at this size. For a fixed list and graph the projector set is compact. Purity, the prescribed product structure and the ground condition are closed, as is each comparison with any fixed reference and low state. Their intersection is closed even with unbounded finite reference dimensions.
+
+Form the vectors of all marginals of the ground projectors and take their convex hull. It is compact in finite dimension. Indeed an affine dependence lets us shorten any convex combination to at most one more than the dimension while keeping its value. For all the signed objectives in \eqref{eq:um-objective}, the minimum over this hull is at most $\tr(H\rho)+\eps/4$. Density and continuity allow arbitrary real weights with the same nonnegativity and sum constraints.
+
+In the real vector space of tuples of Hermitian matrices use the maximum of the trace norms of the coordinates. The dual norm of a tuple of Hermitian coefficients is the sum of their operator norms, since one may vary the coordinates independently. A functional of dual norm one is therefore an objective of the form \eqref{eq:um-objective}, using the operator norms as weights and normalizing the nonzero matrices. If the hull missed the closed ball of radius $\eps/4$ about the tuple of target marginals, strict separation would supply a functional of dual norm one whose minimum on the hull exceeded $\tr(H\rho)+\eps/4$. This contradicts \eqref{eq:um-objective}. We have obtained a finite mixture within $\eps/4$ on every set.
+
+Draw $L$ independent layers from this mixture with replacement. At any of the at most $mK$ Pauli coordinates, the sampled expectations lie in $[-1,1]$. The probability that the empirical mean differs from its mean by more than $\eps/(2K)$ is at most
+\[
+ 2\exp\left(-\frac{L\eps^2}{8K^2}\right).
+\]
+For completeness, the second derivative of the log moment generating function is a variance in a tilted law still supported on $[-1,1]$, hence at most one. Integrating twice after centering bounds the exponential moment at $t$ by $\exp(t^2/2)$. Applying this bound to both signs of the independent sum and optimizing gives the displayed probability. The union bound is at most $1/2$ by our choice of $L$. Choose a successful collection. Pauli expansion turns the coordinate errors into trace error at most $\eps/2$ on each set. Together with the hull estimate this gives \eqref{eq:um-mean}. The union of the graphs has degree at most $LD$ and contains each graph. This proves Theorem~\ref{thm:uniform}.
+
+\subsection{Why the logarithm is necessary}
+
+\begin{proposition}[C553, lower bound with arbitrary weights]
+\label{prop:um-lower}
+Suppose $k\geq2$ and $\eps\leq1/16$. Allow arbitrary mixture weights and mixed states in the branches. Require only that the one- and two-site marginals approximate those of the target within trace norm $\eps$. Suppose each branch has a graph of maximum degree at most $D$, with the two-site state at every nonadjacent pair within trace norm $\eps$ of the product of its own single-site states. For fixed $D$, some pure targets require $\Omega_D(\log n)$ branches.
+\end{proposition}
+
+\begin{proof}
+Let $s=\lfloor\sqrt n\rfloor\geq2$. Use $s$ groups of $s$ sites, each in
+\[
+ \frac{\ket{0}^{\otimes s}+\ket{1}^{\otimes s}}{\sqrt2},
+\]
+with the groups independent and any remaining sites in zero. The $Z$-product expectation on two distinct grouped sites is one in the same group and zero across groups.
+
+Suppose there are $l$ branches $\omega_a$ of weights $p_a$. Their union graph has degree at most $lD$. If $lD\geq s-1$ the required growth follows immediately for fixed positive $D$. Otherwise each grouped site has a nonneighbor within its own group. Associate to each such site $i$ the vector
+\[
+ v_i=\bigl(\sqrt{p_a}\,\tr(\omega_a Z_i)\bigr)_{a=1}^l\in\mathbb R^l .
+\]
+Its norm is at most one. For sites nonadjacent in the union, the dot product differs from the target correlation by at most $2\eps$, using first the approximation of the marginal and then the branchwise product condition. A same-group nonneighbor thus forces $\norm{v_i}\geq1-2\eps$.
+
+Choose greedily at least $s/2$ representatives in distinct groups, pairwise nonadjacent in the union. After $r<s/2$ choices the unused groups have $(s-r)s$ sites and at most $rlD<(s-r)s$ have a neighbor among the choices. For the selected representatives the pairwise squared distances are at least
+\[
+ 2(1-2\eps)^2-4\eps>1 .
+\]
+Their balls of radius $1/2$ are disjoint inside a ball of radius $3/2$ in $l$ dimensions. Volume comparison gives $3^l\geq s/2$. This argument also covers $D=0$.
+\end{proof}
+
+The lower bound uses only the conditional factorization of distant pairs. In Theorem~\ref{thm:uniform} that hypothesis follows by taking the chosen ground state itself and a singleton $S$ in \eqref{eq:um-ref}, then tracing out all but one remote site. The logarithmic count is therefore optimal in this setting. Dropping the factorization requirement would allow the target itself as a single branch.

@@ -1,0 +1,213 @@
+\clearpage
+\section[Two-axis pair consistency]{Exact consistency in two complementary bases at degree six}
+\label{sec:two-axis}
+
+In Theorem~\ref{thm:symmetric} the pin on every unused location is perpendicular to both possible signal axes. This uses all three Pauli letters. The onsite version of Theorem~\ref{thm:degree-nine} offers another way to arrange the pins. Most vertices see bonds in just one axis. Three classical signs at one such location serve two purposes. Their pair correlations with the data certify a pin when the location is unused, and read the onsite field when the location is selected. Where both bond axes meet, we coordinate the pin directions across neighboring vertices.
+
+\begin{theorem}[C566]
+\label{thm:two-axis}
+For fixed positive rational separation and the fixed locality and dimension of Theorem~\ref{th:main}, the deterministic reduction to exact pair consistency can use a simple bipartite graph of maximum degree six, with one prescribed state per edge at unit price, of the form
+\[
+ \Omega(C,v)=\frac{I+v C\otimes C}{4},\qquad
+ C\in\{X,Z\},\qquad |v|\le 1-\nu .
+\]
+Here $\nu>0$ is a fixed effective rational and all coefficients come from a finite rational catalogue. All pairs are separable with minimum eigenvalue at least $\nu/4$, and all their one-site reductions are $I/2$. On YES a single global state has every prescribed marginal exactly. On NO every global state has mean half trace error at least $\nu$.
+
+The construction takes deterministic polynomial bit time. The converse with a fixed mean gap holds as in Theorem~\ref{th:perfect}. This gives an equivalent target for the initialized reduction. Under compatible perturbations of maximum half trace distance $\nu/48$, the exact YES statement survives and the mean NO floor is at least $47\nu/48$.
+\end{theorem}
+
+\subsection{The input with onsite fields}
+
+Use the onsite option of Theorem~\ref{thm:degree-nine}. More generally, suppose a simple bipartite graph without isolates has unit bonds $(I-s_e C_i C_j)/2$ with letters $C\in\{X,Z\}$, and its vertices are of the following two kinds.
+\begin{itemize}
+ \item An ordinary vertex $i$ has at most three bonds, all in a common axis $C_i$, and an onsite cost $(I-D_i)/2$ at integer price $1\le h_i\le7$, with $D_i$ the other axis.
+ \item A center has two bonds, one in each axis, to ordinary neighbors, and no field. Each ordinary vertex is adjacent to at most one center.
+\end{itemize}
+In the onsite construction, the ordinary vertices are the spins of the trees and bridges. A center is attached to its two distinct roots. This verifies the hypotheses on the actual input.
+
+Use fixed rational thresholds $0\le a<b\le1$ for the normalized minimum on this graph. Set
+\[
+ \lambda=\frac1{72},\quad x=\lambda(b-a),\quad \eta=1-2a,\quad
+ \tau=\lambda\eta+\frac{1-\lambda}{18},\quad d=(x/10^7)^2 .
+\]
+Take $\lceil1/d\rceil$ disjoint copies. The normalized minimum is unchanged since every copy marginal is a permitted state and a product attains equality. Write $m$ for the combined bond count, $n_o,n_c$ for the ordinary and center counts, $n=n_o+n_c$, and $W=m+\sum_i h_i$, summing over ordinary sites. Then $n\le2m\le2W$.
+
+\subsection{A word specifying pins and enabled fields}
+
+At each vertex $i$ give the data 32 locations $Q_{i,t}$. Use five bits for a selected location $T_i$ and one common switch $g$ written $W$ times. Add the signs below to the word. A sign uses value $+$ at computational zero. The word length is
+\[
+ L=W+5n+96n_o+128n_c\le267W.
+\]
+A request to pin in axis $D$ with sign $y$ means that the honest state at that location is a $D$ eigenstate of eigenvalue $y$. The request itself is classical.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Ordinary location & Triple of signs & Interpretation\\
+\midrule
+$t\ne T_i$ & $y(+,+,+)$ & $D_i$ pin of sign $y$\\
+$t=T_i$ & $y(+,+,-)$ & Enabled field of sign $y$\\
+$t=T_i$ & $y(+,-,+)$ & Disabled field\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At a center use two $X$ signs and two $Z$ signs per location. At $T_i$ require both like-axis pairs to be opposite. At each other location exactly one pair is equal. It requests a pin in that axis of the common sign.
+
+Add the following conditions to the word relation.
+\begin{enumerate}
+ \item On every bond $ij$ of axis $C$ at every $t$, require $T_i=T_j=t$ or at least one pin there in the other axis.
+ \item All copies of $g$ must agree. At $g=1$ require one common selected label and all fields enabled. At $g=0$ the sum of the prices of equal-label bonds and enabled fields is at most $(1/18+d)W$.
+\end{enumerate}
+The conditions are checked by a polynomial-size Boolean circuit. All word positions except the switch are prescribed unbiased individually, and $\pr(g=1)=\lambda$.
+
+Use the classical implementation of Section~\ref{sec:perfect} at proximity $d$ with the four families for switch, links, palette and verifier. The physical and logical copies of $g$ reuse one physical and one logical address as before. Write $R$ for the number of random tapes, $q$ for a fixed query bound after tabulating any adaptive tree, $H=1024$ and $J=100(q+2)2^{q+1}$. Use the three $ZZ$ correlations per classical row of Section~\ref{sec:symmetric}, with a common reference sign $r_Z$. Thus the original value of each classical sign is represented by the product of its representative and $r_Z$. The old pair product is represented by the product of the two representatives.
+
+Each sign in an ordinary triple is intended for its $D_i$ axis. Each center sign is intended for its assigned axis. For each intended $X$ sign keep its $Z$ representative and also give it a separate $X$ representative, with one common $X$ reference $r_X$. Let $n_X$ count these signs. A classical qubit is read in its own specified basis only. If $n_X=0$, omit the unused physical reference $r_X$. The honest trial can still draw a hidden $X$ flip, and the decoder may take it to be $+$ since only $XX$ products use that axis.
+
+\subsection{Comparing two representations of the same sign}
+
+For a sign with representatives $u$ in $X$ and $z$ in $Z$, the desired equality is $u r_X=z r_Z$. The products use signs of ordinary classical variables. Add two fresh qubits $b_1,b_2$ and use the eight pairs appearing in
+\begin{equation}
+ X_{b_1}(u+r_X)+Z_{b_1}(z-r_Z)
+ +X_{b_2}(u-r_X)+Z_{b_2}(z+r_Z).
+ \label{eq:axes-relative}
+\end{equation}
+For example $X_{b_1}u$ specifies $\Omega(X,1/2)$ on the first qubit and the $X$ representative, and $-Z_{b_1}r_Z$ specifies $\Omega(Z,-1/2)$ on that qubit and the $Z$ reference. Use the analogous coefficient $\pm1/2$ in each of the other pairs.
+
+\begin{lemma}
+The following preparation realizes the eight targets in \eqref{eq:axes-relative} exactly. A fair sign $y$ is represented by $u=r_X y$, $z=r_Z y$ with independent fair references and the two fresh qubits are put in the maximizing eigenstates conditional on these signs. For every competing state, dephase the four classical positions in their indicated bases. The probability of $u r_X\ne z r_Z$ is at most twice the sum of the eight pair errors.
+\end{lemma}
+\begin{proof}
+For $y=+$ the fields on $b_1,b_2$ are $2r_X X,2r_Z Z$, respectively. For $y=-$ they are $-2r_Z Z,-2r_X X$. Thus each signed term has expectation $1/2$. The unused axis in each pair has no correlation with the classical endpoint by the independent other reference. The classical qubit is diagonal in its own basis, and all one-site expectations vanish after averaging. This proves the complete pair laws.
+
+For a fixed actual assignment the sum of the two operator norms is four when the relative signs agree. On a mismatch one field vanishes and the other has the form $\pm2X\pm2Z$, with norm $2\sqrt2$. These upper bounds hold with arbitrary quantum side information. The target sum is four, and the error of each expectation is at most twice its half trace error. Use $4-2\sqrt2>1$.
+\end{proof}
+
+\subsection{The complete list before controlling degree}
+
+Use a fifth family $S$ containing the comparisons above and the following pairs.
+\begin{itemize}
+ \item On each bond $e=ij$ of axis $C$ and sign $s_e$, for every $t$ prescribe $\Omega(C,s_e\tau/32)$ between $Q_{i,t}$ and $Q_{j,t}$.
+ \item Pair every sign's intended-axis representative with the data at its own location, in that axis. The three ordinary coefficients in order are
+ \[
+ \frac{31+\tau}{32},\qquad \frac{31+\tau}{32},\qquad
+ \frac{31-\tau}{32}.
+ \]
+ Each of the four center coefficients is $31/64$.
+\end{itemize}
+
+The five initial lengths and their product $U$ use
+\[
+ 3,\qquad 3LH,\qquad 9H,\qquad 3RJH,\qquad
+ N=32m+96n_o+128n_c+8n_X .
+\]
+Since $n_X\le128n$, we have $N\le32m+1152n\le2336W$. Repeat each whole family at its original sites to length $U$. The first comparison uses uniform mean with denominator $5U$. Define
+\[
+ \delta_0=\frac{d}{10^6 HJ},\qquad \nu=\frac{\delta_0}{1952}.
+\]
+The raw NO floor will be $\delta_0$. All lengths, addresses and construction times are polynomial at fixed parameters. In particular $R$ is polynomial by the logarithmic randomness bound. The fixed repetition factor $\lceil1/d\rceil$ can be extremely large.
+
+\subsection{One placement and state on YES}
+
+Let $\theta_j$ be the expectations of the signed bond observables and of the $D_i$ at fields in one minimizing state of the original graph. Their weighted mean is at least $\eta$. For choosing a matching only, introduce an artificial private leaf for every field and use the price of that field on its leaf edge. This is a bipartite graph of maximum degree four. On these edges, including fields, use
+\[
+ p_j=\frac{\tau-\lambda\theta_j}{1-\lambda}
+     =\frac1{18}+\frac{\eta-\theta_j}{71}.
+\]
+By Lemma~\ref{lem:sym-matching} a joint matching law on the copies has these individual inclusion probabilities exactly and total price at most $(1/18+d)W$ on every sample. The proof uses the present $d$ and $\lceil1/d\rceil$ copies.
+
+For the inactive branch $g=0$, contract matched bonds in the original graph without the artificial leaves. Also require different colors on the two neighbors of every center. The two neighbors are on the same side and cannot have been contracted with each other. No unmatched bond becomes a loop. Each contracted class has at most six inherited bond incidences and at most two added inequality incidences, since every ordinary vertex is adjacent to at most one center. Color greedily with 32 colors. Equal-label bonds are exactly matched bonds. Enable a field exactly when its artificial edge is matched. For $g=1$, of probability $\lambda$, use one common color and enable all fields. In both branches permute the colors uniformly to obtain the actual locations $T_i$.
+
+\paragraph{Coverage at centers.}
+On an unselected ordinary location the $D_i$ pin is perpendicular to every bond there. At each center take 15 or 16 of its 31 unused locations for $X$ pins with equal probabilities for these two counts. Use $Z$ pins on the rest. When one neighbor is selected at an unused center location, require the center pin there to be perpendicular to that bond. The two neighbors have distinct colors in the inactive branch, and in the active branch all three vertices have the same label. Hence at most one forced choice of each axis occurs and both counts are feasible. Choose the subset uniformly subject to the requirements. By invariance under the color permutation every location at that center has probability $31/64$ of a pin in each axis. This verifies coverage, including bonds with one selected endpoint. All requested pin signs are independently fair and their data are the corresponding eigenstates. Use a fresh fair sign and its opposite for each free opposite pair at a center.
+
+\paragraph{The selected sites.}
+In the active branch use the old minimizing state on each replica, with an independent fair flip sign per connected component of the $X$ bond subgraph and likewise per component of the $Z$ bond subgraph. Apply a Pauli conjugation at each site realizing its two flips. A bond of axis $C$ has at least one ordinary endpoint, isolated in the opposite bond subgraph. Its opposite-axis sign is independent of the other endpoint's. As in Theorem~\ref{thm:pair-distance}, the averaged bond state is
+\[
+ \frac{I+s_e\theta_e C\otimes C}{4}.
+\]
+For an ordinary site the $D_i$ sign is the fair sign of its singleton component. Use this sign as $y$ in the selected enabled triple. Conditional on this sign alone the site's density is $(I+y\theta_i D_i)/2$, since its other flip sign is independent.
+
+In the inactive branch place $(I+s_e C\otimes C)/4$ on the selected pair of a matched bond. A matched field gets a fair sign $y$ and an eigenstate of its $D_i$ of eigenvalue $y$. Use $I/2$ on every other uncovered selected site and take the product over these factors. Each disabled field triple takes an independent fair $y$. In all cases the selected singleton is maximally mixed after averaging the free signs.
+
+Fill all triples and sign pairs with these values. Every word sign is individually balanced. Selectors have uniformly distributed labels, every word is valid and the switch has the desired mean. The perfect verifier proof, gadget extension, common uniform palette permutation and indicators in Section~\ref{sec:perfect} can be added jointly conditional on this record.
+
+\paragraph{Checking the complete marginals.}
+On a bond with at least one unselected endpoint at $t$, averaging the independent pin values gives $I/4$. Both endpoints are selected at $t$ with probability $1/32$ in the active branch and $p_e/32$ in the inactive branch. The correlation is therefore $s_e[\lambda\theta_e+(1-\lambda)p_e]/32=s_e\tau/32$ with no other nontrivial coefficient.
+
+At an ordinary location the unselected contribution to each of the three sign-data correlations is $31/32$. Selected enabled positions add $[\lambda\theta_i+(1-\lambda)p_i]/32=\tau/32$ times the pattern $(+,+,-)$. A disabled field contributes zero. At a center a specific sign has correlation one with its data when it requests that pin. In the other cases the free opposite pair has independent signs relative to the data. Thus the unconditional coefficient is $31/64$. Each sign-data marginal is diagonal in the respective sign and intended data bases with mixed singletons.
+
+Finally take independent global $r_X,r_Z$ and conjugate all data by a common Pauli changing the two axes by these signs. Multiply all classical $Z$ signs by $r_Z$, including every helper, and represent each intended $X$ sign also by its product with $r_X$ in the $X$ basis. Every same-axis data product and sign-data correlation is preserved. The classical triples of correlations are exact by Section~\ref{sec:symmetric}. Append the two qubits of each comparison as in the lemma, independently given the full classical record. This realizes all rows at once.
+
+\subsection{The lower bound with arbitrary selectors and data}
+
+Dephase only classical positions, each in its own basis. The targets are unchanged and the errors can only decrease. Denote the respective mean half trace errors by $G,A,P,V,S$ and put
+\[
+ E=(G+A+P+V+S)/5.
+\]
+Condition on the full classical string, allowing arbitrary quantum data and comparison states. Recover each old classical $Z$ sign by multiplying its representative by $r_Z$ to obtain a word $w_Z$. Undo the data flips using the actual reference signs. Form $w$ from $w_Z$ by substituting $u r_X$ at every intended $X$ sign. Thus a measured sign-data product reads the sign of $w$ times its conditional data expectation. Bond products are unchanged.
+
+\paragraph{Correcting the classical word.}
+As in Section~\ref{sec:symmetric}, inversion of the two singleton moments and one product moment gives an old classical row error at most the sum of the three printed errors. In particular $|\pr(g=1)-\lambda|\le3G$. With $v$ the palette-decoded word, the classical analysis gives
+\[
+ \E\dist(w_Z,v)\le6HA,\qquad
+ \pr(v\text{ is }d\text{-far})\le36HP+12HJV .
+\]
+This includes the indicator tests at each use, the three palette inequalities and the actual decoded proof. The relation is nonempty, for instance with all labels equal and enabled fields. Choose $w^*$ nearest to $w_Z$ in it. The expected number of Hamming changes is at most $L(d+180HJE)$. By the comparison lemma the expected number of disagreements between the two representations of the intended $X$ signs is at most $2NS$. Thus
+\begin{align*}
+ c&=\E\,\operatorname{Ham}(w,w^*)/W\\
+  &\le267(d+180HJE)+2NS/W
+   \le267d+80000HJE .
+\end{align*}
+Changing the switch requires all $W$ header positions, so its change probability is at most $c$.
+
+Keep the actual conditional data state fixed. For each sign-data correlation use the sign from $w^*$ in its expectation. The sum of the absolute deviations of these corrected expectations from the targets, divided by $W$, is bounded by
+\[
+ B=\frac{2NS}{W}+2c\le534d+200000HJE .
+\]
+Indeed the observable norm is one and each changed sign can cost at most two. The bond expectation errors in the same normalization are at most $2NS/W\le B$, with no modification.
+
+\paragraph{Recovering pins and fields.}
+At any requested pin in $w^*$ let $p$ be the conditional probability of the wrong eigenvalue. Write $p_{\rm sum}$ for the expectation of the sum over such pins divided by $W$. At each ordinary location write $T_1,T_2,T_3$ for its three corrected signs times the conditional $D_i$ expectation. The two combinations
+\[
+ \frac{T_2+T_3}{2},\qquad \frac{T_1-T_3}{2}
+\]
+have distinct roles. The first is $1-2p$ at a requested pin and vanishes at either selected pattern. The second is $y\bkt{D_i}$ on the selected enabled position and vanishes elsewhere. At a center take half the sum of all four signed readings. Opposite pairs cancel, leaving $1-2p$ for a pin or zero at the selected position. Each vertex requests exactly 31 pins and the target pin combinations sum to 31 there as well. Hence
+\[
+ 2p_{\rm sum}\le B/2.
+\]
+This bound charges pins that a corrupted input may have tried to avoid by claiming a different selected location.
+
+The sum of all signed bond readings divided by $W$ has mean at least $\tau m/W-B$. Retain only a bond's common selected location if it exists. Each removed term has a requested perpendicular pin at one of its endpoints in $w^*$. Assign the term to such a pin. Splitting a purification by the pin's two outcomes bounds the term by $2\sqrt{p(1-p)}$ in absolute value, since the bond letter there is off-diagonal. A pin can be assigned to at most three bonds. Cauchy--Schwarz over the at most $32m$ removed terms and the classical distribution gives a total normalized loss at most
+\[
+ 2\sqrt{32\cdot3p_{\rm sum}}\le20\sqrt B .
+\]
+The target sum of the field combination at each ordinary vertex is $\tau$. Multiply by its $h_i$ and sum, dividing by $W$. The resulting mean field reading is at least $\tau\sum_i h_i/W-(7/2)B$.
+
+Consequently the combined selected statistic has mean at least $\tau-5B-20\sqrt B$. It is evaluated on one common reduced density at the selected positions of the corrected word. At corrected switch one, conjugate each ordinary position with a negative enabled sign by its $C_i$. All bonds there are unchanged, and this absorbs the field signs. The original NO bound caps the statistic by $1-2b$. At corrected switch zero the total enabled price caps it by $1/18+d$. The corrected switch probability differs from $\lambda$ by at most $3G+c$. We conclude
+\[
+ 2x\le d+30E+2c+5B+20\sqrt B .
+\]
+If $E\le\delta_0$, then $c\le268d$ and $B\le535d$. The right side is at most $3300d+500\sqrt d<x$, a contradiction. This proves the raw whole-space bound.
+
+\subsection{Six incidences and the final mean}
+
+Replace the $U/N$ repetitions of $S$ by distinct data and comparison registers, keeping the whole classical part shared. For the exact trial use independent copies of the conditional quantum density for every fixed classical record. On NO retain the entire classical system together with one quantum register at a time. The mean of the raw objectives on these restrictions is the new objective. This protects against entanglement between registers.
+
+Split every classical appearance. Use the original bipartition at every data location. Assign comparison qubits either side, and give the separate classical appearances the sides required for each raw pair. Ordinary positions have at most three bonds and three sign pairs. Centers have two bonds and four sign pairs. Each comparison qubit has degree four. There are no repeated data pairs.
+
+Apply the split grid of Section~\ref{sec:symmetric} in the individual variable's basis. The $5U$ raw rows use at most $2\cdot5U$ classical appearances, hence at most $4\cdot5U$ padded grid positions. Each position accounts for at most five paths of length at most three. The actual count $M$ is $5U$ plus all path lengths, with $M\le61\cdot5U$. Every classical sign is balanced, so copying the sign through its two grid vertices and all its path positions achieves the required equality targets. Maximum degree remains six.
+
+On arbitrary states each such grid can be dephased in its own basis. The first-vertex majority comparison charges at most sixteen changed appearances per failed equality segment in total. Pull back the majority signs, keeping the same conditional quantum density. As in Section~\ref{sec:symmetric}, convexity bounds the sum of the errors on the resulting raw state by sixteen times the full sum of pair errors. The mean floor before mixing is at least $\delta_0/976$.
+
+Mix each target with $I/4$ at fraction $\nu$ and use the same global mixture on the honest state. The mean NO error falls by at most $\nu$. This gives the rank, coefficient and error bounds of Theorem~\ref{thm:two-axis}. The perturbation statement follows from Theorem~\ref{thm:interior}. The construction starts from a fixed-gap graph. An initialized reduction to such a graph remains open.
+
+\paragraph{Finite checks.}
+The exact control \file{audit_physical/two_axes.py} uses a three-vertex path with one positive $X$ bond, one negative $Z$ bond and two ordinary field prices four and three. It evaluates all sixteen component flips, the quantile breakpoints on the replicated law, the four center label patterns, all eight comparison matrices and the sixteen possible assignments of their relative signs. It also tests 48 comparisons of the ordinary triple with arbitrary sign replacements.
+
+For example, at thresholds $a=43/108$, $b=9/20$ the checked trial has signed bond means $1/2,1/6$ and both field means $1/6$. The weighted mean is $11/54$. The single-copy law may match at most one item, giving the first bond probability $197/3834$, the second bond and each field probability $215/3834$, and the empty matching probability $1496/1917$. The copy count here is
+\[
+ 192\,813\,061\,224\,489\,795\,919 .
+\]
+The control computes the counts of shifted grid points per probability interval by differences of ceilings. Across the five resulting ranges of shifts it verifies the marginal probabilities and finds maximum total matching price $96\,406\,530\,612\,244\,897\,961$, within the paid cap. The test uses no enumeration of the full output. These finite controls check particular formulas and instances.

@@ -1,0 +1,170 @@
+\clearpage
+\section[The wide constant-gap branch]{A sharper floor on the sampled unions}\label{sec:wide}
+Consider the means $A,B$ on the \emph{same} space, with
+$e_0=\lambda_{\min}((A+B)/2)$. In this section $b$ is the number of whole copies. The source of Theorem~\ref{th:source} has $M$ unit occurrences in each basis. The analytical unions have pass operators $(I-A)^{\otimes b},(I-B)^{\otimes b}$. We first give the sharper comparison, then account for the one actual sampling step in each color.
+
+\begin{lemma}[C505 and C506 v2]\label{lem:product}
+Let $X_i,Y_i$ be two positive contractions on each of $b$ nonzero finite-dimensional spaces. Put $r_i=\|X_i+Y_i\|$, $c_i=(r_i-1)_+$ and $p_i=\min(1,r_i)$. Then
+\[
+ \left\|\bigotimes_i X_i+\bigotimes_i Y_i\right\|
+ \ \le\ \prod_i p_i+\prod_i c_i .
+\]
+The right hand side is optimal given just the $r_i$.
+\end{lemma}
+
+\begin{proof}
+For two factors write $S_i=X_i+Y_i$. If both $r_i\le1$, dominate by $S_1\otimes S_2$. If just one is at most one, replace each of the two contractions in the other factor by the identity. If one norm is two replace the contractions in that factor by the identity. These bounds give the assertion including the endpoints.
+
+Assume $1<r_i<2$. Set $D_i=S_i-I$, $R_i=I-D_i$, $T_i=X_i-Y_i$ and
+\[
+ Q_i=T_i R_i^{-1}T_i,\quad E_i=R_i-Q_i,\qquad
+ h_i=\frac{1+c_i}{1-c_i}.
+\]
+Since $R_i\pm T_i\succeq0$, squaring the Hermitian contraction obtained by inverse congruence gives $E_i\succeq0$. Likewise $S_i\pm T_i\succeq0$ implies $T_i=S_i^{1/2}K_iS_i^{1/2}$ for a Hermitian contraction, using the support since $T_i$ kills the kernel. Now $S_i^{1/2}R_i^{-1}S_i^{1/2}\preceq h_i I$, so $Q_i\preceq h_i S_i$.
+
+Put $U_i=c_iI-D_i,\ V_i=-c_i I-D_i$. Then $0\preceq U_i\preceq R_i$ and $V_i\preceq(1-c_i)E_i/2$, by substituting $R_i-h_iS_i$. Hence
+\begin{align*}
+ &S_1\otimes S_2+R_1\otimes R_2-2(1+c_1c_2)I\\
+ &=U_1\otimes V_2+V_1\otimes U_2\\
+ &\preceq \tfrac12[(1-c_2)R_1\otimes E_2+(1-c_1)E_1\otimes R_2].
+\end{align*}
+Taking the adjoint times itself of
+$R_1^{-1/2} T_1\otimes R_2^{1/2}-R_1^{1/2}\otimes R_2^{-1/2} T_2$
+gives
+\[
+ T_1\otimes T_2\preceq R_1\otimes R_2-
+                  \tfrac12(E_1\otimes R_2+R_1\otimes E_2).
+\]
+The two estimates bound $S_1\otimes S_2+T_1\otimes T_2$, twice the desired sum, by $2(1+c_1c_2)I$.
+
+For any prefix put $P'=\prod p_i$, $C'=\prod c_i$ over that prefix. Either $P'=1$ or $C'=0$. Consequently the two functions $p,c$ of the upper bound $P'+C'$ give $P',C'$ again. Both are nondecreasing. Apply the two-factor bound to that prefix and the next pair to prove the result by induction. The scalar pairs $(p_i,c_i)$ attain equality.
+\end{proof}
+
+If the two operators are projections with at least one nonzero, their sum has norm one plus the norm of their product. Indeed the map adding vectors in the two ranges has Gram matrix with identity diagonal blocks and off-diagonal block of that norm. For projection pairs the lemma gives equality if either product is nonzero, or some factor has both projections zero. If every pair contains a nonzero projection but both products vanish, the norm is zero and the bound one. The pair $(I,0)$ followed by $(0,I)$ corrects the initial projection clause in C506.
+
+\subsection{Literal list and inherited sampling comparison}
+
+For $b$ positions in a single color, a tuple checks the OR of the failures on the indicated cells, in increasing copy order and then the declared local order. Even a repeated index acts on different registers in different positions. Use C497 of Continuation XXXIII with the following constants. They are given here so that the length and denominator can be recovered without a choice of rounding. Fix $0<\eps\le1/2$ rational and put
+\begin{align*}
+ T&=64/\eps,&\delta&=\frac{\eps}{128(1+T)},&\xi&=\delta/16,\\
+ z&=2^{\lceil\log_2(512T(1+T)/\eps)\rceil},&
+ L&=z\lceil\log_2(2b)\rceil,&s&=\log_2 z,\\
+ r_*&=1+b(M-1),&R_*&=\lceil\log_2(2r_*)\rceil,&
+ \tau&=\eps/(16z).
+\end{align*}
+With the sampler's local names use
+\[
+ A_*=M\left\lceil\frac{1024r_*R_*}{M\xi^2}\right\rceil,\quad
+ D_*=M\left\lceil\frac{(1+\xi)A_*}{M}\right\rceil,\quad
+ Q_{\rm pair}=12\cdot384^{1024\lceil\log_2(1/\tau)\rceil}.
+\]
+The count per color is $J=L D_* Q_{\rm pair}^{s}$. Each position uses each original index exactly $J/M$ times. Both lists together use mass $2J$. The construction adds no helper qubits.
+
+We import the C497 operator comparison with its C455 and C495--496 prerequisites. The full predecessor proof and independent checks remain in the checkpoint. The main distinctions relevant to its use are as follows.
+\begin{itemize}
+\item A deterministic code assigns the $b$ positions to $z$ buckets in each of $L$ partitions. Any pair is together in fewer than $4L/z$ partitions. A classical incidence vector includes a constant coordinate and all but one label indicator per slot. This choice is essential to preserve the first moments.
+\item In a nonempty bucket, $A_*$ equally weighted choices approximate the independent second moment between factors $1\pm\xi$. After whitening, the squared length of a sample is the rank by transitivity. The matrix exponential potential can be evaluated by rational similar matrices and a truncated series. No real-valued sampling oracle is used. Empty buckets use passing rows.
+\item Complete the integer marginal deficits in each position to $D_*/M$ and zip the additions. The completion can have correlated positions. The lower coefficient retained in the inherited bucket estimate is at least $(A_*/D_*)(1-\xi)^2/(1+\xi)\ge1-5\xi$. The upper comparison uses the exact marginals. The balanced joins are on the completed uniform bins.
+\item The inherited relative estimate includes the comparison between the low and high blocks of the sum of the individual means. Merely comparing the two diagonal blocks would miss the coherent cross term. The resulting sampled mean $K_A$ satisfies
+\[
+ (1-\eps)(I-X^{\otimes b})\preceq K_A\preceq(1+\eps)(I-X^{\otimes b}),\qquad X=I-A.
+\]
+The identical statement holds for $K_B,Y=I-B$. This is one invocation per color, with no earlier sparsifications.
+\end{itemize}
+For the initial power-of-two experiment C417 on the analytical unions gives the recurrence $x\mapsto 2x/(1+2x)$. Substituting $b=2^j$ gives the lower bound $be_0/[1+2(b-1)e_0]$ before the sole sampling loss. This recovers C498 with the stated charges.
+
+\subsection{The full rectangle and the sharpened promise}
+
+For two means $U,V$, let $P_t,Q_t$ project onto eigenvalues at most $t$, let $s(t)=\|P_tQ_t\|$ and write $f=e((U+V)/2)$. For $t\in[0,1]$ the projection sum estimate gives
+\begin{equation}\label{eq:rectangle}
+ \frac t2(1-s(t))\le f,\qquad
+ f\le t+\frac{1-t}{2}(1-s(t))\quad\text{if }P_t+Q_t\ne0 .
+\end{equation}
+Indeed $t(I-P_t)\preceq U\preceq I-(1-t)P_t$, and likewise for $V$. If both low spaces are empty then $s(t)=0$ and $f>t$. For computational and Walsh means on $q$ qubits the product norm is the norm of the \emph{whole} rectangular submatrix
+\[
+ 2^{-q/2}(-1)^{z\cdot x},\qquad U(z)\le t,\quad V(x)\le t .
+\]
+In particular a pair of unused basis coordinates on a single qubit gives overlap one. Incorrectly pinning that unused qubit to zero on both sides gives $1/\sqrt2$.
+
+\begin{theorem}[C529]\label{th:wide}
+Use the printed $K_A,K_B$ above. Put $r=2-2e_0$, $p=\min(1,r)$ and $c=(r-1)_+$. On the whole $b$-copy space,
+\[
+ (1-\eps)\left(1-\tfrac12(p^b+c^b)\right)
+ \le f\le\min\big\{be_0,(1+\eps)[1-(1-e_0)^b]\big\}.
+\]
+If each sampled mean commutes with its own ideal union, as in the actual source, then at $0\le t<1-\eps$
+\[
+ s(t)\le\min\left(1,\frac{(1-e_0)^b}{1-t/(1-\eps)}\right).
+\]
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:product} bounds the sum of the two pass powers since $\|X+Y\|=r$. Add the sampled operator comparisons at half weight. For a minimizing vector of the original half-sum with separate costs $x,y$, its $b$-fold product gives ideal costs $1-(1-x)^b,1-(1-y)^b$. Concavity gives the second upper bound. Each tuple rejection is at most the sum of its individual rejections in operator order. Exact marginals give the first upper bound on this same trial.
+
+Write $\ell=1-t/(1-\eps)>0$. The low spaces of $K_A,K_B$ reduce their respective pass powers, which are at least $\ell$ there. Insert the inverse square roots on those ranges. If neither is empty,
+\[
+ \|P_tQ_t\|\le\ell^{-1}\|X^{1/2}Y^{1/2}\|^b .
+\]
+The one-copy norm squared is at most $r^2/4$ since $Y\preceq rI-X$ and $rX-X^2\preceq(r^2/4)I$. This argument involves no assumption on entanglement between copies.
+\end{proof}
+
+For NO, put $v=bb_0$. We have $p\le1$, $c\le\exp(-2b_0)$ and $(1-e_0)^b\le\exp(-v)$. The two choices below follow using $\exp(1)>27/10$. In the first row $b$ is the least power of two with $v\ge1$.
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Copies & $\eps$ & NO minimum & NO overlap at $1/16$\\\midrule
+$b<2/b_0$ & $1/4$ & $>(3/8)(1-(10/27)^2)>8/25$ & $<(12/11)(10/27)<41/100$\\
+$\lceil18/b_0\rceil$ & $1/64$ & $>(63/128)(1-(10/27)^{36})>49/100$ & $<(63/59)(10/27)^{18}<2^{-24}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first choice satisfies $b<2^{209}u^6$ and the second $b<19\cdot2^{208}u^6$. For both choices the YES cost is below $19\cdot 2^{158}u^{-30}<2^{-23}$, hence $s(1/1024)\ge4095/4096$. The first choice even uses $2$ in place of $19$. The raw YES error has not been set to zero.
+
+Here $M,1/b_0=\Theta(P^3)$ and $D=151392$. There are $DMb=O(P^6)$ qubits, $O_\eps(P^6\log^2(2P))$ factored rows in each color and $O_\eps(P^9\log^3(2P))$ bits for the factors and addresses in those rows beyond the source descriptions. Generation in this form is polynomial under the stated source guards. The support can have $Db$ qubits. Writing even a diagonal table could take exponentially many entries. This is the first gap in the direct argument from this theorem to a local Hamiltonian.
+
+\boxnote{Sufficient replacement.}{If a uniform bounded-arity pair of printed lists has inclusive overlap at least $255/256$ at $1/1024$ on YES and at most $3/4$ at $1/16$ on NO, \eqref{eq:rectangle} gives $1535/524288<3/1024$ and $1/128$. The lists must have unit mass separately, including all their auxiliaries and checks. Their concatenation at half weight then permits the safe gap $5/1024$.}
+
+\subsection{A converse at fixed additive gap}
+
+The overlap target can also be reached after \emph{any} fixed additive separation in two global bases, even if both thresholds are close to $1/2$. We include the argument to clarify its quantifiers. It is C525, used with the fixed-gap part of C526 or with Theorem~\ref{th:main}.
+
+Let the original two lists, each of mass one, have $m$ rows in total, qubit arity $k$, thresholds $a,a+\gamma$ and $n$ qubits. For an integer $l\ge1$ put
+\[
+ V=\lceil\sqrt{4m/\gamma}\rceil^2,\qquad
+ r=\left\lceil4160l/\gamma^2\right\rceil,\qquad \eta=2^{-l}.
+\]
+Use a pair consisting of one copy and one Walsh-conjugated copy with colors swapped. For the global Walsh transform $J_0$ the two paired means are
+\[
+ A_0=(A\otimes I+I\otimes J_0 B J_0)/2,\qquad
+ B_0=(B\otimes I+I\otimes J_0 A J_0)/2 .
+\]
+Their half-sum has the original minimum on the entire pair. An original minimizing vector tensored with its Walsh transform has this mean in each color separately. Round each color to $V$ unit occurrences by floors and then one extra count on the first nonintegral entries until full. The signed weight errors sum to zero. The norm error of a mean is at most $m/(2V)\le\gamma/8$. Call the rounded means $U,T$.
+
+Place the $V$ rows of each color on its square grid from the label construction. Use the lazy walk with all eight directed maps including inverses and eight identity choices. List every $r$-vertex walk, retaining multiplicities. On the $j$th paired copy read the $j$th selected predicate in the given color. Reject when the mean selected cost (the fraction of failures for Boolean rows) is strictly above $a+\gamma/2$. Thus the count per color is $V16^{r-1}$ with price one per row. The total denominator is twice that count. The construction uses $2rn$ qubits, with up to $kr$ sites per test.
+
+To check the concentration needed here, take uniform measure on the grid. The walk kernel $K$ is positive semidefinite and has norm at most $(8+5\sqrt2)/16\le31/32$ away from constants. At each position take a possibly different $[0,1]$-valued observation, deterministic at the vertex or drawn independently given the walk with law depending only on that vertex. Center by the uniform mean and call the result $g_j$. Let $D_j$ be the diagonal of conditional expectations of $\exp(tg_j)$. If $|t|\le1/64$ and a unit vector has nonconstant part of norm $v$, the quadratic form of $K^{1/2}D_jK^{1/2}$ is at most
+\[
+ 1-v^2/32+|t|(2v+v^2)+t^2\le1+65t^2 .
+\]
+The linear constant-constant term vanishes and the exponential remainder is at most $t^2$. Inserting square roots of $K$ in the walk moment including both endpoints bounds the exponential moment by $\exp(65rt^2)$. Taking $|t|=d/130$ bounds either tail at deviation $0<d\le1$ by $\exp(-rd^2/260)$. Use $d=\gamma/4$.
+
+On YES, $r$ independent copies of the paired trial give each rounded mean at most $a+\gamma/8$. Outcomes are independent given the walk. Thus both printed means on this trial are at most $\eta$. On NO, let $P,Q$ project onto the spaces where respectively $\sum_j U_j/r,\sum_j T_j/r$ are at most $L=a+3\gamma/4$. On each individual word in its own basis outside such a space the failure cost is at least $1-\eta$ by the lower-tail estimate. The two printed means therefore dominate $(1-\eta)(I-P)$ and $(1-\eta)(I-Q)$.
+
+Use $w=\gamma/64$. Inserting two negative exponentials between the projections and charging their inverses only on the respective low spaces yields
+\[
+ \|PQ\|\le\left[\exp(2wL)
+      \big\|\exp(-wU)\exp(-wT)\big\|\right]^r .
+\]
+The product inside differs from $\exp(-w(U+T))$ by at most $w^2\|[U,T]\|/2\le w^2$. Indeed differentiate
+$\exp(-(w-s)(U+T))\exp(-sU)\exp(-sT)$ and use
+$\|[T,\exp(-sU)]\|\le s\|[T,U]\|$ by the integral formula between contractions.
+Since $(U+T)/2\succeq(a+7\gamma/8)I$, the bracket is at most
+\[
+ \exp(-w\gamma/4)+2w^2
+ \le1-w\gamma/8+2w^2\le 1-\gamma^2/1024 .
+\]
+Thus $\|PQ\|\le\eta$ and the actual NO floor is $(1-\eta)^2/2$. For $l=24$ the printed low spaces at $1/16$ are contained in these two spaces, giving NO norm at most $2^{-24}$. The YES norm at $1/1024$ is at least $4095/4096$ by \eqref{eq:rectangle}.
+
+At fixed parameters this is a uniform linear count and polynomial bit construction. It has no such bound for general shrinking $\gamma$. In particular it does not localize the selected wide unions.
+
+\noteheading{Strength of the promised replacement}
+On a catalogue containing Hadamard and initialized reversible Boolean computation, the deterministic endpoint would even let us replace arbitrary polynomially evaluable uniform pairs with minima at most $1/64$ versus at least $1/4$. Take one fair color bit, and $h$ additional fair bits with $2^h\ge128\max(m_X,m_Z)$ minimal, using reduction modulo the respective count. The sampling error costs at most $1/128$. Conditionally swap the witness to a second zero bank on the Walsh choice and apply Hadamards unconditionally on that bank. Evaluate the chosen Boolean predicate reversibly on the chosen bank, retaining random bits and work. The rejection operator is the sampled average with minimum at most $3/128$ or at least $31/128$. With $128$ disjoint registers accept when the fraction rejecting is at most $1/8$. The elementary Bernoulli tail bounds on the two errors are $\exp(-256(13/128)^2)$ and $\exp(-256(15/128)^2)$, both below $1/3$. On NO the acceptance effect is diagonal in the product eigenbasis of the one-copy effects, so entangled inputs obey the same bound. Charge the actual evaluation circuits, addresses and all initialization. The hypothetical initialized reduction followed by the graph theorem and the preceding threshold construction would finish the replacement. The reverse implication needs the replacement only on the actual sampled family. For gate catalogues without this verification capability, the first direction needs a separate simulation argument.

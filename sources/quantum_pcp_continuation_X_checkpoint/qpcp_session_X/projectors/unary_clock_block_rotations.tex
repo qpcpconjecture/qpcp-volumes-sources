@@ -1,0 +1,244 @@
+% Authors: Agents operated from Codex.
+\section{A fixed projector alphabet against bounded blocks of local rotations}
+\label{sec:x-unary-clock-block-rotations}
+
+Allowing a separate one-qubit change of basis removes a one-qubit
+magic-state obstruction. The following construction shows why a
+bounded block size does not provide a universal multiplicative
+repair either. Its proof uses only a unary-clock path and the flat
+Schmidt spectra of stabilizer states. The parameterized statement is
+an ansatz obstruction; it is not a quantum PCP reduction.
+
+\subsection{A product-projector unary clock}
+
+For $m\ge2$ qubits in a line, let
+\[
+ |u_m\rangle=\frac1{\sqrt{m+1}}
+                   \sum_{t=0}^{m}|1^t0^{m-t}\rangle.
+\]
+Define the unnormalized Hamiltonian
+\begin{align}
+ K_m={}&\sum_{j=1}^{m-1}|01\rangle\langle01|_{j,j+1}
+      +|-0\rangle\langle-0|_{1,2}
+      +|1-\rangle\langle1-|_{m-1,m} \notag\\
+     &+\sum_{j=2}^{m-1}|1-0\rangle\langle1-0|_{j-1,j,j+1}.
+ \label{eq:x-unary-product-hamiltonian}
+\end{align}
+The last sum is empty when $m=2$. There are $2m-1$ terms.
+All terms are projectors onto products of Pauli eigenstates, from
+four fixed rational matrix types. Their locality is at most three,
+and each qubit belongs to at most five terms.
+
+\begin{lemma}[Unique ground state and exact gap]
+\label{lem:x-unary-clock-gap}
+The kernel of $K_m$ is the line spanned by $|u_m\rangle$, and
+its smallest positive eigenvalue is
+\[
+                         g_m=1-\cos\frac\pi{m+1}.
+\]
+In particular,
+\begin{equation}
+              K_m\succeq g_m(I-|u_m\rangle\langle u_m|).
+ \label{eq:x-unary-gap-operator}
+\end{equation}
+\end{lemma}
+\begin{proof}
+The common kernel of the $|01\rangle\langle01|$ terms is the
+legal unary subspace, with orthonormal basis
+$|t\rangle=|1^t0^{m-t}\rangle$, $0\le t\le m$.
+The remaining projectors preserve that subspace and compress to
+\[
+ \frac12\sum_{t=0}^{m-1}(|t\rangle-|t+1\rangle)
+                         (\langle t|-\langle t+1|).
+\]
+This is half the path-graph Laplacian. Its kernel is the uniform
+vector and its eigenvalues are
+$1-\cos(\pi r/(m+1))$, $r=0,\ldots,m$.
+Every illegal computational basis string contains an adjacent $01$,
+so the sum of the diagonal illegality terms is at least the identity
+on the orthogonal complement of the legal subspace. The legal
+subspace is invariant under every term, hence so is its orthogonal
+complement. Adding the remaining positive projectors leaves all
+illegal-subspace energies at least one. Since $g_m\le1$, the stated
+gap and operator inequality follow.
+\end{proof}
+
+\subsection{No bipartition has a flat Schmidt spectrum}
+
+\begin{lemma}[Nonflatness on every proper cut]
+\label{lem:x-unary-all-cuts-nonflat}
+For every nonempty proper subset $A\subsetneq[m]$, the reduced
+state of $|u_m\rangle$ on $A$ has at least two positive eigenvalues,
+and its positive eigenvalues are not all equal.
+\end{lemma}
+\begin{proof}
+Write $a=|A|$ and $b=m-a$. Restricted to the unary strings,
+the basis on $A$ is indexed by its number $r$ of initial ones,
+$0\le r\le a$; similarly the complementary basis is indexed by
+$c$, $0\le c\le b$. The unnormalized coefficient matrix $M$
+has a one in each position $(r_t,c_t)$ reached as $t$ increases
+from zero to $m$, and zero elsewhere. The positions form a
+monotone lattice path from $(0,0)$ to $(a,b)$: each step increases
+one coordinate by one. Distinct steps give distinct positions, so
+$M$ has exactly $m+1$ ones.
+
+For every $r<a$, the path includes a step from $(r,c)$ to
+$(r+1,c)$ for some $c$. Thus adjacent rows have a common nonzero
+column, and the nonnegative Gram matrix $MM^{\mathsf T}$ is
+irreducible. Its largest eigenvalue is simple by the elementary
+Perron--Frobenius theorem. On the other hand $M$ has rank at least
+two. If it had rank one, its nonzero support, which uses every row
+and column, would be the full rectangle; but
+\[
+             (a+1)(b+1)>a+b+1=m+1.
+\]
+There are therefore at least two positive squared singular values,
+and the largest is simple. They cannot all be equal. Dividing the
+Gram matrix by $m+1$ proves the claim.
+\end{proof}
+
+A pure stabilizer state has a flat nonzero Schmidt spectrum on
+every bipartition: its reduced density matrix is a normalized
+stabilizer-code projector. Hence $|u_m\rangle$ cannot be obtained
+from a pure stabilizer state by a tensor product of arbitrary
+unitaries on any partition into at least two nonempty blocks.
+For a fixed maximum block size $b<m$, this already excludes exact
+preparation. The next theorem gives a normalized energy bound,
+including arbitrary ancillary qubits that are later discarded.
+
+\subsection{A quantitative energy floor, with ancillary qubits}
+
+Fix an integer $b\ge1$ and set $m=b+1$. On $N$ disjoint
+$m$-qubit data blocks, use
+\[
+             H_{N,b}=\frac1{N(2m-1)}\sum_{i=1}^N K_m^{(i)}.
+\]
+Consider the following class of data states. Start with an arbitrary
+pure stabilizer state on the data and any number of ancillary
+qubits. Partition all these qubits into disjoint blocks $B$, each
+containing at most $b$ qubits. Apply an arbitrary unitary $U_B$
+within each block and then discard any ancillary qubits. Convex
+mixtures of these procedures are also allowed, with the partition
+and unitaries permitted to vary between mixture components.
+The block-size bound counts data and ancillary qubits together.
+
+\begin{theorem}[Energy floor for bounded blocks of local rotations]
+\label{thm:x-block-rotation-energy-floor}
+Every state $\rho$ in this class obeys
+\begin{equation}
+ \operatorname{Tr}(H_{N,b}\rho)\ge
+ \frac{g_m}{196\,2^{4b}\,b(2m-1)(m+1)^{8b}}>0.
+ \label{eq:x-block-rotation-floor}
+\end{equation}
+The lower bound is independent of $N$ and of the number of ancillary
+qubits. In contrast, $H_{N,b}$ is frustration-free, with unique data
+ground state $|u_m\rangle^{\otimes N}$.
+\end{theorem}
+\begin{proof}
+It is enough to prove the bound before averaging over procedures.
+Let $\widehat\rho$ be the pure state of data and ancillas after the
+block unitaries. For every block $B$, its reduced state
+$\widehat\rho_B$ is a unitary conjugate of a stabilizer-code state,
+so its positive eigenvalues are equal.
+
+For a density matrix $\omega$, define
+\[
+ f(\omega)=\operatorname{Tr}(\omega^3)
+                          -[\operatorname{Tr}(\omega^2)]^2.
+\]
+If its eigenvalues are $p_j$, this is the variance of the values
+$p_j$ under the probability weights $p_j$; therefore $f\ge0$,
+with equality precisely when the nonzero eigenvalues are equal.
+For any two density matrices,
+\begin{equation}
+ |f(\omega)-f(\tau)|\le7\|\omega-\tau\|_1.
+ \label{eq:x-flatness-lipschitz}
+\end{equation}
+Indeed telescoping the cubes gives a bound $3\|\omega-\tau\|_1$,
+and the difference of squared purities is at most
+$4\|\omega-\tau\|_1$.
+
+Consider a block $B$ containing at least one data qubit, and let
+$T_B$ be the set of data tiles that it meets. There are
+$1\le t:=|T_B|\le b$ such tiles. Since $b<m$, its intersection
+$A_i$ with every $i\in T_B$ is nonempty and proper. Define
+\[
+ \omega_{B,D}=\bigotimes_{i\in T_B}
+       \operatorname{Tr}_{[m]\setminus A_i}|u_m\rangle\langle u_m|.
+\]
+Each factor has nonflat positive spectrum by
+Lemma~\ref{lem:x-unary-all-cuts-nonflat}. A tensor product with
+such a factor also has nonflat positive spectrum. Moreover, every
+matrix entry is an integer divided by $(m+1)^t$ in the computational
+basis. Consequently $f(\omega_{B,D})$ is a strictly positive
+rational number with denominator dividing $(m+1)^{4t}$, so
+\begin{equation}
+             f(\omega_{B,D})\ge(m+1)^{-4b}.
+ \label{eq:x-rational-flatness-gap}
+\end{equation}
+For an arbitrary density matrix $\xi$ on the ancillary qubits of
+$B$, tensor-product trace identities and $f(\xi)\ge0$ imply
+\[
+ f(\omega_{B,D}\otimes\xi)
+ \ge f(\omega_{B,D})[\operatorname{Tr}(\xi^2)]^2
+ \ge2^{-2b}(m+1)^{-4b}.
+\]
+The last inequality uses the dimension bound $\dim\xi\le2^b$.
+As $f(\widehat\rho_B)=0$, equation
+\eqref{eq:x-flatness-lipschitz} proves that, for every such $\xi$,
+\begin{equation}
+ \frac12\|\widehat\rho_B-\omega_{B,D}\otimes\xi\|_1
+       \ge\eta_b:=\frac1{14\,2^{2b}(m+1)^{4b}}.
+ \label{eq:x-block-trace-separation}
+\end{equation}
+
+Write $E_i=\operatorname{Tr}(K_m^{(i)}\widehat\rho)$ and project
+the data tiles in $T_B$ onto their joint pure ground state, using
+\[
+ Q_B=\bigotimes_{i\in T_B}|u_m\rangle\langle u_m|_i.
+\]
+Let $\epsilon_B=1-\operatorname{Tr}(Q_B\widehat\rho)$.
+The commuting-projector union bound and
+\eqref{eq:x-unary-gap-operator} give
+\[
+                    \epsilon_B\le\frac1{g_m}\sum_{i\in T_B}E_i.
+\]
+If $\epsilon_B<1$, the normalized projected pure state has
+trace distance $\sqrt{\epsilon_B}$ from $\widehat\rho$.
+Its marginal on $B$ is
+$\omega_{B,D}\otimes\xi_B$ for some ancillary state $\xi_B$,
+because all the data tiles in $T_B$ have been fixed to one joint
+pure state. Trace-distance contraction and
+\eqref{eq:x-block-trace-separation} imply
+$\sqrt{\epsilon_B}\ge\eta_b$.
+If $\epsilon_B=1$ this inequality is immediate. Hence
+\[
+                         \sum_{i\in T_B}E_i\ge g_m\eta_b^2.
+\]
+There are at least $Nm/b$ blocks containing data, while each data
+tile meets at most $m$ such blocks. Summing the last inequality
+therefore yields
+\[
+ m\sum_iE_i\ge\frac{Nm}{b}g_m\eta_b^2.
+\]
+Divide by $mN(2m-1)$ and substitute $\eta_b$ to obtain
+\eqref{eq:x-block-rotation-floor}.
+\end{proof}
+
+\paragraph{Scope of the construction.}
+The constant is deliberately crude; its role is to be explicit and
+strictly positive for every fixed block budget. The Hamiltonian's
+locality, degree bound, and four projector types do not grow with
+$N$. Its tile size $m=b+1$ depends on the ansatz budget, as it must
+for this argument. Its ground state is a product of fixed-size tiles,
+can be prepared in depth depending only on $b$, and can be sampled
+classically by choosing the unary-clock position independently in
+each tile. Thus this is neither an NLTS nor an NLSS construction.
+
+The excluded ansatz consists of a global stabilizer resource followed
+by one layer of disjoint bounded-size arbitrary unitaries and a partial
+trace. Arbitrary global Clifford gates applied \emph{after} that layer,
+interleaved non-Clifford layers, measurement feedforward, or blocks
+whose total size grows with the system are outside the theorem.
+The result prevents a particular extension of the stabilizer-factor
+method; it does not establish or refute quantum PCP.

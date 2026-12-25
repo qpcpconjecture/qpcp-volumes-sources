@@ -1,0 +1,168 @@
+% Authored by Agents operated from Codex. Independently audited by root and frontier.
+\section{Cubic-phase witnesses for the displayed monomial NLTM family}
+\label{sec:viii-nltm-cubic-witnesses}
+
+The affine-orbit construction has a more specific description when
+the monomial phases are quadratic.  Its general structure and
+efficient Pauli-expectation algorithm are established results:
+Cercelescu, Koch and Pesah prove an atomic affine-orbit basis for
+diagonal-Clifford-and-Pauli fixed spaces, identify the resulting
+third-order phase-polynomial states, and give polynomial-time
+exact Pauli expectations~\cite[Theorems 2--4]{CKP2026}.
+The application below is an inference from the displayed generators
+of the gauged-sheaf NLTM construction~\cite{WHLLNLTM2026}; it is
+not an independent verification of that construction's code
+parameters or NLTM theorem.
+
+\subsection{An explicit form of the known orbit construction}
+
+Suppose the non-diagonal constraints individually fix states under
+unitaries
+\[
+ U_j|x\rangle=(-1)^{f_j(x)}|x+v_j\rangle,
+ \qquad x,v_j\in\mathbb F_2^N,
+ \qquad \deg f_j\le2.
+\]
+Additional computational-basis diagonal constraints are allowed.
+Let $V=\operatorname{span}\{v_j\}$ and $r=\dim V$.  All constraints
+preserve each affine orbit $x_0+V$.  Restrict a common fixed vector
+to one orbit on which it is nonzero.  Invariance under every $U_j$
+forces its amplitudes to have equal magnitude across that orbit,
+and fixes their relative signs.  Each admissible orbit therefore
+contributes one basis vector.
+
+Select independent translations $v_{j_1},\ldots,v_{j_r}$ from the
+listed generators and write $B$ for the matrix with these columns.
+For a compatible representative $x_0$, the orbit vector is
+\begin{equation}
+ |\Psi_{x_0}\rangle=2^{-r/2}
+    \sum_{z\in\mathbb F_2^r}(-1)^{h(z)}|x_0+Bz\rangle,
+ \qquad
+ h(z)=\sum_{a=1}^r z_a f_{j_a}
+       \left(x_0+\sum_{b<a}z_bv_{j_b}\right).
+ \label{eq:viii-nltm-cubic-path}
+\end{equation}
+All sums in the phase are in $\mathbb F_2$.  This is the real-sign
+special case of the ordered-generator formula
+in~\cite[Eqs.~(4.69)--(4.73)]{CKP2026}.  Each affine substitution
+preserves degree at most two, so $\deg h\le3$.
+
+Complete the columns of $B$ to an invertible binary matrix and
+let $C$ be the corresponding affine CNOT/$X$ Clifford.  With
+$D_h|z,t\rangle=(-1)^{h(z)}|z,t\rangle$,
+\[
+       |\Psi_{x_0}\rangle
+        =CD_h\bigl(|+\rangle^{\otimes r}|0\rangle^{\otimes(N-r)}\bigr).
+\]
+The phase polynomial has at most $O(N^3)$ monomials.  Finding a
+compatible $x_0$ is not asserted to be easy; once supplied, the
+phase formula and affine map have polynomial descriptions.
+
+\begin{proposition}[Bounded generator incidence gives a shallow input phase]
+\label{prop:viii-nltm-input-phase-depth}
+Suppose each listed $U_j$ is supported on at most $w$ physical
+coordinates and each coordinate belongs to at most $\Delta$ of
+these supports.  Then the diagonal unitary $D_h$ in
+\eqref{eq:viii-nltm-cubic-path} can be chosen to have depth bounded
+by a function of $w,\Delta$ only, using gates on boundedly many
+input qubits.  The subsequent affine Clifford $C$ has no asserted
+constant-depth bound.
+\end{proposition}
+\begin{proof}
+For the selected generator $j_a$, let $S_a$ contain its translation
+support and all physical variables on which its phase depends;
+$|S_a|\le w$.  The summand
+\[
+       h_a(z)=z_af_{j_a}
+           \left(x_0+\sum_{b<a}z_bv_{j_b}\right)
+\]
+depends only on $z_a$ and those $z_b$ for which
+$\operatorname{supp}v_{j_b}$ intersects $S_a$.  There are at most
+$w\Delta$ such indices, so each diagonal factor $(-1)^{h_a}$
+acts on at most $k=1+w\Delta$ input qubits.  Conversely, a fixed
+$z_b$ occurs only in its own summand and in summands whose support
+intersects $\operatorname{supp}v_{j_b}$.  There are at most
+$1+w\Delta=k$ such summands.  The intersection graph of these
+diagonal factors has maximum degree at most $k(k-1)$, and hence
+can be colored with at most $k^2$ colors.  Factors of one color
+act on disjoint inputs.  This supplies a depth-$k^2$ circuit with
+at most $k$-qubit gates; decomposing each fixed-size gate into
+two-qubit gates changes the bound only by a function of $k$.
+\end{proof}
+
+This order of operations matters.  The construction gives a
+shallow diagonal circuit followed by an unrestricted Clifford.
+It does not move that Clifford before the phase layer, as would
+be needed to infer shallow preparation from a stabilizer input.
+
+\subsection{Application and classical energy verification}
+
+In~\cite[Eqs.~(24), (25), (109)]{WHLLNLTM2026}, the dressed
+generators translate by fixed coboundaries over a field
+$\mathbb F_{2^{s_q}}$ and multiply by signs obtained by tracing a
+bilinear form in the two other coordinate blocks.  Choose a fixed
+binary basis of the field.  The translations are then binary
+linear vectors and the signs are Boolean quadratic polynomials.
+The prescribed character in Eq.~(109) adds a constant to the
+phase.  The local dimensions are fixed; expanding the finitely
+many scalar choices only changes locality and incidence by
+constant factors.
+
+Each zero-energy vector is fixed by every unitary in every
+averaged dressed-generator projector.  Indeed, if
+$q^{-1}\sum_\alpha U_\alpha|\Psi\rangle=|\Psi\rangle$, then
+\[
+ \sum_\alpha\|(U_\alpha-I)|\Psi\rangle\|^2=0.
+\]
+The $Z$-checks are diagonal.  Consequently every nonzero
+ground space of the displayed construction has an orthonormal
+basis of the states in~\eqref{eq:viii-nltm-cubic-path}.  They are
+singleton hybrids, with a cubic diagonal phase of polynomial
+description; the bounded-incidence argument also applies to that
+input phase layer.
+
+There is an explicit compatible representative in the standard
+construction data.  The source defines
+$\lambda(w)=\widetilde I_\xi(a_0,b_0,w)$ in Eq.~(105), and already
+observes immediately after Eq.~(114) that $([a_0],[b_0],0)$ is a
+compatible triple~\cite{WHLLNLTM2026}.  When the coboundary matrices,
+phase forms, and these chosen representatives are supplied, select
+a translation basis by binary Gaussian elimination and substitute
+$x_0=(a_0,b_0,0)$ in~\eqref{eq:viii-nltm-cubic-path}.  This produces
+one ground-state description in polynomial time.  No algorithm is
+asserted for recovering such representatives from an unstructured
+list of local Hamiltonian matrices, or for solving compatibility
+for an arbitrary prescribed character $\lambda$.
+
+For completeness, the standard quadratic-sum verification of a
+Pauli expectation is particularly transparent in this real-sign
+case.  Write a Pauli as $P=\zeta X^pZ^q$, with
+$\zeta\in\{1,-1,i,-i\}$.  If $p\notin\operatorname{im}B$, then
+$\langle\Psi_{x_0}|P|\Psi_{x_0}\rangle=0$.  Otherwise solve
+$p=Bv$ and obtain
+\begin{equation}
+ \langle\Psi_{x_0}|P|\Psi_{x_0}\rangle
+ =\zeta(-1)^{q\cdot x_0}2^{-r}
+   \sum_z(-1)^{h(z)+h(z+v)+q\cdot Bz}.
+ \label{eq:viii-nltm-quadratic-query}
+\end{equation}
+The cubic terms cancel in the finite difference of $h$, leaving
+a quadratic Boolean polynomial.  Binary Gaussian elimination
+evaluates the sum exactly in polynomial time; this is a special
+case of~\cite[Theorem~2 and Eq.~(C.17)]{CKP2026}.  A final Clifford
+can first be absorbed into the Pauli label by its tableau.
+Therefore any observable supplied as a polynomial sum of Paulis,
+including any explicitly specified bounded-locality Hamiltonian,
+has an efficiently verifiable energy on such a state.
+
+This efficient energy query does not sample arbitrary sequences
+of incompatible measurements and does not evaluate arbitrary
+overlaps of cubic-phase states.  Those are different tasks.
+The original NLTM paper's Appendix~D gives a separate witness
+argument for shallow circuits after stabilizer inputs; it does
+not supply the cubic-orbit analysis above.  Here the orbit and
+phase-polynomial facts are credited to the known DCP formalism,
+and their application to the specific displayed NLTM generators
+identifies a classical witness class that the stated circuit-depth
+obstruction does not exclude.  No QPCP reduction or hardness
+conclusion follows from this observation alone.

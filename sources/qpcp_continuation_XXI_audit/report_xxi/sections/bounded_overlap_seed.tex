@@ -1,0 +1,413 @@
+% Credit: Agents operated from Codex.
+\section{A bounded-overlap positive-projector hard seed with negligible
+YES
+energy}\label{xxi:bounded_overlap_seed:a-bounded-overlap-positive-projector-hard-seed-with-negligible-yes-energy}
+
+\textbf{Status.} This is an explicit circuit-to-Hamiltonian construction
+and a self-contained promise analysis. It supplies the hard starting
+family required by
+\nolinkurl{two_layer_positive_source_and_closure.md}: qubit locality
+at most five, atom overlap degree at most 45, a literal polynomial-size
+list of positive norm-one projectors, exponentially small YES energy,
+and inverse-polynomial NO energy. It is an adaptation of the standard
+history-state construction; no novelty claim is made for bounded-degree
+Hamiltonian hardness. It does not supply an amplification reset or
+resolve QPCP.
+
+\subsection{Compile a verifier so every work qubit has bounded
+participation}\label{xxi:bounded_overlap_seed:compile-a-verifier-so-every-work-qubit-has-bounded-participation}
+
+Start with a polynomial-size QMA verifier, using one- and two-qubit
+unitary gates and a final one-qubit rejection projector. Its witness
+qubits are arbitrary; its other input qubits start at zero. Let its
+completeness error be \(\epsilon\) and its soundness acceptance
+probability be at most \(s\), so its NO rejection probability is at
+least \(r=1-s\) on every witness.
+
+Maintain one current physical qubit for each logical wire. For each
+original gate, apply it to the current qubits. Immediately afterward,
+for each wire touched by that gate, append a SWAP between that current
+qubit and a fresh physical qubit, initially zero, and designate the
+fresh qubit as the new current qubit. The previous current qubit is now
+zero and is never touched again. The final rejection measurement is on
+the current output qubit. This compiled unitary circuit has gates
+\(U_1,\ldots,U_T\), each on at most two physical work qubits. It
+implements the original verifier exactly when all nonwitness work qubits
+are initialized correctly.
+
+If the original circuit has \(G\) gates, then \(T\le3G\) and at most
+\(2G\) fresh work qubits are added. Each physical work qubit
+participates in at most three compiled gates: its incoming SWAP, its one
+original logical gate, and its outgoing SWAP. At the ends of a wire some
+of these are absent. The final output qubit has a first touch because
+the last original output use is followed by an outgoing SWAP. A verifier
+whose output is never touched can first have an identity gate inserted.
+Unused nonwitness inputs can be discarded; unused witness qubits can
+also be discarded without changing the optimum acceptance probability.
+
+For every nonwitness work qubit \(q\), let \(t(q)\in\{1,\ldots,T\}\) be
+the first compiled gate touching it, and define \(\tau(q)=t(q)-1\). At
+most two work qubits have a given first-touch time, since each compiled
+gate has arity at most two. Every gate before \(t(q)\) acts trivially on
+\(q\).
+
+\subsection{The unary clock and exact positive propagation
+atoms}\label{xxi:bounded_overlap_seed:the-unary-clock-and-exact-positive-propagation-atoms}
+
+Use \(T\) clock qubits \(c_1,\ldots,c_T\). Write \[
+|t\rangle_c=|1^t0^{T-t}\rangle,
+\qquad 0\le t\le T,
+\] and use the virtual, fixed boundary bits \(c_0=1\) and \(c_{T+1}=0\)
+only as notation. They are not physical qubits and do not add
+constraints.
+
+The clock penalty is \[
+H_{\rm clock}=\sum_{j=1}^{T-1}|01\rangle\langle01|_{c_jc_{j+1}}.
+\tag{1}
+\] Its kernel is exactly the legal clock space spanned by the \(T+1\)
+displayed states. Every other computational clock string has energy at
+least one.
+
+For time \(t\), define two local clock strings on the available physical
+bits among \(c_{t-1},c_t,c_{t+1}\): \[
+|\gamma_t^0\rangle=|100\rangle,
+\qquad |\gamma_t^1\rangle=|110\rangle,
+\tag{2}
+\] with the fixed virtual endpoint bits omitted. Thus at the left
+boundary the pair is \(|00\rangle,|10\rangle\), at the right boundary it
+is \(|10\rangle,|11\rangle\), and for \(T=1\) it is just
+\(|0\rangle,|1\rangle\).
+
+The propagation atom is \[
+P_t=\frac12\Big[
+ I\otimes\big(|\gamma_t^0\rangle\langle\gamma_t^0|
+             +|\gamma_t^1\rangle\langle\gamma_t^1|\big)
+ -U_t\otimes|\gamma_t^1\rangle\langle\gamma_t^0|
+ -U_t^\dagger\otimes|\gamma_t^0\rangle\langle\gamma_t^1|
+\Big].
+\tag{3}
+\] The identity and \(U_t\) in (3) act only on the gate's work support.
+Because the two clock strings are orthogonal and \(U_t\) is unitary,
+\(P_t^2=P_t=P_t^\dagger\). It is a positive norm-one projector on at
+most five physical qubits.
+
+\textbf{Illegal-clock invariance.} Every \(P_t\) commutes with every
+summand of (1). The only bit changed by its off-diagonal parts is
+\(c_t\). When that change is enabled, its available neighbors have the
+fixed values \(c_{t-1}=1\) and \(c_{t+1}=0\). Thus neither adjacent pair
+is \(01\) before or after the change: the local patterns are \(100\) and
+\(110\). All other clock pairs are unchanged. The boundary versions have
+the same property after omitting the fixed virtual bits. The diagonal
+parts of (3) commute with (1) directly. This proves exact invariance of
+every bad-clock syndrome, rather than an approximate energetic
+suppression.
+
+On the legal clock space, \(P_t\) couples precisely \(|t-1\rangle\) and
+\(|t\rangle\). It has no action on other legal clock basis states.
+
+\subsection{Initialize each qubit at its own first
+touch}\label{xxi:bounded_overlap_seed:initialize-each-qubit-at-its-own-first-touch}
+
+Define the local time selectors \[
+C_0=|0\rangle\langle0|_{c_1},\qquad
+C_\tau=|10\rangle\langle10|_{c_\tau c_{\tau+1}} (1\le\tau<T),
+\qquad C_T=|1\rangle\langle1|_{c_T}.
+\tag{4}
+\] Restricted to the legal clock space,
+\(C_\tau=|\tau\rangle\langle\tau|\) for every \(\tau\). The initializer
+for a nonwitness work qubit \(q\) is the positive projector \[
+I_q=|1\rangle\langle1|_q\otimes C_{\tau(q)}.
+\tag{5}
+\] It acts on at most three physical qubits. The output projector is \[
+O=p_{\rm rej}\otimes C_T,
+\tag{6}
+\] which is at most two-local. All these atoms commute with (1), since
+their clock factors are diagonal.
+
+The complete Hamiltonian is \[
+H=H_{\rm clock}+\sum_{t=1}^T P_t
+                       +\sum_{q\ \mathrm{nonwitness}} I_q+O.
+\tag{7}
+\] Every atom is a unit-weight positive norm-one projector. No additive
+identity shift, perturbative energy offset, or large coefficient is
+used.
+
+Let \(a\) be the number of initialized work qubits. The exact list
+length and coefficient mass are \[
+M=(T-1)+T+a+1=2T+a\le4T,
+\tag{8}
+\] since at most two work qubits are first touched at each compiled
+gate. Empty sums when \(T=1\) cause no difficulty.
+
+\subsection{Uniform incidence and overlap
+bounds}\label{xxi:bounded_overlap_seed:uniform-incidence-and-overlap-bounds}
+
+A work qubit is contained in at most three propagation atoms, one
+initializer, and the output atom, hence has atom incidence at most five.
+A clock qubit is in at most:
+
+\begin{itemize}
+\tightlist
+\item
+  three propagation atoms, from their three-bit clock windows;
+\item
+  two bad-clock penalties;
+\item
+  four initializer atoms, since only time selectors at the two adjacent
+  times can contain it and each time has at most two newly touched work
+  qubits;
+\item
+  one output atom.
+\end{itemize}
+
+Thus every physical qubit has atom incidence at most ten. Each atom has
+support size at most five, so its overlap with other distinct atoms is
+at most \[
+g\le5(10-1)=45.
+\tag{9}
+\] These are conservative uniform bounds; they include all boundary
+selectors. In particular, the degree is independent of verifier length,
+original wire reuse, and amplification precision.
+
+\subsection{Completeness and the absence of first-touch cross
+terms}\label{xxi:bounded_overlap_seed:completeness-and-the-absence-of-first-touch-cross-terms}
+
+For any initial work state \(|\xi\rangle\), define the normalized
+history \[
+|\eta_\xi\rangle=\frac1{\sqrt{T+1}}
+   \sum_{t=0}^T U_t\cdots U_1|\xi\rangle\otimes|t\rangle_c,
+\tag{10}
+\] where the \(t=0\) prefix is the identity. It is annihilated by the
+clock and propagation terms. If all nonwitness work qubits in
+\(|\xi\rangle\) are zero, then every initializer also annihilates it.
+Indeed the selector (4) picks only time \(\tau(q)\), and no earlier gate
+has touched \(q\). There are no cross terms between clock times in (5),
+and the selected prefix is exactly the identity on that work qubit.
+
+If the verifier accepts some correctly initialized witness with
+probability at least \(1-\epsilon\), its history has energy at most \[
+E_0(H)\le\frac{\epsilon}{T+1}.
+\tag{11}
+\]
+
+\subsection{A projection comparison used twice in
+soundness}\label{xxi:bounded_overlap_seed:a-projection-comparison-used-twice-in-soundness}
+
+We use the following elementary all-state inequality. Let
+\(A\succeq\Delta(I-P)\) for an orthogonal projector \(P\) and
+\(\Delta>0\). Let \(B\succeq0\), \(\|B\|\le K\), and assume
+\(PBP\succeq bP\) with \(b>0\). Then \[
+A+B\succeq\frac{b\Delta}{2\Delta+2K+b}\,I.
+\tag{12}
+\] For a unit vector \(\psi\), put \(E=\langle\psi,(A+B)\psi\rangle\)
+and \(y=\|(I-P)\psi\|^2\le E/\Delta\). The triangle inequality gives \[
+b(1-y)\le\|\sqrt B P\psi\|^2
+  \le2\|\sqrt B\psi\|^2+2\|\sqrt B(I-P)\psi\|^2
+  \le2E+2Ky.
+\] Rearranging proves (12). This lemma neither assumes that \(A,B\)
+commute nor discards off-diagonal matrix elements.
+
+\subsection{Soundness on the legal clock
+space}\label{xxi:bounded_overlap_seed:soundness-on-the-legal-clock-space}
+
+Write \(V=U_T\cdots U_1\) for the compiled circuit and \[
+F_{\rm in}=\sum_{q\ \mathrm{nonwitness}}|1\rangle\langle1|_q,
+\qquad R=V^\dagger p_{\rm rej}V.
+\] Let \(P_{\rm in}\) project onto the subspace where all initialized
+work qubits are zero. Then \(F_{\rm in}\succeq I-P_{\rm in}\). Verifier
+soundness says \[
+P_{\rm in}R P_{\rm in}\succeq rP_{\rm in},\qquad r=1-s.
+\] Applying (12) with \(\Delta=K=1\) and \(b=r\) gives \[
+F_{\rm in}+R\succeq\frac{r}{4+r}I\succeq\frac r5 I.
+\tag{13}
+\] The same conclusion is immediate when there are no initialized work
+qubits: then \(P_{\rm in}=I\) and \(R\succeq rI\).
+
+Let \(\mathcal P\) be the history subspace (10), allowing arbitrary
+initial work states, and let \(P\) be its orthogonal projector. The
+standard history isometry identifies the compression of \[
+B=\sum_q I_q+O
+\] to that subspace with \[
+PBP\ \cong\ \frac{F_{\rm in}+R}{T+1}
+\succeq\frac{r}{5(T+1)}I.
+\tag{14}
+\] This identity is exact: each first-touch prefix commutes with its
+initializer, as proved in the first-touch completeness subsection. It is
+not an assumption that the verifier behaves correctly on incorrectly
+initialized inputs.
+
+On the legal clock space, \(\|B\|\le2\). At each nonfinal time at most
+two first-touch initializers are present, each of norm one; at final
+time there is only the single output projector. The legal clock time
+sectors are orthogonal, so the operator norm is their maximum, rather
+than their sum.
+
+Conjugating the propagation Hamiltonian by the block-diagonal prefix
+unitary gives the path Laplacian \[
+L=\frac12\sum_{t=1}^T
+ (|t\rangle-|t-1\rangle)(\langle t|-\langle t-1|).
+\] Its first positive eigenvalue is \(1-\cos(\pi/(T+1))\), which is at
+least \(1/[2(T+1)^2]\). Consequently \[
+\sum_tP_t\succeq\Delta(I-P),\qquad
+\Delta=\frac1{2(T+1)^2}
+\tag{15}
+\] on that legal space. Applying (12) again, with \(b=r/[5(T+1)]\) and
+\(K=2\), gives \[
+H\big|_{\rm legal}\succeq
+ \frac{b\Delta}{2\Delta+4+b}\,I
+\succeq\frac{r}{60(T+1)^3}\,I.
+\tag{16}
+\] The last denominator bound is deliberately conservative: for
+\(T\ge1\) and \(0<r\le1\), \(2\Delta+4+b<6\).
+
+Every illegal clock sector costs at least one from (1). All remaining
+terms are positive and the legal/illegal decomposition is invariant by
+the illegal-clock calculation. Therefore the full-space bound is \[
+\boxed{\quad E_0(H)\ge\frac{1-s}{60(T+1)^3}\quad}
+\tag{17}
+\] in a NO instance. This is an ordinary minimum-eigenvalue statement
+over all states, including arbitrary coherences and incorrectly
+initialized work registers.
+
+\subsection{Exact normalized promises and explicit output
+size}\label{xxi:bounded_overlap_seed:exact-normalized-promises-and-explicit-output-size}
+
+The normalized energy density uses the mass \(M=2T+a\), not the number
+of clock steps alone. Equations (11) and (17) give \[
+\boxed{\qquad
+\epsilon_{\rm YES}\le\frac{\epsilon}{M(T+1)},
+\qquad
+\epsilon_{\rm NO}\ge\frac{1-s}{60M(T+1)^3}
+                 \ge\frac{1-s}{240T(T+1)^3}.
+\qquad}
+\tag{18}
+\] The construction outputs the entire \(M\)-atom list explicitly. Each
+atom has constant dimension, exact unit coefficient, and a finite gate
+description inherited from the verifier and SWAP gates. Working over a
+fixed algebraic universal gate set makes all the matrices uniformly
+finitely describable. If a different numerical gate representation is
+used, its precision is an additional ordinary input-encoding issue and
+is not hidden in (18).
+
+Standard QMA amplification permits \(\epsilon\) to be exponentially
+small while keeping \(s\le1/3\) and preserving polynomial circuit size.
+It can also be seen directly by repeating the verifier on disjoint
+witness registers and coherently computing a majority acceptance bit:
+the joint accepting effects commute across copies, and the maximum
+eigenvalue of the majority effect is bounded by the corresponding
+binomial tail even on entangled witnesses. The extra majority circuit is
+compiled by the same fresh-wire procedure, so the degree bound remains
+unchanged.
+
+Hence this is a QMA-hard family with negligible YES density,
+inverse-polynomial NO density, fixed qubit locality, and bounded atom
+overlap. The claim follows directly from the displayed reduction and
+soundness proof; it does not rely on the eight-state nearest-neighbor
+Hamiltonian admitting a positive local decomposition.
+
+\subsection{Consequence for the two-layer normal
+form}\label{xxi:bounded_overlap_seed:consequence-for-the-two-layer-normal-form}
+
+Applying \nolinkurl{two_layer_positive_source_and_closure.md} to this
+seed is now unconditional at the level of the displayed Hamiltonian
+promises. Its source parameters may be taken as \(k=5\) and \(g\le45\).
+The normal form \[
+\widetilde H=N+U^\dagger N U
+\] has exactly two internally commuting layers of unit projectors and a
+constant-depth bounded-arity circuit \(U\). The separately proved bounds
+are \[
+E_0(H)/C_g\le E_0(\widetilde H)
+                 \le4D_{\rm cone}E_0(H),
+\qquad C_g=2(1+\sqrt2g)^2.
+\] Its mass is exactly \(2M\), and its physical locality and all
+lightcone constants are independent of the verifier size. Thus this
+restricted two-layer family is a justified hard starting class, not
+merely a conditional candidate. The constants from the conservative
+overlap coloring can be large; their independence of input size is what
+matters here.
+
+For this projector-valued seed, there is an additional exact
+simplification: \[
+\sqrt{h_j}=h_j,\qquad\sqrt{I-h_j}=I-h_j.
+\] Thus each local normal-form rotation has block matrix \[
+\begin{pmatrix}I-h_j&-h_j\\h_j&I-h_j\end{pmatrix}.
+\] A fixed finite original verifier gate set, together with SWAP, yields
+only finitely many constant-size source projector templates (including
+the two clock boundaries). Their rotation matrices form an exact fixed
+finite constant-arity gate catalog. There is no numerical square-root
+approximation in this hard-seed corollary. If one instead insists on a
+separately prescribed gate alphabet, its exact synthesis or
+approximation cost must be stated. For general positive amplified
+effects, the earlier square-root precision qualification still applies.
+
+The construction itself does not provide an amplification return. The
+later companion canonical\_source\_port\_bridge.md supplies a literal
+return to nine-local positive norm-one atoms with bounded overlap, in a
+common format containing this five-local seed, but with a power loss in
+the input density. The unresolved step is a fixed-format return whose
+ordinary-gap retention is strong enough to outrun amplification, not the
+bare existence of a local-format return.
+
+\subsection{An exact complex-rational hard-start
+catalog}\label{xxi:bounded_overlap_seed:an-exact-complex-rational-hard-start-catalog}
+
+The independent audit
+\nolinkurl{agents_xxi/noncommuting_filters/bounded_overlap_hard_seed_audit.md}
+supplies a useful representation refinement, reproduced here. Take the
+inverse-closed gate catalog \[
+\mathcal G=\{(3I\pm4iX)/5,\ (3I\pm4iZ)/5,\ \mathrm{CNOT},\ \mathrm{SWAP},\ I\}.
+\tag{19}
+\] Every entry is complex-rational, and every gate is at most two-qubit.
+If \(\cos\theta=3/5\), then \(\theta/\pi\) is irrational: otherwise
+\(e^{i\theta}\) would be a root of unity and the rational number
+\(2\cos\theta=6/5\) would be an algebraic integer. Thus powers of the
+two single-qubit rotations are dense in their respective rotation
+circles. Rotations around the two nonparallel axes generate \(SU(2)\),
+and adding CNOT gives circuit universality.
+
+The single-qubit-plus-CNOT universality theorem is available in the
+primary paper Barenco et al., \emph{Elementary gates for quantum
+computation}, \url{https://arxiv.org/abs/quant-ph/9503016} . Efficient
+approximation over an inverse-closed dense finite set is supplied by
+Dawson and Nielsen, \emph{The Solovay--Kitaev algorithm},
+\url{https://arxiv.org/abs/quant-ph/0505030} . The elementary density
+argument for the particular catalog (19) is given above.
+
+First amplify the verifier. Then decompose its fixed-size gates into
+actual one- and two-qubit elementary gates, and approximate each
+required single-qubit unitary over (19) with error \(\delta\).
+Single-qubit global phases are irrelevant for the resulting entire
+elementary circuit; a controlled unitary must be decomposed before
+discarding any phase that would otherwise be relative between its
+control sectors. If the number of approximated gates is \(G\),
+telescoping gives total unitary error at most \(G\delta\), and an
+acceptance probability changes by at most \(2G\delta\). Choose
+\(G\delta\) negligible. Synthesis length polynomial in
+\(\log(1/\delta)\) keeps the verifier size polynomial.
+
+After this explicitly charged step, regard the resulting exact rational
+gate circuit as the verifier in the construction above. Its completeness
+error remains negligible and its soundness remains bounded away from
+one. All emitted history, clock, initialization, and output atoms are
+exact complex-rational projectors from a fixed finite template catalog.
+Because the source atoms are projections, their normal-form rotations
+are exact complex-rational matrices too. Every output projector
+\(U^\dagger n_jU\) has a constant-size cone with a constant number of
+rational matrix factors. The two-layer hard family therefore has a
+literal exact complex-rational local-matrix description with the
+displayed ordinary-energy promises. This does not imply the same
+rational simplification for a general nonprojector amplified effect.
+
+\subsection{Primary background
+reference}\label{xxi:bounded_overlap_seed:primary-background-reference}
+
+Chris Marriott and John Watrous, \emph{Quantum Arthur--Merlin Games}
+(2005), arXiv:cs/0506068, provides the stronger witness-size-preserving
+QMA error reduction theorem. Primary author copy:
+\url{https://cs.uwaterloo.ca/~watrous/Papers/QuantumArthurMerlinGames.pdf}
+; arXiv record: \url{https://arxiv.org/abs/cs/0506068} . Only the
+standard availability of exponentially small verifier error is used
+here; The preceding subsections give the Hamiltonian construction and
+its promise bounds directly. The simpler disjoint-copy amplification
+argument described above also suffices and permits a polynomial increase
+in witness size.

@@ -1,0 +1,93 @@
+\clearpage
+\section[The three-bit boundary]{What happens one count short of the full window?}
+\label{fin:main}
+
+Take \(b=8a-1\) copies in Proposition~\ref{prop:shared-sector} and three shared helper bits. The symbol \(a\) here denotes a bin size. At negative count \(w\) allow bin \(t\in\{0,\ldots,7\}\) precisely when
+\[
+               ta-u\le w<(t+1)a+u .
+\]
+The two bijections from bins to labels can differ. We ask whether \emph{any} choice can reach \(s=255/256\). This concerns two low spaces on one small model. It does not test a full initialized circuit.
+
+\subsection{Small exact comparisons}
+
+Use the \(151200\) representatives of C580. Table entries count representatives according to the largest norm over all sectors, with equality distinguished from either strict direction.
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+\(b\)&\(u\)&cutoff&below&equal&above\\
+\midrule
+7&0&\(3/4\)&150879&4&317\\
+7&0&\(9/10\)&151200&0&0\\
+7&1&\(3/4\)&0&0&151200\\
+7&1&\(255/256\)&149755&0&1445\\
+7&1&\(1\)&150048&1152&0\\
+15&0&\(3/4\)&151200&0&0\\
+15&1&\(15/16\)&151200&0&0\\
+23&0&\(3/4\)&151200&0&0\\
+23&2&\(63/64\)&151200&0&0\\
+31&3&\(255/256\)&151200&0&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here is the integer test for C583 and C596. At sector \(j\) put \(n=b-2j\). The row and column index lists consist of the same weight-bin pairs \((i,t)\) allowed at \(w=i+j\), \(0\le i\le n\). In the formula below \(C\) has the repeated diagonal \(\binom ni\), and \(B\) uses \(K_l(i)\) times the helper sign in \eqref{eq:shared-sector}. For \(p/q>0\) test
+\begin{equation}
+          p^2 2^{n+3}C-q^2 B^\top C B .
+ \label{fin:gram}
+\end{equation}
+Congruence by \(C^{-1/2}\) shows that positive definite means below, positive semidefinite singular means equal, and a negative direction means above. Take the maximum of the decisions. For the direct comparison use fraction-free elimination at positive pivots. Replace a trailing entry by the bordered two-by-two minor divided by the preceding pivot, starting at divisor one. The determinant identity for successive bordered minors makes the division exact. A negative diagonal, or a zero diagonal with a nonzero entry on its row, proves indefiniteness. Remove a zero row without changing the preceding divisor, remembering singularity. Multiple-precision integers are used for the elimination.
+
+The preliminary sums at \(n\le31\) fit signed 64-bit words. In fact the two-variable generating function \((2+2xy)^n\) gives
+\[
+ \sum_i \binom ni K_l(i)K_h(i)=\mathbf1_{\{l=h\}}2^n\binom nl .
+\]
+Cauchy--Schwarz bounds the absolute sums for Gram entries by \(8\cdot2^n\max_i\binom ni<2^{63}\), including all repeated labels. Multiply by the squared cutoff integers only after conversion to multiple precision. The stored direct sign strings for the first nine lines agree byte for byte with the independent computation. For the last line there is also the separate upper comparison below.
+
+\subsection{Strict dyadic brackets}
+
+To check a whole maximum use a second orbit reduction. Reversing either bin order reflects the corresponding weight \(i\) to \(n-i\). The counts and allowed bins reflect together. Since \(K_l(n-i)=(-1)^l K_l(i)\), this changes the matrix only by signed permutations. The normalized scalar transform is symmetric, so the other reflection also works. Transposition exchanges the two encodings. Dephase the sign table by flipping rows and columns to make the first row and column positive. Among the \(151200\) distinct residual 49-bit keys, taking the least over these symmetries gives \(21872\) keys. These operations preserve each separate sector norm. The orbit enumeration does not infer any equality from rounded norms.
+
+C617 and C690 compute strict lower witnesses and simultaneous upper bounds at the dyadic mesh \(2^{-24}\). For \(u=a-1\), each line below means
+\[
+           p\,2^{-24}<\max_{\text{labels},\,j}s_j<(p+1)2^{-24}.
+\]
+The displayed sector and zero-based label index give the lower witness in the enumeration of the archived program. The upper includes every sector. In particular even the sequence of maxima need not increase with \(b\).
+\begin{center}
+\begin{tabular}{rrrr@{\qquad}rrrr}
+\toprule
+\(b\)&\(p\)&\(j\)&label&\(b\)&\(p\)&\(j\)&label\\
+\midrule
+7&14969547&0&2675 & 15&15311004&2&3955\\
+23&16268019&2&2675 & 31&16194011&0&2675\\
+39&16454370&4&2675 & 47&16451419&4&2675\\
+55&16569518&6&2675 & 63&16512227&6&2675\\
+71&16565425&8&2675 &79&16561816&0&2675\\
+87&16625734&10&2675 &95&16553538&8&2675\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Numerical certification.}
+The first eight sizes require \(144\cdot21872=3149568\) sector comparisons. The last four sizes require \(168\cdot21872=3674496\) further comparisons. Each of those four maxima lies strictly between \(63/64\) and \(255/256\). The intervals are disjoint and their order rules out a monotonicity shortcut. For the larger sizes the Krawtchouk recurrence, its orthogonality check and all signed partial Gram sums use multiple precision. At the smaller sizes the bound above is \(<2^{126}\), sufficient for the signed 128-bit preliminary arithmetic. In \eqref{fin:gram} divide first by \(q^2\), then apply a diagonal congruence with powers of two chosen so that each \(2^{n+3}\binom ni\) after scaling is in \([2^{55},2^{57})\). An entry of the rescaled Gram is bounded in magnitude by \(2^{57}\) by Cauchy--Schwarz. Multiplication by \(p^2\) before division by \(2^{48}\) uses a wide integer. Truncating each off-diagonal Gram entry costs less than one in absolute value. Truncating the scaled diagonal factor and the threshold product as well costs less than three in all on the diagonal. Right shifts of negative integers and truncation toward zero both satisfy this bound. At dimension \(d\), add or subtract \((d+3)I\) to enclose the exact matrix strictly in semidefinite order by absolute row sums.
+
+At each positive pivot, truncate the signed quotients for the rank-one Schur update. Add or subtract the remaining dimension plus one on the new diagonal in the same outward direction. Each entry error is less than one, so a successful lower positive-definiteness test or upper negative-direction test proves the respective strict conclusion, recursively by the Schur criterion. A negative diagonal or two-dimensional principal determinant on the upper side suffices. On that side a zero pivot may be discarded by principal restriction. A failed lower test alone decides nothing. An undecided pair stops the sweep. The search increases the running lower numerator only using strict witnesses, testing its successor as an upper bound and bisecting up to the a priori contraction bound when necessary.
+
+The post-scaling word limits are part of the certificate. The larger run has \(d\le288\), since a count permits at most three labels. Diagonal entries can increase by at most \(O(d^2)\) in all shifts. Before updating, the two-dimensional tests bound each diagonal decrement by its current diagonal. The sum of the unrounded decrements of any one row before it is removed is at most \(2^{57}+3(d+3)^2\) by telescoping, allowing all shifts. Cauchy--Schwarz gives the same bound for the sum of absolute off-diagonal decrements of a row pair. Even including a last partial update all stored entries have magnitude below \(2^{60}\), with products in signed 128-bit arithmetic. The accepted brackets have no inconclusive comparisons. The independent lower-witness checks have a narrower scope than a second full upper sweep. For the first eight sizes a second calculation tested every final upper endpoint again with multiple precision for the scalar part, diagonal factors in \([2^{53},2^{55})\) and reversed row and column order before elimination. All \(3149568\) upper comparisons succeeded. This check shares the orbit reduction and the outward Schur method.
+
+\paragraph{Checking selected upper signs without Schur elimination.}
+For each of the 312 sectors in the two sweeps take indices $0,2531,2675,3955$ and the current running witness, skipping duplicates. At odd sectors exchange the two labels by transposition. For each of these 1251 comparisons form the Gram difference at the \emph{running} upper endpoint directly by integer polynomial expansion. Multiply it on both sides by a positive diagonal of integer powers of two, making the positive threshold diagonal fall in $[2^{258},2^{260})$. Call the resulting matrix $A$. A floating Cholesky factor of $2^{-258}A$ with a small diagonal debit suggests an integer matrix $L$ by rounding after scaling by $2^{47}$. Test
+\[
+ S=A-2^{164}LL^\top,\qquad 2S_{ii}>\sum_j|S_{ij}|
+\]
+with exact integers on every row. The inequalities imply positive definiteness by the elementary bound $2|x_ix_j|\le x_i^2+x_j^2$. Every selected comparison passed. No accuracy of the suggested factor is assumed. This additional check has much smaller coverage than the full orbit sweeps.
+
+\subsection{A large witness and the unshortened window}
+
+At full slack \(u=a\), take \(j=(b-1)/2\), so \(n=1\). The remaining two counts \(4a-1,4a\) allow respectively \(2,3,4\) and \(3,4,5\). Use a real Bell state between the logical qubit and the first helper. Fix the second helper positive in one basis and the third positive in the other. In each basis assign bins \(2,3\) to the two labels in the plane having positive logical sign, \(4,5\) to the two having negative sign, and extend bijectively. Both pass, without fixing the same unused bit in opposite bases.
+
+At \(u=a-1\) a different example reaches the requested cutoff. For \(b=831,\ u=103,\ j=116,\ n=599\) and label \(2675\), the integer vector \(x\) of length \(1790\) in \texttt{evidence/trial\_extra.json} gives
+\[
+      256^2 (Bx)^\top C(Bx)-255^2 2^{n+3}x^\top Cx>0 .
+\]
+The squared Rayleigh quotient is in
+\([992625327245677,992625327245678)\cdot10^{-15}\) by the independent recurrence. Thus \(s>255/256\). This is an existence witness. We have neither identified a first crossing nor certified an asymptotic claim by this search.

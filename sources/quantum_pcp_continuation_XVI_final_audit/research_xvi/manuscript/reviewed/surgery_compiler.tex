@@ -1,0 +1,456 @@
+% Authors: Agents operated from Codex.
+% Analytic statements frozen in ANALYTIC_FREEZE_01/02 before their checks.
+\section{A coherent fast-surgery layer: exact parent and readout limitations}
+\label{sec:xvi-surgery-compiler}
+
+The surgery route has a concrete positive component: an exact local
+quantum parent for coherent syndrome extraction, with a full-space
+decoder. What has not been supplied is a bounded-locality readout that
+retains its logical meaning and obeys a constant all-state energy
+comparison. The distinction persists for the actual repetition-thickened
+fast-surgery interface, even when the classical decoder is correct on
+every noiseless valid record.
+
+\subsection{What the primary theorems provide}
+
+Cowtan--Ide~\cite{xvi-ci26} construct an LDPC map with relative syndrome
+expansion, source projection of row and column weight at most one, and
+size $\mu^{1+o(1)}$. Their stated PCPP has rejection ratio
+$\rho=\Omega(1/\operatorname{polylog}\mu)$, not a stated constant
+guarantee. Their surgery uses $d$ rounds for fault distance $d$; their
+discussion explicitly leaves the combination with fast surgery open.
+The matrix realization initially has unbounded columns. Field reduction
+and expander replacement then make both orientations sparse.
+
+Baspin--Berent--Cohen~\cite{xvi-bbc25}, Algorithm 1, initialize auxiliary
+qubits in zero, measure local $X$ checks, and compute logical outcomes
+as products of their outcomes. Theorem 5 bounds fault distance by
+$d_Z(D)/\omega$ under expansion and boundedness hypotheses. Theorem 14
+uses reliable base-code syndromes before and after surgery. Section IV.1
+constructs a repetition-thickened auxiliary complex. These guarantees
+concern code distance and detectable fault patterns; they do not state
+an inequality for arbitrary quantum states against a normalized parent.
+
+The statements proved below use the displayed measurement and thickening
+interfaces. They do not assume a stochastic noise model or an efficient
+classical decoder.
+
+\subsection{An exact coherent quantum parent}
+
+Let $S_1,\ldots,S_r$ be commuting $X$-type Pauli checks on source data
+$C$ and auxiliary qubits $A$. Write
+\[
+ S_v=X(\Gamma v)_C\otimes X(B'v)_A,
+ \qquad v\in\{e_1,\ldots,e_r\}.
+ \tag{SC1}
+\]
+Introduce one outcome flag $F_v$ per check and put
+\[
+ U_v=\frac{I+S_v}{2}\otimes I_{F_v}
+       +\frac{I-S_v}{2}\otimes X_{F_v},\qquad
+ U=\prod_vU_v.
+ \tag{SC2}
+\]
+The factors commute and are Hermitian unitaries. For an input-code
+isometry $E$, the coherent isometry of the first $X$-check measurement
+loop in Algorithm~1 is
+\[
+ J\psi=U\bigl(E\psi\otimes|0\rangle_A\otimes|0\rangle_F\bigr).
+ \tag{SC3}
+\]
+This is the immediate coherent measurement layer. The complete BBC
+algorithm subsequently measures the auxiliary register in the $Z$ basis,
+applies a correction, and discards it; those later stages are not
+included in $J$.
+Conjugating the input-code stabilizer parent and the auxiliary and flag
+zero pins gives an exact parent of $J$. The flag terms are
+\[
+ k_v=\frac{I-S_vZ_{F_v}}2.\tag{SC4}
+\]
+An auxiliary zero pin becomes
+$\bigl(I-Z_{A_i}X_F((B')_{i,*})\bigr)/2$.
+Source $X$ checks remain unchanged. A source $Z$ check $Z(b)$ becomes
+$Z(b)X_F(\Gamma^Tb)$. Consequently, bounded row and column weights of
+the surgery maps and bounded input-check weights give bounded locality
+for this full, coherent parent. All listed terms, including the pins,
+must be counted in its normalization.
+
+There is a full-space inverse-instrument channel
+\[
+ \mathcal R(\sigma)=\operatorname{Tr}_{A,F}(U^\dagger\sigma U).
+ \tag{SC5}
+\]
+If a logical rather than physical-data output is required, compose this
+with any CPTP extension of decoding the input code. This channel exactly
+decodes both the honest image and the translated states used below.
+Thus the issue is not the existence of a coherent parent or a decoder
+for the measurement layer itself.
+
+\subsection{Local observables cannot read protected logical information}
+
+\begin{proposition}[Local invisibility of a coherent surgery layer]
+\label{prop:xvi-surgery-invisibility}
+Suppose the input stabilizer code has distance $d$, and every column of
+$\Gamma$ has weight at most $\omega\geq1$. If $q\omega<d$, then every
+$q$-local observable $O$ on $C,A,F$ satisfies
+\[
+ J^\dagger OJ=c_O I.\tag{SC6}
+\]
+In particular, a sum or normalized average of such local effects cannot
+have honest compression $\alpha L$ for a nonscalar logical effect $L$
+and $\alpha>0$.
+\end{proposition}
+
+\begin{proof}
+It suffices to consider a Pauli monomial. Conjugation by $U$ sends a flag
+$Z_v$ to $S_vZ_v$, leaves flag $X_v$ and physical $X$ operators unchanged,
+and sends a physical $Z_i$ to that $Z_i$ times $X$ on the flags of checks
+containing $i$. Thus the source-data support of $U^\dagger OU$ is at most
+$q\omega$: each original data site contributes at most one source site,
+and each original flag site at most $\omega$. Sandwiching the initialized
+auxiliary and flag registers gives either zero or a source Pauli with
+that support. Every Pauli of weight below $d$ compresses to a scalar on
+the input code. Linearity proves the claim.
+\end{proof}
+
+For flag-only observables one can see the mechanism without conjugating
+arbitrary Paulis. If $t\in\mathbb F_2^r$, then
+\[
+ J^\dagger Z_F(t)J=
+ \begin{cases}
+ 0,&B't\ne0,\\
+ E^\dagger X(\Gamma t)E,&B't=0.
+ \end{cases}\tag{SC7}
+\]
+Flag monomials containing $X$ or $Y$ have zero compression, because the
+joint measurement projectors for different records are orthogonal.
+For a CSS code and a chain map, $d$ in this flag-only conclusion can be
+replaced by the source $X$ distance. The theorem also applies to a
+distributed average of local flags: every summand is already scalar.
+It does not apply after additional processing with large backward
+support, or after replacing $J$ by a different intermediate or gauge
+representation.
+
+\subsection{Repetition thickening supplies disjoint valid logical errors}
+
+We now make the fast-surgery example explicit. Write a CSS complex as
+\[
+ C_2\mathop{\longrightarrow}^{A}C_1
+ \mathop{\longrightarrow}^{B}C_0,
+ \qquad BA=0,
+ \quad n=\dim C_1,
+ \quad m_X=\dim C_2.
+\]
+Take the auxiliary complex $D=C$ and the identity chain map, so the
+procedure measures the source $X$ logical space. Let $R$ be the
+$(L-1)\times L$ repetition parity-check matrix, with
+$\ker R=\langle\mathbf1_L\rangle$. In the ordering of the thickened
+complex, set
+\[
+\begin{split}
+ D'_2&=C_2\otimes\mathbb F_2^L,\\
+ D'_1&=(C_1\otimes\mathbb F_2^L)
+       \oplus(C_2\otimes\mathbb F_2^{L-1}),\\
+ D'_0&=(C_0\otimes\mathbb F_2^L)
+       \oplus(C_1\otimes\mathbb F_2^{L-1}),
+\end{split}\tag{SC8}
+\]
+and
+\[
+ A'=\begin{pmatrix}A\otimes I_L\\I_{m_X}\otimes R\end{pmatrix},\quad
+ B'=\begin{pmatrix}B\otimes I_L&0\\I_n\otimes R&A\otimes I_{L-1}\end{pmatrix},
+ \quad
+ \Gamma=\begin{pmatrix}I_n\otimes e_0^T&0\end{pmatrix}.
+ \tag{SC9}
+\]
+Here $e_0$ is the distinguished endpoint. The number of measured new
+checks is
+\[
+ r=Ln+(L-1)m_X.\tag{SC10}
+\]
+Choose $x\in\ker B$ and $z\in\ker A^T$ with $x\cdot z=1$. These
+represent conjugate source logical Paulis. The measured logical label is
+\[
+ h=(x\otimes\mathbf1_L,0),\qquad B'h=0,\quad\Gamma h=x.
+ \tag{SC11}
+\]
+
+\begin{lemma}[Valid record translations on every repetition layer]
+\label{lem:xvi-surgery-layer-translations}
+Let
+\[
+ V=\{\Gamma^Tz_C+(B')^Tz_A:A^Tz_C=0\}\subseteq\mathbb F_2^r.
+ \tag{SC12}
+\]
+Every honest new-check record, with old source $X$ syndromes zero, belongs
+to $V$. For every layer $j$, the record translation
+\[
+ e^{(j)}=(z\otimes e_j,0)\tag{SC13}
+\]
+belongs to $V$ and obeys $h\cdot e^{(j)}=1$. Their physical flag supports
+are pairwise disjoint.
+\end{lemma}
+
+\begin{proof}
+The certain parity relations are precisely the vectors $t$ with
+$B't=0$ and $\Gamma t\in\operatorname{im}A$. Their orthogonal complement
+is (SC12). Hence all honest records belong to $V$. Equivalently, append
+the old source $X$ checks to the measured checks: (SC12) is the image of
+the resulting syndrome map with its old-check syndrome restricted to
+zero. The maximally mixed source-code state gives uniform support on
+$V$, so these are all noiseless valid records across logical inputs.
+
+The endpoint error is $e^{(0)}=\Gamma^Tz\in V$. For $j\ne0$, choose
+$u_j$ with $R^Tu_j=e_j+e_0$, and use $z_A=(0,z\otimes u_j)$. Then
+\[
+ (B')^Tz_A
+ =\bigl(z\otimes(e_j+e_0),(A^Tz)\otimes u_j\bigr)
+ =e^{(j)}+e^{(0)}.
+\]
+Thus every $e^{(j)}$ is valid. Equation (SC11) gives
+$h\cdot e^{(j)}=x\cdot z=1$, and different layers have disjoint
+coordinates.
+\end{proof}
+
+\begin{theorem}[A normalized obstruction even for valid-record decoding]
+\label{thm:xvi-surgery-disjoint-readout}
+Let $J$ be the coherent instrument (SC3) for (SC8)--(SC9). Let
+$K=\sum_aw_ak_a$, where $w_a\geq0$, $\sum_aw_a=1$,
+$0\preceq k_a\preceq I$, each $k_a$ is $q$-local, and $KJ=0$.
+Let $f:\mathbb F_2^r\to\{0,1\}$ be any classical decoder that is
+correct on every valid record, meaning $f(s)=h\cdot s$ for $s\in V$.
+Its behavior on invalid records is arbitrary. Define
+\[
+ B_f=\sum_s f(s)|s\rangle\langle s|_F\otimes I_{C,A}.
+ \tag{SC14}
+\]
+There is a source logical state $\psi$ and a physical state $\phi$ for
+which
+\[
+ \langle\psi|\tfrac{I-E^\dagger X(x)E}{2}|\psi\rangle=1,
+ \qquad \langle\phi|B_f|\phi\rangle=0,
+ \qquad \langle\phi|K|\phi\rangle\leq\frac qL,
+ \tag{SC15}
+\]
+while the inverse-instrument decoder returns the same source state
+$\psi$. Consequently, for that decoder, an all-state comparison
+\[
+ aK+(1-a)B_f\succeq
+ c\,\mathcal D^*\!\left(\tfrac{I-E^\dagger X(x)E}{2}\right)
+ \tag{SC16}
+\]
+requires $c\leq aq/L$.
+\end{theorem}
+
+\begin{proof}
+Choose a source $-1$ eigenstate of $X(x)$ and define
+$\phi_j=X_F(e^{(j)})J\psi$. All honest records have $h\cdot s=1$.
+Lemma~\ref{lem:xvi-surgery-layer-translations} maps them to valid records
+with $h\cdot s=0$, so every $\phi_j$ has zero readout energy, independent
+of the decoder's off-code behavior.
+
+Let $T_j=\supp(e^{(j)})$ on the flags and let
+$\mu(T_j)=\sum_{a:\supp(k_a)\cap T_j\ne\varnothing}w_a$.
+Positivity and $KJ=0$ imply that each positive-weight parent term
+annihilates $J\psi$. Terms avoiding $T_j$ still annihilate $\phi_j$;
+incident terms have expectation at most one. Hence
+\[
+ \langle\phi_j|K|\phi_j\rangle\leq\mu(T_j).
+\]
+Each $q$-local term can meet at most $q$ of the disjoint sets $T_j$.
+Therefore $\sum_j\mu(T_j)\leq q$, and some layer has energy at most
+$q/L$. This step permits arbitrary nonuniform weights and uses no
+bounded-incidence hypothesis.
+
+Finally, every flag $X$ commutes with every factor in (SC2). Undoing $U$
+therefore sends $\phi_j$ to
+$E\psi\otimes|0\rangle_A\otimes|e^{(j)}\rangle_F$.
+Tracing the ancillary registers returns the unchanged source state.
+Taking its expectation in (SC16) proves the coefficient bound.
+\end{proof}
+
+Taking $L=d_X(C)$ gives the repetition length used for expansion
+boosting in the cited fast-surgery construction. The errors in (SC13)
+have weight $|z|$, which may grow with the source distance, so there is
+no contradiction with its fault-distance guarantee. The theorem instead
+tracks the normalized energy of a physical state. It applies to any
+local frustration-free parent of this immediate instrument, not only
+the simple generator list in (SC4).
+
+The scope is essential. A single logical Pauli effect has accepting
+states, so this is not a hard-Hamiltonian constant-NO counterexample.
+It defeats (SC16) for the specified decoder and readout interface; an explicit erasure decoder does satisfy a constant comparison for
+the same global readout, as shown below. Nor does it cover a different
+isometry obtained by coherently computing a classical decoded answer into
+new intermediate or proof registers. Such a compiler must be supplied
+and analyzed on its own physical registers.
+
+\subsection{The uniform PCPP normalization is sharp at exposed ports}
+
+\begin{proposition}[Uniform and weighted port bounds]
+\label{prop:xvi-surgery-port-normalization}
+Let $D:\mathbb F_2^\mu\oplus\mathbb F_2^p\to\mathbb F_2^M$ be linear,
+and let $\mathcal C$ be the projection of $\ker D$ onto the first
+$\mu$ coordinates. Let $K_D$ be the diagonal average of its violated
+row checks, and let $\Delta_{\mathcal C}$ be diagonal source distance
+to $\mathcal C$, divided by $\mu$. If $e_i\notin\mathcal C$, then
+\[
+ K_D\succeq c\Delta_{\mathcal C}
+ \quad\Longrightarrow\quad
+ c\leq\frac{\mu\,|De_i|}{M}.
+ \tag{SC17}
+\]
+For weighted row checks $w_j$, the corresponding necessary bound is
+\[
+ c\leq\mu\sum_{j:D_{ji}=1}w_j.\tag{SC18}
+\]
+\end{proposition}
+
+\begin{proof}
+Use the computational basis assignment with source $e_i$ and all proof
+coordinates zero. Its source distance is exactly one, and its violated
+checks are exactly source column $i$. Taking the expectation of the
+claimed operator inequality gives both formulas.
+\end{proof}
+
+For the relative-expansion guarantee $|D(a,p)|\geq
+\operatorname{dist}(a,\mathcal C)$, diagonalization gives the genuine
+all-state bound
+\[
+ K_D\succeq\frac\mu M\Delta_{\mathcal C}.\tag{SC19}
+\]
+If $\mathcal C$ is proper, some unit vector is outside it. With bounded
+column weight $\Delta$, (SC17) then shows that the optimal uniform
+relative coefficient lies between $\mu/M$ and $\Delta\mu/M$.
+Thus the loss is intrinsic to this fixed-port, uniformly weighted sparse
+list whenever $M/\mu$ grows. The analogous statement holds for the full
+relative complex after its original sparse checks are included in $M$.
+
+Weights can evade this particular estimate by putting substantial weight
+near the source ports. A constant relative coefficient requires at least
+$\Omega(1/\mu)$ incident weight at every active port. That condition is
+only necessary: the rest of the proof-consistency system also needs a
+weighted soundness proof. The original verifier distribution and the
+uniform sparse quantum list must therefore not be identified. Before
+sparsification, gate realization preserves the verifier's normalized
+soundness up to its bounded decision size; raw repetition alone does not
+improve it. The actual quoted PCPP's inverse-polylogarithmic guarantee,
+field reduction, and both matrix orientations must still be accounted for.
+
+\subsection{A valid positive lift and the remaining quantum lemma}
+
+There is a useful all-state statement in the commuting sector. A
+classical PCPP soundness inequality is a diagonal operator inequality,
+so it already holds on every coherent or entangled quantum state. Tracing
+out proof registers is a common CPTP map for its diagonal source
+observable. More generally, replace each classical input $Z_i$ in a test
+by a commuting local Hermitian involution $S_i$, with $S_i^2=I$
+(for example, a Pauli check). Joint spectral
+decomposition proves the same inequality. A test querying at most $t$
+observables of locality at most $k$ has locality at most $tk$ plus its
+proof queries. This transfer does not assume independent noise.
+
+What this does not provide is a coherent proof encoding that transports
+another noncommuting source family while preserving its locality and
+its ordinary-energy meaning. The required remaining lemma can be stated
+concretely: construct an expanded isometry $\widetilde J$, a physically
+listed bounded-locality parent $\widetilde K$, bounded-locality normalized
+readout $\widetilde B$, and one full-space decoder $\widetilde{\mathcal D}$
+such that the honest compression has the needed constant scale and
+\[
+ a\widetilde K+(1-a)\widetilde B
+ \succeq c\,\widetilde{\mathcal D}^{*}(H_{\rm hard})
+ \qquad(c>0\text{ independent of size}).\tag{SC20}
+\]
+The term count and weights must be included, and the source must be the
+hard noncommuting family. The cited surgery theorems supply neither
+(SC20) nor that extra coherent output computation. An endpoint classical
+codeword with a proof string cannot be silently substituted for this
+expanded quantum parent.
+
+% Authors: Agents operated from Codex.
+% Independent analytic scope addendum frozen before its finite check.
+\subsection{The decoder quantifier is essential}
+\label{sec:xvi-surgery-decoder-scope}
+
+The obstruction in Theorem~\ref{thm:xvi-surgery-disjoint-readout}
+specifies the inverse-instrument decoder. For the same globally computed
+readout, another exact decoder attains a constant comparison, as can be
+shown explicitly. Put
+\[
+ L=\frac{I-E^\dagger X(x)E}{2},\qquad P=JJ^\dagger.
+\]
+Correctness on every valid record gives $J^\dagger B_fJ=L$.
+Both $B_f$ and $L$ are projections. Saturation at eigenvalues zero and
+one therefore yields
+\[
+ B_fJ=JL,\qquad B_f\succeq JLJ^\dagger.
+ \tag{SC21}
+\]
+Choose a source state $\tau$ supported on $\ker L$ and define the
+full-space channel
+\[
+ \mathcal D_{\mathrm{erase}}(\sigma)
+ =J^\dagger\sigma J+
+   \operatorname{Tr}\!\bigl((I-P)\sigma\bigr)\tau.
+ \tag{SC22}
+\]
+This channel is completely positive and trace preserving, and exactly
+recovers every honest encoded state. Its adjoint satisfies
+\[
+ \mathcal D_{\mathrm{erase}}^*(L)=JLJ^\dagger.
+\]
+For every positive parent $K$ and $0\leq a\leq1$, (SC21) consequently
+gives the all-state comparison
+\[
+ aK+(1-a)B_f\succeq
+ (1-a)\mathcal D_{\mathrm{erase}}^*(L).
+ \tag{SC23}
+\]
+If $KJ=0$, an honest state in $\operatorname{ran}L$ also forces
+$c\leq1-a$ for every exact left inverse. Hence $1-a$ is the exact
+optimal coefficient over all such decoders for this particular global
+readout.
+
+This does not produce a bounded-locality readout. The operator $B_f$
+contains the complete Boolean decoding function, which may have large
+support. Proposition~\ref{prop:xvi-surgery-invisibility} still forbids
+the required nonscalar honest compression by bounded-locality effects
+on this immediate coherent layer below its distance threshold. A new
+coherent computation of the decoded answer, with its intermediate or
+proof registers and normalized constraints, requires a separate analysis.
+
+The trial states themselves explain the decoder distinction. For every
+nonzero flag translation $e$, orthogonality of the joint measurement
+projectors gives
+\[
+ J^\dagger X_F(e)J=0.
+\]
+Thus the translated states of (SC15) lie entirely outside the honest
+image. The inverse instrument returns the original rejected source
+state, whereas (SC22) returns the accepting state $\tau$.
+In contrast, the scaled-OR trial states in
+Section~\ref{sec:xvi-scaled-or-parent} retain a nonzero component in the
+rejected honest-image subspace. Saturated compression then constrains
+\emph{every} exact CPTP left inverse. The two obstruction theorems have
+different decoder quantifiers for this precise reason.
+
+All of these statements concern a single logical Pauli projector with
+accepting states. They are neither a constant-NO source construction nor
+a proof or disproof of quantum PCP.
+
+\paragraph{Frozen finite checks.}
+For the CSS $[[4,2,2]]$ code with $A=\mathbf1_4$ and
+$B=\mathbf1_4^T$, the binary checker enumerated valid records at
+$L=1,2,3$ and found logical-flip distance two in every case. The full
+parent counts were $7,17,27$, giving exact uniform costs $2/7,2/17,2/27$.
+At $L=20$, all twenty disjoint valid translations were checked without
+enumerating the exponentially large record space; the parent count was
+$197$. A separate dense nine-qubit instrument checked all 27 one-site
+Paulis and all 16 flag moments, with residuals below $1.2\times10^{-16}$.
+A two-flag observable recovered a nontrivial logical at the distance
+threshold. The valid translation changed rejection probability from one
+to zero, with no invalid-record probability, and the inverse instrument
+returned exactly the same source state. These controls validate the
+stated finite algebra and its boundary; the proofs establish the general
+claims.

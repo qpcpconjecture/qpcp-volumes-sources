@@ -1,0 +1,569 @@
+\chapterx{Entangled cuts}{What a literal release or preparation must preserve}
+
+The witnesses of the previous chapter could be reduced before building
+a traversal. Here all the extra names start at zero. A preparation
+inside the literal verifier leaves them entangled at a specified cut.
+This allows a direct test of proposed pure returns. A different
+preparation question asks how much quantum memory suffices when
+outputs leave the computation in a chosen order. Two examples
+separate the roles of the grouping, the order and the actual prices.
+
+\subsection{Two paths on initialized positions}
+
+\pin{C872} Take initialized $y$, measured with acceptance on one, and
+two ordered $k$-tuples $A,B$ of initialized qubits, $k\ge3$. Use
+literal $H,X,Z$, both CNOT orientations and a single gate for SWAP,
+with equal tag lengths for $X,Z$. For either tuple $z$ let $F(z)$
+apply $H(y)$ then CNOT from $y$ to $z_i$ for $i=1,\ldots,k-1$,
+ending with $H(y)$ then $\mathrm{SWAP}(y,z_k)$. The chronological
+word starts with
+\[
+ F(A),\quad F(B),\quad F(A)^{-1},\quad F(B)^{-1}.
+\]
+Append one CNOT from each $z_i$ to $y$ followed by $Z(y)$, first
+over $A$ then over $B$. Call these $2k$ marks. The star has this
+center and the $2k$ single substitutions of $X$ at a mark.
+
+Each sweep leaves $y$ zero and the tuple in
+\[
+ \ket{P_k}=2^{-k/2}\sum_{x\in\{0,1\}^k}
+                  (-1)^{\sum_{i<k}x_i x_{i+1}}\ket{x}.
+\]
+Indeed the first Hadamard supplies $x_1$, the next Hadamards supply
+matrix elements $(-1)^{x_i x_{i+1}}/\sqrt2$ on $y$, and each result
+is copied to its fresh zero target. The swap deposits the last
+result and restores $y$ to zero. Just after the $j$th CNOT for
+$j<k$, applying $H(y)$ would give the path of length $j+1$ in
+vertices on these $j$ names and $y$. This also determines the
+marginal on the $j$ names on either side of that Hadamard.
+
+At the cut after $F(B)$ there are two independent path factors
+and a zero $y$. The inverse sweeps each start with $y=0$ and the
+appropriate path. They restore all positions to zero in the
+specified order. Each tail CNOT therefore has a zero control.
+The center rejects with certainty and every neighbor accepts with
+the same complete output ray, allowing a global sign from later
+marks. This argument is for the actual initialized execution.
+
+There is no projectively commuting adjacent pair on the unpadded
+center. A Hadamard on the CNOT control changes the output ray in
+the two orders on zero inputs. On the CNOT target either $H$ or $Z$
+commutes when the control is zero, forcing projective phase one,
+but fails to commute with $X$ on control one. $H$ and SWAP put
+plus on different positions on zero input. Two adjacent swaps at
+the middle with different partners send a one on $y$ to different
+positions. These tests include the joints of the sweeps, inverse
+sweeps and marked tail. Thus no first adjacent projective interchange
+is possible.
+
+\subsection{A bound for arbitrary groups on the paths}
+
+\begin{lemma}[Cut spectrum]
+For a graph on binary vertices with sign amplitudes
+$2^{-k/2}(-1)^{\sum_{\{i,j\}\in E}x_i x_j}$, let $C$ be its matrix
+of crossing edges between the two shores of any bipartition, with
+entries over $\mathbb F_2$. If $\nu=\rank_{\mathbb F_2} C$, there
+are $2^\nu$ equal nonzero squared Schmidt coefficients $2^{-\nu}$.
+\end{lemma}
+
+\begin{proof}
+Edges internal to a shore give a diagonal unitary there. Remove
+them. The amplitude matrix is now proportional to the sign matrix
+$((-1)^{x^\mathsf{T}Cz})_{x,z}$. Its $2^\nu$ distinct rows have
+equal multiplicities by the fibers of a linear map. Different rows
+are orthogonal by cancellation of a nonconstant binary character.
+Normalization gives the claim.
+\end{proof}
+
+The two paths can be treated as one disjoint union. Every nonempty
+set of fewer than $k$ extra names cuts a path edge, so its marginal
+has largest eigenvalue at most $1/2$. Any crossing subgraph here is
+a union of paths and isolated vertices. If there are $e$ crossing
+edges, alternating edges in each component give a matching of size
+at least $e/2$. The minor on the matched endpoints has nonzero
+determinant over $\mathbb F_2$ because the perfect matching on that
+subgraph is unique. Two distinct perfect matchings would give an
+alternating cycle. Hence $\nu\ge e/2$.
+
+\begin{theorem}[Grouped overlap on the path example]
+\pin{C872} At the cut after the two forward sweeps, partition
+$R\ge1$ of the extra names into $p$ disjoint nonempty groups, each
+of size at most $q<k$. Keep the remaining positions as one unrestricted
+group. A normalized vector that is a sum of at most $\chi$ products
+over these $p+1$ groups has squared overlap with the true cut state
+at most
+\[
+ \min(1,\chi\,2^{-\lceil p/8\rceil})
+       \le\min(1,\chi\,2^{-\lceil R/(8q)\rceil}).
+\]
+The same bound holds for the pure-target expectation in a convex
+mixture of such vectors. At $\chi=1$ it bounds simultaneous success
+of prescribed pure projections on the $p$ groups.
+\end{theorem}
+
+\begin{proof}
+Use one label per group and label zero for the rest. Each nonzero
+label meets an edge to another label by the group sizes and
+connectedness of each path. This counts at least $p/2$ different
+edges. Put zero on the second shore and choose fair independent
+shores for the other labels. Some choice cuts at least $p/4$ edges,
+including the case $p=1$. No group is split, so the comparison
+vector has Schmidt rank at most $\chi$ there. The preceding lemma
+gives $\nu\ge\lceil p/8\rceil$. Projecting the true state onto the
+comparison vector's support on one shore gives mass at most
+$\chi 2^{-\nu}$, which bounds the squared overlap by Cauchy.
+Linearity proves the assertion for mixtures. Simultaneous success
+of the pure projections is the maximum squared overlap with those
+factors and an arbitrary unit vector on the remainder, by taking
+the normalized partial inner product if nonzero.
+\end{proof}
+
+The bound holds at this cut within an amplified copy, placing all
+other work in the last group. Overlap at least $\delta>0$ requires
+$R\le8q\log_2(\chi/\delta)$. A circuit starting from a product over
+the groups and applying $a_0$ cross-group gates of arity at most
+three has squared overlap at most
+$\min(1,4^{a_0}2^{-\lceil p/8\rceil})$. On the selected cut a
+straddling gate acts on only one qubit on one side. Its four matrix
+units bound its operator Schmidt rank by four. Multiplying the ranks
+and using the support estimate proves the claim. Local product
+ancillas and final discards are allowed, since resolving discarded
+outputs in product bases only gives a mixture of projected vectors
+of no larger rank. Thus
+\[
+ a_0\ge \max\big(0,(\lceil p/8\rceil-\log_2(1/\delta))/2\big).
+\]
+A path itself can be prepared with a small moving memory. The next
+example forces large memory for every classical choice of order.
+
+\subsection{A graph with crossings for every partition}
+
+\pin{C874} Let $h_0=2^{16}$, $D_0=h_0^2$, $M=D_0^2=2^{64}$,
+$\Delta=D_0+6$ and $c_0=1/(8\Delta^2)$. Take $k$ tending to infinity
+through positive powers of $M$.
+
+\begin{lemma}[A uniform graph family]
+There is a deterministic polynomial-time specification of a simple
+graph on $k$ ordered vertices, of maximum degree at most $\Delta$,
+containing the ordered Hamiltonian path and every cyclic distance-two
+edge. The number of edges outside the path is even, and every set
+of $a\le k/2$ vertices has at least $a/4$ crossing edges.
+\end{lemma}
+
+\begin{proof}
+First choose $h_0$ shifts $a_j$ on the binary $64$-cube, using XOR.
+A transition from $x$ chooses $j$ uniformly and goes to $x+a_j$
+with reverse label $j$, allowing loops and repetitions. Each character
+$(-1)^{v\cdot x}$ has eigenvalue
+$h_0^{-1}\sum_j(-1)^{v\cdot a_j}$. The characters form an orthogonal
+basis by cancellation. For independent uniform shifts and fixed
+nonzero $v$ these are averages of fair signs. For a sign $S$,
+$\E e^{uS}=\cosh u\le e^{u^2/2}$ by the series coefficients.
+The exponential moment at $u=1/16$ and its negative bounds failure
+of the absolute eigenvalue limit $1/16$ by
+$2e^{-h_0/512}=2e^{-128}$. The sum over all nonconstant characters
+is less than one. Choose the first tuple of shifts in a fixed order
+passing every integer comparison. This search is a finite constant
+independent of $k$. Denote the resulting multigraph by $H_0$.
+
+Represent a regular undirected multigraph by an involution on
+vertex-port pairs, giving both the next vertex and the return
+port. The square uses two ordered ports and returns the reverse
+ports in reversed order. Its normalized transition is the squared
+one. Start with $G_1=H_0^2$ of degree $D_0$ on $M$ vertices. Suppose
+$G_j$ has degree $D_0$ on $M^j$ vertices and mean-zero transition
+norm at most $1/2$, true initially. Its square has $M$ ports per
+vertex. Use the zig-zag product on these vertex-port pairs. Make
+one $H_0$ step on the port, take the rotation $R$ of $G_j^2$, then
+make another $H_0$ step on the resulting port. The two $H_0$ labels
+are the new port, with the reversed pair for the return. Thus
+$G_{j+1}$ has $M^{j+1}$ vertices and degree $D_0$.
+
+If $T$ is the port step and $\Pi$ projects on vectors constant in
+each port set, the transition is $TRT$ and $\norm{T-\Pi}\le1/16$.
+On the port-constant subspace $\Pi R\Pi$ is the transition of
+$G_j^2$ under normalized constant extension. All summands preserve
+the mean-zero space. Expanding $T=\Pi+(T-\Pi)$ gives there
+\[
+ \norm{TRT}\le 1/4+2/16+1/256<1/2 .
+\]
+Construct the tables successively. The sum of the table sizes is
+polynomial in $k$ with these fixed constants.
+
+With final normalized transition $P$, $|S|=a\le k/2$ and
+$f=\mathbf 1_S-a/k$, the number of crossing ports leaving $S$
+in counting measure is
+\[
+ D_0\langle f,(\Id-P)f\rangle
+       \ge(D_0/2)a(1-a/k)\ge D_0a/4 .
+\]
+Deleting loops and merging parallel edges costs a factor at most
+$D_0$ for this count. Add the path and cyclic distance-two edges,
+increasing degree by at most four. If the nonpath count is odd,
+add the first missing pair. There is one since $k\ge M>D_0+5$.
+The degree is at most $D_0+5\le\Delta$ and every vertex has a
+nonpath neighbor.
+\end{proof}
+
+
+\subsection{A literal verifier for the graph}
+
+Add the two fixed three-site gates
+\[
+ U_{\rm odd}=H(y)\Lambda_0,\qquad U_{\rm even}=\Lambda_0 H(y),\qquad
+ \Lambda_0=\ket{0}\bra{0}_y\otimes\mathrm{CZ}
+                     +\ket{1}\bra{1}_y\otimes\Id
+\]
+on $y$ and the indicated edge endpoints. The rightmost factor acts
+first. For a tuple $z$ let $G(z)$ take the nonpath edges in
+lexicographic order, alternating these gates starting odd. Use
+the chronological word
+\[
+ \begin{gathered}
+ F(A),\ F(B),\ G(A),\ G(B),\\
+ G(A)^{-1},\ G(B)^{-1},\ F(A)^{-1},\ F(B)^{-1}
+ \end{gathered}
+\]
+followed by exactly the same marked tail.
+
+With $y=0$ the odd gate applies its CZ and puts $y$ in plus.
+The next gate restores zero before applying its CZ. This holds on
+arbitrary tuple input with a reference, so the even number of
+nonpath edges gives their product of phases with $y$ returned to
+zero. The inverse has the corresponding action on the same sector.
+At the cut after $G(B)$ both tuples carry independent copies of
+the graph state of the cut-spectrum lemma, and $y=0$. Each inverse
+sweep meets its needed sector. All initial bits are zero again before
+the tail. The rejecting center and common full accepting ray therefore
+persist, including after the measured identities and actual fixed
+amplification.
+
+All the path and tail adjacency tests still apply. At the two
+path-to-graph boundaries in the forward and inverse directions a
+swap and a graph gate on the other tuple put plus at different sites
+on zero input. Adjacent graph gates have distinct endpoint pairs,
+including the junctions of the inverse sweeps. On all-zero extras
+both restrict to $H(y)$, forcing any interchange phase to be one.
+Give the two ends of one pair value one and all other extras zero.
+Only one CZ sign is now negative even if the pairs meet at a vertex.
+One gate on $y$ acts by $H(-Z)$ or $(-Z)H$ and the other by $H$.
+The orders differ because $HZH=X\ne Z$. This covers both inverse
+gate types as well. Again the literal unpadded center has no first
+projectively commuting adjacent interchange.
+
+\begin{theorem}[All bipartitions and groups]
+\pin{C874} At the cut after $G(B)$, let $u$ count the $A$ positions
+on one shore of an arbitrary bipartition. The largest squared Schmidt
+coefficient is at most
+\[
+ 2^{-c_0\min(u,k-u)} .
+\]
+The same holds for $B$. If groups contain altogether $R\ge1$ extra
+names and each group has size at most $R/4$, then the squared overlap
+of a normalized rank-$\le\chi$ sum of products over these groups
+and an unrestricted remainder is at most
+$\min(1,\chi\,2^{-c_0 R/8})$. This includes mixtures and, at
+$\chi=1$, the simultaneous pure-projection test.
+\end{theorem}
+
+\begin{proof}
+In the crossing graph of $A$ choose an edge and discard all edges
+incident to any neighbor of either endpoint. At most $2\Delta^2$
+edges are discarded per choice. Continue until empty. The chosen
+endpoints induce an identity minor in the binary crossing matrix,
+because an endpoint adjacent to a previous choice could not survive.
+Expansion and the spectral lemma give rank at least
+$\min(u,k-u)/(8\Delta^2)$. Tensoring with an independent state on
+other positions multiplies the squared Schmidt coefficients by
+numbers at most one. The argument is symmetric in $A,B$, and applies
+inside one amplified copy with its other work.
+
+Choose the tuple supplying $R'\ge R/2$ grouped positions. Accumulate
+whole groups until the count from this tuple first reaches $R'/4$.
+Each adds at most $R'/2$, so the total is at most $3R'/4$.
+Both shores therefore contain at least $R'/4\ge R/8$ positions of
+the chosen tuple. Leave the remainder on the other shore. The support
+projection proof for the two paths now gives the stated bounds.
+\end{proof}
+
+\subsection{Serial emissions and tensor contractions}
+
+\begin{theorem}[Memory at the graph cut]
+\pin{C874} Consider a preparation with no preshared entanglement
+that emits final blocks in any order and never acts again on an
+emitted block. Each emission has at most $k/3$ of the $A$ positions.
+If at most $m_0$ qubits of quantum memory are carried between emissions,
+the overlap or pure-target expectation is at most
+\[
+ \min(1,2^{m_0-c_0 k/3})
+\]
+where overlap for pure states is squared. This permits fresh work
+within a step, classical adaptation of the order and probabilities,
+measurement and postselection, with the conditions holding on every
+branch.
+\end{theorem}
+
+\begin{proof}
+Refine the channels by Kraus choices, mixed starting states by
+pure choices and end discards by product-basis projections. On
+a branch with all public and refined outcomes fixed, every operation
+and each emitted set is definite. At the first emission boundary
+where at least $k/3$ of $A$ has left, at most $2k/3$ has left.
+This is a true inter-step boundary. The conditional vector has
+Schmidt rank at most $2^{m_0}$ across emitted and remaining systems,
+since every quantum system carrying information forward counts as
+memory. New product systems and later linear maps on the remaining
+side cannot increase the rank across this cut. The spectral estimate
+applies to every partition and hence to this branch-dependent one.
+Average the uniform bound over all retained branches, also after
+conditioning on success. The same reasoning uses integrals for
+general classical outcomes.
+\end{proof}
+
+Thus positive constant overlap requires linear quantum memory in $k$.
+A coherent choice of ordering outside the charged memory or a later
+interaction with an emitted position is outside this model.
+
+\begin{theorem}[Cost over a tree of cuts]
+For the same target use a finite tensor-contraction tree of maximum
+degree three, with physical outputs grouped at leaves, each containing
+at most $q\le k/3$ positions of $A$. If a normalized pure output has
+squared overlap at least $\delta>0$, its edge dimensions satisfy
+\begin{align*}
+ \max_e\log_2\chi_e &\ge c_0 k/3-\log_2(1/\delta),\\
+ \sum_e\log_2\chi_e &\ge c_0 k\log_3(k/q)-2k\log_2(1/\delta).
+\end{align*}
+For a circuit of gates of arity at most three from a product over
+these leaf blocks, the sum over gates of the number of tree cuts
+straddled is at least half of the second right-hand side. This
+allows product ancillas at leaves and final discards.
+\end{theorem}
+
+\begin{proof}
+Cutting edge $e$ expresses the state as at most $\chi_e$ products.
+With $u_e$ the smaller count of $A$ on its two sides, the spectral
+bound gives
+\[
+ \log_2\chi_e\ge c_0u_e-\log_2(1/\delta).
+\]
+Take the minimal subtree of leaves of positive $A$ count and suppress
+degree-two vertices. Choose a different representative original edge
+on each contracted path. The removed positions cannot change $u_e$.
+There are at most $k$ remaining leaves, of weights $a_j\le q$
+summing to $k$, and fewer than $2k$ remaining edges.
+
+Choose a weighted centroid by moving into a component of weight
+greater than $k/2$ whenever one exists. The reverse component
+then has weight less than $k/2$, so there is no backtracking and
+the procedure stops. A leaf cannot be this centroid. Of its at most
+three components all weigh at most $k/2$ and one weighs at least
+$k/3$, proving the maximum bound. Root at the centroid. The smaller
+weight on every edge is its descendant weight. If $d_j$ are the
+resulting leaf depths, the representative sum of $u_e$ is
+$\sum_j a_jd_j$. Dividing mass between three possible children
+at each vertex gives $\sum_j 3^{-d_j}\le1$. By convexity,
+\[
+ 3^{-\sum_j a_jd_j/k}
+       \le\sum_j(a_j/k)3^{-d_j}\le q/k .
+\]
+This gives the weighted depth lower. Sum the edge inequalities
+only on representatives to control the total error, using
+nonnegativity of all omitted log dimensions.
+
+For gates, if $g_e$ straddle a fixed cut the operator expansion
+in four matrix units gives rank at most $4^{g_e}$. Product ancillas
+and projections of discarded positions preserve this bound.
+For mixed output at least one projected pure branch attains the
+target overlap, and that same branch works on all representative
+cuts. Replace $\log_2\chi_e$ by $2g_e$ and double count the
+gate-edge incidences.
+\end{proof}
+
+These are bounds on preparation of the actual state at the designated
+cut. They do not charge a method that uses a different state or never
+forms the emitted blocks.
+
+
+\subsection{The two stars under the paid rules}
+
+\pin{C872, C874} We now use the literal words. The graph example
+retains the entire fixed catalogue actions, and neither example
+allows reassociation. Their conclusions below concern the listed
+algorithms on these supports.
+
+\notehead{Why whole-label release fails}
+In either example take the part containing the first use of an
+extra name in one copy. Suppose no part touches $k$ or more extras
+in that copy. For a first $A$ use the part cannot reach the next
+sweep touching $A$, since it would have to contain all of $F(B)$.
+For a first $B$ use in the path example it cannot reach the inverse
+$B$ sweep because the inverse $A$ sweep intervenes. For a first
+$B$ use in the graph example it cannot reach $G(B)$ because
+$G(A)$ touches all $k$ of $A$, by the added cyclic edges.
+The part cannot reach the next copy either.
+
+If the part ends within the relevant forward path sweep, the already
+touched tuple names are untouched from that endpoint until the
+sweep completes. Their joint marginal is the path marginal.
+Equivalently use the prefix path with active endpoint $y$.
+The other tuple and any independent copies are separate. If the
+part ends after this forward sweep and before the next use of that
+tuple, its entire path is already an independent factor. In either
+case every subset of the part's extras containing the first-use name
+has a marginal with largest eigenvalue at most $1/2$. Its factor
+on this tuple is a nonempty proper subset of the path, and any
+independent factors have norm at most one.
+
+A certified \pin{C867} return would enforce a pure factor on this
+actual initialized execution by composing the maps on the actual
+external inputs. The allowed parts meet the size restriction since
+$\max(3,\lfloor\log_2 n\rfloor)<k$ eventually. Thus no extra name
+is admissible on any allowed partition. The argument even excludes
+joint entangled pure outputs on subsets of a part's tracked extras
+when each tracked label is assigned at every part using it, only
+those tracked extras are released, and the pure factors must occur
+at the part ends with no further intervention. This uses the first
+use of each name. A permission to release only at hand-picked later
+cuts would have different premises. Likewise the quantitative
+overlap bounds concern the specified simultaneous cut.
+
+\notehead{The first simplifier}
+Every gate touches $y$, so the backward scan of \pin{C864} keeps
+everything. All extras occur at least three times, only in junctions.
+Each run on $y$ has at most one unary gate. For the path any two
+successive uses of one extra enclose a full sweep on the other tuple.
+For $B$ between its inverse and tail uses this is the tail on $A$.
+For the graph there can be nearby repeated uses, but \emph{all}
+uses of any one extra still enclose a full sweep touching all $k$
+other labels.
+
+In either case an interval containing every use of some extra and
+having at most $b$ boundary names would contain all uses of at least
+$k-b$ of the other tuple. At the central cut these private initialized
+names are live, exceeding $c\lceil\log_2(2N)\rceil$ eventually.
+If no extra is wholly included, all touched extras are boundary
+names. Each occurs at most $2\Delta+3$ times, allowing every graph
+edge and inverse. There are at most $b(2\Delta+3)$ junctions and
+at most one more unary gate than junctions. The resulting length
+is less than $2^{40}(b+1)$, below even the minimum $C_0$ for this
+$b$. Thus every allowed partition makes no saving on the center
+or on any marked substitution. The separate gatewise Clifford
+calculation of \pin{C875} on the path example illustrates why
+the name of the simplifier matters here.
+
+\notehead{Temporary allocations and stationary read price}
+The path word has $12k$ gates. The graph word adds $O(k)$ gates
+because of the fixed degree. The $2k+1$ positions and explicit
+addresses give $N=\Theta(k\log k)$ throughout each star.
+The original fixed enlargement, actual identities, replication and
+majority and final padding give $L,w=\Theta(k)$ and
+$m,h=\Theta(\log k)$. The physical trigger holds eventually since
+$2k+1>\lceil\log_2 L\rceil$. For \pin{C860} every level collectively
+touches at least $2k$ extras and at most $3L$ names counted across
+blocks. Hence $Ll=\Theta(k\log k)=\Theta(N)$. The same holds for
+\pin{C864} as printed and the empty allocation in \pin{C867}.
+
+For \pin{C863, C870} a single assignment must contain all uses of
+the name. Their span is $\Omega(k)$ for each extra of each copy.
+As $L=\Theta(k)$, every assignment of such a name is at bounded
+depth. At all greater depths the name is external at each touched
+block. Thus at each of $m-O(1)$ levels the sum of $N(v)$ is at
+least $2k$, still at most $3L$. Again $Ll=\Theta(N)$.
+
+For the stationary \pin{C863} construction it remains to estimate
+$J_{\rm read}$. A split $y_0$ data instruction reads $A(v)$ at an
+owner exchange or $A(u)$ for a child $u$ at the final exchange.
+Only the assigned depths and their predecessors can contribute.
+There are $O(1)$ such depths, including the bounded number of other
+measured-copy and amplification names, each with at most one
+assignment. To include the early profile change write $H=2+ds$
+in the physical notation. Smoothing gives
+$z_u/z_v\in[r^{-2},r^2]$ for children. Thus
+$(dr)^i/(L^2 z_v)$ increases by at least $d/r$ on descent.
+The maximum defining $\beta_v$, even across the break after
+$a+10$, is at most $H^{1026}(dr)^i/(L^2 z_v)$. Hence at depth $i$
+\[
+ \sum_{S'\text{ at }i}\beta_{v(S')}D_{v(S')}^2
+ \le t H^{1026}\left[D_v^2/(\delta_i^2 z_v)\right]_i
+ =O(t H^{1026}),
+\]
+using $t/d^i$ switches per block, $D_v\le12\delta_i\theta_v$ and
+$z_v\ge\theta_v$. The summable selector multipliers give at most
+a fixed multiple of $\Lambda$ times this before the split. Thus
+\[
+ J_{\rm read}=O(\Lambda stH^{1026})=o(tm),
+\]
+since $\Lambda$ is bounded, $s=O(H)$ and $H^{10000}\le m+2$.
+Likewise $ts^2=o(tm)$. This proves the stationary one-graph cost
+$\Theta(tm)$ with the entire read premium. The same order follows
+directly for the other stated choices.
+
+\notehead{Actual terminal scales}
+Use each candidate's recomputed $l$ and the physical formulas in the
+preceding chapters. With the true $\beta$ loss inside \pin{C478},
+then the \pin{C444} lift and both \pin{C482} v2 output deletions
+and changed links, use the least dyadic $B_3$ making
+$P_3\ge nm^{22040}$. These give
+\[
+ W=\Theta(P_3tm),\qquad T_3=P_3t/(L^2l),\qquad
+ Q=W/T_3=\Theta(N^2).
+\]
+The native NO floor is $5\eta T_3/8$, all-input upper $4T_3$
+and YES trial at most $\eta2^{-n}T_3/1024$ from $X_3\ge nm^8/128$.
+Add the zero-price pin, common rail and single positive correction
+at $\eps=\eta2^{-n}/(1024Q)$. This gives NO at least $\eta/(2Q)$,
+all-input upper $5/Q$ and YES trial at most $\eta2^{-n}/(64Q)$.
+Thus the true center minimum is $\Theta(N^{-2})$. Both counts are
+$O(P_3tLm^2)$ at arity at most $2048$. Even rescaling the one-graph
+price by $l/h$ to the old raw floor leaves it of order $tm$.
+
+The calibrated \pin{C831} divisor is separately $\Theta(N^2)$ on
+these words. For the maximum choice among the indicated admitted
+alternatives and \pin{C831}, the selected scale satisfies
+$1\le d_{\rm sel}/d_B=O(1)$. The \pin{C869} restart with common
+original entry, first correction and sampling law uses the selected
+list from step two. Thus the extra stop count over \pin{C832} is
+$\log_{1879/250}(d_{\rm sel}/d_B)+O(1)=O(1)$ and nonnegative.
+The terminal NO order is $\Theta(d_{\rm sel})$ and the one YES
+upper is $O(2^{-2N}d_{\rm sel})$.
+
+\notehead{What a measured record can test}
+Fix all-mobile \pin{C867} with the original candidate set and
+tag-independent position order. No extra is tracked anywhere on
+either star. All controls, real programs, external positions,
+widths, prices and private calculations agree within the star.
+Use the common initialized input and the complete accepting output
+ray including majority scratch in the two alternatives of the
+\pin{C850} progress trial on the center, using the inverse full
+computation for the latter. The length
+$D_{\rm tot}=2r\sum_v A_v^{\rm act}=\Theta(N)$ gives at most
+$\pi^2/(8D_{\rm tot}^2)$ on each changing data comparison.
+Unmarked old movements vanish, the early queries disappear, and the
+remaining $Y$ means are at most $e^{-X_3}$. Adding $2\eps$ per
+corrected effect preserves the simultaneous $O(N^{-2})$ bound.
+
+At a measured nonpayload word the extreme waits carry the same
+pure joint residents as on the designated accepting traversals.
+Trace out the other payload. The early answers are functions of
+the word, final failures vanish, and the conditional histories
+agree including the equality checks, coherent private scratch,
+calibration and rail. For a tracked added effect $i$ denote its
+common expectation by $v_i$ and normalized center price by $p_i$.
+Require at least $l_{\rm match}$ matches each, injections within
+each neighbor, $p_i\le D_{\rm match}p_{ji}$ for matched normalized
+price $p_{ji}$, and designated trial cost at most $a_\star$ on
+each neighbor. Then
+\[
+ l_{\rm match}\sum_i p_i v_i\le 2k D_{\rm match}a_\star .
+\]
+Arbitrary nonnegative repricing of the old effects has normalized
+mass at most one. Paying the normalized exception cost $x$ on
+this same trial gives the center upper
+\[
+ O(N^{-2})+x+2k D_{\rm match}a_\star/l_{\rm match}.
+\]
+This is the conditional \pin{C847} comparison. Unrelated YES
+minimizers or new operations examining other payload need not
+supply it. Neither a preparation lower bound nor this record test
+proves a limit on general encodings.
+

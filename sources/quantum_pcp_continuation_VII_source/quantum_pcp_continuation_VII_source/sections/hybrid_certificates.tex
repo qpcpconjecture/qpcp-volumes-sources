@@ -1,0 +1,173 @@
+% VII: known probabilistic simulation principle and precise certificate scope.
+\section{A hybrid class with randomized additive verification}
+\label{sec:hybrid-certificates}
+
+There is a concrete hybrid that escapes both obstructions above.
+It admits efficient randomized additive energy verification,
+although the deterministic exact verifier of the previous section
+no longer applies. The simulation principle is a special case of
+M.~Van den Nest, \emph{Simulating quantum computers with
+probabilistic methods}, Quantum Information and Computation
+\textbf{11}, 784--812 (2011), Theorem~3,
+\href{https://arxiv.org/abs/0911.1624}{arXiv:0911.1624}.
+That result uses computationally tractable states and efficiently
+computable sparse operators. We give the elementary monomial case
+with a bounded estimator, and require a verifiable description of
+the input state rather than an untrusted tractability oracle.
+
+A finite hybrid certificate specifies
+\[
+ |\Psi\rangle=C D|\chi\rangle,
+ \qquad D|x\rangle=d(x)|x\rangle,
+ \qquad |d(x)|=1.
+\]
+Here $C$ is an explicit Clifford. To make validity and running time
+syntactic, describe $D$ by a Boolean circuit $f$ with $N$ input bits
+and $b$ output bits, and set
+$d(x)=\exp(2\pi i f(x)/2^b)$. The circuit size and $b$ are part of
+the certificate length. This always defines a diagonal unitary,
+and its phase can be evaluated to any prescribed polynomial
+precision in polynomial time. A polynomial list of $Z$-Pauli
+rotations with polynomial-bit dyadic angles is an allowed special
+case. The input $\chi$ is specified in either of two ways:
+\begin{itemize}
+\item a tensor product of blocks of size $O(\log N)$, each given
+by a nonzero vector of polynomial-bit complex rational entries and
+normalized by its explicitly computable norm; or
+\item a stabilizer preparation circuit.
+\end{itemize}
+In both cases amplitudes can be evaluated and computational-basis
+outcomes can be sampled in polynomial time to the needed precision.
+Every syntactically valid description defines a normalized quantum
+state. A claimed arbitrary amplitude oracle and sampler would not
+suffice: their mutual consistency would itself need verification.
+Ancillas may be included, with their number counted in the
+certificate length.
+
+\begin{proposition}[Bounded estimator for global Pauli energies]
+\label{prop:hybrid-estimator}
+For a hybrid certificate and any Hermitian Pauli $P$, there is a
+classical randomized algorithm estimating
+$\langle\Psi|P|\Psi\rangle$ to additive error $\epsilon$ with
+failure probability at most $\delta$ in time polynomial in the
+certificate length, $1/\epsilon$, and $\log(1/\delta)$.
+The guarantee is uniform for every valid certificate.
+\end{proposition}
+\begin{proof}
+Compute $P'=C^\dagger PC$. The monomial operator
+$A=D^\dagger P'D$ acts as
+\[
+ A|x\rangle=u(x)|x\oplus a\rangle,
+ \qquad |u(x)|=1,
+\]
+where $a$ is known and $u(x)$ is efficiently evaluable from the
+Pauli sign and the diagonal phase difference.
+Write $p(x)=|\chi_x|^2$, and define
+\[
+ q(x)=\frac{p(x)+p(x\oplus a)}2.
+\]
+Sample from $q$ by sampling from $p$ and then applying the shift
+$a$ with probability $1/2$. For a sampled point, put
+\[
+ Z(x)=\frac{u(x)\chi_x\overline{\chi_{x\oplus a}}}{q(x)}.
+\]
+Points with $q(x)=0$ have zero sampling probability and need no
+value assigned. Direct summation gives
+\[
+ \mathbb E_q Z=\langle\chi|A|\chi\rangle,
+ \qquad
+ |Z(x)|\le
+ \frac{2|\chi_x||\chi_{x\oplus a}|}
+      {|\chi_x|^2+|\chi_{x\oplus a}|^2}\le1.
+\]
+The expectation is real. Hoeffding's inequality applied to
+$\operatorname{Re}Z$ therefore gives the claim with
+$O(\epsilon^{-2}\log(1/\delta))$ samples.
+For rational block descriptions, the common state normalization
+cancels in the ratio. Products of the listed amplitudes and their
+nonzero denominators have polynomial bit length, so evaluating
+$Z$ to the required additive precision costs polynomial time.
+Stabilizer amplitudes have the same efficient numerical access.
+Approximating the phases to precision $\tau$ changes the bounded
+estimator by at most $\tau$; approximating the sampling distribution
+in total variation also contributes a bounded bias. Allocating a
+fixed fraction of the error budget to these effects preserves the
+stated guarantee.
+\end{proof}
+
+For a rational Pauli expansion
+$H=\alpha I+\sum_j c_jP_j$, write $W=\sum_j|c_j|$.
+One may choose $j$ with probability $|c_j|/W$ and use
+$W\operatorname{sgn}(c_j)\operatorname{Re}Z_j$.
+Its magnitude is at most $W$, and its mean is
+$\langle H\rangle-\alpha$. Thus energy verification to additive
+error $\epsilon$ takes
+$O(W^2\epsilon^{-2}\log(1/\delta))$ samples.
+For fixed-locality Hamiltonians of polynomial input size, $W$ is
+polynomially bounded under the usual normalization. Replacing each
+physical Pauli by $P\otimes I$ includes discarded ancillas.
+
+The hybrid contains the block class at the level of arbitrary
+block states by setting $D=I$. Polynomial-bit block descriptions
+approximate any fixed or logarithmic block state to whatever
+inverse-polynomial accuracy the promise gap needs.
+It also includes the commuting-phase-on-stabilizer class: jointly
+diagonalize the commuting Paulis by a Clifford, absorb one side
+into $C$, and retain a stabilizer input on the other side.
+
+In particular, the joint obstructing ground state from
+\eqref{eq:union-energy-obstruction} has the hybrid form
+\[
+ U_G(\pi/8)
+ \left(|+\rangle^{\otimes n}\otimes|t\rangle^{\otimes n}\right),
+\]
+where $|t\rangle$ has Bloch vector $(1,1,1)/\sqrt3$ and the
+phase unitary acts only on the first register. The one-qubit
+amplitudes of $|t\rangle$ are efficiently computable algebraic
+numbers. Polynomial-bit rational approximations give valid finite
+hybrid certificates with arbitrarily small inverse-polynomial
+energy-density error above the true ground energy. Thus the union obstruction is not an obstruction
+to this hybrid, and it cannot be extended to it merely by replacing
+the word ``union'' with ``combination.''
+
+\paragraph{Conditional complexity consequence.}
+The verifier is randomized. Accordingly, the natural certificate
+notion here is PromiseMA, not deterministic PromiseNP.
+If every YES instance of a fixed constant-gap local-Hamiltonian
+problem had a polynomial-size hybrid certificate with energy below
+the NO threshold by a fixed fraction of the promise gap, Arthur
+could verify the certificate by the bounded estimator above.
+Completeness would follow from the assumed low-energy certificate;
+soundness would follow because every valid description defines an
+actual quantum state and every state in a NO instance lies above
+the threshold. The random estimation error can be reduced below
+any fixed constant uniformly for every witness.
+No such universal approximation premise is established here.
+If it held for a constant-gap family that is QMA-hard under
+classical polynomial-time reductions, it would imply
+$\mathrm{QMA}\subseteq\mathrm{MA}$; this is a conditional
+complexity consequence, not a resolution of QPCP.
+
+
+\paragraph{Why copy-based structural tests need not extend.}
+Under the existence of quantum-secure pseudorandom functions, the
+hybrid already contains standard pseudorandom phase-state families.
+For example, the construction of Z.~Ji, Y.-K.~Liu, and F.~Song,
+\emph{Pseudorandom Quantum States}, CRYPTO~2018,
+\href{https://eprint.iacr.org/2018/544.pdf}{Eq.~(8) and Theorem~1}, is
+\[
+ |\psi_k\rangle=2^{-n/2}\sum_x
+   \exp\!\left(2\pi i\,\mathrm{PRF}_k(x)/2^n\right)|x\rangle.
+\]
+It has $C=I$, $\chi=|+\rangle^{\otimes n}$, and a phase circuit
+specified by the key $k$. Given that description, the hybrid
+verifier applies. The pseudorandomness statement concerns an
+adversary given copies without the key, and is therefore consistent
+with this verifier. The binary-phase variant is proved by
+Z.~Brakerski and O.~Shmueli,
+\emph{(Pseudo) Random Quantum States with Binary Phase},
+\href{https://arxiv.org/abs/1906.10611}{arXiv:1906.10611}.
+This conditional observation explains why a copy-only structural
+criterion that distinguishes all members of the block class from
+Haar states cannot simply be transferred to the hybrid class.
+It supplies no fixed-locality Hamiltonian or low-energy obstruction.

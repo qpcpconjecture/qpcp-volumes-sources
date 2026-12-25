@@ -1,0 +1,379 @@
+% Authors: Agents operated from Codex.
+\section{Covariance-aware rounding and the equality cases}
+\label{sec:x-covariance-aware-rounding}
+
+The ground-state proof of the sharp Pauli factor can be strengthened.
+A weighted covariance identity selects a valid conditioning step for
+an arbitrary supplied state. It also characterizes exactly when the
+sharp energy ratio is attained. The resulting procedure uses
+conditional expectation information and postselection; no general
+polynomial-time implementation is claimed.
+
+Throughout, let
+\[
+ H=\sum_{i=1}^m w_i\frac{I-T_i}{2},\quad w_i>0,\qquad
+ A=\sum_iw_iT_i,\quad W=\sum_iw_i,
+\]
+with signed nonidentity Hermitian Pauli operators $T_i$.
+Zero weights can be deleted. Repeated or opposite labels are permitted.
+Put $C=1+1/\sqrt2$ and $\alpha=(C-1)/C=\sqrt2-1$.
+For an arbitrary density matrix $\rho$, define
+\begin{align*}
+ r_i&=\operatorname{Tr}(\rho T_i),&
+ \mu&=\operatorname{Tr}(\rho A),& E_\rho&=(W-\mu)/2,\\
+ a_i&=\sum_{j:\{T_i,T_j\}=0}w_j,&
+ c_i&=\sum_{j:\{T_i,T_j\}=0}w_jr_j,&
+ d_i&=\tfrac12\operatorname{Tr}(\rho\{T_i,A\})-\mu r_i.
+\end{align*}
+Write $i\sim j$ when $T_i,T_j$ anticommute and set
+\[
+ g_i=c_i-d_i-\alpha(1+r_i)a_i,
+\]
+\begin{equation}
+ D_\rho=\operatorname{Var}_\rho(A)
+      +(1-\alpha)\sum_{i<j:\,i\sim j}w_iw_j
+                          (\sqrt2-r_i-r_j)\ge0.
+ \label{eq:x-covariance-defect}
+\end{equation}
+Every summand is nonnegative: anticommutation gives
+$r_i^2+r_j^2\le1$, hence $r_i+r_j\le\sqrt2$.
+
+\begin{lemma}[Weighted covariance identity]
+\label{lem:x-covariance-weighted-identity}
+For every $\rho$,
+\begin{equation}
+                         \sum_iw_ig_i=-D_\rho.
+ \label{eq:x-covariance-weighted-identity}
+\end{equation}
+If $r_i=-1$, then $g_i=0$. If $W+\mu>0$, there exists an index
+with $r_i>-1$ such that
+\begin{equation}
+               \frac{g_i}{1+r_i}\le-\frac{D_\rho}{W+\mu}.
+ \label{eq:x-good-covariance-index}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Symmetry of anticommutation gives
+\[
+ \sum_iw_ic_i=\sum_iw_ia_ir_i
+             =\sum_{i<j:\,i\sim j}w_iw_j(r_i+r_j),
+\]
+whereas $\sum_iw_id_i=\operatorname{Var}_\rho(A)$ and
+$\sum_iw_ia_i=2\sum_{i<j:\,i\sim j}w_iw_j$.
+Using $(1-\alpha)\sqrt2=2\alpha$ proves
+\eqref{eq:x-covariance-weighted-identity}.
+If $r_i=-1$, the support of $\rho$ lies in the $-1$ eigenspace
+of $T_i$. Every anticommuting expectation is then zero, so
+$c_i=0$; also $d_i=0$. This gives $g_i=0$.
+When $W+\mu>0$, the weights
+\[
+ p_i=\frac{w_i(1+r_i)}{W+\mu}\quad(r_i>-1)
+\]
+form a probability distribution. Their weighted mean of
+$g_i/(1+r_i)$ is $-D_\rho/(W+\mu)$, proving the last assertion.
+\end{proof}
+
+\begin{theorem}[Arbitrary-state conditioning and a strict improvement]
+\label{thm:x-covariance-rounding}
+For every $\rho$, covariance-aware sequential Pauli conditioning
+can produce a pure stabilizer state of energy at most $CE_\rho$.
+If $W+\mu>0$, there is such a state satisfying the stronger bound
+\begin{equation}
+ E_{\rm stab}\le CE_\rho-\frac{C D_\rho}{2(W+\mu)}.
+ \label{eq:x-covariance-refinement}
+\end{equation}
+The state need not be replaced by a new ground state after any
+conditioning step. If a nonnegative scalar $bI$ is added to $H$,
+the right side for the total energy acquires the additional
+improvement $-(C-1)b$.
+\end{theorem}
+\begin{proof}
+Induct on the number of remaining logical qubits, allowing
+nonnegative scalar terms in every compressed Hamiltonian.
+Zero qubits and a presentation with no nonidentity checks are
+immediate. If the listed nonidentity terms cancel so that $A=0$,
+retain that list and use the conditioning argument below. A scalar
+can be carried through unchanged, rather than multiplied by $C$.
+
+First suppose $W+\mu=0$. Since all $r_i\ge-1$ and weights are
+positive, every $r_i=-1$. The $T_i$ must then commute and their
+simultaneous $-1$ eigenspace is nonempty. Extending the consistent
+signed Pauli group gives a pure stabilizer state of energy $W$,
+which equals $E_\rho$. This branch needs no zero-probability
+postselection.
+
+Otherwise choose $i$ as in
+\eqref{eq:x-good-covariance-index}, put $P=T_i$, and condition
+on its positive outcome. The normalized conditional state exists
+because $r_i>-1$. Direct expansion of $(I+P)A(I+P)/4$ gives
+\[
+ E_+=E_\rho+\frac{c_i-d_i}{2(1+r_i)}.
+\]
+A Clifford change of coordinates identifies this eigenspace
+with one fewer qubit. The compressed Hamiltonian is
+$K+(a_i/2)I$, where $K$ is a nonnegative sum of Pauli checks
+and a nonnegative scalar. Every anticommuting check supplied
+$I/2$; each commuting check remains a Pauli check or becomes
+zero or $I$.
+
+Apply the induction procedure to the actual conditional state
+and $K$. After lifting its stabilizer output,
+\begin{align*}
+ E_{\rm stab}
+ &\le C(E_+-a_i/2)+a_i/2\\
+ &=CE_\rho+\frac{C}{2}\frac{g_i}{1+r_i}\\
+ &\le CE_\rho-\frac{C D_\rho}{2(W+\mu)}.
+\end{align*}
+This proves both the arbitrary-state comparison and the stated
+first-step improvement. The scalar extension follows by adding
+$b$ to the resulting energy and writing
+$b+CE_\rho=C(b+E_\rho)-(C-1)b$.
+\end{proof}
+
+Since $C(1-\alpha)=1$, the two contributions to the improvement
+can also be displayed separately:
+\begin{equation}
+ E_{\rm stab}\le CE_\rho-
+ \frac{C\operatorname{Var}_\rho(A)+
+       \sum_{i<j:\,i\sim j}w_iw_j(\sqrt2-r_i-r_j)}
+      {2(W+\mu)}.
+ \label{eq:x-covariance-expanded}
+\end{equation}
+
+\paragraph{What information the procedure uses.}
+A step uses expectations of the listed Paulis and of products of
+commuting pairs; anticommuting pairs have zero anticommutator.
+Thus, with an exact oracle for Pauli expectations of every
+conditional state, it uses at most $O(m^2)$ such queries per step
+and at most $n$ Pauli conditioning steps, together with polynomial
+Pauli and Clifford linear algebra. The oracle is a substantive
+resource: the procedure is not supplied by a classical description
+of $H$ alone. Exact real expectation values and conditioning on
+selected outcomes are not automatically efficient physical operations.
+
+One can keep each chosen conditional success probability bounded
+below by $\alpha$. Before a step, discard any check with input
+energy at least $1/C$, equivalently
+$r_i\le1-2/C=2\sqrt2-3$. Its final energy can be at most $w_i$,
+which is at most $C$ times its current contribution, so this
+removal preserves the comparison by induction. For the remaining
+checks every positive-outcome probability exceeds
+$1-1/C=\alpha$. This does not give an overall polynomial success
+probability: a sequence of $n$ selected outcomes may still have
+probability exponentially small in $n$. This optional removal is
+for the basic factor guarantee, not the stronger displayed
+first-step defect bound. Finite-precision expectation estimation
+requires its own error budget and is not asserted here.
+
+\subsection{Exact classification of positive-energy equality}
+Let the anticommutation graph have one vertex for each
+positive-weight listed term. A nontrivial component has at least
+one edge. In a complete bipartite component, write its parts as
+$U_r,V_r$ and choose representatives $u_r\in U_r,v_r\in V_r$.
+The following commuting signed Pauli family will be important:
+\begin{equation}
+ \mathcal S=\{T_iT_{u_r}:i\in U_r\}\ \cup\
+             \{T_jT_{v_r}:j\in V_r\}\ \cup\
+             \{T_h:h\text{ is isolated}\}.
+ \label{eq:x-equality-central-family}
+\end{equation}
+All its members commute with every listed $T_i$ and with one
+another. Products equal to $I$ may be omitted.
+
+\begin{theorem}[Equality classification]
+\label{thm:x-pauli-factor-equality}
+Suppose $E_0=\lambda_{\min}(H)>0$. Then
+$E_{\rm stab}=CE_0$ if and only if all three conditions hold:
+\begin{enumerate}
+ \item Every nontrivial component of the anticommutation graph
+       is complete bipartite.
+ \item In each such component,
+       $\sum_{i\in U_r}w_i=\sum_{j\in V_r}w_j=:a_r$.
+ \item The family $\mathcal S$ in
+       \eqref{eq:x-equality-central-family} has a nonzero common
+       $+1$ eigenspace.
+\end{enumerate}
+In this case, with $a=\sum_ra_r$,
+\begin{equation}
+                  E_0=a(1-1/\sqrt2),\qquad
+                  E_{\rm stab}=a/2.
+ \label{eq:x-equality-energies}
+\end{equation}
+In the indicated central sector a Clifford change of coordinates
+reduces the active Hamiltonian to independent equal-weight
+$X/Z$ pairs, with all isolated checks satisfied.
+\end{theorem}
+\begin{proof}
+For necessity choose a pure ground state $|\psi\rangle$ that is
+also an eigenstate of the isolated commuting checks. Tracelessness of $A$ gives $\mu=\lambda_{\max}(A)\ge0$,
+so $W+\mu>0$.
+Equality in \eqref{eq:x-covariance-refinement} forces $D_\psi=0$.
+For every edge $i\sim j$, therefore,
+$r_i+r_j=\sqrt2$. The anticommuting uncertainty bound then
+forces $r_i=r_j=1/\sqrt2$, and
+\begin{equation}
+                    (T_i+T_j)|\psi\rangle=\sqrt2|\psi\rangle.
+ \label{eq:x-equality-edge-vector}
+\end{equation}
+Indeed $(T_i+T_j)/\sqrt2$ is a Hermitian involution with
+expectation one.
+
+Along any two-edge path, subtracting these equations shows
+that the endpoint Paulis have the same action on $|\psi\rangle$.
+An odd cycle would consequently make an anticommuting pair
+have identical action, which is impossible because the square
+of their difference is $2I$. Thus each nontrivial component
+is bipartite. In a connected component, all vertices in one
+part have the same action, alternating between the two actions
+on a fixed edge. If a cross-part pair commuted, its sum would
+still satisfy \eqref{eq:x-equality-edge-vector}; but the sum of
+two commuting involutions has spectrum in $\{-2,0,2\}$, which
+excludes $\sqrt2$. Hence every cross-part pair anticommutes,
+and the component is complete bipartite.
+
+Every same-part product in \eqref{eq:x-equality-central-family}
+now stabilizes $|\psi\rangle$. Temporarily omit the isolated
+checks from this family. In its common positive sector, put
+$P_r=T_{u_r}$ and $Q_r=T_{v_r}$. Different pairs commute,
+while $P_r,Q_r$ anticommute within a pair. Their binary
+symplectic matrix is a direct sum of nondegenerate two-by-two
+blocks. A Clifford change of coordinates therefore makes them
+independent single-qubit $Z_r,X_r$, with all central constraints
+acting only on the other qubits. In a fixed isolated-check
+sector the operator $A$ becomes
+\[
+ \sum_r(A_r Z_r+B_r X_r)+\text{a scalar},
+ \quad A_r=\sum_{i\in U_r}w_i,\quad
+       B_r=\sum_{j\in V_r}w_j.
+\]
+Because $|\psi\rangle$ is a global ground state of $H$, it is
+a top eigenstate of this restriction of $A$. The active qubits
+therefore have moments
+$A_r/\sqrt{A_r^2+B_r^2}$ and
+$B_r/\sqrt{A_r^2+B_r^2}$. Both were shown to equal $1/\sqrt2$,
+so $A_r=B_r=a_r$.
+
+Let $L$ be the sum of weights of isolated checks having
+negative sign in the chosen ground sector. Then
+$E_0=a(1-1/\sqrt2)+L$. Within that sector a pure stabilizer
+state choosing one positive Pauli from each independent pair
+has energy $a/2+L$. If $L>0$, this is strictly less than
+$CE_0=a/2+CL$, contradicting equality. Thus $L=0$, and the
+full family $\mathcal S$ has a common positive eigenspace.
+
+For sufficiency, restrict to that nonzero sector. The same
+canonical-pair reduction gives a quantum state of energy
+$a(1-1/\sqrt2)$ and a pure stabilizer state of energy $a/2$.
+No other sector has a larger eigenvalue of $A$: within each
+part, any central sign changes can only reduce the absolute
+value of its coefficient from $a_r$, so the component's top
+eigenvalue is at most $\sqrt2a_r$; isolated contributions are
+at most the sum of their weights. These bounds are attained
+in the selected positive sector.
+
+Finally, in any pure stabilizer state the listed Paulis with
+nonzero expectation commute pairwise. It can therefore have
+nonzero contributions from at most one part of each complete
+bipartite component, for a contribution at most $a_r$.
+Isolated contributions are at most their total weight. This
+bounds the maximum stabilizer expectation of $A$ by the value
+already attained, proving \eqref{eq:x-equality-energies} and
+sufficiency.
+\end{proof}
+
+The classification concerns a positive-energy ratio. When $E_0=0$,
+a consistent commuting Pauli group already supplies a zero-energy
+stabilizer state, and the equality $0=C\cdot0$ has no ratio content.
+Adding a strictly positive scalar to a positive-energy example
+makes the factor strictly smaller than $C$.
+
+\begin{corollary}[Recognizing the positive-energy extremizers]
+For explicitly listed Pauli checks with rational positive weights,
+one can decide in polynomial time whether the positive-energy
+ratio equals $C$. In the affirmative case, one can compute its
+exact ground energy and a circuit that prepares a ground state
+using independent one-qubit $\pi/4$ rotations followed by
+Clifford gates.
+\end{corollary}
+\begin{proof}
+Compute the anticommutation graph, test its components and exact
+part-weight balances, and test consistency of the signed central
+Pauli family by binary linear algebra with phases. Require at
+least one nontrivial component; otherwise a consistent family
+has zero ground energy. The equality theorem proves that these
+tests are necessary and sufficient. Its Clifford normal form
+can be found by symplectic elimination. Each active qubit is
+then the positive eigenstate of $(X+Z)/\sqrt2$, while a
+stabilizer state satisfies the central constraints. The displayed
+ground-energy formula is an exact quadratic-algebraic number.
+\end{proof}
+
+\subsection{A quantitative strictness certificate from four terms}
+\begin{proposition}[An induced-path stability bound]
+\label{prop:x-p4-stability}
+If the anticommutation graph is not a disjoint union of complete
+bipartite components and isolated vertices, and
+$w_{\min}=\min_iw_i$, then
+\begin{equation}
+ E_{\rm stab}\le CE_0-
+          \frac{(3\sqrt2-4)w_{\min}^2}{4W}.
+ \label{eq:x-p4-stability}
+\end{equation}
+\end{proposition}
+\begin{proof}
+Such a graph contains an induced triangle or an induced four-vertex
+path. Here is a direct justification of the elementary graph fact.
+In a connected triangle-free graph, fix an edge $uv$. A vertex
+adjacent to neither endpoint would yield an induced four-vertex
+path along a shortest connection to that edge. If no such path
+exists, every vertex belongs to exactly one of $N(u),N(v)$.
+Each set is independent, and a missing edge between the sets
+would itself yield an induced four-vertex path through $uv$.
+The component is therefore complete bipartite.
+
+On a triangle the three Pauli operators anticommute pairwise,
+so $r_1+r_2+r_3\le\sqrt3$. The sum of its three edge deficits
+is at least $3\sqrt2-2\sqrt3>3\sqrt2-4$.
+For an induced path $1-2-3-4$, put
+$L=T_1+2T_2+2T_3+T_4$. Squaring gives
+\[
+ L^2=10I+4T_1T_3+2T_1T_4+4T_2T_4.
+\]
+The three displayed products are Hermitian Pauli operators and
+anticommute pairwise. Their weighted sum has norm six, so
+$\|L\|\le4$. Thus the sum of the path's three edge deficits
+is at least $3\sqrt2-4$. All other edge deficits are
+nonnegative, and therefore
+\[
+ D_\psi\ge(1-\alpha)w_{\min}^2(3\sqrt2-4)
+\]
+for a ground state. Substituting this into
+\eqref{eq:x-covariance-refinement}, using
+$C(1-\alpha)=1$ and $W+\mu\le2W$, proves the claim.
+\end{proof}
+
+An unequal-weight version can be sharper. For an induced path,
+let $u=w_1w_2$, $v=w_2w_3$, $z=w_3w_4$ and put
+\[
+ (a,b,c,d)=(u,u+v,v+z,z),\qquad
+ S=a^2+b^2+c^2+d^2,\qquad
+ R=a^2c^2+a^2d^2+b^2d^2.
+\]
+The weighted sum of its edge deficits is at least
+\begin{equation}
+ \kappa(u,v,z)=\sqrt2(u+v+z)-\sqrt{S+2\sqrt R}>0.
+ \label{eq:x-weighted-path-defect}
+\end{equation}
+Indeed the same three-product calculation bounds
+$\|aT_1+bT_2+cT_3+dT_4\|$ by $\sqrt{S+2\sqrt R}$.
+For positivity, set $M=uv+2uz+vz$. Then
+\[
+ 2(u+v+z)^2-S=2M,
+ \qquad M^2-R=uz(2uv+uz+2v^2+2vz)>0.
+\]
+This proves the strict inequality in
+\eqref{eq:x-weighted-path-defect}. The corresponding energy
+improvement is at least $\kappa(u,v,z)/(2(W+\mu))$.
+For equal edge masses one recovers $3\sqrt2-4$ times that
+common mass. These are finite-subfamily strictness bounds, not
+a claim that graph structure alone determines every energy ratio.

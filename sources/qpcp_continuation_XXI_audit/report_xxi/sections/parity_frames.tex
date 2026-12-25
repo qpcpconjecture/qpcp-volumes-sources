@@ -1,0 +1,350 @@
+% Credit: Agents operated from Codex.
+\section{Exact corrected parity readout with four-local CNOT-chain
+parents}\label{xxi:parity_frames:exact-corrected-parity-readout-with-four-local-cnot-chain-parents}
+
+Status: constructive companion to the independently audited uniform
+sparse CNOT-chain parent. The frame extension preserves four-local
+positive parent atoms and four-local input initialization, removes
+ordinary output attenuation, and has an exactly solvable remaining
+low-density readout limitation. This is a Clifford parity computation,
+not a universal verifier or a QPCP construction.
+
+\subsection{Base model and one extra bit per
+record}\label{xxi:parity_frames:base-model-and-one-extra-bit-per-record}
+
+Use the code and positive parent \(K_n\) from
+\nolinkurl{agents_xxi/parent_certificate/followup/uniform_chain_parent.md}.
+The physical qubits are record pairs \(A_{i,0},A_{i,1}\) and data qubits
+\(D_i\). The code is
+
+\[
+V_{\mathbf z}\psi=U_n(\widehat b\otimes\psi),
+\qquad \widehat b=b/\|b\|,
+\]
+
+and the four-local positive list has \(4n\) atoms, mass \(W_n\), and
+baseline \(2n\). Its accepted code has dimension \(2^n\).
+
+A record Bell label is \(a_i\in\{I,X,Y,Z\}\), with binary labels
+\(00,01,10,11\). Its parity \(t_i=a_{i,0}+a_{i,1}\) is zero for \(I,Z\)
+and one for \(X,Y\). In physical variables it is measured by
+
+\[
+T_i=Z_{A_{i,0}}Z_{A_{i,1}}.
+\tag{1}
+\]
+
+Add one frame qubit \(f_i\) per record. Let \(f_0=0\). Define the
+coherent prefix isometry by initializing all frames to zero and applying
+the Clifford unitary
+
+\[
+U_f:\quad f_j\longmapsto f_j+\sum_{i\le j}t_i.
+\tag{2}
+\]
+
+This can be described literally as CNOTs from each of the two physical
+record qubits \(A_{i,0},A_{i,1}\) to every \(f_j\), \(j\ge i\). Each
+Bell label has a definite computational parity, so (2) copies its parity
+without resolving the remaining Bell information. No bounded-depth
+implementation of this global isometry is claimed; the emitted terms
+below are local by explicit cancellation.
+
+\subsection{Every emitted positive parent remains
+four-local}\label{xxi:parity_frames:every-emitted-positive-parent-remains-four-local}
+
+The base positive presentation has three kinds of off-diagonal Pauli
+images:
+
+\[
+U_i=Z_{A_{i,0}}Z_{D_i},
+\quad
+G_i=X_{A_{i,0}}X_{A_{i+1,1}}X_{D_i}\ (i<n),
+\quad E_n=X_{A_{n,0}}X_{D_n}.
+\]
+
+Conjugation by (2) gives
+
+\[
+U_fU_iU_f^\dagger=U_i,
+\quad
+U_fG_iU_f^\dagger=G_iX_{f_i},
+\quad
+U_fE_nU_f^\dagger=E_nX_{f_n}.
+\tag{3}
+\]
+
+A single record \(X\) flips its parity and would affect every later
+frame. The two adjacent record flips in \(G_i\) cancel all common
+later-frame factors, leaving only \(f_i\). The diagonal Bell operators
+\(\mathsf B_i,\mathsf C_i\) are unchanged: they commute with Bell
+parity, and the frame unitary is controlled by that parity.
+
+Therefore \(K'_n=U_f(K_n\otimes I_f)U_f^\dagger\) retains the exact same
+\(4n\) positive atoms, the same weights and mass \(W_n\), and the same
+baseline \(2n\). The diagonal atoms have support at most four, the
+modified adjacent Pauli projectors have support four, and the terminal
+Pauli projector has support three. Every atom still has norm one.
+
+Add the commuting four-local record-consistency stabilizers
+
+\[
+R_i=Z_{f_{i-1}}Z_{f_i}T_i,
+\qquad J_i=(I-R_i)/2,
+\tag{4}
+\]
+
+with the absent \(f_0\) factor omitted. Every \(J_i\) commutes with
+every atom of \(K'_n\). For example, \(G_iX_{f_i}\) anticommutes twice
+with each of the two adjacent \(R\)'s and commutes with the rest.
+
+The unit-weight extended parent is
+
+\[
+\widehat K_n=K'_n+\sum_iJ_i.
+\tag{5}
+\]
+
+It acts on \(4n\) qubits, has \(5n\) positive atoms, locality at most
+four, charged mass \(W_n+n\), and baseline \(2n\).
+
+Conjugating (4) back through \(U_f\) gives the independent pinned-chain
+checks \((I-Z_{f_{i-1}}Z_{f_i})/2\). These have unique common zero state
+\(|0\rangle^{\otimes n}\) and gap one. Hence the exact ground code is
+
+\[
+\widehat V_{\mathbf z}\psi
+=U_f\bigl(V_{\mathbf z}\psi\otimes|0\rangle_f^{\otimes n}\bigr),
+\tag{6}
+\]
+
+with dimension \(2^n\). Its gap is at least \(\min\{1,G_n\}\), where
+\(G_n\) is the audited base-parent lower bound. No small-filter
+approximation is used.
+
+\subsection{Input initialization stays
+local}\label{xxi:parity_frames:input-initialization-stays-local}
+
+The base encoded input operators are
+
+\[
+\overline Z_1=T_1Z_{D_1},
+\qquad
+\overline Z_i=Z_{D_{i-1}}T_iZ_{D_i}\quad(i>1).
+\tag{7}
+\]
+
+They are products of physical \(Z\)'s on record controls and data
+qubits, so they commute with the prefix unitary (2). Thus they are
+unchanged by the new encoding, remain at most four-local, commute with
+every extended parent term, and act as the corresponding exact input
+\(Z_i\) on (6).
+
+Adding unit-weight initialization of all inputs produces a unique ground
+state, \(6n\) positive atoms, mass \(W_n+2n\), and the same baseline
+\(2n\). The gap remains at least \(\min\{1,G_n\}\). This directly checks
+initialization together with the corrected output; no nonlocal
+transported initialization is hidden in the construction.
+
+\subsection{The two-local corrected terminal observable has exact
+action}\label{xxi:parity_frames:the-two-local-corrected-terminal-observable-has-exact-action}
+
+Define
+
+\[
+Z_{\rm corr}=Z_{D_n}Z_{f_n}.
+\tag{8}
+\]
+
+It commutes with every extended parent atom. Only the modified terminal
+Pauli contains both \(X_{D_n}\) and \(X_{f_n}\), and the two
+anticommutations cancel. It also commutes with every initialization
+operator in (7).
+
+There is a useful exact identity on the entire physical Hilbert space:
+
+\[
+\prod_i\overline Z_i=Z_{D_n}\prod_iT_i,
+\qquad
+\prod_iR_i=Z_{f_n}\prod_iT_i,
+\]
+
+so
+
+\[
+\boxed{Z_{\rm corr}
+ =\left(\prod_i\overline Z_i\right)
+  \left(\prod_iR_i\right).}
+\tag{9}
+\]
+
+On the common frame-passing space \(R_i=+1\), the corrected observable
+is therefore the exact product of logical input \(Z\)'s. In particular,
+
+\[
+Z_{\rm corr}\widehat V_{\mathbf z}
+=\widehat V_{\mathbf z}\left(\prod_iZ_{D_i}\right),
+\tag{10}
+\]
+
+an action identity, not merely a compression. The attenuation factor
+\(\prod_i(1-z_i^2)/(1+3z_i^2)\) of the ordinary terminal readout has
+disappeared. The statement holds for every positive profile, including
+\(z_i=1\).
+
+The new frame registers thus solve the specific visibility issue while
+preserving four-local parent atoms and initialization. They do not
+amplify the normalized gap.
+
+\subsection{The remaining corrected-readout energy is exactly
+solvable}\label{xxi:parity_frames:the-remaining-corrected-readout-energy-is-exactly-solvable}
+
+Allow arbitrary positive frame weights \(\omega_i\), nonnegative
+initializer weights \(\beta_i\), arbitrary \(\alpha>0\), and output
+weight \(\tau\ge0\). Let input signs be \(s_i\in\{\pm1\}\), and let the
+desired terminal sign be \(\eta\in\{\pm1\}\). Consider
+
+\[
+\mathcal H=
+\alpha K'_n+
+\sum_i\omega_iJ_i+
+\sum_i\beta_i\frac{I-s_i\overline Z_i}{2}
++\tau\frac{I-\eta Z_{\rm corr}}2.
+\tag{11}
+\]
+
+Its charged mass is
+
+\[
+M=\alpha W_n+\sum_i\omega_i+\sum_i\beta_i+\tau,
+\]
+
+and its baseline is \(2n\alpha\). All \(R_i,\overline Z_i,Z_{\rm corr}\)
+commute with \(K'_n\). Moreover, for every assignment of the logical
+input signs and frame-check signs, the corresponding sector contains a
+ground state of \(K'_n\) with energy exactly \(2n\). This follows by
+conjugating back to the free frame register and the free decoded data
+register of the base code.
+
+If \(\eta=\prod_i s_i\), all intended constraints and the output can be
+satisfied, so
+
+\[
+E_0(\mathcal H)=2n\alpha.
+\]
+
+If \(\eta=-\prod_i s_i\), equation (9) requires an odd number of
+initializer or frame-check sign violations to satisfy the output. The
+least-cost choice is one cheapest such violation, or paying the output
+penalty. Thus
+
+\[
+\boxed{
+E_0(\mathcal H)-2n\alpha
+=\min\{\tau,\min_i\beta_i,\min_i\omega_i\}.
+}
+\tag{12}
+\]
+
+This formula includes zero initializer or output weights. Positivity
+supplies the lower bound in each joint sign sector, and the free decoded
+record/data/frame structure supplies a state attaining every candidate
+cost.
+
+In particular, no choice of these weights can make the excess a constant
+fraction of the total mass as \(n\) grows:
+
+\[
+\frac{E_0(\mathcal H)-2n\alpha}{M}
+\le\frac{\min_i\omega_i}{\sum_i\omega_i}
+\le\frac1n.
+\tag{13}
+\]
+
+With all weights one, the false-output instance has exact excess one and
+normalized excess \(1/(W_n+2n+1)\). The corrected output is perfectly
+visible on the valid code; one frame-relation violation still flips its
+value at the cost of a single local check.
+
+This is a scoped limitation of the explicit parity-record architecture.
+It is not a theorem against distributed readout, different code
+constraints, or general QPCP encodings.
+
+\subsection{Connection to pointwise and averaged defect
+interfaces}\label{xxi:parity_frames:connection-to-pointwise-and-averaged-defect-interfaces}
+
+Let the ideal output projector be \(B=(I-\eta\prod_i\overline Z_i)/2\),
+and the native corrected output be \(A=(I-\eta Z_{\rm corr})/2\). Both
+are projectors and commute. Equation (9) gives
+
+\[
+(\sqrt A-\sqrt B)^2
+=\frac{I-\prod_iR_i}{2}.
+\tag{14}
+\]
+
+The right side detects odd frame syndrome. It is bounded by
+\(\sum_iJ_i\), and a single violated relation saturates the normalized
+bound. With uniform \(H=n^{-1}\sum_iJ_i\), the sharp constant is
+\(C=n\).
+
+For any constant-size neighborhood omitting some frame check, put the
+sole violated relation at that omitted location and choose a logical
+input on which \(B=1\). Then \(A=0\), the source defect is one, and the
+neighborhood's check effect is zero. No finite pointwise coefficient
+\(C\) can repair that defect from those neighboring checks; even a
+relative defect \(CH+\xi B\) fails for every \(\xi<1\).
+
+This does not automatically imply a large \textbf{averaged
+affected-source load} for a source containing many other unaffected
+clauses. The repair metric depends on the full source list and its
+weights. It does establish the precise failure of a small local-kernel
+premise for this terminal clause and explains why termwise resolvent
+saturation cannot be invoked from global-code agreement alone.
+
+\subsection{Bounded-degree DAG extension of the frame
+mechanism}\label{xxi:parity_frames:bounded-degree-dag-extension-of-the-frame-mechanism}
+
+The cancellation mechanism extends beyond the chain without asserting a
+new DAG gap theorem. Suppose vertices of a directed acyclic graph are
+processed topologically, with \(F_v\) followed by CNOTs from data \(v\)
+to its outgoing neighbors. Use one record and one new frame bit per
+vertex. Let \(t_v\) be the physical Bell parity, and define frames
+recursively by
+
+\[
+f_v=t_v+\sum_{u\to v}f_u.
+\tag{15}
+\]
+
+The map is triangular and invertible. A record move that flips \(t_v\)
+and every immediate outgoing-neighbor parity changes only \(f_v\); all
+later changes cancel by (15). Thus an existing off-diagonal local move
+gains only one factor \(X_{f_v}\). The local frame constraint is
+
+\[
+R_v=T_v Z_{f_v}\prod_{u\to v}Z_{f_u},
+\]
+
+of support \(3+\deg^-(v)\). The encoded input \(Z_v\) is
+\(T_vZ_{D_v}\prod_{u\to v}Z_{D_u}\), unchanged by the frame unitary and
+with the same support bound. Corrected output \(Z_{D_v}Z_{f_v}\) is
+two-local and represents the input parity determined by the linear CNOT
+network.
+
+For bounded in-degree and out-degree, these are bounded-support
+statements. Their common-kernel and gap consequences follow only when an
+actual positive base parent and its required spectral estimates have
+been established. The separate tree/DAG parent packet develops those
+properties; this paragraph does not import an unproved gap for a general
+DAG.
+
+\subsection{Verification}\label{xxi:parity_frames:verification}
+
+The companion \nolinkurl{verify_cnot_chain_parity_frames.py} checks the
+exact Clifford prefix transformations, all claimed support bounds, input
+invariance, the full-space product identity (9), and stabilizer
+commutation for lengths one through sixteen. It also enumerates the
+classical sign-sector optimization in (12) for finite rational weight
+profiles. These checks supplement the all-length algebra above. Results
+are saved in \nolinkurl{cnot_chain_parity_frames_control.json}.

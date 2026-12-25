@@ -1,0 +1,210 @@
+\section{Coherent suppression, microscopic faults, and the logical readout limit}
+\label{sec:coherent-suppressor}
+
+The selected-family classical interface in Section~\ref{sec:decoder}
+has a coherent implementation with a precise fault-support guarantee.
+The conclusion concerns a circuit with fresh initialized ancillas.
+It is not a Hamiltonian soundness statement on arbitrary ancillas.
+The standard ingredients are stabilizer syndrome extraction, reversible
+classical computation, circuit light cones, and the error-correction
+criterion of Knill--Laflamme \cite{gottesman,knilllaflamme}.
+The contribution is their composition with the actual noisy-record
+interface and the exact gate format used here.
+
+\subsection{A total constant-depth decoder has an exact coherent lift}
+
+Use the actual binary CSS check lists \(H_X,H_Z\), with bounded row
+and column weights and \(O(n)\) rows. For \(P=X,Z\), let
+\(D_P\) be the total deterministic constant-depth, bounded-fan-in
+and bounded-fan-out suppressor of (D1), for fixed
+\(0<\eta<1\). Its error metric is reduced modulo the corresponding
+stabilizer rows, not modulo all zero-syndrome errors.
+
+Coherent extraction into fresh records satisfies
+\[
+ S X^xZ^z V\ket\psi\ket0
+ =X^xZ^z V\ket\psi\ket{H_Zx,H_Xz},
+ \tag{CS1}
+\]
+up to a branch phase, where \(V\) is the code isometry. If a listed
+check carries a fixed negative sign, a fixed record \(X\) subtracts
+its known raw-parity offset before (CS1) is used. Commuting
+checks and bounded incidence give a constant-depth schedule. Zero
+and dependent rows are retained. Compute the total Boolean decoder
+into fresh targets and retain both the original record and garbage:
+\[
+ \ket y\ket0\longmapsto
+ \ket y\ket{D_X(y_X),D_Z(y_Z)}\ket{g(y)}.
+\]
+Each fixed local truth table has a constant-size reversible circuit.
+Bounded fan-out controls the scheduling overhead. Applying the indicated
+Pauli corrections therefore gives a fixed-depth unitary \(U\) with
+\(O(n)\) gates and fresh ancillas. The circuit is defined on every
+record, even outside the correctness promise. Its constant depth
+depends on the selected family and \(\eta\), not on \(n\).
+
+This can use the inherited one- and two-qubit Gaussian-rational
+alphabet exactly. With \(V_0^2=X\), the chronological sequence
+\[
+ CV_0(b,t),\quad CX(a,b),\quad CV_0^{-1}(b,t),
+ \quad CX(a,b),\quad CV_0(a,t)
+\]
+is Toffoli: its target exponent is
+\(b-(a\mathbin\oplus b)+a=2ab\). Also \(X=V_0^2\),
+\(Z=S^2\), and \(CZ=(CS)^2\). Replace only unconditional
+Hadamards in the fixed schedule by \(J=e^{i\pi/4}H\).
+The resulting overall phase is independent of the input and retained
+in the actual implemented circuit. It cancels in \(U^*rU\).
+No equivalence between a controlled circuit and its phase-stripped
+version is asserted. There is no approximation error, but neither
+nearest-neighbor geometry nor a Hamiltonian interaction-degree bound
+follows from this circuit implementation alone.
+
+\subsection{Record corruption and gate faults have separate counting units}
+
+Suppose the incoming data corruption lies in the span of Pauli errors
+whose reduced component weights are at most \(r_X,r_Z\). Immediately
+after extraction, allow arbitrary linear corruption on at most
+\(s_X,s_Z\) record qubits of the two types, with an external environment.
+Expand the record operation in Pauli mask/phase branches. Each mask
+has the declared support, and its phase depends on the syndrome but
+not on the unknown logical input. If
+\(r_P+\alpha s_P\le\beta n\), the ideal corrected branch has reduced
+component weight at most \(\eta r_P+\gamma s_P\).
+
+Now allow \(f\) faulty microscopic locations in this explicit circuit.
+At a faulty location an arbitrary linear operator may replace the gate
+on the same at-most-\(q_0\) system wires and a common, unbounded
+environment. More generally, \(q_0\) must bound the union of the
+replacement support and the ideal gate wires. Individual
+postselected branches are allowed; no norm bound or stochastic noise
+model is required for this support statement. Write each replacement
+as a fault after the ideal gate and push faults forward only through
+\emph{ideal system unitaries}. Their future cones have union size
+at most \(Cf\), with
+\[
+ C=q_0 a^D,
+\]
+for gate arity \(a\) and fixed depth \(D\). A non-Clifford conjugation
+need not preserve a Pauli, so expand in Paulis only after obtaining
+the support bound.
+
+For a record branch \(P_m\otimes M_m\), absorb the system Pauli
+into the ideal schedule. Keep \(M_m\), which has zero system support,
+in its chronological position among the fault factors. Environment
+operators need not commute with each other or with faults. Moving
+only ideal system gates preserves their order and yields the same
+system-support bound. This is the needed justification when record
+corruption and internal faults share memory.
+
+Every nonzero output, before or after normalization, consequently lies
+in the coherent residual error span with
+\[
+ \boxed{t_P\le\eta r_P+\gamma s_P+Cf,
+                    \qquad P=X,Z.}\tag{CS2}
+\]
+Linearity permits superpositions of fault patterns, each having at
+most \(f\) locations; their union across branches need not be small.
+Record masks \(s_P\) and faults \(f\) are separate inputs to the
+bound. Faults during extraction and decoding are charged in \(f\),
+not counted again as declared record masks. A corrupted BNZ player
+or edge can contain many microscopic locations, so no equivalence
+between those counting units is assumed.
+
+\subsection{A subspace conclusion and designated logical recovery differ}
+
+For arbitrary logical vectors in different error branches, linearity
+gives inclusion in the residual error space about the entire code.
+That statement alone does not designate an original logical state.
+For the stronger recovery conclusion, the initial corruption must be
+an operator independent of the unknown logical/reference vector:
+\[
+ \sum_e E_e(V\otimes I_R)\ket\Psi_{LR}\otimes\ket{a_e}.
+\]
+The reference \(R\) is untouched. The same representation holds at
+the output with the residual error bounds (CS2).
+
+If this whole residual set is jointly correctable, a recovery isometry
+factors the output as the original \(\ket\Psi_{LR}\) times an error,
+record, garbage and environment vector. Sufficient CSS conditions are
+\[
+ 2t_X<d_X,\qquad 2t_Z<d_Z,
+ \tag{CS3}
+\]
+or the stronger \(2(t_X+t_Z)<d\). Indeed, products of two residual
+Paulis either have different syndromes and zero code compression,
+or have component weights below the respective logical distances and
+are stabilizers. Hence \(V^*E_i^*E_jV=c_{ij}I\), which is the exact
+error-correction criterion. Discarding or postselecting only garbage
+then cannot change the designated logical/reference factor on a
+nonzero branch. Without joint correctability, only the subspace
+statement is claimed.
+
+The \(O(\log n)\)-round algorithm with zero contraction has a different
+resource profile: its coherent lift generally has \(O(\log n)\)
+depth and \(O(n\log n)\) retained work. Its crude future-cone factor
+is no longer a uniform constant. The constant-depth theorem above
+concerns one fixed-positive-contraction suppressor.
+
+\audit{notes/coherent_suppressor_lift.md;
+reviews/coherent_suppressor_independent_review.md}
+
+\subsection{A fixed-size shallow output cannot read a protected logical predicate}
+\label{sec:shallow-readout}
+
+Let \(V\) encode an exact stabilizer code of distance \(d\) with at
+least one logical qubit. Let \(\sigma\) be a fixed ancilla state
+independent of the logical input; it may have arbitrary internal
+entanglement. Apply a depth-\(D\) unitary circuit of arity at most
+\(a\), with disjoint gates in each layer, and read an effect
+\(0\le r\le I\) on \(k\ge1\) output qubits. An empty-support effect
+is already scalar. Define the induced logical
+effect by
+\[
+ \Tr(R_L\rho)=
+ \Tr\bigl[rU(V\rho V^*\otimes\sigma)U^*\bigr].
+\]
+Let \(T\) be the data part of the actual backward cone of \(r\).
+Then
+\[
+ \boxed{|T|<d\ \Longrightarrow\ R_L=cI,
+              \qquad 0\le c\le1.}\tag{CS4}
+\]
+To prove it, conjugate \(r\) backwards, then contract the ancillas
+against their reduced state. This positive unital operation leaves
+a positive contraction supported only on \(T\). Expanding in Pauli
+words, each word below distance either has zero code compression or
+is scalar on the code. This proves the full logical operator identity,
+including inputs entangled with an untouched reference.
+
+Since \(|T|\le ka^D\), a non-scalar logical effect requires
+\[
+ D\ge\left\lceil\log_a(d/k)\right\rceil
+ \qquad(a>1,\ d>k).
+ \tag{CS5}
+\]
+For \(a=1\), support does not grow. If every readout in a list has
+a data cone below distance, every fixed weighted sum of those logical
+effects is scalar as well. Increasing the number of such readouts
+does not supply a faithful non-scalar logical Hamiltonian through
+this same map.
+
+Strictness is visible in the \([[4,2,2]]\) code with checks
+\(XXXX,ZZZZ\). A one-qubit \(Z\) effect compresses to \(P/2\).
+After one CNOT from data qubit 0 to 1, the backward observable for
+\((I-Z_1)/2\) is \((I-Z_0Z_1)/2\), a non-scalar logical effect
+whose cone reaches exactly \(d=2\). A CNOT from one data qubit to
+a fresh flag instead still gives scalar compression. Exact finite
+controls verify these boundary cases; the preceding argument proves
+the arbitrary-size statement.
+
+Thus coherent suppression does not itself supply a small logical
+readout. A deeper computation, a larger observable, a different
+encoding, an approximate or subsystem code, or global postselection
+has different hypotheses. In particular, postselection changes the
+effective observable and its normalization; (CS4) cannot be applied
+to that conditional map without checking its full contract. This is
+an interface clarification using standard distance and light-cone
+facts, not a general impossibility result for QPCP reductions.
+\audit{notes/shallow_readout_distance_interface.md;
+reviews/shallow_readout_distance_independent_review.md}

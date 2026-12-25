@@ -1,0 +1,158 @@
+\section{Geometric allocation improves the physical gap}\label{sec:geometric}
+\record{Geometric allocation, C283. This section gives the strongest physical result. Sections~\ref{sec:route}--\ref{sec:bill} specify every part of the construction retained here. All changes to the output and proof are stated below.}
+
+The previous stack devotes comparable weight to each of the last \(h\) levels of a trajectory. A root at a deep level still occupies all of its ancestors. This increases the number of physical slots needed for each ancestor. We change the squared amplitudes to make the weight of deep visits decay geometrically. The resistance of those visits is kept fixed by raising their prices. We can then assign fewer pools to those levels. One difficulty is that there are now many more roots, and raising each idle-bank zero pin to at least the earlier format price is too expensive. An estimate on the \emph{whole} bank at an active exchange avoids that cost.
+
+\begin{theorem}[Strongest physical guarantee]\label{thm:geometric}
+Use the input convention of Theorem~\ref{thm:physical}, with the same \(S,\bar M\), and define
+\begin{align*}
+ \bar B&=\lceil\bar M^{2/3}\rceil_2,\quad
+ \bar J=2\lceil\log_2(2^{20}\bar M)\rceil-1,\quad
+ \bar W=2^{200}S\bar B\bar J^2,\\
+ Q&=S\bar W\bar J^2,\qquad e=2^{-55}/Q .
+\end{align*}
+There is a uniform deterministic polynomial-time reduction to a list of real rational positive contractions of arity at most 80 on qubits. With literal mass \(2\bar W\) its full-space normalized minimum \(\lambda\) satisfies
+\begin{align*}
+        \YES\quad &\tfrac12-2e\le\lambda\le\tfrac12+2^{-61}/Q+2e,\\
+        \NO\quad &\tfrac12+2^{-41}/Q-2e\le\lambda\le\tfrac12+8/Q+2e .
+\end{align*}
+In particular the NO lower endpoint times identity bounds the entire normalized Hamiltonian from below. The gap is at least \(2^{-42}/Q\), of order
+\[
+       \frac1{(N+2)^2[\log_2(N+2)]^{2/3}[\log_2\log_2(N+4)]^4}.
+\]
+Use the address-length substitution of Section~\ref{sec:route} if needed.
+\end{theorem}
+
+\subsection{The revised schedule}
+Keep \(F,L=2^M,w,a\) and the majority computation. Replace the remaining parameters by
+\begin{align*}
+ B&=\lceil M^{2/3}\rceil_2,\quad P=L/B=2^m,\quad A=\lceil\max(B,w)\rceil_2,\quad
+ h=1+\log_2(A/B),\quad R=Lh,\\
+ i_0&=m-h+1,\quad q_i=2^{\lfloor\max(0,i-i_0)/2\rfloor},\quad
+ \delta_i=L/2^i,\quad d_i=\min(A,\delta_i),\\
+ l_i&=d_i/q_i,\quad D_i=3d_i,\quad
+ \eta_i=2^{-\lfloor\log_2(\delta_i/d_i)/2\rfloor},\quad b_i=\eta_i q_i/d_i^2,\\
+ t&=MP q_m,\quad u=t/(LR),\quad s=2^{18}M,\quad
+ p=\lceil\log_2(4s)\rceil,\quad J=2p-1,\quad\tau=1/(Jd_1 R).
+\end{align*}
+Here \(l_i\) is a squared amplitude. The clock length is still \(\ell_i\) from Section~\ref{sec:bill}. The ceiling for \(B\) is evaluated by cubing integers. We have \(M\ge32,\ B\le M,\ p\le M,\ h\le m,\ R\le S\) as \(h\le2+\lceil\log_2 F\rceil+\lceil\log_2 w_0\rceil\). Since \(q_m\le\sqrt{L/B}\),
+\[
+      u=\frac{M q_m}{B Lh}\le L^{-1/2},\qquad t\le L^{3/2}.
+\]
+The needed sums are
+\begin{align}
+ R&\le Y_1=\sum_i2^i d_i/\eta_i\le3R,\quad \sum_i\eta_i\le h+3,\quad
+ 1/b_i\le\delta_i^2,\quad \sum_i \eta_i/d_i^2\le5/B^2,\nonumber\\
+ L&\le Y=\sum_i 2^i l_i\le5L,\qquad
+                \sum_{j\ge i}2^{j-i}l_j\le 5\delta_i/q_i .\label{eq:geom}
+\end{align}
+For \(i<i_0\) set \(\delta_i/A=2^r\). The contributions to \(Y_1/L,Y/L\) are \(2^{-\lceil r/2\rceil},2^{-r}\). From \(i_0\) on the \(h\) contributions to \(Y_1/L\) are one and those to \(Y/L\) are \(1/q_i\), with each dyadic value repeated at most twice. The same series starting at \(i\ge i_0\), or the full series for \(i<i_0\), bounds the subtree. The last sum on the first line follows from the geometric sum of reciprocal squares and the capped sum of \(\eta_i\).
+
+At level \(i\) give each block one pool per aligned group of \(M2^i q_i\) roots. There are \(P_i=t/(M q_i)\) pools, each with \(s\) slots. The owner counts are \(a_1=2M\) and \(a_i=2s q_i/q_{i-1}\le4s\) thereafter. Construct the \emph{wide} network on every level with \(n_i=J\), using the full prescription of Section~\ref{sec:stack}. These are all further changes.
+\begin{itemize}[leftmargin=*]
+\item Set the price of every format test, including clocks, squares and indicator implications, to \(u\). Each exchange including idle, outer and middle pins has price \(b_i\). Every child reservation, full wait and narrow route step has price \(b_i\). The root endpoint price is \(\tau\).
+\item Replace all nominal squared \(d_i\)'s by \(l_i\), including the parent wait and reservation for that child. The two ordinary connectors interpolate \(l_i,l_{i+1}\). Use price \(b_{i+1}\) for the seven ordinary edges. Bottom interior squared weights are \(1/q_m\) with endpoints \(l_m\), and each of the \(2B+1\) edges has price \(q_m\).
+\end{itemize}
+The incidence and stage equations are unchanged. All groups nest in ratios two or four. The proof of Lemma~\ref{lem:avail} needs only actual owner and child indices and \(a_i,s\le2^p\). The same collision bound and unique attribution to roots hold, including for incomplete paths. Invalid format sectors pay at least \(u\) above the scalar.
+
+\subsection{A full-bank comparison}
+On the legal subspace let \(E\) denote excess above the paid scalar on a unit vector. For each physical edge the excess on its off label is the nonnegative idle pin charge. Discard this charge. The other labels carry the active fragment with its own scalar removed and no coupling to off. Fix all unaffected labels and keep every other bank. Let \(c\) be this fragment's excess at price \(b_i\), \(z_0,z_2\) its full endpoint vectors, \(P_0\) its bank-zero projector, and \(V\) its swap on payload extended by the bank identity. Lemma~\ref{lem:spin} gives
+\[
+              \|P_0(z_2-Vz_0)\|^2\le144c/b_i .
+\]
+Since non-pin excess is positive, the two endpoint pins pay
+\(\|(I-P_0)z_0\|^2+\|(I-P_0)z_2\|^2\le c/b_i\).
+The swap commutes with \(P_0\). Orthogonality gives the two usable comparisons
+\begin{align}
+       \|z_2-Vz_0\|^2&\le146c/b_i,\nonumber\\
+       \|\text{interiors}\|^2&\le8(\|z_0\|^2+\|z_2\|^2)+2048c/b_i .
+       \label{eq:dirtybank}
+\end{align}
+These are bounds on the same form. In particular, the trajectory analysis now uses the original vector, including every dirty bank. This removes the extraction in \eqref{eq:pins} and the corresponding high idle price.
+
+\subsection{NO on the complete space}
+Use the sampling and accumulated unitaries of Section~\ref{sec:lower}, now extended by identity on all banks. Names return even if routes change, so endpoint projections still compare the initialized computation to its actual acceptance on arbitrary entangled inputs. The motion fragments cost \(E_j\) with \(\sum_j E_j\le E\) by unique root attribution. In the same sampled coordinates \(y_z\), use \(b_i l_i=\eta_i/d_i\) and \(f/H_i\ge1/2\). The respective lower conductances for child or full waits, narrow steps and exchanges become
+\[
+            \eta_i/(2d_i),\qquad\eta_i/(4d_i),\qquad\eta_i/(292d_i).
+\]
+The last uses \eqref{eq:dirtybank}. The ordinary connector with squared endpoint weights \(x,y\) and price \(b\) has conductance \(bxy/(x+y)\). Since \(l_i\ge l_{i+1}\), all seven ordinary edges cost at most \(14d_{i+1}/\eta_{i+1}\) in reciprocal conductance. At the bottom the corresponding total is at most \(5B\). Each side of a visit uses the actual vacancy count, and each fully blocked visit retains both paid borders. The two sides together cost at most
+\[
+   2[2+4(2p+J+1)+292J]d_i/\eta_i\le640J d_i/\eta_i .
+\]
+Hence total resistance is at most \(4096JR\). Endpoints have coefficient \(1/(JR)\) since \(q_1=1\). The identical two-projection and path estimate gives
+\[
+             \|y_z\|^2\le4(2+4\cdot4096)JR e_{\rm path}
+                        \le2^{17}JR e_{\rm path}.
+\]
+The same sampling identity gives \(\sum_{\rm exteriors}\mathbb E e_{\rm path}\le E_j\).
+
+Include \(2p\) extra copies of each of the four borders per block. The enlarged profile is at most
+\[
+  3d_1+(10+2+4p+4J+8p)Y\le 256 JL .
+\]
+Averaging bounds all covered canonical squared norm with extra copies by \(2^{25}J^2 LR E_j\). Each infeasible partial chain adds at most \(2p/H_i\) times its border squared norm, already counted, and \(4p^2/b_i\) times its own cost. Use \(1/b_i\le L^2\) and distinct chain fragments. Canonical squared norm is therefore bounded by \(2^{26}J^2 LR E_j\). Apply the interior comparison in \eqref{eq:dirtybank} once per active fragment of the tagged root. Other roots' interiors were retained throughout. Thus \(1\le2^{30}J^2 LR E_j\). Summing over roots and including illegal format sectors yields the weaker uniform bound
+\[
+                         H-ZI\succeq2^{-40}(u/J^2)I .
+\]
+
+\subsection{Positive YES and a universal upper trial}
+Use the two profiles of Section~\ref{sec:taper}, with the new nominal weights. Keep exactly the C257 decrements \(d_i/(\eta_i T)\) at \(4(p-1)\) delays per block, where \(T=4(p-1)Y_1\). This changes no broad transfer, and reflection pairs delays of equal nominal weight. The total modified profile \(D_*\) is at least \(pY\ge pL\) by the paired multiplier bound. Including a broad interior at total weight \(\kappa_{D_i}l_i\), a block excluding descendants contributes at most \(32J l_i\). By \eqref{eq:geom} an eligible root needs a given pool under its single-root law with probability at most \(320/(2^i q_i)\).
+
+There are \(M2^i q_i\) eligible roots. Use the same falling factorial and route weights as Section~\ref{sec:taper} on all currently admissible partial assignments. By the deletion and insertion induction, if the lower ratios are at least \(1/4\) on proper subsets, a specified full pool has probability at most
+\[
+             (3\cdot4\cdot320 M/s)^s\le2^{-4s}\le\rho=2^{-100}L^{-4}.
+\]
+Indeed delete a specified set of \(s\) roots, use the single-root upper bound for each along with the partition ratios, and sum over sets. There are at most \(mt/M\le L^2\) pools. Single-root insertion has weight at most one and at least \(1/2\) if no pool is full. This proves the same ratios by induction including the base case.
+
+Use positive square roots of the joint weights. Put initialized states at the roots and zero unused data everywhere, with the compatible extensions on active exchanges. A connector uses the prescribed two weights. Every active stage has the same extension after changes to unrelated partial chains, and all released permutations act on zero scratch. The legality and coherence checks of Section~\ref{sec:taper} therefore apply even at an incomplete chain. The blocked and output charges are respectively bounded by
+\[
+      \frac{8t\rho}{D_*}\sum_i2^i b_i l_i\le2^{-94}u/J^2,
+      \qquad \frac{4t\,2^{-200}}{JR D_*}\le8\cdot 2^{-200}u/J^2
+\]
+in YES. Here \(\sum_i2^i\eta_i/d_i\le L\) and \(LRJ\le L^4\). The universal profile has zero final amplitude. Its individual delay cost with the common factors removed is again
+\[
+      \frac{b_i l_i}{2}\left(\frac{d_i}{\eta_i T}\right)^2
+                   =\frac{d_i}{2\eta_i T^2}.
+\]
+Sum the legal insertions before applying the multiplier. The delay total is at most \(4t/(2T D_*)\le u/[2p(p-1)]<3u/J^2\). This proves YES excess at most \(2^{-60}u/J^2\) and excess at most \(16u/J^2\) on every input.
+
+\subsection{The revised bill and the two normalizations}
+Use the definitions of Section~\ref{sec:bill} at the new owner and network counts. The complete native price and scalar are
+\begin{align*}
+ W={}&3tu+t(a+1)\tau+7s\sum_{i<m}P_i b_{i+1}+sP_m(2B+1)q_m\\
+    &+\sum_i P_i\left[u(F_i+A_i)+b_i(J_i+T_i W_{D_i})\right],\\
+ Z={}&\sum_i P_i\left[uB_i'+b_iT_i B_{D_i}\right].
+\end{align*}
+In the exact site and occurrence counts of Section~\ref{sec:bill}, move each \(P\) inside the sum as \(P_i\), and replace \(7sP(m-1)\) and \(sP(2B+1)\) by \(7s\sum_{i<m}P_i\) and \(sP_m(2B+1)\). No other term changes. The arity and alphabet bounds still hold.
+
+Using \(2^p<8s\) gives
+\begin{align*}
+ V_i&\le64p^2s,\quad T_i\le256p^2s,\quad H_i\le16ps,\qquad
+ U_i\le64ps^3,\quad N_i\le256p^2s^3,\quad J_i\le2^{10}p^2s^3 .
+\end{align*}
+The size summed over both sides of every equation in a pool is at most \(2^{12}p^3s^3\), counting the original assignment and population terms, child, vertex and marker indicators, and at most \(2p+1\) incidences per stage. Squaring gives \(F_i+A_i\le2^{26}p^6s^6\) with room for the other format terms. Divide all costs by \(t\). The format term in the sum is bounded by
+\[
+          2^{26}p^6s^6 um/M\le2^{134}M^{12}2^{-M/2}\le2^{180}.
+\]
+Maximize the last variable factor at \(24/\ln2\). For the narrow and broad costs use \(P_i/t=1/(M q_i)\) to obtain
+\[
+ 2^{10}p^2(s^3/M)\sum_i\eta_i/d_i^2\le2^{67}p^2 B,\qquad
+ 256\cdot432p^2(s/M)\sum_i\eta_i\le2^{37}p^2(h+3).
+\]
+Here \(M^2\le B^3\), explaining the new exponent. The seven-step terms cost at most \(14(s/M)\sum_i\eta_i/d_i^2\), the bottom at most \(3(s/M)B\), and the roots at most five. Thus \(W\le2^{190}tJ^2(h+B)\). All counts are polynomial by \(t\le L^{3/2}\), the explicit enumeration above and \(D_i\le3L\). The arithmetic, address and effective table analysis of Section~\ref{sec:bill} applies with the new rational profiles.
+
+Set \(\gamma=J^2 LR/(\bar J^2 t S)\). The correct calibration bound is
+\[
+    \gamma W\le2^{190}\frac{J^4}{\bar J^2}\frac{LR(h+B)}S
+                 \le2^{191}S\bar B\bar J^2\le\bar W .
+\]
+Use \(LR\le S^2/h\) and \(J\le\bar J\). The factor \(J^4/\bar J^2\) was missing from a bound in the initial proof. All three independent reconstructions caught the omission. The correction is recorded separately in \path{claims/geometric_calibration_correction.md}. No parameter or threshold changed.
+
+As before include the weighted identity and the new pin at \(\bar W-\gamma Z,\bar W-\gamma(W-Z)\). Then \(\gamma u/(2\bar W)=J^2/(2Q)\), proving the claimed density bounds after the same binary extension, realification and rational correction. For an alternative shape-dependent bound one may set
+\[
+             \gamma=1,\qquad \bar W=2^{200}t J^2(h+B),\qquad
+             Q=\bar W J^2 LR/t
+\]
+and use \(e=2^{-55}/Q\) with these values. The same thresholds apply. For instance if \(h\ge B\) this achieves order \(1/(R^2 J^4)\) for that shape. The common prescription in Theorem~\ref{thm:geometric} fixes the thresholds as functions of the description length alone.
+
+\outcome{Both prescriptions have NO excess over \(1/2\) of order \(1/Q\). The old narrow-delay trial survives the change of amplitudes. This construction improves the physical benchmark and also identifies exactly where that benchmark still loses the constant.}

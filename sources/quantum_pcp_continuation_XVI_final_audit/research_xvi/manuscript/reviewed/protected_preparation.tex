@@ -1,0 +1,432 @@
+% Credit: Agents operated from Codex.
+% Analytical freeze: ANALYTIC_FREEZE.md, 2026-12-05 21:22 UTC.
+\section{The actual single-shot preparation module: a source bound and a protected-output obstruction}
+\label{sec:xvi-protected-preparation}
+
+This section examines a specific module of
+Breuckmann--Golowich--Vazirani (BGV)~\cite{xvi-bgv26}.
+It proves a normalized source-energy estimate for its honestly executed
+preparation channel, then identifies why that estimate cannot be promoted
+directly to a local-parent comparison for a protected quantum output.
+The counterstate constructed below is a physical state with a wrong
+protected logical value. It is not a hard-NO verifier ground-state
+counterexample and does not settle QPCP.
+
+\subsection{The module and its visible registers}
+
+Write $N=n^u$, let $H=H_Z$ be the tensor-code syndrome matrix, and set
+$C_0=\ker H=C_Z$. In BGV Lemma~5.4 the plus preparation initializes
+the data to $\lvert+^N\rangle$, extracts $Hx$, evaluates a measured
+classical function $f=\operatorname{Dec}_Z$, and subtracts its output.
+The decoder first chooses a nearest vector of $\operatorname{im}H$;
+it then chooses a preimage nearest to $C_X^\perp$.
+For a valid syndrome, $Hf(s)=s$.
+The stated resources and output threshold are
+\[
+ W\leq(u+1)N,\qquad T\leq4+un^2,\qquad
+ \lambda_{\rm out}=A\lambda_{\rm run},\qquad
+ A=16\mu un(1+un^2).
+ \tag{PP1}
+\]
+These quantities count the unbounded-arity classical function as one
+noiseless step (BGV Definition~3.13 and Remark~3.15). The guarantee
+includes nonphysical fault superoperators and classical-outcome
+postselections in Definition~3.27. It does not cost or protect the
+internal gates of a local coherent implementation of $f$.
+
+For the following exact calculation only the section property
+$Hf(s)=s$ is required. Let
+\[
+ \lvert C_0\rangle=|C_0|^{-1/2}\sum_{c\in C_0}\lvert c\rangle.
+\]
+Retain the syndrome $s$ in register $R$ and the printed correction in
+register $F$. A dilation of the post-initialization portion is
+\[
+ W_f\lvert x\rangle
+ =\lvert x-f(Hx)\rangle_D\lvert Hx\rangle_R\lvert f(Hx)\rangle_F.
+ \tag{PP2}
+\]
+It is an isometry: $x$ is recovered from the first two registers.
+The actual initialized state obeys
+\begin{align}
+ W_f\lvert+^N\rangle
+ &=q^{-N/2}\sum_x
+    \lvert x-f(Hx)\rangle\lvert Hx\rangle\lvert f(Hx)\rangle\notag\\
+ &=\lvert C_0\rangle_D\otimes
+   |\operatorname{im}H|^{-1/2}
+   \sum_{s\in\operatorname{im}H}\lvert s\rangle_R\lvert f(s)\rangle_F.
+ \tag{PP3}
+\end{align}
+Extra reset garbage and unused zero registers may be retained as well.
+In the CSS convention of BGV, the data factor is
+$\operatorname{Enc}(\lvert+^K\rangle\otimes\lvert0^{K'}\rangle)$.
+The minimum-weight preimage optimization is unnecessary for this
+noiseless identity; changing $f(s)$ by any codeword of $C_0$ preserves it.
+
+\subsection{A positive source estimate that reads a logical value}
+
+The source is an arbitrary state placed immediately after the intended
+initialization. Thus source violations are counted rather than erased
+by another reset. Define the ordinary normalized source Hamiltonian
+\[
+ H_+=\sum_{i=1}^N\bigl(I-\lvert+\rangle\langle+\rvert\bigr)_i,
+ \qquad K_+=H_+/N.
+ \tag{PP4}
+\]
+Let $\chi$ be the usual nontrivial additive character of $\mathbb F_q$,
+and use Fourier states
+\[
+ \lvert\widetilde z\rangle
+ =q^{-N/2}\sum_x\chi(z\cdot x)\lvert x\rangle,
+ \qquad \lvert C_z\rangle=Z^z\lvert C_0\rangle.
+\]
+The latter depend on $z+C_0^\perp$ and are orthonormal across different
+cosets. Let $\mathcal Q_f$ be the CPTP channel obtained from $W_f$ by
+tracing $R,F$.
+
+\begin{proposition}[Exact Fourier pullback]
+\label{prop:xvi-prep-pullback}
+If an effect $B$ is diagonal on the character basis of
+$\operatorname{span}\{\lvert c\rangle:c\in C_0\}$, with eigenvalue
+$b(z+C_0^\perp)$ on $\lvert C_z\rangle$, then
+\[
+ \mathcal Q_f^*(B)
+ =\sum_z b(z+C_0^\perp)
+         \lvert\widetilde z\rangle\langle\widetilde z\rvert.
+ \tag{PP5}
+\]
+This identity holds for every section $f$, including nonlinear sections.
+\end{proposition}
+
+\begin{proof}
+For each $s\in\operatorname{im}H$, the corresponding branch maps
+\[
+ \lvert\widetilde z\rangle\longmapsto
+ |\operatorname{im}H|^{-1/2}\chi(z\cdot f(s))\lvert C_z\rangle.
+\]
+If $z+C_0^\perp\ne z'+C_0^\perp$, the matrix element of $B$ between
+the two output character states vanishes. If the cosets agree, write
+$v=z-z'\in C_0^\perp$. The branch average is
+\[
+ |\operatorname{im}H|^{-1}
+ \sum_s\chi(v\cdot f(s)).
+\]
+Because $f$ chooses one representative of every coset of $C_0$ and
+$v$ annihilates $C_0$, this equals
+$q^{-N}\sum_x\chi(v\cdot x)$, which is $1$ for $v=0$ and $0$
+otherwise. This proves the complete operator identity.
+\end{proof}
+
+Here is a precise protected logical readout. Put
+$S_X=C_Z\cap C_X^\perp$, the space of $X$ stabilizers. For every
+character on $S_X$, fix a minimum-weight representative $z_0$ inducing
+that character. Define
+\[
+ b(z+C_Z^\perp)=
+ \begin{cases}
+ 0,&z-z_0\in C_Z^\perp,\\
+ 1,&z-z_0\notin C_Z^\perp.
+ \end{cases}
+ \tag{PP6}
+\]
+The chosen $z_0$ depends only on the stabilizer syndrome, so this is
+well defined on $z+C_Z^\perp$. Extend it to the full data space by
+the joint character projectors of the commuting operators $X^c$,
+$c\in C_Z$. Denote the resulting projector by $B_{\rm logical}$.
+Operationally, it corrects the phase syndrome using the specified
+minimum-weight rule and rejects a nontrivial residual logical
+$X$ character. Thus it tests the intended all-plus logical state.
+It is a global mathematical readout; no efficient or local
+implementation of this readout is assumed.
+
+Let $d$ be the subsystem code distance. Since
+\[
+ (C_Z\cap C_X^\perp)^\perp=C_X+C_Z^\perp,
+\]
+the difference $z-z_0$ is a dressed logical phase or a trivial one.
+If $|z|<d/2$, then $|z_0|\leq|z|$ and $|z-z_0|<d$, so the
+definition of subsystem distance forces $z-z_0\in C_Z^\perp$.
+Consequently $b(z+C_Z^\perp)=0$ for $|z|<d/2$.
+
+\begin{corollary}[Normalized source energy controls actual logical rejection]
+\label{cor:xvi-prep-source}
+Set $\tau=\lceil d/2\rceil$. For every input density operator $\rho$,
+including an input entangled with an arbitrary reference system,
+\[
+ \mathcal Q_f^*(B_{\rm logical})\preceq\frac{H_+}{\tau},
+ \qquad
+ \operatorname{Tr}\bigl(B_{\rm logical}\mathcal Q_f(\rho)\bigr)
+ \leq\frac{N}{\tau}\operatorname{Tr}(K_+\rho).
+ \tag{PP7}
+\]
+All syndrome and correction records may instead be retained; the
+same formula holds with $B_{\rm logical}\otimes I_{RF}$ and $W_f$.
+\end{corollary}
+
+\begin{proof}
+The eigenvalue of $H_+$ on $\lvert\widetilde z\rangle$ is $|z|$.
+Equation (PP5), together with $b\in\{0,1\}$ and
+$b=0$ for $|z|<\tau$, gives the operator inequality. Tensoring it
+with the identity proves the reference-system version.
+\end{proof}
+
+A different legal logical character of the code is rejected by this
+readout. Hence (PP7) is stronger than a full-code validity statement.
+Its precise limitation is that the post-initialization channel is
+executed honestly. It gives no bound for an arbitrary state on the
+whole collection of physical output, syndrome, correction, and
+spacetime registers. The classical correction function and the
+logical readout have specified mathematical descriptions, but their
+local circuit sizes and runtimes are not paid by (PP7).
+
+\subsection{Correctable error sectors remain locally blind to the logical state}
+
+The next result includes subsystem gauge degrees of freedom and any
+retained environment. It supplies an actual all-state counterstate to
+a direct protected-output comparison.
+
+Let $V:\mathcal H_L\otimes\mathcal H_G\longrightarrow\mathcal H_D$
+be an isometric subsystem encoding of distance $d$, in the operator
+form
+\[
+ V^\dagger A V=I_L\otimes A_G
+ \quad\text{whenever $A$ touches fewer than $d$ data qudits.}
+ \tag{PP8}
+\]
+Zero compressions are allowed. Let $\mathcal E_t$ be the finite set
+of Pauli errors of weight at most $t$, where $2t<d$, and define
+\[
+ \mathcal T_t=\operatorname{span}\{E V\lvert\ell,g\rangle:
+                     E\in\mathcal E_t,\ell,g\}.
+\]
+
+\begin{lemma}[A well-defined logical twist on the entire error span]
+\label{lem:xvi-prep-error-span}
+There are a Hilbert space $\mathcal H_A$ and an isometry
+$J:\mathcal H_L\otimes\mathcal H_A\longrightarrow\mathcal H_D$
+with image $\mathcal T_t$ such that, for every $A_D$ touching at most
+$k$ output qudits with $2t+k<d$,
+\[
+ J^\dagger A_DJ=I_L\otimes\widehat A.
+ \tag{PP9}
+\]
+For any orthogonal logical vectors $\lvert a\rangle,\lvert b\rangle$,
+put $P_a=J(\lvert a\rangle\langle a\rvert\otimes I_A)J^\dagger$,
+and similarly define $P_b$. Every normalized state in
+$P_a\mathcal H_D\otimes\mathcal H_R$ has a normalized partner in
+$P_b\mathcal H_D\otimes\mathcal H_R$ with identical expectations of
+every operator touching at most $k$ data qudits. There is no restriction
+on the number of retained-register qudits touched by that operator.
+\end{lemma}
+
+\begin{proof}
+Define the generally noninjective map
+\[
+ F:\mathcal H_L\otimes
+       (\mathcal H_G\otimes\mathbb C^{\mathcal E_t})\longrightarrow
+       \mathcal H_D,\qquad
+ F\lvert\ell,g,E\rangle=EV\lvert\ell,g\rangle.
+\]
+Its Gram matrix has blocks $V^\dagger E^\dagger E'V$. By (PP8),
+\[
+ F^\dagger F=I_L\otimes M,\qquad M\succeq0.
+\]
+Set $\mathcal H_A=\operatorname{supp}M$ and define
+$J=F(I_L\otimes M^{-1/2})$ on that support. Then $J$ is an isometry
+onto $\mathcal T_t$. Likewise, $E^\dagger A_D E'$ has support at
+most $2t+k<d$, so
+\[
+ F^\dagger A_DF=I_L\otimes M_A,
+ \qquad
+ J^\dagger A_DJ=I_L\otimes M^{-1/2}M_A M^{-1/2}.
+\]
+This proves (PP9), including all degeneracies and linear dependencies
+among the error images. Write the original state as
+$(J\otimes I_R)(\lvert a\rangle\otimes\lvert\xi\rangle_{AR})$
+and replace $a$ by $b$. Expand any tested operator as a sum of
+$A_D\otimes B_R$ and apply (PP9) term by term.
+\end{proof}
+
+The construction is needed: applying an undressed physical logical
+Pauli after the errors can introduce record-dependent signs.
+Lemma~\ref{lem:xvi-prep-error-span} instead defines the twist in the
+common syndrome/gauge space and preserves these phases correctly.
+
+\begin{theorem}[Projecting a nearly correct protected output produces a wrong-logical trial state]
+\label{thm:xvi-prep-project-twist}
+Let
+\[
+ K=\sum_iw_i h_i,\qquad w_i\geq0,\quad\sum_iw_i=1,
+ \quad0\preceq h_i\preceq I.
+\]
+Assume every $h_i$ touches at most $k$ of the protected output
+qudits, with $2t+k<d$. Let a normalized physical state
+$\lvert\Omega\rangle$ have energy $a$ and
+\[
+ \varepsilon=1-
+ \langle\Omega\rvert(P_a\otimes I_R)\lvert\Omega\rangle<1.
+\]
+There is a normalized physical state $\lvert\Psi_b\rangle$ in the
+orthogonal decoded logical sector $P_b$ such that
+\[
+ \langle\Psi_b\rvert K\lvert\Psi_b\rangle
+ \leq\frac{(\sqrt a+\sqrt\varepsilon)^2}{1-\varepsilon}.
+ \tag{PP10}
+\]
+If $K\lvert\Omega\rangle=0$, the stronger upper bound is
+$\varepsilon$.
+\end{theorem}
+
+\begin{proof}
+Write $P=P_a\otimes I_R$. Since $0\preceq K\preceq I$,
+\[
+ \|K^{1/2}P\Omega\|
+ \leq\|K^{1/2}\Omega\|+
+      \|K^{1/2}(I-P)\Omega\|
+ \leq\sqrt a+\sqrt\varepsilon.
+\]
+Normalize $P\Omega$ by $\sqrt{1-\varepsilon}$ and apply the twist
+of Lemma~\ref{lem:xvi-prep-error-span}. Each Hamiltonian term has
+the same expectation before and after the twist. For a kernel vector,
+$K\preceq I-\lvert\Omega\rangle\langle\Omega\rvert$.
+The normalized projection has squared overlap $1-\varepsilon$ with
+$\Omega$, so its energy is at most $\varepsilon$, giving the stronger
+frustration-free assertion.
+\end{proof}
+
+Mixed honest states are covered by purification. No incidence bound,
+uniformity of the weights, or efficient recovery algorithm was used.
+The logical rejection is concrete on the trial state: applying
+$J^\dagger$, tracing $A$, and checking the specified logical value
+rejects with probability one.
+
+Consequently a proposed all-physical-state comparison
+\[
+ B_{\rm reject}\preceq\beta I+R K,\qquad\beta<1,
+ \tag{PP11}
+\]
+where the readout rejects $P_b$, must have, for a frustration-free
+honest state,
+\[
+ R\geq\frac{1-\beta}{\varepsilon}.
+ \tag{PP12}
+\]
+For $\varepsilon=0$ there is an exact wrong-logical ground state.
+This identifies the missing inequality quantitatively; a source-only
+estimate such as (PP7) cannot supply (PP11) at a small coefficient
+while the physical protected output is overwhelmingly correctable.
+
+\subsection{What the actual single-shot guarantee supplies}
+
+Use the output code distance $d$ and set
+$\lambda_{\rm run}=d/(4A)$ in (PP1). Then
+$\lambda_{\rm out}=d/4$, and taking
+$t=\lceil d/4\rceil-1$ gives $2t+k<d$ whenever $d>2k$.
+The stated BGV deviation conclusion puts every allowed physical
+output in the corresponding $P_+$ sector. Each selected classical
+history has this support as well. Any purification of such a branch,
+and any coherent linear combination of branch vectors with that
+support, remains in $P_+\otimes\mathcal H_R$.
+This conclusion is exact at the channel interface; it is stronger
+than a small channel error probability.
+
+For example, in BGV's original abstract circuit model, suppose
+independent per-qudit faults of probability $p$ occur after each
+quantum timestep, while the function gate remains internally noiseless.
+If $p\leq\lambda_{\rm run}/(4W)$, then
+\[
+ \Pr[\text{some timestep has at least $\lambda_{\rm run}$ faults}]
+ \leq T(e/4)^{\lambda_{\rm run}}=:\varepsilon_{\rm BGV}.
+ \tag{PP13}
+\]
+Indeed the per-layer mean is at most $\lambda_{\rm run}/4$, and
+the elementary binomial Chernoff bound is
+$(e/4)^{\lambda_{\rm run}}$. If a proposed local parent has a
+frustration-free honest purification with these same output-sector
+probabilities, Theorem~\ref{thm:xvi-prep-project-twist} supplies a
+wrong protected logical state with energy at most
+$\varepsilon_{\rm BGV}$.
+The conditional phrase matters: BGV's counted function gate does
+not itself provide that local parent or a protected bounded-local
+coherent realization.
+
+\paragraph{Consistency with published ABN soundness.}
+Theorem~4.3 of ABN~\cite{xvi-abn24} explicitly requires a qubit circuit
+of depth $L=O(\log w)$ and $\delta=O(L^{-0.51})$.
+The actual BGV resource guarantees do not
+put this module in that regime: with $u$ of order $\log n$,
+$\log N$ is of order $(\log n)^2$, whereas the displayed preparation
+bound is of order $un^2$. The fixed-alphabet construction also
+supplies subpolynomial rather than logarithmic overhead.
+Moreover, CF is not a bounded-local unitary gate. Thus (PP13) is not
+an unconditional claim about the ground state of an applicable
+ABN parent. If width is padded to enter ABN's stated depth regime,
+its total fault allowance becomes $400\delta^2 Lw$. Keeping this
+below $\lambda_{\rm run}$ forces
+$\delta^2<\lambda_{\rm run}/(400Lw)$, and simultaneously shrinks
+the stated threshold $\delta^{200L}/(L+1)$.
+The width, threshold, and total budget cannot be taken from different
+circuits in this comparison.
+
+\paragraph{Scope for a verifier.}
+The protected block here must be a genuine physical output.
+An internal ABN column is not automatically a codeword output
+before its nonlocal circuit rotation. A final classical acceptance
+bit protected by repetition has quantum distance one, so (PP8)
+does not protect both logical observables there. A terminal decoder
+can likewise expose a small-distance readout. The theorem therefore
+does not automatically turn a wrong protected preparation into a
+wrong final verifier acceptance, or into a small-energy state of a
+hard-NO instance.
+
+\subsection{A linear substitute for the free decoder fails concretely}
+
+The nearest-valid-syndrome step cannot simply be replaced by an
+arbitrary linear map while retaining the same single-shot estimate.
+
+\begin{proposition}[A single syndrome fault can have large linear repair spread]
+\label{prop:xvi-prep-linear-section}
+Let $H:\mathbb F_q^N\to\mathbb F_q^S$ have a nonzero kernel $C_0$
+of classical distance $d_C$, and maximum column weight $w\geq1$.
+Suppose the linear map $R:\mathbb F_q^S\to\mathbb F_q^N$ obeys
+$HRH=H$. Then
+\[
+ \max_j\min_{c\in C_0}|Re_j-c|\geq\frac{d_C-1}{w}.
+ \tag{PP14}
+\]
+\end{proposition}
+
+\begin{proof}
+Denote the maximum on the left by $L$. Replace each column $Re_j$
+by a minimum-weight representative of its coset modulo $C_0$,
+obtaining $R'$ with $HR'=HR$ and column weights at most $L$.
+The map $I-R'H$ has image in $C_0$ and restricts to the identity
+on $C_0$, so it is nonzero. Some column is therefore a nonzero
+codeword of weight at least $d_C$. That column is the sum of one
+unit vector and at most $w$ columns of $R'$, and hence has weight
+at most $1+wL$.
+\end{proof}
+
+For the actual tensor-code matrix, $w\leq un$ and
+$d_C=\prod_i d(C_Z^i)$. A single false syndrome symbol $e_j$ can
+therefore cause $X^{-Re_j}\lvert C_Z\rangle$ to have minimum
+Pauli distance at least $(d_C-1)/(un)$ from the target state.
+For this target, that minimum is exactly the $X$-coset distance:
+adding a phase error cannot reduce the required $X$ support.
+In the BGV tensor regime, this lower bound is almost linear in $N$,
+whereas the one-fault output estimate in (PP1) is polynomial in $n$.
+The failure is tied to a concrete single-symbol syndrome error,
+not merely to an unspecified implementation problem. This violates
+the fixed-gauge physical low-weight-output promise; it does not by
+itself prove a dressed-logical failure. In particular, logical $X$
+operators fix the prepared all-plus logical state.
+
+\paragraph{Remaining constructive question.}
+The exact channel calculation supplies a useful primitive, but the
+next needed comparison must be for a downstream exposed acceptance
+interface, with the classical computation compiled and charged.
+For a protected quantum output, (PP12) quantifies the obstruction.
+For a classical acceptance interface, the quantum-distance premise
+fails, so a separate ordinary-energy estimate remains possible and
+must be proved for that actual circuit and readout.
+

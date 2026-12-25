@@ -1,0 +1,80 @@
+\section{The physical theorem}\label{sec:inverse}
+\record{C370, using the amended C368 and the two physical assertions of C369. The fixed-constant estimates use C358, the clipped-role calculations C347--C355, and the full-bank version of C150.}
+
+\subsection{Input and endpoint}
+An input of bit length $N\ge1$ specifies an initialized quantum verifier. There are $G_0\le N$ operations of arity at most three from a fixed finite algebraic catalogue with effective descriptions. The reduction may also use fixed reversible Boolean gates. Work bits initially equal zero. The witness may be any density operator, and the final output is a designated bit measured in the computational basis. The optimum acceptance is at least $2/3$ in YES and at most $1/3$ in NO. Throughout this theorem, every input means a well-formed circuit description, including descriptions outside those two promises.
+
+Prune unused names except for the output. This leaves $1\le w_0\le 3G_0+1$ names. Extension and partial trace on the unused witness bits and omission of idle initialized tensor factors preserve the initialized optimum. Use the explicit address convention
+\[
+ G_0\lceil\log_2 w_0\rceil\le N.
+\]
+If necessary replace $N$ throughout by $N+G_0\lceil\log_2 w_0\rceil$. This alternative convention preserves polynomial size, but changes the quantitative dependence on bit length.
+
+Set the following constants once, independently of the input.
+\begin{align*}
+ r&=2^{409},\quad d=2r+1,\quad A=2^{d^4},\quad C=2^{A^{1000}},\\
+ s_0&=A^{100},\quad m_0=C^{1000000},\quad \eta=C^{-20000},\\
+ k&=10^7\log_2 C+1,\quad F=64(k^2+k+1),\quad f=\lceil\log_2 F\rceil,\quad
+ B_*=2^{12}rF(f+8).
+\end{align*}
+The output scale and error are public functions of length alone,
+\[
+ S=B_*(N+2),\qquad \bar W=C^{200}S,\qquad Q=S\bar W,\qquad e=\frac{\eta}{1024Q}.
+\]
+
+\begin{theorem}\label{thm:inverse}
+There is a deterministic polynomial-time generator of a list
+$H=\sum_j w_j h_j$ on qubits, with nonnegative rational weights and real rational positive contractions of arity at most $2048$. Its literal mass is $2\bar W$. Write $\lambda=\lambda_{\min}(H)/(2\bar W)$. On the complete emitted space the following three conclusions hold.
+\begin{align}
+ \YES\qquad &\lambda\le\tfrac12+\eta/(32Q)+2e,\label{eq:inv-y}\\
+ \NO\qquad &H/(2\bar W)\succeq(\tfrac12+\eta/(2Q)-2e)I,\label{eq:inv-n}\\
+ \text{every input}\qquad &\tfrac12-2e\le\lambda\le\tfrac12+1/Q+2e.\label{eq:inv-a}
+\end{align}
+In particular the separation is at least
+\[
+ \frac{\eta}{4Q}=\frac{c}{(N+2)^2},\qquad c=\frac{\eta}{4 C^{200} B_*^2}.
+\]
+\end{theorem}
+
+The denominator includes the checks on unused storage, all arithmetic identities and all calibration charges. No promises about the output vector occur in \eqref{eq:inv-n}. The small-branch decision below does not remove any asymptotic family of hard widths by assuming a solution to the promise problem. The constants imply an impractically large finite cutoff.
+
+\subsection{Proof organization}
+Fix the list before taking either extremum. We call the finite-label Hamiltonian before binary conversion the \emph{native list}. Its mass $W$ differs from the final mass. Its known scalar $Z$ is already paid inside its effects. Subtraction of $ZI$ will be used only to analyze quadratic forms.
+
+\begin{enumerate}
+\item Make $t$ labelled copies of an amplified computation. At a time block, a job waits or occupies a slot in one of $r$ subblocks. Each group has room for $s$ jobs, although the initial group contains just one. A job making a reservation displaces at most one existing resident. Its other live descendants keep their slots.
+\item Give all labels a reference probability law $\mu$. At a reservation the energy compares two amplitudes with ratio determined by this law. An additional layer of physical markers executes the required swaps using small terms. Removing these markers by a norm inequality retains the actual distribution of every competing state over the remaining labels. It gives a scalar quadratic form $E_+$ on one array $y$ for the whole list.
+\item The main difficulty is to price distant slots cheaply without giving them to the adversary. Use a signed current with a positive divergence in the bulk and a charge at the two endpoint tests. The cost of the current can be large at individual configurations. Center that cost over future choices by a second signed current. Control the part left after centering by the early diagonal payment $P$.
+\item The two central inequalities, written with $u=t/(L^2 h)$, are
+\begin{align}
+ E_+(y)&\ge C^{-1000}u\norm{y}^2 &&\text{for every array},\label{eq:inv-scalar}\\
+ E_+(y)&\le C^{100} E+2C^{-100000}u
+ &&\text{for a unit array from any legal NO vector}.\label{eq:inv-lift}
+\end{align}
+Here $E$ is its native energy above $Z$. Invalid native labels cost at least $u$ above $Z$. The constructed YES vector pays for the real amplified failure probability and the same $P$. Section~\ref{sec:inv-cal} combines the inequalities and converts the entire list to real rational effects.
+\end{enumerate}
+
+\subsection{Amplification and a bounded-dimension case}
+Use $k$ independent copies of the verifier. Compute strict majority of the final bits by a triangular reversible Boolean calculation with fresh targets. Entry $(i,j)$ is the OR of entry $(i-1,j)$ and the conjunction of the $i$th output with entry $(i-1,j-1)$. Initialize the $j=0$ and impossible entries to the appropriate constants and retain all work. NOT, CNOT and Toffoli suffice with a constant number of operations per entry. This fits the allowance $F$ in both new gates and new bits. The gate count and active width $w$ obey
+\[
+ G,w\le4F(G_0+1),\qquad w_0\le w\le2Fw_0 .
+\]
+For a single initialized copy write $V$ for its acceptance effect. The majority effect is a sum of tensor products of $V$ and $I-V$, hence is diagonal in a product eigenbasis. The NO bound can be checked on that basis, covering entangled witnesses. The YES witness uses a good eigenvector for each copy. With error probability at most $1/3$ per copy in the applicable direction, the exponential moment of the number of errors at base two is at most $(4/3)^k$. Thus
+\[
+ e_{\rm src}\le(2\sqrt 2/3)^k\le C^{-100000}.
+\]
+This is a \emph{probability} bound. In NO the norm of the product of the final acceptance projection and the propagated initialized projection is at most $\sqrt{e_{\rm src}}$.
+
+Let $L=r^m$ be the least such power at least $8F(G_0+1)$. Pad the list to length $L$ by identities. Define
+\[
+ h=1+\lceil\log_r(w+1)\rceil,\qquad x=m+2,\qquad a=\lceil\log_2 x\rceil,\qquad s=s_0a .
+\]
+As $L<8rF(G_0+1)$ and $h\le4+f+\lceil\log_2w_0\rceil$, the address convention gives $L h\le S$.
+
+If $m<m_0$ or $w_0\le\lceil\log_2 L\rceil$, work directly with the \emph{original} initialized verifier. Its active dimension is bounded by a fixed constant in the first case and by $2L$ in the second. Use complex rational approximations to elementary gates of norm error at most $1/[256(G_0+1)]$. A product telescoping bound gives error at most $\exp(1/256)-1<1/200$. The acceptance matrix compressed to initialized inputs changes by less than $1/24$. Test positive definiteness of half the identity minus this approximate Hermitian matrix by its leading principal minors. It holds in NO and fails in YES. Exact determinant algorithms with cleared denominators take polynomial time, since product denominators and all intermediate minors have polynomial bit lengths. Output one qubit and one scalar effect at price $2\bar W$, of value $1/2+\eta/(2Q)$ for the positive definite case and $1/2$ otherwise. This satisfies all three conclusions.
+
+Hereafter $m\ge m_0$ and $w>\log_2 L$. We will use
+\[
+ s\le m,\qquad s\le2048 s_0h,\qquad (2+ds)^{10000}\le x,\qquad C^{10000}\le x .
+\]
+For the third inequality use $s\le2s_0\log_2 x$ and monotonicity of $x/(\log_2x)^{10000}$ over this range. This permits a fixed polynomial in $s$ in the early comparison without hiding any power of $N$ in a constant.

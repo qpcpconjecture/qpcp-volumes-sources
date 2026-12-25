@@ -1,0 +1,317 @@
+\section{Private mass and a cut obstruction for shared clocks}
+\label{sec:masscuts}
+
+The favorable tree coefficient does not settle the mass interface of an
+amplification return. Two distinct variational mechanisms obstruct natural
+implementations: a private computation pays too many atoms, while a shared
+computation can admit a cheap state that bypasses its syndrome prefix.
+
+\subsection{The private exact-computation ceiling}
+
+\begin{proposition}[Literal mass ceiling]
+\label{prop:private-mass}
+Let $H$ be a source list of mass $M$ and ground-energy density $\epsilon$.
+Suppose $L$ amplified tests satisfy the honest, all-state upper inequality
+\[
+ \frac1L\sum_{w=1}^L\bra{\psi}J_w\ket{\psi}
+ \le \frac rM\bra{\psi}H\ket{\psi}.
+\]
+Let a returned unit list $K$ have $m$ atoms and a common isometry $V$
+annihilated by all parent atoms. Suppose its remaining $L$ readouts obey
+$V^\dagger R_wV=J_w$. Then
+\[
+ \frac{\E(K)}m\le \frac{rL}{m}\epsilon.
+ \tag{\ref{prop:private-mass}}
+\]
+In particular, if $m\ge rL$, this architecture cannot strictly amplify
+the original ordinary ground-energy density.
+\end{proposition}
+
+\begin{proof}
+Encode a source ground state by $V$. The parent energy vanishes, and the
+readout energy is at most $rL\epsilon$. Divide this actual variational
+energy by the actual emitted mass. The proof allows entangled source
+states and arbitrary reference systems.
+\end{proof}
+
+If each test is privately computed from $r$ distinct relevant input bits
+using binary gates, at least $r-1$ gates are necessary to connect their
+backward dependency components to one output bit. One charged parent per
+gate and one readout therefore give $m\ge rL$. For gate arity at most
+$K>1$, the same argument gives only
+\[
+ \frac mL\ge 1+\left\lceil\frac{r-1}{K-1}\right\rceil.
+\]
+For $K>2$ that expression alone does not exclude every gain above one.
+Repeated vertices of an expander walk are not distinct independent
+inputs; the gate count must use the number of distinct relevant inputs.
+The variational proposition itself has no such caveat once its mass
+hypothesis has been established.
+
+Shared classical prefixes can avoid the private gate count. For a
+degree-$d$ graph, the number of prefixes through length $r$ divided by
+the number of terminal walks is
+\[
+ \frac{1+d+\cdots+d^{r-1}}{d^{r-1}}<\frac d{d-1}.
+\]
+This counts classical nodes. It does not certify a quantum encoding,
+bounded physical occurrence, or all-state energy retention.
+
+\subsection{An executed-ideal variational theorem}
+
+Use the guarded clock of Section~\ref{sec:guarded}, now with positive
+activities $\lambda_v$. Write
+\[
+ \alpha_v=\frac{\lambda_v}{1+\lambda_v},\qquad
+ \beta_v=\frac1{1+\lambda_v}.
+\]
+The biased propagation projector has clock-zero coefficient $\alpha_v$
+and clock-one coefficient $\beta_v$.
+
+\begin{theorem}[Executed-ideal cut bound]
+\label{thm:clock-cut}
+Let $P$ be an order ideal of executed gates. Form the residual circuit
+from all other gates. Remove precisely the input pins whose first gate
+lies in $P$, retain every other input pin, and retain all output pins.
+If this residual boundary source has a unit vector of energy $e$, then
+\[
+ \E(H_{\rm clock})\le e+\sum_{v\in\Max(P)}\beta_v.
+ \label{eq:cut-bound}\tag{Cut}
+\]
+The statement holds for arbitrary quantum gates and positive activities.
+\end{theorem}
+
+\begin{proof}
+Fix the clocks of $P$ to one. On the remaining clocks take the normalized
+weighted history over residual ideals $I$, with branch amplitude
+proportional to $\prod_{v\in I}\sqrt{\lambda_v}$ and work state $U_I\chi$,
+where $\chi$ realizes the residual energy $e$. Every global clock string
+$P\cup I$ is legal, so all invalid-edge checks vanish. Every residual
+propagation projector annihilates the state by its weighted history
+equation.
+
+For $v\in P$ the clock-zero component is absent, so its hopping
+expectation is zero. If $v$ has a successor in $P$, its guard vanishes.
+Every nonmaximal member of a finite ideal has a direct successor in
+that ideal. Hence only $\Max(P)$ contributes, each by at most $\beta_v$.
+Removed input pins are inactive. Remaining boundary pins pull back to
+the residual boundary source, multiplied by activation probabilities
+at most one, so their sum has expectation at most $e$.
+\end{proof}
+
+The work state beyond the cut need not be an actual output of the
+omitted gates. All-state soundness must allow precisely this freedom.
+An arbitrary set of omitted gates is insufficient: the ideal condition
+is what removes extra invalid-edge costs.
+
+\subsection{Compute each syndrome once, then share ORs}
+
+Take two layers of $M$ one-qubit source projectors. Put $R$ contradictory
+pairs $\proj{1}+\proj{0}=\I$ on private data qubits, one member of each
+pair in each layer. Put every remaining source projector $\proj{1}$
+on its own private qubit. The source has
+\[
+ \text{mass }2M,\quad \E(H)=R,\quad
+ \epsilon=\frac R{2M},\quad k=1,\quad g\le1.
+\]
+All source atoms are nonzero norm-one projectors.
+
+Consider an architecture that measures each source syndrome once into
+a clean private flag by
+$(\I-P_j)\otimes\I+P_j\otimes X$, then uses any zero-preserving classical
+OR and fanout network on those flags. Order the two measurements on
+each contradictory data wire as $\proj{1}$ then $\proj{0}$. Choose $P$
+to contain exactly those two measurements for every bad pair. It is
+an ideal with one maximal gate per pair. The residual source has a
+zero: choose all flags and computation ancillas zero and all good-check
+data qubits zero. Theorem~\ref{thm:clock-cut} yields
+\[
+ \E(H_{\rm target})\le \sum_{j=1}^R\beta_{\operatorname{last}(j)}
+ \le R.
+\]
+The unweighted profile improves this bound to $R/2$.
+
+If $L=2Md^{r-1}$ separate output tests are emitted and the returned
+mass is $W\ge L$, then
+\[
+ \frac{\E(H_{\rm target})}{W}
+ \le\frac{\epsilon}{d^{r-1}}.
+ \label{eq:shared-cut-density}\tag{Shared cut}
+\]
+Thus sharing can remove the private mass factor while introducing a
+different actual low-energy state. Subsequent bounded-incidence routing
+does not repair the measurement prefix used by this construction.
+Changing that prefix requires a new boundary count.
+
+\scope{The result concerns this compute-once guarded-clock architecture.
+Repeated source tests, protected encodings, additional checks, or
+instance-sensitive preprocessing are outside its conclusion. It does
+not contradict the single-root weighted-tree theorem.}
+
+\status{Both parameterized arguments were independently reviewed.
+An exact nine-qubit control with 15 literal atoms has energy $1/4$,
+entirely in one propagation atom. A separate quantum unequal-weight
+control in the review gives energy $9/170$. These finite controls support
+the construction checks; the displayed proofs establish the general
+claims.}
+
+\audit{notes/private_or_mass_obstruction.md; reviews/new_theorems_adversarial_audit.md}
+\audit{notes/guarded_clock_cut_obstruction.md; reviews/guarded_clock_cut_adversarial_review.md; experiments/clock_cut/verify_clock_cut.py}
+
+\subsection{Reweighting the shared prefix still contracts density}
+\label{sec:sharedweights}
+
+The sparse sampler of Section~\ref{sec:sparse} removes the large
+walk-list factor in \eqref{eq:shared-cut-density}. The following refinement
+shows that common source-propagation weights cannot repair the same
+compute-once prefix after normalization. It reuses the cut mechanism;
+that mechanism is not credited as a separate discovery again.
+
+Use the source
+\[
+ A_i=n_i,\qquad
+ B_i=\begin{cases}I-n_i&i\in T,\\n_i&i\notin T,\end{cases}
+ \qquad |T|=R>0.
+\]
+It has $2M$ nonzero unit atoms, occurrence two, overlap one, exact
+minimum $R$, and density $\epsilon=R/(2M)$. An $r$-regular bipartite
+neighborhood multigraph supplies $M$ OR rows per layer. Repeated edges
+are retained in the graph count; a repeated input within one OR remains
+idempotent.
+
+Consider a return with these literal properties. Each of the $2M$
+original syndromes is computed once by a single controlled flip in a
+prefix, with the $A$ test preceding the $B$ test on their shared data
+wire. The source propagators have a common outer coefficient $\beta>0$.
+All $2M$ output pins have a common coefficient $\gamma>0$. The reversible
+OR/copy suffix can share work arbitrarily, and its \emph{complete}
+action sends all-zero syndromes and auxiliary inputs to zero on every
+tested output. Its primitive gates need not individually fix zero.
+Other positive terms are restricted to the specified conditional
+computational input pins, invalid-edge checks, fused routing and
+subdivision propagators, and independent fresh balancing pins.
+Every coefficient is charged, so
+\[
+ W\ge2M(\beta+\gamma).
+\]
+Arbitrary extra constraints cannot be admitted merely because they
+vanish on an honest history: they could penalize the cut state.
+
+\begin{proposition}[Homogeneous shared-prefix weight ceiling]
+\label{prop:sharedweights}
+For every positive choice of the same $\beta,\gamma$ on this list,
+\[
+ \frac{\E(K)}W
+ \le\frac{\min\{\beta,r\gamma\}}{\beta+\gamma}\epsilon
+ \le\frac r{r+1}\epsilon.
+ \label{eq:sharedweights}\tag{Shared weights}
+\]
+For the literal unbiased propagation projectors of the nine-local
+compiler the stronger bound is
+\[
+ \frac{\E(K)}W
+ \le\frac{\min\{\beta/2,r\gamma\}}{\beta+\gamma}\epsilon
+ \le\frac r{2r+1}\epsilon.
+ \label{eq:sharedunbiased}\tag{Unbiased shared weights}
+\]
+In particular, $\beta=\gamma$ gives respectively $\epsilon/2$
+and $\epsilon/4$.
+\end{proposition}
+
+\begin{proof}
+On all-zero source data, exactly the $R$ bad $B$ syndromes reject.
+Column regularity bounds the number of rejecting output rows by $rR$,
+even with repeated edges. The honest history therefore has energy
+at most $r\gamma R$; all other terms vanish on it.
+
+For the second trial, take the ideal consisting of all ancestors of
+those $R$ bad $B$ computations. It contains their preceding $A$
+computations, but no OR/copy suffix. Fused routing does not couple
+unrelated prefix components. Subdividing every physical dependency,
+including parallel dependencies, leaves precisely those $R$ black
+$B$ events maximal. Set all selected clocks to one. On the residual
+circuit use its actual legal-ideal history starting from zero work.
+The work can be nonzero transiently inside the suffix; its completed
+outputs are zero by hypothesis. All input, output, invalid-edge,
+residual-propagation and independent balancing terms vanish.
+Theorem~\ref{thm:clock-cut} bounds the remaining energy by $\beta R$.
+For an unbiased propagator its clock-one diagonal coefficient is
+$1/2$, so the bound is $\beta R/2$.
+
+Both trials exist for the same target and coefficients. Divide the
+smaller energy by $W\ge2M(\beta+\gamma)$. The relaxed ratios are
+maximized at $\beta=r\gamma$ and $\beta=2r\gamma$, respectively.
+Every additional allowed positive coefficient only increases the
+charged denominator.
+\end{proof}
+
+\scope{This is an actual variational contraction family for this
+prefix architecture. It does not exclude nonuniform source/output
+weights, interleaved or repeated source tests, additional protected
+consistency checks, instance-sensitive simplification, or other shared
+encodings. The factor $1/2$ in \eqref{eq:sharedunbiased} is specific to
+unbiased propagators; it is not imported into a biased-clock regime.}
+
+\status{Independent review accepted the corrected architecture and
+normalization, and derived the unbiased sharpening. Independent sparse
+exact-state controls include a suffix with transient $X$ flips and a
+suffix with parallel physical dependencies. They give cut energies
+$\beta/6$, $\beta/14$, $\beta/22$ and honest energies
+$3\gamma/16$, $3\gamma/28$, $3\gamma/40$. These are evaluations of
+specified full-space trial states, not dense ground-state calculations.
+The balanced first example has 21 qubits and 20 atoms; the unbalanced
+one has 20 qubits and 19 atoms.}
+
+\audit{notes/shared_prefix_weight_tradeoff.md; reviews/shared_prefix_weight_adversarial_review.md; experiments/shared_prefix_weight_review/independent_shared_controls.py}
+
+\subsection{A direct positive-selector return has exact soundness but contracts}
+\label{sec:directselectors}
+
+There is a simple alternative requiring no circuit history. For each
+row $y$ of the $r$-regular sampler and each commuting source layer,
+add a private selector qubit with number projector $n_y$, and emit
+\[
+ K_y=n_y+\sum_{i\in y}P_i(I-n_y),\qquad K=\sum_yK_y.
+\]
+Every row occurrence is a separate unit projector, including repeated
+edges. In a simultaneous row eigenbasis, if $t$ occurrences violate,
+the selector eigenvalues are $t$ and one. Therefore
+\[
+ K_y\succeq\mathrm{OR}_y\otimes I,
+ \qquad K\succeq H_{\rm amp}\otimes I
+\]
+on the full Hilbert space. This is an exact ordinary-energy comparison.
+One must not infer equality of total ground energies from the separate
+row minima: data-dependent selector minima in two incompatible layers
+are not one common coherent encoding.
+
+The all-zero-selector embedding $V_0$ always gives the exact identity
+$V_0^\dagger KV_0=rH$. Its ground-state trial, together with the actual
+mass $W=2M(r+1)$, proves
+\[
+ \frac{\epsilon_{\rm amp}}{r+1}
+ \le\frac{\E(K)}W\le\frac r{r+1}\epsilon_{\rm source}.
+\]
+Thus this architecture contracts actual density on every stated input,
+despite the strong unnormalized soundness. The weighted variant
+$\lambda n_y+w\sum_{i\in y}P_i(I-n_y)$ has mass
+$2M(\lambda+rw)$, soundness at least
+$\min\{\lambda,w\}H_{\rm amp}$, and density upper factor
+$rw/(\lambda+rw)<1$ for all common positive weights.
+
+For source locality $k$, occurrence $\Delta$ and cross degree $q$,
+the construction adds $2M$ qubits, has locality $k+1$, data occurrence
+$r\Delta$, selector occurrence $r+1$, and cross degree at most $rq$.
+Both physical layers commute and contain $M(r+1)$ atoms. Coefficients
+are inherited exactly. Fixed $r$ gives linear size per round, but
+locality increases by one each time; density already contracts before
+that further closure issue arises.
+
+\status{Independent review accepted the full-space comparison, honest
+identity, exact mass and occurrence counts. Exact controls include
+repeated row occurrences and a 64-dimensional example attaining the
+upper factor $2/3$ for $r=2$. No perturbative or fault-filtration
+parameter regime is involved. This is a rigorously unsuccessful
+alternative, not another claimed gain step.}
+
+\audit{notes/direct_positive_selector_return.md; reviews/resumed_clause_and_readout_review.md; experiments/direct_selector/}

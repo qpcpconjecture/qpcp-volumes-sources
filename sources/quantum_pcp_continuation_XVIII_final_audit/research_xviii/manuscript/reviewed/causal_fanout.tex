@@ -1,0 +1,354 @@
+% Credit: Agents operated from Codex.
+% Causal-tree candidates frozen before their targeted controls.
+\section{A causal gate composition with a closing ordinary parent gap}
+\label{sec:xviii-causal-fanout-gap}
+
+This section gives an explicit causal family for which bounded
+resource size and fixed invertible Bell filters do not imply a
+uniform local-testability inequality. It uses literal unitary Choi
+resources and separate fresh-input initialization resources. The
+failure survives when the root is a free quantum input, so it is
+also a statement about a non-product computational code. It does
+not decide QPCP or establish an upper bound on the ordinary NO
+energy of a specially designed fault-tolerant verifier.
+
+\subsection{Specified physical model and normalization}
+
+Take a full binary fanout circuit with $D\ge1$ levels and
+$L=2^D$ final output wires. It has $g=L-1$ CNOT gates. At each gate,
+the inherited control is paired with a fresh target initialized to
+$|0\rangle$. The root control is initially $|+\rangle$; the
+free-input variant below removes just this initialization check.
+Fresh wires start when initialized. In particular, the construction
+does not silently add idle-wire filters before their first use.
+
+Each CNOT has its normalized four-qubit unitary Choi resource
+\[
+ |\Phi_{\mathrm{CX}}\rangle
+  =\frac12\sum_{x,y\in\{0,1\}}
+          |x,y\rangle_{\mathrm{in}}|x,x\oplus y\rangle_{\mathrm{out}}.
+\]
+There are $L$ one-qubit initialization resources and $g$ gate
+resources. Thus the number of physical resource qubits, raw
+resource checks, and Bell splices is respectively
+\begin{equation}
+ N=5L-4,\qquad J=2L-1,\qquad S=2L-2.
+ \label{eq:xviii-unit-tree-counts}
+\end{equation}
+Every gate input has its own Bell splice. All splice pairs are
+physically disjoint. Let $C_a$ be the rank-one projector onto the
+appropriate raw resource, extended by identities elsewhere, and
+let $|W\rangle$ be their product state.
+
+For a fixed $0<z\le1$, set
+\[
+ Q_z=P_\Phi+z(I-P_\Phi),\qquad
+ \Lambda_z=zP_\Phi+(I-P_\Phi)=zQ_z^{-1},\qquad
+ T=\prod_{e=1}^{S}(Q_z)_e.
+\]
+If $\mathcal I(a)$ is the set of Bell pairs incident to resource $a$,
+define the actual local positive effects
+\begin{equation}
+ h_a=\Lambda_{\mathcal I(a)}(I-C_a)\Lambda_{\mathcal I(a)},
+ \qquad \Lambda_{\mathcal I(a)}=\prod_{e\in\mathcal I(a)}(\Lambda_z)_e,
+ \qquad H=\sum_a h_a.
+ \label{eq:xviii-unit-tree-parent}
+\end{equation}
+This is the inverse-filter parent rule of ABN, Definition 2.2,
+applied to the specified causal circuit~\cite{xviii-abn}.
+Their Remark 4.5 discusses initialization at varying times.
+The present counts refer to this asynchronous layout, not an
+unchanged rectangular layout with additional identity gates.
+
+Each $h_a$ is a positive contraction. Initialization effects are
+two-local. A gate resource has four ports, and each incident splice
+adds at most one partner qubit, so gate effects are at most
+eight-local. Each physical qubit occurs in at most two effects.
+The only effects touching exposed output qubits are the $L/2$
+bottom CNOT effects, each on two exposed outputs. All matrices have
+fixed size; for a fixed rational $z$, their entries have a fixed
+finite rational description.
+
+Write $q_a=I-\Pi_{\ker h_a}$ for the support projector of $h_a$.
+It has the same physical support, and $0\preceq h_a\preceq q_a$.
+Since nonincident filters preserve $\operatorname{im}C_a$,
+\[
+ \ker h_a=T\operatorname{im}C_a,
+ \qquad
+ \ker H=\operatorname{span}\{T|W\rangle\}.
+\]
+The first equality is an equality of subspaces in the full physical
+space, with outside identities understood. Hence the normalized
+ground vector
+\[
+ |\psi_+\rangle=\frac{T|W\rangle}{\|T|W\rangle\|}
+\]
+is unique. The same statement holds for $\sum_aq_a$ and for any
+strictly positive reweighting of either check list.
+
+\subsection{The exact noisy output law}
+
+The causal Bell expansion has the form
+\[
+ |W\rangle=2^{-S}\sum_F|\Phi_F\rangle\otimes|\omega_F\rangle,
+ \qquad \|\omega_F\|=1.
+\]
+Each $F$ specifies a Pauli inserted at every gate input. Orthogonal
+Bell records give
+\[
+ \|T|W\rangle\|^2
+   =\left(\frac{1+3z^2}{4}\right)^S,
+ \qquad
+ \Pr(F)=\frac{z^{2|F|}}{(1+3z^2)^S}.
+\]
+Thus the input Paulis are independent. For the diagonal output
+observables considered here, only whether a Pauli is $X$ or $Y$
+matters. Its flip probability and mean sign are
+\[
+ p_{\mathrm{flip}}=\frac{2z^2}{1+3z^2},\qquad
+ \theta=1-2p_{\mathrm{flip}}=\frac{1-z^2}{1+3z^2}.
+\]
+At a CNOT, let $s\in\{+1,-1\}$ be the incoming control sign before
+its input noise. Let $A,B$ be the independent flip signs on the
+control and fresh-target input splices. Then its output signs are
+\begin{equation}
+ sA,\qquad sAB,\qquad \mathbb E A=\mathbb E B=\theta.
+ \label{eq:xviii-unit-tree-child-law}
+\end{equation}
+The siblings therefore have correlated noise. Replacing them by
+two independent copies of a one-edge broadcast channel would give
+the wrong second moment.
+
+Let $M=\sum_{i\in\mathrm{leaves}}Z_i$. Define $a_d$ to be the
+conditional mean sum of signs at the leaves of a depth-$d$ subtree
+when its incoming sign is $+1$, and let $v_d$ be its second moment.
+The latter does not depend on the incoming sign. With
+\[
+ s_\theta=\theta(1+\theta),\qquad r=\frac{s_\theta^2}{2},
+\]
+independence between different gate resources and
+\eqref{eq:xviii-unit-tree-child-law} give
+\[
+ a_0=v_0=1,\qquad a_d=s_\theta^d,
+ \qquad v_d=2v_{d-1}+2\theta a_{d-1}^2.
+\]
+Consequently
+\begin{equation}
+ \langle M\rangle_{\psi_+}=0,\qquad
+ v_D=\langle M^2\rangle_{\psi_+}=L B_D,
+ \qquad B_D=1+\theta\sum_{j=0}^{D-1}r^j.
+ \label{eq:xviii-unit-tree-moment}
+\end{equation}
+The zero mean uses the root's $|+\rangle$ input. Phase errors alter
+coherences, but not this diagonal output law.
+
+\subsection{A variational gap bound with physical weights retained}
+
+For any frustration-free positive-contraction check $h_a$ and ground
+vector $\psi$, the portion of $M$ outside its support commutes with
+$h_a$ and annihilates after $h_a^{1/2}$. Hence
+\[
+ \langle M\psi,h_a M\psi\rangle
+ =\|h_a^{1/2}M_{\operatorname{supp}h_a}\psi\|^2.
+\]
+Only bottom gate effects contribute here, and their local portions
+of $M$ have norm at most two. Therefore
+\[
+ \langle M\psi_+,H M\psi_+\rangle\le2L,
+ \qquad
+ \operatorname{gap}(H)\le\frac{2}{B_D}.
+\]
+The same upper bound holds for the stronger support-projector sum
+$\sum_aq_a$.
+
+For the actual congruence effects, the numerator can be computed
+exactly. Define
+\[
+ c_z=\frac{16z^4}{(1+3z^2)^2}.
+\]
+At a bottom gate, its two $\Lambda$ factors cancel its two input
+$Q$ factors, contributing $z^2$. The local output magnetization
+$M_a=Z_{\mathrm{control\ out}}+Z_{\mathrm{target\ out}}$ satisfies
+\[
+ \langle\Phi_{\mathrm{CX}}|M_a|\Phi_{\mathrm{CX}}\rangle=0,
+ \qquad
+ \langle\Phi_{\mathrm{CX}}|M_a^2|\Phi_{\mathrm{CX}}\rangle=2.
+\]
+All remaining filters avoid this resource. Their raw expectation
+is $((1+3z^2)/4)^{S-2}$, by the uniform causal Bell marginals.
+Thus each bottom gate contributes exactly $2c_z$, and
+\begin{equation}
+ \langle M\psi_+,H M\psi_+\rangle=c_zL,
+ \qquad
+ \operatorname{gap}(H)\le\frac{c_z}{B_D}.
+ \label{eq:xviii-unit-tree-exact-gap}
+\end{equation}
+This last calculation uses the actual congruence effects, not a
+surrogate projector Hamiltonian.
+
+For $K_\omega=\sum_a\omega_ah_a$, with $\omega_a>0$ and
+$\sum_a\omega_a=1$, let $W_{\mathrm{bot}}$ be the actual total
+weight of bottom gate checks. The same trial gives
+\begin{equation}
+ \operatorname{gap}(K_\omega)
+ \le\frac{2c_zW_{\mathrm{bot}}}{LB_D}
+ \le\frac{2c_z}{LB_D}.
+ \label{eq:xviii-unit-tree-weighted-gap}
+\end{equation}
+For support-projector checks replace $2c_z$ by $4$. Under uniform
+averaging, \eqref{eq:xviii-unit-tree-exact-gap} acquires the factor
+$1/J$ rather than an unspecified normalization.
+
+Choose, for example, the fixed rational strength
+\[
+ z=\frac15,\qquad \theta=\frac67,\qquad
+ r=\frac{3042}{2401}>1,\qquad c_z=\frac1{49}.
+\]
+Then $B_D=\Theta(r^D)$ and the unnormalized gap upper bound is
+$O(L^{-\log_2r})$. Uniformly normalized or arbitrarily positively
+reweighted checks have upper bound $O(L^{-1-\log_2r})$.
+At the threshold $r=1$, $B_D=1+\theta D$ still diverges, so the
+unnormalized gap closes as $O(1/D)$.
+
+\subsection{The obstruction remains for a free-input computational code}
+
+Remove the root initialization effect and leave the root input
+arbitrary. The physical qubit count remains $N=5L-4$, while the
+check count becomes $J_0=2L-2$. Causality gives a scalar input
+normalization, so the filtered resource map defines an isometry
+$J_D:\mathbb C^2\longrightarrow\mathcal H_{\mathrm{physical}}$.
+Its two-dimensional image is the complete common kernel of the
+remaining effects. This is a non-product code representing an
+actual composed circuit, not a freely appended output subsystem.
+
+The preceding diagonal law gives the exact operator identities
+\begin{equation}
+ J_D^\dagger M J_D=a_D Z,\qquad
+ J_D^\dagger M^2J_D=v_DI,
+ \qquad a_D=s_\theta^D.
+ \label{eq:xviii-unit-tree-code-compression}
+\end{equation}
+Set $\psi_\pm=J_D|\pm\rangle$ and remove the entire ground-code
+component of the magnetization trial:
+\[
+ \chi=M\psi_+-a_D\psi_-.
+\]
+Then $\chi$ is orthogonal to the whole code, and
+\begin{equation}
+ \|\chi\|^2=v_D-a_D^2=L F_D,
+ \qquad
+ F_D=1+\theta\sum_{j=0}^{D-1}r^j-r^D.
+ \label{eq:xviii-unit-tree-free-variance}
+\end{equation}
+For $r\ne1$,
+\[
+ F_D=\frac{1+\theta-r}{r-1}(r^D-1).
+\]
+For $0<z<1$, one has $0<\theta<1$ and
+$r<1+\theta$, since $\theta^2(1+\theta)<2$. Thus $F_D>0$.
+If $r>1$, it is $\Theta(r^D)$; if $r=1$, it equals $\theta D$.
+
+The subtraction changes no energy numerator because $\psi_-$ is a
+ground vector. Hence all the preceding gap bounds survive with
+$B_D$ replaced by $F_D$, and with $J_0$ as the uniform-average
+normalization. In particular the free-input parent satisfies
+\begin{equation}
+ \operatorname{gap}(H_{\mathrm{free}})\le\frac{c_z}{F_D},
+ \qquad
+ \operatorname{gap}(K_{\omega,\mathrm{free}})
+ \le\frac{2c_zW_{\mathrm{bot}}}{LF_D}.
+ \label{eq:xviii-unit-tree-free-gap}
+\end{equation}
+
+\subsection{Consequences for the proposed repair mechanism}
+
+For a code $\mathcal Q$, define $\mathcal Q_{\le t}$ as the span of
+all vectors obtained by errors supported on at most $t$ qubits
+applied to code vectors. Its quantum Hamming-distance operator is
+the orthogonal grading
+$D_{\mathcal Q}=\sum_{t\ge0}t(P_{\le t}-P_{\le t-1})$, with
+$P_{\le-1}=0$, of these nested spaces. The normalized
+trial $M\psi_+/\sqrt{v_D}$ in the pinned case belongs to
+$\mathcal Q_{\le1}$ and is orthogonal to $\mathcal Q$. The corrected
+trial $\chi/\sqrt{LF_D}$ has the same properties in the free-input
+case, because its subtracted vector already lies in the code.
+Both trials therefore have Hamming-distance expectation exactly one.
+
+If a positively normalized parent obeyed
+$K_\omega\succeq(\sigma/N)D_{\mathcal Q}$, the free-input trial
+would force
+\[
+ \sigma\le\frac{2c_zN W_{\mathrm{bot}}}{LF_D}
+          \le\frac{10c_z}{F_D}.
+\]
+For support-projector checks it similarly forces
+$\sigma\le20/F_D$. Therefore, in the displayed supercritical
+regime, no constant $\sigma>0$ works uniformly, even after arbitrary
+strictly positive normalized reweighting. The same conclusion
+holds in the pinned case with $B_D$ in place of $F_D$.
+
+The failure is also visible in a readout with bounded actual
+incidence. For the pinned circuit, let
+\[
+ B_{\mathrm{av}}=\frac1L\sum_i\frac{I-Z_i}{2}
+                =\frac12I-\frac{M}{2L}.
+\]
+Its ground-code value is $1/2$, and its maximum per-qubit load is
+$1/L=O(1/N)$. Put $\phi=M\psi_+/\sqrt{v_D}$ and
+$\eta=(\psi_++\phi)/\sqrt2$. The output law is symmetric under
+flipping every sign, so its odd moments vanish. Therefore
+\[
+ \langle B_{\mathrm{av}}\rangle_\eta
+   =\frac12-\frac12\sqrt{\frac{B_D}{L}},\qquad
+ x=\left\langle\frac HJ\right\rangle_\eta
+   =\frac{c_z}{2JB_D}.
+\]
+The ratio between the readout decrease and $\sqrt x$ is
+\[
+ B_D\sqrt{\frac{J}{2c_zL}},
+\]
+which diverges when $r\ge1$. Hence no constants $A,C$ independent
+of $D$ can give $\langle B_{\mathrm{av}}\rangle\ge1/2-A\sqrt x-Cx$
+for this parent family. The bounded-load hypothesis alone does not
+repair the missing local-testability premise.
+For every fixed $0<z<1$ in this regime, however, $r<2$, and the
+readout deficit itself tends to zero. Thus this comparison failure
+does not show that a fixed ordinary completeness/soundness gap fails.
+
+These conclusions do not exclude a weaker, readout-specific modulus,
+or a different computational code. They also do not contradict
+ABN's depth-dependent lower bound~\cite{xviii-abn}. The latter does
+not assert a uniform constant gap. The example isolates a concrete
+composition failure for the proposed uniform repair route; it is
+not a QPCP no-go theorem.
+
+\subsection{Frozen controls and the isometric comparison}
+
+The initial diagnostic used Choi resources of the isometry
+$|b\rangle\mapsto|bb\rangle$: a root GHZ$_2$ and nonroot GHZ$_3$
+resources. It has $N=3L-4$, $L-1$ checks, and $L-2$ filters, with
+completed parent support at most six qubits. Its output moment is
+\[
+ L\left[2+\sum_{j=1}^{D-1}(2\theta^2)^j\right].
+\]
+It is a distinct grouped model. Its simpler broadcast must not be
+substituted for the unitary model's correlated-child law.
+
+One frozen depth-two isometric control at $z=1/4$ used the exact
+256-dimensional matrices. It found a unique common kernel and
+local/global range-projector differences below $5\cdot10^{-16}$.
+The leaf variance agreed with $8+8(15/19)^2$ within $4\cdot10^{-15}$.
+
+The literal unitary model was then frozen separately at $z=1/5$.
+Its one-gate, six-qubit actual parent had a unique kernel. A
+depth-two, sixteen-qubit state-vector control included all six
+independent Bell filters. Its variance was
+$197860/16807$, agreeing both with the quantum vector and exact
+rational enumeration of the six flip signs. The free-input control
+checked both code vectors, the complete $2\times2$ compressions in
+\eqref{eq:xviii-unit-tree-code-compression}, and orthogonality of
+$\chi$ to the whole code. Its squared norm was
+$30850924/5764801$ and actual-parent numerator was $4/49$.
+Residuals in these targeted checks were below $10^{-12}$.
+These finite controls audit the frozen formulas; the asymptotic
+claims follow from the displayed proofs, not numerical scaling fits.

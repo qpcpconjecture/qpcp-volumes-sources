@@ -1,0 +1,262 @@
+\subsection{Shared records: exact parent packing and a support-return obstruction}
+\label{subsec:shared-record-support}
+
+One can pack a global parent into syndrome readouts without losing
+normalized energy. The difficulty is making the resulting projectors
+local with bounded occurrence. The construction and obstruction below
+separate these two questions. The obstruction permits arbitrary shared,
+source-dependent workspace, but concerns a specified clausewise return
+interface on an easy Pauli family. Membership of that family in the
+exact guarded-compiler image is not established.
+
+\paragraph{Exact saturation with a global parent.}
+Let $T_1,\ldots,T_M$ be any projector list. It may be the packed-frame
+list $R_e$ of~\eqref{eq:packed-frame-atom}, or its all-zero-frame
+compression $A_{ij}=I-(I-P_i)(I-P_j)$. Define a POVM by
+\[
+ E_e=T_e/M\quad(1\le e\le M),\qquad
+ E_0=I-M^{-1}\sum_eT_e\succeq0.
+\]
+Using a vacuum label and $M$ one-hot record labels, the map
+\begin{equation}
+ V\ket\psi=\sum_{r=0}^M\ket r\sqrt{E_r}\ket\psi
+ \label{eq:shared-record-isometry}
+\end{equation}
+is an isometry. The single-record-bit projectors $F_e=n_e$ commute
+and have $V^*F_eV=T_e/M$. Let $B=I-VV^*$ be the \emph{global} code
+projector, and let $Q_e$ project onto the range of $B+F_e$. Positivity
+and the norm identity
+$\norm{F_eV\psi}^2=\langle\psi,T_e\psi\rangle/M$ give
+\begin{equation}
+ \ker(B+F_e)=V\ker T_e,
+ \qquad Q_e=I-V(I-T_e)V^*.
+ \label{eq:shared-global-saturation}
+\end{equation}
+Consequently
+\begin{equation}
+ \sum_eQ_e=V\Bigl(\sum_eT_e\Bigr)V^*+M(I-VV^*).
+ \label{eq:shared-global-sum}
+\end{equation}
+This preserves the entire input spectrum \emph{on the code}, while
+adding a flat off-code level $M$, with additional multiplicities.
+Since $\sum_eT_e\preceq MI$, the ground energy is unchanged. The
+literal mass is exactly $M$: no separate parent list has been added.
+The identity covers multi-hot and all other unfinished physical records.
+It does not make $Q_e$ local, nor provide an efficient implementation
+of the source-global $B$ or $\sqrt{E_0}$.
+
+\paragraph{A fixed-Pauli source and its active edge positions.}
+On one distinguished qubit put
+\begin{equation}
+ P_1=\proj0,\quad P_2=\proj1,\quad
+ P_3=\proj+,\quad P_4=\proj-.
+ \label{eq:shared-pauli-source}
+\end{equation}
+For $i=5,\ldots,N$, let $P_i=\proj1_{x_i}$ on a private good qubit.
+Then $H=N^{-1}\sum_iP_i$ has $N-3$ qubits, locality one, occurrence
+four, overlap degree three and noncommutation degree two. The Z pair
+and good pins form one commuting layer, and the X pair another. Since
+$\sum_{r=1}^4P_r=2I$,
+\begin{equation}
+ \E(H)=2/N>0.
+ \label{eq:shared-source-floor}
+\end{equation}
+No hardness claim is attached to this family.
+
+Take a support-disjoint directed $d$-regular edge list, retaining every
+parallel edge position. No edge joins two bad labels, because their
+supports coincide. The $d$ incoming and $d$ outgoing positions at bad
+label $r$ therefore give four disjoint groups $\mathcal E_r$, each
+of size $L=2d$. On the common two-dimensional subspace with every good
+qubit and every amplifier frame in zero, $A_e$ restricts to $P_r$ for
+$e\in\mathcal E_r$ and to zero for every good--good edge. This is a
+trial-state restriction, not an initialization promise imposed on
+arbitrary target states. The inherited support-matched degree-64 graph
+is available for the growing family at $N\ge512$; the separate finite
+graph below needs no such matching construction.
+
+\begin{theorem}[A clausewise shared-record return cannot amplify this family]
+\label{thm:shared-record-obstruction}
+Suppose a return emits one unit projector $Q_e$ for every literal
+amplified edge position, together with optional positive-contraction
+unit-weight parents $B_s$. Write
+\[
+ K=\sum_eQ_e+\sum_sB_s,\qquad M=dN,\qquad W=M+W_B\ge dN.
+\]
+Assume one common isometry $V_0:\C^2\longrightarrow\mathcal H_{\rm phys}$
+obeys
+\begin{equation}
+ V_0^*Q_eV_0=
+ \begin{cases}\alpha_eP_r,&e\in\mathcal E_r,\\0,&e\text{ good--good},\end{cases}
+ \quad 0\le\alpha_e\le1,
+ \qquad V_0^*B_sV_0=0.
+ \label{eq:shared-restricted-interface}
+\end{equation}
+The isometry, shared workspace and unequal attenuations may all depend
+on the complete source and graph. Let $q$ be the maximum degree of
+the physical noncommutation graph of the literal $Q_e$ positions.
+If $2d\ge4q$, then
+\begin{equation}
+ \frac{\E(K)}W\le\frac{2d}{W}\le\frac2N=\E(H).
+ \label{eq:shared-no-gain}
+\end{equation}
+Thus at $d=64$ the theorem covers $q\le32$, including every
+seven-local, total-occurrence-five such return, since
+$q\le7(5-1)=28$. No preservation of two commuting layers is required.
+\end{theorem}
+
+\begin{proof}
+We first partition the four active groups into commuting quartets.
+For four parts of size $L$ in a graph of maximum degree $q$, put the
+first part into $L$ rows. When assigning part $t$, a row forbids at
+most $(t-1)q$ candidates, and a candidate is forbidden in at most $q$
+rows. If a set $S$ of rows violated Hall's condition in the allowed
+bipartite graph, then $|S|>L-(t-1)q$. A candidate outside its
+neighborhood would be forbidden in every row of $S$, giving
+$|S|\le q$. These inequalities contradict $L\ge tq$. Matching each
+successive part, through $t=4$, therefore gives $L$ independent
+transversals whenever $L\ge4q$. Vertices represent literal positions;
+parallel edges and repeated operators remain separately counted.
+
+For each commuting quartet, use the inherited joint-POVM principle
+from Continuation XXI, Section~25, and XXII, Section~20.6
+\cite{cont21,cont22}. Its short argument is useful here. Compress the
+quartet's joint spectral projections under the same $V_0$. A positive
+effect for an outcome with two positive bits is bounded by both
+$\beta_rP_r$ and $\beta_sP_s$. Distinct rank-one ranges in
+\eqref{eq:shared-pauli-source} have zero intersection, including the
+orthogonal pairs; the effect is therefore zero. The only possible
+nonzero outcomes are singleton and all-zero outcomes. Positivity of
+the latter proves
+\begin{equation}
+ \sum_{r=1}^4\beta_rP_r\preceq I.
+ \label{eq:shared-joint-povm}
+\end{equation}
+This includes zero and unequal attenuations. It is an inherited fact,
+not a new joint-measurement theorem.
+
+Apply~\eqref{eq:shared-joint-povm} to each of the $L=2d$ quartets and
+sum. Good--good terms and separate parents vanish under the restricted
+compression, so
+\[
+ V_0^*KV_0=\sum_{r=1}^4\sum_{e\in\mathcal E_r}\alpha_eP_r
+ \preceq2dI.
+\]
+Every encoded unit vector is a valid physical trial state. The
+variational principle gives $\E(K)\le2d$, regardless of the behavior
+of malformed or unfinished workspace, and $W\ge dN$ proves
+\eqref{eq:shared-no-gain}. Finally a $k_0$-local readout with total
+occurrence at most $\Delta_0$ can overlap at most
+$k_0(\Delta_0-1)$ other readouts, hence has no more noncommuting
+partners. Separate parents consume this same occurrence budget.
+\end{proof}
+
+\paragraph{Sharp saturation requires at least 256 noncommuting partners.}
+If every active compression is sharp, $\alpha_e=1$, projectorhood gives
+\begin{equation}
+ Q_eV_0=V_0P_r,
+ \qquad [Q_e,Q_f]V_0=V_0[P_r,P_s].
+ \label{eq:shared-sharp-invariance}
+\end{equation}
+The first identity follows by expanding the squared norm of
+$(Q_eV_0-V_0P_r)\psi$ and using $P_r^2=P_r$. Every Z-type active
+readout consequently fails to commute with all positions in both
+X-type groups. There are $2L=4d$ such positions. Thus
+\[
+ q\ge4d=256\qquad(d=64).
+\]
+In particular the sharp algebraic saturation
+\eqref{eq:shared-global-saturation} cannot acquire locality seven and
+occurrence five while retaining this common clause correspondence.
+The attenuated theorem covers $q\le32$; no optimal claim about all
+intermediate degrees is made.
+
+\paragraph{An explicit expanding graph and the incompatible densities.}
+Take four bad labels and 64 good labels, so $N=68$. Join every bad
+label to every good label in both directions. Within the good set,
+start with the complete simple graph and delete the 64-cycle and the
+opposite-vertex perfect matching. Every good vertex has 60 good and
+four bad neighbors, giving a simple symmetric support-disjoint graph
+of degree 64 and $M=4352$ directed positions.
+
+On vectors constant within the two groups, adjacency has quotient
+$\bigl(\begin{smallmatrix}0&64\\4&60\end{smallmatrix}\bigr)$, with
+eigenvalues 64 and $-4$. Bad-label differences have eigenvalue zero.
+On the good zero-sum space, adjacency is $-I-C_{64}-M_{\rm opp}$,
+with norm at most $1+2+1=4$. These invariant spaces cover the whole
+space, so the exact nontrivial normalized singular norm is $\mu=1/16$.
+The packed-frame theorem therefore gives
+\begin{equation}
+ \E(K_{\rm amp})\ge
+ 2\left(1-\frac1{16}\right)\frac1{34}\left(1-\frac1{34}\right)
+ =\frac{495}{9248}
+ =\frac{495}{272}\,\E(H).
+ \label{eq:shared-finite-amplifier}
+\end{equation}
+Yet every return in Theorem~\ref{thm:shared-record-obstruction} with
+$q\le32$ has normalized density at most $1/34$. This is a concrete
+amplifier with an actual normalized gain, followed by failure of the
+stated support-return interface. The smaller $N=68$ does not satisfy
+the sufficient inherited matching threshold $N\ge512$; this separately
+specified graph already supplies all required properties directly.
+The sharper exact packed floor $1/17$ for this same finite example
+is proved separately in~\eqref{eq:packed-pauli-exact-floor}; the
+generic lower certificate displayed here remains valid.
+
+\paragraph{Global versus restricted honest compression.}
+A global return identity
+$V^*Q_eV=\alpha_eA_e$, together with $V^*B_sV=0$, implies
+\[
+ V^*KV\preceq\sum_eA_e\preceq2d\sum_iP_i.
+\]
+Hence an honest source state of density $a$ has returned density at
+most $2dNa/W\le2a$, including its nonzero energy. This global honest
+statement requires the global compression identities. The restricted
+assumptions~\eqref{eq:shared-restricted-interface} suffice for the
+obstruction, but justify that honest estimate only on their restricted
+domain. If parents instead contribute encoded energy $e_B$ on a
+restricted trial, its upper bound becomes $(2d+e_B)/W$. Any claimed
+NO gain $\gamma>1$ on the source density $2/N$ would then require
+\[
+ e_B\ge2\gamma W/N-2d\ge2d(\gamma-1)
+\]
+on every such trial. Those parents would need a new completeness and
+normalization analysis; a perfectly satisfied encoding parent cannot
+provide this contribution.
+
+\paragraph{A restricted control attaining the endpoint.}
+On four record qubits and one retained quantum qubit define
+\[
+ V_{1/2}\psi=\frac1{\sqrt2}\sum_{r=1}^4\ket{e_r}P_r\psi.
+\]
+Since $\sum_rP_r=2I$, this is a common isometry. The commuting bit
+projectors $F_r=n_r$ compress to $P_r/2$, while the vacuum projector
+$F_{\rm vac}=\proj{0000}\otimes I$ has zero compression. Assign 128
+copies of $F_r$ to each active type of the $N=68$ graph and 3840
+copies of $F_{\rm vac}$ to its good--good positions. The literal sum is
+\[
+ K_{1/2}=128\sum_rF_r+3840F_{\rm vac}.
+\]
+A vacuum record costs 3840 and a nonvacuum word of weight $w$ costs
+$128w$. Thus $\E(K_{1/2})=128$ on the full physical space, and its
+normalized density is $128/4352=1/34$, attaining the restricted
+ceiling. Its occurrence is $3840+128=3968$ on every record qubit.
+It has no full-source clause correspondence on excited good qubits,
+and is not a full-source compiler or an occurrence-five return. Its
+role is only an exact endpoint control for the restricted interface.
+
+\scope{The obstruction allows shared source-dependent workspace,
+unequal source-aware attenuation and arbitrary loss of the original
+layer structure. It does not cover sum-only energy encodings, a changed
+logical clause decomposition, nonisometric witness transformations,
+weighted or multiple-readout presentations, or a hard-image domain
+that excludes this easy Pauli family. In particular, it neither proves
+membership in the exact guarded image nor rules out every quantum PCP
+return. Global saturation identifies the missing physical locality;
+it does not solve that problem. No external novelty claim is made for
+the inherited joint-POVM fact.}
+
+\audit{experiments/hard_image_constructor/shared_record_support_return.md;
+agents/shared_record_support_return_adversarial_review.md;
+agents/shared_record_return_restricted_endpoint_control.md;
+agents/root_shared_record_endpoint_review.md.}

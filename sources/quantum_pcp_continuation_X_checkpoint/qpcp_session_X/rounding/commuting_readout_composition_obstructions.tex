@@ -1,0 +1,295 @@
+% Authors: Agents operated from Codex.
+\section{Coherent classical proofs and repeated weak readouts}
+\label{sec:x-readout-composition}
+
+The commuting-readout compiler suggests applying a classical proof
+system to its jointly measurable output variables. Two concrete costs
+must be retained: copying a classical proof can disturb the quantum
+reference, and amplification by repeated threshold testing can be
+spoofed by a small coherent reference tilt. We establish exact
+statements for these operations. They do not rule out a different
+encoding, a different parent, or a more general quantum PCP reduction.
+
+\subsection{Copying a readout function has an exact influence cost}
+Use $m$ data-reference qubit pairs and the reference
+$|t\rangle$ with Bloch vector $(1,1,1)/\sqrt3$.
+Choose the product Bell basis $\{|z\rangle:z\in\mathbb F_2^{2m}\}$
+that jointly diagonalizes $X_DX_A$ and $Z_DZ_A$ on each pair.
+The three reference Paulis on pair $j$ act in this basis as
+phase-decorated translations by the three nonzero vectors
+$\delta\in\mathbb F_2^2$ on that pair. For example, with the
+Bell basis prepared by $\mathrm{CNOT}(H\otimes I)$, they become
+$IX$, $XY$, and $XZ$; their phases will cancel below.
+
+For an arbitrary deterministic function $f$ of the complete readout
+string, consider the coherent copy isometry
+\[
+ W_f|z\rangle=|z\rangle|f(z)\rangle.
+\]
+The output symbols label orthonormal states of a proof register.
+Tracing out that register gives the pinching channel
+\[
+ \mathcal M_f(\rho)=\sum_y\Pi_y\rho\Pi_y,
+ \qquad \Pi_y=\sum_{z:f(z)=y}|z\rangle\langle z|.
+\]
+Let
+\[
+ H_{\rm ref}=\frac1m\sum_{j=1}^m
+       (I-|t\rangle\langle t|)_{A_j},\qquad
+ \rho_0=2^{-m}I_D\otimes
+              (|t\rangle\langle t|)_A^{\otimes m}.
+\]
+Define uniform influences by
+\[
+ I_{j,\delta}(f)=\Pr_{z\text{ uniform}}
+      [f(z)\ne f(z+\delta_j)].
+\]
+
+\begin{theorem}[Exact average reference cost]
+\label{thm:x-copy-influence}
+For the maximally mixed logical input,
+\begin{equation}
+ \operatorname{Tr}(H_{\rm ref}\mathcal M_f(\rho_0))
+       =\frac1{6m}\sum_{j=1}^m\sum_{\delta\ne0}I_{j,\delta}(f)
+       \ge\frac{H_2(f(Z))}{4m},
+ \label{eq:x-copy-influence}
+\end{equation}
+where $Z$ is uniform on $\mathbb F_2^{2m}$ and $H_2$ denotes
+Shannon entropy in bits. Both inequalities can be equalities:
+copying $r$ whole Bell-pair labels gives energy $r/(2m)$ and
+entropy $2r$.
+\end{theorem}
+\begin{proof}
+In the Bell basis, write $E_{j,\alpha}$ for the reference Pauli
+$\sigma_\alpha$ on pair $j$. The Pauli expansion of $\rho_0$ has
+coefficient $1/\sqrt3$ on each $E_{j,\alpha}$ and uniform
+computational diagonal. Distinct reference Pauli words have distinct
+translation vectors. Consequently, in
+$\operatorname{Tr}(\rho_0\mathcal M_f(E_{j,\alpha}))$,
+only the matching Pauli word in that expansion can contribute to
+the trace. The matching phases multiply to one. Hence
+\[
+ \operatorname{Tr}(\mathcal M_f(\rho_0)E_{j,\alpha})
+   =\frac1{\sqrt3}\Pr_Z[f(Z)=f(Z+\delta_{j,\alpha})].
+\]
+Substitution in
+$I-|t\rangle\langle t|=(I-(X+Y+Z)/\sqrt3)/2$
+gives the equality in \eqref{eq:x-copy-influence}.
+
+For completeness, the entropy bound follows from an elementary
+edge estimate on the product of $m$ four-point alphabets.
+Let $S$ be a nonempty fiber of $f$, and let $X$ be uniform on $S$.
+Conditional on all coordinates except $j$, its allowed fiber has
+some size $s_j\in\{1,2,3,4\}$. Its number of outgoing translations
+at that coordinate is $4-s_j$. For these four possibilities,
+\[
+ 4-s_j\ge\frac32(2-\log_2s_j).
+\]
+Averaging and summing gives an average outgoing degree from $S$
+of at least
+\[
+ \frac32\left(2m-\sum_jH_2(X_j\mid X_{-j})\right)
+ \ge\frac32\left(2m-H_2(X)\right)
+ =\frac32\log_2\frac{4^m}{|S|}.
+\]
+The middle inequality follows from the chain rule and conditioning
+reducing entropy. Averaging over all fibers with probabilities
+$|S|/4^m$ shows that the total influence in
+\eqref{eq:x-copy-influence} is at least
+$\tfrac32H_2(f(Z))$, proving the assertion.
+\end{proof}
+
+The entropy statement concerns the maximally mixed logical input,
+or equivalently an average over logical pure inputs. It does not
+by itself lower-bound the cost on a particular YES witness.
+If a proposed coherent proof has entropy $\beta m$ on uniform
+Bell labels, retaining the original reference parent incurs average
+energy at least $\beta/4$. This is an obstruction to a low-cost
+extension on the entire old encoding, not a claim about every PCP
+proof or every completeness witness.
+
+For a general encoded pure state $|\phi\rangle=|\psi\rangle|t\rangle^{\otimes m}$,
+let $p_z=|\langle z|\phi\rangle|^2$ and define $I^p_{j,\delta}$
+using that distribution. There is also a useful upper bound:
+\begin{equation}
+ \operatorname{Tr}(H_{\rm ref}\mathcal M_f(|\phi\rangle\langle\phi|))
+       \le\frac1{2m}\sum_{j,\delta\ne0}I^p_{j,\delta}(f).
+ \label{eq:x-copy-influence-upper}
+\end{equation}
+Indeed, put $S_j=(E_{j,X}+E_{j,Y}+E_{j,Z})/\sqrt3$, so
+$S_j|\phi\rangle=|\phi\rangle$. The $j$th parent energy after
+copying is
+\[
+ \frac14\|[S_j,W_f]|\phi\rangle\|^2
+ \le\frac14\sum_\alpha
+             \|[E_{j,\alpha},W_f]|\phi\rangle\|^2
+ =\frac12\sum_{\delta\ne0}I^p_{j,\delta}(f).
+\]
+The commutator denotes the intertwining difference with the same
+physical operator acting before and after the isometry. Each last
+squared norm is twice the disagreement probability, because the
+proof symbols are orthogonal. Purification extends the bound to
+mixed logical inputs.
+
+Copying the complete string, or any injective function of it,
+fully dephases the Bell basis and gives reference energy exactly
+$1/2$ for every logical input: each product Bell basis vector has
+a maximally mixed marginal on every reference qubit.
+In contrast, a nearly constant copied function can be cheap.
+If $f$ has one value with probability at least $1-\varepsilon$
+in an encoded input, then
+\begin{equation}
+       \operatorname{Tr}(H_{\rm ref}\mathcal M_f(\rho))
+                         \le2\varepsilon.
+ \label{eq:x-gentle-constant-copy}
+\end{equation}
+To see this, write the large fiber projection as $I-\Pi_{\rm bad}$.
+Because $H_{\rm ref}\rho=0$ and $0\preceq H_{\rm ref}\preceq I$,
+its contribution is at most $\operatorname{Tr}(\rho\Pi_{\rm bad})$;
+the contributions of all the other fibers sum to at most the same
+quantity. A gentle global decision bit and an entire classical
+proof string therefore have different completeness requirements.
+
+\subsection{Encoded-state threshold amplification is valid but insufficient}
+Let a commuting physical readout $0\preceq B\preceq I$ have
+compression
+\[
+                 V^\dagger BV=cI+\lambda H.
+\]
+Suppose $H\succeq bI$. On $R$ separate copies of the physical
+block, the threshold projection
+\[
+ T_R=\mathbf1\left\{\frac1R\sum_{r=1}^RB^{(r)}\le\theta\right\},
+ \qquad\theta<c+\lambda b,
+\]
+obeys, on the full encoded subspace,
+\begin{equation}
+ (V^{\otimes R})^\dagger T_R V^{\otimes R}
+ \preceq\exp[-2R(c+\lambda b-\theta)^2]I.
+ \label{eq:x-encoded-threshold-no}
+\end{equation}
+In particular, encoded entanglement between repetitions does not
+invalidate this NO estimate. One proof uses, for $s>0$,
+\[
+ V^\dagger e^{-sB}V
+ \preceq I+(e^{-s}-1)V^\dagger BV
+ \preceq[1+(e^{-s}-1)(c+\lambda b)]I.
+\]
+The first inequality is the scalar convex chord bound on $[0,1]$.
+Tensoring these positive upper bounds, applying the exponential
+Markov bound to $T_R$, and optimizing gives the Bernoulli Chernoff
+bound, which is at most the displayed Hoeffding estimate
+\cite{XHoeffding1963}.
+For a product encoded YES witness of mean at most $c+\lambda a$
+and $\theta>c+\lambda a$, the complementary failure probability
+is at most $\exp[-2R(\theta-c-\lambda a)^2]$.
+These statements concern the exact encoded subspace. They do not
+supply a local implementation of $T_R$ or soundness away from it.
+
+\subsection{An explicit reference tilt defeats the parent-plus-threshold architecture}
+\begin{theorem}[A vanishing-energy NO trial]
+\label{thm:x-tilt-threshold-obstruction}
+Let $0<\varepsilon\le1/4$ and use the one-qubit input
+\[
+ H_\varepsilon=(1-\varepsilon)\frac{I-Z}{2}
+                      +\varepsilon\frac{I-X}{2},
+\qquad
+ q=\sqrt{(1-\varepsilon)^2+\varepsilon^2},
+\qquad b=\frac{1-q}{2}>0.
+\]
+Its exact ground energy is $b$. Apply the weak-readout compiler
+with $\ell=1$, $\lambda=1/\sqrt3$,
+$c_-=(1-\lambda)/2$, giving
+\[
+ B_\varepsilon=\frac12\left(I-(1-\varepsilon)Z_DZ_A
+                                   -\varepsilon X_DX_A\right).
+\]
+Take $R$ copies and let
+\[
+ \theta=c_-+\lambda b/2,\qquad
+ T_R=\mathbf1\left\{R^{-1}\sum_rB_\varepsilon^{(r)}\le\theta\right\}.
+\]
+Let $K=\sum_\nu u_\nu h_\nu$ be any parent satisfying all of:
+$u_\nu\ge0$, $\sum_\nu u_\nu=1$, $0\preceq h_\nu\preceq I$,
+every term acts on at most $k$ of the $2R$ physical qubits, and
+$K$ annihilates the entire subspace
+$\mathcal H_{D^R}\otimes|t\rangle_A^{\otimes R}$.
+No commutation or frustration-free premise beyond this exact
+positive parent condition is imposed. For every $0\le\xi\le1$,
+\begin{equation}
+ \lambda_{\min}\bigl(\xi K+(1-\xi)(I-T_R)\bigr)
+       \le 2k b^2+e^{-Rb^2/6}.
+ \label{eq:x-tilt-no-trial}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Choose the data ground state with Bloch vector
+$(\varepsilon/q,0,(1-\varepsilon)/q)$. Define
+\[
+ v=\frac1q(\varepsilon^2,0,(1-\varepsilon)^2),
+ \qquad d=\|v\|,
+ \qquad a=\lambda q/d,\quad a'=\lambda/d.
+\]
+The reference Bloch vector $t=(1,1,1)/\sqrt3$ satisfies
+$t\cdot\widehat v=a$. Moreover
+\[
+ d^2=\frac{\varepsilon^4+(1-\varepsilon)^4}
+            {\varepsilon^2+(1-\varepsilon)^2}
+      \ge1-2\varepsilon\ge\frac12>\lambda^2,
+\]
+where subtracting $1-2\varepsilon$ from the fraction gives
+$2\varepsilon^4/q^2$. Thus $0<a<a'<1$. Let
+\[
+ u=\frac{t-a\widehat v}{\sqrt{1-a^2}},\qquad
+ t'=a'\widehat v+\sqrt{1-a'^2}\,u.
+\]
+This is a pure reference Bloch vector and $v\cdot t'=\lambda$.
+Consequently the product of the selected data ground state and
+this tilted reference has readout mean exactly $c_-$.
+
+The reference infidelity is
+\[
+ e=\frac{1-t\cdot t'}2
+   =\sin^2\left(\frac{\arccos a-\arccos a'}2\right).
+\]
+The derivative bound for $\arccos$ and $\sin x\le x$ imply
+\[
+ e\le\frac{(a'-a)^2}{4(1-a'^2)}
+   =\frac{\lambda^2 b^2}{d^2-\lambda^2}\le2b^2.
+\]
+Use this product state on all $R$ copies. Its commuting readout
+samples are independent, lie in $[0,1]$, and have mean $c_-$.
+Since $\theta-c_-=\lambda b/2$, Hoeffding gives rejection
+probability at most $e^{-Rb^2/6}$.
+
+It remains to bound the parent on the same trial state. Positivity
+and exact annihilation of the full encoded subspace imply that each
+positive-weight $h_\nu$ annihilates arbitrary data tensored with
+$|t\rangle$ on the reference qubits in its support. Hence
+\[
+ h_\nu\preceq I_D\otimes
+ \left(I-|t\rangle\langle t|^{\otimes S_{A,\nu}}\right)
+\]
+on that support. Its expectation on the tilted product references
+is at most $1-(1-e)^{|S_{A,\nu}|}\le k e\le2kb^2$.
+Averaging the normalized positive weights gives the same bound
+for $K$, and combining the two bounds proves
+\eqref{eq:x-tilt-no-trial}.
+\end{proof}
+
+For fixed $k$, take $b\to0$ and, for example,
+$R\ge12b^{-2}\log(1/b)$. The upper bound is then at most
+$(2k+1)b^2$, independently of how the two displayed terms are
+weighted after normalization. Thus this architecture fails to
+create a constant NO energy even if the global threshold projector
+is available for free. The obstruction uses noncommuting input
+checks and requires no repeated opposite Pauli label or scalar
+identity input term.
+
+The theorem covers the specified threshold and an old product-reference
+parent on the $2R$ physical qubits. It does not cover an additional
+coherently generated PCP proof with a different joint encoding and
+new parent constraints. Such a proposal must separately account
+for its proof-copy disturbance, locality, and all-state decoder.
+Classical threshold correctness on readout strings alone does not
+supply those properties.

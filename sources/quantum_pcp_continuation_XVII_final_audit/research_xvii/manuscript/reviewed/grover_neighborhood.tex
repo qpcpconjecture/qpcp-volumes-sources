@@ -1,0 +1,170 @@
+% Credit: Agents operated from Codex.
+% Analytic candidate frozen before finite controls and independent review.
+\section{A shorter verification circuit for the noncommuting amplifier}
+\label{xvii-root-grover-neighborhood}
+
+This refinement changes the circuit cost, not the locality of an amplified
+term. It uses the standard two-projector amplitude-amplification mechanism
+\cite{xvii-bbht} and supplies an elementary scalar estimate for the
+averaged stopping rule. The all-state neighborhood bound is the one proved
+in Section~\ref{xvii-root-noncommuting-neighborhood}.
+
+\begin{lemma}[Averaged odd-angle rejection]
+\label{xvii-root-grover-scalar}
+For an integer $L\ge1$ and $r=\sin^2\theta\in[0,1]$, put
+\[
+ g_L(r)=\frac1L\sum_{q=0}^{L-1}\sin^2((2q+1)\theta).
+\]
+This is a polynomial in $r$, takes values in $[0,1]$, and satisfies
+\[
+ \frac14\min\{L^2r,1\}\le g_L(r)
+ \le \min\left\{1,\frac{4L^2-1}{3}r\right\}.
+\]
+\end{lemma}
+\begin{proof}
+The polynomial assertion follows from the odd-angle formula.
+For $0<\theta<\pi/2$, summing the cosines gives
+\[
+ g_L(\sin^2\theta)
+ =\frac12-\frac{\sin(4L\theta)}{4L\sin(2\theta)}.
+\]
+If $0\le\theta\le\pi/(4L)$, all angles $(2q+1)\theta$ lie in
+$[0,\pi/2]$, so $\sin u\ge2u/\pi$ implies
+\[
+ g_L(r)\ge
+ \frac4{\pi^2}\frac{4L^2-1}{3}\theta^2
+ \ge \frac4{\pi^2}L^2r.
+\]
+If $\pi/(4L)\le\theta\le\pi/4$, the denominator in the cosine
+formula is at least $16L\theta/\pi\ge4$, giving $1/4\le g_L\le3/4$.
+For $\theta\ge\pi/4$ set $u=\pi/2-\theta$. If $u\ge\pi/(4L)$,
+the same middle-region bound and $g_L(1-r)=1-g_L(r)$ give
+$g_L(r)\ge1/4$. If $u\le\pi/(4L)$, then $\sin(4Lu)\ge0$,
+so $g_L(\sin^2u)\le1/2$ and $g_L(r)\ge1/2$.
+Continuity handles the endpoints. Finally,
+$|\sin(j\theta)|\le j|\sin\theta|$ for integral $j$ gives the upper
+bound after averaging $(2q+1)^2$.
+\end{proof}
+
+\subsection{A coherent circuit for the average of noncommuting factors}
+
+Let $A_1,\ldots,A_D$ be positive contractions, and let
+$A=D^{-1}\sum_iA_i$. Prepare a uniform address over exactly the
+$D$ occurrences and, controlled by address $i$, apply the flag dilation
+\[
+ U_i=
+ \begin{pmatrix}
+ \sqrt{I-A_i}&-\sqrt{A_i}\\
+ \sqrt{A_i}&\sqrt{I-A_i}
+ \end{pmatrix}.
+\]
+Let $W$ be this unitary, including address preparation, and let $J$
+append the address and flag in their fixed zero states. If $\Pi$ is
+the projector onto flag one, ignoring the address, then
+\[
+ J^\dagger W^\dagger\Pi WJ=A.
+\]
+The address is deliberately retained when the flag is tested: different
+addresses are orthogonal, so the rejection effect is the average
+$A$, even when its factors do not commute.
+
+Set $P=JJ^\dagger$ and
+\[
+ Q=(2WPW^\dagger-I)(I-2\Pi).
+\]
+The two-projector decomposition gives
+\[
+ J^\dagger W^\dagger(Q^\dagger)^q\Pi Q^qWJ
+ =\sin^2((2q+1)\arcsin\sqrt A).
+\]
+For clarity, on an eigenvector of $A$ with eigenvalue
+$r\in(0,1)$, the accepted and rejected components of $WJ$ are
+orthogonal vectors of norms $\sqrt{1-r}$ and $\sqrt r$.
+The two reflections preserve their two-dimensional span and rotate
+the angle by $2\arcsin\sqrt r$. Orthogonal source eigenvectors give
+orthogonal such spans; $r=0,1$ are limiting one-dimensional blocks.
+This proves the operator identity, not just a statement about one
+chosen source vector.
+
+Choosing $q$ uniformly from $0,\ldots,L-1$ gives rejection $g_L(A)$.
+A coherent implementation prepares a separate uniform stopping register,
+controls the repetitions by it, and retains that register through the
+final flag test. It gives the same mixture of effects on arbitrary data,
+including inputs entangled with a reference. All branches are retained;
+there is no normalization by an acceptance or postselection probability.
+The controlled power is implemented by $L-1$ stages, with stage $j$
+controlled on the predicate $q\ge j$, so it uses $O(L)$ invocations.
+The reflection $P$ still concerns the address and flag work specified by
+$J$; it does not project the separate stopping register to zero.
+
+\begin{proposition}[Square-root query implementation of a neighborhood term]
+\label{xvii-root-grover-amplifier}
+In the noncommuting neighborhood notation, put $L=\lceil\sqrt D\rceil$ and
+\[
+ B_v^{\rm G}=g_L(S_v/D),\qquad H_{\rm G}=\frac1N\sum_vB_v^{\rm G}.
+\]
+Then
+\[
+ E_0(H_{\rm G})\ge
+ \frac14\frac{D\rho b}{D\rho b+1+D\lambda^2}
+ \quad\text{when }E_0(H)\ge b,
+\]
+and an accepting product witness of source energy at most $a$ has energy
+\[
+ \langle H_{\rm G}\rangle\le
+ \frac{4L^2-1}{3}\rho a
+ \le \frac{16}{3}D\rho a.
+\]
+The locality, listed degree, number of physical qubits, and term count
+are the same as for the preceding neighborhood amplifier.
+For the variable-degree graph budget this gives
+\[
+ E_0(H_{\rm G})\ge\frac{bt}{4(4+bt)},\qquad
+ \langle H_{\rm G}\rangle\le\frac{128}{3}ta.
+\]
+In particular $t=\lceil4/b\rceil$ gives NO energy at least $1/8$.
+\end{proposition}
+\begin{proof}
+Since $L^2\ge D$, the scalar lemma gives, by functional calculus,
+\[
+ B_v^{\rm G}\succeq
+ \frac14\min\{S_v,I\}
+ \succeq \frac14 S_v(I+S_v)^{-1}.
+\]
+Here the minimum denotes the scalar function $\min\{s,1\}$ of $S_v$,
+not a minimum in the partial order of unrelated operators.
+Average and use the noncommuting resolvent lemma.
+The upper scalar bound gives
+$B_v^{\rm G}\preceq[(4L^2-1)/(3D)]S_v$;
+averaging on the product witness proves completeness.
+The remaining estimates use $L^2\le4D$ and $D\le8t$.
+\end{proof}
+
+\paragraph{Description and precision.}
+There are $O(\sqrt D)$ uses of $W,W^\dagger$ and the elementary
+reflections. Direct multiplexing costs
+$O(D^{3/2}\operatorname{polylog}D)$ bounded-size gates for fixed
+input locality, with polynomial dependence on the requested precision
+bits. The address, flag, and stopping registers use $O(\log D)$
+internal qubits, in addition to scratch for local-gate synthesis.
+They are initialized verification workspace, not Hamiltonian sites.
+For $N=O(mt^7)$ this yields
+$O(mt^{17/2}\operatorname{polylog}t)$ gate occurrences, with the
+factor descriptions and accuracy bits charged separately.
+If a synthesized term effect differs in norm by at most $\epsilon$,
+the averaged Hamiltonian differs by at most $\epsilon$; finite gates
+must be chosen to fit the desired absolute promise-error budget.
+For $G$ actual elementary gates, operator-norm error $\tau$ per gate
+gives term-effect error at most $2G\tau$. Exact-range preparations
+and reflections use ideal gates in the exact identity, with this same
+budget applied when they are compiled.
+If $S$ is the complete source description size, each factor payload is
+charged $T$ times for copies, $D$ times for neighborhoods, and $O(L)$
+times for verifier invocations. Thus the complete payload cost is
+$O(S t^{17/2}\operatorname{polylog}(S+t))$, apart from the separately
+chosen precision dependence.
+
+This is a circuit representation improvement for a growing-support term.
+It supplies neither a fixed-locality replacement nor a low-loss parent
+encoding of the verification computation. No ordinary-QMA hardness
+result at constant locality follows from the improvement alone.

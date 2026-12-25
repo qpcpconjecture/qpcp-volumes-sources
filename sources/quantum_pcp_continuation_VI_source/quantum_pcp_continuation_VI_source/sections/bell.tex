@@ -1,0 +1,366 @@
+\section{A positive energetic comparison for Clifford circuits}
+\label{sec:clifford-rounding}
+
+The small-injectivity obstruction does not rule out every restricted energetic characterization. Here we obtain an all-state operator inequality for Clifford circuit networks. The dependence is on how widely a Pauli operator spreads through the circuit. For bounded spreading, the loss is polynomial in depth and independent of circuit width. This is a restricted positive result, with no claim of novelty priority or a QMA-hard starting family satisfying its hypotheses.
+
+The starting algebraic identity is the Clifford rotation calculation of ABN~\cite[Appendix C]{ABN}. The subsequent proof is a reversible-chain comparison in the sense of Diaconis--Saloff-Coste~\cite{DSC}; we give the comparison argument explicitly. The distinction between unnormalized and normalized Hamiltonians is maintained throughout.
+
+\subsection{Circuit and flag conventions}
+Consider an $n$-qubit Clifford circuit with $D\geq1$ layers and gates of arity at most $k$. Pad idle wires by identities, and assume its final layer consists of single-qubit identity gates. For now all logical inputs are unrestricted. There are $N=nD$ Bell flags, each of dimension four, and $n$ unfiltered output qubits. We use the real Pauli representatives
+\[
+ \mathcal P=\{I,X,Z,XZ\},\qquad G=\mathbb F_2^2,
+\]
+where addition of labels means Pauli multiplication modulo phase. Write
+\[
+ Z_\delta=1+3\delta^2,\quad
+ \lambda(0)=\delta,\quad\lambda(p)=1\ (p\ne0),\quad
+ \ket{\phi_\delta}=Z_\delta^{-1/2}
+       \left(\ket{0}+\delta\sum_{p\ne0}\ket p\right),
+ \quad0<\delta\leq1.
+\]
+Here $\ket p$ denotes the Bell state labelled by $p$, not a physical computational-basis state. Let $F_u=I-\ket{\phi_\delta}\!\bra{\phi_\delta}_u$.
+
+The propagation terms are the ordinary ABN positive contractions, obtained by sandwiching each Choi-resource violation projector by the incident inverse filters $\Lambda=\operatorname{diag}(\lambda(p))$. Denote their \emph{unnormalized} sum by $H_{\rm prop}$. Let
+\begin{equation}
+ V=\sum_{\boldsymbol p}\ket{\boldsymbol p}\!\bra{\boldsymbol p}
+       \otimes W_D P_D\cdots W_1P_1
+ \label{eq:bell-V}
+\end{equation}
+be the ABN controlled noisy-circuit unitary. Its ground-space representation is
+\[
+ V^\dagger\ker H_{\rm prop}
+  =\ket{\phi_\delta}^{\otimes N}\otimes\mathcal H_{\rm logical}.
+\]
+The entire logical register may be entangled with an external reference.
+
+\subsection{Exact reversible-chain representation}
+\begin{lemma}[Clifford propagation as a reversible chain]
+\label{lem:bell-markov}
+In the Bell-flag basis,
+\[
+ V^\dagger H_{\rm prop}V=H_{\rm chain}\otimes I_{\rm logical},
+\]
+where $H_{\rm chain}$ is the symmetric Hamiltonian of a reversible continuous-time chain with product stationary distribution
+\begin{equation}
+ \pi(\boldsymbol p)=\prod_u\pi_1(p_u),\qquad
+ \pi_1(0)=Z_\delta^{-1},\quad
+ \pi_1(p)=\delta^2/Z_\delta\quad(p\ne0).
+ \label{eq:bell-stationary}
+\end{equation}
+For an interior gate $g$ of arity $r$, let $C_g:G^r\to G^r$ be its Clifford action on Pauli labels. For any $a\ne0$ the chain can add $a$ to the input flags and $C_g(a)$ to the output flags, at rate
+\begin{equation}
+ q_g(\boldsymbol p,\boldsymbol p+b_g(a))
+   =4^{-r}\prod_{u\text{ incident to }g}\lambda(p_u)^2.
+ \label{eq:bell-gate-rate}
+\end{equation}
+A terminal identity term changes its one flag by any nonzero label, at rate $\lambda(p_u)^2/4$. Every such rate is at least
+\begin{equation}
+ r_{\min}=4^{-k}\delta^{4k}.
+ \label{eq:bell-rate-min}
+\end{equation}
+Different check labels are retained as edge colors even if transitions coincide.
+\end{lemma}
+\begin{proof}
+ABN's Clifford calculation gives, for the incident flags of an interior gate,
+\begin{equation}
+ V^\dagger h_gV
+ =\Lambda_g\left(I-4^{-r}\sum_{p\sim_gq}\ket p\!\bra q\right)
+       \Lambda_g\otimes I_{\rm logical},
+ \label{eq:bell-local-clifford}
+\end{equation}
+where $p\sim_gq$ means $q-p=b_g(a)=(a,C_g(a))$ for some $a\in G^r$.
+The Pauli phases cancel between the Choi overlap and the two controlled circuit branches in $V$; this includes complex Clifford gates. The equivalence class has size $4^r$. The terminal formula is
+\[
+ \Lambda\left(I-\tfrac14\sum_{p,q\in G}\ket p\!\bra q\right)\Lambda.
+\]
+The positive ground vector has entries $\sqrt{\pi(\boldsymbol p)}$. Conjugating the negative off-diagonal entry in \eqref{eq:bell-local-clifford} by this vector gives the jump rate
+\[
+ 4^{-r}\Lambda_g(p)\Lambda_g(q)
+       \sqrt{\pi(q)/\pi(p)}
+   =4^{-r}\Lambda_g(p)^2,
+\]
+since $\pi_1(p)\lambda(p)^2=\delta^2/Z_\delta$ for every label. The diagonals have the required exit rates because each local term annihilates the positive ground vector. Detailed balance follows from the same equality. The minimum-rate bound follows from $r\leq k$ and $0<\delta\leq1$.
+\end{proof}
+
+\subsection{Comparison without a global filter condition number}
+For each single-flag reference update, fix a deterministic route through the moves of Lemma~\ref{lem:bell-markov}. To change a source flag by $a\ne0$, insert that Pauli at its gate, propagate the resulting Pauli forward through subsequent gates in a fixed topological order, and remove each final component at its terminal identity check. Intermediate changes cancel; only the source flag remains changed. Every check is visited at most once. The route depends on the source flag and $a$, but not on the starting flag configuration.
+
+Let $L$ be the largest route length. Let $w$ bound the number of flag coordinates that differ from the initial configuration at every intermediate point of every route. Let $C$ be the largest number of update \emph{types} (a source flag and a nonzero Pauli difference) whose route uses any one colored local move translation. A colored move specifies its check and its local Pauli translation; it is not merely an unordered pair of registers.
+
+\begin{theorem}[Operator comparison by Pauli routes]
+\label{thm:bell-route-comparison}
+For the circuit and routes above,
+\begin{equation}
+ \sum_{u=1}^N F_u
+ \ \leq\ \rho\,V^\dagger H_{\rm prop}V,
+ \qquad
+ \rho=4^kCL\,\delta^{-(4k+2w)}.
+ \label{eq:bell-route-bound}
+\end{equation}
+The inequality holds after tensoring with any reference system. In particular the unnormalized propagation Hamiltonian has spectral gap at least $1/\rho$ above its logical ground space. The stronger assertion in \eqref{eq:bell-route-bound}, controlling the sum of flag defects, will be used below.
+\end{theorem}
+\begin{proof}
+Compare the chain of Lemma~\ref{lem:bell-markov} with the independent single-coordinate heat-bath chain for $\pi$. Its jump rate from label $p_u$ to $q_u$ is $\pi_1(q_u)\leq1$, and its symmetric Hamiltonian is precisely $\sum_uF_u$.
+
+For every reference transition $x\to y$, telescope $f(x)-f(y)$ along its prescribed route and apply Cauchy--Schwarz with the route length. Consider a fixed oriented colored actual edge $z\to z'$. Once its route type is specified, its starting point $x$ is uniquely determined: undo the prescribed prefix translation from $z$. There is no additional multiplicity from the exponentially many global flag configurations. The ratio of stationary probabilities obeys
+\[
+ \pi(x)/\pi(z)\leq\delta^{-2w},
+\]
+because the prefix changes at most $w$ flags. At most $C$ route types use this colored translation, the reference jump rate is at most one, and every route has length at most $L$. Thus its total reference load is at most $CL\delta^{-2w}\pi(z)$. The actual capacity is at least $4^{-k}\delta^{4k}\pi(z)$ by \eqref{eq:bell-rate-min}. Consequently
+\[
+ \mathcal E_{\rm ref}(f,f)\leq
+ 4^kCL\delta^{-(4k+2w)}\mathcal E_{\rm chain}(f,f).
+\]
+The factor $1/2$ in the sums over oriented edges occurs on both sides. The proof applies to complex functions. Passing through the similarity by $\sqrt\pi$ gives the operator inequality. Tensor identity on the unrestricted logical register and on any reference preserves it.
+\end{proof}
+
+Define $s_+$ as an upper bound on the weight of every single-qubit Pauli propagated forward through any consecutive range of circuit layers. Define $s_-$ analogously for backward propagation. These quantities can be large; no constant bound is presumed for arbitrary Clifford circuits.
+
+\begin{corollary}[Dependence on Pauli spreading]
+\label{cor:bell-spreading}
+The layer-by-layer routes above may be chosen with
+\begin{equation}
+ L\leq Ds_++1,\qquad w\leq2s_++1,\qquad
+ C\leq2ks_-(3D+1).
+ \label{eq:bell-parameters}
+\end{equation}
+Thus $\rho$ is polynomial in $D$ and independent of $n$ when $k,s_+,s_-,\delta^{-1}$ are fixed. If $\delta^{-1}=\operatorname{poly}(D)$ and $k,s_+,s_-$ are fixed, it remains polynomial in $D$. For independent one-wire Clifford chains a sharper bound is
+\begin{equation}
+ \rho\leq4(D+1)^2\delta^{-8}.
+ \label{eq:bell-wire}
+\end{equation}
+\end{corollary}
+\begin{proof}
+At most $s_+$ gates per layer encounter a nontrivial Pauli, so the length bound follows, including the terminal removals. During a partly processed layer, the moving frontier is contained in the union of the pre-layer and post-layer Pauli supports. These have size at most $s_+$ each. Adding the retained source flag gives $w\leq2s_++1$.
+
+For congestion, fix a gate on at most $k$ qubits and an earlier layer. If a source Pauli has a nontrivial restriction to this gate upon propagation, it anticommutes with at least one of the gate's $2k$ local $X/Z$ generators. Symplectic invariance implies that its source site is in the support of the backward image of that generator. The union has at most $2ks_-$ sites. There are three possible nonzero source labels, and at most $D$ earlier layers. This gives $C\leq6ks_-D$, which is at most the displayed, slightly looser bound. For a one-wire chain the transition label uniquely determines the propagated Pauli, so $C\leq D+1$, $L\leq D+1$, and only the source and one moving flag can differ from the initial configuration. Use $w\leq2$ and the actual one-wire minimum rate $\delta^4/4$.
+\end{proof}
+
+\begin{remark}[Scope of the spreading hypothesis]
+If $s_+=\Theta(n)$, the factor $\delta^{-2w}$ can be exponential in $n$. For general logarithmic-depth circuits, the support can already grow polynomially with the input size. Therefore \eqref{eq:bell-route-bound} is not a width-independent soundness theorem for arbitrary fault-tolerant or distributed circuits. It also does not identify a QMA-hard bounded-spreading verifier family.
+\end{remark}
+
+\begin{proposition}[Arbitrary one-wire gates by local gauge]
+\label{prop:bell-wire-gauge}
+Consider a single wire with arbitrary one-qubit unitary gates $U_1,\ldots,U_D$ and the same Bell filters. Its propagation Hamiltonian is unitarily equivalent to that of the identity wire. In particular there is a decoder unitary $\widetilde V$, with the same logical ground-space identification, for which
+\[
+ \sum_{t=1}^D F_t\leq4(D+1)^2\delta^{-8}
+       \widetilde V^\dagger H_{\rm prop}\widetilde V.
+\]
+The decoder here is the gauged identity-wire decoder; the proposition does not assert scalar Markov factorization for the original Pauli-controlled decoder of a non-Clifford circuit.
+\end{proposition}
+\begin{proof}
+Write the gate resource as $\ket{U_t}_{a_tb_t}=(I\otimes U_t)\ket\Phi$, with the preceding wire register $b_{t-1}$ paired with $a_t$ by its Bell filter. Set $R_1=I$ and $R_{t+1}=R_tU_t^\dagger$. On each flag pair $(b_{t-1},a_t)$ apply $R_t\otimes\overline{R_t}$, and on the final output apply $R_{D+1}$. Let $G$ denote their product. Each flag transformation fixes $\ket\Phi$, hence commutes with its filter and inverse filter. The transformed gate resource is
+\[
+ (\overline{R_t}\otimes R_{t+1})\ket{U_t}
+   =\ket{R_{t+1}U_tR_t^\dagger}=\ket\Phi.
+\]
+Thus $G H_{\rm prop}G^\dagger=H_{\rm id}$. If $V_{\rm id}$ is the identity-wire controlled decoder, take $\widetilde V=G^\dagger V_{\rm id}$ and apply \eqref{eq:bell-wire}. The left boundary is unchanged because $R_1=I$.
+\end{proof}
+
+The argument also applies to independent one-wire circuits with wire permutations. For a fixed $b$-qubit block and an isotropic Bell filter on its full dimension $d=2^b$, the same gauge works for arbitrary $d$-dimensional unitaries; the corresponding wire bound is $d^2(D+1)^2\delta^{-8}$. This observation concerns an isotropic block filter. A product of $b$ individual qubit Bell filters is generally not invariant under an entangling block rotation, so that case requires a separate argument.
+
+\subsection{Transporting arbitrary initialization checks}
+The propagation-only comparison leaves all logical inputs free. This permits local initialization penalties to be treated separately, including nonstabilizer pure states.
+
+\begin{lemma}[A local compression-to-penalty estimate]
+\label{lem:bell-local-transport}
+Let $0\leq h\leq I$, let $P$ and $\Pi$ be commuting orthogonal projectors, and suppose $PhP=cP\Pi$ with $0<c\leq1$. Then
+\begin{equation}
+ \Pi\leq\frac2c h+\frac8c(I-P).
+ \label{eq:bell-local-transport}
+\end{equation}
+\end{lemma}
+\begin{proof}
+For every vector $v$,
+\begin{align*}
+ \norm{\Pi v}
+ &\leq\norm{\Pi Pv}+\norm{(I-P)v}\\
+ &\leq c^{-1/2}\norm{\sqrt h\,v}
+        +(1+c^{-1/2})\norm{(I-P)v}.
+\end{align*}
+The first term in the first line equals $c^{-1/2}\norm{\sqrt h Pv}$. Square the last line using $(a+b)^2\leq2a^2+2b^2$ and $(1+c^{-1/2})^2\leq4/c$.
+\end{proof}
+
+For an $r$-qubit input projector $\Pi_i$, let $h_i$ be its ABN inverse-filter sandwich on the corresponding first flags. All future circuit unitaries cancel when this term is conjugated by $V$. Consequently $h_i'=V^\dagger h_iV$ acts only on these $r$ first flags and their logical input qubits. If $P_i$ pins the first flags to $\ket{\phi_\delta}^{\otimes r}$, exact teleportation gives
+\begin{equation}
+ P_i h_i'P_i=c_\delta^rP_i\Pi_i,\qquad
+ c_\delta=\frac{4\delta^2}{1+3\delta^2}.
+ \label{eq:bell-init-compression}
+\end{equation}
+One way to see the normalization is that the filtered teleportation resource has squared norm $(1+3\delta^2)/4$ per wire, while multiplying by the inverse-filter sandwich cancels the filter and contributes $\delta^2$. Linearity extends the identity from rank-one input projectors to any orthogonal input projector.
+
+\begin{corollary}[Arbitrary pure product initialization]
+\label{cor:bell-magic}
+Suppose a set $A$ of inputs is initialized to a specified pure product state $\bigotimes_{i\in A}\ket{\chi_i}$, with one input term $\Pi_i=I-\ket{\chi_i}\!\bra{\chi_i}$ per initialized qubit. Let $H_{\rm par}=H_{\rm prop}+H_{\rm init}$ be the unnormalized parent Hamiltonian. Then
+\begin{equation}
+ \sum_uF_u+\sum_{i\in A}\Pi_i
+ \ \leq\ K V^\dagger H_{\rm par}V,
+ \qquad
+ K=\max\left\{\rho(1+8/c_\delta),\,2/c_\delta\right\}.
+ \label{eq:bell-magic-bound}
+\end{equation}
+The states $\ket{\chi_i}$ may be magic states; no stoquasticity assumption is made on their initialization terms.
+\end{corollary}
+\begin{proof}
+Use Lemma~\ref{lem:bell-local-transport} and \eqref{eq:bell-init-compression} for each single-qubit initializer, sum, and note that each first flag occurs at most once. Theorem~\ref{thm:bell-route-comparison} bounds their total flag penalty by $\rho V^\dagger H_{\rm prop}V$. Include the remaining flag defects and take the larger of the two coefficients.
+\end{proof}
+For $r$-local initialization projectors with maximum first-flag incidence $\nu$, the same argument gives
+\[
+ K=\max\{\rho(1+8\nu/c_\delta^r),\,2/c_\delta^r\}.
+\]
+This latter statement bounds initializer violations, but it does not assert that overlapping noncommuting initializers admit a common local reset. The following output comparison uses the pure product setting of Corollary~\ref{cor:bell-magic}.
+
+\subsection{A direct all-state output-energy inequality}
+Let $m$ be the exact number of terms in $H_{\rm par}$ and let $\overline H_{\rm par}=H_{\rm par}/m$. The decoder applies $V^\dagger$ and discards the flags. From \eqref{eq:bell-magic-bound}, its adjoint obeys
+\begin{equation}
+ \mathcal D^*\left(\frac1n\sum_{i\in A}\Pi_i\right)
+   \leq \frac{Km}{n}\,\overline H_{\rm par}.
+ \label{eq:bell-decoder-normalized}
+\end{equation}
+In particular the factor $m/n$, usually of order the depth, must not be dropped.
+
+For a more useful comparison with physical output tests, let
+\[
+ B=\sum_j\omega_jB_j,\qquad 0\leq B_j\leq I,\qquad
+ \omega_j\geq0,\quad\sum_j\omega_j=1,
+\]
+where each $B_j$ acts only on unfiltered outputs. In the rotated register, let $S_j$ be the set of flag and initialized-input registers in the support of $V^\dagger B_jV$, and define
+\begin{equation}
+ \ell_u=\sum_{j:u\in S_j}\omega_j,\qquad
+ \ell_{\max}=\max_u\ell_u.
+ \label{eq:bell-output-load}
+\end{equation}
+Let $\mathcal R$ reset every flag to $\ket{\phi_\delta}$ and every initialized input to its specified $\ket{\chi_i}$, preserving the unrestricted witness marginal. Define
+\[
+ \sigma_0=V\mathcal R(V^\dagger\sigma V)V^\dagger.
+\]
+This is a valid noisy-circuit ground state with the decoded witness marginal.
+
+\begin{theorem}[Output-energy transfer]
+\label{thm:bell-output}
+For every state $\sigma$, including states entangled with a reference,
+\begin{equation}
+ \left|\Tr(B\sigma)-\Tr(B\sigma_0)\right|
+  \leq 2\sqrt{\ell_{\max}K\Tr(H_{\rm par}\sigma)}
+  =2\sqrt{\ell_{\max}Km\Tr(\overline H_{\rm par}\sigma)}.
+ \label{eq:bell-output-transfer}
+\end{equation}
+If $B=n^{-1}\sum_{j=1}^nB_j$ consists of one-site output effects, then $\ell_{\max}\leq2s_+/n$, and therefore an input of normalized parent energy $\epsilon$ has output-energy discrepancy at most
+\begin{equation}
+ 2\sqrt{2s_+K(m/n)\epsilon}.
+ \label{eq:bell-output-average}
+\end{equation}
+\end{theorem}
+\begin{proof}
+In the rotated state, write $e_u$ for the expectation of the reference defect at reset register $u$, either $F_u$ or $\Pi_i$. Let $P_j$ pin the reset registers in $S_j$ to their preferred pure states. Their projectors commute, so
+\[
+ p_j:=\Tr[(I-P_j)V^\dagger\sigma V]\leq\sum_{u\in S_j}e_u.
+\]
+A local gentle-projection argument followed by resetting gives trace distance at most $2\sqrt{p_j}$ between the local marginal before and after reset. For completeness, the normalized projected state is within $\sqrt{p_j}$ in trace distance of the original state, is fixed by the reset, and contractivity plus the triangle inequality gives the stated factor two. Consequently the expectation of the positive contraction $V^\dagger B_jV$ changes by at most $2\sqrt{p_j}$. Averaging and applying Cauchy--Schwarz gives
+\[
+ \left|\Tr(B\sigma)-\Tr(B\sigma_0)\right|
+ \leq2\sqrt{\sum_u\ell_ue_u}
+ \leq2\sqrt{\ell_{\max}K\Tr(H_{\rm par}\sigma)}.
+\]
+For one-site output effects, a flag can affect only sites in the union of the supports of the forward images of its $X$ and $Z$ errors. That union has size at most $2s_+$. The same statement holds for the logical input register. Hence each reset register occurs in at most $2s_+$ rotated one-site tests, proving the normalized incidence bound.
+\end{proof}
+
+\begin{corollary}[Conditional energetic promise transfer]
+\label{cor:bell-output-gap}
+Suppose a family of these circuits and output checks has noisy-ground-state output energy at most $a$ in YES instances and at least $b>a$ for every witness in NO instances. Put $\Delta=b-a$ and
+\[
+ \lambda=\max\{1,\,2\ell_{\max}Km/\Delta\},\qquad
+ H_{\rm test}=\frac{\lambda\overline H_{\rm par}+B}{1+\lambda}.
+\]
+Then its normalized YES/NO separation is at least
+\begin{equation}
+ \frac{\Delta}{2(1+\lambda)}.
+ \label{eq:bell-promise-gap}
+\end{equation}
+\end{corollary}
+\begin{proof}
+A YES ground state has energy at most $a/(1+\lambda)$. In a NO instance, set $x=\Tr(\overline H_{\rm par}\sigma)$. Theorem~\ref{thm:bell-output} implies
+\[
+ \Tr[(\lambda\overline H_{\rm par}+B)\sigma]
+ \geq\lambda x+b-2\sqrt{\ell_{\max}Km x}
+ \geq b-\ell_{\max}Km/\lambda
+ \geq b-\Delta/2.
+\]
+Divide by $1+\lambda$ and subtract the YES bound.
+\end{proof}
+With bounded spreading and a constant noisy-ground-state output gap, this is an inverse-polynomial-in-depth energetic guarantee. It is not a constant normalized gap when the depth grows. The noisy-ground-state promise is itself an additional hypothesis. In fact the uniform Clifford model above cannot retain a constant gap for fixed-locality readout at fixed $\delta$ as $D\to\infty$, as the next proposition shows. Magic-state initialization also does not implement the adaptive correction logic required for deterministic universal computation.
+
+\subsection{A fixed-noise limitation for uniform Clifford readout}
+\begin{proposition}[Exponential loss of local output information]
+\label{prop:bell-clifford-depolarization}
+In the uniform $n$-wire, $D$-layer Clifford model above, put
+\[
+ \eta_\delta=\frac{1-\delta^2}{1+3\delta^2}.
+\]
+For any nonidentity output Pauli $P$ and any logical input state, including arbitrary initialized magic states and an unrestricted witness, its noisy-ground-state output expectation satisfies
+\begin{equation}
+ |\langle P\rangle_{\rm out}|\leq\eta_\delta^D.
+ \label{eq:bell-pauli-decay}
+\end{equation}
+For any output effect $0\leq B\leq I$ supported on $r$ qubits,
+\begin{equation}
+ \left|\Tr(B\rho_{\rm out})-2^{-r}\Tr B\right|
+   \leq\frac{\sqrt{4^r-1}}2\,\eta_\delta^D.
+ \label{eq:bell-local-readout-decay}
+\end{equation}
+Consequently the range of expectation values over all logical inputs is at most $\sqrt{4^r-1}\,\eta_\delta^D$. For a Pauli rejection check $(I-P)/2$, or any convex combination of such checks, the range is at most $\eta_\delta^D$.
+\end{proposition}
+\begin{proof}
+Tracing the flags of a noisy ground state gives an independent Pauli error at every wire and layer, with probabilities $1/Z_\delta$ for $I$ and $\delta^2/Z_\delta$ for each nonidentity Pauli. The associated one-qubit channel is depolarizing: its adjoint fixes $I$ and multiplies every traceless Pauli by $\eta_\delta$. Backward Clifford conjugation maps a nonidentity Pauli to another nonidentity Pauli. If $P_t$ is the Pauli immediately before the $t$th backward noise operation, then the exact Heisenberg evolution gives
+\[
+ \langle P\rangle_{\rm out}
+ =\eta_\delta^{\sum_{t=1}^D\operatorname{wt}(P_t)}
+      \langle P_{\rm in}\rangle.
+\]
+Every weight is at least one and $|\langle P_{\rm in}\rangle|\leq1$, proving \eqref{eq:bell-pauli-decay}.
+
+Expand $B=b_0I+\sum_{P\ne I}b_PP$ on its $r$ sites. The effect condition implies
+\[
+ \sum_{P\ne I}b_P^2
+ =2^{-r}\Tr(B^2)-b_0^2
+ \leq b_0(1-b_0)\leq\tfrac14.
+\]
+Cauchy--Schwarz bounds $\sum_{P\ne I}|b_P|$ by $\sqrt{4^r-1}/2$, giving \eqref{eq:bell-local-readout-decay}. For a Pauli rejection check the sole nonconstant coefficient has magnitude $1/2$, and taking the difference between two input expectations gives the sharper range bound. Convex averaging preserves it.
+\end{proof}
+
+This limitation concerns the exact uniform unitary model: all wires are present and noisy at every layer, all initializations occur at the initial boundary, and readout is local at the final boundary. Fresh late ancillas, measured resets, adaptive recovery, or global classical processing change these hypotheses. Within the stated model, retaining a constant Pauli-readout gap forces $D\delta^2=O(1)$, since $\eta_\delta\leq\exp[-4\delta^2/(1+3\delta^2)]$. Sending $\delta$ to zero in that way also reactivates the small-injectivity energetic obstruction.
+
+\subsection{Why the scalar-chain proof does not immediately extend to non-Clifford gates}
+\begin{proposition}[An explicit logical connection block]
+\label{prop:bell-nonclifford-block}
+Consider two wires, a first gate $U=\exp(-i\pi Z\otimes Z/8)$, and terminal identity gates, with unrestricted logical input. Use the same Bell labels and controlled unitary $V$ as above. Let the four incident flags be ordered as the two input flags followed by the two output flags. The block of the rotated propagation term from
+\[
+ p=(I,I,I,I)\quad\hbox{to}\quad q=(I,X,Z,XZ)
+\]
+is
+\begin{equation}
+ \bra p V^\dagger h_UV\ket q
+   =-\frac{\delta^5}{32}(I-iZ\otimes Z).
+ \label{eq:bell-nonclifford-block}
+\end{equation}
+In particular it is not a scalar multiple of identity on the logical input.
+\end{proposition}
+\begin{proof}
+Put $Q_{\rm in}=I\otimes X$, $Q_{\rm out}=Z\otimes XZ$, and $R=Z\otimes Z$. The controlled branch ratio is
+\[
+ A=U^\dagger Q_{\rm out}UQ_{\rm in}
+   =-\frac{R+iI}{\sqrt2},\qquad \Tr A=-2\sqrt2\,i.
+\]
+Since $Q_{\rm in}^{\mathsf T}=Q_{\rm in}$ and $Q_{\rm out}^{\mathsf T}=-Q_{\rm out}$, expanding the normalized two-qubit Choi projector in the four Bell flags gives the scalar off-diagonal resource coefficient $\Tr(A)/64$. Conjugation by the controlled circuit branches multiplies it by $A$. The incident inverse-filter factors are $\delta^4$ from $p$ and $\delta$ from $q$. Hence the block is
+\[
+ \frac{\delta^5}{64}(\Tr A)A
+ =-\frac{\delta^5}{32}(I-iR).
+\]
+Terminal terms do not connect these two flag patterns.
+\end{proof}
+
+This is an obstruction to the \emph{scalar Markov representation}, not a disproof of a possible operator-valued comparison. Hilbert--Schmidt norm preservation of Pauli coefficients alone does not remove the logical operator in \eqref{eq:bell-nonclifford-block}. A proposed extension must control coherent local defect forms and their weighted interference. No such general extension is asserted here.
+
+\paragraph{Checks and provenance.}
+The Clifford identity was independently compared as a complete $1024\times1024$ matrix for a two-wire circuit with $U=\mathrm{CNOT}(S\otimes H)$, one initialized qubit, and one unrestricted logical witness. At $\delta\in\{0.13,0.37,1\}$ the maximum matrix discrepancy was below $3.2\times10^{-15}$. The arbitrary-initializer compression was checked for a complex one-qubit magic state and a complex entangled two-qubit projector. These finite-dimensional checks diagnose phases and normalization; the proofs above, and an independent algebraic audit of the path and reset arguments, provide the mathematical justification. The Clifford rotation itself is due to ABN~\cite{ABN}, and the comparison method is classical~\cite{DSC}; no priority claim is made for their restricted combination here.

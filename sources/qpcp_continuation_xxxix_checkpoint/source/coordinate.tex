@@ -1,0 +1,431 @@
+\chapterx{Global Pauli coordinates}{Compiling the measured bit from the non-Clifford gates}
+
+The private-interval test of \pin{C875} works backwards from each
+boundary output, with a bound on the size of every intermediate
+Pauli expansion. For the single measured bit one can also take the
+whole word at once. Move the Clifford operations to the output in
+the description of the computation. Each remaining gate is specified
+by at most six signed Paulis and a fixed local table. The Pauli
+columns of several consecutive gates can use the same temporary
+coordinate change. This sharing matters for the number of gates
+that must actually be executed.
+
+\begin{theorem}[Global reduction]
+\pin{C890} Take the pruned preamplification verifier over the fixed
+effective algebraic catalogue, after its fixed decomposition to
+gates on at most three positions. Include every control in the
+support. The input consists of initialized work and a witness, and
+the output is a single measured bit. Let $w_0$ be the number of
+names including the measured position. Let $p$ count the remaining
+non-Clifford gates after the optional fixed templates and forward
+test described below. The result also holds with no simplification
+and the original non-Clifford count.
+
+In deterministic polynomial time in the original address length $N$
+there is a replacement with
+\[
+ G'=O\left(1+\frac{(p+1)^2}{\log_2(p+2)}\right),\qquad
+ w'\le \min\big(w_0,4(6p+1),3G'+1\big).
+\]
+It uses the original finite gates and Clifford gates on at most
+two positions with fixed phase conventions. An explicit invertible
+binary linear change of witness coordinates followed by discarding
+unused positions gives the new witness input. For every witness
+and any joint reference, the measured classical bit and the
+reference have exactly the same joint state as before. Every new
+witness has an old extension with this property. In particular the
+initialized acceptance optimum is unchanged.
+\end{theorem}
+
+The reference is external to the computation. The theorem makes
+no promise to return the old private state or to supply a coherent
+controlled invocation of the entire computation. In particular
+the permission to change witness coordinates uses the full input
+space of the new witness.
+
+\subsection{The forward test}
+
+Write a Pauli on binary supports $x,z$ as
+\[
+ R(e,x,z)=i^e X^xZ^z,\qquad e\in\mathbb Z/4 .
+\]
+In this convention $Y=iXZ$. Multiplication adds the binary columns
+and takes $e+e'+2z\cdot x'$ modulo four. A Hermitian Pauli has
+$e=|x\cap z|+2s\bmod 4$ with sign bit $s$. Hence the phase of
+even a product with several $Y$ factors is available. The commutator
+form on the columns is
+$x\cdot z'+z\cdot x'$ over $\mathbb F_2$.
+
+After any fixed exact template substitutions, maintain an abelian
+stabilizer subgroup with eigenvalue $+1$ on the entire reachable
+initialized subspace. Its initial generators are the individual
+$Z$ on the initialized positions. An independent binary basis
+with phases suffices since a stabilizer of this nonzero space
+cannot contain $-\Id$. Binary elimination on generators multiplies
+the signed Paulis by the preceding rule. A Clifford conjugates
+the generators exactly. Membership of a catalogue gate in the
+Clifford group is tested once on the local $X,Z$ generators,
+using the finite algebraic table data.
+
+At a gate $U$ supported on $S$, find the subgroup supported entirely
+in $S$. Take the kernel of the binary restriction to the complement
+and recover the corresponding products with their signs. Let
+$\Pi$ be the local product of $(\Id+R)/2$ over these generators.
+In a fixed order test allowed Clifford replacements $K$ for
+\[
+ U\Pi=\omega K\Pi,\qquad |\omega|=1 .
+\]
+The alphabet and test supports are fixed. The projector is nonzero,
+so one may take a nonzero entry of $K\Pi$, compare its squared
+modulus with the other matrix's entry, and check the cross products
+against all entries. The finitely many possible common phases can
+be handled exactly. Include the substitutions justified by controls
+known zero. A fixed Clifford product on these sites can itself use
+the local synthesis given below.
+
+On success substitute $K$ and update by $K$. On a retained
+non-Clifford take the kernel of restriction to $S$ itself. These
+old signed constraints act trivially there and commute with the
+gate. Thus the stated invariant holds by induction. Every substituted
+action agrees on the full initialized subspace up to a common
+phase, also with an arbitrary reference. This test can miss
+substitutions. No completeness hypothesis is used. The optional
+fixed expansions are of bounded length per gate and use the given
+positions. Retained factors must be realizable in the stated
+finite catalogue with all their actions counted. The direct choice
+of the unexpanded word always qualifies.
+
+\subsection{Keeping the Clifford product as a classical description}
+
+For every prefix use the factorization $C V$, initially the identity,
+where $C$ contains the Clifford product at the output. A new
+Clifford $K$ changes $C$ to $KC$. A retained $U$ changes $V$ to
+$(C^*UC)V$. Record for this gate only the ordered pairs
+\[
+ X'_j=C^*X_j C,\qquad Z'_j=C^*Z_j C
+\]
+at its own ports, together with its local gate label. Finally
+record $P=C^* Z_{\rm out} C$ at the last $C$. These at most $6p+1$
+signed columns can be computed by conjugating backwards through
+the corresponding Clifford prefixes. The product $V$ is specified
+chronologically by the gate records. The final acceptance observable
+on the evolved state is $(\Id-P)/2$.
+
+Within a gate the two members of each pair anticommute and all
+members of distinct pairs commute. Ordered Pauli monomials with
+their phases form a matrix basis on the local ports. Replacing the
+generators in each such monomial by its signed recorded images
+gives precisely its conjugate. By linearity this describes the full
+conjugated operator, including any scalar factor on the local
+unitary. This identity will justify executing the actual local
+table. We never need an expansion of the product over the $p$
+gates. Repetitions or dependencies between the different gates'
+columns are allowed.
+
+\begin{lemma}[Two support matrices]
+For $a$ positions and $r_0$ signed Pauli columns there is an
+invertible linear change of computational basis on these positions
+concentrating both supports on at most $\min(a,2r_0)$ positions.
+The transformation and all signs are computable by binary elimination.
+\end{lemma}
+
+\begin{proof}
+Arrange the $X$ and $Z$ supports in two $a$ by $r_0$ matrices.
+For invertible $A$ over $\mathbb F_2$ the permutation
+$\ket{b}\mapsto\ket{Ab}$ sends
+\[
+ (e,x,z)\longmapsto(e,Ax,A^{-\mathsf T}z).
+\]
+This follows directly on basis inputs in $X$-before-$Z$ order.
+In particular the phase exponent stays intact even if the number
+of $Y$ factors changes. Choose $A$ placing the $X$ span on its first
+$d_X$ rows, $d_X\le r_0$. Update $Z$ by the inverse transpose.
+Among the remaining rows, where $X$ vanishes, choose a further
+transformation whose inverse transpose eliminates the remaining
+$Z$ matrix to $d_Z\le r_0$ rows. Extend it by identity on the first
+$d_X$ positions. This leaves all the other $X$ rows zero and proves
+the bound.
+\end{proof}
+
+Apply this lemma separately to the witness and the initialized
+positions on the entire record including $P$. The initialized
+permutation fixes all zeros. Keep the resulting supports on both
+classes, even a purely diagonal factor if retained by the reduction.
+In particular, a zero $X$ row on an arbitrary witness does not
+license erasing its $Z$ controls. The discarded positions see
+identity in every transformed generator, hence also in every
+recorded operator and the final observable. The total number of
+retained positions is at most $\min(w_0,4(6p+1))$.
+
+To check the measurement assertion, denote the two witness outcome
+effects after initialized compression by $E_b^{\rm old}$ and
+$E_b^{\rm new}$, $b\in\{0,1\}$, and the witness permutation by $D_W$.
+With a reordering of unused factors the preceding construction gives
+\[
+ D_W E_b^{\rm old} D_W^*
+             =E_b^{\rm new}\otimes\Id_{\rm unused}.
+\]
+Indeed each effect before initialized compression is obtained by
+evolving with $V$ and reading the corresponding signed projection
+of $P$. All factors transform as above and the work zeros are fixed.
+For a joint witness-reference state, pair this identity with every
+reference matrix unit. The result says that the two unnormalized
+reference states conditional on each classical outcome agree after
+taking the active marginal of the transformed witness. In the other
+direction extend that marginal by fixed zero factors and apply
+$D_W^*$. This gives the claimed surjection and right inverse.
+Mixed inputs cause no change to a pure-state optimum by linearity.
+
+The witness coordinate choice is part of the equivalence of input
+spaces. It is never invoked on physical data by the new verifier.
+The next step introduces changes within the execution. Each of
+these is performed and charged, including its inverse.
+
+\subsection{Sharing the support reduction among consecutive gates}
+
+Let $n'$ be the current number of positions. Group the $p$ records
+of gates in order in blocks of
+\[
+ h=\max(1,\lfloor\log_2(p+2)/24\rfloor),
+\]
+allowing a shorter last block. One such group has $r'\le6h$
+Pauli columns. We implement a version of the preceding elimination
+on these columns that avoids paying $n'$ for each column.
+
+\notehead{Repeated rows}
+In the $X$ matrix keep a representative of each distinct nonzero
+row. From representative $i$ use CNOT to each duplicate $j$,
+adding $x_i$ to $x_j$ and $z_j$ to $z_i$. This leaves at most
+$2^{r'}$ nonzero $X$ rows at cost at most $n'$. Ordinary elimination
+on those rows, with swaps if needed, concentrates them on at most
+$r'$ positions at cost $O((1+r')2^{r'})$. Update $Z$ throughout.
+On the other positions, whose $X$ rows now vanish, perform the
+same operations for $Z$ with the CNOT directions reversed.
+The dual changes there cannot recreate an $X$ row. Thus the group
+has support on at most $2r'$ positions. The cost for the
+transformation $K$ and its inverse together is at most
+\[
+ O\big(n'+(1+r')^2 2^{r'}\big).
+\]
+No scratch is needed. These are genuine permutations of the data,
+with no assumption that any moved position is clean. The new
+columns are the conjugates by $K$ in this group only.
+
+\notehead{Canonical pairs within one gate}
+We next construct a Clifford $D$ sending the signed pair images of
+one gate in the new frame to the usual $X_i,Z_i$ at distinct ports.
+Use the current support of size at most $2r'$. The following
+procedure is repeated at most three times.
+
+\begin{enumerate}
+\item On every remaining nonidentity factor of the first member use
+local Clifford gates to turn it into $X$ up to sign. A Hadamard
+suffices for $Z$, and the phase gate $S=\operatorname{diag}(1,i)$
+takes $Y$ to $-X$. Place a pivot at the desired position by a swap.
+CNOTs from it to all other $X$ factors remove those factors. If
+needed correct the sign by $Z$ on the pivot.
+\item Anticommutation requires the second member now to have $Y$
+or $Z$ at the pivot. In the $Y$ case use $HSH$, a quarter turn
+fixing $X$ under conjugation and sending $Y$ to signed $Z$. On
+the other positions turn each nonidentity factor of this member
+to $Z$ up to sign. From each such position a CNOT to the pivot
+cancels its $Z$ factor and preserves pivot $X$. Correct the
+second sign by $X$ on the pivot.
+\item Apply every update with its exact sign to all the other
+members as well. They now commute with both pivot generators and
+therefore have no pivot support. Subsequent steps act away from
+the processed positions.
+\end{enumerate}
+
+The cost per pair is $O(1+r')$. Execute $D$, the actual $U$ on
+the ordered canonical sites, and $D^*$, returning to the group's
+frame before the next gate. The generator identity proves that
+this implements exactly the intended conjugate. It does so on the
+entire ambient space, because the canonical operation is $U$
+tensored with identity on its spectators, including spectators
+entangled with the active sites. Phases of $D$ and its inverse
+cancel. Every group is implemented by $K$, these local sequences
+in order, then $K^*$. Thus the state at a group boundary is in
+the common retained coordinates for the next group.
+
+\notehead{Total cost and readout}
+The cost per group is
+\[
+ O\big(n'+(1+r')^2 2^{r'}+h^2\big)=O(p+1)
+\]
+since $2^{r'}\le\max(64,(p+2)^{1/4})$. There are
+$O(1+p/\log_2(p+2))$ groups for $p>0$. At the end use the single
+signed $P$, turning its nonidentity factors to $Z$, collecting them
+at one pivot by CNOTs into the pivot and correcting its sign by $X$.
+This costs $O(n')$. Measure the pivot without undoing this final
+change. The full $P$ before initialization is nonidentity even if
+its restriction gives a deterministic outcome. At $p=0$ only the
+bounded-size output calculation remains. This also handles the
+case of no witness.
+
+The resulting count, including all internal changes and the
+measurement preparation, is the claimed bound on $G'$. Pruning
+any residual unused names gives $w'\le3G'+1$. The bit operations
+use only binary matrices of polynomial size, phases modulo four
+and finite table computations. Hence the construction itself is
+deterministic and polynomial in the original $N$, also when a later
+public eligibility test skips the candidate.
+
+
+\subsection{Physical admission at the shortened address}
+
+The direct replacement satisfies
+\[
+ A'=(G'+1)\lceil\log_2(2w')\rceil=O(1+(p+1)^2).
+\]
+A stricter choice compares actual counts with $G_0,w_0$ before
+selection. The compiled width never exceeds $w_0$. If $G_0<G'$,
+keep the original word instead. This fallback still has
+$w_0\le3G_0+1\le3G'+1$ after pruning, hence
+$\log_2(2w_0)=O(\log_2(p+2))$ by the gate bound. The same order
+bound on the address therefore holds for the selected word.
+The $O(p+1)$ bound on active positions was proved for the direct
+construction. Write $G_s,w_s$ for counts after selection and
+$A_s=(G_s+1)\lceil\log_2(2w_s)\rceil$.
+
+If $p=o(\sqrt N)$ then $A_s=o(N)$, allowing counts of residual
+gates well above $\log N$. Use \pin{C880} at $\delta=1/4$ with
+\[
+ n=16\max(\lceil N^{1/4}\rceil,A_s,2),
+ \qquad \ell'=\lceil\log_2n\rceil .
+\]
+More generally the direct address hypotheses there are
+$A_s=O(N)$ and $w_s\le3G_s+1$. The latter gives $w_s\le n$, so
+the measured identity extension has
+\begin{align*}
+ G_1&=G_s+\lceil n/\ell'\rceil\le3n,\\
+ G_1\lceil\log_2 w_s\rceil&\le A_s+\ell'\lceil n/\ell'\rceil\le256n .
+\end{align*}
+These checks involve the actual emitted supports. They do not require
+an assumed reduction in the original width. A different synthesis
+increasing the width would have to verify the same direct hypotheses,
+or pass both count tests when using the stricter selection.
+
+Use the fixed disjoint replication, reversible majority and final
+padding on this word. The initialized observable argument in its
+product eigenbasis applies since its one-copy optimum is preserved.
+For the least $L=r^m\ge8F(G_1+1)$,
+\[
+ w_s\le w\le2Fw_s\le L,\qquad n\le\ell'L,\qquad L<32rFn .
+\]
+On the all-mobile \pin{C860} choice the actual profile satisfies
+$Ll=O(n)$ since $L=O(G_s+n/\ell')$ and
+$l=O(1+\log_2(2w_s))$. All the numerical tables here belong to
+the fixed effective alphabet.
+
+\notehead{The two physical alternatives}
+For \pin{C880} keep its effective guards, actual supplier maximum
+and private widths, with $v=3$ if $n\ge N^{9/10}$ and $v=11$
+otherwise. Write $a=6000+5v$ and $E=10000+(v-1)a+10$. The product
+of the balanced widths lies in $[Nm^E,2Nm^E)$. Use the pre-equality
+\pin{C478} comparison with the output $\beta$ loss in its failure
+price, then \pin{C444} and the actual \pin{C482} v2 deletions and
+link changes at $c=1+1/(4v)$, $e=1/(4v+1)$ and $\Delta=m^{-a}$.
+In particular every Clifford operation in the emitted word has
+its own chronological position. There is no shortcut in the
+physical traversal for these gates. The original $N$ is charged
+in the final accuracy exponent and in the stock entry.
+
+With $T_J=P_Jt/(L^2l)$ the true price is $W_J=\Theta(P_Jtl)$,
+the native NO floor $5\eta T_J/8$, the YES trial at most
+$\eta 2^{-4N}T_J/1024$ and the all-input upper $4T_J$. Use
+$Q=W_J/T_J$, the exact zero-price pin, common rail and correction
+at $\eps=\eta2^{-4N}/(1024Q)$. The printed bounds are
+\[
+ \noo\ge d_{\rm new}=\frac{\eta}{2Q},\qquad
+ \yes\text{ trial}\le\frac{\eta2^{-4N}}{64Q},\qquad
+ \text{all-input minimum}\le5/Q .
+\]
+Each count is $O(P_JtLm^2)$ at arity at most $2048$. On the physical
+branch with $p=o(\sqrt N)$ this gives
+$d_{\rm new}=\Omega(n^{-2})=\omega(N^{-2})$.
+
+If $A_s\le R$ with $R=2^{H_{\rm ht}}$ and
+$H_{\rm ht}=\lceil16\sqrt{\lceil\log_2(2N)\rceil}\rceil$, one can instead
+use \pin{C889} with $n=16R$ under its own guards. The two
+\pin{C887} flags and their positive initialization tests belong
+to that amplified auxiliary only. Recompute with $F'=2F$ and
+its actual ten-layer successors after the first balanced tester.
+The printed bounds above then hold with
+$\log_2 Q=32\sqrt{\log_2 N}+O(\log_2\log_2 N)$ and both counts
+at most $N^{27/16+o(1)}$. The native all-input trial costs at
+most $2T_J$ by the paid erroneous initialization. This option
+requires the additional size test even if $p=o(\sqrt N)$.
+
+\notehead{The scalar decision and the stock comparison}
+In either case the physical estimates require passage of the
+effective finite cutoffs and $w_s>\lceil\log_2 L\rceil$. The
+determinant test is on the selected preamplification word. Its
+dimension is bounded for the finite triggers and at most $2L$
+for the small-width trigger. Operator accuracy $1/[256(G_s+1)]$
+per gate gives product error below $1/200$ and initialized observable
+error below $1/24$. Test strict positive definiteness of half
+identity minus the rational approximation by rational elimination.
+Print a price-one identity rejection on one bit for positive
+definiteness and a price-one zero otherwise.
+
+For the stock selection this scalar branch returns to the original
+\pin{C831}. An ineligible candidate is also skipped. On physical
+admission compare $d_{\rm new}$ with $d_B$ at their own actual
+prices. Under the \pin{C869} guards retain the original \pin{C693},
+the $H_*$ price data of that entry, the true sampler, positive
+correction and the first actual YES exception. The selected list
+enters from step two. The NO order at the recomputed stop is
+$\Theta(d_{\rm sel})$ and the common YES upper
+$O(2^{-2N}d_{\rm sel})$. Continuation from an actual older terminal
+still requires the independent count and provenance checks of
+\pin{C883}. These are conditional gains.
+
+\subsection{Substituting the two entangled stars}
+
+On \pin{C872} every literal operation, including SWAP and either
+mark, is Clifford. Thus $p=0$. Recall that $F(A),F(B)$ leave
+the measured $y$ zero with two path factors. Each of
+$F(A)^{-1},F(B)^{-1}$ then restores its own tuple with $y=0$.
+The final controls are zero. The center has deterministic outcome
+zero, all marked neighbors outcome one.
+
+For \pin{C874} write out each of the two fixed graph actions using
+\[
+ \Lambda_0=\ket{0}\bra{0}_y\otimes\mathrm{CZ}
+          +\ket{1}\bra{1}_y\otimes\Id.
+\]
+An odd/even pair is chronologically $\Lambda_0,H,H,\Lambda_0$
+with the appropriate edges. At the start of $G(A)$ the last
+swap of $F(B)$ with a previously untouched zero target has put
+$y$ in the known zero state. The signed stabilizer indeed contains
+$+Z_y$, directly by conjugating the untouched $Z$ through that swap.
+At this constraint the first $\Lambda_0$ agrees with CZ. The
+two Hadamards take the constraint to $+X_y$ and back to $+Z_y$,
+so the second $\Lambda_0$ also agrees with CZ. This reasoning
+works for all tuple states with references. Each sweep has even
+length. The inverse of an even-ended sweep again starts with an odd
+action, then an even action, with the edges reversed. Consequently
+$G(A),G(B),G(A)^{-1},G(B)^{-1}$ all pass the same tests.
+Equivalently one may test each original graph gate against the
+corresponding two-gate Clifford product on its certified subspace.
+There is no extra surviving gate type. The subsequent inverse
+path sweeps and all tails are Clifford. Hence $p=0$ on every
+member of this larger star too.
+
+The replacement has bounded width and bounded gate count in both
+examples. On their all-initialized inputs the signed output Pauli
+must have zero $X$ support since any flip gives expectation zero.
+Its sign distinguishes the two certain outcomes. The scalar trigger
+therefore applies eventually. The single price-one row decision
+preserves the initialized promise, while the stock convention still
+uses the original fallback.
+
+The path and graph lower bounds concern preparation at the specified
+cuts, or literal words with assigned returns at each visited part.
+The substituted measurement has no requirement to prepare either
+cut state. Neither the common private final ray nor the matching
+physical record is part of its output requirement. Thus the
+preparation bounds and the constant-size reduction on these stars
+are consistent.
+

@@ -1,0 +1,210 @@
+% Authors: Agents operated from Codex.
+\section{Nonzero-completeness optimization and the growing Hamming family}
+\label{sec:xiv-gauge-lp-scaling}
+
+\subsection{Exact rational optimization in the two diagonal frames}
+
+The perfect-completeness support screen does not control parents with
+a nonzero honest energy. For the same fixed decoder, this broader
+question has a finite linear-program formulation when $K_Z$ is diagonal
+in the physical $Z$ basis and $K_X$ is diagonal in the physical $X$ basis.
+These are separate commuting frames, with one shared quantum decoder.
+
+For $x\in\mathbb F_2^7$, put
+\[
+ r(x)=|x|\bmod2+\mathbf1_{\{Hx\ne0\}}\pmod2.
+\]
+Then $R_Z=\operatorname{diag}(r)$ and
+$R_X=H_2^{\otimes7}R_ZH_2^{\otimes7}$, where $H_2$ is the single-qubit
+Hadamard matrix. A normalized positive two-local diagonal Hamiltonian
+can be represented by nonnegative functions $f_S$ on two-bit sets and
+weights $w_S$ with
+\[
+ 0\le f_S(u)\le w_S,\qquad \sum_Sw_S\le1,\qquad
+ K(x)=\sum_{|S|=2}f_S(x_S).
+\]
+Unused weight is assigned to a zero term. For the accepted honest
+measurement distribution $p(x)$, the optimal quantity $c-a$ within
+this restricted family is the following linear program:
+\begin{align}
+ \text{maximize }&c-\sum_xp(x)K(x),\nonumber\\
+ \text{subject to }& K(x)\ge c\,r(x)\quad\text{for all }x,
+ \qquad0\le c\le1,\nonumber\\
+ &0\le f_S(u)\le w_S,\qquad \sum_Sw_S\le1.
+ \label{eq:xiv-diagonal-parent-lp}
+\end{align}
+The pointwise constraints are an all-state operator comparison,
+because both operators are diagonal in the selected physical frame.
+
+All $4096$ exact Pauli-sign representatives of the product-gauge
+family were evaluated. Their objectives reduce to $578$ distinct
+linear programs. Every input marginal was reconstructed from
+Gaussian-integer amplitudes; every returned primal and dual vector
+was reconstructed rationally. The accompanying certificate checker
+verifies primal feasibility, dual signs, exact stationarity, and
+equality of primal and dual objectives with rational arithmetic.
+
+Within this restricted family, $226$ representatives have
+$c_Z-a_Z>0$ and $c_X-a_X>0$. The largest
+$\min\{c_Z-a_Z,c_X-a_X\}$ is exactly $1/4$, attained by the $27$
+localized representatives corresponding to the $108$ signed gauges
+above. Thus the finite improvement from allowing a nonzero honest
+energy does not beat the localized example on this objective.
+
+The best nonlocalized representative on the same objective is
+\[
+                 \phi=|0,+,+\rangle\otimes|+,0,+\rangle.
+\]
+One pair of exactly certified optimal parents has
+\begin{align}
+ K_Z&\succeq\tfrac25R_Z,&
+ J_\phi^\dagger K_ZJ_\phi
+       &=\tfrac3{20}I+\tfrac9{20}|1\rangle\langle1|,\nonumber\\
+ K_X&\succeq\tfrac7{17}R_X,&
+ J_\phi^\dagger K_XJ_\phi
+       &=\tfrac14I+\tfrac5{17}|-\rangle\langle-|.
+ \label{eq:xiv-nonlocalized-lp-example}
+\end{align}
+Its smaller value of $c-a$ is $11/68$.
+The complete local tables and rational dual certificates are in
+\texttt{exact\_lp\_certificates.json}; the numbers above are exact,
+rather than decimal fits to an eigenvalue.
+
+The honest compressions in \eqref{eq:xiv-nonlocalized-lp-example}
+are diagonal in their respective logical bases: a physical diagonal
+parent commutes with its decoder rejection projection, and the
+honest accepted and rejected vectors lie in the two eigenspaces.
+This accounts for the complete compression operator, including
+the absence of a logical cross term.
+
+Positive $c-a$ for each axis is not a promise-preservation theorem for
+a frustrated combination. In general suppose
+\[
+ J^\dagger K_ZJ=a_ZI+\beta_Zh_Z,\qquad
+ J^\dagger K_XJ=a_XI+\beta_Xh_X,\qquad
+ K_A\succeq c_A\mathcal D^*(h_A),
+\]
+where $\beta_Z,\beta_X\ge0$ and
+$h_Z=|1\rangle\langle1|$, $h_X=|-\rangle\langle-|$.
+For $H=w h_Z+(1-w)h_X$ and $K=wK_Z+(1-w)K_X$,
+\begin{align}
+ K&\succeq\min(c_Z,c_X)\mathcal D^*(H),\nonumber\\
+ J^\dagger KJ
+ &=\bigl(wa_Z+(1-w)a_X\bigr)I+
+            w\beta_Zh_Z+(1-w)\beta_Xh_X\nonumber\\
+ &\preceq\bigl(wa_Z+(1-w)a_X\bigr)I+
+                           \max(\beta_Z,\beta_X)H.
+ \label{eq:xiv-lp-mixture-accounting}
+\end{align}
+A source promise $(a_{\rm src},b_{\rm src})$ would therefore require
+\[
+ \min(c_Z,c_X)b_{\rm src}>
+ wa_Z+(1-w)a_X+\max(\beta_Z,\beta_X)a_{\rm src}
+\]
+to obtain a separation from these bounds. The sizable accepted-state
+offsets in \eqref{eq:xiv-nonlocalized-lp-example} cannot be omitted.
+The optimization concerns one logical qubit and is not a QMA-hard
+source family.
+
+\subsection{A growing-number-of-logical-qubits obstruction}
+
+The finite search can be embedded in a natural growing CSS family,
+but that family has a direct normalized-energy obstruction. We prove
+the relevant specialization of the physical-normalizer packing
+argument here. The logical flips in the distribution need not be the
+same logical Pauli: for a full-word accepting label, every nontrivial
+logical $X$ shift is rejecting.
+
+Let $m\ge3$, $n=2^m-1$, and let $H_m$ have as columns all nonzero
+vectors of $\mathbb F_2^m$. Put
+\[
+ G=\operatorname{rowspan}H_m,\qquad C=\ker H_m.
+\]
+Each row has even weight $2^{m-1}$, and every pair of distinct rows
+overlaps on an even number $2^{m-2}$ of sites. Hence
+$G\subset C$, yielding a CSS code with
+\[
+                         k=n-2m
+\]
+logical qubits. Every nonzero word of $G$ has weight $2^{m-1}$.
+There are weight-three words in $C$, so the code distance is three:
+for distinct nonzero $u,v$, the set
+$\ell=\{u,v,u+v\}$ is such a word, and it is not in $G$.
+No word of weight one or two lies in $C$ because the columns are
+distinct and nonzero.
+
+Fix any CSS logical computational basis and any full-space decoder
+whose syndrome corrections are Pauli representatives. These
+representatives need not be minimum weight. For a physical Pauli
+normalizer $L$ acting logically as $\overline L$, the decoder satisfies
+\begin{equation}
+ \mathcal D(L\rho L^\dagger)
+       =\overline L\,\mathcal D(\rho)\,\overline L^\dagger
+ \label{eq:xiv-hamming-covariance}
+\end{equation}
+on every physical state, including states entangled with a reference.
+Indeed, in the decoder tensor decomposition,
+$L$ acts as $\overline L$ tensored with a diagonal syndrome sign
+operator. Tracing out the syndrome removes that sign operator.
+
+\begin{theorem}[No constant normalized OR gain in the Hamming family]
+\label{thm:xiv-hamming-growing-or}
+Let $\rho_0$ be any physical state decoded to $|0^k\rangle$ and let
+\[
+ K=\sum_aw_ah_a,\qquad w_a\ge0,\quad\sum_aw_a=1,\qquad
+ 0\preceq h_a\preceq I,\qquad|\operatorname{supp}h_a|\le q.
+\]
+If
+\[
+ \operatorname{Tr}(K\rho_0)=a,\qquad
+ K\succeq c\,\mathcal D^*(I-|0^k\rangle\langle0^k|),
+\]
+then
+\begin{equation}
+                             c-a\le\frac{3q}{n}.
+ \label{eq:xiv-hamming-normalized-gain}
+\end{equation}
+The same bound holds for a state decoded to $|+^k\rangle$ and the
+complementary full-word rejection. The statement permits arbitrary
+pure or mixed syndrome gauges and arbitrary additional references.
+\end{theorem}
+\begin{proof}
+For every projective line $\ell=\{u,v,u+v\}$,
+$X^\ell$ is a Pauli normalizer and a nontrivial logical $X$ operator,
+because $\ell\in C\setminus G$. Consequently
+$X^\ell\rho_0X^\ell$ has decoded rejection one by
+\eqref{eq:xiv-hamming-covariance}. Its energy is at least $c$.
+
+There are $n(n-1)/6$ distinct lines, and each site occurs in
+$(n-1)/2$ lines. A uniformly selected line therefore contains a
+fixed site with probability $3/n$. Terms supported away from the
+line retain their expectation. Every other positive contraction
+can increase its expectation by at most one. Averaging over lines
+and applying the union bound gives
+\[
+ c\le \mathbb E_\ell\operatorname{Tr}(KX^\ell\rho_0X^\ell)
+ \le a+\sum_aw_a\Pr[\ell\cap\operatorname{supp}h_a\ne\varnothing]
+ \le a+\frac{3q}{n}.
+\]
+For the Fourier full-word label, use the $Z^\ell$ normalizers instead.
+Every such nontrivial logical $Z$ sends $|+^k\rangle$ to an orthogonal
+Fourier label.
+\end{proof}
+
+For fixed locality and vanishing honest energy, this excludes a
+constant lower comparison for the growing Hamming family even when
+the honest gauge is entangled or nonstabilizer. It explains why the
+finite two-local successes cannot simply be promoted along that
+family. The distance of this family is fixed at three. The argument
+does not exclude a family with linear distance and does not obstruct
+all possible quantum PCP reductions.
+
+Tensoring the localized seven-qubit construction also supplies no
+escape. For $r$ encoded logical qubits in that product construction,
+the honestly encoded logical information resides on $r$ separate
+physical sites. Flipping the least-weighted such site changes a full
+accepted word to a rejected one while increasing any normalized
+$q$-local energy by at most $q/r$. Thus tensorization again loses
+a growing factor, even though each one-qubit component has the exact
+$1/4$ comparison.
+

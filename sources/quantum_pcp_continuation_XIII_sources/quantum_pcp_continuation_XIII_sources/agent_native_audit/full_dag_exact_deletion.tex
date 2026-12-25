@@ -1,0 +1,183 @@
+% Authors: Agents operated from Codex.
+% Continuation XIII; exact deletion consequences, not an energy bound.
+\section{What deleting checks can and cannot do in a complete unitary DAG}
+\label{sec:full-dag-exact-deletion}
+
+Consider a finite directed acyclic circuit of unitary gates of arity at
+most $k$, with free quantum inputs and ordinary, unfiltered terminal
+output qubits.  Use the product of single-wire Bell filters
+\[
+ F_e=\sum_{a\in\mathbb F_2^2}2\sqrt{\mu(a)}
+              |\beta_a\rangle\langle\beta_a|,
+ \qquad
+ \mu(0)=1-p,\quad \mu(a\ne0)=p/3,\quad 0<p<3/4.
+\]
+There are $M\ge1$ complete Bell wire sites.  Every wire has exactly
+one head owner: a gate whose input contains that wire, or an ordinary
+terminal identity-Choi tensor joining that wire to its unfiltered
+output.  The latter tensor is a unitary transmission resource, not a
+postselection of the output state.  Include its actual canonical
+parent check.  Gate tensors and terminal identity tensors occupy
+disjoint half-legs before filtering.  All corresponding canonical
+checks, with their actual incident filters, are included in the full
+parent.  This is the full-DAG boundary convention used here.
+
+Let $\mathcal G$ be the collection of these checks, with $s_g$ the
+number of Bell inputs owned by $g$.  Thus
+\[
+ 1\le s_g\le k,\qquad \sum_{g\in\mathcal G}s_g=M.
+\]
+Let
+\[
+ \widehat D=\frac1M\sum_{e=1}^M
+       (I-|\beta_0\rangle\langle\beta_0|)_e
+\]
+be the physical Bell-fault density.  For a set $R\subseteq\mathcal G$
+of removed checks, write
+\[
+ r=|R|,\qquad b_R=\sum_{g\in R}s_g\le kr,
+ \qquad
+ \mathcal T_R=\bigcap_{g\notin R}\ker\widehat h_g.
+\]
+Denote the orthogonal projector onto $\mathcal T_R$ by $P_R$.
+No claim that the retained checks commute is needed.
+
+\begin{theorem}[Exact deletion has a boundary-entropy cost]
+\label{thm:full-dag-exact-deletion}
+Every density operator $\rho$ supported on $\mathcal T_R$, including
+states entangled with an arbitrary reference, obeys
+\begin{equation}
+ \operatorname{Tr}(\widehat D\rho)
+ \le p+\sqrt{\frac{b_R\log(3/p)}{2M}}
+ \le p+\sqrt{\frac{kr\log(3/p)}{2M}}.
+ \label{eq:full-dag-deletion-density}
+\end{equation}
+More precisely, if $d=\operatorname{Tr}(\widehat D\rho)$, then
+\begin{equation}
+ \mathsf D(d\Vert p)\le\frac{b_R}{M}\log(3/p),
+ \qquad
+ \mathsf D(x\Vert p)
+ =x\log\frac xp+(1-x)\log\frac{1-x}{1-p}.
+ \label{eq:full-dag-deletion-kl}
+\end{equation}
+For $p<\tau<1$ and
+$\widehat\Pi_\tau=\mathbf1_{[\tau,1]}(\widehat D)$, one also has
+\begin{equation}
+ P_R\widehat\Pi_\tau P_R
+ \preceq
+ \min\left\{1,\,
+ \exp\!\left[b_R\log(3/p)-M\mathsf D(\tau\Vert p)\right]\right\}P_R.
+ \label{eq:full-dag-deletion-tail}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Delete the raw tensors corresponding to $R$ and leave all their
+physical half-legs free.  Let $W_R$ be the isometry which tensors
+an arbitrary boundary vector with the remaining normalized Choi
+vectors.  Invertibility of all Bell filters and the fact that every
+local check uses all its incident filters give the exact equality
+\[
+ \mathcal T_R=F_{\rm all}\operatorname{ran}W_R.
+\]
+Indeed each individual filtered local kernel is
+$F_{\rm all}\operatorname{ran}P_g^{\rm raw}$; taking intersections
+commutes with the invertible map.  The unfiltered projectors act on
+disjoint half-legs, so their common range is precisely
+$\operatorname{ran}W_R$.
+
+Let $A$ be the Bell sites whose heads are retained.  Its complement
+$B$ consists exactly of the sites owned by the removed tensors,
+so $|B|=b_R$ and $|A|=M-b_R$.  Measuring the input batches of the
+retained unitary tensors in a topological order gives the exact
+operator identity
+\[
+ \sum_{f_B}E_{(f_A,f_B)}=4^{-(M-b_R)}I,\qquad
+ E_f=W_R^\dagger
+       (|\beta_f\rangle\langle\beta_f|\otimes I_{\rm terminal})
+       W_R.
+\]
+Each input batch is measured against a fresh normalized Choi
+factor, so its Bell outcomes are uniform for arbitrary entangled
+tails and boundary references.  This argument includes the
+terminal identity tensors.  In particular
+$0\preceq E_f\preceq4^{-(M-b_R)}I$.
+
+Put $m=p/3$ and
+$Z_R=W_R^\dagger F_{\rm all}^2W_R$.  Summing first over the free
+boundary Bell sites and using $\mu(f_B)\ge m^{b_R}$ yields
+\[
+ Z_R=4^M\sum_f\mu^{\otimes M}(f)E_f
+ \succeq(4m)^{b_R}I.
+\]
+Consequently every normalized filtered kernel vector, with arbitrary
+reference, has Bell measurement law
+\[
+ \nu(f)\le m^{-b_R}\mu^{\otimes M}(f).
+\]
+This also holds for mixtures.  It implies
+$D(\nu\Vert\mu^{\otimes M})\le b_R\log(3/p)$.
+Classical relative-entropy tensorization, followed by the
+zero/nonzero coarse-graining on each Pauli site and convexity, gives
+$M\mathsf D(d\Vert p)\le b_R\log(3/p)$.  Pinsker's binary bound
+$\mathsf D(d\Vert p)\ge2(d-p)^2$ proves
+\eqref{eq:full-dag-deletion-density}.
+
+The pointwise likelihood bound also gives
+\[
+ \nu\{|f|\ge\tau M\}
+ \le m^{-b_R}\Pr\{\operatorname{Bin}(M,p)\ge\tau M\}
+ \le \exp[b_R\log(3/p)-M\mathsf D(\tau\Vert p)].
+\]
+The elementary last bound follows by applying the exponential
+Markov inequality to the binomial generating function and
+minimizing its parameter.  Testing all unit vectors in the kernel,
+and adding the trivial bound by one, proves the operator tail
+inequality.
+\end{proof}
+
+\begin{corollary}[A high-density state cannot exactly satisfy almost all checks]
+\label{cor:full-dag-exact-violation-count}
+If a physical state has mean Bell-fault density $d\ge\tau>p$ and
+exactly satisfies every check outside $R$, then
+\[
+ b_R\ge\frac{M\mathsf D(\tau\Vert p)}{\log(3/p)},
+ \qquad
+ r\ge\frac{M\mathsf D(\tau\Vert p)}{k\log(3/p)}
+ \ge\frac{2M(\tau-p)^2}{k\log(3/p)}.
+\]
+Thus deleting a vanishing fraction of bounded-arity checks cannot
+produce an exactly satisfying state with a fixed positive excess
+fault density.
+\end{corollary}
+\begin{proof}
+For positive checks, zero expectation is equivalent to support in
+the check's kernel.  Hence the state is supported on $\mathcal T_R$.
+Apply \eqref{eq:full-dag-deletion-kl}, using that
+$\mathsf D(x\Vert p)$ is increasing for $x>p$, and then $b_R\le kr$.
+\end{proof}
+
+For $R=\varnothing$, the likelihood bound is simply
+$\nu\le\mu^{\otimes M}$.  Both are normalized, so the complete exact
+ground space has precisely the independent Bell-fault distribution
+$\mu^{\otimes M}$, for every free logical input and every reference.
+This statement is stronger than a mean-density calculation, but it
+does not give a spectral or coercivity constant above that ground
+space.
+
+\paragraph{The surviving problem is quantitative, not exact deletion.}
+The corollary counts checks having nonzero violation; it gives no
+lower bound on the sizes of those violations.  It is compatible
+with a state for which a constant fraction of checks each have
+arbitrarily small positive expectation.  In particular it does not
+prove an all-state inequality
+$K\succeq c\,\widehat\Pi_\tau$ or its compressed form with a
+size-independent $c>0$, nor does it exclude a metastable
+variational construction.  Such a construction for the full DAG
+must control the actual terminal checks and all other owned
+checks; a fixed-charge ground state of a weakened interior parent
+does not suffice.
+
+The argument also does not identify independent single-wire
+filters with a native many-wire group filter.  The exact
+likelihood normalization, the head ownership, and the complete
+unitary tensors are premises of this theorem.

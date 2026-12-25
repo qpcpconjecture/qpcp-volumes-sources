@@ -1,0 +1,443 @@
+\section{Aggregate repair and visible-output obstructions}
+\label{sec:aggregate}
+
+\status{The operator certificates, grouped-code example, and conditional
+output-domination theorems passed independent review. Their application
+to one particular grouped tensor-network parent still requires its
+correct kernel and actual support list}
+
+\subsection{Weighted continuous repair}
+
+The separate pairwise drift condition in Section~\ref{sec:repair} can
+discard useful cancellations. A continuous repair criterion works with
+the actual sum instead. Let
+\[
+ K=\sum_iw_iq_i,\qquad \sum_iw_i=1,\qquad P_i=I-q_i,
+ \qquad r_i=nw_i.
+\]
+For each projector $q_i$, let $\Lambda_i$ be completely positive and
+trace preserving on its rejected input subspace, with output in $P_i$.
+Define
+\[
+ \mathcal L_i(\rho)=\Lambda_i(q_i\rho q_i)
+                     -\tfrac12(q_i\rho+\rho q_i),
+ \qquad\mathcal L=\sum_i r_i\mathcal L_i.
+\]
+This is a local Lindblad generator, fixes the accepted subspace,
+and satisfies $\mathcal L_i^*(q_i)=-q_i$.
+Assume the aggregate operator inequality
+\begin{equation}
+ \sum_i r_i\mathcal L_i^*(K)\preceq-aK,\qquad a>0.
+ \label{eq:continuous-drift}
+\end{equation}
+Let $B$ be a normalized sum of positive contraction readouts, with
+total readout mass $\beta_i\le L/n$ meeting repair $i$. Suppose $B\ge b$
+on the common kernel of $K$.
+
+\begin{theorem}[Continuous repair/readout comparison]
+For every state, including correlations with an arbitrary reference,
+\begin{equation}
+ \Tr(B\rho)\ge b-\frac La\sqrt{x}-\frac{L}{2a}x,
+ \qquad x=\Tr(K\rho).
+ \label{eq:continuous-readout}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Put $p_i=\Tr(q_i\rho)$. The CP contribution has trace norm $p_i$;
+the anticommutator contribution has trace norm at most $\sqrt{p_i}$.
+Thus $\norm{\mathcal L_i(\rho)}_1\le p_i+\sqrt{p_i}$.
+The generator output is traceless. The incident part of the readout
+lies between zero and $\beta_i I$, so its expectation changes at rate
+at most $\beta_i(p_i+\sqrt{p_i})/2$. Disjoint readouts are unchanged.
+Using $\sum_i r_i=n$ and Cauchy--Schwarz gives
+\[
+ \left|\frac{d}{dt}\Tr(B\rho_t)\right|
+ \le\frac L2(x_t+\sqrt{x_t}).
+\]
+Equation~\eqref{eq:continuous-drift} gives $x_t\le e^{-at}x_0$.
+Integrating the last bound yields
+$Lx_0/(2a)+L\sqrt{x_0}/a$.
+Every cluster point of the finite-dimensional semigroup trajectory has
+zero $K$ energy and hence lies in its common kernel. Its readout is
+at least $b$, proving the comparison. The trace-norm argument is
+unchanged with an untouched reference.
+\end{proof}
+
+For the grouped vertex/edge parent with weights $1/(2|V|)$ and
+$1/(2|E|)$, take $n=|V|$. The rates are $1/2$ for vertices and
+$|V|/(2|E|)$ for edges. A repair on one or two players meets at most
+$2/|V|$ of a uniformly weighted player readout. This removes a degree
+factor caused by assigning equal repair rates to unequal parent masses.
+It does not prove \eqref{eq:continuous-drift} for the full protocol.
+
+More generally, if
+$B\ge b_0-C\sqrt{x}-Dx$ and an honest zero-parent-energy state has
+readout at most $a_0<b_0$, put $\delta=b_0-a_0$ and
+\[
+ H_s=\frac{sK+B}{s+1},\qquad s=D+\frac{C^2}{2\delta}.
+\]
+Completing the scalar square gives a normalized promise separation
+at least
+\begin{equation}
+ \frac{\delta^2}{C^2+2\delta(D+1)}.
+ \label{eq:continuous-normalized-promise}
+\end{equation}
+Both parent and readout weights are included in the denominator.
+
+\subsection{A compatible stabilizer orbit is a coherent heat bath}
+
+Consider a Clifford resource subfamily. After a Bell-basis change,
+the grouped filters are positive diagonal functions of a configuration
+$x$. A raw projector $C_a$ averages a commuting stabilizer subgroup,
+whose X components generate a translation space $U_a$. Restrict to
+an orbit satisfying the \emph{full generated diagonal stabilizer
+subgroup}. On each allowed local translation orbit $O$, its accepted
+vector has amplitudes $\omega(x)$ of equal modulus. A common diagonal
+phase gauge removes all these phases consistently: a stabilizer taking
+a fixed base point to $x$ defines the phase, and any ambiguity is a
+satisfied diagonal stabilizer.
+
+If the positive patch filter has amplitudes $t_a(x)$, its accepted
+orthogonal projector is exactly
+\[
+ P_a(x,y)=\frac{\omega(x)\overline{\omega(y)}t_a(x)t_a(y)}
+                    {\sum_{z\in O}t_a(z)^2},\qquad x,y\in O.
+\]
+Suppose all patch ratios agree with one positive global function $t$:
+$t_a(x)/t_a(y)=t(x)/t(y)$ on each local orbit. This is a real
+compatibility condition; including every incident filter is sufficient.
+Set $\pi(x)=t(x)^2/\sum_y t(y)^2$ on the full valid orbit, and let
+$K_a$ be conditional averaging over $x+U_a$ with this measure.
+Multiplication by $\sqrt\pi$, after the phase gauge, conjugates $K_a$
+to $P_a$. Therefore
+\begin{equation}
+ H_{\rm orb}=\sum_a r_a(I-P_a),\qquad
+ \langle\sqrt\pi f,H_{\rm orb}\sqrt\pi f\rangle
+ =\sum_a r_a\mathbb E_\pi\operatorname{Var}(f\mid x+U_a).
+ \label{eq:coherent-heatbath}
+\end{equation}
+The function $f$ may be complex or reference-valued. This is a coherent
+Dirichlet-form identity, not a claim that the physical Hamiltonian is
+diagonal or that the phase gauge is a local circuit.
+
+Individual patch diagonal checks do not suffice for the common gauge.
+For example, $C_1=(I+X_1)/2$ and $C_2=(I+X_1Z_2)/2$ commute, and
+neither individual subgroup contains a nontrivial diagonal constraint.
+Their product group contains $Z_2$. On the $Z_2=-1$ sector the two
+projectors are opposite X projectors and cannot both have the common
+positive accepted vector. Invalid sectors require separate treatment.
+
+\subsection{A readout-specific Poisson certificate}
+
+On a compatible valid orbit let
+$\mathcal L=\sum_a r_a(K_a-I)$ have reversible rates $c(x,y)$.
+Let the physical diagonal readout be $b(x)\in[0,1]$, with
+$\bar b=\mathbb E_\pi b$. Suppose a real solution of
+\[
+ -\mathcal Lh=b-\bar b
+\]
+satisfies the pointwise bound
+\begin{equation}
+ \sup_x\sum_y c(x,y)[h(x)-h(y)]^2\le G/n.
+ \label{eq:poisson-gradient}
+\end{equation}
+For the actual normalized parent $K=H_{\rm orb}/n$, every state obeys
+\begin{equation}
+ \Tr(B\rho)\ge\bar b-\sqrt{2G\Tr(K\rho)}.
+ \label{eq:poisson-readout}
+\end{equation}
+
+To prove it, purify and write amplitudes as $\sqrt{\pi(x)}f(x)$ with
+$\mathbb E_\pi\norm{f(x)}^2=1$. Reversibility gives
+\[
+ \mathbb E_\pi[(b-\bar b)\norm f^2]
+ =\frac12\sum_{x,y}\pi(x)c(x,y)[h(x)-h(y)]
+              [\norm{f(x)}^2-\norm{f(y)}^2].
+\]
+Cauchy--Schwarz bounds its magnitude by the square root of the
+Dirichlet energy times
+\[
+ \frac12\sum_{x,y}\pi(x)c(x,y)[h(x)-h(y)]^2
+                  [\norm{f(x)}+\norm{f(y)}]^2\le2G/n.
+\]
+This proves \eqref{eq:poisson-readout}. Uniform bounds on all valid
+invariant orbits combine by concavity of square root, including
+coherences between them because both operators are block diagonal.
+
+A uniform \eqref{eq:poisson-gradient}, stationary source promises,
+coverage of invalid sectors, and a non-Clifford extension have not
+been supplied for the complete grouped construction. Combinatorial
+soundness alone does not supply these operator hypotheses.
+
+\subsection{A strong grouped filter can retain a constant full-space gap}
+
+There is also an exact positive example. Let $C$ be any rank-$K$ code
+projector on a $D$-dimensional port and let $\Phi_D$ be the normalized
+maximally entangled vector between two such ports. Set
+\[
+ C_A=C\otimes I,\quad C_B=I\otimes C^T,\quad C_{AB}=C_AC_B,
+ \qquad Q=\Phi_D+z(I-\Phi_D),\quad z>0,
+\]
+where $\Phi_D$ also denotes its rank-one projector. Let $P_X$ be the
+projector onto $Q\im C_X$ and $q_X=I-P_X$.
+
+\begin{proposition}[One common physical rotation]
+$P_A$ and $P_B$ commute and $P_AP_B=P_{AB}$. For $0<K<D$,
+\begin{equation}
+ K_{\rm patch}=\tfrac14(q_A+q_B)+\tfrac12q_{AB}
+ \label{eq:coded-patch-parent}
+\end{equation}
+has eigenvalues $0,3/4,1$, with multiplicities
+$K^2$, $2K(D-K)$, and $(D-K)^2$ respectively. Its gap is $3/4$
+for every $z>0$.
+\end{proposition}
+\begin{proof}
+Write $r=K/D$. The identity
+$C_A\Phi_D=C_B\Phi_D=C_{AB}\Phi_D$ gives normalized vectors
+$u=C_A\Phi_D/\sqrt r$ and
+$w=(I-C_A)\Phi_D/\sqrt{1-r}$ in the common accepted and common
+rejected spaces. On $L=\Span\{u,w\}$, both raw projectors are
+$\diag(1,0)$, and
+\[
+ Qu=[z+(1-z)r]u+(1-z)\sqrt{r(1-r)}w.
+\]
+On $L^\perp$, the filter is the scalar $z$. The rotation in $L$
+taking $u$ to $Qu/\norm{Qu}$, extended by identity outside $L$,
+therefore conjugates all three raw projectors to their filtered range
+projectors simultaneously. Their commuting joint eigenspaces give
+the displayed spectrum and multiplicities.
+\end{proof}
+
+The transpose on the second port matters for a complex code. An exact
+independent control using code vector $(3,4i)/5$ confirms the range
+identity and gives a nonzero commutator if that transpose is omitted.
+For the four-qubit $[[4,2,2]]$ code, $r=1/4$ and the filtered honest
+vector has raw code acceptance
+\[
+ \langle u_z,C_Au_z\rangle=\frac{(1+3z)^2}{4(1+3z^2)}
+       \longrightarrow\frac14.
+\]
+A raw syndrome measurement can consequently report a fault with
+probability approaching $3/4$ on a zero-parent-energy state. The
+noisy-syndrome decoder requires a syndrome interface compatible with
+the filtered space. The full code tests here also have growing physical
+support when the code grows; this example is not an implementation
+of the complete distributed protocol with constant qubit locality.
+
+\subsection{Local domination by a protected bulk}
+\label{sec:flag-domination}
+
+Let $J:L\to\mathcal H_{\mathrm{bulk}}$ be a code isometry. For every
+positive contraction parent term $h_i$, assume that erasing the part
+of the encoded bulk in its actual support $S_i$ is exactly correctable.
+Equivalently, the local reduction channel is completely constant:
+\[
+ \Tr_{\rm bulk\setminus S_i}(JXJ^\dagger)=\omega_i\Tr X
+\]
+for all logical operators $X$, including off-diagonal ones. Let an
+ideal output be
+\[
+ \Omega=(J\otimes I_F)\theta_{LF}(J^\dagger\otimes I_F)
+                    \otimes r_R,
+\]
+where $F$ denotes visible flags and $r_R$ is fixed independently of
+the logical and flag systems. It may be entangled across player regions.
+Write $\sigma_i$ for the local flag marginal. If one global target flag
+state $\tau_F$ satisfies
+\begin{equation}
+ \tau_{F\cap S_i}\preceq\kappa_i\sigma_i
+ \label{eq:flag-psd-domination}
+\end{equation}
+for every $i$, then, for any encoded logical state $J\sigma_*J^\dagger$,
+the single global replacement state
+\[
+ \rho_*=(J\sigma_*J^\dagger)\otimes\tau_F\otimes r_R
+\]
+obeys
+\begin{equation}
+ \Tr(h_i\rho_*)\le\kappa_i\Tr(h_i\Omega).
+ \label{eq:flag-energy-domination}
+\end{equation}
+Complete erasure correction makes the local bulk marginal equal to
+$\omega_i$ and decoupled from every flag reference. Tracing this fixed
+factor and the fixed rest state against $h_i$ gives a positive flag
+effect. Applying \eqref{eq:flag-psd-domination} proves the claim.
+The local replacement states are consistent because they come from
+one global $\rho_*$.
+
+There is a useful exact kernel-angle bound. To distinguish the preceding
+density operator from a vector, choose a normalized purification
+$\ket\Omega$ on a common enlarged space and lift every $h_i$ by the
+purifying reference identity. If a normalized vector $\ket\Psi$ is in
+every lifted parent kernel and $|\langle\Psi\mid\Omega\rangle|^2=p$, then
+\begin{equation}
+ h_i\preceq I-|\Psi\rangle\langle\Psi|,
+ \qquad \langle\Omega,h_i\Omega\rangle\le1-p.
+ \label{eq:kernel-angle-sharp}
+\end{equation}
+Positivity makes the off-diagonal blocks relative to $\Psi$ vanish,
+and the complementary block is a contraction. Combining the two
+lemmas yields
+\begin{equation}
+ \Tr(K\rho_*)\le\Bigl(\sum_iw_i\kappa_i\Bigr)(1-p),
+ \qquad K=\sum_iw_ih_i.
+ \label{eq:domination-parent}
+\end{equation}
+This improves the earlier valid factor $(1-p)/p$.
+
+\subsection{A commuting XOR source with locally uniform violation flags}
+
+Choose a binary parity-check matrix $H$ with $M$ columns whose kernel
+has rate at least $R>0$ and distance at least $cM$, with bounded row
+and column weights. Such fixed-degree expander-code families are
+available~\cite{SS}. Put $A=H^T$. For $h_2(\epsilon_0)<R$, a counting
+argument supplies $b\in\F^M$ with
+$\operatorname{dist}(b,\im A)>\epsilon_0M$: the union of all
+radius-$\lfloor\epsilon_0M\rfloor$ balls around $\im A$ covers at most
+the fraction $2^{-[R-h_2(\epsilon_0)]M}$ of the ambient space.
+This is an existence argument, not an efficiently verified distance
+certificate for a selected offset.
+
+The commuting source projectors are
+\begin{equation}
+ h_j=\frac12\left(I-(-1)^{b_j}
+                  \prod_{\ell:A_{j\ell}=1}Z_\ell\right).
+ \label{eq:xor-source}
+\end{equation}
+They have bounded locality and degree, and their normalized ground
+energy exceeds $\epsilon_0$. Any fewer than $cM$ rows of $A$ are
+independent, because a dependency would be a smaller nonzero word
+of $\ker H$. For uniform $x$, any such subset of $(Ax+b)$ is therefore
+exactly uniform.
+
+Assume the retained fault-free output is the isometric nondemolition
+implementation
+\begin{equation}
+ |\Omega\rangle=2^{-n/2}\sum_x J_Q|x\rangle_{\mathrm{bulk}}
+          |\operatorname{Rep}(Ax+b)\rangle_F\otimes|\mathrm{rest}\rangle,
+ \label{eq:xor-output}
+\end{equation}
+including its fixed all-good Bell history. The encoded data, rather
+than an unretained copy of the measurement result, purifies the
+classical flags. Assume each parent support erases a correctable
+subset of every retained code block. Two shares of a distance-at-least-three
+code suffice under the stated one-share-per-player allocation.
+
+Let $J_i$ denote the \emph{distinct original constraints} represented
+by flags in parent support $S_i$, and require $|J_i|<cM$.
+Repeated visible copies of one constraint are correlated and count once.
+Their $2^{|J_i|}$ possible local strings are orthogonal and uniform, so
+\[
+ |0\cdots0\rangle\langle0\cdots0|
+                 \preceq2^{|J_i|}\sigma_i.
+\]
+The all-zero flag replacement has zero OR-readout energy.
+
+For an isometric retained-output implementation with grouped Bell
+fault parameters $\delta_g$, orthogonality of complete Bell labels gives
+\[
+ Z_{\rm Bell}=\prod_g(1+\delta_g^2),\qquad p_{\mathrm{good}}=Z_{\rm Bell}^{-1}.
+\]
+Each group has $4^{s_g}-1$ nonzero labels with squared weight
+$\delta_g^2/(4^{s_g}-1)$; their output states need not be orthogonal.
+If the positive parent has the advertised common-kernel vector, then
+\begin{equation}
+ E_0\bigl((K+B)/2\bigr)
+ \le\frac12\,2^{J_{max}}(1-Z_{\rm Bell}^{-1}),
+ \qquad J_{max}=\max_i|J_i|.
+ \label{eq:xor-forged-energy}
+\end{equation}
+The parent mass is one with vertex and edge shares $1/2$ each, and
+the readout mass is one; this explains the final factor $1/2$.
+Since $Z_{\mathrm{Bell}}-1\le2\sum_g\delta_g^2$ when that sum is at most
+one, the sufficient choice
+\[
+ \delta_{max}^2\le\frac{\epsilon\,2^{-J_{\max}}}{2N_{\mathrm{group}}}
+\]
+makes the parent expectation at most $\epsilon$.
+Any all-state comparison $B\ge b-C\sqrt K$ on this representation
+must consequently have
+\[
+ C\ge\frac{b}{\sqrt{2^{J_{max}}(1-Z_{\mathrm{Bell}}^{-1})}},
+\]
+unless the positive-$b$ comparison already fails at zero energy.
+It cannot be uniform throughout this strong-filter regime.
+
+\subsection{Noisy flags and terminal postselection}
+
+The noisy output displayed in BNZ Claim 7.1~\cite{BNZ} retains both
+the logical outcome string and the complete noise string in encoded
+registers. In the notation needed here its form is
+\[
+ \sum_{y,x}\alpha_y\sqrt{p_\gamma(x)}
+ |\operatorname{Rep}(y)\oplus x\rangle_F
+ \otimes J(|y\rangle|\xi_y\rangle|x\rangle)
+ \otimes|\mathrm{rest}\rangle.
+\]
+Apply $A_\eta=\sqrt\eta\,|0\rangle\langle0|
++\sqrt{1-\eta}\,|1\rangle\langle1|$ to every flag and normalize.
+Tracing the bulk eliminates every off-diagonal flag term because the
+explicit $(y,x)$ registers are orthogonal. Conditioned on $y$, the flag
+distribution is a product with one-bit probabilities
+\[
+ \gamma_0=\frac{\gamma(1-\eta)}{\gamma(1-\eta)+(1-\gamma)\eta},
+ \qquad
+ \gamma_1=\frac{(1-\gamma)(1-\eta)}{(1-\gamma)(1-\eta)+\gamma\eta}.
+\]
+Let $p_* =\min\{\gamma_0,1-\gamma_0,\gamma_1,1-\gamma_1\}>0$.
+Every subset of $s$ flags then has the full operator lower bound
+$\sigma_F\succeq p_*^sI$. This would not follow merely from positive
+diagonal probabilities of a coherent flag vector.
+
+Under the same erasure and common-kernel premises, a consistent all-zero
+flag replacement therefore gives
+\begin{equation}
+ E_0\bigl(\theta K+(1-\theta)B\bigr)
+ \le\theta p_*^{-s_{max}}(1-p_{\mathrm{good}}),
+ \label{eq:noisy-forged-energy}
+\end{equation}
+where $s_{max}$ is the largest number of flags in an actual parent
+support. A conservative conversion to injectivity uses the complete
+faulted isometries before the terminal filter. For $0<\eta\le1/2$,
+their filtered squared norms lie between
+$\eta^{N_{\mathrm{flag}}}$ and $(1-\eta)^{N_{\mathrm{flag}}}$. Consequently
+\begin{equation}
+ \frac{1-p_{\mathrm{good}}}{p_{\mathrm{good}}}
+ \le\left(\frac{1-\eta}{\eta}\right)^{N_{\mathrm{flag}}}
+             \left[\prod_g(1+\delta_g^2)-1\right].
+ \label{eq:noisy-good-ratio}
+\end{equation}
+A sufficient condition for parent expectation at most $\epsilon$ is
+\[
+ \delta_{max}^2\le
+ \frac{\epsilon p_*^{s_{max}}}{2N_{\mathrm{group}}}
+       \left(\frac\eta{1-\eta}\right)^{N_{\mathrm{flag}}}.
+\]
+The local flag denominator and the global postselection condition factor
+are separate. This estimate does not silently remove the latter.
+
+The scalar bit precision also retains the vertex/edge balance. Writing
+$\rho=|E|/|V|$ and the permitted logarithmic ratio as
+$\rho L_e/q\le L_v\le\rho qL_e$, $q>1$, the ray $L_v=\rho L_e$
+meets it. To satisfy a common lower precision threshold $L_*$, one may
+take $L_e=L_*\max(1,\rho^{-1})$ and
+$L_v=L_*\max(1,\rho)$. The largest exponent contains the factor
+$\max(1,\rho,\rho^{-1})$. Small enough parameters exist, but no
+unspecified polynomial exponent in a paper is treated as the explicit
+inequality above.
+
+\paragraph{The support and soundness boundary.}
+The exact isometric output, independent remaining registers, and
+one-share-per-player code allocation remain protocol hypotheses.
+Section~\ref{sec:completed-parent} proves the common kernel and terminal
+support for two explicit covariant completions. Although their grouped
+player support can become a closed graph neighborhood, every newly
+added register is history: the terminal intersection stays within the
+original one or two players. Thus that completion does not itself
+invalidate the code-erasure premise. The printed ownership conventions
+and the constructed completions are kept distinct; no unconditional
+counterexample to every intended representation is asserted.
+The small ordinary-energy trial state is compatible with combinatorial
+soundness, because it can have tiny positive expectation against many
+tests. This is an obstruction to the specified ordinary-energy upgrade,
+not a disproof of QPCP.

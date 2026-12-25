@@ -1,0 +1,543 @@
+% Credit: Agents operated from Codex.
+\section{Polynomial recovery from finite local syndrome repair}
+\label{sec:xviii-finite-star-decoder}
+
+This section extracts an algorithmic consequence of a specific
+structural proof, rather than assuming that local testability
+automatically supplies efficient decoding. The assumptions below
+are supplied by the claimed cubical construction of Gay and
+Jeronimo (GJ), Theorem 8.2, Proposition 9.5, and their proofs
+\cite{xviii-gj}. The full recent construction is not independently
+certified here. Every application to it is conditional on those
+structural statements and on its explicit family construction.
+
+\subsection{An abstract finite-search decoder}
+
+Work first over a fixed finite field, with block decompositions
+whose block dimensions are bounded by a constant. Suppose
+\[
+ C^j\xrightarrow{d_j}C^{j+1}\xrightarrow{d_{j+1}}C^{j+2}
+\]
+is an explicitly given complex. Let $N$ be the binary size of
+$C^j$; all relevant graded pieces have size $\Theta(N)$.
+Assume there is a list of $O(N)$ local regions, each supporting
+only a constant-dimensional space of candidate corrections, and
+constants $\tau,S>0$ with the following property:
+\begin{equation}
+ \begin{split}
+ &0<|b|_{\rm b}<\tau N,\quad b\in\ker d_{j+1}\quad\Longrightarrow\\
+ &\text{some listed local }y\in C^j\text{ satisfies }
+ |y|_{\rm b}\le S,\qquad |b+d_jy|_{\rm b}<|b|_{\rm b}.
+ \end{split}
+ \label{eq:xviii-local-syndrome-descent}
+\end{equation}
+Here $|\cdot|_{\rm b}$ counts nonzero blocks. In the GJ application,
+the regions are vertex stars, and the small nonzero cocycle cannot
+be locally minimal. All local geometric and field parameters are
+fixed as the blocklength grows.
+
+\begin{lemma}[Polynomial syndrome filling]
+\label{lem:xviii-finite-star-filling}
+Under \eqref{eq:xviii-local-syndrome-descent}, there is a deterministic
+polynomial-time algorithm which, on every valid syndrome
+$b\in\operatorname{im}d_j$ with $|b|_{\rm b}<\tau N$, returns
+$R_j(b)$ satisfying
+\begin{equation}
+ d_jR_j(b)=b,\qquad |R_j(b)|_{\rm b}\le S|b|_{\rm b}.
+ \label{eq:xviii-finite-star-filling}
+\end{equation}
+The correction depends only on $b$, and $R_j(0)=0$.
+\end{lemma}
+
+\begin{proof}
+Fix orders on regions and on all vectors supported in each region.
+Start from $b_0=b$. At each nonzero syndrome, exhaustively search
+these finite candidate lists and take the first vector $y_a$ that
+strictly decreases the block weight. Every intermediate syndrome
+remains a cocycle and has weight below $\tau N$, so the hypothesis
+guarantees a move. The nonnegative integer weight decreases at
+every step. After at most $|b|_{\rm b}$ steps the syndrome is zero.
+The sum of the chosen corrections has the required syndrome and
+weight at most $S|b|_{\rm b}$.
+
+Each region has constant dimension over a fixed field, so its
+candidate list has constant size, however large that constant may
+be. There are $O(N)$ regions and $O(N)$ iterations. Their matrices
+are explicit and bounded sparse. Thus even exhaustive local
+search is polynomial time. No global minimum-weight problem is
+solved.
+\end{proof}
+
+On larger valid syndromes, use a fixed Gaussian-elimination right
+inverse of $d_j$ on its image. This gives a total polynomial-time
+correction function on valid syndromes while retaining the small
+syndrome guarantee. It is harmless to use the same fallback if
+the local search finds no move outside its promised regime.
+
+\subsection{Transfer of the algorithm to the transpose sector}
+
+Suppose a second complex is connected to the first by explicit
+maps $\phi,\psi,h$ satisfying
+\begin{equation}
+ d_D\phi=\phi d_C,\qquad d_C\psi=\psi d_D,
+ \qquad\psi\phi+I=d_Ch+hd_C,
+ \label{eq:xviii-decoder-homotopy}
+\end{equation}
+over characteristic two. Suppose their block operator norms are
+at most $M_{\rm h}$, and they can be computed in polynomial time.
+The GJ maps are finite compositions and sums of local maps;
+their local complement choices and inverses use fixed-size
+linear algebra. Their explicit formulas are in Proposition 9.5
+\cite{xviii-gj}.
+
+\begin{lemma}[Constructive homotopy transfer]
+\label{lem:xviii-decoder-homotopy-transfer}
+If the $D$ complex has a syndrome filling algorithm with factor
+$S_D$ in the relevant degree, then the $C$ complex has a
+syndrome-only correction with factor
+\begin{equation}
+ C_{\rm hom}=M_{\rm h}^2S_D+M_{\rm h},
+ \label{eq:xviii-decoder-homotopy-factor}
+\end{equation}
+on syndromes small enough that their $\phi$ images lie in the
+filling algorithm's promised radius.
+\end{lemma}
+
+\begin{proof}
+For a valid syndrome $b=d_Cx$, compute
+$u=R_D(\phi b)$. Since $d_D\phi x=\phi b$,
+$z=\phi x+u$ is a cocycle. The vector
+$y=\psi z+d_Chx$ is a $C$ cocycle, and
+\eqref{eq:xviii-decoder-homotopy} gives
+\[
+ x+y=\psi u+hb.
+\]
+Consequently the desired correction is
+\begin{equation}
+ R_C(b)=\psi R_D(\phi b)+hb.
+ \label{eq:xviii-decoder-syndrome-only-transfer}
+\end{equation}
+It does not require knowledge of $x$. Its syndrome is $b$, and
+its block weight is at most
+$M_{\rm h}S_D|\phi b|_{\rm b}+M_{\rm h}|b|_{\rm b}$,
+which proves \eqref{eq:xviii-decoder-homotopy-factor}.
+\end{proof}
+
+For the GJ quantum code in degree $k$, the cochain decoder uses
+degree $k$. The transpose decoder uses its dual cochain complex
+in degree $t-k$. The construction has
+$2\le k\le t-2$, so both uses fall inside the syndrome-repair
+range. Conversion from block weights to binary weights multiplies
+the constants only by bounded stalk dimensions and the fixed
+extension degree of the field. Thus, for each binary basis
+matrix $H_W$, there are fixed $\tau_W,C_W>0$ such that a total
+polynomial-time function on its valid syndromes satisfies
+\begin{equation}
+ H_WR_W(b)=b,\qquad
+ |R_W(b)|\le C_W|b|\quad\text{when }|b|<\tau_WN.
+ \label{eq:xviii-binary-syndrome-filling}
+\end{equation}
+
+\subsection{The precise proximity-decoder interface}
+
+Let the columns of $H_W$ have weight at most $w$, and put
+$\mathcal C_W=\ker H_W$. Define the repaired word
+\[
+ D_W^{\rm word}(x)=x+R_W(H_Wx)\in\mathcal C_W.
+\]
+For $x=c+e$ with $c\in\mathcal C_W$, whenever
+$w|e|<\tau_WN$,
+\begin{equation}
+ |D_W^{\rm word}(c+e)-c|
+ \le |e|+C_W|H_We|
+ \le A_W|e|,\qquad A_W=1+C_Ww.
+ \label{eq:xviii-decoder-proximity}
+\end{equation}
+Choose
+\begin{equation}
+ \eta_W\le
+ \min\left\{\frac{\tau_W}{2w},
+              \frac1{2A_W},\frac14\right\}.
+ \label{eq:xviii-decoder-eta}
+\end{equation}
+If the quantum distance in this basis is $d_W\le N$ and
+$|e|<\eta_Wd_W$, the algorithm is in its guaranteed regime and
+the repaired codeword differs from $c$ by fewer than $d_W$ bits.
+Two words of $\mathcal C_W$ at distance below $d_W$ differ by a
+stabilizer word, so their logical labels coincide. If $K_W$ is
+the appropriate logical-label matrix, then
+\begin{equation}
+ K_WD_W^{\rm word}(c+e)=K_Wc.
+ \label{eq:xviii-decoder-logical-stability}
+\end{equation}
+No uniqueness of the classical codeword is asserted: short
+stabilizer differences are allowed. This is uniqueness of the
+logical label.
+
+If a message-coordinate decoder is required, first compute an
+explicit generator matrix $E_W$ of $\mathcal C_W$ by Gaussian
+elimination and return the unique message for
+$D_W^{\rm word}(x)$ in that chosen generator basis. This is
+polynomial time. It fixes every codeword exactly and gives the
+constant-proximity property used in Sun--Vidick Fact 2.22.
+
+The efficiency matters to the verifier, not only to an honest
+prover: Sun--Vidick's final PCPP predicate contains
+$f_i(K_WE_WD_W(x))$. A polynomial decoder supplies a polynomial
+classical circuit for that predicate. The same syndrome-only
+corrections can be implemented coherently, along with the code's
+stabilizer encoder, to correct small quantum Pauli errors. A
+nonminimum correction is sufficient: by
+\eqref{eq:xviii-decoder-logical-stability}, it differs from the
+original small error only by a stabilizer in each CSS sector.
+
+\paragraph{Uniform availability of the stated code lengths.}
+An arbitrary explicit sequence of code lengths could be too
+sparse for a polynomial reduction. For the particular congruence
+tower in GJ, this interface follows from its stated structural
+facts. Retain the original levels $\Gamma_\nu$ before removing
+a fixed initial segment. Freeness of the face action and fixed
+stalk dimensions give
+$N_{\nu+1}/N_\nu=[\Gamma_\nu:\Gamma_{\nu+1}]$.
+Reduction of
+$g=I+3^\nu A$ to $A$ modulo $3$ injects this quotient into
+the fixed finite additive ring
+$\mathcal M_{\mathfrak l}/3\mathcal M_{\mathfrak l}$.
+Thus successive lengths have a fixed bounded ratio $C$.
+For one fixed nonidentity element of the base group,
+the valuation identity in GJ Lemma 11.9 gives order
+$3^{\nu-a}$ modulo $\Gamma_\nu$, with fixed $a$.
+Hence $N_\nu$ grows at least exponentially with $\nu$.
+The first level with $N_\nu\ge n/r_0$, where $r_0$ is the
+code-rate lower bound, has $N_\nu=O(n)$ and
+$\nu=O(\log n)$. The stated polynomial-time construction can
+be run successively up to that level in polynomial time.
+Unused logical qubits can be left untouched by the source.
+This deduction is conditional on the cited tower and its
+structural claims; it is not a separate arithmetic audit
+\cite{xviii-gj}.
+
+\paragraph{Conditional interactive consequence.}
+Assume the cited explicit good CSS family and its
+polynomial-time local structural data. It has constant rate,
+relative distance $d/N\ge\delta_0>0$, check weight, and classical
+$X/Z$ testability. The preceding argument supplies
+$\eta=\min_W\eta_W=\Omega(1)$.
+To keep the primary protocol's equal-block setup exactly,
+choose a fixed integer $r\ge4/(\eta\delta_0)$. Pad the code by
+fewer than $r$ spectator $|0\rangle$ qubits with weight-one $Z$
+checks, and put
+\[
+ N'=r\lceil N/r\rceil,\qquad m=N'/r.
+\]
+For $N\ge r$, we have
+$m\le2N/r\le\eta\delta_0N/2\le\eta d/2$.
+Finitely many smaller lengths use a fixed larger code.
+The spectators preserve quantum distance and logical dimension.
+The $X$-basis classical kernel gains free spectator coordinates;
+the $Z$-basis kernel pins them. The word decoders extend by
+keeping or zeroing those coordinates, so their proximity and
+logical-label constants remain valid. Normalized testability
+changes only by a constant factor. This avoids an arbitrarily
+short final classical block and follows the equal-size-block
+formulas without a new protocol variant.
+
+Now $r=O(1)$ and
+\[
+ \frac{N'}{\eta d-m}\le\frac4{\eta\delta_0}=O(1).
+\]
+Sun--Vidick Lemma 8.11 bounds the squared global extraction
+error by a constant times
+$r^2(s+\overline\varepsilon)N'/[\kappa(\eta d-m)]$.
+All factors outside $s+\overline\varepsilon$ are constants.
+Retain the tester's clipped bound
+$\min\{\kappa_0\operatorname{dist}/N',1-s\}$, or first choose
+a fixed certified slope $0<\kappa_0\le1/4$ and $s\le1/2$ so
+the linear branch holds throughout the distance interval.
+After fixing the code and block constants, choose the PCPP
+error and auxiliary soundness tolerances as sufficiently small
+fixed constants. The classical code has fixed relative distance,
+so its PCPP proximity condition also holds with fixed slack.
+All testing repetition counts are then constant.
+Their Theorem 10.3 proof gives constant total queries and a
+constant number of rounds, with polynomial total communication
+and a constant soundness gap. This is the conditional parameter upgrade
+advertised in their introduction, with its decoder interface now
+made explicit \cite{xviii-sv-qipcp}.
+
+Even after the upgrade, the verifier returns blocks of order
+$N$ qubits to the prover before receiving later responses.
+A short basis label and a constant number of rounds do not
+make those response channels into a single static proof.
+
+\paragraph{A local averaging correction in the primary text.}
+The first averaged acceptance display in Sun--Vidick Lemma 7.5
+uses $\max\{s,p_{\rm good}\}$. From its pointwise case analysis,
+the valid bound is instead
+$p_{\rm good}+s(1-p_{\rm good})$. Consequently rejection is at
+least $(1-s)(1-p_{\rm good})$, and in particular at least
+$1-p_{\rm good}-s$, the weaker rejection form used later.
+The displayed maximum can fail for a mixture of good and bad
+inputs. The parameter substitution here uses only the valid
+rejection estimate; this local correction does not by itself
+invalidate the main interactive theorem.
+
+\paragraph{The correction-weight statement before Fact 2.22.}
+The primary text's preceding Equation (2), read literally,
+bounds $|e+e'|$ by a multiple of the syndrome weight for
+arbitrary $e$, with $e'$ determined only by that syndrome.
+Zero and a nonzero codeword have the same zero syndrome, so
+one deterministic $e'$ cannot satisfy that assertion for both.
+The finite descent instead bounds $|e'|$. Combining this with
+$|H_We|\le w|e|$ gives the word-proximity estimate proved above.
+This report uses that directly proved estimate and the actual
+Fact 2.22 interface, not the overstrong intermediate display.
+This local correction does not establish that the main
+interactive theorem is invalid.
+
+\paragraph{A relation-based alternative, with limited scope.}
+Without an efficient decoder, the following polynomially
+verifiable relation still has a useful uniqueness property:
+\[
+ R_{W,t}(x,b;c):\quad H_Wc=0,\quad |x-c|\le t,\quad
+ f(K_Wc)=b.
+\]
+If $x$ is within $a$ of a true codeword $c_0$ and
+$a+t<d_W$, every accepted $c$ has $K_Wc=K_Wc_0$.
+This is logical-label uniqueness, not uniqueness of the
+classical codeword. A PCPP for such a relation would still have to be
+integrated with the coherent extraction and proximity analysis;
+the pointwise statement alone is not a qIOP theorem. The
+constructive decoder above makes that replacement unnecessary
+for the specified conditional family.
+
+\subsection{Translation-covariant repair of redundant records}
+\label{subsec:xviii-efficient-record-repair}
+
+One degree of additional room gives a second algorithmic
+consequence. Choose
+\begin{equation}
+ t\ge6,\qquad 3\le k\le t-3.
+ \label{eq:xviii-interior-record-grades}
+\end{equation}
+The valid record spaces are the binary versions of
+\[
+ \Sigma_X=\operatorname{im}\delta^k\subset C^{k+1},
+ \qquad
+ \Sigma_Z=\operatorname{im}\partial_k\subset C_{k-1}.
+\]
+The first record decoder can now use cochain degree $k+1$,
+and the second can use chain degree $k-1$. The conditions in
+\eqref{eq:xviii-interior-record-grades} keep both inside the
+available syndrome-repair range. At an endpoint degree, this
+argument must not be assumed.
+
+The following abstract formulation makes the image-versus-kernel
+issue explicit. Let
+\[
+ A\xrightarrow{J}Y\xrightarrow{L}Z,\qquad LJ=0,\qquad
+ \Sigma=\operatorname{im}J.
+\]
+Write $m_Y=\dim_{\mathbb F_2}Y$ for the record length.
+Assume the decoder above supplies $R_L$ with
+$LR_L(b)=b$ and $|R_L(b)|\le C_L|b|$ on valid
+$|b|<\tau_Lm_Y$. Suppose $L$ has column weight at most $w_L$,
+and every nonzero class in $\ker L/\Sigma$ has weight at least
+$\delta_hm_Y$. Set
+\[
+ A_{\rm rec}=1+C_Lw_L,\qquad
+ \rho_{\rm rec}\le
+ \min\left\{\frac{\tau_L}{2w_L},
+             \frac{\delta_h}{2A_{\rm rec}}\right\}.
+\]
+
+\begin{proposition}[An efficient covariant retraction near valid records]
+\label{prop:xviii-efficient-covariant-record-repair}
+There is a total polynomial-time map
+$\widehat y=y+e_{[y]}\in\Sigma$ such that
+$e_{[y+t]}=e_{[y]}$ for every $t\in\Sigma$. Whenever
+$y=t+z$ with $t\in\Sigma$ and
+$|z|<\rho_{\rm rec}m_Y$,
+\begin{equation}
+ |\widehat y-t|\le A_{\rm rec}|z|.
+ \label{eq:xviii-efficient-record-proximity}
+\end{equation}
+Here $A_{\rm rec}$ measures deviation from the true valid record,
+not just the number of bits changed by the correction.
+\end{proposition}
+
+\begin{proof}
+First compute $e_{\rm loc}=R_L(Ly)$. This depends only on
+$Ly$ and is unchanged by adding a valid record. If
+$y=t+z$ is in the promised tube, then
+$Ly=Lz$, so $|Ly|\le w_L|z|$ is in the decoder's radius.
+The repaired vector $y+e_{\rm loc}$ lies in $\ker L$, and
+\[
+ |y+e_{\rm loc}-t|\le |z|+C_L|Lz|
+                 \le A_{\rm rec}|z|<\delta_hm_Y.
+\]
+Its difference from $t$ is therefore a trivial homology class.
+Thus $y+e_{\rm loc}\in\Sigma$, not merely $\ker L$.
+
+For all other inputs, test whether $y+e_{\rm loc}\in\Sigma$
+by Gaussian elimination. If so, keep $e_{\rm loc}$. If not,
+choose a fixed linear section $F$ of $Y/\Sigma$ and set
+$e_{[y]}=F(y+\Sigma)$. This is computable by fixed binary
+matrices, and $y+e_{[y]}\in\Sigma$. Both the membership decision
+and each branch of the correction are unchanged by translating
+$y$ by $\Sigma$. The fallback never occurs in the promised
+tube, by the preceding distance argument.
+\end{proof}
+
+The two record sectors combine by direct sum. Fixed ratios
+between the graded block sizes give constants relative to the
+full record length $M$. The same statement then holds for
+$\Sigma=\operatorname{im}\sigma$, the full redundant CSS
+syndrome space. Selecting a nearest valid record is unnecessary.
+The algorithm is global polynomial time, and is not asserted to
+have bounded dependence on nearby record bits.
+
+\subsection{Efficient recovery for the shared-record resource}
+
+Use the physical matrices and common-frame recovery of
+Section~\ref{sec:xviii-local-shared-record}. That section's
+minimum-weight and nearest-record choices can now be replaced,
+conditionally, by the algorithms above. Write the physical
+syndrome guarantee as
+\[
+ |E_s|\le C_{\rm ph}|s|\quad
+ (s\in\Sigma, |s|<\rho_{\rm syn}M),
+\]
+and the record guarantee as
+\[
+ \widehat{t+z}=t+a(z),\qquad |a(z)|\le A_{\rm rec}|z|
+ \quad(|z|<\rho_{\rm rec}M).
+\]
+Outside these radii, the functions remain total, valid and
+polynomial time, without a small-weight guarantee.
+
+Choose any fixed rational Bell mass $0<\eta<1$. In the exact
+error basis \eqref{eq:xviii-record-error-basis}, the actual parent
+energy is
+\[
+ E(P,z)=\eta\frac{|P|}{n}+(1-\eta)\frac{|z|}{M}.
+\]
+The common frame and covariant record correction leave the
+residual normalizer error
+$Q=E_{a+\sigma(P)}PE_a$, as in
+\eqref{eq:xviii-record-residual-logical-error}. With check
+incidence at most $\Delta$, define
+\[
+ A=1+C_{\rm ph}\Delta,\qquad B=2C_{\rm ph}A_{\rm rec}.
+\]
+Inside both physical decoder radii,
+\begin{equation}
+ |Q|\le A|P|+B|z|.
+ \label{eq:xviii-efficient-record-logical-weight}
+\end{equation}
+Indeed $|\sigma(P)|\le\Delta|P|$, and the two correction
+weights are bounded by
+$C_{\rm ph}(|a+\sigma(P)|+|a|)$.
+
+\begin{corollary}[Full-space bound with polynomial recovery]
+\label{cor:xviii-efficient-shared-record}
+For the same physical shared-record parent, put
+\begin{equation}
+ \kappa_{\rm eff}=\min\left\{
+ \rho_{\rm rec}(1-\eta),
+ \frac{\rho_{\rm syn}}
+      {A_{\rm rec}/(1-\eta)+\Delta n/(M\eta)},
+ \frac{d/n}{A/\eta+BM/[n(1-\eta)]}
+ \right\}.
+ \label{eq:xviii-efficient-record-kappa}
+\end{equation}
+Its recovered-failure effect satisfies the actual operator
+inequality on the entire physical space
+\begin{equation}
+ H_\eta\succeq\kappa_{\rm eff}B_{\rm rec}.
+ \label{eq:xviii-efficient-record-full-space}
+\end{equation}
+The recovery is polynomial time. The coefficient is a positive
+constant when the displayed code constants are fixed,
+$d/n=\Omega(1)$, and $M/n$ is bounded above and below.
+\end{corollary}
+
+\begin{proof}
+If $E(P,z)<\kappa_{\rm eff}$, the first threshold ensures
+$|z|<\rho_{\rm rec}M$. Thus the covariant record bound holds.
+The second threshold ensures
+$|a|,|a+\sigma(P)|<\rho_{\rm syn}M$, so both physical
+corrections satisfy their weight guarantees. The third threshold
+and \eqref{eq:xviii-efficient-record-logical-weight} give
+$|Q|<d$. Its syndrome is exactly zero, since
+$(a+\sigma(P))+\sigma(P)+a=0$. It is therefore a stabilizer
+up to phase, and the encoded relation is recovered perfectly.
+
+On every error-basis vector, including those outside the radii,
+the total covariant rule and common frame make the recovered
+normalizer class independent of the true syndrome. The
+recovered failure is consequently zero or one. The positivity
+argument in Section~\ref{sec:xviii-local-shared-record} makes
+$B_{\rm rec}$ exactly the diagonal projector onto the bad basis
+sectors. Each bad sector has energy at least
+$\kappa_{\rm eff}$, proving the operator inequality, including
+coherent inputs and arbitrary references.
+\end{proof}
+
+This is an efficient version of a single-resource recovery
+certificate. It does not prove bounded-local classical decoding,
+compatible composition of independently recovered resources,
+non-Clifford gate soundness, or a QMA-hard constant-gap family.
+
+\paragraph{The four-port CNOT resource.}
+The same replacement works in the already analyzed resource of
+Section~\ref{sec:xviii-literal-shared-cnot}. Let $p=|P|$ and
+$z=|z_1|+|z_2|$ be aggregate weights on its two input Bell pairs
+and two records. Its actual energy at Bell mass $\eta$ is
+\[
+ e=\frac{\eta p}{2n}+\frac{(1-\eta)z}{2M}.
+\]
+Apply the record correction separately and write $a=(a_1,a_2)$.
+Then $|a|\le A_{\rm rec}z$. The transported output syndrome is
+$b=T(a+\sigma(P))$, where CNOT's binary syndrome map has
+weight expansion at most two. Thus
+\[
+ |b|\le2A_{\rm rec}z+2\Delta p.
+\]
+Using the transported common frames and the same total
+physical correction functions, the residual normalizer is
+$N=E_BUPE_AU^\dagger$. In the guaranteed decoding regime,
+\[
+ |N|\le |E_B|+2p+2|E_A|
+       \le2Ap+2Bz.
+\]
+The record radii are assured by
+$e<\rho_{\rm rec}(1-\eta)/2$. The physical decoder radii and
+the strict condition $|N|<d$ are assured by one quarter of the
+second and third thresholds in
+\eqref{eq:xviii-efficient-record-kappa}, respectively.
+Therefore the simpler sufficient bound is
+\[
+ H_{{\rm CNOT},\eta}\succeq
+       \frac{\kappa_{\rm eff}}4 B_{\rm CNOT}.
+\]
+The output-checked parent, whose original resource mass is
+$2/3$, inherits coefficient $\kappa_{\rm eff}/6$.
+The same full error-basis and positivity argument makes these
+all-state inequalities. Conditional factorization over the four
+quantum ports remains exact given the two common record strings.
+This is still a constant-arity Clifford resource result, not
+an unbounded computational network.
+
+
+\paragraph{Independent audit disposition.}
+The complete packet was frozen at 13:35:55 UTC. Independent
+review accepted this result at 13:51:11 UTC after reading the
+relevant primary statements and checking all twelve packet
+files plus both physical-resource dependencies against their
+hashes. The report includes the review's precision, padding,
+and parameter qualifications where applicable. No new numerical
+control was needed. In particular, finite code diagnostics do
+not certify the recent large-code construction or the whole
+interactive proof; those applications retain their explicit
+external hypotheses.

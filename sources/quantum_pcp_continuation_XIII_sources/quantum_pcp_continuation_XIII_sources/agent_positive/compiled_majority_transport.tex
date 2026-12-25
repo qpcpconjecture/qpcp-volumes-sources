@@ -1,0 +1,221 @@
+% Authors: Agents operated from Codex.
+\section{A two-qubit implementation and arbitrary-prefix polarity pairs}
+\label{sec:positive-compiled-majority}
+
+The majority transport example also admits a specified
+two-qubit implementation that preserves its product-Pauli
+field at every primitive gate.  This is a separate
+compilation statement for this particular gadget; it
+does not remove the compilation qualifications of the
+distance-six high-girth construction.
+
+\subsection{Exact primitive decomposition}
+
+Let
+\[
+ V=\frac{1+i}{2}I+\frac{1-i}{2}X,\qquad V^2=X.
+\]
+For controls $a,b$ and target $t$, the following
+time-ordered sequence implements Toffoli:
+\[
+ \Lambda_b(V_t),\quad
+ \operatorname{CNOT}_{a\to b},\quad
+ \Lambda_b(V_t^\dagger),\quad
+ \operatorname{CNOT}_{a\to b},\quad
+ \Lambda_a(V_t).
+\]
+Every factor commutes with $X_t$.  The two CNOT
+factors act only on the controls, and $V,V^\dagger$
+commute with target $X$.
+
+The reversible majority gate obeys
+\[
+ M=\operatorname{Toffoli}_{2,3\to1}\,C.
+\]
+Indeed, after the fanout the two difference bits are
+$x_1\oplus x_2,x_1\oplus x_3$, and
+\[
+ \operatorname{maj}(x)
+  =x_1\oplus[(x_1\oplus x_2)(x_1\oplus x_3)].
+\]
+Thus $C$ uses two sequential CNOT gates and $M$
+uses those two CNOTs followed by the five factors
+above.  The incoming field $X\otimes X\otimes X$
+for $M$ becomes $X\otimes I\otimes I$ after its
+two CNOTs and stays that way through every Toffoli
+factor.  The fanout field likewise remains a
+product Pauli after each of its two CNOTs.
+
+Pad the idle third wire of every primitive layer
+by an actual identity Choi tensor.  Consequently
+each primitive layer has one two-qubit gate and
+one one-qubit identity gate, with actual Bell
+noise between consecutive layers.  A recursive
+node has two fanout layers and seven majority
+layers, so the complete $R_d$ circuit has $9d$
+primitive gate layers.
+
+The exact integer and symbolic certificate in
+\texttt{check\_reversible\_majority.py} verifies
+the displayed unitary products, including phases,
+and the commutation with target $X$.
+
+\subsection{A fault-set proof of actual reliability}
+
+For a recursive node, assign to it the incoming
+Bell wires of its two fanout primitive layers
+and its seven majority primitive layers.  There
+are exactly
+\[
+ 3\cdot2+3\cdot7=27
+\]
+such Bell sites.  The sets belonging to distinct
+nodes are disjoint.  They do not include the
+ordinary output terminal wires.  The child-to-
+parent wires belong to the parent majority
+layer; the parent-to-child wires belong to
+the child fanout layer.  At a leaf the direct
+fanout-to-majority wires belong to that leaf's
+majority input layer.
+
+Call a recursive node bad if any one of its
+$27$ owned sites has a nonidentity Pauli fault,
+or at least two children are bad.  A depth-zero
+branch has no internal gate and is never bad.
+If a node is not bad, its returned decision
+bit is exactly correct for either computational
+input, regardless of the state of a single bad
+child.  The ideal majority unitary returns the
+correct bit whenever two inputs equal that
+bit; by linearity this also holds when the
+third input is an arbitrary state entangled
+with its own environment.  A correct returned
+bit is pure and therefore unentangled with
+the remaining output registers.
+
+The children have independent disjoint fault
+sets.  If $b_d$ is the bad-event probability,
+\[
+ b_d\le27p+3b_{d-1}^2,\qquad b_0=0.
+\]
+For $0<p\le1/324$, induction gives
+$b_d\le54p$.  The final ordinary-output
+terminal contributes at most another $p$,
+so
+\begin{equation}
+ \Pr[\hbox{wrong final decision}]\le55p
+ \label{eq:positive-compiled-majority-reliability}
+\end{equation}
+uniformly in depth.
+
+This proof allows arbitrary quantum faults on
+a bad child and does not assume that the
+controlled-$V$ primitive remains a classical
+permutation under noise.  On every good fault
+pattern, the final $Z$ measurement is exactly
+the original incoming $Z$ measurement.  By
+linearity, the same $55p$ measurement-probability
+bound holds for an arbitrary incoming decision
+qubit entangled with a prefix workspace.
+
+There are $(3^d-1)/2$ recursive nodes.  Including
+the explicit idle identities, the primitive
+gadget has $9(3^d-1)$ gate checks and
+\[
+ M_d^{(2)}
+  =27\frac{3^d-1}{2}+3^d
+  =\frac{29\cdot3^d-27}{2}
+\]
+Bell sites.  The final $3^d$ summand counts
+the retained ordinary terminal wires.
+Every canonical physical gate check is at
+most $8$-local; all local dimensions remain
+two.  The source and terminal checks are
+included as before.
+
+\subsection{The same normalized-energy obstruction}
+
+Every primitive admits the propagated product
+Pauli field.  Thus all $9d$ layers are eligible
+for the prefix source comparison and suffix
+readout comparison.  With common layout
+weights, the two canonical source-instance
+Hamiltonians satisfy
+\[
+ |E_j(K_0+W)-E_j(K_1+W)|
+             \le\frac1{9d}
+\]
+for every common Bell-block-diagonal Hermitian
+output perturbation $W$.
+
+For an arbitrary normalized positive
+$\ell$-local parent annihilating the intended
+source-one history, the suffix support proof
+instead supplies the distinct trial bound
+\[
+ E_0(H_1+B)\le\frac{2\ell}{9d}+55p.
+\]
+The reliable readout is the actual final
+one-qubit projector, and all terminal garbage
+registers are retained with zero readout
+weight.
+
+\subsection{Paired output polarities after an arbitrary prefix}
+
+The source-instance comparison has a version
+that does not restrict the earlier computation.
+Append the majority gadget to an arbitrary
+common prefix decision wire.  After its returned
+data wire, include a one-qubit polarity gate
+$U_b=X^b$, $b=0,1$, and then the actual
+ordinary terminal output.  Both circuits
+have the same layout and the same check
+weights; only this one unitary label differs.
+
+Start the suffix matched $X$ field after an
+eligible earlier cut and propagate it up
+to the input of the polarity gate.  Apply
+identity on the polarity gate's output
+wire and on every ordinary output.  The
+input $X$ transforms the raw Choi tensor
+of $I$ exactly into that of $X$, so the
+polarity check conjugates to its counterpart.
+Every other check except the selected
+transition layer also conjugates exactly.
+All original input and prefix registers
+are untouched.
+
+Consequently, for any common Bell-block-
+diagonal Hermitian output perturbation $W$,
+\begin{equation}
+ |E_j(K_{\rm pol,0}+W)-E_j(K_{\rm pol,1}+W)|
+       \le\frac1{9d}.
+ \label{eq:positive-arbitrary-prefix-polarity}
+\end{equation}
+The $9d$ candidate layers exclude the added
+polarity layer.  For the uncompiled
+three-qubit version the corresponding
+bound is $1/(2d)$.
+
+The compiled output measurement reproduces
+the common prefix's decision, or its
+complement, up to at most $56p$: the added
+polarity gate introduces one additional
+Bell wire compared with
+\eqref{eq:positive-compiled-majority-reliability}.
+This is a uniform measurement statement
+even with an entangled prefix workspace.
+Thus computationally opposite reliable
+output conventions need not yield a
+constant separation in these particular
+normalized parent spectra.
+
+The hypotheses of
+\eqref{eq:positive-arbitrary-prefix-polarity}
+include the common layout weights, the
+specified independent Bell filters, the
+canonical or covariant checks, and the
+common perturbation.  The result does
+not compare arbitrary different reduction
+rules, infer QMA hardness of the toy
+source family, or resolve quantum PCP.

@@ -1,0 +1,419 @@
+% Authors: Agents operated from Codex.
+% Continuation XIV. A fixed-span, genuinely noncommuting positive example.
+\section{A noncommuting amplified family with a one-local realization}
+\label{sec:xiv-two-state-reset}
+
+The all-label restrictions in the stabilizer-image results of this report
+are substantive.  Two known accepting vectors can be treated together
+by an instance-dependent logical change of basis, even when the two
+source projectors do not commute.  This section constructs one shared
+encoding and one full-space decoder for such a pair.  Applied after
+layerwise tensor amplification of a particular one-qubit family, it
+gives a polynomial-size, one-local Hamiltonian with a constant ordinary
+energy promise.  The source family has an explicitly known spectrum;
+no QMA-hardness claim is made.
+
+\subsection{A common decoder for a fixed accepting span}
+
+Let the logical space be $\mathcal H_F\otimes\mathcal H_T$, with
+$\dim\mathcal H_F=2^\ell$, $\dim\mathcal H_T=2^k$, and
+$\ell,k\ge1$.
+Suppose a finite collection of known unit vectors $\psi_j$ admits
+a common unitary $U$ such that
+\[
+ U|\psi_j\rangle=|u_j\rangle_F|0^k\rangle_T.
+ \tag{TS1}
+\]
+The existence of this unitary requires only that their span have
+dimension at most $2^\ell$.  Efficiently constructing it is a separate
+requirement; an explicit polynomial circuit for the family used below
+will be given.  Define
+\[
+ h_j=I-|\psi_j\rangle\langle\psi_j|,\qquad
+ g_j=I_F-|u_j\rangle\langle u_j|.
+ \tag{TS2}
+\]
+Take an injective binary linear map
+$T:\mathbb F_2^k\to\mathbb F_2^N$ whose minimum nonzero weight
+is at least a known integer $d_0\ge1$.  Write
+\[
+ t=\left\lfloor\frac{d_0-1}{2}\right\rfloor,\qquad
+ m_0=t+1,\qquad \gamma=\frac{m_0}{N},\qquad
+ \alpha=\frac{m_0}{N+m_0}=\frac{\gamma}{1+\gamma}.
+ \tag{TS3}
+\]
+The symbol $m_0$ here is a pin multiplicity, not a number of logical
+qubits or a finite-field extension degree.
+
+Choose minimum-weight coset representatives $a_\sigma$ of
+$C=\operatorname{im}T$, with fixed ties and $a_0=0$.
+The basis permutation and its associated decoder are
+\[
+ W_C|a_\sigma+T\eta\rangle=|\eta\rangle_T|\sigma\rangle_S,
+ \qquad
+ \mathcal D_C(\rho)=\operatorname{Tr}_S(W_C\rho W_C^\dagger),
+ \qquad
+ S_T|\eta\rangle=|T\eta\rangle.
+ \tag{TS4}
+\]
+Every unknown superposition is recovered on $S_T$, since its
+syndrome register is the same state $|0\rangle_S$.
+Set
+\[
+ A=\frac1N\sum_{i=1}^N |1\rangle\langle1|_i,\quad
+ P=\mathcal D_C^*(|0^k\rangle\langle0^k|),\quad
+ J=(I_F\otimes S_T)U,\quad
+ \mathcal D=\operatorname{Ad}_{U^\dagger}
+                     \circ(I_F\otimes\mathcal D_C).
+ \tag{TS5}
+\]
+Here $P$ is a diagonal projection.  If a physical string has weight
+at most $t$, its minimum coset representative differs from it by a
+codeword of weight at most $2t<d_0$, so that codeword is zero.
+Consequently
+\[
+ A\succeq\gamma(I-P),\qquad
+ \mathcal D\circ\operatorname{Ad}_J=\operatorname{Id}.
+ \tag{TS6}
+\]
+The minimum-coset decoder is an analytic full-space channel.
+No efficient minimum-distance decoding algorithm is assumed.
+The physical Hamiltonians below and their honest encoder use only
+the supplied generator matrix and $U$.
+
+\begin{theorem}[Fixed-span local realization]
+\label{thm:xiv-fixed-span-local-realization}
+For every $j$, use the same $J$ and $\mathcal D$, and define
+\[
+ K_j=\alpha(g_j\otimes I)+(1-\alpha)(I_F\otimes A).
+ \tag{TS7}
+\]
+These are normalized positive Hamiltonians with locality at most
+$\max\{\ell,1\}$.  They satisfy
+\[
+ \boxed{\quad
+ K_j\succeq\alpha\mathcal D^*(h_j),\qquad
+ J^\dagger K_jJ\preceq h_j,\qquad
+ K_jJ|\psi_j\rangle=0.
+ \quad}                                                       \tag{TS8}
+\]
+Each $K_j$ is exactly the uniform mean of $N+m_0$ norm-one
+projectors: $m_0$ copies of the flag projector $g_j$, and one
+copy of each of the $N$ tail pins.  For $\ell\ge1$, its best
+possible coefficient in the first inequality of (TS8) is exactly
+$\alpha$.
+
+For any probability weights $\lambda_j$, put
+$H=\sum_j\lambda_jh_j$, $G=\sum_j\lambda_jg_j$, and
+$K=\sum_j\lambda_jK_j$.  Then
+\[
+ \boxed{\qquad E_0(K)=\alpha E_0(H)=\alpha E_0(G).\qquad}
+ \tag{TS9}
+\]
+\end{theorem}
+
+\begin{proof}
+The precise pullback of the source test is
+\[
+ \mathcal D^*(h_j)
+   =I_F\otimes(I-P)+g_j\otimes P.                 \tag{TS10}
+\]
+Both $A$ and $P$ are diagonal on the physical tail.  On its
+$P$ sector, $K_j\succeq\alpha g_j$; on its complementary
+sector, $K_j\succeq(1-\alpha)\gamma I=\alpha I$.
+This proves the all-state operator inequality, including arbitrary
+coherences between the sectors.  Tensoring it with a reference
+identity proves the same statement with retained entanglement.
+
+The honest compression before conjugation by $U$ is block diagonal
+in the logical tail label $\eta$.  Its block at $\eta=0$ is
+$\alpha g_j$, whereas at $\eta\ne0$ it is
+$\alpha g_j+(1-\alpha)|T\eta|I_F/N\preceq I_F$.
+The corresponding source blocks are $g_j$ and $I_F$.
+This proves the second inequality.  The accepted vector has flag
+$u_j$ and zero tail, proving exact completeness.  A flag vector
+orthogonal to $u_j$, with zero physical tail, has energy $\alpha$
+and decoded rejection one.  Therefore the lower coefficient cannot
+exceed $\alpha$.
+
+The physical coefficients are $\alpha=m_0/(N+m_0)$ and
+$(1-\alpha)/N=1/(N+m_0)$, giving the asserted uniform list.
+Before applying $U^\dagger$, the source mixture has block $G$
+on zero logical tail and identity on every nonzero tail.  Since
+$0\preceq G\preceq I_F$, its least eigenvalue is $E_0(G)$.
+The physical mixture is the separated sum
+\[
+ K=\alpha G\otimes I+(1-\alpha)I_F\otimes A.
+ \tag{TS11}
+\]
+The tail pins have ground energy zero, so (TS9) follows.
+\end{proof}
+
+The use of one common channel is essential: the two tests in the
+next subsection are compared through the single operator formula
+(TS10).  The construction does not replace incompatible tests by
+separate classical decoders.
+
+\subsection{An explicit compression of two product vectors}
+
+Let $r\ge2$ and $0\le z<1$, and write
+\[
+ |v_z\rangle=z|0\rangle+\sqrt{1-z^2}|1\rangle,\qquad
+ s=z^r,\qquad
+ |w_{z,r}\rangle=
+ \frac{|v_z\rangle^{\otimes r}-s|0^r\rangle}{\sqrt{1-s^2}}.
+ \tag{TS12}
+\]
+The vectors $|0^r\rangle,w_{z,r}$ are orthonormal.  We construct
+a unitary $V_{z,r}$ fixing $|0^r\rangle$ and sending the first
+single-excitation vector $|e_1\rangle=|10\cdots0\rangle$
+to $w_{z,r}$.  Its inverse $U_{z,r}=V_{z,r}^\dagger$ obeys
+\[
+ U_{z,r}|0^r\rangle=|0\rangle_F|0^{r-1}\rangle_T,\qquad
+ U_{z,r}|v_z\rangle^{\otimes r}
+  =\bigl(s|0\rangle+\sqrt{1-s^2}|1\rangle\bigr)_F
+                                  |0^{r-1}\rangle_T.
+ \tag{TS13}
+\]
+
+For $j=1,\ldots,r-1$, apply a two-qubit Givens rotation on
+positions $j,j+1$, fixing $00,11$ and taking
+\[
+ |10\rangle\mapsto c_j|10\rangle+d_j|01\rangle,\qquad
+ |01\rangle\mapsto-d_j|10\rangle+c_j|01\rangle,
+ \tag{TS14}
+\]
+where
+\[
+ c_j^2=\frac{1-z^2}{1-z^{2(r-j+1)}},\qquad
+ d_j^2=\frac{z^2(1-z^{2(r-j)})}{1-z^{2(r-j+1)}}.
+ \tag{TS15}
+\]
+The nonnegative square roots satisfy $c_j^2+d_j^2=1$.
+Induction on the residual excitation gives
+\[
+ |e_1\rangle\longmapsto
+ \sum_{j=1}^r
+ \frac{z^{j-1}\sqrt{1-z^2}}{\sqrt{1-z^{2r}}}|e_j\rangle.
+ \tag{TS16}
+\]
+Next, for target positions $j=r,r-1,\ldots,2$ in that descending
+order, apply the single-qubit rotation
+\[
+ R_z=\begin{pmatrix}z&-\sqrt{1-z^2}\\
+                    \sqrt{1-z^2}&z\end{pmatrix}
+ \tag{TS17}
+\]
+to position $j$, controlled in turn by each position $i<j$.
+For an input $|e_k\rangle$, the controls at each step are still
+in their original one-excitation configuration: only higher-index
+targets have been processed.  Thus the output is exactly
+$|0^{k-1}1\rangle\otimes|v_z\rangle^{\otimes(r-k)}$.
+Inserting (TS16) gives the expansion of (TS12) according to the
+first position containing a one.  This proves (TS13).
+Every gate fixes $|0^r\rangle$; the circuit uses
+$r-1+r(r-1)/2$ two-qubit gates.
+
+At $z=0$ all formulas are well defined and prepare $|1^r\rangle$
+from $|e_1\rangle$.  At $z=1$ the two accepting vectors coincide;
+define $U_{1,r}=I$ and take both flag vectors to be $|0\rangle$.
+Equation (TS13), with the vanishing second coefficient, remains
+valid.  No division by zero or limiting preparation is needed.
+For $r=1$ no tail encoding is needed: the original one-qubit
+Hamiltonian already has the required locality.
+
+The complementary-word pair $|0^r\rangle,|+^r\rangle$ is the
+special case $z=1/\sqrt2$, with overlap $2^{-r/2}$.
+The change of logical basis is generally non-Clifford and grows
+with $r$.  Its use is explicit, not an unproved constant-depth
+physical operation.
+
+\subsection{A self-contained polynomial-size choice of tail code}
+
+For $k=r-1\ge1$, let
+\[
+ m=\lceil\log_2(2k)\rceil,\quad Q=2^m,\quad
+ K_0=\lceil k/m\rceil,\quad N=Q^2<16k^2.
+ \tag{TS18}
+\]
+Pack the input bits into $K_0$ coefficients over $\mathbb F_Q$,
+padding unused bits by zero, and let $f_a$ be the corresponding
+polynomial of degree less than $K_0$.  Define the binary generator
+by all trace evaluations
+\[
+ T(a)_{x,v}=\operatorname{Tr}_{\mathbb F_Q/\mathbb F_2}
+                          (v f_a(x)),\qquad (x,v)\in\mathbb F_Q^2.
+ \tag{TS19}
+\]
+A nonzero $f_a$ has at most $K_0-1$ roots.  At each nonzero
+evaluation, exactly $Q/2$ trace characters equal one.
+Consequently the computable integer
+\[
+d_0=(Q-K_0+1)Q/2\ge 7N/16
+ \tag{TS20}
+\]
+is a valid distance lower bound, and $T$ is injective.  For the
+displayed uniform constant, when $m\ge4$ one has
+$K_0-1<k/m\le Q/(2m)$, giving
+$d_0/N>1/2-1/(4m)\ge7/16$.  When $m=1,2,3$, direct substitution
+gives the same bound, with equality at $k=4$, $Q=8$, $K_0=2$.
+The simpler estimate $d_0\ge N/4$ would also suffice.
+The trace
+functional is nonzero because its nonzero polynomial has degree
+$2^{m-1}<Q$; multiplication by a nonzero field element permutes
+the field.  This proves the needed nondegeneracy directly.
+Equation (TS3) therefore gives
+\[
+\gamma\ge\frac7{32},\qquad \alpha\ge\frac7{39}>\frac19,
+ \qquad N+1<16(r-1)^2+1.
+ \tag{TS21}
+\]
+The known lower bound $d_0$, rather than an algorithm for the
+actual minimum distance, determines all physical weights.
+Finding a degree-$m$ irreducible binary polynomial by enumerating
+the $O(2^m)=O(k)$ possibilities and testing irreducibility is
+polynomial time; so is writing the generator matrix.
+The raw isometry $S_T$ can be implemented by binary linear
+reversible operations with zero ancillas.  No quantum local
+testability premise is used.
+
+For rational $z$ of bit length $B$, the entries of every flag
+projector and every preparation gate in (TS14)--(TS17) have
+descriptions as square roots of rationals of bit length
+$O(rB)$.  Products such as $z^r\sqrt{1-z^{2r}}$ have equally
+compact descriptions.  The fixed value $z=1/\sqrt2$ also has
+constant-degree algebraic gate descriptions.  The physical
+Hamiltonian is therefore constructible in polynomial time in
+$r$ and the input bit length.  For a representation requiring
+rational approximate matrices, changing the total normalized
+Hamiltonian by operator norm at most $\eta$ changes its ground
+energy by at most $\eta$.  The promise margins below must then
+be reduced by that explicitly chosen precision allowance.
+The approximation can preserve the exact projector condition:
+replace the real flag unit vector $(s,\sqrt{1-s^2})$ by
+$((1-q^2)/(1+q^2),2q/(1+q^2))$ with rational $q$ approximating
+$\sqrt{(1-s)/(1+s)}$.  This parametrization has derivative norm
+at most two on $[0,1]$, so polynomially many precision bits suffice
+and the resulting rank-one projector has rational entries.
+No claim is made that a general pair of succinctly described
+states has an efficiently computable compression.
+
+\subsection{Ordinary amplification followed by a one-local reset}
+
+Consider the normalized one-qubit source
+\[
+ A_z=\frac12\bigl(I-|0\rangle\langle0|\bigr)
+       +\frac12\bigl(I-|v_z\rangle\langle v_z|\bigr),
+ \qquad E_0(A_z)=\varepsilon=\frac{1-z}{2}.
+ \tag{TS22}
+\]
+For $0<z<1$ the two projectors do not commute.  Repeating each
+one-projector layer on $r$ separate copies gives
+\[
+ H_{z,r}=I-\frac12\left(|0^r\rangle\langle0^r|
+                  +|v_z\rangle\langle v_z|^{\otimes r}\right),
+ \qquad E_0(H_{z,r})=\frac{1-z^r}{2}.
+ \tag{TS23}
+\]
+This is an explicit layerwise tensor amplification, not the
+different operator $I-(I-A_z)^{\otimes r}$.
+Use $U_{z,r}$ from (TS13), the tail code (TS19), and the two
+parents (TS7), with $\ell=1$.  Their balanced mixture satisfies
+\[
+ \boxed{\quad
+ E_0(K_{z,r})
+       =\frac{\alpha_r}{2}(1-z^r)
+       =\frac{\alpha_r}{2}\bigl[1-(1-2\varepsilon)^r\bigr],
+\qquad \alpha_r\ge\frac7{39}.
+ \quad}                                                       \tag{TS24}
+\]
+It has one-local terms on $N+1=O(r^2)$ qubits and a uniform
+list of $2(N+m_0)$ projectors.  One layer contains the $m_0$
+copies of the first flag projector and the $N$ tail pins; the
+other contains the second flag projector and the same pins.
+Every term within either layer commutes, and each layer carries
+exactly half the normalized weight.  The two flag projectors
+remain incompatible for $0<z<1$.
+The flag qubit appears in $2m_0=\Theta(N)$ entries of the uniform
+list.  This is a fixed-locality construction; a bounded-degree
+physical realization is not established.
+
+If $r\varepsilon\le1/4$, the elementary identity
+$1-(1-2\varepsilon)^r=2\varepsilon\sum_{j<r}(1-2\varepsilon)^j$
+and Bernoulli's inequality give
+\[
+ \frac{\alpha_r r\varepsilon}{2}
+       \le E_0(K_{z,r})\le\alpha_r r\varepsilon.
+ \tag{TS25}
+\]
+Thus the combined construction has an ordinary-energy gain of
+order $r$.  The compression itself contributes the factor
+$\alpha_r$ in (TS9); the tensor step supplies the amplification.
+
+More concretely, for the promise $\varepsilon=0$ versus
+$\varepsilon\ge b>0$, with $b\le1/2$, take
+$r=\lceil1/b\rceil$.  The resulting one-local family obeys
+\[
+ E_0(K_{1,r})=0,\qquad
+E_0(K_{z,r})\ge\frac{7(1-e^{-2})}{78}
+                                      \quad(\varepsilon\ge b).
+ \tag{TS26}
+\]
+Its size is polynomial when $b$ is inverse polynomial.
+The displayed NO floor is greater than the rational constant
+$1/13$, since $e^2>7$.  Using only the conservative
+$\alpha_r\ge1/9$ would still give $(1-e^{-2})/18>1/21$.
+For nonzero completeness $\varepsilon\le a$, the upper bound
+is $\alpha_r r a$.  The sufficient ideal promise condition
+is $ra<(1-e^{-2})/2$; any finite-precision energy allowance
+must additionally fit between the two thresholds.
+
+For completeness, an arbitrary mixture weight $0\le\lambda\le1$
+has source ground energy
+\[
+ e_-(\lambda,s)=
+ \frac{1-\sqrt{1-4\lambda(1-\lambda)(1-s^2)}}{2},\qquad s=z^r,
+ \tag{TS27}
+\]
+and physical ground energy $\alpha_r e_-(\lambda,s)$.
+The other eigenvalue of the flag mixture is $e_+=1-e_-$;
+all source eigenvalues outside the span of the accepting vectors
+are one.  The complete physical spectrum is
+\[
+ \alpha_r e_\pm+(1-\alpha_r)w/N,
+ \qquad 0\le w\le N,
+ \tag{TS28}
+\]
+with the binomial tail multiplicities.  Degeneracies at the
+endpoints are understood literally.  This exact spectrum also
+shows why the family is tractable.
+
+\subsection{Scope of the positive result}
+
+The construction preserves arbitrary unknown logical inputs,
+including reference entanglement.  It is not merely a preparation
+of the two accepted states.  Its polynomial honest isometry is
+a raw classical stabilizer-image encoding preceded by a logical
+unitary selected for the particular pair.  The all-state channel
+is the same for both tests and all their mixtures.
+
+These properties do not make the source QMA-hard.  Its spectrum
+is given by the two-vector Gram matrix, and for (TS22) every
+quantity is explicit in $z$.  A fixed number of known accepting
+vectors can similarly be placed in a constant-size flag, provided
+the compression is efficiently supplied.  If their span grows,
+the flag generally needs at least the logarithm of that dimension
+in qubits; its projectors then cease to have fixed locality.
+For all computational labels the span is the entire $2^r$
+dimensional logical space.  Furthermore, general amplified local
+Hamiltonian clauses have large accepting subspaces and overlapping
+logical ownership, rather than one explicitly compressible fixed
+accepting span.
+
+Consequently (TS24) is a positive noncommuting amplification and
+locality-reset example, with all energy coefficients retained.
+It does not establish a compiler for arbitrary amplified clauses,
+a QMA-hard source class, or closure under further amplification
+of the complete output check list.  It is consistent with the
+all-label obstructions because it provides only two selected
+translated tests after a pair-dependent logical rotation.

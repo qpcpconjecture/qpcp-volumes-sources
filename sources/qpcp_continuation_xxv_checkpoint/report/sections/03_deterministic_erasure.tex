@@ -1,0 +1,122 @@
+\section{Deterministic erasure and weighted-return ceilings}
+
+The strongest accepted obstruction to reweighting the canonical private return is a physical trial state. It applies at every raw energy and to instance-dependent nonnegative weights. It is stronger than merely showing that a proposed lower-bound argument cannot work.
+
+\subsection{A local trace-preserving map}
+
+For the residual in equation~\eqref{eq:canonical-split}, define
+\[
+F_i=C_wX_xC_w^*=\proj0_{c_w}X_y+\proj1_{c_w}X_x.
+\]
+This unitary preserves every clock label and satisfies $R_iF_iR_i=0$. The Kraus pair
+\begin{equation}
+K_{i,0}=\Id-R_i,\qquad K_{i,1}=F_iR_i
+\label{eq:eraser-kraus}
+\end{equation}
+defines a CPTP map $\Lambda_i$. Both output ranges lie in $\ker R_i$. Different private maps commute: their flag work and own white clocks are disjoint, and any shared black-clock factors are diagonal. Hence $\Lambda=\prod_i\Lambda_i$ erases every $R_i$ deterministically.
+
+Every white parent is fixed as an observable:
+\begin{equation}
+\Lambda_i^*(L_w)=L_w\quad\text{for all }i,w.
+\label{eq:preserve-white}
+\end{equation}
+The own white parent kills both $R_i$ and $F_iR_i$. A neighboring white propagation which meets the affected flag sites has a guard forcing $c_u=0$ or $c_v=1$, opposite to the residual guard. The flip does not change those clocks. Other propagations commute by support, while different illegality terms are diagonal in the clocks. These cases prove~\eqref{eq:preserve-white} on the full space, including illegal clocks.
+
+\begin{theorem}[Deterministic midpoint erasure]
+Let $\rho$ be any density operator supported in the full clean parent kernel and put $a_i=\Tr(R_i\rho)$, $a=\sum_i a_i$. Then $\omega=\Lambda(\rho)$ is normalized and
+\[
+\Tr(R_i\omega)=0\quad\text{for all }i,\qquad
+\Tr(G\omega)\le Ca.
+\]
+One may take $C=1$ for the two-spacer implementation and $C=3/2$ for the broader private spacer-free implementation. For the actual finite compiler's first-target invariant, the spacer-free constant improves to $C=5/4$. No hypothesis $a<1$ is required.
+\end{theorem}
+
+\begin{proof}
+Only the two adjacent black patches can change under a private midpoint map, and no black patch is adjacent to two current private midpoints. The other channels fix that black observable, so they can be removed before using $Q_b\rho=0$. Its new expectation is
+\[
+\Tr\rho\bigl(R_iQ_bR_i+R_iF_i^*Q_bF_iR_i\bigr).
+\]
+Both branches are necessary. At an unpinned endpoint, the residual fixes the endpoint's black clock, removing the propagation off-diagonal. The diagonal is one half of its guard. The midpoint clock is equally split between zero and one, giving another factor one half. Each compressed branch is at most $R_i/4$, so the endpoint costs at most $a_i/2$.
+
+The two spacers are both unpinned, yielding $C=1$. Without spacers the inverse endpoint is still unpinned, while the compute endpoint may also be the first flag touch. On that endpoint's clock-one sector, saturation is bounded by the active guard, giving at most $R_i/2$ per branch and therefore $C=3/2$.
+
+For the actual first-target invariant, that first gate is $X$ or a controlled power of $V$ targeting the private flag. Consequently
+\[
+\Tr_f(U n_fU^*)=\Id.
+\]
+The active clock-one block of the saturated black projector is $(\Id+Un_fU^*)/2$. The two erasure branches sample complementary flag values; after the midpoint probability factor their sum is at most
+\[
+\tfrac14\bigl(2\Id+\Tr_f(Un_fU^*)\bigr)=\tfrac34\Id.
+\]
+Adding the inverse endpoint's $1/2$ gives $5/4$. An arbitrary first-target SWAP need not obey this identity, so the refinement is not used outside the actual compiler provenance. White costs remain zero by~\eqref{eq:preserve-white}.
+\end{proof}
+
+\subsection{Literal weighting operations}
+
+Let $M$ be the number of marked midpoints and $W$ the original emitted mass. For $s_i\ge0$, the changed list $K_s=G+\sum_i s_iR_i$ has the explicit positive decomposition
+\[
+\begin{cases}
+s_iQ_i+(1-s_i)L_i,&0\le s_i\le1,\\
+Q_i+(s_i-1)R_i,&s_i\ge1,
+\end{cases}
+\qquad
+W_s=W+\sum_i(s_i-1)_+.
+\]
+All other original atoms remain at unit weight. The erased state gives
+\begin{equation}
+\Ezero(K_s/W_s)\le Ca/W_s\le Ca/W.
+\label{eq:residual-ceiling}
+\end{equation}
+For arbitrary weights $t_i\ge0$ on whole marked atoms, keeping the other atoms at unit weight, the mass is $W_t=W-M+\sum_i t_i$. The trial kills each whole marked atom, hence
+\begin{equation}
+\Ezero(K_t/W_t)\le Ca/W_t\le Ca/(W-M).
+\label{eq:whole-ceiling}
+\end{equation}
+These statements permit instance-dependent weights, even weights chosen with spectral knowledge. Arbitrary black-parent reweighting and alternative smaller-mass decompositions are different constructions.
+
+For a common residual weight $s\ge1$, the original honest state supplies the second trial $sa$. Writing $r=W/M$ gives
+\[
+\Ezero(K_s/W_s)\le\frac{a\min(s,C)}{W+(s-1)M}
+\le\frac aM\frac{C}{r-1+C}.
+\]
+This maximizes a two-trial upper envelope at $s=C$; it does not assert that the spectrum attains that envelope.
+
+\subsection{Composition with the actual OR layer}
+
+For a proper nonzero input list with $N$ atoms, support sum $S$ and actual density $\epsilon$, a supplied degree-$d$ support-disjoint OR graph has $M=dN$ rows. On a source ground vector,
+\[
+\langle H_{\rm OR}\rangle\le2M\epsilon.
+\]
+The honest history has $a\le\langle H_{\rm OR}\rangle$. The inherited exact query and component counts give
+\[
+r=\frac WM\ge8\frac SN+2\sigma+1,
+\]
+where $\sigma=2$ for two charged spacers and $\sigma=0$ without spacers. Thus $r\ge13$ or $r\ge9$. The stronger $S/N\ge4$ requires proper \emph{generating-input} provenance for a pure generated source; current proper atoms alone do not imply it.
+
+There is a useful further two-spacer factor. For every active exterior configuration, the five-event flag chain has six legal positions; the midpoint occupies two. The exterior positions can only add clock ideals. Therefore $\tau_i\le1/3$ for every query, and
+\[
+a\le\tfrac13\langle H_{\rm OR}\rangle\le\tfrac23M\epsilon.
+\]
+This geometric refinement also appears in the independently reviewed six-position analysis. It is not a separate new theorem credited twice.
+
+The resulting conservative actual-density ceilings are
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Private return & Arbitrary residual & Common residual & Whole midpoint\\
+\midrule
+Two spacers, $r\ge13$ & $2\epsilon/39$ & $2\epsilon/39$ & $\epsilon/18$\\
+Spacer-free, actual first target & $5\epsilon/18$ & $10\epsilon/37$ & $5\epsilon/16$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two-spacer row uses the additional activation factor. Without it the already accepted safe coefficients are $2/13,2/13,1/6$. The spacer-free row uses the separately reviewed $5/4$ constant; the broader safe $3/2$ class gives $1/3,6/19,3/8$.
+
+All coefficients are below one. The conclusion applies to the actual hard family whenever the separate OR graph matching and size premises hold. It is an obstruction to this operation order and physical list, not a theorem against every quantum reduction or every promise-threshold amplification.
+
+\subsection{The earlier projection witness}
+
+For comparison, the initial accepted proof used $E=\prod_i(\Id-R_i)$. If $a<1$, then $\|E\eta\|^2\ge1-a$ and the normalized projected state has parent energy at most $2a/(1-a)$. This already covered arbitrary residual and whole-midpoint weights in a small-raw-energy regime that includes sufficiently long hard seeds. The deterministic map removes that regime restriction and improves the constants. The projection proof remains in the checkpoint as part of the audit trail; it is not counted as a second independent architectural advance after the stronger theorem.
+
+\paragraph{Proof and review records.}
+The main packet is \packet{agents/root_deterministic_midpoint_erasure.md}. Its independent reconstruction and hash-matched review are \packet{agents/cptp_eraser_independent_reconstruction.md} and \packet{agents/deterministic_midpoint_eraser_hash_review.md}. The $5/4$ strengthening has a distinct review in \packet{agents/first_target_eraser_refinement_review.md}. All retain their negative controls and frozen hashes.

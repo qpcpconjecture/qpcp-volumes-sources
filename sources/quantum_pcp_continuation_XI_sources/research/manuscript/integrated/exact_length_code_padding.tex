@@ -1,0 +1,151 @@
+% Editorial integration. Authors: Agents operated from Codex.
+% Authors: Agents operated from Codex.
+\subsection{Exact code lengths by fixed-ancilla padding}
+\label{sec:c2-exact-code-padding}
+
+This auxiliary observation concerns code parameters, local testing,
+and decoding only. It does not assert preservation of a specified
+transversal gate set, a particular distributed-protocol implementation,
+or an HDX layout. Its input is a family at a sequence of lengths
+\(s_1\le s_2\le\cdots\) tending to infinity, with
+\(s_{j+1}\le C s_j\) for a fixed constant \(C\).
+The reviewed companion length-selection lemma supplies this bounded
+ratio for the fixed-base GJ construction, subject to the external
+construction hypotheses stated there.
+
+For every sufficiently large target \(N\), choose the greatest
+available length \(s\le N\), so that
+\[
+                         N/C\le s\le N.
+\]
+Let \(\mathcal C_s\) be a CSS code on \(s\) qubits and put
+\[
+ \mathcal C'_N=\mathcal C_s\otimes
+                  \operatorname{span}\{|0\rangle^{\otimes(N-s)}\}.
+ \label{eq:c2-padded-code}
+\]
+Use the old checks and one single-qubit \(Z\) stabilizer for each
+added qubit. The logical dimension and the minimum distance are
+unchanged. In particular, a rate at least \(R\) and distance at least
+\(\delta s\) become rate at least \(R/C\) and distance at least
+\(\delta N/C\). Check weights and the maximum number of checks on
+one qubit remain bounded. If the old check count is proportional
+to \(s\), the new count is proportional to \(N\).
+
+\subsubsection{An exact distance-observable identity}
+
+For any code \(\mathcal C\), let \(\mathcal E_{\le r}(\mathcal C)\)
+be the span of the images of its vectors under Pauli errors of
+weight at most \(r\), and let \(\Pi_{\le r}^{\mathcal C}\) be the
+corresponding orthogonal projector. Set this projector to zero
+for \(r<0\) and to identity once \(r\) is at least the block length.
+The distance observable is
+\[
+ D_{\mathcal C}=\sum_{r=0}^{s-1}
+                         (I-\Pi_{\le r}^{\mathcal C})
+\]
+for a code on \(s\) sites. It assigns eigenvalue \(j\) to the
+orthogonal difference between the radius-\(j\) and
+radius-\((j-1)\) error spaces.
+
+On the added zero qubits, a Pauli produces a computational
+basis string \(z\) using at least \(|z|\) nonidentity sites;
+the bound is attained using \(X\)'s. Additional \(Z\)'s only
+change a phase. Hence, for \(t=N-s\),
+\[
+ \mathcal E_{\le r}(\mathcal C'_N)
+ =\bigoplus_{z\in\{0,1\}^{t}}
+   \mathcal E_{\le r-|z|}(\mathcal C_s)
+                     \otimes\operatorname{span}\{|z\rangle\}.
+\]
+The summands are orthogonal because their padded strings differ.
+This proves the exact identity
+\begin{equation}
+ D_{\mathcal C'_N}
+ =D_{\mathcal C_s}\otimes I+
+      I\otimes\sum_{i=1}^{t}|1\rangle\langle1|_i.
+ \label{eq:c2-padding-distance-additivity}
+\end{equation}
+
+Suppose the old normalized check average satisfies the all-state
+local-testing inequality
+\[
+ H_s\succeq \frac{\sigma}{s}D_{\mathcal C_s},
+ \qquad H_s=\frac1{m_s}\sum_{a=1}^{m_s}h_a,
+ \qquad a s\le m_s\le b s
+\]
+for positive constants \(a,b,\sigma\).
+The padded average is
+\[
+ H'_N=\frac{m_sH_s+\sum_{i=1}^{t}|1\rangle\langle1|_i}
+                       {m_s+t}.
+\]
+Using \eqref{eq:c2-padding-distance-additivity} gives
+\[
+ H'_N\succeq
+ \frac{\min\{a\sigma,1\}}{\max\{b,1\}}
+                   \frac{D_{\mathcal C'_N}}{N}.
+\]
+Thus this statewise local-testability property is preserved
+with an explicit constant. The statement is conditional on
+the displayed old operator inequality; it is not a new proof
+that an external code family has that inequality.
+
+\subsubsection{Full decoding and constant-depth suppression}
+
+The padded code's \(X\)-error reduced weight is the old
+\(X\)-error reduced weight plus the number of padded \(X\)
+components. Every padded \(Z\) is a stabilizer, so the
+\(Z\)-error reduced weight is just the old reduced weight.
+The same additive description holds for reduced Pauli weight,
+with each nonzero padded \(X\) component counted once.
+
+Apply the old noisy-syndrome decoder on the first \(s\) qubits.
+For each padded qubit, use its observed single-qubit \(Z\)-check
+syndrome as the correction bit for \(X\). If the true padded
+\(X\) error is \(e_i\) and its syndrome bit is corrupted by
+\(\nu_i\), this correction leaves exactly \(\nu_i\).
+The padded coordinates contain no logical degree of freedom,
+and their corrections do not act on the old logical block.
+
+Consequently an old residual bound
+\[
+ |e_{\rm residual}|_{\rm red}\le\gamma|\nu|
+\]
+extends with coefficient \(\max\{\gamma,1\}\).
+An old suppressor bound
+\[
+ |e_{\rm residual}|_{\rm red}
+        \le\alpha|e|_{\rm red}+\gamma|\nu|
+\]
+extends with the same \(\alpha\) and coefficient
+\(\max\{\gamma,1\}\) for syndrome noise.
+Any radius hypothesis measured as a constant fraction of
+\(s\) is guaranteed by the corresponding fraction divided
+by \(C\) of \(N\). This applies also when the old premise
+bounds a sum of error and syndrome-noise weights.
+Padded corrections are independent single-bit operations,
+so a constant-depth, bounded-fan-in old suppressor remains
+constant-depth and bounded-fan-in. A polynomial-time old
+full decoder remains polynomial-time.
+
+\subsubsection{Construction scope}
+
+If the underlying length sequence can be searched to the
+first length at least \(N\) in polynomial time, one also
+obtains the previous available length and the padding in
+polynomial time. The reviewed GJ length-selection argument
+uses only logarithmically many levels and constant
+overshoot, under its stated fixed-base enumeration premise.
+No exact length was implicit in that argument; it is the
+explicit additional product-state padding here that supplies it.
+
+The new fixed zero coordinates need not respect a separately
+specified transversal operation. For example, a Hadamard
+on every physical coordinate changes them to plus states.
+Any desired logical-gate implementation must be supplied
+or adjusted separately. Likewise, assigning the padded
+shares to a particular geometric or communication layout
+is additional work. This note therefore establishes an
+exact-length code and decoder family, not automatic
+compatibility of every larger fault-tolerant construction.

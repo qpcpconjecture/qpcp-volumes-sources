@@ -1,0 +1,120 @@
+% Authors: Agents operated from Codex.
+\providecommand{\XIVWeakRobustContext}{Sections~\ref{sec:xiv-weak-history-precision} and~\ref{sec:xiv-weak-history-term-count}}
+\section{Stability under small honest decoding error}
+\label{sec:xiv-weak-history-approximate-decoder}
+The weak-history lower bounds in \XIVWeakRobustContext\ extend to approximate recovery with a quantified loss. This section needs only a physical effect and two honest probability bounds. It makes no claim about different encodings or constant-gap hardness.
+
+\begin{theorem}[Robust action of a nearly correct effect]
+\label{thm:xiv-weak-effect-stability}
+Let $J$ be an isometry, $\Pi$ an orthogonal projection, $0\preceq F\preceq I$, and $B=J^\dagger FJ$. If $0\le\delta\le1$ and
+\[
+ (I-\Pi)B(I-\Pi)\preceq\delta(I-\Pi),\qquad
+ \Pi(I-B)\Pi\preceq\delta\Pi,
+ \tag{WAD1}
+\]
+then $\|FJ-J\Pi\|\le\sqrt\delta$.
+\end{theorem}
+\begin{proof}
+For $E=FJ-J\Pi$, the inequality $F^2\preceq F$ gives
+\[
+ \begin{split}
+ E^\dagger E
+ &\preceq B-B\Pi-\Pi B+\Pi\\
+ &=(I-\Pi)B(I-\Pi)+\Pi(I-B)\Pi
+ \preceq\delta I.
+ \end{split}
+ \tag{WAD2}
+\]
+\end{proof}
+The stronger condition $\|B-\Pi\|\le\delta$ implies (WAD1), but is not equivalent to it: on a logical qubit, the projector onto $\sqrt\delta\,|0\rangle+\sqrt{1-\delta}\,|1\rangle$ has both binary errors $\delta$ and distance $\sqrt\delta$ from $\Pi=|1\rangle\langle1|$.
+
+Even the stronger compression condition cannot improve the square-root loss in general. In an orthonormal physical basis $e_0,e_1,f_0,f_1$, set $J|i\rangle=e_i$ and let $F$ project onto the two orthonormal vectors
+$\sqrt\delta\,e_0+\sqrt{1-\delta}\,f_0$ and
+$\sqrt{1-\delta}\,e_1+\sqrt\delta\,f_1$.
+Then $B=\operatorname{diag}(\delta,1-\delta)$ and
+$(FJ-J\Pi)^\dagger(FJ-J\Pi)=\delta I$.
+
+For a CPTP decoder $\mathcal D$, the convention
+\[
+ \tfrac12\|\mathcal D\circ\operatorname{Ad}_J-\mathrm{id}\|_\diamond
+ \le\delta,\qquad F=\mathcal D^*(\Pi),
+ \tag{WAD3}
+\]
+is sufficient: every tested probability differs by at most $\delta$. A channel assumption is not needed for (WAD1)--(WAD2).
+
+\paragraph{Consequences for the same weak-history encoding.}
+Let $L\ge1$ and $0\le p\le1$, with empty products interpreted as one
+(including $0^0=1$). Retain $a=v_+^{\otimes L}$, $b=v_-^{\otimes L}$,
+$v_-=\tau v_++\eta w_+$, $\tau=1-2p$,
+$\eta=2\sqrt{p(1-p)}$, and
+$J|+\rangle=a|+\rangle$, $J|-\rangle=b|-\rangle$.
+Here $\Pi=\Pi_Z=|1\rangle\langle1|$. If $A$ is a Hermitian sum of $q$-local terms,
+$1\le q\le L+1$, and $\|A-F\|\le\epsilon$, put
+\[
+ r=\epsilon+\sqrt\delta,\qquad
+ T=-2\langle-|A|+\rangle.
+ \quad
+ \|Ta-b\|\le2r,\qquad \|T\|\le1+2\epsilon.
+ \tag{WAD4}
+\]
+The first estimate follows by applying (WAD2) to $|+\rangle$ and taking its output-$|-\rangle$ component. The second uses
+$\|\langle-|F|+\rangle\|\le1/2$, since $2F-I$ is a contraction.
+Thus the tangent/Bernstein argument gives
+\[
+ q-1\ge
+ \frac{[\,L\eta|\tau|^{L-1}-2r\sqrt L\,]_+}
+      {2(1+2\epsilon)}.
+ \tag{WAD5}
+\]
+The denominator contains $\epsilon$, not $r$.
+
+Write $M$ for the number of displayed summands containing the output, $D=q-1$, and
+$P_k=\binom Lk\eta^{2k}|\tau|^{2(L-k)}$.
+The uncovered-excitation proof applies without change:
+\[
+ 4r^2\ge
+ \sum_{k=0}^L P_k
+ \left[1-M\frac{\binom Dk}{\binom Lk}\right]_+ .
+ \tag{WAD6}
+\]
+Here $\binom Dk=0$ for $k>D$, and zero-mass layers contribute zero. This includes the binomial-tail and individual-layer term-count bounds with $\epsilon$ replaced by $r$.
+
+For positive local summands, the two honest expectations of $A$ instead have errors at most $\epsilon+\delta$. The local density-order argument therefore yields
+\[
+ \epsilon+\delta\ge
+ \frac{1-|\tau|^{L-q+1}}2,\qquad q\le L.
+ \tag{WAD7}
+\]
+This uses binary expectations directly; it does not infer a compression norm bound from (WAD1). It applies when every summand is positive, including unbounded weights, but not to arbitrary signed expansions whose total happens to be positive.
+
+If $p=\gamma/L$, $\epsilon\le L^{-a_0}$, and
+$\delta\le L^{-b_0}$ for fixed $\gamma,a_0,b_0>0$, then
+$r\le2L^{-a_*}$, $a_*=\min\{a_0,b_0/2\}$.
+Consequently (WAD5) retains the all-effect $\Omega(\sqrt L)$ lower bound, and the term-count logarithmic exponents retain their form with $a_0$ replaced by $a_*$. The constant factor two in $r$ does not change those exponents. This does not construct an upper approximation for an arbitrary approximately correct effect.
+
+\paragraph{A constant-error floor at polynomial term count.}
+More generally, fix $\gamma,C,C'>0$, $0\le\beta<1$, and $d\ge0$.
+For $p=\gamma/L$, $q_L\le CL^\beta$, and $M_L\le C'L^d$, (WAD6) implies
+\[
+ \liminf_{L\to\infty}(\epsilon_L+\sqrt{\delta_L})
+ \ge \frac12
+ \sqrt{\Pr\{\operatorname{Pois}(4\gamma)>d/(1-\beta)\}} .
+ \tag{WAD8}
+\]
+Indeed, for each fixed integer $k>d/(1-\beta)$ the covered fraction is at most
+$M_L\binom{q_L-1}k/\binom Lk=O(L^{d-k(1-\beta)})\to0$.
+Also $P_k\to e^{-4\gamma}(4\gamma)^k/k!$.
+Sum any finite collection of these orthogonal layers in (WAD6), take the lower limit, and then increase the finite cutoff. No uniform Poisson approximation at growing $k$ is used. In particular, any vanishing combined error, at any rate, is incompatible with polynomial term count and a fixed sublinear power of the locality.
+
+A nonzero constant recovery error remains possible. For this encoding, tracing out the flags gives
+\[
+ \mathcal D_{\rm raw}(J\rho J^\dagger)
+ =(1-b_L)\rho+b_LX\rho X,\qquad
+ b_L=(1-\tau^L)/2.
+ \tag{WAD9}
+\]
+Its half-diamond distance to the identity is exactly $b_L$: convexity gives the upper bound, and input $|0\rangle$ attains it.
+The physical effect $F_{\rm raw}=I_{\rm flags}\otimes\Pi_Z$ is one-local, has $\epsilon=0$, and satisfies (WAD1) with $\delta=b_L$.
+For $p=\gamma/L$, $b_L\to(1-e^{-2\gamma})/2>0$.
+Thus the vanishing-error conclusions are not assertions for arbitrary constant recovery error. No QPCP resolution follows.
+

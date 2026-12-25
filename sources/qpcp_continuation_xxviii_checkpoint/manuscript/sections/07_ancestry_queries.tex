@@ -1,0 +1,502 @@
+\section{Product ancestry and implemented queries}
+\label{sec:queries}
+
+\reviewed
+
+The exact returns retain a structured data algebra even while their physical
+supports grow. Claims C19--C22 use this structure to obtain polynomial
+query descriptions, first with an additive energy estimate and then with
+a multiplicative estimate charged to the pins already present. The latter
+also gives an iteration on explicitly represented actual Hamiltonians.
+Throughout this section, a query means the phase-faithful unitary
+\[
+ \operatorname{Query}(P)
+   =(I-P)\otimes I_z+P\otimes X_z
+\]
+on an arbitrary target \(z\). The target is separate from the two borrowed
+dirty helpers. No helper is required to start in a specified state.
+
+\subsection{The fixed catalog and the exact ancestry}
+
+Fix the parameters of the accepted C08 or C18 entry. Its initial grouped
+contractions \(C_{0,g}\) occupy disjoint bounded physical data blocks
+\(X_g\) and belong to a finite exact algebraic catalog. Initial main atoms
+have a finite bounded-support algebraic catalog as well. Copies create
+independent physical block addresses, even when their matrices agree.
+Choose an exact local eigenbasis for each initial contraction. Their
+tensor product is one common frame for every later grouped core; this
+does not require diagonalizing a growing arbitrary commuting family.
+
+Write \(D_{t,a}=I-C_{t,a}\). In the all-auxiliary return, the set \(S_a\)
+contains the distinct \emph{physical current groups} in a neighborhood
+row, identified by their private auxiliaries. Its exact update is
+\[
+ D_{t+1,a}=\prod_{b\in S_a}D_{t,b}^{\,2},\qquad
+ D_{t,a}=\prod_g(I-C_{0,g})^{e_{t,ag}},\qquad
+ e_{t+1,ag}=2\sum_{b\in S_a}e_{t,bg}.
+\]
+Repeated occurrence labels of the same group collapse inside an OR.
+Different auxiliaries do not collapse merely because their data matrices
+are equal. Consequently
+\[
+ |\{g:e_{t,ag}>0\}|\leq r^t,\qquad
+ \sum_g e_{t,ag}\leq(2r)^t,
+\]
+and every positive exponent is divisible by \(2^t\).
+
+\begin{proposition}[Kernel and support scope of C19]
+\label{prop:query-ancestry}
+For the all-auxiliary ancestry above, let \(P_{t,a}=\supp(C_{t,a})\).
+Then
+\[
+ P_{t,a}=I-\prod_{g:e_{t,ag}>0}P_{\ker C_{0,g}}.
+\]
+If \(\mu>0\) bounds all positive eigenvalues in the fixed initial catalog,
+then
+\[
+ (1-\epsilon_t)P_{t,a}\preceq C_{t,a}\preceq P_{t,a},
+ \qquad \epsilon_t=(1-\mu)^{2^t}.
+\]
+If no active base contraction equals \(I\), the essential physical
+support of the exact core is
+\[
+ \ess(C_{t,a})
+   =\bigcup_{g:e_{t,ag}>0}\ess(C_{0,g}).
+\]
+An active identity ancestor instead makes \(C_{t,a}=I\).
+\end{proposition}
+
+\begin{proof}
+In the common frame,
+\(c=1-\prod_g(1-c_g)^{e_g}\). This vanishes exactly when all active
+\(c_g\) vanish. Otherwise some \(c_g\geq\mu\) has exponent at least
+\(2^t\), proving the spectral estimate. A positive integer power of a
+positive operator has the same essential support: its unique positive
+root recovers the original operator. On disjoint base blocks, a local
+commutator with the product is that block's commutator tensored with
+the other complements. Those tensor factors are nonzero unless an
+active base is \(I\), giving the support assertion.
+\end{proof}
+
+The support projection requires a separate qualification. Put
+\(P_g=\supp(C_{0,g})\). If any active \(P_g=I\), then \(P_{t,a}=I\)
+and has no essential data support, even when \(C_{0,g}\) is nonconstant.
+Otherwise
+\[
+ \ess(P_{t,a})=\bigcup_{g:e_{t,ag}>0}\ess(P_g),
+\]
+which can be smaller than the union for the exact cores. For example,
+\(C_{0,g}=P_x\otimes A_z\), with \(A_z\) full rank and nonconstant, has
+support projection \(P_x\otimes I_z\). Thus a lower bound for the
+essential support of \(C\) must not be transferred automatically to
+\(\supp(C)\). The qualified label-to-data lower bound in C19 also pays
+the maximum reuse of each physical ancestor; sparse graph degree alone
+does not supply a growing number of independent data blocks.
+
+Use the precompensated notation
+\[
+ \mathcal Q(C)=
+ \begin{pmatrix}
+  2C-C^2&(I-C)\sqrt{2C-C^2}\\
+  (I-C)\sqrt{2C-C^2}&(I-C)^2
+ \end{pmatrix}_{y}.
+\]
+Its old-data essential support equals that of \(C\), since its
+zero-column block recovers \(C\) by
+\(C=I-\sqrt{I-(2C-C^2)}\). For \(P=\supp(C)\), a two-by-two calculation
+also gives
+\[
+ \|\mathcal Q(C)-\mathcal Q(P)\|=\|C-P\|.
+\]
+This is a same-mass approximation option, but does not by itself
+synthesize the large-support projection \(P\).
+
+For the paired-guard return, initial nonzero guards \(G_{0,h}\) act on
+the separate untouched feature blocks. Every D4 block still consists of
+two physical qubits. Later guards are ORs of these primitives, and
+\[
+ I-C_{t,a}
+  =\prod_g(I-C_{0,g})^{e_{t,ag}}
+     \prod_h(I-G_{0,h})^{f_{t,ah}}.
+\]
+Guard factors may be deduplicated by idempotence. A conservative count
+that retains repetitions satisfies
+\[
+ H_t\leq r^t,\qquad T_{t+1}\leq2rT_t+rH_t,\qquad
+ T_0\leq1,\qquad T_t<2(2r)^t,
+\]
+where \(H_t\) counts one guard's primitive occurrences and \(T_t\)
+counts one core's factors. This extension, rather than the unmodified
+unguarded recurrence, is used for paired queries.
+
+\subsection{An exact Boolean query with two dirty helpers}
+
+\begin{lemma}[Finite permutation compiler, C20]
+\label{lem:dirty-query}
+Let \(P_1,\ldots,P_s\) be commuting projectors. Suppose conditional
+permutations of three target qubits, controlled by an individual
+\(P_i\), have fixed exact leaf implementations. For a fan-in-two
+Boolean formula \(f\) of depth \(d\), its spectral Boolean projector
+\(f(P_1,\ldots,P_s)\) has an exact query using \(O(4^d)\) leaf and
+unconditional permutation operations. Two arbitrary dirty helpers
+\(a,b\) are returned exactly, with the complete action
+\[
+ \operatorname{Query}\bigl(f(P_1,\ldots,P_s)\bigr)_z
+       \otimes I_{ab}.
+\]
+\end{lemma}
+
+\begin{proof}
+Work on all eight basis states of \((z,a,b)\), with permutations applied
+rightmost first. Set
+\[
+ \beta=(1\,2\,3\,4\,5),\qquad
+ \gamma=(1\,3\,5\,4\,2),\qquad
+ [\beta,\gamma]=(1\,4\,3\,5\,2)=\alpha.
+\]
+Every five-cycle \(\rho\) is a relabeling of \(\alpha\), hence a
+commutator of two five-cycles. Construct \(W(f,\rho)\) to equal
+\(\rho\) when \(f=1\), and the identity when \(f=0\). A variable uses
+its conditional leaf. Negation uses \(\rho W(f,\rho)^{-1}\), and AND
+uses
+\[
+ W(f,\rho_1)W(g,\rho_2)
+ W(f,\rho_1)^{-1}W(g,\rho_2)^{-1},
+ \qquad [\rho_1,\rho_2]=\rho.
+\]
+De Morgan gives OR with the same four-child recurrence after
+negation-normal-form preprocessing.
+
+The desired \(X_z\otimes I_{ab}\) is four disjoint transpositions,
+hence an even permutation. The identities
+\[
+ (a\,b)(c\,d)=(a\,c\,b)(a\,c\,d),\qquad
+ (a\,b\,c)=(a\,c\,b\,d\,e)(a\,c\,e\,d\,b)
+\]
+express it as eight five-cycles, using available distinct spare labels.
+Apply the eight corresponding words. Their product is identity for
+\(f=0\) and \(X_z\otimes I_{ab}\) for \(f=1\) on the \emph{entire}
+eight-dimensional register. Simultaneously diagonalizing the commuting
+data projectors for this proof lifts the Boolean identity to a full
+operator identity, including arbitrary references. The circuit does
+not physically diagonalize that family or initialize either helper.
+\end{proof}
+
+At fixed entry parameters each conditional leaf is a bounded-dimensional
+algebraic unitary. Fix exact ancilla-free one- and two-qubit
+decompositions of this finite collection once. Their union is a finite
+alphabet for all subsequent formula depths; it need not be the original
+source alphabet or exactly Clifford+\(T\). Every main-family descendant
+is a flattened OR of initial commuting atoms and independent padding
+pins. Classical descendants are ORs of physical feature tests and pins.
+Balanced formulas therefore give polynomial exact queries for these
+atoms. All phases are retained: a conditional \(iX\) would not be a
+phase-faithful substitute for the stated conditional \(X\).
+
+\subsection{Scalar arithmetic without quantum arithmetic workspace}
+
+For one core in its common base frame, set
+\[
+ D(x)=\prod_g(1-c_g(x_g))^{e_g},\qquad
+ \theta(x)=\arccos D(x),\qquad
+ U_C(x)=e^{i\theta(x)Y_y}.
+\]
+The second column of \(U_C\) is
+\((\sqrt{1-D^2},D)^{\mathsf T}\), so
+\(\mathcal Q(C)=U_C n_yU_C^\dagger\). The coordinate \(y\) is the
+atom's already counted Hamiltonian auxiliary.
+
+Here is the charged classical construction for tolerance
+\(0<\delta\leq1/4\). Expand the integer exponents into \(E\) factor
+occurrences for the algorithm only; physical data is not copied.
+Let \(\zeta=(\delta/100)^2\). Approximate each fixed-catalog complement
+from below by \(q_g/2^\ell\), within \(\zeta/(2E)\), with
+\(\ell=O(\log(E/\delta))\). Endpoints zero and one are exact.
+The product error is at most \(\zeta/2\). Its exact integer numerator
+has at most \(E(\ell+1)\) bits; the denominator is the known power
+\(2^{\ell E}\). Selecting fractional bit positions and truncating with
+\(2^{-b}\leq\zeta/2\) gives
+\[
+ 0\leq D-\widehat D\leq\zeta.
+\]
+A separate exact code represents endpoint one. An empty product is
+the constant \(D=1\) case.
+
+Hesse, Allender and Barrington give uniform polynomial-size threshold
+circuits for iterated integer multiplication and the bounded-fan-in
+logarithmic-depth consequence \(\mathrm{TC}^0\subseteq\mathrm{NC}^1\)
+\cite{HAB02}. Their binary input convention is accommodated by padding
+to \(\max(E,\ell+1)\) integers of that many bits. The 2014 corrigendum
+retracts parts 1 and 3 of Corollary 6.6 concerning bounded arithmetic
+and interpolation; it does not retract the multiplication statement
+used here \cite{HAB14}.
+
+A table with \(2^b+1=O(\delta^{-2})\) entries supplies binary angle
+approximations to \(\arccos\widehat D\), within \(\delta/100\).
+Exact endpoint one selects angle zero. The uniform bound
+\[
+ |\arccos u-\arccos v|\leq3\sqrt{|u-v|}
+\]
+gives \(|\widehat\theta-\theta|\leq\delta/25\).
+Fixed-size eigenlabel selection and the final table lookup preserve
+depth \(O(\log(E+\delta^{-1}))\). Unfolding a fan-in-two depth-\(d\)
+circuit gives at most \(2^{d+1}\) formula nodes. Thus each angle bit
+has a polynomial formula on the original physical eigenlabel bits.
+No arithmetic result is stored in a clean quantum register.
+
+Write \(\widehat\theta=\sum_{\ell=1}^p\theta_\ell f_\ell(x)\), with
+\(p=O(\log(1/\delta))\). Lemma~\ref{lem:dirty-query} implements an exact
+Boolean query \(F_\ell=X_y^{f_\ell(x)}\otimes I_{ab}\).
+Choose \(V_\ell\) within \(\delta/(100p)\) of
+\(e^{i\theta_\ell Y_y/2}\), and use the echo
+\[
+ V_\ell F_\ell V_\ell^\dagger F_\ell .
+\]
+It is exactly identity when \(f_\ell=0\); when \(f_\ell=1\), its ideal
+value is \(e^{i\theta_\ell Y_y}\), since \(XYX=-Y\).
+Dawson--Nielsen compilation applies to a fixed finite inverse-closed
+dense instruction set in \(\mathrm{SU}(2)\), in operator norm
+\cite{DN05}. Only dimension two is synthesized approximately.
+The inverse circuit is the literal reversed inverse word, not an
+independently rounded approximation.
+
+Every echo returns the helpers exactly, even though \(V_\ell\) is
+approximate. Telescoping the unitary errors gives
+\[
+ \|\widetilde U_C-U_C\|
+ \leq\frac{\delta}{25}+\frac{2p\delta}{100p}
+ =\frac{3\delta}{50}<\frac{\delta}{10}.
+\]
+On \(\ker C\), all angle bits vanish and \(\widetilde U_C=I\)
+\emph{exactly}. This endpoint property will strengthen the energy
+estimate below.
+
+\subsection{The final additive implementation theorem}
+
+\begin{theorem}[C20 and the guarded extension in C21]
+\label{thm:additive-queries}
+Start with a fixed accepted entry catalog and an exact all-auxiliary or
+paired-guard output having \(L\) families of \(M\) proper unit atoms.
+For \(0<\delta\leq1/4\), replace each grouped atom by
+\[
+ \widetilde B_a=\widetilde U_a n_{y_a}\widetilde U_a^\dagger
+ \quad\hbox{or}\quad
+ \widetilde B_a=
+   \widetilde U_a(G_a\mathbin{\OR}n_{y_a})
+                  \widetilde U_a^\dagger ,
+\]
+respectively, and leave every other atom unchanged. The new atoms are
+proper projectors on the same declared physical supports, and their
+family commutes exactly. The list \(\widetilde H\) has unchanged
+mass \(LM\), coefficients, physical qubits and declared occurrence,
+and
+\[
+ \frac{\|\widetilde H-H\|}{LM}\leq\frac{\delta}{2L}.
+\]
+Each emitted query is exact for its specified new projector, uses two
+arbitrary dirty helpers restored exactly, and differs from the ideal
+query by at most \(\delta\). Circuit descriptions are polynomial in
+the flattened ancestry, its expanded exponent sum and \(\delta^{-1}\),
+at fixed entry parameters.
+\end{theorem}
+
+Indeed \(\|\widetilde B_a-B_a\|\leq
+2\|\widetilde U_a-U_a\|<\delta/5\), so \(\delta/2\) is conservative.
+There are at most \(M\) changed unit occurrences. In the one shared
+frame, each unguarded atom has the form
+\[
+ \widetilde B_a=\sum_x\ket{x}\bra{x}\otimes q_a(x)_{y_a}.
+\]
+Different auxiliaries commute, and duplicate labels use the identical
+word. In the guarded case the block is \(I\) when \(G_a(x)=1\)
+and a rank-one projection otherwise; the nonzero common guard kernel
+ensures properness. The middle \(G_a\mathbin{\OR}n_y\) query is exact
+by the Boolean lemma.
+
+The full-space norm estimate transfers ordinary NO and the energy of
+every designated YES witness with additive margin \(\delta/(2L)\).
+It defines a \emph{final} approximating list. The compiled off-diagonal
+entries can have phases and need not be the standard real
+\(\mathcal Q(C)\) form. The preceding exact ancestry recurrence is
+not silently applied to those phased matrices.
+
+\subsection{Charging the error to an existing matched pin}
+
+The distinct C22 review accepted this multiplicative result at
+20:09:05 UTC on 9 December 2026. Its full-space relative estimate is
+stronger than the preceding additive implementation guarantee, with the
+matching hypothesis below retained.
+
+The actual C08/C18 entries and every emitted all-auxiliary successor
+have a private \(R=n_y\) occurrence for each grouped \(B=\mathcal Q(C)\)
+occurrence, at the same literal multiplicity. The paired return has
+the corresponding matched labels
+\[
+ B=G+(I-G)\mathcal Q(C),\qquad
+ R=G+(I-G)n_y .
+\]
+These facts are stronger than generic syntax allowing arbitrary
+monotone R-family ORs. The following theorem requires the actual
+matching; an intermediate amplified OR list does not automatically
+satisfy it. Each R occurrence is charged once.
+
+\begin{theorem}[Pin-charged multiplicative compilation, C22]
+\label{thm:relative-queries}
+Let \(H\) be one of these exact matched outputs, with the fixed initial
+algebraic catalog and all other atoms positive. Choose
+\(0<\mu\leq1\) below every positive initial core eigenvalue; if all
+initial cores vanish, take \(\mu=1\). For \(0<\eta\leq1/8\), apply
+the specified compiler with \(\delta=2\mu\eta\). The same-mass
+proper-projector list satisfies
+\[
+ (1-\eta)H\preceq\widetilde H\preceq(1+\eta)H
+\]
+on the full Hilbert space and every reference extension. Consequently
+its ordinary ground-energy density and every witness energy obey
+the corresponding multiplicative inequalities, and
+\(\ker\widetilde H=\ker H\).
+\end{theorem}
+
+\begin{proof}
+Every positive descendant core value is at least one positive initial
+value, or is one because a primitive guard rejects. Thus, with
+\(P=\supp(C)\), \(C\succeq\mu P\) at every exact depth. This uses
+a fixed local catalog floor, not a global Hamiltonian gap.
+
+Put \(S=P\otimes I_y\) in the unguarded case and
+\(S=(I-G)P\otimes I_y\) in the guarded case. The exact angle-zero
+behavior gives \(\widetilde B=B\) on \(\ker C\). The guarded
+conjugation also gives \(\widetilde B=B=I\) on \(\operatorname{ran}G\).
+The shared data frame and Hermiticity therefore give the bilateral
+identity
+\[
+ D:=\widetilde B-B=SDS,\qquad
+ -\frac{\delta}{2}S\preceq D\preceq\frac{\delta}{2}S.
+\]
+For scalar \(c\in[0,1]\), \(\mathcal Q(c)+n_y\) has eigenvalues
+\(c\) and \(2-c\). Hence the actual pair \(H_a=B_a+R_a\) obeys
+\(H_a\succeq\mu S_a\); on the guarded rejecting branch it is \(2I\).
+It follows that
+\[
+ -\eta H_a\preceq D_a\preceq\eta H_a,\qquad
+ (1-\eta)H_a\preceq\widetilde B_a+R_a
+                      \preceq(1+\eta)H_a.
+\]
+Write \(H=H_{\rm other}+\sum_aw_aH_a\), using each matched R label
+once. Summation and \(H_{\rm other}\succeq0\) prove the claimed
+global inequalities, without requiring commutation with main atoms.
+\end{proof}
+
+The estimate is relative to the \emph{pair}, not to B alone, whose kernel
+may rotate. It preserves arbitrarily small positive YES expectations
+without an additive floor and preserves zero energy exactly. The
+existing pin pays for the subspace on which the error is supported.
+An arbitrary small numerical matrix perturbation would not provide
+this conclusion. The constant \(\mu\) may be very small; dependence on
+\((\mu\eta)^{-1}\) is charged. It is constant in source size only
+because the entry parameters and catalog are fixed.
+
+\subsection{Represented iteration on the actual compiled lists}
+
+The relative theorem permits an explicit iterative representation:
+retain the fixed primitive catalog and physical copy labels, the exact
+ideal descriptor \(H_t\) with its ancestry and ideal graph-size
+certificates, and the actual list \(\widetilde H_t\) produced by the
+specified deterministic compiler. This is a generated class. It is
+not a procedure for recognizing an arbitrary circuit Hamiltonian as
+having a useful ideal partner.
+
+A next transformation updates the \emph{ideal} descriptor by the exact
+accepted return, including its paid copies and supplied graph, and then
+compiles the successor afresh. It does not apply an OR graph directly
+to the perturbed atoms or regard their phased blocks as real P25
+dilations. Nevertheless its ordinary-energy comparison is about the
+actual emitted lists. If \(b_t\) is a public lower bound on
+\(\eps(\widetilde H_t)\), then
+\[
+ \eps(H_t)\geq\frac{b_t}{1+\eta},\qquad
+ \eps(\widetilde H_{t+1})
+   \geq g\,\frac{1-\eta}{1+\eta}\,b_t ,
+\]
+provided the ideal return's public cap holds for \(b_t/(1+\eta)\).
+Keeping the stricter old cap on \(b_t\) is sufficient. No cap is placed
+on the unknown actual ground energy.
+
+For an allowed canonical actual witness, its ideal energy is at most
+its actual energy divided by \(1-\eta\). Apply the exact canonical
+witness map, then the upper relative inequality for the new list.
+If the ideal YES factor is \(A\), the actual comparison is
+\[
+ a_{t+1}\leq A\,\frac{1+\eta}{1-\eta}\,a_t .
+\]
+The required auxiliary and padding zeros renew on this actual witness.
+For the all-auxiliary route, family lengths can change between stages;
+actual and ideal masses agree \emph{within each stage}, and the ideal
+constant already includes its own balancing loss.
+
+At \(r=128\), \(\eta=1/16\), the reviewed constants are
+\[
+\begin{array}{c|c|c}
+ \text{route}&\text{actual ordinary NO multiplier}
+                         &\text{actual canonical YES factor}\\ \hline
+ \text{all-auxiliary}&
+   \dfrac{192}{127}\dfrac{15}{17}
+     =\dfrac{2880}{2159}>1&\dfrac{4352}{15}\\[2mm]
+ \text{paired guard}&
+   \dfrac{384}{127}\dfrac{15}{17}
+     =\dfrac{5760}{2159}>1&\dfrac{4352}{15}
+\end{array}
+\]
+These are alternative maps. Their entry gains are not credited again.
+The ideal public range is \(b/(1+\eta)\leq1/(96L)\); the inherited
+nonlinear bound remains available outside its linear regime.
+
+The ideal noncommutation ledger determines the ideal graphs and copies:
+\[
+\begin{array}{c|c|c|c}
+ \text{route}&k_t&\Delta_t&q_{\rm ideal,next}\\ \hline
+ \text{all-auxiliary}&r^tk_0&r^t\max(\Delta_0,2)
+                                  &r^2q_{\rm ideal}+1\\
+ \text{paired guard}&(2r)^tk_0&(2r)^t\max(\Delta_0,2)
+                                  &2r^2q_{\rm ideal}+1
+\end{array}
+\]
+The respective paid copy factors remain \(r^2+1\) and \(2r^2+1\),
+subject to the inherited supplied-admissible-graph premise. The actual
+compiled list has the same declared supports and multiplicities, but
+its exact cross-color graph can change. A safe actual bound is
+\(q_{\rm actual}\leq k_t\Delta_t\); the smaller ideal q is never
+substituted for it.
+
+For fixed entry parameters and logarithmically many rounds, the literal
+lists, physical copies, factored descriptions and finite-alphabet query
+words have polynomial size. Every complete query restores its two
+dirty helpers exactly. This does not give polynomial dense matrices,
+constant physical locality or occurrence, or closure of an unannotated
+arbitrary phased-operator grammar. The represented iteration still
+retains growing old-data ancestry. Removing that physical support is
+the unresolved return obligation.
+
+Section~\ref{sec:kernels} uses the exact zero-kernel behavior in a
+specified terminal return for these compiled inputs. That application
+does not transfer the efficient B-query circuit to the newly compressed
+main effects, and it does not identify the actual cross-color graph with
+the ideal graph.
+
+\subsection{Review provenance}
+
+The relevant distinct verdicts are recorded in the following reviews.
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt,font=\normalfont\bfseries]
+\item[C19: ancestry and support qualification.]
+{\small\path{reviews/historical/all_pin_product_ancestry_distinct_review_v1.md}.}
+\item[C20: implemented factored queries.]
+{\small\path{reviews/fresh/all_pin_factored_query_implementation_v1_review.md}.}
+\item[C21: paired extension.]
+{\small\path{reviews/fresh/paired_guard_all_auxiliary_return_v1_review.md}.}
+\item[C22: multiplicative compilation.]
+{\small\path{reviews/fresh/pin_charged_multiplicative_query_compilation_v1_review.md}.}
+\end{description}
+Each has a separate clocked pre-author derivation and a bound review
+receipt. The accepted scope is internal analytic review; no theorem
+here supplies the uniformly bounded physical return required to close
+QPCP.

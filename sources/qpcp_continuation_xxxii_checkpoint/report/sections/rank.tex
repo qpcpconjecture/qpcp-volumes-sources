@@ -1,0 +1,64 @@
+\section{Input-dependent physical savings}\label{sec:rank}
+\record{C383 and C384, with their separately reviewed proofs under \texttt{research/triple/}. These improve covered classes of input. They supply no claim that those classes contain every hard verifier.}
+
+\subsection{Removing an exact Clifford frame}
+Scan the verifier, collecting Clifford gates into one frame. For each other local gate $V=CW$, with $C$ any chosen local Clifford, write the Pauli expansion of $W$ and carry its signed generators to the initial coordinates before updating the frame. At most six independent binary generators are needed per three-qubit letter. Include the final Clifford pullback of the output $Z$. A backward scan may omit any letter commuting with all retained generators, appending those of each retained letter to the test set. This preserves the acceptance operator. Let $p\le6t_{\rm nc}+1$ be the total retained generator columns.
+
+Write their binary exponent matrices on initialized sites $A$ and arbitrary witness sites $V$. In each group choose an invertible row transformation on $X$ with distinct first and distinct last nonzero positions among nonzero rows, by shortening intervals using row sums. Transform $Z$ contragrediently. On zero-$X$ witness rows retain the rank of $Z_0$. Put
+\[
+ q=\rank X_A+\rank X_V+\rank Z_0,\qquad
+        \lambda_j(M)=\rank M_{\le j}+\rank M_{>j}-\rank M.
+\]
+The cut parameter is
+\[
+ R=1+\max_j\left[
+ \begin{aligned}
+ &\lambda_j(X_A)+\lambda_j(X_V)+\lambda_j(Z_0)\\
+ &+\rank(Z_{A,>j}^{t}X_{A,\le j})
+ +\rank(Z_{V,>j}^{t}X_{V,\le j})
+ +\rank(Z_{V,\le j}^{t}X_{V,>j})
+ \end{aligned}\right].
+\]
+It satisfies $1\le R\le1+3q$.
+All ranks are over the binary field, and $q\le3p$. Work-$Z$ on a zero-$X$ initialized row is a scalar. A commuting witness coordinate remains an arbitrary control, with its retained $Z_0$ rank. These operations preserve the full attainable acceptance set, including reference entanglement, by explicit changes of witness coordinates and marginalization.
+
+C383 constructs a new initialized circuit with
+\[
+             w'\le2^{20}(q+1),\qquad
+             G'\le 2^{100}pR/\lfloor\log_2(2+R)\rfloor.
+\]
+To implement it, process consecutive blocks of at most $R$ whole letters. Retired wires store only their future $Z$ functionals in a leading basis, with rank bounded by the indicated paired product at the cut. Future-only witness wires use the reverse arrangement. Unstarted work wires remain zero. At most $O(R)$ sites are needed for all basis changes and gates in a block. Binary block elimination implements an invertible update in $O(R^2/\log(2+R))$ gates. In logarithmic batches first cancel repeated $X$ columns across positions, then repeated $Z$ columns on zero-$X$ positions, apply the small-support actions and undo. Extra independent $Z$ labels on clean reusable bits make the realization symplectically injective when initialized coordinates made some directions scalar. Each such bit returns to zero on every input. The preserved gate phases are part of the exact local tables.
+
+At a public size budget $B$ use either the original input or this circuit when its addressed cost fits, or the small calculation when $q\le\lceil\log_2(N+2)\rceil$. With $S=B$, $\overline W=C^{200}B$ and $Q=S\overline W$, C370's same thresholds and full-space bill apply. A computable budget of order
+\[
+             1+\min\{N,\ pR\log(2+q)/\log(2+R)\}
+\]
+suffices. The runtime remains polynomial in original $N$, including headers and the computation of ranks. If this bound is $O((N+2)^{1-\delta})$ on a class, its gap is $\Omega((N+2)^{-2+2\delta})$. In particular $t_{\rm nc}\le(N+2)^{1/2-\delta}$ gives a gap of order $(N+2)^{-2+4\delta}$. When $q$ alone is logarithmic one may decide the separated acceptance eigenvalue by the polynomial-dimensional determinant calculation and emit a single zero or identity effect, giving a constant gap for that class.
+
+\subsection{The actual names in time blocks}
+C384 retains the exact C370 physical rules and chooses their sizes from the names really used in each chronological block. For a block $b$ of length $\delta_i=L/r^i$, let
+\[
+       q_b=\max(3,\#\{\hbox{names touched in }b\}),\qquad
+       \rho_b=q_b/(3\delta_i),\qquad
+       h=1+\sum_{i<m}\sum_{b\text{ at }i}q_b/(3L).
+\]
+Smooth the ratios by $\theta_{\rm root}=\rho_{\rm root}$ and $\theta_b=\max(\rho_b,\theta_{\rm parent}/r)$. At individual gates $\theta_b=1$. Use the least even width at least $\min(q_b,3\delta_{i+1})$, selecting exactly the child's names with private reserve padding. The unchanged early attenuation uses $\Theta_b=\theta_b/(2+ds)^{1026}$ for $i\le a+10$ and $\Theta_b=\theta_b$ later. The scalar comparison price is $(dr)^i/(L^2\Theta_b)$; the physical price is its maximum over chronological ancestors before the usual ordinal attenuation. Keep all early penalties and all two-slice guards.
+
+For a public budget $B\ge Lh$ use the same calibration $S=B$. The native estimates are unchanged, with $t=d^{m-1}$, $u=t/(L^2h)$ and $0\le Z\le W\le C^{100}th$. In particular the complete-space normalized gap is at least $\eta/(4C^{200}B^2)$. If the promise budget fails outside either scalar branch emit the prescribed lower scalar, and make no claim there. Do not choose different thresholds after examining acceptance.
+
+For completeness the key weighted bounds are as follows. Level averages of $\rho_b$ increase with depth. Smoothing changes the total width sum by a bounded factor, since the extra inherited ratio decreases geometrically. Adjacent ratios are bounded, which preserves the radius-ten comparison in the current estimate. Push each future weighted observation to its level-$a$ ancestor. Its mean is bounded by $h$, and its worst-case exposure uses $\theta_b\le1$. The physical price uses the ancestor maximum, paying at most
+\[
+                    \sum_i g^{-i}\sum_{b\text{ at }i}\beta_bD_b^2
+                                      \le128th
+\]
+in the orientation bill. Formats, roots and the early diagonal add at most the previous allowances. The centered correction, including the full source norm, is otherwise the same.
+
+Minimize $Lh$ over legal left identity padding. For gaps $\Delta$ between successive uses of a given name, the chance over the first $L-G+1\ge L/2$ offsets of crossing a block boundary is at most $\min(1,2\Delta/\delta_i)$. Summing levels gives
+\[
+          Lh=O\!\left(L+wm+\sum_\Delta\log(1+\Delta)\right).
+\]
+If the gates split into consecutive fragments touching $n_j$ names each, with $R_0=\max(3,\max_j n_j)$, counting fragments intersected by boundaries instead gives
+\[
+                    Lh=O\!\left(L\log(2+R_0)+m\sum_j n_j\right).
+\]
+Both are $O(N+2)$ in the worst case. Bounded-name fragments of logarithmic gate length can yield $\Omega(\log^2(N+2)/(N+2)^2)$ on their stated addressed class. Applying this count to the Clifford precompiler gives $Lh=O(pR+p\log(2+p))$. Every such benefit still has the all-input decreasing trial at its common budget.

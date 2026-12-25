@@ -1,0 +1,168 @@
+% Editorial integration. Authors: Agents operated from Codex.
+\newcommand{\gTermKet}[1]{|#1\rangle}
+\newcommand{\gTermBra}[1]{\langle#1|}
+\newcommand{\gTermRP}{\operatorname{RangeProj}}
+\section{An exact terminal-filter support diagnostic}
+\label{sec:g-terminal-filter-diagnostic}
+
+\noindent\textbf{Review status.} The exact calculation below
+has passed independent C2 and coordinator checks.
+\paragraph{Scope.}
+This is an exact eleven-qubit example based on the explicitly
+support-closed buffered parent. It shows that applying a
+terminal output filter and modifying only vertex checks
+need not preserve the asserted ground vector: an edge check
+containing the same terminal resource must also undo that
+filter. BNZ Section 8.4~\cite{BNZ} displays a vertex-only modification
+while its edge terms check endpoint local resources. The
+example diagnoses this algebraic omission; it does not
+assert that a particular undocumented ownership convention
+is the uniquely intended native construction.
+
+\subsection{Resources, players, and filters}
+
+There are two players \(u,v\) joined by one edge \(e\).
+The circuit initializes zero at \(u\), applies \(H\), makes
+three identity transmissions \(u\to v\to u\to v\), and
+applies a final identity at \(v\). Its terminal qubit is the
+readout.
+
+Write \(B_{ij}=\gTermKet{\Phi_I}\gTermBra{\Phi_I}_{ij}\) and
+\(\gTermKet{\Phi_H}=(I\otimes H)\gTermKet{\Phi_I}\). The normalized
+raw resource vector is
+\[
+ \gTermKet{\Omega}
+ =\gTermKet0_0\otimes\gTermKet{\Phi_H}_{12}
+  \otimes\gTermKet{\Phi_I}_{34}
+  \otimes\gTermKet{\Phi_I}_{56}
+  \otimes\gTermKet{\Phi_I}_{78}
+  \otimes\gTermKet{\Phi_I}_{9,10}.
+\]
+Player \(u\) owns qubits \(0,1,2,3,6,7\), and player \(v\)
+owns \(4,5,8,9,10\). The five Bell glues are
+\[
+                  (0,1),(2,3),(4,5),(6,7),(8,9).
+\]
+Use the explicit buffer assignment
+\[
+ P_u=B_{01}B_{23},\qquad
+ P_e=B_{45}B_{67},\qquad
+ P_v=B_{89}.
+\]
+All groups are nonempty. Let
+\[
+ Q_a=P_a+\lambda_a(I-P_a),\qquad \lambda_a>0,
+ \qquad Q=Q_uQ_vQ_e.
+\]
+For the flat normalization one may take
+\(\lambda_u=\delta_u/\sqrt{15}\),
+\(\lambda_e=\delta_e/\sqrt{15}\), and
+\(\lambda_v=\delta_v/\sqrt3\). The result holds, in
+particular, for every \(0<\delta_u,\delta_v,\delta_e\le1\).
+
+The raw local projectors are
+\[
+ \Pi_u=\gTermKet0\gTermBra0_0\otimes
+               \gTermKet{\Phi_H}\gTermBra{\Phi_H}_{12},
+ \qquad
+ \Pi_v=\gTermKet{\Phi_I}\gTermBra{\Phi_I}_{9,10},
+\]
+and the edge transmission projector is
+\[
+                         T_e=B_{34}B_{56}B_{78}.
+\]
+Thus \(\Pi_u\Pi_vT_e=\gTermKet{\Omega}\gTermBra{\Omega}\).
+The buffered vertex and edge parent terms are
+\[
+ h_u=\gTermRP[Q_u^{-1}(I-\Pi_u)Q_u^{-1}],\qquad
+ h_v=\gTermRP[Q_v^{-1}(I-\Pi_v)Q_v^{-1}],
+\]
+\[
+ h_e=\gTermRP[Q^{-1}(I-\gTermKet{\Omega}\gTermBra{\Omega})Q^{-1}].
+\]
+They have the normalized common zero vector
+\[
+                         \gTermKet{\Psi}
+                  =\frac{Q\gTermKet{\Omega}}{\|Q\Omega\|}.
+\]
+Since the raw edge projector has rank one and \(Q\) is
+invertible, its sandwiched operator has a one-dimensional
+kernel. Consequently
+\[
+                         h_e=I-\gTermKet{\Psi}\gTermBra{\Psi}.
+\]
+
+\subsection{An omitted friendly inverse has positive edge energy}
+
+Apply the terminal filter on qubit \(10\),
+\[
+ A_\eta=\sqrt\eta\,\gTermKet0\gTermBra0+
+                \sqrt{1-\eta}\,\gTermKet1\gTermBra1,
+ \qquad 0<\eta<1,
+\]
+and define \(\gTermKet{\Psi_A}=A_\eta\gTermKet{\Psi}/\|A_\eta\Psi\|\).
+One can modify the vertex term at \(v\) by the usual
+range-projector conjugation with \(A_\eta^{-1}\).
+The following statement concerns the edge term if it is
+left unchanged.
+
+\begin{proposition}
+For every positive choice of the three group strengths,
+\[
+              \gTermBra{\Psi_A}h_e\gTermKet{\Psi_A}
+                   =\frac12-\sqrt{\eta(1-\eta)}.
+\]
+It is strictly positive unless \(\eta=1/2\).
+\end{proposition}
+\begin{proof}
+Resolve all five Bell glues into the Bell basis.
+Each label gives the stated initialized Clifford circuit
+with Pauli faults at its five wire boundaries.
+The only nonidentity gate is the initial \(H\).
+A Pauli before \(H\) changes \(\gTermKet0\) only to zero or
+one up to phase; after \(H\), the state is therefore plus
+or minus. Subsequent Pauli faults and identity transmissions
+preserve the set \(\{\gTermKet+,\gTermKet-\}\), up to phase.
+
+The Bell labels are orthogonal. After tracing them, the
+terminal state is a mixture of plus and minus, irrespective
+of the relative grouped filter amplitudes. In particular
+its computational-basis populations are exactly
+\(1/2,1/2\). Hence
+\[
+ \gTermBra{\Psi}A_\eta\gTermKet{\Psi}
+       =\frac{\sqrt\eta+\sqrt{1-\eta}}2,
+ \qquad
+ \gTermBra{\Psi}A_\eta^2\gTermKet{\Psi}=\frac12.
+\]
+Using \(h_e=I-\gTermKet{\Psi}\gTermBra{\Psi}\) gives
+\[
+ \gTermBra{\Psi_A}h_e\gTermKet{\Psi_A}
+ =1-\frac{|\gTermBra{\Psi}A_\eta\gTermKet{\Psi}|^2}
+              {\gTermBra{\Psi}A_\eta^2\gTermKet{\Psi}}
+ =\frac12-\sqrt{\eta(1-\eta)}.
+\]
+This is an exact calculation; no numerical approximation
+or asymptotic inference is used.
+\end{proof}
+
+The correct edge modification is
+\[
+ h_e^A=
+ \gTermRP[(A_\eta Q)^{-1}
+             (I-\gTermKet{\Omega}\gTermBra{\Omega})
+             (A_\eta Q)^{-1}],
+\]
+which has kernel \(\operatorname{span}\{\gTermKet{\Psi_A}\}\).
+It still acts on the same two players. In a general layout
+the same principle is to include every touching terminal
+filter, not just the touching Bell filters.
+
+\paragraph{Relation to the readout construction.}
+The adjusted-injectivity construction uses exactly this
+all-touching prescription. The present example therefore
+does not challenge that construction. It explains why its
+additional terminal inverses are a substantive condition,
+and why its parent-state identity must not be inferred
+from a vertex-only modification of a different formula.
+

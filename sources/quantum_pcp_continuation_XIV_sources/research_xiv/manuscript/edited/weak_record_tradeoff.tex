@@ -1,0 +1,289 @@
+% Authors: Agents operated from Codex.
+\section{Testing weak quantum records as an escape}
+\label{sec:xiv-weak-records}
+
+The raw-word theorem does not apply to every nonclassical encoding.
+This section tests a specific attempt to soften classical records,
+and records a boundary where the preceding proof genuinely changes.
+All energy inequalities below use the actual normalized parent
+weights.
+
+\subsection{A systematic weak-record encoding and its decoder}
+
+Let $C:\{0,1\}^r\to\{0,1\}^M$ be injective, with minimum
+distance $d_C$, and let $0\le\tau\le1$.  Define
+\[
+ |\phi_0\rangle=|0\rangle,\qquad
+ |\phi_1\rangle=\tau|0\rangle+\sqrt{1-\tau^2}|1\rangle,
+ \qquad
+ E_\tau|x\rangle=|x\rangle_R
+       \bigotimes_{j=1}^M|\phi_{C_j(x)}\rangle_P.
+ \tag{WR1}
+\]
+The retained raw input register makes this an exact isometry for
+all $\tau$, including nonorthogonal record states.  A reversible
+circuit computing $C(x)$, controlled record rotations, and its
+reverse give an efficient honest encoder when $C$ is efficiently
+computable.  Undoing that unitary and discarding the record ancillas
+defines a full-space CPTP decoder that recovers every unknown
+input and reference.  Simply tracing the records is generally
+\emph{not} such a decoder: it dephases logical off-diagonal entries.
+The arguments below allow any decoder that exactly recovers (WR1).
+
+There is a direct full-space failure of any records-only test
+with an overlapping kernel.  More generally, suppose
+$E|x\rangle=|x\rangle_R|p_x\rangle_P$ and a positive parent
+$K=I_R\otimes K_P$ has $K_Pp_x=0$.  If a rejected label $y$
+has $\langle p_y|p_x\rangle\ne0$, no exact-recovering decoder
+can have $K\succeq c\mathcal D^*(\Pi_Z)$ with $c>0$.
+This statement needs neither locality nor product records.
+
+For the concrete candidate, fix an accepted word $x$ and average
+the record pins
+$I-|\phi_{C_j(x)}\rangle\langle\phi_{C_j(x)}|$, leaving the
+raw register untested.  For every rejected word $y$, the parent
+kernel contains
+\[
+ |\xi\rangle=|y\rangle_R
+        \bigotimes_j|\phi_{C_j(x)}\rangle_P,
+ \qquad
+ |\langle E_\tau y|\xi\rangle|
+       =\tau^{\operatorname{dist}(C(x),C(y))}.
+ \tag{WR1a}
+\]
+For $\tau>0$ this overlap is nonzero.  To prove both claims,
+if the parent dominated
+$c\mathcal D^*(\Pi_Z)$ with $c>0$, its kernel vector would
+have zero expectation of the positive contraction
+$F=\mathcal D^*(\Pi_Z)$, hence $F\xi=0$.  Exact recovery gives
+$FE_\tau|y\rangle=E_\tau|y\rangle$, since $y$ is rejected
+with certainty.  The eigenvalue-zero and eigenvalue-one spaces
+of $F$ are orthogonal, contradicting (WR1a).  Thus these
+records-only pins have comparison coefficient zero for
+\emph{every} exact decoder when $\tau>0$.  Adding checks on the
+raw register is necessary and remains subject to the bounds below.
+Even approximate rejection recovery needs an explicit allowance:
+if $\langle Ey|F|Ey\rangle\ge1-\epsilon$, then $F\xi=0$ and
+$0\preceq F\preceq I$ imply
+\[
+ \epsilon\ge|\langle Ey|\xi\rangle|^2
+            =|\langle p_y|p_x\rangle|^2.                 \tag{WR1b}
+\]
+
+Extra auxiliary registers may have any fixed state independent of
+the logical input; terms may act arbitrarily on those registers.
+Contracting that state produces a positive contraction on the
+counted physical qubits.  The two-sided record-fidelity argument
+below does not allow an additional, freely accessible auxiliary
+state that depends on $x$.
+
+\subsection{The sharper obstruction from retaining raw bits}
+
+There is an immediate limitation which should be stated before
+the more elaborate record-overlap calculation:
+\[
+                 Z_{R_i}E_\tau=E_\tau Z_i.
+ \tag{WR2}
+\]
+This identity remains true even with arbitrary label-dependent
+auxiliary states.  Let an X-basis predicate accept a label $y$,
+and suppose $t_X$ single-bit flips of $y$ are rejected.  Let a
+normalized positive physical parent $K_X$ have honest energy at
+most $a_X$ on $E_\tau H^{\otimes r}|y\rangle$ and satisfy
+$K_X\succeq c_X\mathcal D^*(\Pi_X)$, where $\Pi_X$ is this
+actual X-basis rejection projection.  If each term touches at most
+$q_X$ raw input bits, then
+\[
+ \boxed{\qquad c_X-a_X\le\frac{q_X}{t_X}.\qquad}          \tag{WR3}
+\]
+Indeed the sum of the actual weighted incidences over those
+$t_X$ raw sites is at most $q_X$.  Choose a site of incidence
+at most $q_X/t_X$ and apply its physical $Z$.  This produces
+an honestly encoded rejected Fourier label.  Every untouched
+term has unchanged energy and each touched positive contraction
+can increase it by at most one.  The conclusion follows.
+
+The OR of $u$ three-bit majority predicates has an accepted word
+with one one in each block and $t_X=2u$ rejecting single-bit flips.
+Thus any such systematic common encoding with sufficiently small
+relative honest energy has an $O(1/u)$ comparison loss, regardless
+of the weak-record parameter.  Its product with the ordinary
+amplification factor $O(\sqrt{u/\log u})$ tends to zero.  This
+is a sharper diagnosis for that family than the overlap bound
+below; no weaker estimate is substituted for it.
+
+\subsection{A record-overlap tradeoff for more asymmetric predicates}
+
+Now let $q$ count \emph{all} touched qubits among the raw register
+and weak records.  A positive physical contraction $h$ on at most $q$
+of those qubits has
+\[
+ \left\|E_\tau^\dagger hE_\tau
+       -\operatorname{diag}(E_\tau^\dagger hE_\tau)\right\|
+ \le (2^q-1)\tau^{d_C-q},\qquad d_C>q.
+ \tag{WR4}
+\]
+To prove this, a nonzero off-diagonal matrix element between
+$x,y$ requires that their raw input bits agree outside the raw
+support of $h$.  There are at most $2^q-1$ possible other labels
+in any row.  Their records differ in at least $d_C$ places, at
+most $q$ of which are touched.  The untouched product overlap
+is at most $\tau^{d_C-q}$, while the remaining matrix element
+has magnitude at most one.  The maximum absolute off-diagonal
+row sum bounds the operator norm of the Hermitian off-diagonal
+part.  The same estimate holds for a normalized weighted sum.
+For this estimate alone, label-dependent auxiliary states with
+arbitrary operations are also allowed: they cannot increase the
+untouched-record overlap beyond the stated bound.
+
+Let an X-basis predicate have at least one accepted and one
+rejected label.  Suppose $K_X$ has honest energy at most $a_X$
+on the chosen accepted Fourier label and comparison coefficient
+$c_X$ for the same decoder.  All Fourier labels have the same
+computational diagonal distribution.  Equation (WR4) therefore
+gives
+\[
+ g_X:=c_X-a_X
+       \le 2(2^{q_X}-1)\tau^{d_C-q_X}.                     \tag{WR5}
+\]
+This uses only the two specified source eigenstates; it does not
+require all translated tests or every Fourier label to be accepted
+by a different Hamiltonian.
+
+For the other branch, let a Z-basis predicate accept $x$, with
+$t_Z$ single-bit flips of $x$ rejected.  Suppose $K_Z$ has exact
+honest zero energy on $E_\tau|x\rangle$ and satisfies
+$K_Z\succeq c_Z\mathcal D^*(\Pi_Z)$.  If each term touches
+at most $q_Z$ counted qubits, then
+\[
+ \boxed{\qquad c_Z\le\frac{q_Z}{t_Z}+q_Z(1-\tau^2).
+ \qquad}                                                  \tag{WR6}
+\]
+For each positive-weight term, zero honest energy means it
+annihilates the accepted product state on its counted support.
+If it misses the flipped raw bit, the local overlap with the
+new state is $\tau^\ell$, where $\ell\le q_Z$ is the number
+of changed touched records.  Its rejection is at most
+$1-\tau^{2\ell}\le q_Z(1-\tau^2)$.  A term touching the raw
+bit has energy at most one.  Averaging incidences over the
+$t_Z$ eligible flips proves (WR6).  A fixed independent auxiliary
+state is harmless by contraction; a label-dependent auxiliary
+state can invalidate this fidelity bound and is not included.
+
+Assume $q_X,q_Z\ge1$ and $t_Z\ge1$.  For $g_X>0$, combining
+(WR5)--(WR6) gives
+\[
+ \boxed{\quad
+ c_Z\le\frac{q_Z}{t_Z}
+ +\frac{2q_Z}{d_C-q_X}
+       \log\!\left(\frac{2(2^{q_X}-1)}{g_X}\right).
+ \quad}                                                   \tag{WR7}
+\]
+If $\tau=0$, positive $g_X$ is impossible.  Otherwise take
+logarithms in (WR5) and use $1-\tau^2\le-2\log\tau$.
+The endpoint $\tau=1$ also satisfies (WR7).
+
+For an illustrative exact family, repeat the seven-bit simplex
+code $L$ times, so $d_C=4L$ and $M=7L$.  Its ordinary record-pin
+energy on any nonzero logical word is
+$\tfrac47(1-\tau^2)$, while the honest compression of a raw
+logical $X_i$ has coefficient $\tau^{4L}$.  Fixed $\tau<1$
+keeps the former constant and exponentially suppresses the latter.
+Choosing $\tau^2=1-1/(4L)$ keeps that phase coefficient near
+$e^{-1/2}$ but reduces the record-pin energy to exactly $1/(7L)$.
+These are actual normalized energies, not rescaled counts.
+They are honest-state quantities, not an all-state soundness
+certificate for the records-only pins, which fail (WR1a).
+
+\subsection{Quantitative comparison with ordinary amplification}
+
+Equation (WR7) is useful when an asymmetric X predicate has no
+large known single-bit boundary.  Suppose $q_X,q_Z$ are fixed,
+$t_Z\ge\alpha_0u$, $d_C-q_X\ge\beta_0u$, with fixed
+$\alpha_0,\beta_0>0$, and both comparisons
+have a common coefficient at least $c>0$.  Assume
+$a_X\le\kappa c$ for some fixed $0\le\kappa<1$.  Put
+\[
+ A_0=q_Z/\alpha_0,\quad B_0=2q_Z/\beta_0,\quad
+ C_0=2(2^{q_X}-1)/(1-\kappa).
+\]
+Then
+$c\le[A_0+B_0\log(C_0/c)]/u$.
+Splitting into $c<1/u$ and $c\ge1/u$ gives the explicit bound
+\[
+ c\le\frac{1+A_0+B_0\log(C_0u)}u.
+ \tag{WR8}
+\]
+Its product with the fixed-parameter BMVZ multiplicative gain
+$b_*\sqrt{u/\log u}$ is at most
+\[
+ b_*\frac{1+A_0+B_0\log(C_0u)}{\sqrt{u\log u}}
+       =O\!\left(\sqrt{\frac{\log u}{u}}\right)\longrightarrow0.
+ \tag{WR9}
+\]
+The amplification factor here is the ordinary-energy statement,
+not a combinatorial-soundness theorem \cite{bmvz}.  When the
+X predicate also has $t_X=\Omega(u)$, the stronger direct
+incidence bound (WR3) gives $c=O(1/u)$ under the same relative
+completeness condition.
+
+These conclusions concern this explicit common encoding and
+per-test decoder comparison.  A general instance-dependent
+Hamiltonian reduction need not supply such separate comparisons
+or have these honest states.  Polynomial record length and
+efficient classical encoding make (WR1) a concrete candidate;
+they do not remove its normalized energy loss.
+
+\subsection{Removing the raw bits changes the kernel argument}
+
+One should not extend the previous no-go statements merely by
+calling a different encoder a weak record.  Without the retained
+raw register, the product columns are nonorthogonal.  For the
+one-bit repetition code of length $N$, write
+\[
+ P_\tau|0\rangle=|0^N\rangle,\qquad
+ P_\tau|1\rangle=|\phi_1\rangle^{\otimes N},\qquad
+ G=P_\tau^\dagger P_\tau=I+sX,\quad s=\tau^N.
+ \tag{WR10}
+\]
+The normalized isometry is $E=P_\tau G^{-1/2}$, for $\tau<1$.
+After pulling kernels through the local invertible filters, the
+coherent branch relation is the nonunitary matrix
+$R=G^{-1/2}HG^{1/2}$, not $H$.  At $s=1/\sqrt2$, direct
+calculation gives
+\[
+ R=\begin{pmatrix}1&\sqrt2\\0&-1\end{pmatrix}.
+ \tag{WR11}
+\]
+One row is parallel to a computational basis row, so the row-Gram
+lower bound in (CJ9) does not survive this change of coordinates.
+
+This is an actual local-kernel exception.  For
+$J\psi=(|0\rangle E\psi+|1\rangle EH\psi)/\sqrt2$,
+the positive two-qubit check
+\[
+ h_i=|+\rangle\langle+|_b\otimes|1\rangle\langle1|_i
+ \tag{WR12}
+\]
+annihilates every honest $J\psi$, yet need not annihilate the
+separate branch image.  Indeed
+$\langle1|G^{-1/2}(I+H)=0$, and projecting any record qubit
+onto one removes the $P_\tau|0\rangle$ column.
+
+The displayed family of checks does not establish a constant-energy
+repair: its normalized energy on the branch space tends to zero.
+For
+$A_N=N^{-1}\sum_i|1\rangle\langle1|_i$,
+\[
+ E^\dagger A_NE
+  =(1-\tau^2)G^{-1/2}|1\rangle\langle1|G^{-1/2},\qquad
+ \|E^\dagger A_NE\|=\frac{1-\tau^2}{1-s^2}.
+ \tag{WR13}
+\]
+At $s=1/\sqrt2$, $\tau^2=2^{-1/N}$ and the norm is
+$2(1-2^{-1/N})\le2\log(2)/N$.  Thus the normalized mean of
+the local checks (WR12) has only $O(1/N)$ energy on the branch
+space.  This calculation marks a genuine boundary of the raw-word
+theorem while retaining the actual normalization of the attempted
+escape.  It is a one-logical-qubit diagnostic, not a general
+obstruction to filtered quantum encodings or QPCP.

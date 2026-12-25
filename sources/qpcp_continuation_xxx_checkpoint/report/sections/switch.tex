@@ -1,0 +1,80 @@
+\section{Which program changes can affect the minimum?}\label{sec:switch}
+
+The first-position restriction of Section~\ref{sec:leader} leaves a legitimate question. Could a different local rule preserve just the two promised minima? Here we test this question with a family of actual verifier programs. In the first result there is a direct local implementation for the two updates together with any local additions. The implementation itself proves an obstruction to one way of supplying those additions.
+
+\subsection{A fixed path for the exact binary updates}
+
+\begin{theorem}[C168]\label{th:binarypath}
+Take the actual $B,C$ in Section~\ref{sec:leader}, with either fixed sign on each, and arbitrary local positive contractions $h_i$ of arity at most $k$, on these qubits and any extra ones. Write $U_1=\pm B,U_2=\pm C$ and
+\[
+ K=\sum_i a_i h_i+\sum_{d=1,2} b_d(I-U_d)/2,\qquad W=\sum_i a_i+b_1+b_2>0
+\]
+with nonnegative weights. For fixed rational $0<\epsilon<1$ set $l=\lceil8/\epsilon\rceil$. For sufficiently large clock length $P$, uniformly on every input, take $V_j$ to be the $l$ alternating prefixes starting at identity with first letter $U_1$. Let $T_d$ exchange the ends of path edges with label $d$, vanishing at unmatched vertices. The physical list
+\[
+ L=\sum_i a_i\sum_{j=0}^{l-1}\ket j\bra j\otimes V_j^\ast h_i V_j+
+       \sum_{d=1,2}b_d(I-T_d\otimes I)/2
+\]
+has the same mass and term count, and
+\[
+        E_0(K)-\epsilon W\le E_0(L)\le E_0(K)+\epsilon W/8 .
+\]
+There are $\lceil\log_2 l\rceil$ extra bits, with identity cost for every effect on unused labels. The arity bound is $\lceil\log_2 l\rceil+l k\,3890^l$. The construction takes deterministic polynomial time with the table conventions of Theorem~\ref{th:path}.
+\end{theorem}
+
+\begin{proof}
+In a single C117 seed, even on NO, use the initialized chronological history with arbitrary payload. Only terminal rejection remains and its weight in this trial is at most $1/(P+1)$. The honest compressions in Section~\ref{sec:coding} preserve this raw comparison. Tensor such trials to obtain $\psi$ on all copies. For each individual failure $f_i$ or $g_i$ we have $\|f_i\psi\|,\|g_i\psi\|\le(P+1)^{-1/2}$. The probability of \emph{any} failure in a large set can still be large.
+
+A nonempty freely reduced word of length $d$ alternates. Replace all failures in its gates by zero to get a linear pointer circuit. At position $i\le M-d$ of the last target species, the output depends with coefficient one on a pointer bit at distance $d$ to its right. In expanding backwards only advancing one step at every substitution can reach that position. The letters alternate, so this term exists. Take that single distant bit to be one. The selected output changes from its initial zero to one.
+
+Use the backward cone of that one output through the actual word. It has at most $d\,3890^d$ gates and works for both circuits. The ideal prefixes leave $\psi$ unchanged, so each retained gate differs on the prefix input by at most $2/\sqrt{P+1}$. If $2d\,3890^d<\sqrt{P+1}$ the final vectors are less than one apart in norm, ignoring common signs. The actual output thus has positive probability to be one. This proves support on at least $M-d$ sites of the actual word.
+
+Take $d_\ast=2l+1$. The threshold $P\ge\max\{(2d_\ast\,3890^{d_\ast})^2,B(1)+d_\ast\}$ suffices using Section~\ref{sec:path} with $m=\ell=l$, $D=1$, $g=3890$, $q=2$. Every tested nonempty reduced difference is large. Empty reductions equal identity including their phases. The classes are singletons and the only retained transitions are exactly the indicated path exchanges. The upper trial of Theorem~\ref{th:path} loses at most $1/l$ in density and the lower comparison applies on every flag vector. The fixed threshold can be guaranteed by a larger constant floor on $u$ and $2P_\ast$ additional leading identity positions, retesting the original length and accuracy conditions for this value $P_\ast$.
+\end{proof}
+
+\subsection{Matched YES and NO inputs}
+
+Use $s$ zero bits and $s$ one-bit gate slots $X^{z_t}$, $z\in\{0,1\}^s$. Compute the complement of their OR reversibly retaining all work. For instance, into a fresh zero write $r_i=r_{i-1}\oplus z_i\oplus r_{i-1}z_i$, with $r_0=0$. The output accepts exactly for $z=0^s$. With an ignored witness and fixed-width addresses the size is $\Theta(s\log(s+2))$. This family is deliberately easy. It tests the architecture of the reduction.
+
+\begin{lemma}[C166]
+There is a common implementation of the amplified reduction on these inputs in which every C117 failure table and every single factor of $B,C$ depends on at most one fixed $z_t$. The schedules, supports, lengths, weights and copy structure are common across $z$.
+\end{lemma}
+\begin{proof}
+Keep the same wiring even for identity alternatives. Reserve a full sweep at each adjacent gate, with identity gates at unused positions. In the line construction of \cite{agik} each sweep has its own physical block. At one physical edge the gate transition and its adjoint use just that location's matrix. Movement, type, initialization and output checks are fixed. The aggregate on the edge and its ordered projection basis thus read at most one bit, including their invalid levels and degeneracies. Use uniform padding before rank checks as in Section~\ref{sec:source} and the same graph schedule with the same addresses. An OR row can now read many program bits, but its incidence list is fixed.
+
+Synthesize the entire fixed catalogue at the candidate precision. Give each basis factor as many ordered $X,Z$ slot pairs as the maximum individual synthesized length. Keep both slots and use identities at every unused one. Retain their declared wires. Thus the size tests, including the doubling and repetition loop, are independent of $z$. The padded length remains $O(1+J\log^2u)$. In each endpoint evaluator load the truth-table bits by individual identity-or-$X$ choices. Retain every minterm in a fixed circuit and undo the work. For an eight-bit table, $8+256(1+7+1+1)\le4096$ fits the bound in the source accounting. The reversible evaluation, transports, guard slots and two code splits keep common supports. One predicate is combined with fixed validity checks at each split. It still depends on at most one bit. The final $B_i$ has normalized trace $(1-\tr f_i)/2$ except at the sentinel, where it has $1-\tr f_i$. Each is strictly positive by properness. The same holds for $C_i$.
+\end{proof}
+
+Now suppose arbitrary additional local tables in Theorem~\ref{th:binarypath} each read at most $r$ fixed program bits. Weights and architecture are fixed per size and program fanout is unrestricted. For each occurrence collect its original program bits and those in every pulled cone, at most $D'=r+k l^2 3890^l$. Add its normalized weight to the load $d_t$ of each collected bit. The sum is at most $D'$. If $e(z)=E_0(K(z))/W$, the direct sums change by norm at most one each, giving
+\[
+      |e(z)-e(z')|\le9\epsilon/8+\sum_{t:z_t\ne z'_t}d_t .
+\]
+At least half the positions have load at most $2D'/s$. They work for \emph{every} starting word, even for simultaneous flips of any $h$ of them with total load at most $2hD'/s$. In particular there is a genuine NO input differing in just one program position from YES whose minimum cannot be separated by a fixed amount in this architecture. First fix $\epsilon$, then increase $s$, then let $\epsilon$ decrease. This is a statement about the two global products with local additions. The original first-position operation and the signed scan are outside the premise.
+
+\subsection{Allowing the products to change as well}
+
+\begin{theorem}[C165]
+Allow two new disjoint-layer product signs, each of strictly positive normalized trace at every program, on an arbitrary common set of qubits. The factors and local terms have fixed supports of arity at most $g$ and $k$ respectively. The factors come from a fixed finite effective algebraic alphabet. Each factor and each local occurrence can read up to $r$ fixed program bits. Keep fixed nonnegative weights of sum one. For each fixed $\epsilon>0$ there is a constant $c$ such that for all sufficiently large $s$ some $1\le |z|\le c$ satisfies
+\[
+                        E_0(K(z))\le E_0(K(0))+\epsilon .
+\]
+\end{theorem}
+\begin{proof}
+Use the interval of Theorem~\ref{th:path} at rational accuracy $0<\eta<\epsilon/4$. Determine the size gap $t,B=B(t)$ at zero. There are at most $p=3m^2$ differences and at most $p+1$ candidate thresholds. Each difference's Pauli conjugations at one site depend on at most a constant $D\ge1$ of the program bits by bounded cones. Put $c=\max(1,pBD)$, taking the maximum over possible thresholds for uniformity.
+
+Freeze the bits controlling $B$ active sites per large difference and all sites of each small support, including both generators' factors meeting it. As above charge each local weight to the union of program variables needed for its conjugations by the interval words. Freeze bits of load above $\eta/c$. Only a bounded number of bits are frozen.
+
+For each initially small difference look for sites outside its old support that can become active. Each has a nonempty set of at most $D$ remaining structural dependencies, since at zero it is inactive. If there are no such sites set that word aside. If a maximal disjoint collection of dependency sets has fewer than $1+pBD$ members, freeze its union to zero and repeat. Every still possible activation of this word loses at least one free driver. Restricting cannot create a new possible activation. Each word can therefore trigger this step at most $D$ times. When pruning stops choose $B$ activations per surviving word on mutually disjoint sets, across words. Earlier choices block at most $(p-1)BD$ sets of a disjoint collection for a new word. Prescribe witnessing values on the chosen sets and zero elsewhere. If no activations are needed, change one free bit. These bounded prescriptions produce the desired weight range and preserve the size gap.
+
+A newly small difference $C$ was set aside and equals its old value up to a scalar. Indeed the Pauli conjugations are unchanged on its old support, with no new active site. Odd alternating words are conjugate to a generator, so their positive traces force identical phase. For even $C$ the ratio
+\[
+             \tr(U_1(z)C(0))/\tr(U_1(z))
+\]
+equals its old value by tensor cancellation off the old support, since all meeting factors were frozen. The old ratio is positive by odd length in the numerator. The new value with $C(z)$ in place of $C(0)$ is positive as well. This fixes the phase even when the individual traces are exponentially small.
+
+Use the \emph{new} classes and frequencies $f_d$, but evaluate the representative words at zero in the trial $\sum_d\sqrt{f_d}\ket d V_{j_d}(0)^\ast\psi$, where $\psi$ is a ground vector at zero. Every retained word block agrees exactly with its old value at those indices. The transition counting in Theorem~\ref{th:path} costs at most $\eta/8$, even if a class has split. The changed local pulls cost at most $\eta$ by the load threshold. The comparison back to the physical minimum costs at most $\eta$. This proves the theorem.
+\end{proof}
+
+\outcome{The matched-program obstruction allows arbitrary additional witnesses and tests the ground energy alone. It assumes bounded program dependence of each table on a common architecture with common weights. Global classical recoding, an unbounded-incidence selector, or a third independent product can change the conclusion. It is not an obstruction to quantum PCP itself.}
+
+\record{C165--C168. See \path{proofs/program_switch_proof.md}, \path{audit/matched_program_proof_v1.md}, \path{audit/binary_path_proof_v1.md} and their distinct reviews in \path{REVIEW_INDEX.md}.}
+

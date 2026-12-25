@@ -1,0 +1,883 @@
+\chapterx{The algebra of visits}{What a returning witness can reveal}
+\label{sec:visitgrams}
+\begingroup
+\clubpenalty=5000 \widowpenalty=5000 \displaywidowpenalty=5000
+\tagline{C918 and C919\quad Exact substitution before amplification}
+
+A private quantum memory can be large even when the experiment on
+its boundary is small. The difficulty with replacing it is that the
+verifier accepts an \emph{arbitrary} witness. A substitute must
+admit enough inputs to match every old experiment. It must also
+exclude any spurious advantage from the extra freedom to choose an
+input in new coordinates.
+
+Separate the problem into two parts. First determine which
+observables on the initial witness occur when the private outputs
+are traced out. A small algebra of these observables gives two
+channels between the input spaces. Then realize their matrix
+elements in time order. This step has to preserve interference
+between different histories of the boundary. In particular, the
+state passed on from one visit to the next will be a quantum
+memory.
+
+\subsection{The public test}
+
+Keep the original binary address length \(N\), the fixed effective
+algebraic catalogue and the G32 decomposition into gates on at
+most three positions. Include every control. Starting from the
+measured name, scan backwards as in C864. Retain a gate exactly
+when it meets the marked names and then mark all its positions.
+Drop unused names and keep the measured one. The propagated
+acceptance effect is supported on the marked positions at every
+cut. A skipped gate therefore leaves that effect unchanged.
+Write \(G_0,w_0\) for the counts on the retained word. The
+comparison of exterior experiments below starts on this word.
+
+Consider a public polynomial family of candidates, including
+the unchanged word. Each candidate specifies groups with disjoint
+private sets of unmeasured names. A group uses a sequence of
+nonempty gate intervals called visits. All intervals in the
+candidate are disjoint, and visits of different groups may
+interleave. A private name occurs only inside its group's visits.
+At visit \(s\) the remaining touched names form a boundary of
+\(b_s\ge1\) qubits, exterior to every group. This includes
+the measured name whenever touched. Boundaries may overlap.
+The gates outside all visits act only on the exterior.
+
+Fix one group with \(a\) private zero inputs and \(j\) private
+witness inputs. Let \(H=(\Cplx^2)^{\otimes j}\) and put
+\(\tau_H(X)=2^{-j}\tr X\). For the exact visit unitary write
+\[
+ V_s=\sum_{o,i}\ket{o}\bra{i}\otimes T^s_{o,i},\qquad
+ M_\sigma=T^s_{o_s,i_s}\cdots T^1_{o_1,i_1}
+                          (\ket{0^a}\otimes\Id_H).
+\]
+Each pair \((o_s,i_s)\) records two \(b_s\)-bit strings. The
+transcript \(\sigma\) extends through the first \(s\) visits of
+this group. Allow every boundary pair independently, including
+pairs yielding the zero block. At the empty transcript use just
+the initialization isometry. Define
+\[
+ \begin{aligned}
+ \mathcal A&=\operatorname{alg}^{*}_{\Cplx}
+       \bigl\{\Id_H,\ M_\tau^*M_\sigma:
+                 \tau,\sigma\text{ through the same prefix}\bigr\},\\
+ D&=\dim_{\Cplx}\mathcal A,\qquad d=\lceil\log_2D\rceil,\qquad
+ B=\sum_s b_s,\qquad U=1+B+d .
+ \end{aligned}
+\]
+It is essential to pair two histories, including unequal ones.
+A rule using only their individual probabilities could lose
+off-diagonal matrix elements.
+
+\capproof{Size and access conditions}\nopagebreak[4]
+Require the total number of gates in the group's visits to
+exceed \(2^{100U}\), with \(a+j\ge10U\). Check these conditions
+first with \(D=1\) and again on each increase in the size
+of the independent set below. For every scalar trace used by the
+test and the synthesis require a public polynomial-time rule
+supplying a binary contraction tree. Check at every node,
+including an elementary tensor, that there are at most
+\(c\lceil\log_2(2N)\rceil\) binary legs from the subnetwork
+to its complement, for fixed \(c\). Include all tentative
+extensions tested for independence.
+
+Before checking a tree one may propagate a fixed boundary bit
+along a wire through a tensor whose incoming and outgoing labels
+on that wire agree at every nonzero entry. Check this property on
+the actual tensor in the catalogue field. From either fixed end
+restrict both legs to the forced value and keep the full remaining
+tensor. Repeat as desired, retaining scalar factors.
+Contradictory forced values give zero in that contraction.
+Indeed only the forced summand can survive at each such step.
+The rule requires a known label external to the sum being
+eliminated. All free private witness indices remain summed.
+
+Discard any incompatible or failing choice. Charge each retained
+gate one and each substituted group \(2^{100U}\). Choose a
+candidate of smallest certified total cost with fixed ties.
+
+\begin{theorem}[C918]
+A passing group can be replaced on its given boundaries with at
+most \(d\) unrestricted witness qubits, at most \(10U\) private
+qubits in all and at most \(2^{100U}\) elementary gates of
+arity at most three over all visits. This includes initialization
+space, control cleanup and the entire terminal environment.
+
+Fixed local channels on the private witness inputs in both
+directions preserve the reduced exterior at every completed
+visit. They act on arbitrary joint inputs, with references,
+correlations across groups and any fixed interleaving of exterior
+operations. The initialized acceptance optimum is unchanged.
+The public procedure takes polynomial bit time in \(N\) and
+generates exact formal gates uniformly evaluable at any polynomial
+bit precision. For selected cost \(P_{\rm sel}\) the actual counts
+satisfy
+\[
+          G'\le P_{\rm sel}\le G_0,\qquad
+          w'\le\min(w_0,3G'+1).
+\]
+\end{theorem}
+
+\begin{proof}
+\capproof{Computing the algebra}\nopagebreak[4]
+Start with the single word \(\Id_H\). Process every retained word
+\(w\) once, trying its right product by every generator. Include
+both orders of each pair, so the list of generators is closed
+under adjoints. Admit a word just when the rank of the matrix
+\[
+                     [\,\tau_H(w^*w')\,]_{w,w'}
+\]
+increases. This works because the trace inner product on operators
+is positive definite. An independent extension invokes the new
+size test immediately. At exhaustion the span contains the identity
+and is invariant under all right multiplications by generators.
+By induction it contains every monomial and so is exactly
+\(\mathcal A\).
+
+Before any enumeration the length test gives \(B=O(\log N)\).
+There are at most \((B+1)16^B\) ordered transcript pairs over
+all prefixes. The same length test bounds every retained basis
+size by a polynomial. At size \(D\) the retained words have
+length at most \(D-1\), and the next trials have length at most
+\(D\). Even the trial that first forces failure is affordable.
+
+For a scalar such as
+\[
+                   \tau_H(w^*M_\tau^*M_\sigma w')
+\]
+make separate copies of the indicated visits or adjoints.
+Insert the specified boundary labels, the initialized zeros
+and the private output inner products. Join the witness legs
+in product order and close the trace cyclically. An untouched
+identity loop contributes two. Divide by \(2^j\) once per
+normalized trace. The same prescription gives the rank tests.
+After any checked restrictions, contract siblings by summing all
+common indices, closing internal traces as soon as possible.
+A merge involves at most twice the allowed number of open bits.
+Thus every tree and the entire calculation use polynomially
+many field operations. No enumeration of a basis of \(H\) occurs.
+
+Enlarge the fixed catalogue field once to include conjugates.
+Fix a rational basis and common denominators for elementary
+entries and structure constants. In a subtree on \(t_0\) tensors
+each coordinate is a sum of at most exponentially many products
+in the subnetwork size. Clearing a fixed denominator to power
+\(O(t_0)\) bounds the resulting integer bit lengths by a
+polynomial. The factor \(2^{-j}\) has the same bit bound.
+For minors of polynomial order use a common denominator for the
+entries and the factorial bound on the number of products.
+Fraction-free elimination, or pivot computations by ratios of
+minors, therefore gives ranks, projections and inverse matrices
+with polynomial bit lengths. Exact zero tests use the field
+coordinates. For a nonzero value all its conjugates have at
+most exponential magnitude in a polynomial in \(N\). Applying
+the field norm after clearing denominators gives magnitude at
+least \(2^{-\poly(N)}\) in the fixed embedding. Real signs
+can consequently be determined by rational enclosures.
+
+\subsection{Two directions on the initial witness}
+
+Give \(\mathcal A\) its trace inner product and let \(L_X\)
+be left multiplication by \(X\) on this Hilbert space of
+dimension \(D\). Since \(L_X\Id_H=X\) and
+\(L_X^*=L_{X^*}\), this is a faithful unital star representation.
+Let \(K\) be this space padded orthogonally to dimension
+\(D'=2^d\). On observables define
+\[
+             \Phi(X)=L_X\oplus\tau_H(X)\Id_{\rm pad},
+                        \qquad X\in\mathcal A .
+\]
+Omit the second summand for \(D'=D\). This map is unital and
+completely positive. The trace term sends positive block matrices
+to positive scalar matrices tensored with an identity. It
+allows every padded input and requires only linearity on this
+summand.
+
+For a unital matrix star subalgebra \(\mathcal B\) denote by
+\(E_{\mathcal B}\) the trace-orthogonal projection onto it.
+It fixes the identity and respects adjoints by trace
+orthogonality. Its amplification of any order \(p\) is
+orthogonal projection onto \(M_p(\mathcal B)\). If the image of
+a positive matrix had a negative spectral subspace, the
+projection onto that subspace would itself belong to
+\(M_p(\mathcal B)\) by polynomial interpolation on the spectrum.
+Its trace pairing with the image would be negative, whereas
+orthogonality equates this pairing with the nonnegative one
+on the input. Hence \(E_{\mathcal B}\) is completely positive.
+
+For the inclusion \(V:\mathcal A\hookrightarrow K\) of Hilbert
+spaces put
+\[
+ \begin{aligned}
+ \Lambda:\End(H)&\longrightarrow\End(K),&
+          \Lambda(X)&=\Phi(E_{\mathcal A}X),\\
+ \Psi:\End(K)&\longrightarrow\End(H),&
+          \Psi(Y)&=L^{-1}\bigl(E_{L(\mathcal A)}(V^*YV)\bigr).
+ \end{aligned}
+\]
+The inverse representation on its image is completely positive
+since it is a star isomorphism, preserving products of square
+roots at every matrix level. Both maps are unital and completely
+positive. On \(X\in\mathcal A\) we have
+\(\Lambda(X)=\Phi(X)\) and \(\Psi(\Phi(X))=X\).
+
+\notehead{Inputs and correlations}
+Take the trace duals with \emph{ordinary} traces. The channel
+from old states to new ones is \(\Psi_*\), and the channel from
+new states to old ones is \(\Lambda_*\). For every exterior
+operator \(Z\), including operators on any reference,
+\[
+\begin{aligned}
+ \tr\bigl[(\Psi_*\otimes{\rm id})(\rho)\,(\Phi(X)\otimes Z)\bigr]
+       &=\tr[\rho(X\otimes Z)],\\
+ \tr\bigl[(\Lambda_*\otimes{\rm id})(\rho')\,(X\otimes Z)\bigr]
+       &=\tr[\rho'(\Phi(X)\otimes Z)] .
+\end{aligned}
+\]
+The two inputs \(\rho,\rho'\) here are arbitrary on their
+respective spaces. There is no need to invert a state channel
+on the full matrix space.
+
+At a cut after completed visits expand all boundary actions in
+matrix units. For a single group write the resulting map as
+\(\sum_\sigma M_\sigma\otimes R_\sigma\), with \(R_\sigma\)
+including all exterior operations in order. They may be dilated
+to include their records. For any test observable \(Y\) on
+the exterior the expectation is
+\[
+              \sum_{\tau,\sigma}
+              \tr[\rho(M_\tau^*M_\sigma\otimes R_\tau^*YR_\sigma)] .
+\]
+For multiple groups the first factor is a tensor product of
+their separate Gram operators. Even shared boundary bits keep
+their original order in the exterior factors. Thus replacing
+every Gram operator by its \(\Phi\)-image suffices by the two
+identities above and the product of the input channels. This
+tests the entire reduced density matrix and uses the same
+channels at every cut. The claim concerns the prescribed visits,
+with the same completed prefix on bra and ket. It grants neither
+a coherent skip of a whole visit nor recovery of discarded
+private outputs.
+
+\subsection{Realizing the histories in order}
+
+At the empty prefix orthogonalize the retained basis words.
+For each word subtract its projection onto the preceding ones
+using their leading Gram minor. Keep the unnormalized residuals
+\(r_h\) and squared norms \(\lambda_h=\tau_H(r_h^*r_h)>0\).
+Append the padding basis with \(\lambda_h=1\).
+Computational input label \(h\) represents \(r_h/\sqrt{\lambda_h}\)
+or the corresponding padding vector.
+
+At prefix \(s\) introduce symbols \([\tau,h]\). With
+\(X=M_\tau^*M_\sigma\) give them inner products
+\[
+ \langle[\tau,h],[\sigma,k]\rangle=
+ \begin{cases}
+    \tau_H(r_h^*Xr_k),&h,k\text{ genuine},\\
+    \delta_{hk}\tau_H(X),&h,k\text{ padded},\\
+    0,&\text{otherwise}.
+ \end{cases}
+\]
+These are matrix elements in the unnormalized basis of the
+block matrix obtained by applying \(\Phi\) entrywise to
+\([M_\tau^*M_\sigma]_{\tau,\sigma}\). The original block is
+positive by its Gram form. Complete positivity gives a positive
+semidefinite matrix on the symbols, including all padded labels.
+Quotient out its kernel. The dimension is at most \(4^B D'\)
+at every prefix.
+
+From prefix \(s-1\) to \(s\) use the map
+\[
+        \ket{i}\otimes[\tau,h]\ \longmapsto\
+            \sum_o\ket{o}\otimes[\tau(o,i),h].
+\]
+Indeed \(\sum_o(T^s_{o,i})^*T^s_{o,i'}=\delta_{ii'}\Id\)
+by unitarity. Substituting in the three cases above gives
+\[
+ \sum_o\langle[\tau(o,i),h],[\sigma(o,i'),k]\rangle
+      =\delta_{ii'}\langle[\tau,h],[\sigma,k]\rangle .
+\]
+This proves the map respects zero vectors and is isometric
+on the quotient, for arbitrary combinations of histories.
+Induction from the normalized input labels gives the required
+Gram operators \(\Phi(M_\tau^*M_\sigma)\) at each prefix.
+The calculation uses a linear identity in the Gram entries,
+so it remains valid on the trace padding.
+
+\capproof{Columns, reflections and cost}\nopagebreak[4]
+At each prefix select independent symbols by Gram rank and form
+orthogonal residuals as at the empty prefix. Write \(r,r'\)
+for residuals at successive cuts and \(S_{o,i}\) for appending
+the pair \((o,i)\) to the earlier symbols. The matrix entry
+needed for this boundary component is
+\[
+                  \frac{\langle r',S_{o,i}r\rangle}
+                       {\sqrt{\langle r',r'\rangle
+                                   \langle r,r\rangle}} .
+\]
+The numerator and both squared norms are in the fixed field.
+The numerator uses only the next prefix table. All operations
+in forming the residuals can use unnormalized coordinates.
+
+Embed each quotient as the first labels on \(d+2B\) bits.
+Use the \(d\) input witness bits as the low bits, with the
+rest initialized to zero. At one visit add the boundary and
+a clean flag, giving
+\(q_s=d+2B+b_s+1\le3U\) bits. Pair each specified basis column
+\(f\) at flag zero with its desired image \(g\) at flag one.
+All the vectors in these pairs are orthonormal. The reflection
+\(\Id-2\ket{v}\bra{v}\), \(v=(f-g)/\sqrt2\), interchanges the
+pair and fixes every other pair. Apply all these reflections,
+then flip the flag. This is a full unitary implementing the
+specified columns and cleaning the flag on the active input
+space. Every possible initial label, including padding, begins
+in that space. The isometry ensures the same condition for
+the next visit.
+
+Prepare \(v\) with a unitary \(A_v\) by rotations conditioned
+on successive binary prefixes, followed by phases on leaves.
+Use prefix masses equal to the sums of the squared moduli of
+the entries below each prefix. At a positive parent the two
+amplitudes are the square roots of the child-to-parent ratios.
+Skip zero parents. Since \(f,g\) have opposite flags, all
+squared moduli, and hence the sums, lie in the fixed field.
+Each nonzero leaf phase uses its signed or complex numerator
+divided by its modulus. The reflection is
+\(A_v(\Id-2\ket{0}\bra{0})A_v^*\) with zero on the entire
+register. No comparisons of sums of independent radicals are
+needed. The fixed-field separation above also bounds all
+nonzero divisors. Bisection with polynomial guard precision
+therefore gives any polynomial number of bits for the
+individual gates, without building a growing extension field.
+
+For \(q=\max_s q_s\), each preparation uses fewer than
+\(2^q\) prefix rotations and at most \(2^q\) phases.
+A pattern-controlled action uses at most \(10(q+1)\)
+one-, two- or three-position gates and \(q\) extra clean bits.
+Flip negative controls, compute the conjunction by Toffoli
+gates, apply the controlled action and reverse the temporary
+operations. This covers the central sign change as well.
+With at most \(2^q\) columns per visit and at most \(B\)
+visits, the total including boundary identities and flag flips
+is bounded by
+\[
+              B\bigl[2^q(4\cdot2^q+1)10(q+1)+1+B\bigr]
+                              \le 2^{100U}.
+\]
+Here \(q\le3U\), \(B<U\) and \(U\ge2\). Insert the budgeted
+identities to keep every boundary literally touched.
+Private memory, flag and scratch together cost at most
+\(d+2B+1+3U\le10U\). The available private names can be
+repurposed with publicly chosen input types. Keep all actual
+initialized work and final environments.
+
+Leave the remaining gates in place and remove only unused names,
+retaining the measured one. Each successful substitution saves
+gates even at its selection charge and fits the available names.
+Arity gives the further bound \(3G'+1\). The actual word is
+used without padding to its selection charge. The two input
+channels give equality of optima by applying the exterior
+comparison to the acceptance measurement in each direction.
+A pure maximizing input suffices by linearity. The verifier
+never needs to implement a change of unknown witness.
+\end{proof}
+
+\ifdim\pagetotal>.7\textheight\clearpage\fi
+\subsection{Admission to the two physical constructions}
+
+C918 supplies a word before amplification. Its exact optimum,
+actual counts and uniform gate evaluation give the input
+conditions of C875 with the corrected C873 convention.
+On the long branch keep the fixed enlargement \(n=\Theta(N)\),
+\(n\ge4N\), measured identities, disjoint majority copies,
+full threshold work and final padding. Use the C864 finite
+and determinant triggers with the separate price-one scalar
+rule. On the large physical branch recompute the entire C860
+profile on this word and use C478 before C444 and the C482
+successors at the shortened widths. In particular
+\[
+       T_3=\frac{P_3t}{L^2h_{\rm loc}},\quad Q=\frac{W}{T_3},
+       \qquad
+       Q=\Theta\left(\left[L+\sum_{|v|<m}n(v)\right]^2\right).
+\]
+Here \(n(v)\) counts names of the actual chronological block.
+The order estimate follows from C860. The literal divisor uses
+\(h_{\rm loc}\).
+
+The shorter C896 construction requires its own admission
+\((G'+1)\lceil\log_2(2w')\rceil\le R\) and all its finite,
+width and physical tests. Use its own \(L,m,t,l,P_J,W\)
+and \(T_J=P_Jt/(L^2l)\), again with \(Q=W/T_J\).
+In either successful physical case write \(i=3\) or \(J\)
+respectively and set \(n_{\rm err}=n\) or \(4N\) respectively.
+The original address is retained in both cases. With the
+actual rail, pin and single terminal table correction the
+physical conclusions are
+\[
+ \begin{gathered}
+ \lmin(\widehat H_{\noo})\ge\frac{\eta}{2Q},\qquad
+ E_{\yes,\trial}\le\frac{\eta\,2^{-n_{\rm err}}}{64Q},
+ \qquad \lmin(\widehat H)\le\frac5Q
+                         \quad\text{on every input},\\
+ \text{weighted arity}\le2048,\qquad
+ \text{rows and sites each }O(P_i tLm^2).
+ \end{gathered}
+\]
+All choices use the appropriate scalar fallback and separate
+entry guards in any subsequent stock comparison. The shorter
+price construction is treated separately below. The next
+example explains how the new test can make that price
+available.
+
+\chapterx{Two controlled sweeps}{Four observables and a large Pauli expansion}
+\label{sec:visitexample}
+\tagline{C919\quad A noncommuting return in any second order}
+
+Let \(k\ge3\) be odd. Take one initialized measured bus \(y\),
+\(k\) unrestricted witnesses \(z_1,\ldots,z_k\) and
+\(e=\lceil\log_2(k+1)\rceil^2\) further unrestricted witnesses
+\(w_1,\ldots,w_e\). In the fixed effective catalogue include
+the following rotation and its adjoint, and the two controlled
+reflections with their controls recorded explicitly,
+\[
+ \begin{gathered}
+ P=\frac{X+Z}{\sqrt2},\qquad Q=\frac{X-Z}{\sqrt2},\qquad
+ p=\frac{1-1/\sqrt3}{2},\\
+ U=\begin{pmatrix}
+       \sqrt{1-p}&-\sqrt p\\
+       \sqrt p&\sqrt{1-p}
+    \end{pmatrix}.
+ \end{gathered}
+\]
+Keep each controlled gate elementary in the decomposition.
+The letter \(Q\) for a reflection is local to this example.
+Use equal-length tags for the two controlled reflections and
+include all addresses.
+
+\begin{enumerate}
+ \item Apply \(U\) on \(y\), then controlled \(P\) from \(y\)
+       to each \(z_i\) in increasing order.
+ \item Apply controlled \(Z\) from \(y\) to each \(w_j\).
+ \item In any prescribed permutation of the \(z_i\), apply
+       controlled \(Q\) from \(y\) to each. This is the center.
+       In a neighbor change one of these gates to controlled \(P\).
+ \item Apply \(U^*\) to \(y\) and accept outcome one.
+\end{enumerate}
+
+\begin{theorem}[C919]
+At the center the acceptance probability is \(1/3\) on every
+witness. Each neighbor has optimum \(2/3\). For all sufficiently
+large \(k\), C918 with just the two sweeps on the \(z_i\) as
+one candidate and the unchanged fallback gives \(G',w'=\Theta(e)\).
+Its algebra has dimension four and its trace trees have bounded
+open width after the fixed-index restrictions. The two-way
+exterior comparison applies.
+
+On the original word, each of the separate C864, C873 and
+C875 choices with fixed parameters retains \(\Omega(k)\)
+gates. C875 removes at most \(o(k)\) swept gates. The old
+C860 physical scales on those respective words and C870
+with empty or singleton allocation on the original have
+\(Q=\Theta(N^2)\). The substituted word enters C896 on its
+physical branch at \(N=\Theta(k\log_2 k)\), with
+\[
+           \log_2 Q=\sqrt{8d_*\log_2 N}
+                                    +O(\log_2\log_2 N).
+\]
+The wide transition from the actual original C832 stop gives
+\((2+o(1))\log_g N\) further steps, \(g=1879/250\).
+The narrow alternative requires a separate coefficient
+test which can fail even on this family.
+\end{theorem}
+
+\begin{proof}
+\capproof{The signed products}\nopagebreak[4]
+We have \(P^2=Q^2=\Id\), \(QP=XZ=-\mathrm iY\) and
+\(PQ=\mathrm iY\). Conjugating \(X_y\) by either controlled
+gate gives \(X_y\) times the corresponding two-term reflection.
+Thus each controlled gate lies outside the Clifford group.
+
+Put \(A=P^{\otimes k}\), \(B=\bigotimes_{i=1}^k B_i\)
+in target order, with \(B_i\) the second reflection on
+\(z_i\), and \(Z_w=\bigotimes_{j=1}^e Z_{w_j}\).
+The controlled part acts as the identity for \(y=0\)
+and as \(D_w=BA\otimes Z_w\) for \(y=1\). Only distinct
+targets in the same sweep need to commute for this calculation.
+The accepting amplitude operator and effect are
+\[
+          \sqrt{p(1-p)}(D_w-\Id),\qquad
+          p(1-p)(2\Id-D_w-D_w^*).
+\]
+At the center \(D_w^*=-D_w\) since there are \(k\) skew
+factors. At a neighbor there are \(k-1\), giving
+\(D_w^*=D_w\). This Hermitian unitary has a negative eigenvalue
+since the nonempty \(Z_w\) product offers both signs.
+Now \(p(1-p)=1/6\) proves the two probabilities, on the
+whole joint input space.
+
+\capproof{Why the width test passes}\nopagebreak[4]
+The support scan retains every gate because each touches \(y\).
+The candidate keeps \(y,w_1,\ldots,w_e\) exterior and takes
+exactly all \(z_i\) private. A syntactic scan checks the sweeps
+and their target sets. The rule needs no acceptance calculation.
+
+The nonzero boundary blocks at each visit have equal incoming
+and outgoing bus labels. The block lists are
+\((\Id,A)\) and \((\Id,B)\). Thus the transcript products through
+two visits are \(\Id,A,B,BA\), apart from zeros. Comparing
+each with the identity gives all four in the Gram algebra.
+Since \(A,B\) are involutions commuting up to a sign, their
+span with \(\Id,BA\) is already a star algebra. Its four
+displayed elements are trace-orthogonal. Each relative product
+of distinct elements is, up to sign, \(A,B\) or \(BA\).
+The first two are traceless, and even at a neighbor \(BA\)
+has a changed-axis factor with zero trace.
+The algebra is noncommutative at the center. It has dimension
+four in both cases.
+
+For any tested trace each copy of a visit, including an adjoint,
+has two specified bus labels. Every gate tensor has support
+only where the bus labels agree,
+\[
+              (\operatorname{ctrl} V)_{(o,z'),(i,z)}
+                        =\delta_{oi}(V^i)_{z',z}
+                      \quad (i,o\in\{0,1\}) .
+\]
+The same holds with \(V^*\). Propagate the fixed end along
+the whole segment by the checked restrictions of C918.
+Incompatible ends give zero. For compatible ends the remaining
+network is a disjoint union of one-wire products. On each
+\(z_i\) multiply successive one-qubit matrices in trace order
+along the cycle, then sum the final equal indices. Each
+partial chain has at most two open legs. Multiply the closed
+scalars together and divide by \(2^k\), retaining a factor two
+for any empty identity cycle. This is a public polynomial
+tree rule for every word and every attempted extension.
+The width assertion applies after fixing the bus indices.
+The original order around each private cycle is maintained,
+whatever the second permutation.
+
+The boundary multiplicity is two and \(d_{\rm alg}=2\),
+so \(U_{\rm cost}=5\). Eventually \(2k>2^{500}\) and
+\(k\ge50\). The candidate wins against the fallback.
+Both bus rotations and the \(e\) exterior gates survive
+at their own positions. Therefore
+\[
+            e+2\le G'\le e+2+2^{500},\qquad
+            e+1\le w'\le e+51 .
+\]
+The first and final exterior states are matched by the same
+input channels, even for an entangled bus and arbitrary
+intervening exterior operations.
+
+\subsection{What the separate interval rules pay}
+
+Restart each comparison on the retained original word.
+In C864 every swept \(z_i\) is persistent because it occurs
+twice. The sweep gates are junctions with \(y\), which the
+run option keeps. In the interval option each swept target
+is a boundary name even when both uses are in the interval.
+For fixed boundary cutoff \(b\) this allows at most \(2b\)
+swept gates. Without the middle segment, \(2b+2\) is below
+the fixed selection threshold \(C_0\). At most two disjoint
+intervals can meet that segment and contain sweep gates.
+C873 has no unmeasured initialized names to fill its private
+pool.
+
+For C875 write \(b\) for the boundary size of a selected
+interval. Its cost \(2^{100(1+b+r_I)}\), where \(r_I\) is
+the label rank in that rule, is less than the interval length.
+Hence \(b=O(\log N)\). An interval meeting just one sweep
+among the two contains at most \(b\) swept gates since each
+has an outside use. An interval contained wholly in such a
+sweep is too short to qualify. Only a bounded number of
+disjoint intervals can cross any of the finitely many
+junctions between the displayed parts of the word.
+
+It remains to test an interval meeting both sweeps. Take
+boundary output Pauli \(X_y\), with identities everywhere else.
+If the final \(U^*\) is included, backward propagation gives
+\[
+                     UXU^*=(1-2p)X-2\sqrt{p(1-p)}Z .
+\]
+Otherwise start with \(X\). In either case the \(X\)
+coefficient \(c_x\) is nonzero. After scanning \(s\) gates
+of the second sweep backwards, let \(S\) be those targets
+and \(S_Q\subseteq S\) those with second reflection \(Q\).
+The part with \(X\) on the bus is exactly
+\[
+       c_x 2^{-s/2} X_y
+       \sum_{T\subseteq S}(-1)^{|T\cap S_Q|}
+                 \left(\prod_{i\in T}Z_{z_i}\right)
+                 \left(\prod_{i\in S\setminus T}X_{z_i}\right).
+\]
+The bus \(Z\) part passes unchanged. It cannot cancel any of
+these \(2^s\) distinct strings. The C875 cap applies after
+each gate, before any first-sweep gate or private input
+sandwich. Thus \(2^s\le N^2\) even at the last such cut in
+the second sweep. At most \(s+b\) first-sweep gates can lie
+in the interval because each unmatched target is on the
+boundary. Consequently the total number of swept gates
+removed over the disjoint choice is \(O(\log N)=o(k)\).
+
+In each comparison at least \(k-O(\log N)\) distinct swept
+names remain. The gate and name counts are both \(\Theta(k)\).
+The original full address is \(N=\Theta(k\log_2 k)\). With
+the long measured padding, fixed amplification and least
+\(r\)-power choice, \(L,w=\Theta(k)\), \(r=2^{409}\),
+\(L=r^m\), \(t=d_s^{m-1}\), \(d_s=2r+1\). Every internal
+depth covers \(\Omega(k)\) names across its blocks, and
+the sum at that depth is \(O(L)\) by gate arity. Therefore
+\[
+                   L+\sum_{|v|<m}n(v)
+                    =\Theta(k\log k)=\Theta(N).
+\]
+The physical trigger holds and C860 gives \(Q=\Theta(N^2)\)
+on each resulting word. Empty or singleton C870 on the
+original retains all these witness positions as exterior
+to any allocation, giving the same order. The literal C902
+procedure on the original pays \(Q=\Theta(tL^2)\), with
+center minimum of order \(1/(tL^2)\). These comparisons
+concern only the stated public procedures.
+
+\subsection{The short list at the original address}
+
+Use the C895 constants, with \(e_*\) the unique zero in
+\((0,1)\) of \(2x^2(1-x)+41(4x-1)\), and put
+\[
+ \begin{gathered}
+ A_*=\log_2\left(2^{17}\cdot100
+                    \left(1+\frac{41}{e_*(1-e_*)}\right)\right),
+ \quad D_*=\log_2\frac{41}{1-e_*},\quad d_*=A_*/2+D_* .
+ \end{gathered}
+\]
+Write \(u=\lceil\log_2(2N)\rceil\),
+\(s_u=\lceil\log_2(2u)\rceil\). Take the certified rational
+\(d^+\in[d_*,d_*+1/u]\) of C896. Its choice is
+\[
+ H_*=\left\lceil\sqrt{2d^+u}\right\rceil+10^7s_u,\qquad
+ R=2^{H_*},\qquad n=16R .
+\]
+Indeed the admission cost
+\((G'+1)\lceil\log_2(2w')\rceil=O(u^2\log u)=o(R)\).
+At this new \(n\) the identity padding dominates the
+\(O(u^2)\) gates. Hence \(L=\Theta(R/H_*)\) after the fixed
+copies and least power rounding. In particular
+\(\log_2 L=\Theta(\sqrt u)\) while \(w'=\Theta(u^2)\).
+The width exceeds \(\lceil\log_2 L\rceil\), so the determinant
+branch is avoided. The height tends to infinity, eventually
+meeting the effective fixed cutoffs and the exponent and bank
+guards of C896. The C875 block estimate on this padding
+gives \(Ll=O(n/\lceil\log_2 n\rceil+G'\log_2(2w'))\).
+Since \(l\ge1\), we have \(Ll=\Theta(R/H_*)\).
+
+Invoke the C896 price construction with its measured suppliers
+and increased chart parameter only on its specified successor
+layers. Denote its actual corrected normalized list by \(F\).
+With \(J_{\rm pr}\) the number of private stages here,
+\[
+ \begin{aligned}
+       Q&=\frac{W}{P_{J_{\rm pr}}t/(L^2l)}
+                           =\Theta((Ll)^2),&
+       d_{\rm new}&=\frac{\eta}{2Q}=\Theta(H_*^2/R^2),\\
+       \log_2 Q&=\sqrt{8d_*\log_2 N}+O(\log_2\log_2 N),&
+       d_{\rm new}&=N^{-o(1)}\longrightarrow0 .
+ \end{aligned}
+\]
+Thus \(F\) has full-space \(\noo\) lower \(d_{\rm new}\),
+all-input minimum at most \(5/Q\), one \(\yes\) trial at most
+\(\eta2^{-4N}/(64Q)\) and weighted arity at most \(2048\).
+Each of the two counts is
+\[
+        O(P_{J_{\rm pr}}tLm^2)
+           \le N^{2-A_*/(2d_*)+o(1)}
+           \le N^{1.268641+o(1)} .
+\]
+For the last decimal, the root is between \(0.24943052\)
+and \(0.24943053\) by substitution. On this interval
+\(A(x)\) decreases and \(D(x)\) increases in the two defining
+formulas. The right endpoint gives \(A_*>31.4252133\)
+and \(D_*<5.7714946\). One can check the logarithms after
+binary scaling into \([1,2]\) by the first fifteen terms of
+\(2\sum_{j\ge0}z^{2j+1}/(2j+1)\), \(z=(x-1)/(x+1)\),
+with tail at most \(2(1/3)^{31}/[31(1-1/9)]\), also for
+\(\ln2\). These inequalities give the stated upper exponent.
+
+\subsection{The unaltered stop and the coefficient test}
+
+Use the actual C693 input, its C808 comparison, the old
+C831 auxiliary and C832 evolution on the \emph{original}
+word through index \(s_B\). In particular the first positive
+entry bias and its \(\yes\) qualification are retained.
+Write \(n_B,L_B,w_B,h_B,S_B,Q_B\) for the original physical
+parameters. We have \(n_B=\Theta(N)\), \(n_B\ge4N\),
+\(L_B,w_B=\Theta(k)\), \(h_B=\Theta(\log k)\),
+\(S_B=\Theta(N)\) and \(d_B=\eta/(2Q_B)=\Theta(N^{-2})\).
+The old physical trigger holds. For any fixed permissible
+\(Q_0\) the original large-branch estimates apply eventually,
+including \(s_B\ge J_{\old}+1\), \(h'=d_B/2\) and
+\(d_B/b\ge10^5g\), where \(b\) is the original scale.
+The actual divisor-one list has the law
+\[
+ \frac{p_0}{d_B}F_B+p_0r_{\rm pad}\Id+\text{remaining null},
+ \qquad
+ p_0=g^{s_B}b\in\left(\frac{d_B}{2g},\frac{d_B}{2}\right],
+ \qquad r_{\rm pad}=\frac{\beta_0}{gb}.
+\]
+Here \(F_B\) is the printed corrected old auxiliary,
+\(\beta_0\) the actual positive entry bias, and
+\(\rho=2^{-2N}b/64\).
+
+\notehead{Both counts}
+The private \(z_i\) started as unrestricted witnesses.
+Instead count the first C478 tester targets. For each of
+the \(t_B\) final-root indices there is a fresh work bit
+for every copy at the first stage and a separate positive
+scratch pin for each bit. Neither the equation lift nor
+the successor replacements of outputs and last links
+remove these pins. All copies remain through conversion,
+and \(p_0/d_B>0\). Hence the old stop has at least
+\(P_{3,B}t_B\) rows and at least that many sites by C897(A).
+Here \(P_{3,B}\ge n_Bm_B^{22040}\) and
+\(t_B=L_B^{\log_r d_s}/d_s\). Even the resulting lower
+\(N^{1+\log_r d_s+o(1)}\) dominates both new counts.
+
+\notehead{The wider interval}
+Take the original fixed
+\(Q_0\ge\max(16c/\alpha,10/\eta,6)\) of C832, with
+\(c=501/500\) and the original source constant \(\alpha\).
+Set
+\(J=\lceil10^6Q_0\rceil\), \(B_*=\lceil2g^J\rceil\).
+Then \(5/Q\le Q_0d_{\rm new}\) and
+\(2^{-4N}d_{\rm new}/32\le\rho/16\) eventually, since
+\(b\) is bounded below by an inverse polynomial.
+As \(d_{\rm new}/d_B=N^{2-o(1)}\), the remaining size
+conditions hold eventually,
+\[
+ \begin{gathered}
+  d_{\rm new}/b\ge10^5g,\qquad Q_0B_*d_B\le10^{-6},
+  \qquad g^Jp_0\le d_{\rm new}/2,\\
+  d_{\rm new}\le 2/[262144(Q_0+1)],\qquad
+                    \rho\le1,\quad 0<r_{\rm pad}\le1 .
+ \end{gathered}
+\]
+This verifies the C883 and C897(A) application. In particular
+the \(B_*\)-copy measured OR on \(F_B\) at tolerance \(10^{-6}\)
+is an additional auxiliary. At every step sample the true
+64-copy stock law at \(1/4\) on the actual preceding list,
+including its scalar and null. For \(p_i=g^ip_0\) and
+\(t_i=\min(1,i/J)\), the old auxiliary and new \(F\)
+on disjoint positions receive masses
+\[
+           \frac{(1-t_i)p_i}{B_*d_B},\qquad
+           \frac{t_i p_i}{d_{\rm new}} ,
+\]
+with \(p_ir_{\rm pad}\) on the identity and the exact null
+remainder. The first mass is at most \((1-t_i)/4\) until
+it vanishes and the second at most \(t_i/2\).
+The two stock inequalities therefore apply from the actual
+old stop by the cited transfer, whose general argument is
+given separately. The support bounds during overlap are
+\(2048B_*\) and temporarily \(131072B_*\), returning to
+\(2048\) and \(131072\) from \(J\) onward. Both counts
+grow by at most fixed linear factors per step. There are
+\[
+       \left\lfloor\log_g\frac{d_{\rm new}}{2p_0}\right\rfloor
+                           =(2+o(1))\log_g N
+\]
+additional steps. The final \(\noo\) minimum has order
+\(d_{\rm new}\), with one common product trial on \(\yes\)
+of final cost \(O(2^{-2N}d_{\rm new})\).
+
+\capproof{A narrow test that actually fails}\nopagebreak[4]
+Removing only the fresh calibration rejection from \(F_B\)
+leaves the positive mass
+\[
+        a_B=\frac{W_{3,B}L_B^2h_B}
+                 {P_{3,B}t_B S_B W_{0,B}},\qquad
+        W_{0,B}=C^{200}\Lambda_B S_B .
+\]
+Here \(W_{3,B}\) is the native old price. The fresh site can
+be set to zero while keeping the entire marginal on the common
+rail and all other sites. Positivity and the one table correction
+bound the change of minimum by \(2\eps_B\), where
+\(\eps_B=\eta2^{-n_B}/(1024Q_B)\). In particular
+\[
+       \frac{2\eps_B}{d_B}=\frac{2^{-n_B}}{256}
+          \le10^{-6}r_{\rm pad}
+          \quad\text{eventually},\qquad
+       r_{\rm pad}\ge\frac{2^{-2N}}{1024g}.
+\]
+C884 gives \(0<a_B\le C^{-70}(L_B h_B/S_B)^2\).
+Its initial conditions hold eventually, including room
+for a first step at this mass. The extra test in C897(B)
+is the exact rational inequality
+\[
+                        g^Jp_0a_B/d_B\le1/2 .
+\]
+If it passes, the narrow transition uses the active old
+sublist in place of the wider OR at coefficient
+\((1-t_i)p_i/d_B\). The bound on \(p_0\) ensures success
+when \(a_B\le g^{-J}\) and failure when \(a_B\ge g^{1-J}\).
+In between, use the actual comparison.
+
+\ifdim\pagetotal>.57\textheight\clearpage\fi
+\capproof{A choice made at the original entry}\nopagebreak[4]
+To see failure for an explicit permissible choice of constants,
+fix an effective upper bound \(\Lambda_{\max}\) on the
+\emph{original} C449 supplier envelope \(\Lambda_B\).
+Write \(F_{\rm amp}\) for the original majority size constant
+\(64(k_M^2+k_M+1)\) and set
+\[
+ B_{\rm cal}=2^{12}r F_{\rm amp}
+                    (\lceil\log_2 F_{\rm amp}\rceil+8),
+ \qquad S_B=B_{\rm cal}(256n_B+2).
+\]
+At a saturated depth \(i\) with \(L_B/r^{i+1}\le w_B\)
+the original even width \(D_i\) is at least \(L_B/r^{i+1}\).
+Count one first-slot arm of owner ordinal one per switch, as
+in C884. Its multiplier is at least
+\(2^{-64}(d_s r)^i/L_B^2\). The original C449 unit price
+is at least \(D_i^2\) since the activation contacts alone
+cost \(4G A_{D_i}^2\) with \(A_{D_i}\ge D_i\) and \(G\ge1\).
+All \(P_{3,B}\) copies of these systems survive. Per copy
+this depth contributes at least
+\[
+ t_B(r/d_s)^i\,2^{-64}(d_s r)^i L_B^{-2}
+              (L_B/r^{i+1})^2=2^{-64}t_B/r^2 .
+\]
+For \(q_B=\lfloor\log_r w_B\rfloor\) there are
+\(\min(q_B+1,m_B)\) such depths, at least \(h_B/3\)
+eventually since \(h_B=q_B+2\) and \(w_B=\Theta(L_B)\).
+Also \(L_B\ge n_B/\lceil\log_2 n_B\rceil\) by padding,
+and \(h_B/\lceil\log_2 n_B\rceil\ge1/818\) eventually
+from \(r=2^{409}\) and \(n_B=\Theta(k\log k)\).
+Consequently
+\[
+  \frac{L_Bh_B}{S_B}\ge\frac{1}{258\cdot818 B_{\rm cal}},
+ \qquad
+ a_B\ge a_{\min}:=
+       \frac{2^{-64}}
+       {3r^2 C^{200}\Lambda_{\max}(258\cdot818 B_{\rm cal})^2}.
+\]
+Choose once, \emph{before} forming the C832 sequence,
+\[
+        Q_0=\left\lceil
+              \max\{16(501/500)/\alpha,\ 10/\eta,\ 6,\ 1/a_{\min}\}
+                                                 \right\rceil .
+\]
+All constants are fixed independently of the input.
+Since \(g>2\) and \(J=\lceil10^6Q_0\rceil\),
+\[
+         g^Jp_0a_B/d_B>g^{J-1}a_{\min}/2
+                       \ge J a_{\min}/2>1/2 .
+\]
+This example fails the narrow coefficient test. On a previously
+printed record \(Q_0\) stays fixed and the actual guard decides
+that option. The wider construction still applies under its
+own conditions. The new terminal scale tends to zero and
+the argument supplies no step past its exhaustion.
+\end{proof}
+\endgroup

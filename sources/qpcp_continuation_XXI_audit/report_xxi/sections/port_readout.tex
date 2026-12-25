@@ -1,0 +1,187 @@
+% Credit: Agents operated from Codex.
+\section{Ordinary port readouts near identity
+filters}\label{xxi:port_readout:ordinary-port-readouts-near-identity-filters}
+
+\textbf{Status.} A quantitative limitation on the repaired general
+circuit encoding. One ordinary output effect, or an effect on a fixed
+number of ordinary output qubits, can be optimized over arbitrary
+entangled witnesses to any fixed additive accuracy in classical
+polynomial time throughout the proved near-identity parent-gap regime.
+This is a constant-accuracy statement. It does not give polynomial-time
+inverse-polynomial-accuracy optimization on general circuit DAGs, and
+does not optimize a sum of many output terms.
+
+\subsection{The actual noise model and its weighted branching
+parameter}\label{xxi:port_readout:the-actual-noise-model-and-its-weighted-branching-parameter}
+
+Use the independent-port circuit encoding of
+\nolinkurl{merging_obstruction_and_port_repair.md}. Every gate has
+arity at most \(k\). After tracing the Bell records, its incoming
+connector \(e\) implements exactly \[
+ \mathcal D_e=\theta_e\,\mathrm{id}
+                   +(1-\theta_e)\mathcal R,
+ \qquad
+ \mathcal R(\rho)=\frac I2\operatorname{Tr}\rho,
+ \qquad
+ \theta_e=\frac{1-z_e^2}{1+3z_e^2}.                         \tag{1}
+\] The independent reset choices in this convex expansion have
+state-independent probabilities. Every branch is trace preserving. No
+classical branch is postselected or conditioned on a Bell record.
+Product initialized inputs may be inserted, and all other witness inputs
+may be arbitrarily entangled.
+
+Define \[
+ q:=\max_g\sum_{e\text{ entering }g}\theta_e.              \tag{2}
+\] This can be smaller than the simpler upper bound \(k\theta_*\). The
+relevant high-noise condition is \(q<1\).
+
+\subsection{A reset-path bound for a general circuit
+DAG}\label{xxi:port_readout:a-reset-path-bound-for-a-general-circuit-dag}
+
+Let \(0\preceq B\preceq I\) be supported on at most \(r\) final ordinary
+output qubits. Let \(E\) be its exact input-witness effect. Retain the
+backward gate cone of depth \(L\): start from the measured outputs, pass
+backward through each gate to its input wires, and repeat at most \(L\)
+gate steps. Where an excluded earlier gate sends a wire into this
+retained subcircuit, replace that incoming wire by \(I/2\). Keep every
+original input qubit already reached within the retained cone. Let
+\(E_L\) be the resulting effect, embedded by the identity on all other
+witness inputs.
+
+Fix a reset/no-reset branch of the retained connector channels. The
+original and truncated circuits agree at the measured outputs unless
+there is a directed path from a cut boundary wire to those outputs on
+which every connector is in its identity branch. This assertion is an
+ordinary causal-cone statement for channels: a reset discards its
+incoming system and prepares a fixed state. If the reset edges separate
+the cut from the output, the backward output effect has identity on the
+entire cut region. Earlier trace-preserving operations then cannot
+change the later witness marginal, even when that marginal was entangled
+with the discarded prefix. The same argument can be stated directly in
+the Heisenberg picture by deleting every reset input from the support
+cone.
+
+Every surviving path from the cut contains at least \(L\) incoming
+connector edges. For one measured output, the sum of the probabilities
+of all length-\(L\) open backward paths is at most \(q^L\): at each
+gate, sum the incoming edge weights \(\theta_e\), which is at most
+\(q\), and iterate. Reconverging paths may be correlated, but the union
+bound does not require independence between different paths. Each single
+path uses distinct connector edges because the circuit is acyclic, so
+its own open probability is their product. With \(r\) measured outputs,
+\[
+ \Pr[\text{an open cut-to-output path}]\le r q^L.
+\] Two conditional acceptance effects differ in norm by at most one.
+Averaging the branchwise comparison gives the exact all-witness bound \[
+ \boxed{\quad\|E-E_L\|\le r q^L.\quad}                    \tag{3}
+\] This is not a product-state estimate. All input density matrices,
+including arbitrary coherent entanglement across the cut, are included.
+
+The retained subcircuit has at most \(r k^L\) input wires. Some are
+prepared maximally mixed at the cut and some are fixed ancillas; its
+remaining original witness inputs are a subset of that many qubits. For
+\(k>1\), it has at most \(r(1+k+\cdots+k^{L-1})\) gates. Therefore its
+exact witness effect can be constructed on at most \(r k^L\) qubits.
+Weyl's inequality gives \[
+ |\lambda_{\max}(E)-\lambda_{\max}(E_L)|\le r q^L,
+\] and the same estimate for the least eigenvalue.
+
+\subsection{What can be optimized
+efficiently}\label{xxi:port_readout:what-can-be-optimized-efficiently}
+
+For fixed \(0<q<1\), choose \[
+ L=\left\lceil\frac{\log(2r/\epsilon)}{-\log q}\right\rceil.
+                                                               \tag{4}
+\] If \(q=0\), take \(L=1\) directly: every incoming noise channel
+resets, so the truncation is already exact at that depth. Construct
+\(E_L\) and diagonalize it to additive accuracy \(\epsilon/2\). This
+approximates the ordinary-output optimum over all witnesses to error
+\(\epsilon\). The resource bound is \[
+ \operatorname{poly}(N,\log(1/\epsilon))\,
+        2^{O(r k^L)}.                                       \tag{5}
+\] For fixed \(r,k,q\) and fixed \(\epsilon>0\), this is polynomial in
+the circuit description length. Accordingly, a promise problem with a
+fixed nonzero gap between the optimal values of one such readout is in
+classical polynomial time. This prevents this particular readout model
+from being a constant-gap QMA-hard verification family unless
+\(\mathsf P=\mathsf{QMA}\).
+
+The accuracy dependence in (5) is essential. In a branching circuit,
+\(k^L\) is a power of \(1/\epsilon\), and the matrix dimension is
+exponential in that quantity. Thus (5) is not, in general, a polynomial
+algorithm at inverse-polynomial accuracy. The stronger polynomial
+accuracy dependence in the unique-parent one-memory path packet used a
+linear-size suffix, and does not extend automatically to this branching
+cone.
+
+\subsection{The local-angle parent-gap regime satisfies the noise
+condition}\label{xxi:port_readout:the-local-angle-parent-gap-regime-satisfies-the-noise-condition}
+
+Let \(\ell\) be the minimum product of all incident connector filter
+parameters at a constrained base block, as in the port-parent theorem.
+For every \(0<z\le1\), \[
+ \frac{1-z^2}{1+3z^2}\le-\log z.                           \tag{6}
+\] To verify (6), the difference has value zero at one and derivative \[
+ -\frac{1-2z^2+9z^4}{z(1+3z^2)^2}<0.
+\] The incident set contains the incoming connectors, so at every gate
+\[
+ \sum_{e\text{ entering }g}\theta_e
+ \le-\log\prod_{e\text{ entering }g}z_e
+ \le-\log\prod_{e\text{ incident to }g}z_e
+ \le-\log\ell.
+                                                               \tag{7}
+\]
+
+For the explicit half-gap regime \(\ell\ge(4D-1)/(4D+1)\), \(D\ge1\),
+this gives \[
+ q\le\log\frac{4D+1}{4D-1}\le\log\frac53<1.              \tag{8}
+\] Thus the guaranteed half-gap family already lies in the
+constant-accuracy-tractable readout regime.
+
+In fact the conclusion covers the entire region where the proved
+local-angle gap lower bound is strictly positive. For connector-block
+interaction degree \(D\ge2\), that positivity implies \[
+ \ell>\frac{2D-1}{2D+1}\ge\frac35,
+\] and hence again \(q<\log(5/3)<1\). If \(D\le1\), each connected
+component of the gate-block graph contains at most two gates, so an
+ordinary fixed-size output cone is already of constant size without a
+noise truncation. Here \(D\) is the declared connector-block adjacency
+degree used in the parent proof, not a smaller degree obtained by
+discarding overlapping pairs that happen to commute.
+
+This answers the parameter question for the proved near-identity
+constant-gap region: it does not simultaneously furnish a hard
+constant-gap ordinary local readout under this fixed-circuit model. The
+statement does not exclude other, as-yet-unproved parent-gap regimes.
+
+\subsection{Native readout floor and the many-output
+distinction}\label{xxi:port_readout:native-readout-floor-and-the-many-output-distinction}
+
+There is also a direct, though by itself weaker, completeness
+limitation. For one output of a final gate, the branch where all its
+incoming connectors reset has probability
+\(p_g=\prod_{e\text{ entering }g}(1-\theta_e)\ge1-q\). The input to that
+unitary is maximally mixed and remains maximally mixed. A one-qubit
+rank-one reject projector therefore has expectation one half on that
+branch. Its full witness effect obeys \[
+ \frac{p_g}{2}I\preceq E\preceq
+                \left(1-\frac{p_g}{2}\right)I.              \tag{9}
+\] This floor is not the complexity proof; (3)--(8) provide that proof
+and also permit a known scalar baseline to be subtracted from the
+readout.
+
+For a weighted sum of many ordinary output effects, one may apply (3) to
+each term and bound the error in the \textbf{normalized sum} by
+\(r q^L\). The result is a sum of effects on different small logical
+input subsets. Their extrema cannot be optimized separately, since the
+same entangled witness must serve all terms. The present argument
+therefore does not solve that joint optimization problem and does not
+exclude a hard many-output construction.
+
+Likewise, an external noiseless classical computation on many output
+measurements is outside the single fixed-size readout theorem. Classical
+processing that is actually compiled into bounded-arity gates and
+subjected to the connector noise is covered by the circuit model.
+Record-conditioned or postselected readouts are not covered: they
+destroy the state-independent trace-preserving mixture premise used in
+(3).

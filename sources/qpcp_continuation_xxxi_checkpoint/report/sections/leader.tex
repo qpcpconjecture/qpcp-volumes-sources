@@ -1,0 +1,75 @@
+\section{A signed test at the first nonzero pair}\label{sec:leader}
+
+We can remove both global update products from the charged list if we retain a classical scan in each of a constant number of shallow measurement settings. This changes the static target. It also gives a way to assess a proposed encoding which preserves just one signed expectation on average.
+
+\subsection{Two update layers on the actual amplified seed}
+
+Take $R=R_0,\ M=mR$ and the two failure projections $F_0,F_1$ of Section~\ref{sec:coding}. Add two binary length-$M$ strings $x,y$ to the $Rn$ data qubits. Use zero sentinels at $M+1$. The following two operations use the actual $Z$ and $X$ failure bits $f_i,g_i$ in their respective bases,
+\[
+ B:\ x_i\gets x_i\oplus(y_{i+1}\lor f_i),\qquad
+ C:\ y_i\gets y_i\oplus(x_{i+1}\lor g_i).
+\]
+They are disjoint layers of $M$ involutions of width at most $k+2$. Within either layer no other factor changes any of its controls. Let $J$ reject a one at either first position. Let $A$ flip the bit $y_i$ at the first index $i$ with $x_i=1$, acting by identity if none exists. It touches at most one target on any basis input. Which target it touches depends on the whole string.
+
+On the computational measurement of both strings classify the \emph{first nonzero pair} as $X=(1,0)$, $Y=(0,1)$ or $Z=(1,1)$. An empty word has none of these labels. Write their probabilities as $x_0,y_0,z_0$ with sum $p$. Introduce a signed diagonal operator and a positive effect
+\[
+ \Gamma=\mathbf1_X-\mathbf1_Z,\qquad D=(I+\Gamma)/2 .
+\]
+This $Z$ denotes a tie. It imposes no basis choice on the data.
+
+\begin{lemma}[Binary comparison]\label{lem:binary}
+For any density operator $\rho$, including reference registers, set
+$b=\|B\rho B-\rho\|_1/2$, $c=\|C\rho C-\rho\|_1/2$, $j=\langle J\rangle$. Then
+\[
+        \langle H_{\rm or}\rangle
+        \le 4\langle\Gamma\rangle+6j+(9b+5c)/2 .
+\]
+For arbitrary independent signs let $D_U=(I-\sigma_U U)/2$. Then
+$K=(D_A+D_B+D_C+J)/4\ge H_{\rm or}/2048$. On YES the all-positive choice has cost at most $R\delta/8$.
+\end{lemma}
+
+\begin{proof}
+Outside head rejection, $B$ sends each $Y$ or $Z$ event into $X$. Indeed the first nonzero $y$ forces $x$ one position earlier regardless of $f$, and still earlier new ones in $x$ only help. Likewise $C$ sends $X$ or $Z$ into $Y$. These are subspace inclusions established in the respective data bases. Thus
+\[
+      y_0+z_0\le x_0+j+b,\qquad x_0+z_0\le y_0+j+c .
+\]
+In addition, empty pointers with a nonzero $f$ or $g$ enter the nonempty event under the respective update. Hence $\langle F_0\rangle\le2p+b$ and $\langle F_1\rangle\le2p+c$. Adding the first two inequalities gives $2z_0\le2j+b+c$. Substitution in $p\le2x_0+j+b$, with $x_0=z_0+\langle\Gamma\rangle$, proves the signed claim.
+
+For the four-term claim purify the state, and put $r_U=\langle D_U\rangle$. The vector deviation from its signed image is $2\sqrt{r_U}$. The flip $A$ exchanges $X,Z$, so $x_0\le2z_0+8r_A$. The first update gives $y_0+z_0\le j+(\sqrt{x_0}+2\sqrt{r_B})^2\le j+5x_0/4+20r_B$, and similarly for $C$. Thus
+\[
+  2z_0\le p/4+2j+20(r_B+r_C),\qquad
+  p\le(9/2)z_0+18r_A+j+20r_B .
+\]
+Consequently $7p/16\le18r_A+11j/2+65(r_B+r_C)$. Projecting the vectors onto nonempty pointers gives $\langle F_0\rangle\le3p+8r_B$ and similarly for $F_1$. These imply the claimed operator bound. The zero-pointer trial pays only half the respective OR probabilities in $D_B,D_C$ before the factor $1/4$.
+\end{proof}
+
+\subsection{One classical statistic per setting}
+
+Use any even $32\le L\le 128$ (C159). Start with $V_0=I$ and multiply successively on the left by $B,C$ alternately, starting with $B$. Use the following mass-one list with no added registers,
+\[
+            H=\frac1{7L}\sum_{h=0}^{L-1}
+                    \left(4V_h^\ast D V_h+3V_h^\ast J V_h\right).
+\]
+\begin{theorem}\label{th:binary}
+On the full $Rn+2M$ qubits these $2L$ effects give
+\[
+    \text{YES}\qquad E_0(H)\le\frac27+2L^2R\delta,\qquad
+    \text{NO}\qquad E_0(H)\ge\frac27+\frac1{112}.
+\]
+\end{theorem}
+\begin{proof}
+For a competing $\omega$ let $\rho=L^{-1}\sum_h V_h\omega V_h^\ast$. Multiplying by $B$ exchanges all adjacent even--odd pairs of words. Multiplying by $C$ exchanges the interior pairs, missing just two endpoints. Thus $b=0$ and $c\le2/L$. These are statements about the average state. No condition on a chosen word or any unobserved syndrome is imposed. Lemma~\ref{lem:binary} gives in NO
+\[
+ \tfrac3{10}\le 14\langle H\rangle_\omega-4+5/L .
+\]
+The slack $3/10-5/32$ exceeds $1/8$.
+
+On the honest product trial $\psi$ with empty pointers the two squared deviations from $B,C$ are each at most $2R\delta$. A telescoping sum gives $\|(V_h-I)\psi\|\le h\sqrt{2R\delta}$. Hence $p\le2L^2R\delta$ on the average. The absolute signed mean and $j$ are each at most $p$. The excess above $2/7$ is at most $5p/7\le 2L^2R\delta\le2^{-11}$.
+\end{proof}
+
+Write \(H_{32}=H\) for \(L=32\). At $L=32$ the excess is at most $2^{-15}$. Each setting uses at most $(L-1)M$ gates for the change of basis and the same deterministic score on measured pointers. Each conjugated $J$ has support at most $2(k+2)^{L-1}$, a fixed constant. The pulled-back measurement bits commute within a setting, with bounded support per bit. The scan of those bits is a single global effect. In particular even the unrotated $D$ cannot be uniformly approximated to error below $(1-k'/M)/2$ by a mass-one list of arity $k'$ with fixed appended ancillas. Choose $y_i$ of load at most $k'/M$. Put the first one of $x$ there, with earlier pairs zero. Changing that $y_i$ switches the score from one to zero, while the local expectation changes by at most its load.
+
+\outcome{A sufficient target is preservation of the \emph{minimum} of the $L=32$ list $H$ within $1/512$ by a fixed-arity list on both promises. This leaves $1/112-2^{-15}-2/512>0$ before final representation loss. The remaining separation is \(1145/229376\). With rational weights, approximate every effective real symmetric effect as in Section~\ref{sec:bill} at \(e\) equal to one sixteenth of that separation. The total further loss is at most one eighth per side.}
+
+\record{The first-position idea originated in the independent field construction in \path{angle/leader_statement_v1.md}. Its analysis uses 400 outcomes and a different update rule. The preceding archive gives the binary proof, including the one signed statistic, in \path{proofs/binary_leader_proof.md} with independent reconstruction in \path{adversary/binary_leader_reconstruction.md}.}
+

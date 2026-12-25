@@ -1,0 +1,721 @@
+\chapterx{Polar recoding}{What three-qubit tests can recover after polar recoding}
+
+\tagline{C757--C766 and C776 \quad Local supports, a priced map and its countertrial}
+
+Suppose we sample 64 checks on separate copies, take their logical OR and
+apply the same reversible binary transformation on the copies of each
+wire. One way to regain three-qubit checks is to ask which local directions
+are forbidden by \emph{every} passing vector of the sampled tuple. This
+question has an exact, efficiently computable answer. The resulting
+Hamiltonian also has a zero-energy state on every actual C693 instance,
+including NO instances.
+
+The distinction is between three different requirements on a local test.
+It can accept a particular honest vector, it can accept the full passing
+space of one tuple, or it can use constraints that have to hold jointly
+across several rows. The countertrial below applies to the middle
+requirement. The last section gives a concrete test of the third kind.
+
+\subsection{Copies, local support and the proposed return}
+
+Write the normalized input as \(H=\sum_i\mu_iP_i\), where the \(P_i\)
+are orthogonal projectors on at most three qubits. The weights use the
+actual sum of prices. For a tuple \(y\) with one occurrence per replica,
+write
+\[
+ \Pi_y=\bigotimes_{r=0}^{63}(\Id-P_{y_r}),\qquad
+ O_y=\Id-\Pi_y,\qquad Z=\sum_y\pi_y O_y,\qquad z=\lmin(Z).
+\]
+Identity factors on untouched input wires are implicit. For each old wire
+index its replicas by subsets of a six-element set, with \(0\) denoting
+the empty subset. In binary arithmetic put
+\[
+ F=\begin{pmatrix}1&0\\1&1\end{pmatrix}^{\!\otimes6},
+ \qquad (Fx)_s=\bigoplus_{r\subseteq s} x_r .
+\]
+Thus \(F^{-1}=F\). The basis permutation on one wire family is
+\(U_F\ket{x}=\ket{Fx}\), and \(U\) is the product over old wires.
+Treat the 64 outputs of a wire as separate physical qubits.
+
+When \(\Pi_y\ne0\), define
+\[
+ \rho_y=\frac{U\Pi_yU^\dagger}{\tr\Pi_y},
+ \qquad \rho_{y,S}=\tr_{S^c}\rho_y .
+\]
+The normalized projector averages over the \emph{whole} passing space.
+For \(K_S\ge0\), annihilation of this space is equivalent to
+\(\tr(K_S\rho_{y,S})=0\), hence to annihilation of
+\(\supp\rho_{y,S}\). Indeed the trace of the positive matrix
+\(\rho_{y,S}^{1/2} K_S\rho_{y,S}^{1/2}\) can vanish only when it is
+zero. A single passing vector certifies an inclusion in this support
+through \(\ket{v}\bra{v}\le U\Pi_yU^\dagger\). Its own support can be
+strictly smaller.
+
+\notehead{The exact map, C761}
+Start from rational Hermitian projectors of arbitrary rank and rational
+nonnegative prices of positive sum. Omit zero-price labels before
+sampling. Keep positive-price null and identity labels, all physical
+wires, and represent scalar rows on a designated qubit. Use the
+unmodified C729 law at \(\eps=1/4\), \(R=64\). Set \(\alpha=17/128\).
+
+\begin{enumerate}
+ \item If a selected row is identity, \(\Pi_y=0\). Print identity at
+ price \(\alpha\pi_y\).
+ \item Otherwise consider all nonempty sets \(S\) of at most three
+ sites among the copies of the wires appearing in the tuple. For each,
+ form the orthogonal projector \(Q_{y,S}\) onto \(\ker\rho_{y,S}\).
+ Split the price \(\alpha\pi_y\) equally among the nonzero projectors.
+ If there are none, print a null row at this price.
+ \item Add a distinguished null row at price \(111/128\).
+\end{enumerate}
+
+The literal divisor is one. Every retained projector satisfies
+\(Q_{y,S}\otimes\Id\le UO_yU^\dagger\), since its range is orthogonal
+to the recoded passing subspace. The identity and null cases satisfy
+the same bound on their contributions. Consequently
+\[
+ 0\le H_{\rm ret}\le\alpha UZU^\dagger,\qquad
+ \lmin(H_{\rm ret})\le\alpha z\le \tfrac{17}{2}\lmin(H).
+\]
+The first minimum comparison evaluates on one recoded ground vector
+of \(Z\). The last inequality uses the product of 64 ground vectors of
+\(H\), the union bound for the commuting tuple effects and the exact
+one-coordinate marginals. These are variational arguments. The
+generator needs neither vector.
+
+\notehead{Exact arithmetic and repeated use}
+Before recoding, the selected support of replica \(r\) carries
+\((\Id-P_{y_r})/(2^{k_r}-\rank P_{y_r})\), with maximally mixed free
+qubits. Pull a Hermitian Pauli on \(S\) back through \(U\). It becomes
+a signed Pauli string. Its expectation factors into 64 terms, each
+zero if it acts nontrivially on a free input, and otherwise computable
+on at most three old qubits. Inverting the Pauli expansion gives
+\(\rho_{y,S}\) over \(\mathbb Q(i)\). If \(B\) is a basis of its column
+space, the required projector is
+\[
+ Q_{y,S}=\Id-B(B^\dagger B)^{-1}B^\dagger
+\]
+with the empty and full ranges handled directly.
+
+There are at most \(3\cdot64^2\) candidate sites per tuple, and C729
+retains \(O(m)\) tuples for \(m\) input occurrences. The number of
+output rows is at most a fixed multiple of \(m\), and all \(64n\)
+sites are kept for an \(n\)-qubit input. These bounds allow large
+constants. The fixed matrix dimensions and number of factors give a
+table bit-length recurrence \(L'\le A(L+1)\) for fixed \(A\). After
+each pass floor all prices except the distinguished null price to a
+dyadic mesh \(\xi\), and pay the remainder to that null row. This
+preserves the divisor and changes the operator by at most \(m'\xi\)
+in norm for \(m'\) rounded rows. A precision of order
+\(N+\log m'+\log(1/b_0)\) bits suffices for exponentially small
+rounding errors when \(b_0\) is inverse polynomial. Hence logarithmically
+many passes have polynomial total size and bit complexity. This closure
+result supplies only the upper energy comparison.
+
+\subsection{A finite rank certificate and a three-row counterexample}
+
+\pin{C757 \quad G4 and A9--A11}
+
+Consider one old data wire and
+\[
+ \ket{\theta}=(3\ket0+4\ket1)/5,\qquad
+ \ket{\Omega}=U_F\ket{\theta}^{\otimes64}.
+\]
+For replica index \(j\), let \(A_j\) consist of its supersets and
+\(B_j\) of its subsets. The encoded \(X_j\) has support \(A_j\)
+and \(Z_j\) has support \(B_j\). These are also the pullback rules
+because the permutation is involutory.
+
+For binary masks \(x,z\) on a \(q\)-qubit set \(S\), take the symmetric
+differences \(u=\bigtriangleup_{j:x_j=1}A_j\) and
+\(v=\bigtriangleup_{j:z_j=1}B_j\). In the ordered convention \(X^xZ^z\)
+the moment is
+\[
+ c(x,z)=
+ \begin{cases}
+  (24/25)^{|u|}(-7/25)^{|v|},&u\cap v=\varnothing,\\
+  0,&\text{otherwise}.
+ \end{cases}
+\]
+This uses the vanishing one-qubit \(XZ\) expectation. In computational
+coordinates a Walsh sum gives
+\[
+ (\rho_{\Omega,S})_{t\oplus x,t}
+       =2^{-q}\sum_z(-1)^{z\cdot t}c(x,z).
+\]
+Thus \(2^q25^{64}\rho_{\Omega,S}\) is integral. Permutations of the six
+Boolean coordinates commute with \(F\) and preserve the product input,
+so the rank depends only on the orbit of \(S\).
+
+\begin{center}
+\begin{tabular}{@{}rrrrl@{}}
+\toprule
+\(q\)& Subsets & Orbits & Rank & Exact certificate\\
+\midrule
+1 & 64 & 7 & 2 & Leading minors\\
+2 & 2,016 & 43 & 4 & Leading minors\\
+3 & 41,664 & 302 & 8 & Leading minors\\
+4 & 635,376 & 2,332 & 16 & Modular determinants\\
+5 & 7,624,512 & 18,530 & 32 & Modular determinants\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For \(q\le3\), all 2,602 leading minors agree after accounting for
+the two integer scalings in the independent calculations. The exact
+determinant lower bounds \(2^{-6},2^{-23},2^{-69}\), respectively,
+also bound the smallest eigenvalue from below, since a density matrix
+has eigenvalues at most one. For \(q=4,5\), a nonzero determinant modulo
+a prime coprime to the denominator proves rational nonsingularity.
+Two five-site orbits fell to rank 31 modulo 65521. Both had rank 32
+modulo 65537, with respective normalized determinants 32732 and 11508.
+An independent orbit search and count verified all four- and five-site
+orbits using prime \(1000000007\). The six-site scan stopped after
+117,253 of 143,325 orbits. It supplies no exhaustive six-site statement.
+
+For an upper witness take \(j=3\), \(k=7\) in binary subset notation.
+The singlet projector on two input copies kills the identical product.
+Its conjugate is
+\[
+ \tfrac14(\Id-X(A_j\mathbin\triangle A_k))
+         (\Id-Z(B_j\mathbin\triangle B_k)).
+\]
+The first difference consists of the eight supersets of \(j\) omitting
+the added bit. The second consists of the four subsets of \(k\)
+containing it. These sets are disjoint. The projector has rank 1024
+on 12 qubits, so the reduced rank there is at most 3072. This puts the
+first deficient support size between 6 and 12 inclusive. The restricted
+optimality check in A9 concerns pair singlet projectors alone.
+
+\notehead{Complementary pins, C760--C761}
+On a separate helper take \(G=\ket1\bra1\). On the data wire take
+\(Q_0=\ket{\theta^\perp}\bra{\theta^\perp}\) and
+\(Q_1=\ket{\theta}\bra{\theta}\), where
+\(\ket{\theta^\perp}=(-4\ket0+3\ket1)/5=-iY\ket{\theta}\). For
+\(0<b\le1/2\),
+\[
+ H=(1-2b)G+bQ_0+bQ_1=(1-2b)G+b\Id,\qquad \lmin(H)=b .
+\]
+The vector \(\ket{\theta}\ket0\) incurs exactly the price \(b\) of
+\(Q_1\). In each tuple choose the required passing orientation on
+constrained data copies, fill free data copies with \(\theta\), and
+put all helpers at zero. After recoding, the data vector differs
+from \(\Omega\) by a physical product Pauli because the binary
+permutation is Clifford. Its local support through size three is full.
+The passing reduction therefore contains the entire local data space
+tensored with the helper-zero vector.
+
+Every positive local annihilator kills any data trial with these
+helpers at zero. Even an expectation tolerance \(\eta\) on the
+specified passing vector bounds its expectation on any such trial
+by \(2^{69}\eta\). Indeed compress to the helper-zero vector and use
+the data density lower bound to control the trace of the positive
+compression. In particular C761 has returned minimum zero. At
+\(b=1/1024\) the C729 measured-count bound gives \(z\ge1/21\).
+The target \((15/128)\min(z,1/6)\) is at least \(5/896\).
+This is an explicit counterexample on the map's rational domain.
+The physical C693 list requires its own argument.
+
+\subsection{Visibility of a single row with all other inputs free}
+
+\pin{C758--C759 \quad R5, A8 and A15--A16}
+
+Let \(P\) be a rank-one projector on \(k\) old wires in replica \(j\).
+All other inputs are unrestricted. A positive, nonzero operator \(K\)
+supported on physical \(S\) annihilates the encoded passing space only
+if \(U^\dagger K U=P\otimes B\) for some nonzero \(B\ge0\). Taking
+normalized partial trace over the free inputs gives a positive multiple
+of \(P\). In the Pauli expansion, this trace keeps exactly the strings
+that encode logical Paulis on the constrained wires alone.
+
+For each old wire, \(S\) makes \(X\) available if it contains that
+wire's entire \(A_j\), and \(Z\) if it contains its entire \(B_j\).
+The \(Y\) support is the union. The surviving algebra on that wire
+is therefore scalar, diagonal in \(X\), diagonal in \(Z\), or the
+full matrix algebra. Membership of \(P\) in the tensor product of
+these algebras is also sufficient, since then its encoded projector
+itself is supported on \(S\).
+
+A nonzero rank-one matrix cannot be scalar on a wire. A rank-one
+matrix diagonal in a single axis there occupies one eigenblock and
+has a pure eigenstate on that wire. Count wires with pure \(X\) or
+\(Z\) eigenstate marginals as \(n_X,n_Z\) and all others as \(n_Q\).
+Since \(A_j\cap B_j=\{j\}\), the exact least number of physical sites is
+\[
+ q_{\min}(P,j)=n_X a+n_Z b+n_Q(a+b-1),\qquad
+ a=2^{6-|j|},\quad b=2^{|j|}.
+\]
+Each wire contributes on disjoint physical sites. The minimum of
+\(a+b-1\) is 15 at \(|j|=3\). Thus one, two or three wires all of
+type \(Q\) have thresholds 15, 30 or 45 respectively.
+
+\notehead{A quantitative floor}
+For \(q=|S|<15\) at most one axis per constrained wire is available.
+Let \(m_*\) be the number with an available axis and let
+\(p_x=\tr(P\Pi_x)\) be the probabilities of the corresponding product
+measurement. The normalized partial trace of the encoded rejection
+has eigenvalues \(2^{m_*-k}p_x\), by expanding in the available commuting
+Paulis. Dividing the complement by its actual trace gives
+\[
+ \lmin(\rho_{{\rm pass},S})=
+ \frac{1-2^{m_*-k}\max_x p_x}{2^q(1-2^{-k})}.
+\]
+For \(q,k\le3\) this is at least \(1/14\) when \(m_*<k\).
+For a fixed finite alphabet let \(\gamma\) be the minimum of \(1/2\)
+and the strictly positive full-axis gaps \(1-\max_xp_x\). On an
+invisible support the floor is at least \(\gamma/7\). The tilted
+one-wire example has \(\gamma=1/50\) and the sharper denominator
+bound four, giving \(1/200\). With density floor \(\lambda>0\),
+a passing-average leakage \(\eta\) bounds \(\norm{K_S}\) by
+\(\eta/\lambda\). This inference requires the free-input passing
+average or a uniform bound over the space. A single honest vector
+need not have the same local rank.
+
+\subsection{The actual C693 word and the exceptional triplets}
+
+\pin{C762--C763 \quad G15, A12--A18}
+
+In the last C662 topology of C664 every pre-existing qubit is work
+or data, even if it was a clock in an earlier layer. Give all those
+qubits, promoted inputs and dirty wires the computational value zero.
+On each \emph{new} native clock set the first triplet to \(100\),
+every later triplet to \(000\), and every unary bit to zero. Call the
+resulting word \(a\). The two pricing calls use the same final topology.
+C657 splits each nonzero physical projection by rational orthogonalization
+of its columns. C693 changes prices without changing these directions.
+
+\begin{proposition}[The only exceptions]
+Each printed rank-one row annihilates \(\ket a\) except for the first
+triplet \(T\) of each native final clock, where the rejection direction is
+\[
+ \ket{g_T}=(4\ket{100}-3\ket{011})/5 .
+\]
+Each of these exceptions has expectation \(16/25\) on the word.
+No nonzero one-qubit row acts on any wire of these triplets.
+\end{proposition}
+
+\begin{proof}
+There are three types of physical parents.
+
+\emph{Computational tests.} The assigned triplets avoid \(111,010,001\),
+the first avoids \(000\), and the last avoids \(100,011\). At a boundary
+the right triplet has no one bit. Every unary string avoids \(01\);
+all the sync indicators asking for final pairs \(10\) or \(01\) vanish.
+Each work or schedule forbidden rectangle has an upper range predicate,
+and these unary bits are zero. The same applies to the terminal readings.
+Initialization rejections require a demanded bit one. Thus every
+diagonal parent vanishes, as does each computational ray obtained by
+column splitting.
+
+\emph{Two-word directions.} Each boundary direction uses the last bit
+of one block and first two of the next, which read \(000\). The local
+directions on later blocks also see \(000\). On the first block alone,
+the overlap with \(g_T\) is \(4/5\).
+
+\emph{Graph projections.} The physical quadratic form on the two link
+bits is proportional to
+\(\norm{p\,v_{01}-q't\,V v_{10}}^2\) with positive coefficients and
+an orthogonal work gate \(V\), possibly in a selected guard sector.
+Every link pair is the last two bits of a triplet. These bits read
+\(00\), so all such forms vanish. This covers odd format links,
+guarded crossings, entry, padding and work transitions. Splitting a
+positive sum cannot introduce a positive cost on a zero of the parent.
+
+Finally the only computational rows supported entirely within \(T\)
+are its four three-bit exclusions \(111,010,001,000\). Every other
+computational parent meeting it has a site outside it. Two-word
+directions have three sites, and every graph row retains its two
+link bits. The split uses the declared supports. This excludes a
+one-wire pin on a first-triplet wire.
+\end{proof}
+
+There is a useful per-row extension property. For \emph{each} printed
+row other than \(g_T\), both \(100\) and \(011\) on \(T\) extend to
+computational passing words. For a computational exclusion involving
+another site, disagree at that site. The four exclusions inside \(T\)
+already allow both words. For a two-word direction crossing the
+boundary, fixing any shared bit leaves at most one of its two
+complementary addresses possible. Choose a different outside
+completion. For a graph row make the two link bits equal. When both
+are in \(T\), they are already equal in each specified word. The
+outside completions can differ from row to row.
+
+Every graph direction has mixed one-qubit marginals on both link bits,
+since both sectors have positive weight and the other link bit
+distinguishes them. Both kinds of two-word directions have three mixed
+marginals. Thus noncomputational rows have isolated visibility threshold
+at least 30, attained by an unconditional two-bit identity link.
+The exceptional rows have threshold 45. If the selected \emph{old}
+supports in a tuple are disjoint, its recoded passing space factors
+over the selected wire families. Every ordinary group passes \(a\),
+and every exceptional group has full passing support on fewer than
+45 output sites. Consequently
+\[
+ \ket{\chi_a}=U\ket a^{\otimes64}
+\]
+is a common zero through locality 44 in this disjoint case. This vector
+has \(a\) on replica 0 and zero on the other 63 outputs, by the parity
+of the number of subsets of a nonempty set. Its definition does not
+require a source witness. Its preimage is not a legal clock history.
+
+\subsection{Why overlapping tuples still have a common zero}
+
+\pin{C764--C765 and C776 \quad T1, R6, R8 and R12}
+
+The disjoint-group argument does not cover repeated labels or overlapping
+supports. We prove the following stronger three-site statement directly.
+
+\begin{theorem}[Local support across an arbitrary tuple]
+Fix a computational word \(a\) and a nonempty family of triples.
+Each input row is null or a nonidentity rank-one projector on one to
+three old qubits. It either passes \(a\) or rejects along
+\[
+ \ket g=\alpha\ket{a_T}+\beta\ket{\overline{a_T}},
+ \qquad \alpha\beta\ne0,\quad |\alpha|^2+|\beta|^2=1
+\]
+on an allowed triple \(T\). The coefficients may be complex and vary
+by row. Mix \(R\ge2\) replicas by an invertible binary matrix \(F_w\)
+separately on each old wire \(w\). Write \(I_w\) for the set of inputs
+\(r\) such that column \(r\) of \(F_w\) equals \(e_p\) and row \(p\)
+equals \(e_r^{\top}\) for some output \(p\).
+
+If no nonzero one-wire row is allowed on the exceptional wires, the
+universal local inclusion
+\[
+ \ket{\chi_{a,S}}\in\supp\rho_{y,S}
+ \qquad (\text{all tuples }y,\quad |S|\le3)
+\]
+holds throughout this class exactly when
+\(\bigcap_{w\in T}I_w=\varnothing\) for every allowed \(T\).
+Here \(\chi_a=U\ket a^{\otimes R}\) is a computational vector.
+For an identical matrix on all wires, the criterion reduces to absence
+of an isolated coordinate and the one-wire restriction can be dropped.
+\end{theorem}
+
+\begin{proof}
+Fix a tuple and \(S\). A computational input differing from \(a_T\)
+by any word in \(\mathbb F_2^3\setminus\{000,111\}\) passes an
+exception on \(T\). If \(S\) meets at most two old wires, in each
+exceptional replica flip one unobserved wire of its triple. Ordinary
+rows pass \(a\). These inputs give the target word on \(S\). They may
+depend on \(S\), since a passing vector suffices to certify inclusion
+in the support of the whole passing projector.
+
+It remains to consider three old wires \(W\), with one retained output
+\(p_w\) on each. Handle every exception off \(W\) by a flip outside
+\(W\). For each exception on \(W\) in replica \(r\) put
+\(v_r=(F_w[p_w,r])_{w\in W}\). A change \(d_r\) on that input triple
+contributes the coordinatewise product \(v_r d_r\) to the output
+difference. We want their binary sum to vanish.
+
+\begin{itemize}
+ \item A mask other than \(111\) can use a unit difference in an
+ invisible position. Full masks can be paired using identical unit
+ differences. For an odd number of at least three full masks, use
+ \(e_1,e_2,e_1+e_2\) on three, then pair the rest.
+ \item With one full mask and a nonzero partial mask, cancel the same
+ visible unit difference on the two. All other masks can use invisible
+ positions.
+\end{itemize}
+
+Every chosen difference avoids \(000,111\). Only one configuration
+is left, a single full mask \(r\) with all other exceptional masks on
+\(W\) zero. Use the coherent passing state
+\(\overline\beta\ket{a_W}-\overline\alpha\ket{\overline{a_W}}\)
+in replica \(r\). If any of the three columns \(F_w[:,r]\) has weight
+at least two, the branches differ at a traced output. The local
+reduction therefore contains the target branch with positive weight.
+
+\notehead{The unit-column case}
+Suppose all three columns equal their respective \(e_{p_w}\).
+Reordering the distinguished input and output to the end of each
+matrix gives
+\[
+ F_w=\begin{pmatrix}A_w&0\\v_w^{\top}&1\end{pmatrix}.
+\]
+Each \(A_w\) is invertible. At least one \(v_w\ne0\) by the intersection
+condition. Return now to the normalized \emph{complete} passing
+projectors. Trace away all old wire families outside \(W\), which
+commutes with the three remaining transformations. On the distinguished
+input the density is \(\tau=(\Id-\ket g\bra g)/7\).
+
+The three invertible maps \(A_w\) together distinguish every string of
+the other input bits, even when these maps differ. Tracing the
+corresponding outputs kills every off-diagonal entry between distinct
+control strings. The exact retained density is consequently
+\[
+ \rho_{y,S}=\sum_{c\in\mathbb F_2^3}p_c X^c\tau X^c .
+\]
+The distribution is the XOR of the computational readings on the
+other replicas. Replica \(j\ne r\) contributes on the subset
+\(D_j=\{w\in W:(v_w)_j=1\}\). The readings are independent across
+replicas by the tensor product of their full passing densities.
+Within a replica no independence of the three old wires is assumed.
+
+Choose \(j\) with \(D_j\ne\varnothing\). Its complete passing density
+has rank at least half the Hilbert dimension. A partial trace over
+dimension \(d\) reduces rank by at most a factor \(d\), because the
+original support lies in the reduced support times the traced space.
+For two controlled wires this gives rank at least two, and for three
+at least four. A positive matrix of rank \(t\) has at least \(t\)
+positive diagonal entries. For one controlled wire the extra premise
+excludes a deterministic pin. A selected \(k\)-wire rank-one row
+including that wire, \(k\ge2\), has passing marginal
+\[
+ \frac{2^{k-1}\Id-\tr_{\rm other}(\ket v\bra v)}{2^k-1}
+ \ \ge\ \frac{2^{k-1}-1}{2^k-1}\Id>0 .
+\]
+A disjoint or null row leaves this wire maximally mixed.
+
+Fix positive-probability choices at every other contributing replica.
+One or two controlled wires now give two shifts differing on a nonempty
+proper subset of \(W\). Three controlled wires give at least four
+distinct shifts. The two-point supports of \(X^c\ket g\) and
+\(X^{c'}\ket g\) can coincide only if \(c+c'\) equals \(000\) or
+\(111\). Thus in every case two positive shifts give different kernel
+lines. Their intersection is zero. Positivity of every summand makes
+\(\rho_{y,S}\) positive definite. This argument includes equal-magnitude
+coefficients and complex phases. For identical mixers all nonempty
+\(D_j\) have three wires, so a one-wire pin elsewhere causes no problem.
+
+Conversely, if an input coordinate is isolated simultaneously on an
+allowed triple, put its exception there and null rows elsewhere.
+The transformed rejection is itself a three-site projector annihilating
+the tuple passing space and has shadow cost \(|\alpha|^2\). This proves
+necessity for the universal class.
+\end{proof}
+
+
+\notehead{Why the one-wire condition matters for unequal mixers}
+For \(R=4\) use inputs \(0,1,2,3\), with
+\[
+ A=\begin{pmatrix}1&0&0\\1&1&0\\1&1&1\end{pmatrix},\qquad
+ F_w=\begin{pmatrix}A&0\\e_{w-1}^{\top}&1\end{pmatrix}
+ \quad(w=1,2,3).
+\]
+No matrix has an isolated coordinate. With baseline \(000\), put the
+exception in copy 3. In copy \(w-1\) select the rejection \(\ket1\bra1\)
+on wire \(w\). The three controls are fixed at zero, so the retained
+output-3 triple has passing density \((\Id-\ket g\bra g)/7\).
+The local rejection \(\ket g\bra g\) detects the baseline. The literal
+C693 catalogue excludes these one-wire pins on exceptional triples.
+
+\boxnote{\textbf{The actual-source consequence.}
+For the polar matrix the only unit column is the top index, whose row
+is all ones. No coordinate is isolated. C762 supplies exactly the
+allowed exceptions, and hence every positive three-site check that
+accepts its tuple's full passing space kills the same \(\chi_a\).
+This holds for all tuple laws, repeated labels, collisions and all
+nonnegative prices of positive total mass. In particular the unmodified
+C729 law in C761 gives a returned minimum of zero. On a C693 NO
+instance of floor \(b>0\), it also gives
+\(z\ge64b/(5/4+64b)>0\). The proposed lower return fails on the
+specified source itself.}
+
+\subsection{What survives positive tolerance}
+
+\pin{C766 \quad R7 and G19}
+
+Retain the preceding three-site inclusion hypotheses for $\chi_a$,
+with $R=64$. Assume the nonnull rows are rank one on one to three sites.
+Exclude a
+zero-site identity with empty passing space. Suppose \(D_0\) clears the
+real and imaginary parts of every input projector entry. For a chosen
+\(k\)-site row, the normalized passing state
+\((\Id-P)/(2^k-1)\) has real Hermitian-Pauli expectations of denominator
+dividing \((2^k-1)D_0\). Since \(2^k-1\) is \(1,3\) or \(7\), a common
+denominator is \(21D_0\). Null rows and free wires contribute zero or
+one. After the 64-copy Pauli pullback and inversion on at most three
+retained qubits,
+\[
+ D=8(21D_0)^{64}
+\]
+clears the Gaussian rational entries of every \(\rho_{y,S}\).
+
+For a marginal of rank \(t\ge1\), the product of its nonzero
+eigenvalues is the sum of its principal \(t\)-row minors. This is a
+positive integer multiple of \(D^{-t}\). Every eigenvalue is at most
+one, so the smallest positive one is at least \(D^{-8}\). This also
+covers a singular marginal whose full determinant vanishes. The support
+inclusion proved above yields
+\[
+ \rho_{y,S}\ge D^{-8}\ket{\chi_{a,S}}\bra{\chi_{a,S}}.
+\]
+For positive local checks \(K_i\) assigned to tuples \(y(i)\), with
+prices \(w_i\) and \(W=\sum_iw_i>0\), it follows that
+\[
+ E_{\chi_a}
+ \le D^8 L,\qquad
+ L=\frac1W\sum_i w_i\tr(K_i\rho_{y(i),S_i}).
+\]
+A uniform bound on all passing vectors implies the same bound on the
+average. Low cost on one honest history alone does not. For a fixed
+alphabet \(D^8\) is constant in the instance length, so \(L=o(b)\)
+forces \(E_{\chi_a}=o(b)\). With growing denominators the numerical
+inequality retains the displayed dependence. The argument leaves
+open checks that use joint constraints from different tuples, several
+rows per copy, new auxiliary restrictions or more general unitaries.
+
+\subsection{Separate sampling results for collisions}
+
+\tagline{C767--C768 \quad Two specified modifications of the tuple law}
+
+The preceding common-zero argument needs neither modification in this
+section. The refinements answer a separate question about controlling
+overlap while retaining exact marginals and the covariance comparison.
+Here \(S_i\) is the \emph{old} support of label \(i\), of size at most
+\(k\), and at most \(\Delta\) labels use any one site.
+
+\notehead{One exact cost, C767}
+Put
+\[
+ C(y)=\sum_{r<s}|S_{y_r}\cap S_{y_s}|.
+\]
+An incidence indicator on one coordinate is affine in the
+constant-augmented C729 label indicators \(x\). Thus \(C(y)\) is
+linear in \(x(y)x(y)^{\top}\). The initial C729 law preserves
+that full second moment exactly. Add \(C\) to the affine equalities
+in the final C728 v2 thinning. Its integer value is bounded by
+\(k\binom R2\), so the support threshold changes by an absolute
+constant and the rational polynomial-bit construction keeps
+\(O_R(m)\) tuples. The resulting law has
+\[
+ \begin{aligned}
+ \Pr(C\ge1)
+ &\le \E C
+ =\binom R2\sum_v\left(\sum_{i:v\in S_i}\mu_i\right)^2\\
+ &\le\binom R2 k\Delta\sum_i\mu_i^2
+ \le\binom R2 k\Delta\max_i\mu_i .
+ \end{aligned}
+\]
+The equality is the additional exact cost. A covariance sandwich
+only bounds a second moment, and does not prescribe this equality.
+
+On the C693 source, disjoint tuples alone already yield a zero on
+\(\chi_a\) through locality 44. Charging a whole collision tuple its
+C761 price gives at most
+\((17/128)\binom{64}{2}3\Delta V/P\), where \(V/P\) is the maximum
+printed price divided by the actual printed mass. For fixed compiler
+order \(p\ge2\) the inherited estimate
+\(V/P\le\plog(2N)/N^3\) gives \(o(b)\). At \(p_0=1\) this estimate
+has only \(N^{-2}\) up to logarithms, so the price argument alone is
+insufficient. The cap-three conclusion at that order follows from the
+arbitrary-tuple proof above.
+
+\notehead{A law with no collisions, C768}
+Let the label graph have closed neighborhoods of size at most \(D\).
+Take fixed \(R\ge2\), \(h=\max_i\mu_i\) and suppose
+\[
+ Q=\binom R2 D h\le\frac1{48R}.
+\]
+A collision means equality of two labels or adjacency in the graph.
+Starting from the product law, its probability \(q\) is at most \(Q\)
+by a union bound. The same bound holds after conditioning one
+coordinate on any label. Indeed each pair involving that coordinate
+sees mass at most \(Dh\), and other pairs remain independent.
+
+Let \(P_0\) be the product law conditioned on no collision and \(\nu\)
+its common marginal. The conditional bound gives
+\(1-Q\le\nu_i/\mu_i\le1/(1-Q)\). To restore the marginal exactly set
+\[
+ \lambda=\frac{\mu-(1-2Q)\nu}{2Q}.
+\]
+Then \(\lambda\) has mass one and
+\(1/[2(1-Q)]\le\lambda_i/\mu_i\le3/2-Q\). In particular
+\(R\lambda_i\le1/D\).
+
+For completeness, any nonnegative vector \(y\) with entries at most
+\(1/D\) and sum \(R\) is a convex combination of incidence vectors of
+independent sets of size exactly \(R\). Given arbitrary real weights
+\(a_i\), repeatedly choose a largest remaining weight \(a_{v_t}\)
+and delete its closed neighborhood among the remaining labels.
+There are at least \(RD\) labels to begin with. Each of the \(R\)
+deleted blocks has \(y\)-mass \(\beta_t\le1\). Leftover labels have
+weight at most \(a_{v_R}\), and hence
+\[
+ a\cdot y\le \sum_t\beta_t a_{v_t}+
+    (R-\textstyle\sum_t\beta_t)a_{v_R}\le\sum_t a_{v_t}.
+\]
+The second difference is
+\(\sum_t(1-\beta_t)(a_{v_t}-a_{v_R})\ge0\), valid also for signed
+weights. Separation proves the convex-hull assertion.
+
+Apply it to \(y=R\lambda\). Enumerate candidate sets and solve the
+rational incidence linear program, permissible for fixed \(R\).
+Randomly order the resulting independent set to obtain a law \(P_1\)
+of marginal \(\lambda\). The mixture
+\(P_*=(1-2Q)P_0+2QP_1\) is collision-free with exact marginal \(\mu\).
+
+For observations \(f_r\) with values in a common Hilbert space and mean zero under \(\mu\), write
+\(T=\sum_r f_r(Y_r)\) and \(V=\sum_r\E_\mu\norm{f_r}^2\).
+The product expectation of \(\norm T^2\) is \(V\). The contribution
+of collisions is at most \(RQV\), by Cauchy--Schwarz and the conditional
+bound. Thus
+\[
+ (1-RQ)V\le\E_{P_0}\norm T^2\le V/(1-Q),\qquad
+ \E_{P_1}\norm T^2\le(3/2)RV .
+\]
+The mixture lies between \((1-3RQ)V\) and \((1+3RQ)V\).
+The constant-augmented second moment therefore lies between
+\(15/16\) and \(17/16\) times the independent one, since the marginal
+equalities remove the cross terms with constants. Thin this explicit
+law by C728 v2 at \(1/16\) preserving the marginals. The final factors
+\(225/256,289/256\) lie within \(3/4,5/4\). No forbidden tuple is added.
+The retained support is \(O_R(m)\), although enumeration can take
+order \(m^R\) before thinning.
+
+For actual three-local supports take \(D=3\Delta\). At \(p_0=1\)
+the maximum normalized price tends to zero, so the condition holds
+eventually for the fixed source occurrence bound. A return can
+change this condition and must be checked again. Neither modification
+is needed to run the original C761 experiment.
+
+\subsection{A paid implication from three clock rows}
+
+\tagline{C769 \quad Joint processing detects the shadow}
+
+There is a short joint test that does detect \(\chi_a\). Take the
+first triplet \(x_1x_2x_3\) and the next two bits \(y_1y_2\) of
+one native clock. Let \(P_g\) be its first rejection along
+\((4\ket{100}-3\ket{011})/5\), \(P_h\) the boundary rejection along
+\((4\ket{100}-5\ket{011})/\sqrt{41}\) on \(x_3y_1y_2\), and \(P_d\)
+the \(010\) rejection on \(x_1x_2x_3\). Put
+\[
+ B=P_g+P_h+P_d,\qquad Q=\ket{10000}\bra{10000}.
+\]
+Then the sharp order inequality is
+\[
+                    Q\ \le\ \frac{497}{128}B .
+\]
+
+To see this, the span of \(u=\ket{10000}\), \(v=\ket{01100}\) and
+\(w=\ket{01011}\) reduces each projector. Within it the three rejection
+lines have unit directions
+\[
+ l_1=(4u-3v)/5,\qquad l_2=(4v-5w)/\sqrt{41},\qquad l_3=w .
+\]
+Expanding \(u=(5/4)l_1+(3\sqrt{41}/16)l_2+(15/16)l_3\) and applying
+Cauchy--Schwarz gives the constant
+\(25/16+369/256+225/256=497/128\). The lines are independent, so
+\(B^{-1}u\) within this span attains equality. Outside it \(Q=0\).
+
+The equal native format prices survive the common rounding. For price
+\(r_c\) on each of the three rows, add \(Q\) at price \(128r_c/497\).
+Selecting the first boundary once per clock avoids reusing an original
+charge, and on the raw operators and actual masses one obtains
+\[
+ H\le H_{\rm aug}\le2H,\qquad
+ W_{\rm aug}=W+\frac{128}{497}\sum_c r_c .
+\]
+The test is a product of five computational pins. Encoded at input
+replica zero its five \(Z\) supports remain at output zero. It vanishes
+on the joint passing space of those three rows and has shadow energy
+one. It uses five sites and three simultaneous constraints, so it lies
+outside the three-site, one-row-per-copy theorem.
+
+The earlier C756 traversal annihilates all the source format rows.
+The sharp inequality implies that it also annihilates every added
+\(Q\). Its raw terminal cost consequently stays unchanged while the
+divisor increases. This example separates successful detection of one
+countertrial from the minimum-energy lower bound needed for amplification.
+

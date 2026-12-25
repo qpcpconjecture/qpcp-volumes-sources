@@ -1,0 +1,545 @@
+\clearpage
+\section[Sampling empirical pair tests]{Sampling the empirical discrepancies on complete copies}
+\label{sec:pairs-windows}
+
+Take $M\ge1$ sign requests $P_e$ of either color, rational targets
+$v_e\in[-1,1]$ and rational inverse-polynomial $0<\nu\le1$ as in C574.
+All $b$ complete copies are present for both measurements. Fixing a
+word in the basis of color $C$, write $Y_e$ for the mean of sign $e$
+across all copies and put
+\[
+ d_e=\tfrac12|Y_e-v_e|\quad(e\in C),\qquad
+ d_e=0\quad(e\notin C),\qquad D_C=M^{-1}\sum_e d_e .
+\]
+In this section a test can inspect many pairs. A row is specified by
+a deterministic polynomial-size Boolean rule in one physical basis.
+We count its addressed qubits and print every seed as an actual row.
+This gives neither fixed arity nor polynomial dense tables.
+
+Denote by $T_C$ the mean rejection operator among all printed rows
+of color $C$. We will prove in each construction that
+\begin{equation}
+ T_C\ge(31/32)\mathbf1_{\{D_C>\nu/8\}}
+ \label{eq:pairs-slot-major}
+\end{equation}
+pointwise on its words. The two color lists have equal mass. On
+$\NO$, C574 then gives
+\[
+ \frac{T_X+T_Z}{2}\ge\frac{31}{64}
+       (1-e^{-bM\nu^{3/2}/(2r)})I,
+\]
+where $1\le r\le M$ is the C574 cross-incidence bound. Both choices
+below give a lower bound above $2/5$. The low spaces for
+$T_C\le1/16$ are contained in the original empirical low spaces, so
+their overlap is at most $3/4$. On $\YES$ it suffices to exhibit one
+common trial with expectations at most $2^{-21}$ per color. At the
+cut $1/1024$ each discarded probability is then at most $2^{-11}$
+by Markov's inequality, and the two low spaces have overlap at least
+$1-2^{-10}\ge255/256$ by the two-projection Gram bound.
+
+\subsection{Choosing the edges}
+
+Both constructions use the same geometric sequence. Let
+\[
+ t_j=2^j\nu/16,\qquad 0\le j\le J=\lfloor\log_2(16/\nu)\rfloor,
+ \qquad K_j=1024\cdot2^j,\qquad K=\sum_{j=0}^J K_j\le32768/\nu .
+\]
+A slot at scale $j$ will observe a single chosen edge several times,
+or do nothing if the chosen edge has the other color. Take $q$ to be
+the smallest power of two at least $\max(2M,K)$. Assign distinct
+elements of the field with $q$ elements to all slots. Apply an affine
+map to those elements, retaining all $q^2$ choices including zero
+slope. Read each image as a binary integer reduced modulo $M$ to
+select the edge. For uniform choice of the map the addresses are
+pairwise independent. Each edge has probability between $1/(2M)$
+and $2/M$ at each slot.
+
+For clarity, the binary fields here and below can be generated in
+time polynomial in their orders. In degree $j$ enumerate monic
+polynomials over the two-element field and test for divisors through
+degree $\lfloor j/2\rfloor$. For existence, the $2^j$ distinct roots
+of $z^{2^j}-z$ in a splitting field form a field. Its nonzero elements
+contain one of order their exponent by combining maximal prime-power
+orders. The root bound for the exponent equation shows that order
+is $2^j-1$, giving an element of degree $j$.
+
+On a high word $D_C>\nu/8$, entries below $t_0$ contribute at most
+$\nu/16$. Let $p_j$ be the fraction of all edges with $d_e\ge t_j$.
+Binning the rest in $[t_j,2t_j)$ gives
+\[
+ \nu/16<\sum_j 2t_jp_j,\qquad \sum_j 2^jp_j>1/2 .
+\]
+Thus the number of slots having true discrepancy at least their own
+$t_j$ has expectation greater than $256$ and variance at most its
+expectation. It is nonzero with probability at least $1-1/256$.
+We can select the first such slot for the analysis before sampling
+copy positions. We need no way to identify that slot in the generator.
+
+\subsection{One pair from each fresh copy (C603)}
+
+Allocate $n_j=\lceil128(j+1)/t_j^2\rceil$ distinct copy positions to
+each slot of scale $j$, without reusing any position in the row.
+Let $b$ be the smallest power of two at least $\sum_j K_j n_j$.
+Then
+\[
+ 2^{25}\le b\nu^2
+ \le 2\left(2^{25}\sum_{j\ge0}(j+1)2^{-j}+32768\right).
+\]
+Independently of the edge map use every affine permutation of the
+field of size $b$ on the allocated positions. Here the slope must
+be nonzero. A nondummy slot rejects if its sample mean sign differs
+from the target in absolute value by at least $t_j$. The row rejects
+if any slot rejects. Each of the $2q^2b(b-1)$ occurrences has unit
+price, even for identical or empty tests. The physical support per
+row is at most $2b$ qubits. Unused positions carry identities.
+
+On any fixed word the sampled positions in a given slot are
+pairwise uniform without replacement. The covariance of distinct
+signs drawn this way is minus the population variance divided by
+$b-1$. The variance of the sampled mean about its full-column value
+is therefore at most $1/n_j$. Failing to reject at a selected slot
+with $d_e\ge t_j$ requires a sampling error of at least $t_j$, with
+probability at most $1/128$. The product
+$(1-1/256)(1-1/128)>31/32$ proves
+\eqref{eq:pairs-slot-major}.
+
+On the product of copies of a realizing state each nondummy slot
+has independent signs of the right mean. The same holds in the
+C577 reference experiment with fresh independent target pairs,
+even without a common realization. A sign average has tail at
+$t_j$ at most $2e^{-n_jt_j^2/2}$ by the centered exponential
+moment bound for a range of length two. Indeed the log moment
+function has second derivative a tilted variance at most one.
+Summing over slots bounds each row cost by
+\[
+ \sum_{j\ge0} 2048\cdot2^j e^{-64(j+1)}
+  =\frac{2048e^{-64}}{1-2e^{-64}}<2^{-60}.
+\]
+This establishes the stated mean and overlap bounds. It uses
+$O(\nu^{-2})$ fresh pairs per row, the upper side of the matching
+observation tradeoff on the C605 family. The restriction to one
+edge per copy is specific to this construction.
+
+\subsection{Reusing a copy for several edges (C611)}
+
+Let $b$ be any power of two at least
+\[
+ 2^{160}\min\{\nu^{-2},\sqrt M\,\nu^{-3/2}\}.
+\]
+We first check the two estimates needed on the full copies.
+For $\NO$ the C574 exponent is sufficient because
+$b\nu^{3/2}\ge2^{160}$. For $\YES$ we require one state with
+$\E D_C\le 2^{-81}\nu$ for each color. If $M\nu>1$, independent
+copies give root mean square error at most $1/\sqrt b\le2^{-80}\nu$
+in each sign. Otherwise set $R=\lceil2^{40}/\sqrt{M\nu}\rceil$.
+The C610 guard $b\ge2MR+1$ holds and its bound on empirical sign
+error is
+\[
+ 4/\sqrt{bR}+8MR/b\le2^{-80}\nu .
+\]
+Averaging the half errors proves the desired estimate. The sampling
+argument below only needs these two estimates, so the alternative
+copy choice from C616 also applies with its own proof of them.
+
+Use the same slot counts and edge maps as before. Set
+\[
+ n_j=\lceil2^{16}/t_j^2\rceil,\qquad k_j=41+2j .
+\]
+If $b\le k_jn_j$, read the entire column at a nondummy slot.
+Otherwise take $k_j$ rounds with $n_j$ observations in each.
+One round rejects if the absolute difference between its observed
+mean sign and the target is at least $t_j$. Use a strict majority
+of the rounds, or the same threshold on the exact full column if
+read directly. A row rejects on any rejecting slot.
+
+At each scale with sampled columns distribute the $K_jn_j$
+requests of a round in slot order cyclically among the $b$ copy
+positions, reserving positions for dummies. There are no repeats
+within one slot of that round. Apply a common permutation to the
+positions. Its seed consists of two field symbols giving slope and
+shift, changing a zero slope to one. Under a uniform seed the
+probability of any event is at most twice its probability under the
+uniform nonsingular affine law. Thus on a fixed word at a fixed
+slot, the probability of sampling error at least $t_j/2$ in the
+sign mean is at most
+\[
+ 8/(n_jt_j^2)\le1/8192.
+\]
+
+\paragraph{A short seed for all rounds.}
+Index the $b^2$ seeds by the square torus of side $b$ using their
+binary labels. Use the lazy walk of XXXIV C516 and C569. Its
+sixteen equally likely choices are the four maps
+\[
+ (x,y)\longmapsto
+ (x+2y,y),\quad(x,y+2x),\quad(x+2y+1,y),\quad(x,y+2x+1)
+\]
+modulo $b$, their inverses and eight identity choices. The first
+eight permutations have nonconstant adjacency upper bound
+$5\sqrt2$ by Hoory, Linial and Wigderson, Construction 8.1 and
+Theorem 8.2. The lower bound $-8$ follows from unitarity. Hence the
+lazy walk has nonconstant spectrum in $[0,19/20]$. Use its
+$256$th power, with $d=16^{256}$ path labels per step and
+nonconstant norm below $1/4096$. Start uniformly, use the first
+$k_j$ positions of this same walk at every sampled scale, and
+enumerate the entire walk independently of edge maps. The printed
+mass is
+\[
+ 2q^2 b^2 d^{\,k_J-1}
+\]
+including all duplicates, nulls and unused walk steps. Since
+$J=O(\log(2/\nu))$, the list generation and word evaluations take
+polynomial time in $b,M$ and input bit length.
+
+Fix a word and the edge addresses. For a specified slot consider
+any $\ell=\lceil k_j/2\rceil$ bad round positions. Each bad-set
+projection cuts a fraction at most $1/8192$ from the uniform
+law in the sense that its range consists of functions supported
+on that fraction of seeds. Between successive bad positions the
+walk power compressed between the corresponding bad-set projections
+has norm at most $1/8192+1/4096\le1/1024$. This follows by splitting
+off the projection onto constants and using the bound on each
+set's uniform mass. The endpoint vectors cost at most one. The
+probability that at least half the rounds have such a sampling
+error is at most
+\[
+ 2^{k_j}(1/1024)^{\ell-1}\le2^{-4k_j+5}.
+\]
+Summing over the $K_j$ slots and all scales gives total probability
+below $2^{-140}$. This bound conditions on the entire word before
+drawing the walk. No independence of the signs in the trial state
+has been used.
+
+\paragraph{Pointwise comparison and support.}
+Outside that bad event every slot with $d_e\ge t_j$ rejects.
+Conversely any rejecting slot must have $d_e\ge t_j/4$.
+The high-word address estimate gives
+\eqref{eq:pairs-slot-major}. For an arbitrary word, summing address
+probabilities gives the upper estimate
+\[
+ T_C(\text{word})\le2^{-140}+
+  \frac2M\sum_e\sum_{j:t_j\le4d_e}1024\cdot 2^j
+ \le2^{-140}+2^{18}D_C/\nu .
+\]
+Averaging in the common trial makes this less than $2^{-21}$
+per color. All claims about the two means and low spaces now
+follow on the actual emitted registers.
+
+There are at most $Mb$ distinct addressed pairs in a row, and also
+at most
+\[
+ S=\sum_j K_j\min(b,k_j n_j)
+    \le C\sum_j 2^j\min\{b,(j+1)4^{-j}\nu^{-2}\}
+\]
+for an absolute $C$. Using the second summand inside the minimum
+gives $O(\nu^{-2})$. Replacing $j+1$ by $J+1$ and splitting the
+geometric sums at $2^j\approx\sqrt{(J+1)/b}/\nu$ gives
+$O(\sqrt{b(J+1)}/\nu)$, also when the split is outside the range.
+There are at most two qubits per pair. Within one copy the cyclic
+assignment costs at most $S/b+\sum_j k_j$ distinct edges, and in
+any case at most $M$. This gives the per-copy bound
+\[
+ O\left(1+\log^2(2/\nu)+
+ \min\left\{M,\frac1{b\nu^2},
+                 \frac{\sqrt{\log(2/\nu)}}{\nu\sqrt b}\right\}\right).
+\]
+For $M\nu\le1$ at the shortest allowed power of two, the full
+support bound becomes
+\[
+ O\left(\min\left\{M^{3/2}\nu^{-3/2},\
+         M^{1/4}\nu^{-7/4}\sqrt{\log(2/\nu)},\
+         \nu^{-2}\right\}\right).
+\]
+On both C605 and C609 at fixed order $p$, $M\nu$ decays as a
+fixed negative power, so this is $o_p(\nu^{-2})$. Repeated queries
+to different edges of the same copy are what place this construction
+outside the fresh-pair restriction.
+
+\clearpage
+\section[Joint spectral windows]{Spectral windows from two double commutators}
+\label{sec:pairs-commutator}
+
+For a physical energy list we can ask directly for compatible
+intervals of its two partial sums. This removes the need to estimate
+every individual expectation. The two centers will be classical
+variables shared by the tests. We first prove the comparison that
+allows such variables on the full space.
+
+\begin{theorem}[C620, spectral comparison]
+Let $A,B$ be finite Hermitian matrices and write
+\[
+ E=\lambda_{\min}(A+B),\qquad
+ K=\max\{\norm{[A,[A,B]]},\norm{[B,[B,A]]}\}.
+\]
+For every $\delta>0$ there are a real $x$ and one unit vector
+$\psi$ supported on $|A-xI|\le\delta$ with
+\[
+ \Pr_\psi\{|B-(E-x)I|>2\delta\}\le 2^{14}K/\delta^3 .
+\]
+Conversely, for $x+z\le E-h$ and $h>0$,
+\[
+ \norm{\mathbf1_{\{A\le x\}}\mathbf1_{\{B\le z\}}}^2
+ \le 16K/h^3 .
+\]
+\end{theorem}
+
+\begin{proof}
+Put $H_0=A+B-EI\ge0$. For $C=A$ or $B$ and any unit vector
+$\xi$, let $h_C(t)=\langle e^{itC}\xi,H_0e^{itC}\xi\rangle$.
+The second derivative involves the conjugate of
+$-[C,[C,H_0]]$, so $|h_C''(t)|\le K$. The quadratic upper bound
+$h_C(0)+th_C'(0)+Kt^2/2$ must itself be nonnegative on the
+whole real line. Its discriminant therefore gives
+\begin{equation}
+ |h_C'(0)|\le\sqrt{2K h_C(0)},\qquad
+ h_C(t)\le\left(\sqrt{h_C(0)}+\sqrt{K/2}\,|t|\right)^2 .
+ \label{eq:pairs-rotated-energy}
+\end{equation}
+At $K=0$ the nonnegative affine function is constant.
+
+\paragraph{Choosing a translated filter.}
+Let $\phi$ be a unit ground vector and set
+\[
+ f(u)=\sqrt{3/(2\delta)}\,\max(0,1-|u|/\delta),
+ \qquad \xi_x=f(A-xI)\phi .
+\]
+The squared integrals of $f$ and its piecewise derivative are one
+and $3/\delta^2$ respectively. Use the Fourier transform
+$\widehat f(t)=\int f(u)e^{-itu}\,du$ with inverse factor $1/(2\pi)$.
+Then
+\[
+ \begin{aligned}
+ \int\norm{\xi_x}^2\,dx &=1,\\
+ \int\langle\xi_x,H_0\xi_x\rangle\,dx
+    &=\frac1{2\pi}\int |\widehat f(t)|^2
+      \langle e^{itA}\phi,H_0e^{itA}\phi\rangle\,dt
+      \le\frac{3K}{2\delta^2}.
+ \end{aligned}
+\]
+The second identity follows by diagonalizing $A$ and applying
+Parseval in $x$ to $H_0^{1/2}\xi_x$. The sign of $t$ can be reversed
+because $|\widehat f|^2$ is even. For the inequality use
+\eqref{eq:pairs-rotated-energy} on $\phi$ and Parseval for $f'$.
+Averaging against $\norm{\xi_x}^2\,dx$ gives an $x$ with $\xi_x$
+nonzero and normalized vector $\psi=\xi_x/\norm{\xi_x}$ of energy
+$\epsilon=\langle\psi,H_0\psi\rangle\le2K/\delta^2$. When $K=0$
+the energy is zero almost everywhere for this law. The tent support
+gives the exact first interval.
+
+\paragraph{The second interval on the same state.}
+Set $A'=EI-A$, so $B-A'=H_0$. Integrating the derivative of the
+two propagators gives
+\[
+ e^{itB}-e^{itA'}=i\int_0^t e^{i(t-s)B}H_0 e^{isA'}\,ds .
+\]
+Evaluate this identity on $\psi$. Apply Cauchy--Schwarz to the two
+$H_0^{1/2}$ factors. The vector $e^{isA'}\psi$ differs from
+$e^{-isA}\psi$ by a phase, so \eqref{eq:pairs-rotated-energy} applies
+on both sides. For either sign of $t$,
+\begin{equation}
+ \left|\langle e^{itB}-e^{itA'}\rangle_\psi\right|
+ \le |t|(\sqrt\epsilon+\sqrt{K/2}|t|)^2
+ \le 2\epsilon|t|+K|t|^3.
+ \label{eq:pairs-duhamel}
+\end{equation}
+
+Let $u$ be the uniform probability density on
+$[-\delta/8,\delta/8]$ and $g$ the convolution of the indicator of
+$[-3\delta/2,3\delta/2]$ with four copies of $u$. Then $0\le g\le1$,
+$g$ equals one on $[-\delta,\delta]$ and is supported on
+$[-2\delta,2\delta]$. Its five interval factors give
+$|\widehat g(t)|\le3\delta\min(1,(8/(\delta|t|))^5)$. Splitting
+the integral at $8/\delta$ yields, for $j=1,3$,
+\[
+ \frac1{2\pi}\int|\widehat g(t)||t|^j\,dt
+ \le \frac{3\delta}{\pi}(8/\delta)^{j+1}
+ \left(\frac1{j+1}+\frac1{4-j}\right).
+\]
+These bounds are at most $64/\delta$ and $8192/\delta^3$
+respectively. The vector $\psi$ lies on the plateau of
+$g(A'-(E-x)I)$. Apply Fourier inversion at the common center $E-x$
+and use \eqref{eq:pairs-duhamel}. This gives
+\[
+ 1-\langle g(B-(E-x)I)\rangle_\psi
+ \le 128\epsilon/\delta+8192K/\delta^3
+ \le 2^{14}K/\delta^3 .
+\]
+The left side dominates the probability outside the second interval.
+
+\paragraph{Low half-lines below the minimum.}
+Set $w=h/2$. Take a continuous cutoff $f_0$ equal to one up through
+$x$, zero from $x+w$ onward, with $-f_0'$ the convolution of two
+uniform densities on $[0,w/2]$ translated to start at $x$.
+Parseval on one such uniform density gives
+\[
+ \frac1{2\pi}\int|\widehat{f_0'}(t)|\,dt=2/w .
+\]
+For $F=f_0(A)$, integrate Fourier inversion of $f_0'$ from zero to
+the scalar argument. The resulting formula for $F-f_0(0)I$ uses
+$(e^{itA}-I)/(it)$. Integrating the unitary derivative shows
+$\norm{[e^{itA},Y]}\le|t|\norm{[A,Y]}$, hence
+$\norm{[F,Y]}\le(2/w)\norm{[A,Y]}$. Applying this twice with
+$[A,[F,B]]=[F,[A,B]]$ gives
+\[
+ \norm{[F,[F,B]]}\le4K/w^2 .
+\]
+
+Let $Q=\mathbf1_{\{B\le z\}}$, $P=\mathbf1_{\{A\le x\}}$.
+An empty range gives zero overlap. Otherwise
+\[
+ (h-w)F^2\le F(EI-zI-A)F\le F(B-zI)F
+ =\tfrac12\{F^2,B-zI\}-\tfrac12[F,[F,B]],
+\]
+where $\{R,S\}=RS+SR$. Compress to $Q$ and choose a top unit
+eigenvector of $QF^2Q$ on its range. Because $Q$ commutes with $B$,
+the half-anticommutator has expectation
+$\norm{QF^2Q}\langle B-zI\rangle\le0$ on this vector. This sign is
+needed only in that expectation. Thus
+$(h-w)\norm{QF^2Q}\le2K/w^2$. Since $F^2\ge P$,
+\[
+ \norm{PQ}^2=\norm{QPQ}\le\norm{QF^2Q}\le16K/h^3 .
+\]
+This also controls any two subprojections of the respective low
+half-lines.
+\end{proof}
+
+\subsection{Two unit-price interval tests}
+
+Apply C620 to a list $H=\sum_{i=1}^m p_i h_i=A+B$, with
+$0\le h_i\le I$, $\sum_i p_i=1$, $p_i\ge0$. Here $A$ and $B$ are
+the two color sums and terms within each color commute. For
+$0\le a<a+\gamma\le1$ use
+\[
+ \tau=\max\left\{\frac1m,\ \max_i
+          \sum_{j:[h_i,h_j]\ne0}p_j\right\},\qquad
+ b=\lceil 2^{25}\tau\gamma^{-3/2}\rceil .
+\]
+A known upper bound on $\tau$ also suffices in the copy choice.
+For each term of $B$, the terms of $A$ commuting with it can be
+dropped from both commutators because they also commute with the
+retained part of $A$. That part has norm at most $\tau$. The two
+commutators therefore cost at most $4\tau^2$ before multiplying
+by the term price. Summing and interchanging colors shows that
+$K\le4\tau^2$. Put
+\[
+ A_b=b^{-1}\sum_{j=1}^b A^{(j)},\qquad
+ B_b=b^{-1}\sum_{j=1}^b B^{(j)} .
+\]
+Their sum still has minimum $E$. Only triples with all three
+indices equal survive in the nested commutators. The new constant
+therefore satisfies
+\begin{equation}
+ K_b\le4\tau^2/b^2\le2^{-48}\gamma^3 .
+ \label{eq:pairs-window-copy}
+\end{equation}
+
+\paragraph{Actual labels.}
+Set $\delta=\gamma/16$, $n=\lceil1/\delta\rceil$ and
+$\ell=\lceil\log_2(4n+1)\rceil$. Supply one common pair of
+$\ell$-bit words. In each word the first $4n+1$ labels in order
+represent $j/n$ for $-2n\le j\le2n$. If either label is out of
+range or their sum exceeds $a+2\delta$, decode both values as
+zero. Write $\eta,\zeta$ for the decoded pair. The two unit-price
+rows reject outside the respective closed intervals
+\[
+ |A_b-\eta I|\le2\delta,\qquad |B_b-\zeta I|\le3\delta .
+\]
+Both read the labels in the same computational basis. The two
+data bases can differ. The total price is two even when a rejection
+is null. Every label is included, and each actual decoded pair
+satisfies the sum condition because $a\ge0$.
+
+\paragraph{Comparison at that price.}
+If $E\le a$, apply the first part of C620 on these copies.
+Since the first interval meets $[0,1]$, the center $x$ is in
+$[-\delta,1+\delta]$. Both $x$ and $E-x$ lie in $[-2,2]$.
+Round each to the nearest representable value, with error at
+most $\delta$. The resulting sum is at most $a+2\delta$, so the
+labels are valid. On the same vector the first row costs zero and
+the second costs at most $2^{14}K_b/\delta^3\le2^{-22}$.
+The normalized mean is therefore at most $2^{-23}$ and the
+accepting spaces have overlap at least $1-2^{-22}$.
+
+If $E\ge a+\gamma$, at any label the two upper endpoints sum to
+at most $a+7\delta\le E-\gamma/2$. The converse and
+\eqref{eq:pairs-window-copy} bound the squared overlap of the two
+accepting intervals by $16K_b/(\gamma/2)^3\le2^{-41}$.
+The tests are block diagonal in the common labels, so their
+accepting overlap on the full space is at most $2^{-20}$.
+The Gram estimate gives normalized minimum
+$(1-2^{-20})/2$ or larger, in particular at least $2/5$.
+This argument includes superpositions over inconsistent,
+out-of-range and ordinary labels, and empty accepting spaces.
+For the two single rejection projections their low spaces at both
+specified cuts are exactly the accepting spaces.
+
+\paragraph{Sign graphs.}
+For the actual one- and two-site sign rejections in C589 and C613
+the data rules are diagonal in the two indicated bases. A word
+evaluation computes the weighted sign rejections of its color,
+using the full original price denominator, averages over copies
+and compares with the decoded rational endpoints. There is no
+eigenvalue computation in the generator. Rational thresholds
+and prices at inverse-polynomial gap give polynomial bit cost,
+using a squared comparison for the ceiling in $b$. A conflict
+bound follows from the graph or from degree and maximum price.
+The two tests touch at most $2mb+2\ell$ qubits each after removal
+of unused vertices. They share the label basis, so a complementary
+basis change on \emph{all} sites would change this construction.
+For general matrices the comparison is spectral and makes no
+efficient implementation assertion.
+
+At fixed degree and fixed maximum-to-mean price ratio,
+$\tau=O(1/m)$. Thus $b=O(1+\gamma^{-3/2}/m)$ and, for
+$m=O(\gamma^{-3/2})$, each support is $O(\gamma^{-3/2})$.
+For C609 at fixed $p$, $m=\Theta_p(N)$ and
+$\gamma=\Theta_p(N^{-3-6/p})$, yielding
+\[
+ b=O_p(N^{7/2+9/p}),\qquad
+ 2mb+2\ell=O_p(N^{9/2+9/p}).
+\]
+In C613 the degree and price ratio are $N^{o(1)}$,
+$m=N^{1+o(1)}$ and $\gamma=N^{-3+o(1)}$. Thus
+$\tau=N^{-1+o(1)}$, $b=N^{7/2+o(1)}$ and the support is at most
+$N^{9/2+o(1)}$. These rates use the corresponding physical
+promises and $\tau$ bounds of the indicated orders.
+
+\subsection{Sharpness of the copy exponent for this interval rule}
+
+Consider the adjacent edges with
+\[
+ A=(I-X_1X_2)/4,\qquad B=(I-Z_2 Z_3)/4.
+\]
+The signs anticommute, so their sum squares to $2I$ and is traceless.
+Thus $E=(2-\sqrt2)/4$. Choose rational $a\in[E,E+\gamma]$ for
+small positive rational $\gamma$. This is a $\YES$ instance.
+Keep the preceding labels and intervals but take
+$b=o(\gamma^{-3/2})$. At every label,
+$\eta+\zeta\le E+\gamma+2\delta$. The centers in unnormalized
+sign-sum coordinates are $b(1-4\eta)$ and $b(1-4\zeta)$, with
+one of them at least $b/16$ for small enough $\gamma$. The
+halfwidths in these coordinates are $8b\delta$ and $12b\delta$.
+
+If $b\to\infty$, put $r'=\lceil6b\delta\rceil$.
+Then $r'+1=o(b^{1/3})$. Both windows fit in the corresponding
+intervals of halfwidth $2r'$. The C599 high-imbalance estimate,
+exchanging colors if necessary, bounds the overlap by a quantity
+tending uniformly to zero. This holds at every label.
+
+On bounded subsequences and for small $\gamma$, each interval
+contains at most one sign-sum value since consecutive values differ
+by two. The one with high center, when nonempty, contains a
+nonzero value. Suppose this value is $u$ for the first sum.
+Conjugation by the product of the second-edge signs across all
+copies exchanges its eigenspaces at $u$ and $-u$. That product acts
+as a scalar on the selected eigenspace of the second sum, because
+the sum determines the number of negative signs. For each unit
+vector in that eigenspace, its two projections onto the orthogonal
+first-sum spaces have equal squared norm, at most $1/2$ each. The same argument works with colors exchanged.
+
+Consequently the $\YES$ overlap has limsup at most $1/\sqrt2$,
+and tends to zero along any diverging sequence of these smaller
+copy counts. This example bounds the specific two-sided interval
+scheme on a synthetic graph. It leaves open other choices of
+spectral predicates and copy counts restricted to initialized
+images.

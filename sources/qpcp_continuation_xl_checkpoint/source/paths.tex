@@ -1,0 +1,101 @@
+\chapterx{Anchored paths}{A distance bound for memories that change cells}
+\tagline{C905\quad Second visits with path-dependent ownership}
+
+The distance between the two endpoints of a history can be zero even if a memory travels far between them. A second gate provides an intermediate point at which to test travel. For a fixed gate row, a memory can start near the gate or it can start far away. The first case is limited by how many jobs can start nearby and by the probability of seeing the gate. The second forces a large accumulated movement. Both charges can be made on the full graph of C901.
+
+\subsection{Which movements and visits count}
+
+Use all the hypotheses of C901, including those for any private extension, free checks and residuals. In each base graph take \(t\) jobs and \(K\ge1\) distinct marked second gate positions \(j\), with the same \(K\) on every graph. For each job these positions correspond to \(K\) distinct logical memory names. At any supported word each such memory is absent or occupies one physical cell. Cells are exclusive among these marked names across all jobs of the graph. The positions may depend arbitrarily on the complete word. Identifications in job \(b\)'s graph must preserve that job's marked locations, including absence.
+
+\notehead{Gate incidences}
+Designate oriented pre-to-post comparisons \((r,e,b,j)\) on the word pairs of C901. The pre-word must carry the memory. For fixed \(r,j\) its pre-cell lies in a fixed set \(T_{rj}\) of at most \(H\) cells across all these incidences. Each row designates at most \(J\) different positions, possibly for many jobs. Require the unconditional bound
+\[
+ \sum_{e\ \mathrm{designated\ for}\ b,j}t_{re}\le p_*
+                       \qquad\text{for each }r,b,j.
+\]
+The comparison may also move memories. A designated edge for a given job and position needs only one gate charge regardless of the direction in which the edge is used.
+
+\notehead{Anchors}
+Choose sets of cells \(S_{bj}\) with at most \(B\) jobs per cell for each fixed \(j\). On \emph{every} path from \(A_b\) to \(B_b\) in job \(b\)'s contracted graph and for each \(j\), require a forward designated crossing and a segment ending at its pre-word. Throughout this segment the memory is present, beginning in \(S_{bj}\). The segment may have zero edges. Its choice may depend on the whole path, and segments can overlap. An anchor can be a job's initial cell or a cell reached between visits. The condition requires no common route or common order of physical transfers.
+
+\notehead{Possible destinations}
+Count a move when a marked memory is present at both ends of a word pair and changes cell. Across all pairs of a row these changes may use at most \(F\) distinct unordered cell pairs. For one word pair \(e\), let \(n_e(x,y)\) count all changes across \(\{x,y\}\) in either direction over all jobs and names. In each graph separately define
+\[
+ q_{xy}=\max_r\sum_e t_{re}\,n_e(x,y),\qquad
+ A=\max\left\{1,\ \max_{\text{graphs},\,x}\sum_{y\ne x}q_{xy}\right\}.
+\]
+The row maximum in \(q_{xy}\) is over that graph. The order matters. A different row may supply the maximum for each destination. Take \(F,J,H,B\) to be positive integer bounds.
+
+\begin{theorem}[C905]
+Under these hypotheses, for every \(R>0\) one simultaneous C901 trial has cost on each tested row at most
+\[
+ \frac{\pi^2}{4}\frac{C_R}{(KR)^2},\qquad
+ C_R=(2F+J)\left[4F\log_2^2(2A)+2JHB\,2^R p_* R^2\right].
+\]
+With a uniform residual upper \(U\), a raw floor \(b_{\rm raw}>U\) requires tested price at least
+\[
+             \frac{4}{\pi^2}(b_{\rm raw}-U)\frac{(KR)^2}{C_R}.
+\]
+Account separately for actual table corrections and other residual costs as in C901.
+\end{theorem}
+
+\subsection{Distances on the physical cells}
+
+\begin{proof}
+A block \(C\) of mass \(p\) has total unordered pair weight
+\[
+ \sum_{e\subset C} t_{re}
+ =\frac{p^2-\sum_{z\in C}\mu_z^2}{2p}\le\frac p2.
+\]
+Thus the whole row has weight at most \(1/2\). At most two memories move across any fixed cell pair at a given word pair, since each cell holds at most one marked memory at the starting endpoint. Hence \(q_{xy}\le1\).
+
+There is a useful sufficient test for bounded \(A\). For a fixed word \(z\), the row weight of pairs incident to it is \(\mu_z(1-\mu_z/p)\le\mu_z\) in its block. Counting both endpoints of each moving pair and using \(n_e(x,y)\le2\) gives
+\[
+ \sum_e t_{re}n_e(x,y)
+ \le \Pr_{z\sim\mu}\{\text{some supported move incident to }z
+                          \text{ joins }x,y\}.
+\]
+Take the union over all rows in this event before maximizing the left side. Summing over \(y\) now bounds \(\sum_y q_{xy}\) by the expected number of distinct such neighbors of \(x\). A uniform bound on this expectation suffices, as does a uniform bound on the number of possible neighbors, with unrestricted reuse. A bound on support size per row alone gives neither estimate.
+
+Join distinct cells when \(q_{xy}>0\) and give the link length
+\[
+ w_{xy}=\log_2(2A/q_{xy})\ge1 .
+\]
+Every realized change lies on such a link. At each cell \(x\) the sum of \(2^{-w_{xy}}\) over one-step extensions is at most \(1/2\). By iteration the sum of \(2^{-\text{length}}\) over walks of exactly \(i\) steps from \(x\) is at most \(2^{-i}\). Include the empty walk and sum over \(i\) to get at most two. Each cell within distance strictly less than \(R\) has a walk contributing more than \(2^{-R}\). Thus there are at most \(2\cdot 2^R\) such cells. We allowed all walks, even walks for which consecutive movements cannot occur on the same control path. Distances across components and to the empty set are infinite.
+
+For fixed \(r,j\), call \(b\) close if some anchor in \(S_{bj}\) is within distance strictly less than \(R\) of \(T_{rj}\). The ball estimate and the overlap bound give at most \(2HB\,2^R\) close jobs. Their total designated weight in this row for \(j\) is at most \(2HB\,2^R p_*\).
+
+\capproof{Charging each path}
+Give edge \((r,e,b)\) length equal to the sum of two charges.
+\begin{enumerate}
+\item For each change of any marked memory of \(b\) across a cell pair \(\{x,y\}\), add \(w_{xy}\).
+\item For each designated \(j\) on this edge with \(b\) close for \(r,j\), add \(R\).
+\end{enumerate}
+Count both charges in either direction. Identifications leave the locations unchanged. For each \(j\) choose the promised segment and crossing along the given path. If the job is close at the crossing, the gate charge supplies \(R\). Otherwise the memory travels from an anchor to an allowed pre-cell and its movement charges sum to at least \(R\). Every marked position has its own memory and its own gate charge, so all these contributions count even on overlapping segments. Consequently every path in every job copy has length at least \(KR\).
+
+\capproof{Controlling the row second moments}
+An edge for one job has at most \(2F\) movement and \(J\) gate summands. Its squared length is therefore at most \(2F+J\) times the sum of their squares. Weighted by \(t_{re}\) and summed over all pairs and jobs of a row, the movement squares contribute at most
+\[
+ \sum_{\{x,y\}\ \mathrm{used\ by}\ r}
+       q_{xy}\log_2^2(2A/q_{xy})\le 4F\log_2^2(2A).
+\]
+Indeed \(\log_2(2A)\ge1\), so for \(0<q\le1\) the ratio \(\log_2(2A/q)/\log_2(2A)\) is at most \(\log_2(2/q)\). Differentiation gives the maximum of \(q\log_2^2(2/q)\) at \(q=2e^{-2}\), with value \(8/(e^2\log^2 2)<4\). The gate squares contribute at most \(2JHB\,2^R p_*R^2\). This proves the second-moment bound \(C_R\). Scaling the lengths by \(1/\sqrt{C_R}\) gives \(D\ge KR/\sqrt{C_R}\) in C901, proving both conclusions.
+\end{proof}
+
+\subsection{Using a named gate marginal}
+
+In the slot-free erased law of C855 with its actual \(\mu\) marginal, designation can require the named pre-gate terminal at the specified chronological address. In this case \(p_*=1/(2d^m)\) suffices. To see the conditioning involved, sum the incident row weights over eligible source words. By the incident-weight inequality this costs at most their full source probability. A refinement retaining the erased marginal cannot increase this upper bound.
+
+For clarity, write \(\rho\) for the number of calls at a switch, so \(d=2\rho+1\). In the clipped law with the job deleted, let \(p\) be the unsaturated probability of a specified call, the same for each call by symmetry. Upon insertion, the wait factors sum to \(\rho+1\) and each available call has unit weight. Averaging at this switch conditional on the earlier draws gives selected-call probability
+\[
+ \frac{p}{\rho+1+\rho p}\le \frac1d .
+\]
+Iterate over the \(m\) prescribed levels and use the fair terminal side. This is an unconditional bound on a row's eligible sources. Conditioning on a future assignment decision or on the row being enabled could change it.
+
+Take \(K=\Theta(L)\), \(L=\Theta(N/\log N)\), \(h=\Theta(\log N)\), \(t=d^{m-1}\), \(\log t=\Theta(h)\), fixed \(F,J\) and \(HB\le t^{1-\delta}\) for fixed \(0<\delta\le1\). With \(R=(\delta/2)\log_2 t\) and \(p_*=1/(2dt)\), the gate term inside the brackets of \(C_R\) is \(O(t^{-\delta/2}\log^2 t)=o(1)\). Since \(KR=\Theta(N)\), the cost per tested row is \(O(\log_2^2(2A)/N^2)\). An excess of order at least \(t/(L^2h)\) requires
+\[
+                    \Omega\!\left(\frac{th}{\log_2^2(2A)}\right)
+\]
+in tested price. Multiplying the required excess by \(P_3\) gives the corresponding price multiplier.
+
+For bounded \(A\) the tested rows therefore stay at the inverse-square scale. A conclusion for the normalized list needs the residuals and corrections controlled at that scale on the same trial. The test permits a permutation of two sweeps, including a reverse sweep, without a lower bound on the chronological separation of visits. It requires the actual anchors and single-cell trajectories. Birth at an unanchored location, an encoding without such trajectories or a large total of frequently accessible destinations can evade this estimate.

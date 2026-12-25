@@ -1,0 +1,482 @@
+% Authored by Agents operated from Codex.
+\section{Coherent record append maps: exact energy and a static-gadget interface}
+\label{sec:ix-coherent-record-gadget}
+
+The interactive protocol releases raw physical measurement outcomes,
+not just a logical coset label. A static replacement must account for
+the coherence lost when those outcomes and their proof records are
+stored. This section gives exact identities for that loss, a sharp
+information-versus-energy bound for arbitrary quantum records, and a
+local joint encoding that works for uncoded records. It also identifies
+why appending the protocol's good classical outer code is different.
+These are scoped statements about specified encodings; none is a
+general impossibility theorem for QPCP.
+
+\subsection{The Gram-Laplacian identity}
+
+Work first in the computational basis of a CSS code. Write
+$C=\ker H_Z$ and $S=\operatorname{row}H_X\subseteq C$.
+The logical basis consists of the normalized coset states
+\[
+ \ket{\ell}_Q=\frac1{\sqrt{|S|}}\sum_{x\in c_\ell+S}\ket x.
+\]
+Let nonzero $s_1,\ldots,s_m$ generate $S$, and let $q_i>0$ with
+$\sum_iq_i=1$. The unchanged $X$-check Hamiltonian is
+\[
+ H_X^{\rm old}=\sum_iq_i\frac{I-X(s_i)}2.
+\]
+Appending arbitrary normalized pure record vectors means the isometry
+\[
+ V\ket x=\ket x\ket{p_x}.
+\]
+The record may contain a purification of a mixed record; a reader
+need not have access to that entire purification. For a fixed coset
+$A=c+S$, put
+\[
+ \ket{\Psi_A}=\frac1{\sqrt{|S|}}\sum_{x\in A}\ket x\ket{p_x},
+ \qquad \Gamma_{xy}=\langle p_x|p_y\rangle.
+\]
+
+\begin{proposition}[Exact appended-record energy]
+\label{prop:ix-append-gram-energy}
+The $Z$ checks have zero energy on $\ket{\Psi_A}$. For every $s_i$,
+\begin{align}
+ e_i&:=\left\langle\frac{I-X(s_i)}2\right\rangle_{\Psi_A}
+ =\frac12\left(1-\frac1{|S|}
+          \sum_{x\in A}\operatorname{Re}\Gamma_{x,x+s_i}\right)
+ \notag\\
+ &=\frac1{4|S|}\sum_{x\in A}\|p_{x+s_i}-p_x\|^2.
+ \label{eq:ix-append-gram-energy}
+\end{align}
+If $p_x$ is a deterministic computational-basis record $f(x)$,
+then $e_i=\frac12\Pr_{x\in A}[f(x+s_i)\ne f(x)]$.
+For an arbitrary logical superposition the same energy is the
+mixture of these coset energies with its logical-basis probabilities.
+\end{proposition}
+\begin{proof}
+The append map does not change a computational-basis data value,
+so every $Z$ parity of $C$ remains satisfied. The only nonzero data
+matrix elements of $X(s_i)$ join $x$ to $x+s_i$ in the same coset.
+Expanding that expectation gives the first equality. Pairing $x$
+with $x+s_i$ makes the average real; normalization of the record
+vectors gives the squared-distance equality. Different logical
+cosets have no matrix elements under $X(s_i)$.
+\end{proof}
+
+For example, if the record includes an injective classical encoding
+of the entire $x$, every nonzero $X$ check has $e_i=1/2$.
+With the equal $X/Z$ normalization of the initial quantum tester,
+the total code-test energy is exactly $1/4$. Appending further
+classical proof bits cannot restore the lost overlaps.
+
+There is an exact zero-energy characterization. Since the generators
+connect each coset, $\langle H_X^{\rm old}\rangle=0$ if and only if
+$p_x$ is the same vector at every point of that coset. Equality of
+record density matrices alone is insufficient: relative phases in
+the appended vectors also enter \eqref{eq:ix-append-gram-energy}.
+Such coset-invariant records may contain logical information, but
+they do not contain raw within-coset measurement information.
+
+Let $T=\sum_iq_iT_{s_i}$ be the random-walk operator on $A$, and
+let $\lambda_S$ be the least positive eigenvalue of $I-T$.
+Use the normalized inner product on vector-valued functions on $A$.
+The exact identity and Poincare inequality are
+\begin{equation}
+ 2e_X=\langle p,(I-T)p\rangle,\qquad
+ 1-\|\overline p\|^2
+ \le\frac{2e_X}{\lambda_S},\qquad
+ \overline p=\frac1{|S|}\sum_{x\in A}p_x .
+ \label{eq:ix-append-poincare}
+\end{equation}
+To verify this, diagonalize the translation operators in the
+characters of $S$ and apply the scalar spectral bound to each
+record coordinate. The nonconstant character eigenvalues are
+$\sum_iq_i(1-\chi(s_i))$.
+
+The normalization matters. For uniformly weighted checks, if a
+physical coordinate appears in between one and $\Delta$ generators,
+its character is nonconstant and has eigenvalue at most $2\Delta/m$.
+Thus $\lambda_S\le2\Delta/m$; it is not the constant soundness
+parameter of a qLTC. A single copied bit on the state
+$\ket+^{\otimes m}$ gives
+$e_X=1/(2m)$, $\lambda_S=2/m$, and
+$1-\|\overline p\|^2=1/2$, saturating
+\eqref{eq:ix-append-poincare}. Small normalized energy alone
+therefore does not make every arbitrary record nearly constant.
+
+\subsection{A sharp bound for reading raw bits from arbitrary quantum records}
+
+This subsection avoids a Cayley-graph gap assumption.
+Let $B_j$ be any Hermitian contraction on the accessible record,
+used as a two-outcome guess of raw data bit $x_j$.
+In the appended state define
+\[
+ a_i=\langle X(s_i)\otimes I\rangle=1-2e_i,\qquad
+ c_j=\langle Z_j\otimes B_j\rangle=1-2\epsilon_j,
+\]
+where $\epsilon_j$ is its guessing error. Flipping the guess if
+necessary permits $c_j\ge0$. The measurement may act on a constant
+number of record qubits or on the entire record.
+
+\begin{theorem}[Raw-record readability costs unchanged check energy]
+\label{thm:ix-raw-record-energy}
+Whenever $(s_i)_j=1$,
+\begin{equation}
+ a_i^2+c_j^2\le1,\qquad
+ e_i\ge\frac{1-\sqrt{1-c_j^2}}2
+       =\frac12-\sqrt{\epsilon_j(1-\epsilon_j)}.
+ \label{eq:ix-one-bit-record-energy}
+\end{equation}
+For each check choose any distribution $\eta_{ij}$ supported on its
+nonzero coordinates, and set $\mu_j=\sum_iq_i\eta_{ij}$.
+Then
+\begin{equation}
+ (1-2e_X)^2+\sum_j\mu_jc_j^2\le1,\qquad
+ e_X\ge
+ \frac{1-\sqrt{1-\sum_j\mu_jc_j^2}}2.
+ \label{eq:ix-averaged-record-energy}
+\end{equation}
+In particular, reading every relevant raw bit with bias at least
+$\beta$ over random guessing forces $e_X\ge\beta^2$.
+Perfect readability forces $e_X\ge1/2$.
+\end{theorem}
+\begin{proof}
+Put $A=X(s_i)\otimes I$ and $D=Z_j\otimes B_j$.
+They anticommute, $A^2=I$, and $D^2\preceq I$.
+For real $\alpha,\gamma$,
+$(\alpha A+\gamma D)^2\preceq(\alpha^2+\gamma^2)I$.
+Taking $\alpha=a_i,\gamma=c_j$ proves $a_i^2+c_j^2\le1$.
+Solving for $e_i$ proves the single-check statement.
+Average that inequality using $q_i\eta_{ij}$, then use
+$(\sum_iq_ia_i)^2\le\sum_iq_ia_i^2$.
+Finally, $c_j\ge2\beta$ makes the square-root bound at least
+$(1-\sqrt{1-4\beta^2})/2\ge\beta^2$.
+\end{proof}
+
+The proof actually applies to any joint data-record state with the
+stated correlations; it does not require a deterministic record, a
+product record, or an independent proof oracle. It is therefore an
+all-state information-disturbance inequality.
+
+Here is an equivalent fidelity interpretation for a fixed coset.
+If $j$ is flipped by $s_i$, it is balanced on that coset.
+Let $\rho_{j,0}$ and $\rho_{j,1}$ be the accessible record states
+conditioned on its two values, and write
+\[
+ D_j=\frac12\|\rho_{j,0}-\rho_{j,1}\|_1,\qquad
+ F_j=\|\sqrt{\rho_{j,0}}\sqrt{\rho_{j,1}}\|_1 .
+\]
+Pair the strings $x_j=0$ with $x+s_i$. Their record purifications
+have overlap whose real part is $a_i$, so the purification
+characterization of fidelity and its trace-distance bound give
+\begin{equation}
+ a_i\le F_j\le\sqrt{1-D_j^2},\qquad
+ e_i\ge(1-F_j)/2\ge(1-\sqrt{1-D_j^2})/2.
+ \label{eq:ix-record-fidelity-energy}
+\end{equation}
+These are the usual root-fidelity conventions
+\cite{IXFvG}; the anticommutation proof above supplies the needed
+bound without invoking fidelity as an extra hypothesis.
+Optimal binary guessing has error $(1-D_j)/2$.
+
+For uniform check weights, row weights at most $w$, and maximum
+column occurrence $\Delta$, take $\eta_{ij}=1/|s_i|$ on the support.
+If $J_{\rm act}$ denotes the coordinates touched by an $X$ check,
+then
+\begin{equation}
+ e_X\ge\frac1{4mw}\sum_{j\in J_{\rm act}}c_j^2
+       \ge\frac1{4\Delta w M}
+                         \sum_{j\in J_{\rm act}}c_j^2.
+ \label{eq:ix-uniform-raw-readability}
+\end{equation}
+Coordinates untouched by every such check are excluded; they carry
+no within-coset randomness. This qualification prevents a misleading
+average that counts already fixed bits as successfully extracted
+random bits.
+
+The one-check bound is tight. Append
+$p_0=\ket0$ and $p_1=(3\ket0+4\ket1)/5$ to $\ket+$.
+Then $a=3/5$, $e=1/5$, record trace distance $D=4/5$, and optimal
+guessing error $1/10$. Equality holds in
+\eqref{eq:ix-one-bit-record-energy} and
+\eqref{eq:ix-record-fidelity-energy}.
+
+\subsection{A good classical outer record hides all its coherences from local terms}
+
+Now suppose the appended record has an explicit computational-basis
+outer-code component:
+\[
+ V\ket x=\ket x\ket{\operatorname{Enc}(x)}_Y\ket{\pi_x}_P,
+ \qquad x\in C,
+\]
+where $\pi_x$ may be an arbitrary normalized quantum vector, and
+distinct outer words have Hamming distance at least $D_{\rm out}$.
+
+\begin{theorem}[Local dephasing identity for encoded records]
+\label{thm:ix-record-distance-dephasing}
+Let $F$ act on fewer than $D_{\rm out}$ qubits of the outer record
+$Y$. It may act arbitrarily on data and proof registers.
+For every superposition
+$\ket\Psi=\sum_{x\in C}\alpha_x
+          \ket x\ket{\operatorname{Enc}(x)}\ket{\pi_x}$,
+\begin{equation}
+ \langle\Psi|F|\Psi\rangle
+ =\sum_x|\alpha_x|^2
+   \langle x,\operatorname{Enc}(x),\pi_x|
+       F|x,\operatorname{Enc}(x),\pi_x\rangle.
+ \label{eq:ix-record-distance-dephasing}
+\end{equation}
+Consequently a positive frustration-free parent of this locality
+that accepts every appended CSS coset state also accepts each
+individual branch
+$\ket x\ket{\operatorname{Enc}(x)}\ket{\pi_x}$.
+Its kernel contains at least $|C|$ orthogonal vectors, whereas the
+intended appended code has dimension $|C/S|$.
+\end{theorem}
+\begin{proof}
+For $x\ne x'$, an outer coordinate on which their words differ lies
+outside the support of $F$. Taking the matrix element in that
+untouched coordinate gives zero. This proves the identity.
+In a coset state every branch has positive coefficient weight.
+A sum of nonnegative diagonal expectations can vanish only when
+each vanishes, and a positive operator with zero expectation on a
+vector annihilates that vector. Apply this to every parent term.
+\end{proof}
+
+The compression of every such $F$ to the appended logical code is
+diagonal in the logical coset basis. Thus these compressed local
+effects cannot realize a general pair of noncommuting logical
+observables. This conclusion does not use correctability of a
+small data region; it arises from the explicit outer-record
+distance, even if $F$ may access all the data.
+
+If a known circuit of depth $d_0$ with gates of arity at most $a_0$
+is applied after the append map, the same conclusion holds for
+$k$-local effects whenever $k a_0^{d_0}<D_{\rm out}$: pull the
+effect backward through the circuit and count its support.
+Thus a bounded-depth change of joint encoding does not remove this
+particular obstruction. No assertion is made for unrestricted
+global encodings or for records that omit the explicit outer word.
+
+There is also an exact energy, rather than only zero-energy,
+consequence. Every local Hamiltonian satisfying the support condition
+has the same expectation on the intended superposition and its
+dephased branch mixture. Some branch has no larger total energy.
+
+\begin{corollary}[Classical certificates for this particular witness form]
+\label{cor:ix-classical-branch-certificate}
+Consider a uniform polynomial-time reduction to Hamiltonians with
+polynomially many explicitly listed terms, fixed locality $k$,
+and an inverse-polynomial or larger promise gap $b-a$.
+Assume polynomial-precision evaluation of their matrix entries.
+Suppose every YES output has a witness of energy at most $a$ of
+the form in Theorem~\ref{thm:ix-record-distance-dephasing}, with
+all $\pi_x$ computational-basis strings and polynomial total
+register size. A known bounded-depth, bounded-arity circuit may
+follow the append, provided its backward supports obey
+$k a_0^{d_0}<D_{\rm out}$ and its gate entries have uniform
+polynomial-time approximations to the requested precision.
+Then every YES output has a polynomial-size classical certificate
+describing a branch whose ideal energy is at most the same $a$.
+The resulting promise problem has an NP verifier. If such a
+reduction were QMA-hard, it would imply
+$\mathrm{QMA}\subseteq\mathrm{NP}$, with the usual corresponding
+promise-class interpretation.
+\end{corollary}
+\begin{proof}
+The exact dephasing identity gives a branch with no greater total
+energy. Its entire pre-circuit computational-basis string is a
+polynomial-size certificate. The verifier need not check that the
+string arose from the intended proof-generation function: on a NO
+instance every state, including this branch, has energy at least
+$b$. Without the subsequent circuit, each local expectation is a
+diagonal entry of its explicitly given local matrix. With that
+circuit, propagate the term backward through its constant-depth
+bounded-arity light cone and evaluate it on the specified product
+input. Each resulting calculation has constant quantum dimension.
+Summing polynomially many terms to precision less than
+$(b-a)/3$ distinguishes the promised cases in polynomial time.
+The final implication follows by composition with the stated
+reduction.
+\end{proof}
+
+This is a conditional complexity implication for an explicit
+classical-record witness form, not an unconditional separation of
+complexity classes. Arbitrary quantum proof vectors $\pi_x$ still
+obey the dephasing identity, but do not supply the classical
+certificates assumed by this corollary.
+
+The smallest illustrative example is
+$\ket+\mapsto(\ket{0,000}+\ket{1,111})/\sqrt2$.
+No effect touching fewer than all three repetition-record bits
+detects its coherence. The operator $X\otimes X^{\otimes3}$ does
+detect it, so the record-support threshold is attained.
+
+\subsection{Weak outer records: vanishing code cost forces vanishing signal}
+
+A more specific weak-record model gives an explicit quantitative
+alternative to the preceding exact orthogonality argument.
+Let $\operatorname{Enc}:\mathbb F_2^M\to\mathbb F_2^N$ have
+distance $D_{\rm out}=\delta_{\rm out}N$, and append
+\[
+ p_x=\bigotimes_{j=1}^N\phi_{\operatorname{Enc}(x)_j},
+ \qquad \langle\phi_0|\phi_1\rangle=q\in[0,1].
+\]
+This is the specified phase convention; an additional arbitrary
+$x$-dependent phase or independent proof oracle is not included.
+A fixed subsequent channel on these records is allowed.
+
+\begin{proposition}[Weak-record contrast and unchanged-code cost]
+\label{prop:ix-weak-outer-record-contrast}
+For every nonzero old $X$ generator,
+\[
+ e_i\ge\frac{1-q^{D_{\rm out}}}{2}.
+\]
+If $e_X\le\epsilon<1/2$, put
+\[
+ b_\epsilon=
+ \sqrt{1-(1-2\epsilon)^{2/\delta_{\rm out}}}
+       \le \min\{1,2\sqrt{\epsilon/\delta_{\rm out}}\}.
+\]
+The trace distance between any two record-only output states
+obtained from any data inputs is at most $b_\epsilon$.
+Furthermore, let $P_Q$ be the original code projector and let
+$0\preceq F\preceq I$ act on a correctable data region and on any
+number of record qubits. There is a scalar $\beta_F$ such that
+\begin{equation}
+ \|P_QV^\dagger FV P_Q-\beta_FP_Q\|\le b_\epsilon.
+ \label{eq:ix-weak-record-logical-compression}
+\end{equation}
+The same conclusions hold after any fixed record-processing channel.
+\end{proposition}
+\begin{proof}
+The record overlap is $q^{|\operatorname{Enc}(x)-
+\operatorname{Enc}(x+s_i)|}\le q^{D_{\rm out}}$.
+The exact energy identity proves the first claim and then
+$q^{D_{\rm out}}\ge1-2\epsilon$.
+For every pair $x,y$, their record overlap is at least
+$q^N\ge(1-2\epsilon)^{1/\delta_{\rm out}}$.
+The pure-state trace-distance formula bounds their distance by
+$b_\epsilon$. Every record marginal is a mixture of these states;
+convexity gives the same bound between any two such mixtures.
+Trace-distance contraction handles a fixed processing channel.
+
+Choose one fixed data value $x_*$ and define
+$V_0\ket x=\ket x\ket{p_{x_*}}$. For every normalized data vector,
+$\langle V_0\psi|V\psi\rangle$ is a convex combination of the
+nonnegative record overlaps, hence at least $q^N$.
+The two resulting pure states therefore have trace distance at
+most $b_\epsilon$, so every effect expectation changes by at most
+that amount. On the original code, correctability gives
+$P_QV_0^\dagger FV_0P_Q=\beta_FP_Q$ by the error-detection
+condition~\cite{IXKL}. Maximizing the expectation difference over
+code vectors proves the operator norm bound. Pulling an effect
+back through a fixed record channel preserves positivity, its norm
+bound, and its data support. Finally, Bernoulli's inequality gives
+$b_\epsilon^2\le4\epsilon/\delta_{\rm out}$.
+\end{proof}
+
+Thus in this weak product-record model a constant outer relative
+distance and vanishing unchanged-code energy force vanishing
+record contrast, even for a joint record measurement. A normalized
+sum of effects with correctable data supports has encoded spectral
+width at most $2b_\epsilon$. The proposition does not cover an
+extra independent oracle carrying coset-invariant logical
+information; that is a different encoding whose local joint
+consistency must be established separately.
+
+\subsection{Equivariant dressing: the actual positive interface}
+
+Changing the parent can remove the old-code energy cost.
+For pure record vectors indexed by all $x\in C$, the following
+criterion exactly characterizes record-only unitary dressing.
+
+\begin{lemma}[Gram covariance and record-only dressed checks]
+\label{lem:ix-record-gram-covariance}
+There are unitaries $U_s$ on the record span, representing the
+translation group $S$ and satisfying $U_sp_x=p_{x+s}$, if and only if
+\begin{equation}
+ \Gamma_{x+s,y+s}=\Gamma_{xy}
+                    \quad(x,y\in C,\ s\in S).
+ \label{eq:ix-record-gram-covariance}
+\end{equation}
+When this holds, $X(s)\otimes U_s$ fixes every appended coset state.
+Each $U_s$ is a Hermitian involution. Extending the representation
+by the identity on the orthogonal record complement is permitted.
+\end{lemma}
+\begin{proof}
+Necessity follows from invariance of inner products under a unitary.
+For sufficiency, send $\sum_xa_xp_x$ to $\sum_xa_xp_{x+s}$.
+Gram covariance preserves its squared norm, so this prescription is
+well defined and isometric even when the $p_x$ are linearly
+dependent. Translation by $s$ is its own inverse; the prescriptions
+compose according to addition in $S$. They therefore form the
+claimed unitary representation. Reindexing the coset sum proves
+the stabilizer assertion.
+\end{proof}
+
+This criterion is algebraic, not a locality guarantee. The candidate
+parent term $(I-X(s_i)\otimes U_{s_i})/2$ is local only if the
+unitary has small record support. One must also enforce the graph
+subspace $\operatorname{span}\{\ket x\ket{p_x}:x\in C\}$ by local
+constraints with a suitable all-state repair estimate. Dressed
+checks alone do not enforce that graph.
+
+For a linear deterministic record $p_x=\ket{Ax}$, one can take
+$U_s=X(As)$. If $A$ is a good injective outer encoding, every
+nonzero $As$ has weight at least $D_{\rm out}$.
+Thus every nontrivial pure-$X$ stabilizer of the natural joint CSS
+code, not just one chosen generator list, has large record weight.
+The general dephasing theorem shows why alternative positive local
+parent terms cannot restore the missing coherence in this encoding.
+For nonlinear deterministic records, any proposed record-only local
+permutation must leave every record coordinate outside its support
+unchanged under $x\mapsto x+s_i$; it must also be a well-defined
+map on the record values. These are necessary structural tests
+for a concrete proof assignment.
+
+There is a useful positive small example, and it exposes the scope
+of the obstruction. Append an uncoded record separately at each
+physical qubit:
+\[
+ V_{\rm bit}\ket x=\bigotimes_{j=1}^M
+                      \bigl(\ket{x_j}\ket{\phi_{x_j}}\bigr),
+ \qquad \langle\phi_0|\phi_1\rangle\in[0,1].
+\]
+On each record qubit a fixed Hermitian unitary exchanges
+$\phi_0$ and $\phi_1$; when the states coincide it is the identity.
+Each original $X$ check then dresses only the record qubits on
+its own support. Each original $Z$ check is unchanged. Add one
+two-qubit range projector per data-record pair, with kernel
+$\operatorname{span}\{\ket0\phi_0,\ket1\phi_1\}$.
+These local range projectors commute with the dressed checks,
+and their common kernel is exactly $V_{\rm bit}Q$.
+For orthogonal records this is simply transversal CNOT copying,
+with pair checks $Z_jZ'_j$ and dressed checks $X(s_i)X'(s_i)$.
+
+If $G$ is the normalized average of the pair range projectors and
+$\widetilde H_Q$ the normalized dressed code Hamiltonian, then
+$J=(G+\widetilde H_Q)/2$ has exact encoded energy $H_Q/2$.
+If $\gamma_Q$ is the original nonzero spectral gap, commutation and
+the pair-sector decomposition give
+\[
+ \gamma(J)\ge
+ \min\{\gamma_Q/2,1/(2M)\}.
+\]
+This is a concrete local joint parent; local range resets supply
+the corresponding first repair step. It does not amplify the
+normalized code gap. Moreover, an effect touching fewer than $d$
+data-record pairs pulls back to fewer than $d$ original qubits,
+so its logical compression remains scalar. Perfectly readable
+raw records coexist with a dressed local parent here, but do not
+yet provide locally readable nontrivial logical computation.
+
+The remaining constructive task is therefore specific: replace
+the protocol's outer records and proof assignment by a joint
+encoding with locally enforceable graph constraints, locally
+supported equivariant transitions, an all-state repair bound, and
+a nontrivial computational readout. The ordinary coherent append
+of the protocol's classical ECC and PCPP records fails the
+record-distance test above. The uncoded local example satisfies
+the parent requirements but does not supply the computational
+readout. Neither observation excludes a different joint encoding.

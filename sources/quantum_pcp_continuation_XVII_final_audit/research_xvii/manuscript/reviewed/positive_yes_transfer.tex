@@ -1,0 +1,402 @@
+% Credit: Agents operated from Codex.
+% Analytic candidate frozen before new finite controls.
+\section{Positive YES completeness from the reviewed ordinary-QMA source}
+\label{sec:xvii-group-positive-yes}
+
+BNZ's stated completeness theorem assumes zero source energy
+\cite[Claims 6.3 and 7.3, Theorem 9.3]{xvii-bnz}. The reviewed source in
+Theorem~\ref{thm:xvii-source-bounded} instead comes from ordinary QMA and
+has a negligible positive YES energy. Its honest history has stronger
+structure than a small total energy: every listed projector except the
+single output check annihilates that history. This section uses that
+structure to prove an affordable first-application completeness
+transfer. It does not assume QMA$_1$, prove ordinary NO soundness, or
+reduce the local alphabet. The literal BNZ parent-incidence caveat is
+retained explicitly below.
+
+\subsection{The exact single-output-defect interface}
+
+Let the unnormalized source list consist of two families of projectors,
+$\{P_j^X\}$ and $\{P_j^Z\}$, each internally commuting. Suppose there is
+a normalized honest vector $\xi$ and an output projector $P_\star$ in
+the $Z$ family such that
+\[
+ P_j^X\xi=0\quad\text{for every }j,\qquad
+ P_j^Z\xi=0\quad\text{unless }P_j^Z=P_\star.
+\]
+Allow $w\geq1$ listed copies of $P_\star$, and write
+$q=\langle\xi,P_\star\xi\rangle$. All copies measure the same
+projector. Padding terms are zero projectors or act on added independent
+dummy registers, annihilate the chosen dummy state, and commute with
+the checks in their respective family. They do not touch the original
+source registers. The source list has bounded locality and bounded
+listed incidence, so each family can be colored into a constant number
+of disjoint-support layers.
+
+\begin{lemma}[Ordered measurements retain only two logical records]
+\label{lem:xvii-group-single-defect-record}
+Measure all $X$-family color layers first and all $Z$-family color
+layers second. Let $C$ be the coherent sequential measurement circuit,
+with one fresh logical output bit per listed term, including padding.
+Then
+\[
+ C\xi=|0^M\rangle(I-P_\star)\xi
+       +|y_\star\rangle P_\star\xi,
+ \qquad |y_\star|=w.
+\]
+The nonzero coordinates of $y_\star$ are exactly the output-check
+copies. In particular their joint probability is $q$, not $wq$.
+\end{lemma}
+\begin{proof}
+Every $X$ check produces zero with certainty and leaves $\xi$ unchanged.
+All $Z$ projectors commute, including $P_\star$. Consequently, each
+other $Z$ check annihilates both $(I-P_\star)\xi$ and $P_\star\xi$.
+The first copy of $P_\star$ splits those two orthogonal branches, and
+every remaining copy records the same value. Dummy registers factor
+and give only zero records. The within-family coloring changes none
+of these statements.
+\end{proof}
+
+This ordering is permitted by BNZ Definition 6.1: its premise is a
+constant number of layers of disjoint-support source terms, without
+a prescribed order between the two families. The source's bounded
+term degree remains constant after coloring. BNZ's preprocessing uses
+dummy qubits and constraints to obtain equally sized layers. An
+explicit convenient choice is zero-projector padding, which is still
+a projector from a fixed finite constraint set and contributes no
+logical record. It does not duplicate $P_\star$. If a chosen padding
+convention instead duplicates that check, the actual known
+multiplicity $w$ must be retained in every estimate below. The number
+of color layers is constant, so padding every layer to the largest
+required constant-overhead size preserves $M=O(T)$ for the reviewed
+source.  Since $M_{\rm src}=\Theta(T)$, zero padding changes the
+normalized source by the constant factor $M_{\rm src}/M$; fresh
+dummy penalties of minimum zero give the same ground-energy scaling.
+No reorder after the $Z$ block is allowed in this lemma.
+
+For the reviewed source, the honest uniform history satisfies every
+propagation, formatting, and prefix-initialization check exactly.
+The balancing step adds only $X$ propagation or format checks, all of
+which still annihilate the history. The single output projector is
+pure $Z$. Thus $w=1$ and
+\[
+ q\leq\frac{\varepsilon_{\rm ver}}{T+1},\qquad
+ a_{\rm src}\leq\frac{\varepsilon_{\rm ver}}{M_{\rm src}(T+1)}.
+\]
+Here $T$ is the final exact circuit length and
+$\varepsilon_{\rm ver}$ is its honest verifier rejection probability.
+These facts are stronger than a promise that some vector has normalized
+energy $a_{\rm src}$; the latter promise alone would not imply the
+two-record support.
+
+\subsection{Exact terminal reweighting of these records}
+
+Use the actual BNZ noisy repetition and terminal filter
+\cite[Claim 7.1, equations (51)--(56)]{xvii-bnz}. Each logical outcome
+has $d$ physical shares. For $0<\gamma<1/2$ and $0<\eta\leq1/2$, put
+\[
+ c_0=(1-\gamma)\eta+\gamma(1-\eta),\quad
+ c_1=\gamma\eta+(1-\gamma)(1-\eta),\quad
+ \Gamma=\frac{c_1}{c_0}\geq1,
+\]
+\[
+ p_0=\frac{\gamma(1-\eta)}{c_0},\qquad
+ p_1=\frac{(1-\gamma)(1-\eta)}{c_1}.
+\]
+The operator $A_\eta=\operatorname{diag}(\sqrt\eta,
+\sqrt{1-\eta})$ favors a physical one. We use $M$ for the number of
+logical output bits, so the number of terminal-filtered physical
+shares is $R=dM$.
+
+\begin{proposition}[Positive completeness costs only the output-defect records]
+\label{prop:xvii-group-positive-terminal}
+For the noiseless distributed implementation of the ordered circuit,
+after noisy repetition and normalized terminal filtering, the logical
+nonzero-record weight is exactly
+\[
+ q_A=\frac{q\Gamma^{dw}}{1-q+q\Gamma^{dw}}
+ \leq q\Gamma^{dw}.
+\]
+Conditional on the zero record, all physical shares are independent
+Bernoulli variables of mean $p_0$. Conditional on $y_\star$, shares
+of its $w$ output-check copies instead have mean $p_1$, while all
+other shares retain mean $p_0$.
+
+Let $B=\sum_v\pi_v B_v$, where $\pi_v\geq0$,
+$\sum_v\pi_v=1$, and each $0\preceq B_v\preceq I$ is
+a diagonal OR or threshold check on the physical shares held by $v$.
+Let $e_0$ be its expectation on the zero logical branch, and let
+$D_\star$ be the union of the $w$ cliques carrying output-check copies.
+Then
+\[
+ \langle B\rangle_{\rm ideal,A}
+ \leq e_0+L_{\rm out}q_A,
+ \qquad
+ L_{\rm out}=\sum_{v\in D_\star}\pi_v\leq1.
+\]
+For $w=1$, $\langle B\rangle_{\rm ideal,A}$ is therefore at most
+$e_0+L_{\rm out}\varepsilon_{\rm ver}\Gamma^d/(T+1)$.  Only for
+uniform vertex sampling may one specialize
+$L_{\rm out}=|D_\star|/|V|\leq\min\{1,dw/|V|\}$.
+\end{proposition}
+\begin{proof}
+BNZ Claim 7.1 retains orthogonal encoded records of both the logical
+string $y$ and the independent repetition noise $x$. For one physical
+share, summing its squared filtered amplitudes gives $c_0$ when its
+logical value is zero and $c_1$ when it is one. The two logical records
+therefore have squared norms $(1-q)c_0^{dM}$ and
+$q c_0^{d(M-w)}c_1^{dw}$. Divide by their sum. Normalizing each physical
+share within either branch gives $p_0,p_1$, independently. For every
+vertex outside $D_\star$, its entire local marginal is unchanged
+between the two branches. The expectation of a contraction at any
+remaining vertex changes by at most one. Sum with the actual
+normalized vertex probabilities $\pi_v$.
+\end{proof}
+
+For OR readout,
+\[
+ e_0=\sum_v\pi_v[1-(1-p_0)^{C_v}]
+ \leq C_{\max}p_0,
+ \qquad C_v=|M_v|.
+\]
+For a threshold strictly above $p_0$, an elementary Hoeffding bound
+gives
+\[
+ e_0\leq\exp[-2(\tau_{\rm out}-p_0)^2C_{\min}],
+\]
+up to only the harmless integer convention in the threshold. These
+are the same zero-branch quantities underlying BNZ Claim 7.3. No
+efficient preparation of the normalized postselected state for a
+positive-energy witness is asserted or needed for a Hamiltonian
+completeness upper bound.
+
+\subsection{The honest parent incurs no source-energy penalty}
+
+The grouped raw resource constraints check initialized work qubits
+and gate Choi states. They do not impose the source Hamiltonian's
+acceptance on the distributed witness. Let $W$ be the raw resource
+isometry, with the witness left free, and let $C_a$ be any of those
+raw resource projectors. Then
+\[
+ C_aW=W
+\]
+for every witness, including one of positive source energy. Let
+$T=AQ$ be the invertible product of grouped Bell filters and terminal
+filters. For the explicitly covariant parent
+\[
+ \widehat h_a=I-\Pi_{T\operatorname{im}C_a},\qquad
+ \widehat K=\sum_aw_a\widehat h_a,
+ \qquad w_a\geq0,\quad\sum_aw_a=1,
+\]
+the normalized vector $TW\xi/\|TW\xi\|$ has exactly zero energy in
+every parent term. This is an algebraic assertion on the actual honest
+resource vector, not an estimate using a global spectral gap.
+
+BNZ Claim 8.5 advertises this same honest-ground-space property for
+its displayed local parent. Applying the conclusion below to that
+literal list is conditional on this property and on a consistent
+filter-incidence convention. Earlier audits found that the displayed
+local sandwiches can omit outgoing filters, and that terminal filters
+must also be attached consistently to affected resource terms. This
+section does not resolve those literal-formula issues. The covariant
+statement is proved, but no unchanged locality bound for a general
+covariant completion is inferred. In either version satisfying the
+honest-ground premise, the only positive completeness costs are the
+readout and the Bell-noise contribution below.
+
+\subsection{Separate, explicit accounting for honest Bell noise}
+
+For a complete causal circuit with every discarded register retained,
+each fixed Bell label gives a normalized isometric execution. Hence
+before terminal filtering the honest normalized resource vector has
+the expansion
+\[
+ J\xi=\sum_F\sqrt{\pi_F}|\Phi_F\rangle U_F\xi,
+ \qquad J^\dagger J=I,
+\]
+where $\pi_F$ is a product distribution over groups and
+\[
+ \pi_0=\prod_g(1+\delta_g^2)^{-1},\qquad
+ t_{\rm B}=1-\pi_0\leq\sum_g\delta_g^2.
+\]
+Empty groups are omitted. In particular there is no witness-dependent
+condition number from the global Bell filter $Q$.
+
+\begin{lemma}[Honest noisy-parent readout error]
+\label{lem:xvii-group-positive-bell-noise}
+Let $\kappa_A^2=((1-\eta)/\eta)^R$. After normalized terminal
+filtering, the output state, with Bell records traced out, is
+\[
+ (1-\omega_A)\rho_{0,A}+\omega_A\rho_{\ne0,A},
+ \qquad
+ \omega_A\leq
+ \frac{\kappa_A^2t_{\rm B}}
+ {1-t_{\rm B}+\kappa_A^2t_{\rm B}}.
+\]
+Consequently every readout contraction differs in expectation from
+its noiseless filtered value by at most $\omega_A$.  This mixture
+statement concerns the reduced output; it does not assert that
+Bell-record dephasing preserves parent energy.  If $G=0$, the Bell
+noise is absent and $\omega_A=0$.  If there are $G\geq1$ nonempty
+Bell groups and
+\[
+ \max_g\delta_g^2\leq\frac{\zeta}{2G\kappa_A^2},\qquad0<\zeta\leq1,
+\]
+then $\omega_A\leq\zeta$.
+\end{lemma}
+\begin{proof}
+Orthogonal Bell labels eliminate all cross terms when the records are
+traced out, including after $A$. The all-good branch has prefilter
+weight $1-t_{\rm B}$ and terminal norm at least
+$\sigma_{\min}(A)^2$; every other normalized branch has terminal
+norm at most $\|A\|^2$. This gives the stated odds ratio. The final
+condition makes $t_{\rm B}\leq\zeta/(2\kappa_A^2)\leq1/2$, and then
+$\omega_A\leq\kappa_A^2t_{\rm B}/(1-t_{\rm B})\leq\zeta$.
+\end{proof}
+
+The terminal condition number has not disappeared from this safe noise
+estimate. It multiplies freely chosen Bell-filter noise, rather than
+the verifier's positive completeness error. To enforce the sufficient
+condition with dyadic filters, it suffices to use
+\[
+ \log_2\frac1{\delta_g}\geq
+ \frac12\left[
+ \log_2\frac{2G}{\zeta}
+ +R\log_2\frac{1-\eta}{\eta}\right].
+\]
+For $\delta_g=2^{-L_g}$, an ordinary rational description requires
+$O(L_g)$ coefficient bits, whereas merely writing the integer exponent
+$L_g$ takes $O(\log L_g)$ bits.  The displayed bound permits
+$L_g=O(R\log(1/\eta)+\log(G/\zeta))$, polynomial in the
+expanded circuit size for the parameters below. Choosing these
+smaller filter numbers does not add gates to the distributed circuit.
+It changes coefficient precision. No claim is made that BNZ's less
+restrictive displayed choice already satisfies this conservative
+global-noise estimate.
+
+One can simultaneously respect the relative vertex/edge noise hierarchy
+in \cite[equation (143)]{xvii-bnz}. For the intended graphs with
+$\rho=|E|/|V|\geq1$, take $a_0=\alpha'/(200\varepsilon)>1$
+bounded away from one by a fixed constant.  For example, the cited
+choice $\alpha=1000\varepsilon$ gives $a_0=999/200$.  Choose
+\[
+ \delta_e=2^{-L},\qquad\delta_v=2^{-\lceil\rho L\rceil},
+\]
+with $L$ satisfying the preceding safe bound, the paper's required
+absolute smallness, and $\rho L\geq1/(a_0-1)$. Then
+\[
+ \rho L/a_0\leq\lceil\rho L\rceil\leq a_0\rho L,
+\]
+which is precisely the stated two-sided hierarchy. The resulting dyadic coefficient
+bit lengths are $O((1+\rho)L)$, still polynomial in the expanded
+instance parameters. These parameter statements concern coefficient
+precision; they do not settle the separate dense-versus-succinct
+description or fixed-alphabet questions for large local terms.
+
+\subsection{Ordinary normalized completeness threshold}
+
+\begin{theorem}[First-application positive YES transfer]
+\label{thm:xvii-group-positive-yes-transfer}
+Use the reviewed ordinary-QMA source, measure all $X$ checks before
+all $Z$ checks, and pad without duplicating its single output check.
+Assume the grouped parent has the honest-ground property stated above,
+or take the explicitly covariant parent. Normalize the final
+Hamiltonian as
+\[
+ \overline H=\tfrac12 K+\tfrac12 B,
+\]
+where $K$ has nonnegative term weights of total mass one and $B$
+uses its actual normalized probabilities $\pi_v$.  Thus the two
+displayed sums in BNZ's final $H=K+B$ together have term mass two.
+For the honest verifier witness, the ordinary ground energy obeys
+\[
+ E_0(\overline H)\leq\frac12\left[
+ e_0+L_{\rm out}\,
+ \frac{q\Gamma^d}{1-q+q\Gamma^d}+\zeta\right]
+ \leq\frac12\left[
+ e_0+L_{\rm out}\,
+ \frac{\varepsilon_{\rm ver}\Gamma^d}{T+1}+\zeta\right],
+\]
+when the Bell-filter parameters satisfy
+Lemma~\ref{lem:xvii-group-positive-bell-noise}. With known multiplicity
+$w$, replace $\Gamma^d$ by $\Gamma^{dw}$ and compute $L_{\rm out}$
+on the union of affected cliques, counting each vertex only once.
+The bound $L_{\rm out}\leq\min\{1,dw/|V|\}$ requires uniform
+vertex probabilities; the universal bound is $L_{\rm out}\leq1$.
+\end{theorem}
+\begin{proof}
+The normalized honest filtered resource is a trial vector of zero
+parent energy. Apply Proposition~\ref{prop:xvii-group-positive-terminal}
+to its all-good Bell branch, then apply
+Lemma~\ref{lem:xvii-group-positive-bell-noise} to the remaining branches.
+Finally multiply by the readout weight $1/2$.
+\end{proof}
+
+\subsection{A noncircular amplification and precision budget}
+
+Let $n_0$ denote the original verifier input size, and let $r$ denote
+the error-reduction accuracy parameter. Ordinary QMA error reduction
+and the fixed-arity gate compilation in the reviewed source give,
+for fixed constants $c,C$, a final exact circuit of length
+\[
+ T(n_0,r)\leq C(n_0+r)^c,
+ \qquad\varepsilon_{\rm ver}\leq2^{-r},
+\]
+after charging gate-approximation error into the latter threshold.
+No perfect acceptance is assumed. The padded logical measurement list
+still has $M=O(T)$.
+
+The needed terminal contract is
+\[
+ dw\log_2\Gamma\leq K[\log_2(2+T)]^b
+\]
+for fixed $K,b$ and bounded $w$. It is consistent with the actual BNZ
+parameter choices: in the low-gap regime $d=O(1)$ and
+$\eta=2^{-\operatorname{polylog}T}$; since
+$\Gamma\leq(1-\eta)/\eta\leq1/\eta$, the contract follows. In the
+high-gap regime BNZ takes $d=O(\operatorname{polyloglog}T)$ and
+$\eta\approx1/2$, which also satisfies this contract
+\cite[Theorem 9.3, Remarks 9.4--9.5]{xvii-bnz}. The source's inverse
+polynomial NO threshold falls in the first regime for its first
+application. No change to the soundness-related choice of $\eta$ is
+needed for this completeness argument.
+
+Fix any desired exponent $b_{\rm tar}>0$.  First choose the protocol
+baseline parameters for that accuracy and fix $K,b$ in their resulting
+tilt contract.  Then choose an integer
+$B>\max\{b,b_{\rm tar},1\}$ and
+\[
+ r=\left\lceil[\log_2(2+n_0)]^B\right\rceil.
+\]
+For all sufficiently large $n_0$, this is polylogarithmic in $n_0$,
+$T$ is polynomial in $n_0$, and $\log T=O(\log n_0)$.
+Consequently
+\[
+ 2^{-r}\Gamma^{dw}
+ \leq2^{-r+K[\log_2(2+T)]^b}
+ \leq2^{-r/2}
+ \leq2^{-[\log_2(2+n_0)]^{b_{\rm tar}}}.
+\]
+Enlarging a fixed amplification constant handles the finitely many
+small input sizes. The baseline $e_0$ may be chosen at the desired
+near-perfect level using BNZ's stated $\gamma,\eta$ and OR or threshold
+regimes; independently choose $\zeta$ at that level and then choose
+the Bell-filter coefficient exponents from the already determined
+final $R=dM$. Because these exponents do not increase $T$, there is
+no amplification-versus-expanded-size recursion in this choice.
+
+By contrast, a generic bound using only source energy $a$ has no such
+two-record premise. An elementary isometric hybrid for $\ell$ layers
+gives $\Pr[y\ne0]\leq\min\{1,2\ell Ma\}$. Terminal filtering could
+then reweight its nonzero support by as much as $\Gamma^{dM}$.
+Replacing that factor by $\Gamma^{dw}$ is justified here by the exact
+source history and ordered commuting families, not by small energy
+alone.
+
+Finally, the argument applies to the \emph{first} grouped transformation
+of this source. The resulting positive readout energy and honest
+Bell noise need not be concentrated in one projector in a commuting
+last family. Iterating the same positive-completeness interface
+requires a new closure theorem. Ordinary NO soundness of the grouped
+Hamiltonian, the parent-incidence issue, and constant-alphabet
+localization remain independent open requirements.

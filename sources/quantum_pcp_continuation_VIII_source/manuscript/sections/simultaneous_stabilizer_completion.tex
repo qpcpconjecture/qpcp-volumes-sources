@@ -1,0 +1,245 @@
+% Authored by Agents operated from Codex.
+\section{Simultaneous stabilizer completion without a rank loss}
+\label{sec:viii-simultaneous-stabilizer-completion}
+
+The one-Pauli repair extends to an entire commuting stabilizer group.
+The bound below depends on its total codespace failure probability,
+not on the number of stabilizer generators.  This is a repair within
+the geometric hybrid class, followed by exact stabilizer removal.
+
+\begin{lemma}[Concentration of independent binary-group summands]
+\label{lem:viii-independent-concentration}
+Let $Y_j$ be independent random variables in a finite binary abelian
+group $A$.
+\begin{enumerate}
+\item If $\Pr[\sum_jY_j=a]\ge1-\varepsilon$ with
+$0\le\varepsilon<1/5$, then there are modal values $a_j$ satisfying
+$\sum_ja_j=a$ and
+\[
+ \prod_j\Pr[Y_j=a_j]\ge1-4\varepsilon.
+\]
+\item Suppose each characteristic function
+$f_j(\chi)=\mathbb E\chi(Y_j)$ is nonnegative.  If
+$\Pr[\sum_jY_j=0]\ge1-\eta$ with $0\le\eta<1/2$, then
+\[
+ \prod_j\Pr[Y_j=0]\ge1-2\eta.
+\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For the first assertion, let $q$ be the law of the sum and let
+$Y_j'$ be independent copies.  The difference sum has probability
+at zero equal to $\sum_xq(x)^2\ge(1-\varepsilon)^2\ge1-2\varepsilon$.
+Every one of its characteristic values is therefore at least
+$1-4\varepsilon$.  Those values are
+$\prod_j|f_j(\chi)|^2$.
+For $\varepsilon<1/5$, all factors are nonzero and logarithms give
+\[
+ \sum_j-\log|f_j(\chi)|^2\le-\log(1-4\varepsilon).
+\]
+Average over characters and use Jensen's inequality for $-\log$.
+Parseval then gives
+\[
+ \prod_j\sum_y\Pr[Y_j=y]^2\ge1-4\varepsilon.
+\]
+Each maximum point mass is at least its collision probability.
+Choosing any modal $a_j$ therefore gives the claimed product bound.
+If their sum were not $a$, that modal event would lie inside the
+failure event of probability at most $\varepsilon$, contradicting
+$1-4\varepsilon>\varepsilon$.
+
+For the second assertion, the characteristic function of the sum is
+$\prod_jf_j(\chi)\ge1-2\eta$ for every character, by its mass at zero.
+Repeat the logarithmic averaging argument, now with $f_j$ rather than
+$|f_j|^2$.  Fourier inversion gives
+$\mathbb E_\chi f_j(\chi)=\Pr[Y_j=0]$, proving the bound.
+\end{proof}
+
+\begin{theorem}[Simultaneous stabilizer completion]
+\label{thm:viii-simultaneous-stabilizer-completion}
+Let $G$ be an abelian Pauli stabilizer group that does not contain
+$-I$, and let $\Pi_G=|G|^{-1}\sum_{g\in G}g$ be its $+1$ codespace
+projector.  If a geometric hybrid $|\Phi\rangle$ with input block size
+at most $s$ obeys
+\[
+ \langle\Phi|\Pi_G|\Phi\rangle\ge1-\varepsilon,
+ \qquad 0\le\varepsilon\le1,
+\]
+then another geometric hybrid $|\Phi'\rangle$ with the same block-size
+bound satisfies
+\[
+ \Pi_G|\Phi'\rangle=|\Phi'\rangle,
+ \qquad
+ \|\,|\Phi'\rangle-|\Phi\rangle\,\|_2
+       \le27\sqrt\varepsilon.
+\]
+The bound is independent of the number of qubits and of the rank of
+$G$.  When $\varepsilon\le1/64$, the sharper coefficient
+$14+9\sqrt2<27$ is valid.
+\end{theorem}
+\begin{proof}
+Pull the group back through the outer Clifford and absorb input
+phases into the diagonal layer.  It suffices to repair
+$|\phi\rangle=D\bigotimes_j\sqrt{p_j}$ for a commuting monomial
+Pauli group.  Let $K$ be its subgroup of diagonal Paulis, and let
+$T$ be its binary translation image.  The kernel of the translation
+map is $K$, so $G/K$ is indexed by $T$.
+Assume first that $\varepsilon\le1/64$.
+
+\paragraph{Enforce the diagonal constraints blockwise.}
+The diagonal subgroup specifies an affine binary syndrome constraint
+on the computational basis.  Each input block contributes a random
+syndrome $Y_j$; these syndromes are independent because the input Born
+law is a product.  Their sum equals the prescribed syndrome with
+probability at least $1-\varepsilon$, since $\Pi_G\le\Pi_K$.
+Lemma~\ref{lem:viii-independent-concentration}(1) gives modal block
+syndromes whose sum is correct and whose joint probability is at least
+$1-4\varepsilon$.
+
+Project each input block onto its modal syndrome and normalize.
+The state remains a block product before the same diagonal layer;
+call the resulting state $|\phi_0\rangle$.
+Its computational support lies within the Cartesian product
+$A=\prod_jA_j$ of the modal affine syndrome sets,
+and it lies exactly in the $K$ codespace.  Its distance and its
+remaining full codespace failure obey
+\[
+ \|\phi_0-\phi\|_2\le\sqrt{8\varepsilon},
+ \qquad
+ \|(I-\Pi_G)\phi_0\|_2^2
+ \le(1+2\sqrt2)^2\varepsilon=:\varepsilon_0.
+\]
+Here $\varepsilon_0<1/2$ for $\varepsilon\le1/64$.
+
+Every translation $v\in T$ must preserve each modal block-syndrome
+set $A_j$.  Otherwise its Pauli representative $S_v\in G$ maps the
+Cartesian support $A$ to a disjoint Cartesian support, giving
+$\langle\phi_0|S_v|\phi_0\rangle=0$.  Since
+$\Pi_G\le(I+S_v)/2$, this would give codespace probability at most
+$1/2$, contrary to $1-\varepsilon_0>1/2$.
+Thus the projected translation subgroup $T_j$ on block $j$ preserves
+$A_j$ separately.
+
+\paragraph{Enforce translation invariance of magnitudes.}
+Write the nonnegative block amplitude vectors of $|\phi_0\rangle$ as
+$a_j$, and let $a=\bigotimes_ja_j$.
+For every $v\in T$, the plain translation overlap
+\[
+ f_j(v)=\langle a_j|X^{v_j}|a_j\rangle
+\]
+is nonnegative, and the full overlap is $\prod_jf_j(v)$.
+It dominates the real expectation of the corresponding monomial
+Pauli $S_v$ on $|\phi_0\rangle$.
+Because $|\phi_0\rangle$ is already fixed by $K$, averaging over
+$v\in T$ therefore gives
+\[
+ \frac1{|T|}\sum_{v\in T}\prod_jf_j(v)
+ \ge\langle\phi_0|\Pi_G|\phi_0\rangle
+ \ge1-\varepsilon_0.
+\]
+The $f_j$ are the characteristic functions of the spectral outcome
+laws of the commuting plain translations on each block, regarded as
+laws on $T^*$.  Their convolution has the displayed probability at
+the trivial character.
+Lemma~\ref{lem:viii-independent-concentration}(2) gives
+\[
+ \prod_j\langle a_j|P_j|a_j\rangle\ge1-2\varepsilon_0,
+ \qquad
+ P_j=\frac1{|T_j|}\sum_{u\in T_j}X^u.
+\]
+Each $P_j$ is an orthogonal projection and preserves nonnegativity.
+Normalize $P_ja_j$ separately to obtain $a_j'$.  The new product
+amplitudes $a'=\bigotimes_ja_j'$ are exactly invariant under all
+translations in $T$.  They remain supported on $A$, because every
+$T_j$ preserves $A_j$.
+Keeping the diagonal phases gives $|\phi_1\rangle=D a'$ with
+\[
+ \|\phi_1-\phi_0\|_2\le2\sqrt{\varepsilon_0},
+ \qquad
+ \|(I-\Pi_G)\phi_1\|_2^2\le9\varepsilon_0.
+\]
+
+\paragraph{Complete the orbit phases.}
+On the affine support allowed by $K$, each $T$-orbit supports a
+one-dimensional $+1$ eigenspace of the monomial group.  Its normalized
+vector has equal magnitudes and compatible Pauli phases on that orbit.
+The new amplitudes $a'$ are constant on each orbit.
+Retain their orbit masses and choose the orbit's common phase to
+maximize its overlap with $|\phi_1\rangle$.
+If an orbit has mass $m$ and its invariant normalized vector has
+overlap $z$ with $|\phi_1\rangle$, the overlap contribution after
+this choice is $\sqrt m\,|z|\ge|z|^2$.
+Summing gives a normalized state $|\phi_2\rangle$ in the exact
+$G$ codespace with the same product magnitudes and
+\[
+ \langle\phi_2|\phi_1\rangle
+       \ge\langle\phi_1|\Pi_G|\phi_1\rangle,
+ \qquad
+ \|\phi_2-\phi_1\|_2\le3\sqrt{2\varepsilon_0}.
+\]
+It remains a geometric hybrid because only the diagonal phases have
+changed.  The total distance is at most
+\[
+ 2\sqrt{2\varepsilon}+(2+3\sqrt2)\sqrt{\varepsilon_0}
+   =(14+9\sqrt2)\sqrt\varepsilon<27\sqrt\varepsilon.
+\]
+Reapply the outer Clifford.
+
+If $\varepsilon>1/64$, choose any pure stabilizer state in the
+nonempty $G$ codespace.  It is a singleton-input hybrid, and its
+Euclidean distance from a normalized state is at most two.
+Since $27\sqrt\varepsilon>27/8>2$, the stated bound holds in this
+range as well.
+\end{proof}
+
+\begin{corollary}[Stable removal of an ancillary stabilizer group]
+\label{cor:viii-stable-stabilizer-removal}
+If the group $G$ in the preceding theorem acts only on ancillas and
+has rank $r$, then there is a geometric hybrid with $r$ fewer
+ancillary qubits, the same input block-size bound, and physical
+reduced state at trace distance at most $27\sqrt\varepsilon$ from
+the original physical reduced state.
+\end{corollary}
+\begin{proof}
+Complete the stabilizers by the theorem, Clifford-decode them within
+the ancillary register into $r$ fixed qubits, and remove those pure
+stabilizer factors using Lemma~\ref{lem:viii-remove-stabilizer}.
+Trace distance is bounded by the displayed pure-state Euclidean
+distance and is contractive under partial trace.
+\end{proof}
+
+\begin{corollary}[Approximation gaps survive adjoining stabilizer states]
+\label{cor:viii-stabilizer-approximation-gap}
+For a pure target $|\psi\rangle$, let $F_s(\psi)$ be the largest
+squared overlap with a geometric hybrid on the target's own qubits,
+with input blocks of size at most $s$.
+For every pure stabilizer state $|S\rangle$ on any number of additional
+qubits,
+\[
+ F_s(\psi)\le F_s(\psi\otimes S)
+ \le1-\frac{1-F_s(\psi)}{784}.
+\]
+\end{corollary}
+\begin{proof}
+Adjoining a prepared stabilizer gives the first inequality.
+If a hybrid $|\Phi\rangle$ has squared overlap $1-\varepsilon$ with
+$|\psi\rangle|S\rangle$, its probability in the ancillary stabilizer
+codespace is at least $1-\varepsilon$.
+The simultaneous completion theorem gives
+$|\Phi'\rangle=|\phi'\rangle|S\rangle$ at pure-state trace distance
+at most $27\sqrt\varepsilon$ from $|\Phi\rangle$.
+Exact stabilizer removal makes $|\phi'\rangle$ an $s$-block hybrid.
+The triangle inequality and the original pure-state trace distance
+$\sqrt\varepsilon$ give
+\[
+ \sqrt{1-|\langle\psi|\phi'\rangle|^2}
+ \le28\sqrt\varepsilon.
+\]
+Therefore $1-F_s(\psi)\le784\varepsilon$.  Taking the best overlap
+on the enlarged system proves the second inequality.
+\end{proof}
+
+This corollary requires high probability in the joint ancillary
+codespace.  It does not replace that hypothesis by small separate
+failure probabilities without accounting for their total, and it
+does not by itself complete the arbitrary-block compactness argument.

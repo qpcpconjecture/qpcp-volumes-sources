@@ -1,0 +1,123 @@
+\thispagestyle{empty}
+\eyebrow{QUANTUM PCP\quad /\quad CONTINUATION XXXIV\hfill DECEMBER 2026}
+\vspace{6mm}
+{\sffamily\bfseries\color{navy}\fontsize{29}{33}\selectfont
+Local consistency and global\\[2pt]incompatibility in two bases\par}
+\vspace{4mm}
+{\large\color{grey}Exact pair marginals from initialized circuits, a linear reduction at fixed gap and the remaining amplification problem\par}
+\vspace{5mm}
+\hrule height .6pt\vspace{4mm}
+\eyebrow{MAIN RESULT}
+From an initialized quantum verification circuit, a deterministic polynomial-time map prints a simple bipartite graph of qubits of bounded degree. Each of its $M$ edges prescribes one two-qubit state
+\[
+ \Omega_e=\frac{I+v_e C_e\otimes C_e}{4},\qquad C_e\in\{X,Z\},
+ \qquad |v_e|\le1-\nu .
+\]
+All coefficients are rational. The fraction $\alpha>0$ below is fixed. The discrepancy $\nu>0$ is inverse polynomial in the circuit size.
+
+\textbf{On every input}, either basis alone is exactly consistent. Every chosen set of at most $\alpha M$ of the $M$ edges, allowing both bases, even has a fully separable global solution. This solution may depend on the set.
+
+\textbf{On YES}, one state has every prescribed pair marginal exactly.
+\textbf{On NO}, every quantum state has
+\[
+ \frac{1}{2M}\sum_{e=ij}\big|\tr(\rho\, C_e^{(i)}C_e^{(j)})-v_e\big|\ \ge\ \nu.
+\]
+The exact YES and sublist conclusions survive compatible perturbations of half trace distance at most $\nu/(8L)$ per edge for a degree bound $L$.
+
+\eyebrow{OTHER CONSEQUENCES}
+For a fixed-gap local Hamiltonian, even with a prescribed product constraint, a second construction makes $\nu$ constant, has linear size, degree at most six and a fixed finite catalogue. A separate degree-nine Hamiltonian uses unit-price signed $XX$ and $ZZ$ parity checks. With quantum preprocessing, constant total adaptive queries to polynomially many unentangled proofs reduce to two nonadaptive queries to one proof at a smaller fixed gap.
+
+\boxnote{Quantum PCP remains open.}{The best fixed-locality Hamiltonian separation here from initialized circuits is inverse-square. The constant-gap amplification still has growing supports.}
+\vfill
+{\small\color{grey}Anonymous research report\quad /\quad Statements, proofs, corrections and independent review records C500--C573 accompany this edition.}
+\clearpage
+{\small\setlength{\parskip}{0pt}\tableofcontents}
+\clearpage
+\markboth{Reading guide}{Reading guide}
+{\sffamily\bfseries\color{navy}\LARGE Reading guide\par}
+\subsection*{What is the source of the incompatibility?}
+Consider two qubits with the desired state $(I+v X\otimes X)/4$. Separately this is easy to arrange. Draw a uniform sign for the first qubit, agree with it on the second with probability $(1+v)/2$, and prepare the corresponding $X$ eigenstates. The same prescription works for a $Z$ edge. The interesting question arises when many of these pairs share sites. The same qubit must serve all its incident edges, and the whole array of two-qubit states must come from one density matrix.
+
+The hard part of prescribing exact pairs is that the generator knows neither a minimizing state nor its correlations. The construction gives each input spin several possible locations. A measurement of auxiliary classical variables specifies which location carries the data. Part of the time all locations are aligned so that one original state supplies the correlations. At other times only a matching is active, giving disjoint pairs that we can set independently. The probabilities in this matching correct the unknown correlations so that the \emph{printed} matrices are fixed. Only the existence proof uses those probabilities.
+
+Why can an adversary not always take the easier branch? One printed statistic fixes the frequency of the common selection. The fixed-gap version uses a routing network to limit the total active price in the other branch. The initialized version uses a binary arithmetic circuit with a weaker penalty for an inconsistent calculation. Pinning the unused locations needs additional correlations, charged in the same list. The argument recovers the statistic from arbitrary states, including coherent choices of every auxiliary bit.
+
+\subsection*{Where to start}
+\begin{description}[leftmargin=0cm,style=nextline,font=\sffamily\bfseries\color{teal}]
+ \item[For the exact consistency theorem] Read Sections~\ref{sec:two-axis}--\ref{sec:sublists}. Section~\ref{sec:perfect} supplies the classical pair gadget and Section~\ref{sec:symmetric} the matching and grid arguments.
+ \item[For quantum verification] Sections~\ref{sec:cut}--\ref{sec:degree-nine} prove the graph theorem. Section~\ref{sec:verifier} handles the dependence of the graph on quantum preprocessing.
+ \item[For the initialized circuit] Sections~\ref{sec:source}--\ref{sec:barrier} give the two-color construction and test its amplification. Section~\ref{sec:initialized} derives the first-page pair promise. Section~\ref{sec:benchmark} checks the strongest fixed-locality energy guarantee on a separate list. The final comparison explains why these routes do not yet compose.
+\end{description}
+The accompanying records distinguish new proofs, inherited premises, exploratory calculations and failed attempts. Symbols used for parameters are local to their indicated constructions.
+\clearpage
+\section[Fixed-gap reductions]{Fixed-gap reductions and the open implication}\label{sec:results}
+Let $h_i$ be positive contractions, each acting on at most $k$ sites of fixed dimension, with nonnegative rational prices $w_i$ of positive sum $W$. All unspecified factors are identities. Write
+\[
+ H=W^{-1}\sum_i w_i h_i,\qquad
+ e_{\cP}(H)=\min_{\rho=\bigotimes_{D\in\cP}\rho_D}\tr(H\rho).
+\]
+The supplied partition $\cP$ may have one part, giving the unrestricted minimum $e(H)$. Minimizing over mixtures of those products gives the same value. We allow arbitrarily many occurrences of a site. The data are explicit and a site with several qubits is expanded when physical degree or arity is counted. The norm $\|\cdot\|_1$ denotes the unhalved trace norm.
+
+\begin{theorem}[Classical fixed-gap input]\label{th:main}
+Fix $k$, a dimension bound and a positive rational $\gamma$. For listed sites, rational thresholds $a,b$ and rational real and imaginary entries, the promise
+\[
+ e_{\cP}(H)\le a \qquad\text{or}\qquad e_{\cP}(H)\ge b,
+ \qquad 0\le a<b\le1,\quad b-a\ge\gamma
+\]
+has a deterministic polynomial-time reduction to the unrestricted minimum of
+\[
+  \frac{1}{|E|}\sum_{e=ij}\frac{I-s_e C_e^{(i)}C_e^{(j)}}{2},\qquad
+  s_e\in\{-1,1\},\quad C_e\in\{X,Z\},
+\]
+on a simple bipartite graph of maximum degree nine with equally many edges of each axis. For fixed parameters it uses $O(n+m+1)$ vertices and edges on input with $n$ sites and $m$ terms. Its two output thresholds can be chosen rational, independent of the input size and of $a,b$ in this range. The NO comparison holds on the whole emitted Hilbert space. The alternative degree-three interaction graph allows at most one additional single-site field per vertex, of price $3,4$ or $7$. Either version is itself a local Hamiltonian problem in the original sense for the one-part partition.
+\end{theorem}
+
+The theorem also applies to positive local summands whose sum has operator norm at most one with no input price convention. The normalized trace bound below is important here. Our output denominator is always the sum of printed prices, including all scalar and padding rows. The degree-three and degree-nine statements concern two distinct physical lists, with exactly matched minima.
+
+\begin{theorem}[Quantum preprocessing]\label{th:ver}
+Use the uniform verifier of \cite[Definitions 4 and 4a]{BHW}, with measured addresses and polynomial total proof and workspace size. For constant total queries and fixed positive completeness minus soundness, a polynomial number of unentangled proofs can be replaced by one unrestricted proof. Two nonadaptive addresses and a signed $XX$ or $ZZ$ parity suffice at a fixed positive gap. A constant number of such tests on disjoint blocks restores $2/3$ versus $1/3$. If the degree-nine graph problems at all fixed parameters are in $\mathsf{QCMA}$, all these languages are in $\mathsf{QCMA}$.
+\end{theorem}
+
+The second theorem allows sampling a graph with a quantum computer and allocating sufficiently many witness regions before the verifier flips any coins. This is the reason it does not imply a deterministic classical reduction for every such verifier. The QCMA implication addresses the locality question raised in \cite[Section 1.4]{BHW}. It makes no assertion of QCMA membership for the graph problems. We have not established priority for these results.
+
+\begin{theorem}[Exact consistency with robust local solutions]\label{th:intro}
+Under the assumptions of Theorem~\ref{th:main}, there is a linear-size simple bipartite output of maximum degree six with a fixed finite rational catalogue, on which the first-page assertions hold at \emph{fixed} $\alpha,\nu>0$. Let $M$ denote its number of edges. Write $\omega_e$ for its printed pair matrices. Every edge has price one. Each pair is separable and has minimum eigenvalue at least $\nu/4$, with both singleton marginals $I/2$.
+
+On every input, there is a global state diagonal in $X$ realizing the whole $X$ family, and likewise for $Z$. Moreover every set of at most $\alpha M$ edges has a fully separable global solution. On YES all $M$ pairs together have a global quantum solution. On NO the scalar bound on the first page implies
+\[
+ \min_\rho\frac{1}{M}\sum_{e=ij}\frac12\|\rho_{ij}-\omega_e\|_1\ge\nu.
+\]
+Under perturbations by at most $\nu/48$ in half trace distance on each considered pair, the sublist and YES conclusions still hold whenever the perturbed singletons agree on shared sites. The NO mean half trace floor remains at least $47\nu/48$.
+\end{theorem}
+
+Theorem~\ref{th:sub} and the subsequent separability argument prove these assertions. The maximal discrepancy on some edge in a NO instance is a weaker promise than the constant mean required for the direct converse in \eqref{eq:scalar-return}. In particular, the map proves an equivalence with the initialized fixed-gap target \emph{using the mean promise}. It does not turn exact agreement with mixed pair states into perfect satisfaction of local positive terms.
+
+The role of the small sublists is to distinguish local feasibility from agreement on the global state. Each set of rows acquires its own distribution over products. That is weaker than a simultaneous choice of locally consistent distributions on all such sets. The proof does not give a lower bound against a hierarchy requiring agreement of its distributions on intersections.
+
+\subsection{Where the difficulty lies}
+
+Splitting a high-degree quantum site into many independently checked copies could let them give inconsistent answers. Projecting a dense interaction onto a product of guessed one-site expectations could discard essential correlations. We instead separate sites at different incidence scales, and distinguish strongly linked regions within each scale. For each remaining component we use a real guess $g$ for a Pauli expectation and a bounded Hermitian table $K$ on a nearby ball. A local penalty tests
+\[
+ L^*L,\qquad L=\tfrac12(P-gI)+iK.
+\]
+The Hermitian part controls the difference between the guess and the old observable even against another system outside the ball. The imaginary part lets $L$ almost annihilate a common near-minimizer. A scalar penalty on $P-gI$ alone would charge the quantum variance even when $g$ is the correct mean.
+
+To prove existence of the tables we jointly vary a state and fictitious real fields. Completing a square bounds the low-energy fluctuations of each local observation. Differentiating with respect to another field gives the entire surrounding interaction of one component. Its low-energy fluctuation has the same bound, and a double commutator controls the high-energy part. These two estimates allow a time integral performed on a bounded ball to approximate a lowering operator on the chosen state. The generator simply offers a finite mesh of possible entries. No fictitious field or uncounted spectral operation appears in the physical Hamiltonian.
+
+\subsection{The initialized problem}
+
+The intended starting input is an initialized quantum acceptance circuit on a fixed effective algebraic catalogue, with arbitrary quantum witness and optimum at least $2/3$ on YES or at most $1/3$ on NO. A uniform polynomial classical map must print a single normalized list with a fixed separation. The missing step is to obtain such a list from the circuit. Theorem~\ref{th:circuit-pair} obtains exact marginals and an inverse-polynomial scalar discrepancy on the actual circuit family. Its degree bound is fixed but may greatly exceed six.
+
+Here $u$ is the two-color padding parameter. The separate physical benchmark has $n=N+2$ and $Q=\Theta(n^2)$.
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.29\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}>{\raggedright\arraybackslash}p{.32\linewidth}@{}}
+\toprule
+Starting object & Paid comparison & Remaining requirement\\\midrule
+Fixed-gap local list & Degree nine, new fixed gap & Supply the starting list from the circuit.\\[4pt]
+Initialized physical list & $e_{\NO}\ge\eta/(2Q)$, $e_{\rm all}\le5/Q$ & Raise the additive separation.\\[4pt]
+Initialized pair list & Exact YES, inverse-polynomial $\nu$ & Amplify the mean discrepancy.\\[4pt]
+One sampled union in each basis & $e_{\NO}>49/100$, $e_{\YES}<19\cdot2^{158}u^{-30}$ & Replace predicates on up to $151392\lceil18/b_0\rceil$ qubits.\\
+\bottomrule
+\end{tabular}
+\end{center}
+

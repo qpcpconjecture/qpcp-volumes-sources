@@ -1,0 +1,335 @@
+\section{Bounded live frontiers with fresh inputs and terminated outputs}
+\label{sec:live-frontier}
+The previous structural cone bound limits the total number of
+recruited wires. A different channel argument handles arbitrarily
+many fresh inputs and terminated outputs, provided the number of
+simultaneously active wires stays bounded. All input registers in
+this section remain unrestricted, including their mutual
+entanglement. The result concerns the propagation parent and does
+not establish a useful noisy computation or a constant normalized
+verification gap.
+
+The parent-Hamiltonian blocking and local-projector comparison
+method is part of the established MPS gap framework of
+Fannes--Nachtergaele--Werner and Nachtergaele
+\cite{FNW,Nachtergaele1996}; recent refinements include
+Rozm\'an--Moln\'ar--Schuch~\cite{RMS2026}. Uniformly controlled
+inhomogeneous transfer channels are also treated in recent
+work on ergodic MPS parents~\cite{EMPS2026}. We provide the
+finite-dimensional proof here because the arbitrary fresh-input
+degeneracy and the input-dimension-independent Choi estimate
+must be checked explicitly. No mathematical priority is claimed
+for this restricted application.
+
+\paragraph{Finite streaming circuit and physical slices.}
+At slice $t$, some outputs of the preceding slice continue as
+memory wires, some terminate, and new input wires may enter.
+There are at most $b$ active wires after the new inputs enter.
+Apply a Bell flag to every active wire, followed by an arbitrary
+unitary layer on those wires. Identity gates fill idle active
+wires. A wire may terminate after any layer; every terminated
+output is retained as a physical quantum register. Gates have
+arity at most $k$, if a locality bound is desired.
+
+There is one essential convention at block boundaries. Assign
+\emph{all} outputs of the layer-$t$ gates to physical slice
+$t+1$: surviving outputs are halves of their next Bell flags,
+and terminated outputs are unfiltered physical registers in that
+same slice. Thus the right virtual endpoint after layer $t$
+temporarily contains every output of that layer, including the
+ones about to terminate. At the start of the next slice, those
+terminated wires are transferred directly into the physical
+output space. Its virtual dimension is still at most $2^b$.
+The final output-only slice retains every remaining endpoint.
+
+This convention makes the entire output side of each gate
+resource lie in the next physical slice. It ensures that the
+exact kernel of a finite-window parent equals its MPS range.
+Assigning only the surviving outputs to the virtual endpoint
+would not have this property for a boundary gate with both
+surviving and terminated outputs.
+
+Use the ordinary positive-contraction inverse-filter checks,
+with a filter only on the incident Bell pairs and no filter on
+terminated output registers. Let $H_{\rm prop}$ denote their
+unnormalized sum. Before filtering, its gate resource checks are
+disjoint. The full propagation ground space is the image of
+arbitrary first and fresh inputs under the controlled noisy
+circuit isometry.
+
+\begin{lemma}[Choi norm independent of the input dimension]
+\label{lem:rectangular-choi-norm}
+Let $\mathcal E:M_a\to M_d$ be completely positive and
+trace preserving, with unnormalized Choi matrix $J(\mathcal E)$.
+Then
+\[
+ 0\le J(\mathcal E)\le d I.
+\]
+More generally, a completely positive map with
+$\Tr_{\rm out}J=rI$ obeys $J\le drI$.
+\end{lemma}
+\begin{proof}
+Pinching the positive Choi matrix in an output basis gives
+$J\le d\sum_{j=1}^d(I\otimes\ket j\!\bra j)
+J(I\otimes\ket j\!\bra j)$.
+Every diagonal input block is positive and at most their sum,
+which is $rI$. Hence the pinched matrix is at most $rI$.
+The input dimension does not enter this estimate.
+\end{proof}
+
+\begin{lemma}[A block forgets its old memory after a reset]
+\label{lem:streaming-old-memory}
+Put
+\[
+ d=2^b,\qquad c_\delta=\frac{4\delta^2}{1+3\delta^2},
+ \qquad \alpha=c_\delta^b.
+\]
+Consider a block of $L\ge1$ noisy slices. Its channel
+$\mathcal E$ maps the old virtual memory together with all
+fresh input registers of the block to the right virtual
+endpoint, and traces the physical flag records and terminated
+outputs. Let $d_R\le d$ be the right endpoint dimension and
+$d_O$ the old input dimension. Define
+\[
+ \mathcal E_0(X)=
+ \mathcal E\left(\frac{I_O}{d_O}\otimes\Tr_O X\right).
+\]
+If $S=d_RJ(\mathcal E)^{\mathsf T}$ and
+$S_0=d_RJ(\mathcal E_0)^{\mathsf T}$, then
+\begin{equation}
+ S\ge\alpha I,\qquad S_0=I_O\otimes T\ge\alpha I,
+ \qquad
+ \norm{S-S_0}\le2d^2(1-\alpha)^L.
+ \label{eq:streaming-gram-forgetting}
+\end{equation}
+All identities use the same input/output Choi ordering as the
+block Gram convention. The fresh input dimension is arbitrary.
+\end{lemma}
+\begin{proof}
+The one-qubit Pauli channel has the form
+$(1-c_\delta)\operatorname{id}+c_\delta\mathcal D$,
+where $\mathcal D$ completely depolarizes the qubit.
+On $b_t\le b$ active wires its product therefore contains a
+complete-reset branch of weight $c_\delta^{b_t}\ge\alpha$.
+Separate exactly weight $\alpha$ as this branch and put the
+remaining completely positive trace-preserving channel in the
+other branch. All branch probabilities are input independent.
+
+If at least one complete reset occurs in the block, the output
+channel is independent of its old input register. At the reset,
+all previous memory is traced, including any parts already
+transferred to terminated outputs; future fresh inputs have not
+yet interacted with it. More formally, the preceding circuit is
+trace preserving on the old input and the fresh inputs already
+used. Tracing its entire active output and its physical
+environment leaves the partial trace of those inputs. The
+subsequent circuit acts only on a fixed maximally mixed memory
+and later fresh inputs. This factorization holds as a channel
+identity, including coherent or entangled input operators.
+
+The total no-reset branch has weight
+$r=(1-\alpha)^L$. Thus
+\[
+ \mathcal E=(1-r)\mathcal F+r\mathcal G,
+ \qquad
+ \mathcal F=\mathcal F_{\rm fresh}\circ\Tr_O,
+\]
+where $\mathcal F$ and $\mathcal G$ are channels. Averaging
+the old input leaves $\mathcal F$ unchanged. Consequently
+$\mathcal E-\mathcal E_0=r(\mathcal G-\mathcal G_0)$.
+Lemma~\ref{lem:rectangular-choi-norm} bounds the Choi norm of
+each channel by $d_R$, proving the last inequality in
+\eqref{eq:streaming-gram-forgetting} after multiplication by
+$d_R$.
+
+Independently, the reset branch in the last slice has weight
+$\alpha$ and makes its entire right endpoint maximally mixed,
+regardless of all preceding inputs. Therefore
+$\mathcal E\ge_{\rm CP}\alpha\mathcal D_{\rm all\ inputs\to R}$.
+The Choi matrix of this rectangular depolarizing channel is
+$I_{\rm in}\otimes I_R/d_R$, so $S\ge\alpha I$.
+The same is true after averaging the old input. Finally,
+$\mathcal E_0$ traces its old input, which gives the displayed
+factorization $S_0=I_O\otimes T$.
+\end{proof}
+
+\begin{lemma}[Block tensors with a commuting baseline]
+\label{lem:streaming-commuting-baseline}
+Let $\Gamma_j$ be the exact boundary-to-physical map of a
+nonterminal block, with left input partitioned into its old and
+fresh factors and with a right virtual endpoint. Suppose its
+Gram matrix satisfies \eqref{eq:streaming-gram-forgetting}.
+If
+\[
+ \varepsilon=\frac{2d^2(1-\alpha)^L}{\alpha}<\frac15,
+\]
+then the parent of consecutive block ranges, including a
+terminal isometric block, has positive gap at least
+$1-4\varepsilon/(1-\varepsilon)$.
+\end{lemma}
+\begin{proof}
+Put $B_j=S_{0,j}^{1/2}=I_{O_j}\otimes T_j^{1/2}$ and take
+the polar decomposition
+\[
+ \Gamma_j B_j^{-1}=V_jF_j.
+\]
+The lower bound $S_{0,j}\ge\alpha I$ gives
+\[
+ \norm{F_j^2-I}
+ =\norm{B_j^{-1}S_jB_j^{-1}-I}
+ \le\varepsilon.
+\]
+Hence $F_j$ has spectrum in
+$[\sqrt{1-\varepsilon},\sqrt{1+\varepsilon}]$, and
+$\Gamma_j=V_jF_jB_j$.
+For the terminal block retain its physical final output; its
+map is an exact Stinespring isometry, so take $F_j=B_j=I$.
+
+First work within the images of the isometries $V_j$.
+Consider the baseline tensors $B_j$ alone. Their neighboring
+allowed space is the image of the usual maximally entangled
+bond between $R_j$ and $O_{j+1}$ under
+$B_j\otimes B_{j+1}$. Because $B_{j+1}$ acts only on its
+fresh and right factors, which are unrestricted by that bond,
+it leaves this allowed space unchanged. The baseline allowed
+projector thus acts only on
+\[
+ (\hbox{fresh}_j,R_j,O_{j+1}).
+\]
+The corresponding projector for the next bond acts only on
+$(\hbox{fresh}_{j+1},R_{j+1},O_{j+2})$.
+These factor sets are disjoint, so all baseline violation
+projectors commute. No bound on the condition number of $B_j$
+is needed for this commutation statement.
+
+The actual allowed space on a neighboring pair is obtained
+from its baseline space by $F_j\otimes F_{j+1}$. This
+filter has spectrum in $[1-\varepsilon,1+\varepsilon]$,
+so the corresponding orthogonal projectors differ in norm by
+at most $z=\varepsilon/(1-\varepsilon)$. The same estimate
+holds at the terminal block. Invertible product filtering
+preserves the dimensions of exact adjacent kernel
+intersections. The commuting baseline pair has first positive
+eigenvalue one; Weyl's inequality gives positive gap at least
+$1-2z$ for the actual pair. Thus its neighboring violation
+projectors satisfy
+\[
+ \{\Pi_j,\Pi_{j+1}\}\ge-2z(\Pi_j+\Pi_{j+1}).
+\]
+Squaring their sum gives $H_B^2\ge(1-4z)H_B$.
+As in Lemma~\ref{lem:near-isometric-parent}, invalid block-image
+sectors have an incident violation projector equal to the
+identity and energy at least one. This proves the full-space
+positive-gap bound, with every fresh-input degeneracy retained.
+\end{proof}
+
+\begin{proposition}[Depth-independent gap for a bounded live frontier]
+\label{prop:streaming-gap}
+For the streaming parent above, define
+\[
+ L_b=\max\left\{1,
+ \left\lceil
+ \frac{\log(20d^2/\alpha)}{-\log(1-\alpha)}
+ \right\rceil\right\},
+ \qquad d=2^b,\quad \alpha=c_\delta^b,
+\]
+with $L_b=1$ when $\alpha=1$. Then
+\begin{equation}
+ H_{\rm prop}\ge\gamma_b(I-P_{\rm prop}),
+ \qquad
+ \gamma_b=\frac5{18}\delta^{4bL_b}.
+ \label{eq:streaming-parent-gap}
+\end{equation}
+The bound is independent of the number of slices, fresh
+inputs, and terminated outputs, and holds for arbitrary
+unitary gates subject to the stated live-width restriction.
+\end{proposition}
+\begin{proof}
+Make every nonterminal block consist of $L_b$ noisy slices.
+Put the remaining tail and final physical output into a
+terminal block, which may have no flags. The channel Kraus
+matrices $A^p:\mathbb C^{d_Od_F}\to\mathbb C^{d_R}$ define
+the exact block map
+\[
+ \Gamma\ket{a,c}
+ =\sqrt{d_R}\sum_p(A^p)_{c,a}\ket p.
+\]
+The physical index includes every flag record and every
+terminated output assigned to the block. It obeys
+$\Gamma^\dagger\Gamma=d_RJ(\mathcal E)^{\mathsf T}$.
+The outgoing endpoint is contracted with the next old-left
+factor by a normalized maximally entangled bond; fresh-left
+factors remain free. These normalizations telescope exactly.
+
+Each nonterminal block has $\varepsilon\le1/10$ in
+Lemma~\ref{lem:streaming-commuting-baseline}, so the blocked
+parent has positive gap at least $5/9$.
+Any two-block window contains at most $2bL_b$ Bell flags.
+Its exact tensor range is its original resource-check kernel:
+the boundary convention places every gate's entire output in
+the next slice, the internal resource constraints hold, and
+invertible filtering gives the matching free-boundary rank.
+Lemma~\ref{lem:finite-window-filter} therefore gives
+\[
+ \Pi_{j,j+1}\le
+ \delta^{-4bL_b}H_{[j,j+1]}.
+\]
+Every original check is counted at most twice in the consecutive
+windows, and every check is covered. Thus
+$H_B\le2\delta^{-4bL_b}H_{\rm prop}$ with the same exact
+kernel, proving \eqref{eq:streaming-parent-gap}.
+If the entire circuit is one terminal block, the direct
+finite-window bound is stronger and avoids an empty blocked
+Hamiltonian.
+\end{proof}
+
+\begin{corollary}[Source-defect comparison for bounded live cones]
+\label{cor:live-cone-defects}
+In a larger circuit, allow a structural forward cone to acquire
+fresh incoming wires and lose wires only when they terminate
+as physical outputs. Include every fresh incoming flag and
+every terminated output in that cone. Suppose every source
+flag's cone has live width at most $b$, under the physical-slice
+convention above. If
+\[
+ C=\max_g\#\{f:g\hbox{ lies in the cone of source flag }f\},
+\]
+then
+\begin{equation}
+ \sum_fF_f\le\frac{C}{\gamma_b}
+       V^\dagger H_{\rm prop}V.
+ \label{eq:live-cone-comparison}
+\end{equation}
+\end{corollary}
+\begin{proof}
+The controlled-suffix localization used in
+Proposition~\ref{prop:structural-cone-defects} remains exact.
+An operator on a terminated output is retained in the cone and
+commutes with all later gates; it is not discarded from the
+operator identity. All outside gates and pre-entry operations
+cancel. Consequently $VF_fV^\dagger$ is the cone source
+projector in its own controlled frame and annihilates the
+entire cone propagation ground space, including arbitrary
+fresh inputs. Apply \eqref{eq:streaming-parent-gap} to that
+cone and sum; each original check appears at most $C$ times.
+\end{proof}
+
+The Hamiltonian is unchanged by the blocking argument. A gate
+of arity at most $k$ still yields a check on at most $4k$
+physical qubits, and each flag meets its preceding and following
+gate checks. The constants are poor: $\alpha=c_\delta^b$
+decays exponentially in $b$ at fixed $\delta<1$, and $L_b$
+can therefore grow exponentially in $b$. This result does not
+give an efficient conditioning bound for a growing-width
+fault-tolerant computation. It also uses complete physical
+reset branches to establish a parent gap; it provides no
+argument that noisy output measurements preserve the desired
+logical acceptance gap.
+
+One must also retain the actual output incidence in any local
+readout comparison. A cone of bounded live width can reach
+arbitrarily many terminated outputs over time. Thus its total
+output incidence is not bounded by $b$, and the bound $b/n$
+cannot replace that incidence when averaging over all terminated
+and final outputs. A bound $b/n$ applies only when the chosen
+readout outputs are all present in a single slice of $n$ outputs.

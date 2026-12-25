@@ -1,0 +1,459 @@
+\chapterx{Programming the bus}{How much information must reach the first visit?}
+\label{sec:programs}
+\begingroup
+\clubpenalty=5000 \widowpenalty=5000 \displaywidowpenalty=5000
+\tagline{C937 and C938\quad An exact obstruction and two positive tests}
+
+A private register might serve only to control actions on a
+single exterior qubit. Even if the controls stay in the same
+basis, the ordered products on the bus can distinguish
+exponentially many instructions. At sufficiently high accuracy
+the replacement needs room for all of them. This can already
+happen at the first visit.
+
+The second question is constructive. Given two orders, can one
+find a small set of \emph{jointly attainable} pairs of bus
+actions? Allowing the prover to choose one action from each visit
+independently can introduce an experiment that the original
+verifier never offered. We give two conditions under which one
+can find suitable pairs without searching the entire input space.
+
+\subsection{One fixed entangled test}
+
+Use \(k\ge1\) unrestricted private qubits. At every first-visit
+contact the next private bit controls the action on the bus,
+\[
+                A=\frac{\Id+2\mathrm i Z}{\sqrt5}
+                   \quad\text{for zero},\qquad
+                B=\frac{\Id+2\mathrm i X}{\sqrt5}
+                   \quad\text{for one}.
+\]
+Leave the bit unchanged. For a basis word \(x\) let \(U_x\) be
+the resulting product, later contacts on the left. The second
+visit can have any allowed contacts and order.
+
+\begin{theorem}[C937]
+Suppose one fixed channel takes the bus and a program of Hilbert
+space dimension \(d\) to the first output bus. All other resources
+are fixed and independent of the program and the exterior.
+For every \(x\in\{0,1\}^k\) allow any program state \(\rho_x\)
+independent of the bus and reference, with no other input depending
+on \(x\). Use the single input
+\[
+             \ket{\Omega}=\frac{\ket{00}+\ket{11}}{\sqrt2}
+\]
+on the bus and an untouched reference. If the joint output has
+trace distance at most \(\eps\le 2^{-6k-10}\) from the pure
+state with vector \((U_x\otimes\Id)\ket{\Omega}\) for every
+\(x\), then \(d\ge2^k\).
+\end{theorem}
+
+\begin{proof}
+\capproof{Separating the products}\nopagebreak[4]
+Both matrices are unitary with determinant one. Remove their
+denominators and reduce Gaussian integers by the homomorphism
+to \(\mathbb F_5\) sending \(\mathrm i\) to \(2\). This gives
+\[
+     \sqrt5 A\ \longmapsto\
+        \begin{pmatrix}0&0\\0&2\end{pmatrix}=2vv^{\mathsf T},
+     \qquad
+     \sqrt5 B\ \longmapsto\
+        \begin{pmatrix}1&-1\\-1&1\end{pmatrix}=ww^{\mathsf T},
+\]
+where \(v=(0,1)^{\mathsf T}\) and \(w=(1,-1)^{\mathsf T}\).
+All four pairings of these two columns are nonzero in the field.
+Every nonempty product thus gives a nonzero rank-one matrix
+with the kernel of its rightmost letter. The two possible kernels
+are different.
+
+If two equal-length products agree up to phase, that phase is
+a sign by their determinants. Clear the common denominator
+\(5^{k/2}\). Reduction then identifies the rightmost letter.
+Cancel that common invertible factor over the complex numbers and
+repeat on the shorter products. The words must agree.
+
+Each word has a real unit coefficient vector \(v_x\) in the
+basis \(\Id,\mathrm iX,\mathrm iY,\mathrm iZ\), with entries in
+\(5^{-k/2}\mathbb Z\). Indeed products of basis elements remain
+basis elements up to sign, and unitarity gives the norm.
+For \(x\ne y\) write
+\[
+ H=U_x^*U_y=a\Id+\mathrm i(bX+cY+d_0 Z),\qquad
+ a=v_x\cdot v_y,\qquad b^2+c^2+d_0^2=1-a^2 .
+\]
+Both \(v_x-v_y\) and \(v_x+v_y\) are nonzero. Taking the
+nearer sign gives \(2(1-\abs a)\ge5^{-k}\), whence
+\[
+                \sqrt{1-a^2}\ge\frac{1}{\sqrt2\,5^{k/2}} .
+\]
+The eigenvalues of \(H\) are \(a\pm\mathrm i\sqrt{1-a^2}\).
+Half the distance between the two eigenvalues of \(zH\)
+is a lower bound on its operator norm distance from any scalar
+matrix. Thus
+\[
+                  \norm{\alpha\Id-zH}\ge\abs z\sqrt{1-a^2}
+                       \qquad(\alpha,z\in\Cplx).
+\]
+
+\capproof{From the joint test to a program Gram matrix}\nopagebreak[4]
+Dilate the common channel to an isometry \(W\) from bus and
+program to output bus and an environment. Absorb all fixed
+resources into this dilation. Test the output against the
+rank-one projector on
+\(\ket{\phi_x}=(U_x\otimes\Id)\ket{\Omega}\).
+The probability is at least \(1-\eps\). In a pure decomposition
+of \(\rho_x\) there is a unit program \(p_x\) attaining at
+least this probability, by linearity. Only one prescribed test
+has been used to make the choice.
+
+Let \(V_x\) be the isometry on the bus obtained by plugging
+\(p_x\) into \(W\). Project \((V_x\otimes\Id)\ket{\Omega}\)
+onto \(\phi_x\) on bus and reference. Normalize the remaining
+environment vector to \(e_x\), keeping its phase. The overlap
+with \(\phi_x\otimes e_x\), in the corresponding tensor order,
+is real and at least \(\sqrt{1-\eps}\). The two unit vectors
+are within \(\sqrt{2\eps}\) in Euclidean norm. Since
+\(\norm{(M\otimes\Id)\ket{\Omega}}^2=\tr(M^*M)/2\), it follows
+that
+\[
+                      \norm{V_x-U_x\otimes e_x}\le2\sqrt\eps .
+\]
+Here \(U_x\otimes e_x\) denotes the isometry adjoining \(e_x\)
+to the output. The common dilation gives the exact identity
+\(V_x^*V_y=\langle p_x,p_y\rangle\Id\).
+Comparing products of the two pairs of isometries gives
+\[
+            \norm{\langle p_x,p_y\rangle\Id
+                       -\langle e_x,e_y\rangle H}\le4\sqrt\eps .
+\]
+First bound \(\abs{\langle e_x,e_y\rangle}\) by the
+eigenvalue separation, then use the triangle inequality.
+For distinct words this yields
+\[
+ \begin{aligned}
+       \abs{\langle p_x,p_y\rangle}
+                &\le4\sqrt\eps\left(1+\sqrt2\,5^{k/2}\right),\\
+       2^k\abs{\langle p_x,p_y\rangle}
+                &\le\frac18\left(4^{-k}
+                            +\sqrt2(\sqrt5/4)^k\right)<1 .
+ \end{aligned}
+\]
+The Gram matrix of the \(2^k\) unit programs has diagonal one
+and absolute off-diagonal row sums less than one. A kernel
+vector tested at a coordinate of largest magnitude would have
+to vanish. Thus the rank is \(2^k\), as required.
+\end{proof}
+
+The lower bound includes exact preservation. With a fixed
+private input channel as in C930, basis inputs would supply
+programs of this kind, so even \(k\) identical contacts can
+force at least \(k\) program qubits. This restriction concerns
+program-only dependence on the word and the stated accuracy at
+the first observation. It leaves open joint processing with the
+exterior, preservation only of an optimum or promise, and
+constant error at the first boundary.
+
+\subsection{A pair of actions controlled by the same string}
+
+For the positive tests let each private bit be either unrestricted
+or initialized to zero. There are \(k\) such bits, each used once
+in each visit and nowhere else. In each order the named bit
+controls either of two one-qubit unitaries on the bus, leaving
+the control unchanged in the same computational basis. Allow
+arbitrary choices from the fixed effective algebraic catalogue,
+including phases on either branch. All other operations and the
+readout are exterior. The initial state can be entangled with
+any additional systems. Keep the actual pruned syntax, counts
+and original binary address \(N\).
+
+\begin{theorem}[C938]
+Either of the following public tests suffices for a substitution
+using \(O(1)\) private qubits and \(O(1)\) elementary gates in
+total across the two visits, of arity at most three.
+\begin{itemize}
+ \item \textup{F.} All choices, including the zero alternatives,
+       belong up to phase to a fixed verified finite projective
+       group. The two permutations are arbitrary. Both exterior
+       observations are preserved exactly.
+ \item \textup{A.} A supplied processing order of the names has
+       every prefix a union of at most \(c\) intervals in each
+       visit order, for fixed \(c\). Each exterior observation
+       is preserved to trace distance at most \(1/100\).
+\end{itemize}
+In each case fixed private input channels in both directions
+give the comparison on the same paired inputs, including after
+arbitrary exterior interventions. The procedure is deterministic
+polynomial bit time, with formal exact gates uniformly evaluable
+to any polynomial precision. Revert to the original word on
+failed syntax or count guards.
+\end{theorem}
+
+\begin{proof}
+Let \(\mathcal X\) consist of the strings with the required initial
+zeros. Write \(U_v(x)\) for the ordered product on the bus in
+visit \(v=1,2\). Each visit has the form
+\[
+                   \sum_x\ket{x}\bra{x}\otimes U_v(x)
+\]
+on these inputs. After a completed visit the private trace
+removes all terms with different labels on the two sides,
+including when intervening exterior operations have changed
+the bus. For example, for initial joint density \(\rho\)
+put \(\rho_x=\bra{x}\rho\ket{x}\), a subnormalized state
+of all exterior systems. Write \(\mathcal U_{v,x}\) for
+conjugation by \(U_v(x)\) extended by identities. For an
+intervening channel \(\mathcal E\) the two exterior densities
+are
+\[
+     \sum_{x\in\mathcal X}\mathcal U_{1,x}(\rho_x),\qquad
+     \sum_{x\in\mathcal X}\mathcal U_{2,x}
+                      \bigl(\mathcal E(\mathcal U_{1,x}(\rho_x))\bigr).
+\]
+All records can be kept in the exterior. The traces of the
+\(\rho_x\) sum to one. Scalar phases of each full product cancel
+in these expressions, separately for each visit.
+
+We will produce a bounded set of actual legal strings and a map
+from \(\mathcal X\) to them. In F the two products on a string
+must agree projectively with the corresponding products on its
+representative. In A we bound the sum of their two operator
+norm differences. The same representative must work for both
+visits.
+
+\capproof{F. Finding every reachable pair in a finite group}\nopagebreak[4]
+Let \(G\) be the fixed group of order \(h\). A supplied table
+can be checked on algebraic representatives by verifying
+unitarity, distinct projective classes, identity, inverse,
+multiplication and membership of all catalogue choices used.
+Two unitaries agree projectively exactly when their quotient is
+scalar. The size \(h\) is a fixed parameter of this test.
+
+For a given reachable pair take a realizing string \(x\) of
+minimum Hamming weight. Within one visit let \(T_\ell\in G\)
+be the factor selected at step \(\ell\), and put
+\(P_\ell=T_\ell\cdots T_1\), \(P_0=1\).
+For each name \(i\) with \(x_i=1\) occurring at step \(\ell\)
+assign the correction
+\[
+         D_{v,i}=P_{\ell-1}^{-1}T_\ell^{-1}
+                              T_\ell(0)P_{\ell-1}\in G .
+\]
+Here \(T_\ell(0)\) is the zero alternative and the prefix
+is computed on the original \(x\) in visit \(v\).
+
+Change any subset of these ones to zero. With primes denoting
+the changed products, the running ratio obeys
+\[
+ P_\ell^{-1}P'_\ell=
+ \bigl(P_{\ell-1}^{-1}T_\ell^{-1}T'_\ell P_{\ell-1}\bigr)
+                                   P_{\ell-1}^{-1}P'_{\ell-1}.
+\]
+Unchanged steps contribute the identity. The final ratio is
+therefore the ordered product of exactly the indicated corrections,
+later steps on the left. This calculation allows arbitrary
+noncommuting factors between the changed positions.
+
+There are at most \(h^2\) classes of pairs
+\((D_{1,i},D_{2,i})\). If any class contains \(h\) ones,
+turn \(h\) of them off. Each of the two ratios is the \(h\)-th
+power of a single group element and equals the identity.
+This contradicts minimality regardless of how the chosen
+names are permuted. Hence a representative always exists at
+weight at most \(h^2(h-1)\).
+
+Enumerate all legal strings through this weight and retain one
+per distinct projective pair. This takes polynomial time with
+an exponent depending only on the fixed group. At most \(h^2\)
+strings remain. Mapping an arbitrary string by its pair now
+gives the desired exact correspondence.
+
+\capproof{A. Finding a finite cover in two orders}\nopagebreak[4]
+Verify the processing order by scanning its prefixes in both
+chronologies. At a given prefix, the maximal contiguous intervals
+of processed names depend only on the prefix. For a partial
+assignment keep the exact ordered product on each such interval
+in each visit. There are at most \(2c\) products altogether.
+Start with the empty assignment. Extend every retained assignment
+by every legal value of the next name. In each visit, the new
+factor joins at most two neighboring intervals. Multiply in true
+order, with later gates on the left. Keep unaffected intervals.
+
+At each step group the resulting tuples by the floors of the
+real and imaginary parts of all matrix entries divided by
+\[
+                          \delta=\frac{1}{10^5(c+1)k}.
+\]
+Retain one actual extended assignment per occupied box with
+deterministic ties. Keep its exact matrices. Since each real
+coordinate lies in \([-1,1]\), there are at most
+\((2/\delta+2)^{16c}\) boxes. In particular the list size and
+the work per step are polynomial for fixed \(c\).
+
+Measure tuple error by the sum of operator norm differences over
+corresponding intervals in both visits. Inserting the same next
+bit into two tuples cannot increase this error. Indeed,
+telescoping a difference of unitary products bounds the
+new difference by the sum of those of the factors. No old
+interval is duplicated. Replacing a tuple by the chosen one
+in its box changes each matrix by at most
+\(\sqrt8\,\delta<3\delta\) in Frobenius norm, hence adds
+at most \(6c\delta\) to the tuple error. This counts even
+intervals unaffected by the insertion, since merging boxes
+can change their representatives too.
+
+For any string \(x\) follow its bits through this procedure,
+moving to the chosen representative at each step. Induction
+bounds the error at the end by \(6ck\delta\). There are then
+just two products. Merge once more in boxes of mesh \(10^{-4}\)
+and keep one actual string per occupied box. The number of
+remaining strings is an absolute constant and for the resulting
+map \(f\) we have
+\[
+       \sum_{v=1}^2\norm{U_v(x)-U_v(f(x))}
+                   \le6ck\delta+6\cdot10^{-4}<1/100 .
+\]
+Every stored tuple comes from one common assignment in both
+orders. Same and reverse visit orders permit \(c=1\) by
+processing in the first order. In particular one can use the
+first visit of C937 and a reverse visit with the unchanged
+private controls specified here.
+
+\capproof{Realization and comparison of the two experiments}\nopagebreak[4]
+With \(K\) retained strings take \(r_p=\lceil\log_2 K\rceil\)
+program qubits. Assign each unused label a duplicate of a legal
+representative. For the old-to-new channel measure the original
+witness bits in their computational basis, insert the known
+zeros in the label and prepare the label of the assigned
+representative. For the reverse channel measure the program
+and prepare the actual unrestricted bits of its representative.
+These are mathematical channels at input. They leave all
+exterior factors untouched. The verifier itself applies the
+chosen bus actions coherently with the same label retained
+between visits.
+
+For any joint state, including a reference, the trace distance
+between outputs under two unitaries is at most their operator
+norm distance, by purification and contraction under partial
+trace. Between visits the intervening channel is contractive.
+Therefore the sum bound in A suffices at each observation
+for an individual label. Convexity with the actual weights
+\(\tr\rho_x\) proves the conclusion for all inputs.
+In F the projective cancellations give equality. In both
+cases every program label implements a genuine pair, so
+the reverse comparison is exact, even on a superposition
+of labels. The basis channels are fixed before any intervention.
+
+Implement both actions for every label by pattern controls on
+the \(r_p\) bits. Flip negative controls, compute the conjunction
+in clean work, use one controlled bus gate and reverse the
+temporary operations. This costs \(O((r_p+1)2^{r_p})\) gates
+of arity at most three and \(O(r_p+1)\) private bits including
+scratch. If \(K=1\), use the two unconditional actions and
+omit the program. All costs are constant for the stated tests.
+Use the full products, including their phases, as the exact
+formal gates.
+
+Every retained matrix is a product of at most \(k\) original
+letters from a fixed effective algebraic field. Clearing fixed
+denominators and bounding the exponentially many summands in
+a product entry gives polynomial bit lengths. Include conjugates
+and \(\mathrm i\) in this field. Grid floors are exact by
+comparison with rational boundaries, detecting equality in the
+field. Its norm bounds a nonzero difference away from zero by
+\(2^{-\poly(N)}\) since all conjugates and the cleared denominators
+have polynomial bit lengths. Thus rational enclosures suffice
+both for comparison and for uniform polynomial-precision
+evaluation. Only the choice of representative uses the grid.
+There is no accumulation of rounding in the stored gate products.
+\end{proof}
+
+\subsection{Paying for the physical use of C938}
+
+Test the syntax and the actual counts with the original word
+available on failure. In F the initialized optimum is unchanged.
+In A the two directions bound its change by \(1/100\).
+Use the C922 promise repair in A. Take 101 disjoint copies of
+the complete new verifier and reversible strict majority into a
+new target, including all conjunction gates, scratch and cleanup.
+On \(\yes\) use a product of good witnesses. On \(\noo\) the
+acceptance effect of the majority is diagonal in the product
+eigenbasis of the initialized one-copy effect. Indeed its terms
+are tensor products of that effect and its complement indexed
+by majority strings. On each eigenvector the probability is
+the independent binary tail with the corresponding individual
+success probabilities. This bounds all entangled inputs as
+well. The two error probabilities are each at most
+\[
+                 \exp\bigl(-2\cdot101(1/6-1/100)^2\bigr)<1/3 .
+\]
+This restores the two true thresholds before physical
+amplification. C922 uses just those thresholds in the
+determinant decision and the subsequent fixed amplification.
+The approximation of the bus experiment costs nothing further
+in the terminal table precision.
+
+Assume \(N=\Theta(k\log_2(2k))\), both original pruned counts
+are \(\Omega(k)\), and exterior gates and sites are
+polylogarithmic with at least \(\lceil\log_2(k+1)\rceil^2\)
+genuinely retained exterior names. Drop unused names, retaining
+the measured one. The actual \(G',w'\) are polylogarithmic
+even including the repair where used. They fit the old counts
+eventually, with \(w'\le3G'+1\). Use C896 at the original
+address with
+\[
+       H_*=\sqrt{2d_*\log_2 N}+O(\log_2\log_2 N),\qquad
+       R=2^{H_*},\qquad n=16R .
+\]
+The test \((G'+1)\lceil\log_2(2w')\rceil\le R\) passes
+eventually. The actual identity padding dominates the
+polylogarithmic gate count, giving \(L=\Theta(R/H_*)\)
+after fixed amplification and final rounding. Thus
+\(w'>\lceil\log_2 L\rceil\) eventually. The height tends to
+infinity and the fixed large-branch guards hold. The C875
+block estimate on this padding gives \(Ll=\Theta(R/H_*)\).
+
+With its full private prices, rail and one positive table
+correction, C896 gives
+\[
+ \begin{gathered}
+        T_J=P_Jt/(L^2l),\quad Q=W/T_J=\Theta((Ll)^2),
+        \quad \log_2 Q=\sqrt{8d_*\log_2 N}+O(\log_2\log_2 N),\\
+        \lmin(\widehat H_{\noo})\ge d_{\rm new}=\eta/(2Q),
+        \qquad E_{\yes,\trial}\le\eta 2^{-4N}/(64Q),\\
+        \lmin(\widehat H)\le5/Q
+                   \quad\text{on all inputs}.
+ \end{gathered}
+\]
+Weighted arity is at most \(2048\). Both counts are
+\(O(P_JtLm^2)\le N^{1.268641+o(1)}\).
+
+On the actual original C832 physical stop, C897(A) gives
+at least \(P_{3,B}t_B=N^{1+\log_r(2r+1)+o(1)}\) sites
+and at least that many rows from the first private testers.
+These dominate the two new counts. As in C919,
+\(d_{\rm new}/d_B=N^{2-o(1)}\), \(d_{\rm new}\to0\)
+and the new trial meets \(\rho/16\) eventually.
+For the original \(Q_0\), take \(J'=\lceil10^6 Q_0\rceil\)
+and \(B_*=\lceil2g^{J'}\rceil\). The old stop has
+\(d_B/(2g)<p_0\le d_B/2\). Thus eventually
+\[
+ \begin{gathered}
+        g^{J'}p_0\le d_{\rm new}/2,\quad
+        Q_0B_*d_B\le10^{-6},\quad
+        d_{\rm new}/b\ge10^5g,\quad
+        d_{\rm new}\le2/[262144(Q_0+1)] .
+ \end{gathered}
+\]
+Under the complete provenance and numerical guards use the
+C897 wide comparison. Keep the actual entry bias and
+qualification, the stock sampler on the true preceding law
+and the separate \(B_*\)-copy auxiliary. This supplies
+\((2+o(1))\log_g N\) additional steps, with the fixed wider
+support interval of C883, terminal \(\noo\) order
+\(d_{\rm new}\) and a common \(\yes\) trial with final cost
+\(O(2^{-2N}d_{\rm new})\). The narrower option has its own
+coefficient condition. These consequences concern the
+publicly substituted verifier. The two tests leave the
+case of unrestricted orders and unrestricted groups together
+open.
+\endgroup

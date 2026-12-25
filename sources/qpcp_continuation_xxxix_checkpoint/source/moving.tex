@@ -1,0 +1,194 @@
+\chapterx{Moving data on a finite cut}{Moving arrays with partly delegated quantum work}
+
+\pin{C882} A job can leave $z$ at an intermediate switch while sending $x$ and a temporary bit to a terminal. If the intermediate slot changes, the physical location of $z$ must change with it and the other two live bits must stay where they are. The local array alone no longer contains the logical data. This test of the direct rule in \pin{C870} keeps the actual physical addresses, including the holes left by earlier transfers, and follows the phases of all four input columns.
+
+\subsection{A four-gate test with two returns}
+
+Use $n$ distinct owners with arbitrary joint exterior input on the pairs $x,z$ and an arbitrary reference. A two-call switch has $s$ slots per call, two receiving two-call switches and four terminal groups. Other suppliers are vacant. We take $d=5$ and $(s,n)$ equal to $(2,5),(3,5),(3,6),(3,7)$. At every call with load $k$ the assigned slots are exactly $1,\ldots,k$ in any order of owners. This differs from the arbitrary occupied sets of \pin{C854}. Nonterminal waits have indices $0,1,2$, terminal waits $0,1$.
+
+Child zero uses both $x,z$, child one only $z$. Each has its own temporary $a$, acquired as zero and returned as one. Each row of the following table is a single monomial gate in the test catalogue. Right-hand sides use pre-gate bits. The phase multiplies the indicated basis column.
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Child & Leaf & Action on the named bits & Phase\\
+\midrule
+0 & 0 & $(x,a)\mapsto(x,a\oplus x)$ & $\mathrm i^x$\\
+0 & 1 & $(x,z,a)\mapsto(x,z\oplus x,a\oplus x\oplus 1)$ & $(-1)^{za}$\\
+1 & 0 & $(z,a)\mapsto(a,z)$ & $\mathrm i^{z\oplus a}$\\
+1 & 1 & $(z,a)\mapsto(a,1\oplus z)$ & $\mathrm i^a$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Write $u=z\oplus x$. At global times $t=0,\ldots,4$ the effective $x$ remains fixed, the successive $z$ values are $z,z,u,0,u$, and the exponent of $\mathrm i$ is
+\[
+          x\,\mathbf{1}_{t\ge1}+2xz\,\mathbf{1}_{t\ge2}
+                            +u\max(t-2,0)\pmod 4 .
+\]
+In child zero the temporary values are $0,x,1$ at its three local times. The second gate thus contributes $2zx$ to the exponent. In child one the temporary values are $0,u,1$ and each gate contributes $u$. At the upper waits the temporary is absent. The two child returns follow on each exterior basis vector, hence on every input. The return at the later endpoint requires the side-one $X$ even when the entry is from the later wait.
+
+For an upper wait $\ell$ set $t=2\ell$. Within child $c$ take $t=2c+t'$, where $t'$ is the lower wait or the leaf index plus its terminal wait. In child one $x$ stays at the root. In child zero, leaf zero, $z$ stays in the intermediate array. The other named gate bits use the terminal array itself. This specifies an isometry for each job at each allowed address by the locations, values and phases of its four columns. The phase convention is shared by all assignments.
+
+The external widths are $2$ at the upper switch and $4,2$ at the lower switches. The padded stage widths are respectively $4,4,2$. An upper output has two external places, one temporary and two reserve places. A terminal output has four external and four reserve places below child zero, two of each below child one. There is no terminal acquisition. Omitting identity spectators leaves
+\[
+                  2n+10s+16s+8s=2n+34s
+\]
+physical positions. With upper call loads $i,j$, exactly $2n+i+j$ are live. A live bit with fixed value counts here. Every other position is a hole.
+
+\subsection{Which identities the scan checks}
+
+An insertion from wait $c+e$, $e\in\{0,1\}$, enters call $c$ of new size $k$ at any $1\le j\le k$. The new wait is $2e$ at the next switch or $e$ at a terminal. For $j<k$ move the resident at $j$ to $k$ with its current role. A lower assignment to $f$ stays at that same $f$, with its owner now at $k$. At a terminal keep the resident's time. These rules preserve chronology for both affected jobs. To delete, use the extreme wait of the assigned job to recover $e$ and move the actual last resident back if $j<k$. Only the current word is needed.
+
+\notehead{Physical permutation}
+When $j<k$, first exchange the external arrays and any temporary bits at $j,k$. Leave their reserves in place. For $j=k$ omit this stage. Exchange the owner's indicated bits with the external positions of $j$, using $j$'s own reserve to fill the remaining external width. At upper entry flip the temporary of $j$ for $e=1$. Before movement the temporary to be acquired was at the vacant $k$ for either side. In particular the bit tested at the first start in C870 is still at $k$ there.
+
+For each type of insertion the scan builds the full wire permutation, checks injectivity and both inverse compositions and locates the possible flip. At each occurrence it compares the entrant's columns in both directions with zero supplied at that old $k$ position. On release the inverse first undoes the side flip and returns the zero to $k$. The same comparison for the displaced resident follows even its delegated positions at fixed $f$. The tests include disjointness of all live sets in the word, disjoint post positions of the affected jobs, and avoidance of every unaffected live bit by the physical action.
+
+Thus the live positions augmented by the one acquisition, when present, map onto precisely the new live positions. Restriction of the full permutation gives a bijection on the remaining holes. Their state is unrestricted. Equality on the phased columns gives the matrix identity with arbitrary references by linearity, also on a coherent direct sum of the tested assignments. The restriction on the acquired bit has a separate cost in C870.
+
+\notehead{Gate and reverse checks}
+Each gate, extended by the idle bit as needed, permutes the eight binary triples with unit phases. For each possible terminal placement the forward phase and values on the four columns agree with the next chart, at the indicated positions. Bijectivity gives the adjoint identity. The stream counts both directed gate incidences through their respective words and checks their time increments. Enabled terminal gates of different jobs have disjoint supports. A separate small calculation also applied the inverses explicitly, checking $64$ directed three-bit cases, $16$ phased prefix steps and $16$ matches at the extreme waits.
+
+Every insertion is checked from its smaller word together with its inverse on the changed records. The scan additionally counts eligible deletions on the larger words. This pairs the inverse of every insertion without implementing a second deletion dynamics.
+
+\subsection{Counting independently of the transfer tests}
+
+A separate reviewer fixed the following count before seeing the code, matched proof, results or detailed output format. At a lower switch with $a\le s$ ordered incoming jobs let $b$ be the number delegated, of which $h$ use the first terminal group. For $0\le h\le b\le a$ the number of choices is
+\[
+             R(a,b,h)=\frac{a!}{(a-b)!}\,3^{a-b}2^b.
+\]
+Fill the two occupied prefixes in order, give each sent job a terminal time, and place every other job in a wait. For fixed $a$, define $H_a,T_a,P_a,J_a,U_a$ by summing $R$ over $b,h$ against the respective factors
+\[
+                1,\quad b,\quad \binom b2,\quad
+                   \tfrac23(a-b)b,\quad \tfrac13(a-b).
+\]
+\begin{center}
+\begin{tabular}{@{}crrrrr@{}}
+\toprule
+$a$ & $H_a$ & $T_a$ & $P_a$ & $J_a$ & $U_a$\\
+\midrule
+0&1&0&0&0&0\\
+1&7&4&0&0&1\\
+2&57&72&24&16&14\\
+3&543&1116&792&432&171\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+$T_a$ counts all directed gate occurrences at these words, half in each direction, and also counts lower deletions. $P_a$ counts unordered pairs of simultaneously enabled gates. For either lower call an average of $2(a-b)/3$ jobs occupy the two eligible waits. The respective numbers of insertion choices are $h+1$ and $b-h+1$, of which $h$ and $b-h$ displace a resident. A full call forces $a=b=s$, so this formula charges zero then. Thus $J_a$ counts lower displacements on insertion, and the sum against $\tfrac23(a-b)(b+2)$ counts all lower insertions, equal to $T_a$ by inversion. The contribution to deletions one level above is $2U_a$ from the two extreme waits.
+
+For upper sizes $i,j$ set $w=n-i-j\ge0$. There are $A=n!\,3^w/w!$ ordered upper assignments with waits. Suppress this factor in the following counts for this stratum.
+\begin{align*}
+\text{words} \quad &H_i H_j,\\
+\text{directed gates} \quad &T_i H_j+H_i T_j,\\
+\text{simultaneous pairs} \quad &P_i H_j+H_i P_j+T_i T_j,\\
+\text{lower displacements on entry} \quad &J_i H_j+H_i J_j,\\
+\text{upper deletions} \quad &2U_i H_j+2H_i U_j.
+\end{align*}
+For an insertion to child zero with $i<s$, the corresponding counts for entries, displaced residents and displaced residents already delegated are respectively
+\[
+              \tfrac{2w}{3}(i+1)H_iH_j,\qquad
+              \tfrac{2w}{3}iH_iH_j,\qquad
+              \tfrac{2w}{3}T_iH_j.
+\]
+Set these counts to zero at $i=s$. Interchange $i,j$ for the other child. Of the delegated displacements at child zero exactly half use leaf zero, by leaf symmetry. This is the partial case in which $z$ stays at that switch.
+
+\notehead{Partition by upper addresses}
+The scan generates injective upper assignments, retains exactly the prefix ranges and takes the product of both lists of legal lower assignments. Encode an upper wait by its index and a slot by $3+cs+p$ with zero-based index $p$ in call $c$. Read the first three owners' codes as radix-eleven digits. Their residue modulo the number of parts selects the part. This partitions words, so a paired insertion and deletion can belong to different parts.
+
+The reviewer implemented the prediction by part after learning the format. Fix three noncolliding codes compatible with the prescribed upper prefixes. If $m$ slots are still missing and $f=n-3-m\ge0$, replace $A$ by
+\[
+                   \frac{(n-3)!}{f!}\,3^f .
+\]
+In the insertion formulas replace $2w/3$ at call $c$ by the number of fixed waits in $\{c,c+1\}$ plus $2f/3$. Keeping the separate contributions at $h,b-h$ gives all lower load counts. The resulting two $4\times4$ tables of ordered loads count each word once at the upper switch and twice at the lower switches.
+
+\newpage
+\subsection{Completed finite comparison}
+
+The $212$ parts comprised $1,1,17,193$ in order of the sizes below. The original execution retained $118$ complete records before interruption. The continuation used the identical source and options for the remaining $94$ in a fresh location. The two sets are disjoint and complete, including the seven-owner case. All arithmetic fields matched the prediction for each part, including the $32$ load fields. Summing by size gives the following counts.
+\begin{center}
+\small
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+$(s,n)$ & Words & Upper entries & Lower entries & Gates one way\\
+\midrule
+$(2,5)$ & $1\,694\,493$ & $1\,530\,900$ & $3\,856\,680$ & $1\,928\,340$\\
+$(3,5)$ & $12\,445\,893$ & $12\,733\,380$ & $36\,900\,360$ & $18\,450\,180$\\
+$(3,6)$ & $387\,678\,231$ & $454\,639\,392$ & $1\,420\,084\,224$ & $710\,042\,112$\\
+$(3,7)$ & $6\,141\,938\,967$ & $7\,442\,956\,836$ & $23\,687\,894\,664$ & $11\,843\,947\,332$\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+$(s,n)$ & Upper displaced & Lower displaced & Delegated & Partial\\
+\midrule
+$(2,5)$ & $695\,520$ & $794\,880$ & $397\,440$ & $99\,360$\\
+$(3,5)$ & $7\,034\,400$ & $11\,433\,600$ & $4\,291\,200$ & $1\,072\,800$\\
+$(3,6)$ & $284\,954\,760$ & $510\,805\,440$ & $177\,642\,720$ & $44\,410\,680$\\
+$(3,7)$ & $4\,798\,126\,368$ & $8\,801\,980\,992$ & $3\,007\,259\,136$ & $751\,814\,784$\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{tabular}{@{}crr@{}}
+\toprule
+$(s,n)$ & All directed incidences & Simultaneous pairs\\
+\midrule
+$(2,5)$ & $14\,631\,840$ & $3\,378\,240$\\
+$(3,5)$ & $136\,167\,840$ & $44\,686\,080$\\
+$(3,6)$ & $5\,169\,531\,456$ & $2\,213\,205\,120$\\
+$(3,7)$ & $85\,949\,597\,664$ & $38\,796\,516\,864$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The second table counts insertions only. Its last two columns are nested subsets of the first. At each size the deletion totals agree with the respective insertion totals, and the two gate directions agree. Twice the upper insertions plus three times the lower insertions therefore gives all directed incidences. The total is $91\,269\,928\,800$ on $6\,543\,757\,584$ words. At $(3,7)$ the insertion counts split by new size as follows.
+\begin{center}
+\small
+\begin{tabular}{@{}crr@{}}
+\toprule
+New size & Upper & Lower\\
+\midrule
+1 & $53\,445\,420$ & $7\,942\,241\,160$\\
+2 & $769\,287\,456$ & $10\,170\,728\,064$\\
+3 & $6\,620\,223\,960$ & $5\,574\,925\,440$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The first review of the implemented design compared just the first record with the prediction. The complete comparison came later. A further reviewer with access to both methods reproduced the predictor output byte for byte and separately checked the complete list of retained records, parameters, site counts, statuses and arithmetic. The rolling values agree with the retained map. They depend on enumeration order and had no independent prediction. These reviews used the recorded large runs without executing a second full transfer scan.
+
+\newpage
+\subsection{Failures with a stale bit or a misplaced test}
+
+Take child zero, $j=1,k=2$ and entry on side zero. The resident has already sent $x,a$ to leaf zero at $f$, before that gate. In the order entrant's owner, local triple at $j$, local triple at $k$, terminal pair at $f$, a correct physical action is
+\[
+                     (00,011,100,10)\ \longmapsto\ (10,000,011,10).
+\]
+The resident's true $(x,z,a)$ after displacement is $110$, using the first and third bits from the pair at $f$. A read of $k$ alone would give $011$. Omitting the temporary swap imports a one at $j$, making the new triple $001$. Alternatively, use $010,101$ as the two old local triples. A zero test at $j$ now passes while the true acquisition from $k$ imports a one. All these hole values are allowed on the bare words. A separate reviewer used a delegated resident after its first gate, also checking omission of the external exchange and omission of the later-side $X$.
+
+\notehead{What the post test pays}
+Use the identified narrow coordinates of C870, writing $x,y$ now for vectors, with ratio $\rho$, and $P_0$ for the zero projection of the acquired bit. Hold all other pass conditions fixed. The small model has
+\[
+            L_0 x=(x,0),\qquad L_1y=(P_0y,(\Id-P_0)y).
+\]
+With $X=\rho x$, $Y=y$ on each sector, compare the resolved cost $\norm{L_1y-\rho L_0x}^2$ to
+\[
+                 2\norm{y-\rho x}^2+b\norm{(\Id-P_0)y}^2 .
+\]
+On the clean sector the slack is $\norm{X-Y}^2$. On the dirty sector the two resolved components are orthogonal. Subtracting their cost $\norm X^2+\norm Y^2$ gives the Hermitian form
+\[
+                   \begin{pmatrix}1&-2\\-2&1+b\end{pmatrix},
+                   \qquad \det=b-3 .
+\]
+At $b=8$ the slack is $\norm{X-2Y}^2+5\norm Y^2$. At $b=3$ the form has kernel direction $(2,1)$, a calculation confined to this model. Omitting the pin, $X=Y=1$ gives a bare reservation cost of zero and a resolved mismatch of two. The separate rational check at $\rho=1,3/2$ with $x=1,y=\rho$ gives mismatches $2,9/2$.
+
+A gradual change uses the unit vectors $v_i=(1-t^2,2t)/(1+t^2)$ with $t=i/q$, $0\le i\le q$. Consecutive squared distances are
+\[
+                \frac{4q^2}{(q^2+i^2)(q^2+(i+1)^2)} .
+\]
+At $q=64$ their maximum is $4/4097$. The check used exact rationals on each of the $64$ comparisons with $b=8$ and $\rho=1$. The last post pin costs one even with these small steps. The reviewer also checked the total bound $4/q$ and the endpoint charge at $q=1,2,3,8,32,128$.
+
+\boxnote{\pin{C882} The data concern completed moves and true terminal gates on the specified bare cut. They do not cover the refined labels, intermediate programs, selector penalties, chronological weights, private testers, physical lift or C449 price. The general acquisition estimate and its use for arbitrary competitors are the analytic results of \pin{C870}.}

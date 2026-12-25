@@ -1,0 +1,294 @@
+\chapter{What if only initialization fails?}\label{ch:caps}
+\topicline{C979-Z, C979-ML2 and C980 \enspace / \enspace Private selector banks}
+\begingroup
+The trial of Chapter~\ref{ch:transfer} uses an initialized input
+and stops its first exchange. Here we ask a different question
+about the same source: could a state run the whole computation
+with its output forced to accept, and pay only for the checks
+meant to guarantee the initial data? For the actual bank
+implementation it can. The answer depends on how many genuine
+pins have been distributed among the leaves. We do not need this
+restriction for Theorem~\ref{thm:common}.
+
+\section{Eliminating even the selector costs}
+
+With the mean profile of Lemma~\ref{lem:mean}, define
+\[
+     f_{\rm off}(u,X)=f(u,X)\,
+         \mathbf1\{\theta_p<L\text{ for every leaf }p\}.
+\]
+Include the identity padding in this condition. Every occupied
+component has no active work leaves. Both corner values remain
+correct. Each selector $x=L$ or $y=L$ now costs exactly zero.
+
+\begin{lemma}[C979-Z]
+The individual propagation bound $E(a)$ in \eqref{eq:mean}
+still holds for $f_{\rm off}$.
+\end{lemma}
+
+\begin{proof}
+Internal and root moves do not change any leaf, and the new
+indicator is constant across a leaf step that does not cross
+the activation angle. The only additional variation is at a
+specific leaf's $L-1$ to $L$ step. Its destination amplitude
+vanishes. A positive cost needs a source with $f>0$ and that
+leaf at $L-1$. At $u=0$ this step is blocked: reaching $L-1$
+already requires all $a$ path increments to be $K$. At $2L$
+the profile vanishes.
+
+For $0<u<2L$ either $P-u<-L/32$ or $u<3L/32$, since $f>0$
+requires $P<L/16$. In the latter case the sum of the nonnegative
+path deficits $K-X_e$ of this leaf is at most $u$. Dropping
+their upper bounds and writing $J=\lfloor3L/32\rfloor$ gives
+\[
+ \Pr\left\{\sum_{e\in{\rm path}(p)}(K-X_e)\le J\right\}
+ \le\frac{\binom{a+J}{a}}{(2K+1)^a}
+ \le\left[\frac{e(1+J/a)}{2K+1}\right]^a
+ \le 5^{-a} .
+\]
+Here $a\ge32$, $J\le3a^2/8+3/32$ and $e<3$. In the first
+case use the previous mean tail bound. The squared jump is
+at most one, so multiplying by $\beta^2 r/2$ gives a bound
+inside $E(a)$. No union over all leaves is necessary for this
+particular occurrence.
+\end{proof}
+
+\section{A single normalization for entangled controls}
+
+At a real C670 cap take the orientation in which the inactive
+control is zero. Let $\Omega=|{\rm off}\rangle\chi_0$ be the
+unit idle column. Let $V_f$ be the unnormalized identity-work
+template of Chapter~\ref{ch:transfer} with $R=1$, using either
+of the two profiles just considered. With the actual local
+coefficient $C$ set
+\[
+   A=\frac4{4+C},\qquad B=\frac{4-C}{4+C},\qquad
+   b_0=\Omega,\qquad b_1=A V_f+B\Omega .
+\]
+The relevant squared norms are
+\[
+ N_0=1,\qquad N_1=B^2+A^2
+           \left(2+\beta^2\sum_{u=0}^{2L}\mathbb E_X f(u,X)^2\right)
+       \ge 2A^2 .
+\]
+The old control is retained in both columns. These replacements
+are injective but in general are \emph{not} isometries.
+
+\begin{proposition}[C979-ML2]\label{prop:ml2}
+Take $a_i\ge32$ for every bank using the profile estimates
+of Chapter~\ref{ch:transfer}.
+Use the actual simultaneous-control restrictions: an old
+changing row changes just one designated control, is diagonal
+in the others, and unmentioned rows are diagonal in all of
+them. Suppose the old vector passes every changing row and
+every unmentioned row. It may fail the capped pins and other
+ordinary guarded contractions arbitrarily. After the following
+joint construction the unmentioned rows, changing-row replacements,
+mismatch and marker equations still pass. Any remaining occurrence
+of group $i$ has expectation at most $E(a_i)/2$ at its own width.
+When the guarded tests are genuine pins only, the possibly charged
+occurrences are projectors.
+\end{proposition}
+
+\begin{proof}
+Write the old vector as $\sum_x|x\rangle\psi_x$, with $x$ the
+whole computational control word. Include untouched spectators
+in $\psi_x$. Append the private columns conditionally to obtain
+\[
+      \Psi=\sum_x |x\rangle\psi_x\otimes\bigotimes_i b^{(i)}_{x_i},
+       \qquad
+      \|\Psi\|^2=\sum_x\|\psi_x\|^2\prod_i N^{(i)}_{x_i}>0.
+\]
+Use only the one normalized vector $\Psi/\|\Psi\|$. A diagonal
+unmentioned row kills each old component separately. The
+mismatch passes on the inactive column and the active marker
+equation has amplitude difference $AB-BA=0$ on the same idle
+bank $\chi_0$.
+
+For a changing row $H$ at $i$, the printed effect is
+$F_i^* H F_i/8$. The extraction $F_i$ retains $(0,{\rm off})$
+and sends $(1,z_0)$ to the active old control times $1/A$;
+it kills other pairs. The two extracted columns have exactly
+the original old amplitudes and the \emph{same} $\chi_0$,
+including in a coherent superposition. Fix the remaining
+controls. Their attached columns are common on both sides
+of this relation, and $H$ is block diagonal in those controls.
+Hence the decoded two-component vector is annihilated in each
+block. A preliminary normalization of $b_1$ would generally
+destroy this conclusion.
+
+Bound an ordinary guarded contraction by the selector alone.
+For a selector or an intrinsic bank row the inactive cost is
+zero, and the active unnormalized cost is at most $A^2 E(a_i)$.
+There is no cross term from the off marker. The old control
+distinguishes the columns and these bounding rows do not change
+it. Therefore each block costs at most $E(a_i)/2$ times its
+norm squared, since $N_1\ge2A^2$. Multiply by all other norm
+factors, sum over $x$ and divide by the one common norm.
+In the pin-only case a nonzero row is a propagation projection
+or a selector times a projection on disjoint sites. With
+$f_{\rm off}$ the latter vanish too.
+\end{proof}
+
+This is a variational construction with exact zero hypotheses.
+It does not transport small nonzero changes of the old controls
+through a potentially very small normalization probability.
+
+\section{An accepting final word with the wrong logical input}
+
+Let $U$ now be the entire real amplified circuit \emph{after}
+the prescribed rational gate approximation and all actual
+majorities. Its chronological gates are unitary on the
+full logical register. Scratch wires and counters are physical
+wires, and their initialized values constitute separate
+conditions. Choose a basis word $z$ with the designated final
+bit equal to one. Use $U^*|z\rangle$ as logical input at each
+true root. Such an input can violate initialization badly.
+Set actual spare positions, reserves in the completed frame,
+private tester scratch and inactive banks to the required
+empty or idle values. These latter sites are not freely varied.
+
+\begin{lemma}[C980-IC1]\label{lem:dirty}
+Before the initial cap replacement in the historical C671
+pipeline, this logical choice has a common compatible extension
+which passes every requirement except possibly the logical
+initialization caps.
+\end{lemma}
+
+\begin{proof}
+Use the original legal sectors, orientations, occupied names
+and conditional decorations. Their scalar factors including
+rational contact choices are independent of the logical input.
+On each labelled payload put the actual chronological prefix
+acting on that input. The following check is necessary: the
+original upper theorem on initialized inputs alone would
+not imply this claim.
+
+Each legal stage move acts by its prescribed partial product
+in the compatible frame. Its two anchors have the intended
+completion, with idle $\chi_0$ outside the transfer. At a
+simple reservation the inverse completed swap aligns the old
+owner and child including vacant slots. With a displaced
+resident the completion permutes the three arrays as
+$(A,B,C)\mapsto(C,A,B)$. Undoing it at the first start gives
+the old physical data, preserving the resident's already lower
+positions. Vacancies have their true zeros; neither $A$ nor $B$
+is required to contain initialized logical scratch. These are
+permutation identities on computational arrays, hence also on
+entangled payloads.
+
+Interstage contacts and the idle contact have equal completed
+vectors, flip conditions keep the affected calls idle, and a
+terminal gate connects exactly adjacent prefixes. All scalar
+relations use the same rounded factors as the vector. The
+top swap guard is enabled on an active exchange. Single checks
+and integer relations are on the legal controls, using C640's
+removal of the early payload test. At a final wait the computed
+word is $z$ and the final rejection reading vanishes.
+
+The C444 tester is initialized on its own blank wires and
+reads only the actual coarse quantities, including each
+nonoff predicate. Its equations hold. Costs commuting with
+the readings pull through and each guarded narrow comparison
+is multiplied by its positive initial-slice factor. None of
+these identities requires logical input pins to pass.
+\end{proof}
+
+\begin{theorem}[C980-IC2]
+Let $D_b$ count the genuine initialized-site pins distributed
+at the true root $b$. Require $D_b\ge 2^{32}$ for every such
+root and put $a_b=\lceil\log_2 D_b\rceil$.
+Then one all-input trial on the rounded C693 branch gives each
+positive occurrence expectation at most
+\[
+      \max_b E(a_b)/32
+           =O\!\left(\frac1{d_{\min}^2\log^8 d_{\min}}\right),
+       \qquad d_{\min}=\min_b D_b .
+\]
+The bound is also valid with the less sharp denominator 16
+in the frozen statement.
+\end{theorem}
+
+\begin{proof}
+The true $W_0$ caps each use a distinct private bank and
+$D_b$ separate pin projections. Each changing narrow motion
+belongs to just one group; every other designated control enters
+diagonally. Apply Proposition~\ref{prop:ml2} on the vector in
+Lemma~\ref{lem:dirty}. In particular all movers pass, whether
+their narrow motions were extracted or retained. No reader
+of a final wait is changed by a possible private bank failure.
+The only possible charges are stationary projectors.
+
+For clarity, the actual replacement bill for this group,
+writing $L_b$ for the sum of its previous changing prices and
+$\tau$ for the historical cap unit, is
+\[
+   8192\cdot17(\tau+L_b)(W_{625}(D_b)+2)+16D_b\tau+16L_b .
+\]
+Here $W_{625}(D_b)$ is the bank's own raw sum. The two additional
+contact tests, the actual $D_b$ pins and the changed links are
+included, with no second copy of the old cap. The other stages,
+equality testers, narrow rows outside these sets, single and
+output tests retain their genuine costs. We use no small-weight
+argument.
+
+Use passing words on the square-padding query pairs. Zero-reading
+renewals and Lemma~\ref{lem:descent} preserve the old charges and
+give the two terminal factors, for $E(a_b)/(2\cdot16)$.
+The asymptotic follows from the envelope in Lemma~\ref{lem:mean}
+at each width. The same bounds then enter
+Theorem~\ref{thm:rootgap} and the singleton graph comparison.
+\end{proof}
+
+\section{A hard restriction where the pin count is large}
+
+Take an addressed initialized circuit of charged original length
+$N_0$ with the usual unused-name pruning. Enlarge the fixed
+catalogue by exact $X$ and add $N_0$ genuinely initialized-zero
+names, each with two explicitly written $X$ gates. Keep the
+original designated output. The initialized acceptance effect
+and arbitrary witness domain are unchanged. These are used
+names. Under the actual per-instruction compilation the pair
+is not deleted. The exact one-site real implementation of $X$
+uses neither an extra approximation nor a change of initialization.
+A variant uses an initialized control once in a CNOT onto the
+output for each added name. That variant also acts identically
+on initialized inputs while each misinitialized control can
+affect the output.
+
+Renumber occupied positions and include the cost of rewriting
+all old and new addresses. The record size obeys
+$N_0\le N=O(N_0\log(2N_0))$. The fresh names alone give
+$d_{\min}\ge N_0=\Omega(N/\log(2N))$. This already gives an
+$O(1/(N^2\log^6 N))$ upper.
+
+The actual repetition schedule gives more. Write $C_{\rm hist}$
+for the fixed historical constant in the circuit replication
+counts. The three successive majorities use $101$ copies,
+then $k'=12(\ell^2+30000\log_2 C_{\rm hist}+10)+1$ copies,
+then $k_{\rm rep}=10^7\log_2 C_{\rm hist}+1$ copies, all
+with separately addressed input registers. Each retains the
+$N_0$ initialized names. The free realification bit and the
+separate artificial witness names introduced in the historical
+pipeline are \emph{not} counted as pins. Hence on the selected
+hard restriction,
+\[
+  d_{\min}\ge101 k' k_{\rm rep} N_0
+     =\Omega(N\log(2N)),\qquad
+  \epsilon_{\rm cap}=O\bigl(1/(N^2\log^{10}(2N))\bigr).
+\]
+The size guard can be met on small records by fixed padding.
+Every initial hard circuit maps to such an input by an explicit
+polynomial construction. Repetition across the C946 vertices
+preserves hardness. For the neighbor comparison use genuinely
+accepting replacements of aligned lengths with the same padding
+convention. It would be incorrect to credit the pin count to
+a different unpadded historical example or to a generator free
+to simplify the added pairs.
+
+\recordnote{C979-Z (zero-selector statement and independent
+resource derivation), C979-ML2 at the selected v2 domain,
+C980-IC1--2 and C980-R. These variational upper bounds are on
+the genuine physical space. No soundness theorem for logical
+inputs of arbitrary initialization is asserted.}
+\endgroup

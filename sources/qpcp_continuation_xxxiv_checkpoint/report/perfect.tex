@@ -1,0 +1,227 @@
+\clearpage
+\section[Exact pair consistency]{Exact pair consistency and a robust mean discrepancy}\label{sec:perfect}
+
+A positive YES threshold in the mean-distance problem can conceal a few large local discrepancies. We now give a different construction with \emph{no} local discrepancy on YES. In particular, one need not know the individual correlations of a minimizing graph state when printing the target matrices.
+
+\begin{theorem}[C560, C562 and C563]\label{th:perfect}
+For every fixed rational promise gap in Theorem~\ref{th:main}, there is a deterministic polynomial-time reduction to the following problem, for a fixed rational $\nu>0$. A simple bipartite graph has maximum degree $36$. Every edge $ij$ specifies one two-qubit density matrix $\omega_{ij}$ from a fixed finite rational catalogue. The matrices are full rank and separable, with smallest eigenvalue at least $\nu/4$, and all one-qubit reductions at any given vertex agree. Each is classical in some basis on the first side, which may vary between edges. The two promises are
+\begin{align*}
+ \YES&\quad \exists\,\rho\quad \rho_{ij}=\omega_{ij}\quad\text{for every edge},\\
+ \NO&\quad \forall\,\rho\quad
+    \frac{1}{|E|}\sum_{ij\in E}\tfrac12\|\rho_{ij}-\omega_{ij}\|_1\ge\nu .
+\end{align*}
+Here $\rho$ is a global density matrix on the vertices. Conversely this problem reduces to a fixed-gap local Hamiltonian with unrestricted minimum. The constants are effective and can depend on the original fixed parameters.
+\end{theorem}
+
+The NO condition implies that at least one pair is wrong by this much, as required in the usual maximum-error formulation of consistency of local density matrices. The reversal below uses the stronger mean promise. In the unhalved convention of \cite[Definition 6]{BHW} the resulting maximum-error thresholds are zero and $2\nu$. Adding as many idle vertices as there are tested-system vertices allows a pure-state formulation by purification. This says nothing about pure-state consistency on a system with no such padding.
+
+\boxnote{Why exact consistency is useful here.}{All local data on a YES input are known to the reduction even though no witness is known. Yet a positive operator on any one of these pairs with zero expectation on the prescribed full-rank density matrix must itself be zero. Exact marginal consistency alone supplies no nontrivial frustration-free check on that pair.}
+
+\subsection{Balancing unknown correlations by a classical switch}
+
+Start with the unit-price graph of Theorem~\ref{th:main}, at fixed thresholds $a<b$ and gap $\gamma=b-a$. Use eighteen disjoint replicas, deleting isolated vertices. Partial tracing and a product trial show that the normalized minimum is unchanged. Write $m$ for the resulting edge count. At an edge $e=uv$ put $P_e=s_e C_u C_v$, with $C=X$ or $Z$ and $s_e=\pm1$. Define
+\[
+ K=m/18,\quad \lambda=1/72,\quad x=\lambda\gamma,\quad
+ \eta=1-2a,\quad \tau=\lambda\eta+(1-\lambda)/18,\quad d=x/100 .
+\]
+Thus $0<\tau<1$. Introduce one classical switch bit $g$ with prescribed probability $\lambda$ of being one, and two physical sign qubits $y_e,y'_e$ per edge. A sign is read by $Z$, with the plus sign corresponding to computational zero. As a Boolean input its true value means plus. The switch uses ordinary computational one for true.
+
+First consider two three-qubit targets per edge, one for each sign $y$,
+\begin{equation}\label{eq:signal-triple}
+ \frac{I+\tau P_e Z_y}{8}.
+\end{equation}
+The classical relation is on $3m$ bits, consisting of $m$ copies of $g$ and the $2m$ signs. The headers must agree. When $g=1$ require
+\[
+ y_e=y'_e=k_{u,C}k_{v,C}\quad\text{for some signs $k_{v,C}$ at all vertices and axes}.
+\]
+When $g=0$ require at most $K$ equal sign pairs. Repetitions of $g$ use one address. The relation is efficiently decidable by two graph sign checks or an integer count. All targets and tests are independent of an optimal state.
+
+On YES let $\rho$ be a state on the replicated graph with $\theta_e=\tr(P_e\rho)$ of mean at least $\eta$. For $g=1$, choose all keys independently uniformly, and conjugate the data by the product of the Paulis that induce the two chosen flips at each site. Set both signs by the key rule. After averaging, each signal triple has coefficient $\theta_e$ in place of $\tau$ in \eqref{eq:signal-triple}. In detail the four characters of the two key signs at a vertex correspond to the conjugation signs of $I,X,Z,Y$. The only nonidentity coefficient surviving on a pair and its sign involves exactly the letters of the edge and the sign readout. The sign alone is balanced.
+
+For $g=0$, define
+\[
+ p_e=\frac{\tau-\lambda\theta_e}{1-\lambda}
+     =\frac1{18}+\frac{\eta-\theta_e}{71}.
+\]
+These numbers are between $1/18-2/71$ and $1/18+2/71<1/9$. Their total is at most $K$. The degree bound gives incident sums at most one, so these are the edge probabilities of a random matching of size at most $K$. To see this, route a flow from a source through the bipartite sides to a sink with unit capacities and a return arc of capacity $K$. Set the graph flows to $p_e$ and the others by conservation. In a fractional circulation, every vertex incident to a nonintegral arc is incident to at least two such arcs. Follow a cycle of them and perturb with the requisite signs in both directions until an arc reaches an integer. Interpolate the original circulation between these two feasible ones and recurse. The integral circulations give the desired matchings. This is an existence argument even for real probabilities.
+
+Choose all $y_e$ independently uniformly. Use $y'_e=y_e$ on the matching and $y'_e=-y_e$ elsewhere. Put $(I+y_e P_e)/4$ on each matched pair, and the mixed singleton on each uncovered vertex. Take the tensor product over these disjoint factors. At an unmatched edge the two endpoints lie in different factors by simplicity, and their pair marginal is $I/4$ even given the matching and signs. Hence in this branch the two triples on $e$ have coefficient $p_e$. Mixing the branches gives exactly \eqref{eq:signal-triple} for both signs. Every sampled word is valid. Its classical labels can be extended conditional on that word without changing any signal marginal.
+
+\subsection{Checking the classical word without revealing it}
+
+Use the deterministic circuit value proof of proximity from Section~\ref{sec:condition} at proximity strictly below $d$, with perfect completeness and soundness error at most $1/2$. Pad the circuit and the random tape as there. Write $R$ for the number of tapes and $q$ for a fixed bound on the number of distinct bits addressed per tape, including proof bits and all branches if needed. Take
+\[
+ J=100(q+2)2^{q+1},\qquad H=1024 .
+\]
+All work in this subsection is classical. Targets will be diagonal in the computational basis, including those on the signs and switch.
+
+Use three palette vertices $\mathrm T,\mathrm F,\mathrm B$ with all three inequalities. Give every input and proof bit one ternary vertex interpreted as true when it equals $\mathrm T$. For each tape add inequalities enforcing its acceptance. Require each referenced Boolean vertex to differ from $\mathrm B$. To see the constant bill, form a clause excluding each rejecting assignment of the tape predicate. Express a clause by requiring its literals together with $\mathrm F$ to be not all equal. An empty clause uses three copies of $\mathrm F$ and a two-entry list repeats an entry. For a longer list split by
+\[
+ \operatorname{NAE}(a,b,c,\ldots)
+ \ \Longleftrightarrow\ 
+ \exists z\quad\operatorname{NAE}(a,b,z)\ \wedge\
+                       \operatorname{NAE}(\neg z,c,\ldots).
+\]
+For $a=b$ the first triple forces $z$ to the other value, and when $a\ne b$ the second list can always be satisfied by choosing $z$. Realize negation by two adjacent Boolean vertices. Each triple uses a fresh triangle with each of its three vertices adjacent to its own argument. Such a coloring exists exactly when the arguments are not all equal. All private gadget vertices are distinct between tapes. There are at most $2^q$ clauses using at most $q$ negations, $q$ splitting variables and $q+1$ triangles per clause, plus the input restrictions. Pad each tape to $J$ inequalities with copies of the palette edge $\mathrm T,\mathrm F$.
+
+Following Liu\,\cite[pp.~1--2]{Liu}, uniformly permute the three colors once on a correct coloring. Each ordered inequality now has the fixed uniform law on ordered distinct colors. Link a physical bit to its Boolean vertex by prescribing the joint distribution of that bit, the color of $\mathrm T$ and the color of its vertex. The bit has the agreed mean, and conditional colors are uniform on equal colors for true and distinct colors for false. Use the sign convention above. This law is attained because the same independent permutation is applied to all colors. All tapes can be satisfied together by a perfect proof conditional on a valid word. Conversely, under any assignment with a correct palette, every rejecting tape incurs a failed inequality when decoded by equality to $\mathrm T$. This statement includes vertices erroneously colored $\mathrm B$.
+
+\subsection{Classical pair marginals and the uniform count}
+
+Represent each ternary symbol by three indicators with exactly one intended one. For each inequality or link create a fresh block of indicators indexed by the allowed joint outcomes of its prescribed law. There are at most 18. List all singleton and pair marginals within each block involved, including the joint block and the endpoint blocks. A binary endpoint uses its own bit. List also the pair law of each joint indicator with each endpoint indicator or binary bit. All tables come from that local law. A correct encoding realizes every one. The largest block uses $18+153$ internal rows, the endpoints use at most $3\cdot6$, and the cross pairs use at most $18\cdot9$. Pad every occurrence to $H$ rows by repeating a joint singleton.
+
+For any classical distribution, decode an invalid block to a fixed default. The probability that an indicator block is invalid is at most $\E(1-S)^2$ for its indicator sum $S$. The latter is a linear combination of a constant, singleton expectations and pair intersections with coefficients of absolute value at most two. Its target value is zero. With valid blocks, a wrong endpoint for a selected joint outcome is a forbidden event in a cross pair. Consequently if $D_j$ is the mean half trace error of the $H$ rows, the failure probability of the indicated inequality or bit rule is at most $2HD_j$. This uses only the union bound and the variational characterization of trace distance.
+
+\begin{center}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Group & Quantity tested & Triple version & Pair version\\\midrule
+$S$ & Quantum signals & $2m$ & $12m$\\
+$G$ & Switch probability & $1$ & $1$\\
+$L$ & Physical to logical bit links & $3mH$ & $3mH$\\
+$P$ & Palette inequalities & $3H$ & $3H$\\
+$V$ & Tape inequalities & $RJH$ & $RJH$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Include $m$ links for $g$ with individual joint blocks. Take the product of the five lengths in the relevant column, called $U$ for triples and $U'$ for pairs. Repeat each whole group on the same sites to this common length. The literal denominator is $5U$ or $5U'$. These are polynomial at fixed parameters. For the moment retain unary classical rows. The last step will eliminate them.
+
+\subsection{Soundness before replacing the signals}
+
+Dephase every classical position. All targets respect this dephasing, so doing so cannot increase errors. Denote by $S,G,L,P,V$ the five resulting mean errors, and by $E$ their mean. Condition on the entire classical word and all its auxiliary labels, with arbitrary conditional data states. Let $w$ be the physical word and $v$ its logical decoding through the palette. Their expected relative distance is at most $2HL$. Palette failure has probability at most $6HP$, and the expected fraction of tapes with any failed inequality is at most $2HJV$. Thus
+\[
+ \Pr[v\text{ is }d\text{-far from validity}]
+ \le 12HP+4HJV .
+\]
+Indeed a far decoding on a correct palette forces at least half the tapes to reject, even for the actual decoded proof.
+
+Let $M$ be the average expectation of the $2m$ signed signals $P_eZ_y$. In a valid word with $g=1$, one Pauli change of the conditional state restores every original sign. Hence on NO its average is at most $1-2b$. In a valid inactive word the opposing signs cancel except on at most $K$ edges, giving at most $1/18$. Replacing a word by a valid word at relative distance $t$ changes the scalar average on the same data by at most $3t$. If the switch changes, then $t\ge1/3$ by the repeated header, and the branch bound changes by at most $6t$. On the near event choose $t\le d+\dist(w,v)$. On the far event allow a loss of two. The probability of $g=1$ differs from $\lambda$ by at most $G$. We obtain
+\begin{align}
+ M&\le\lambda(1-2b)+(1-\lambda)/18+2G+9d+18HL+24HP+8HJV\nonumber\\
+  &\le \tau-2x+9d+120HJE .\label{eq:signal-ceiling}
+\end{align}
+For \eqref{eq:signal-triple}, $M\ge\tau-2S$ directly. In the first line the coefficients of $G,L,P,V$ and $2S$ are each at most $24HJ$. This proves the triple-version mean lower bound $x/(120HJ)$ of C560. The upper bound \eqref{eq:signal-ceiling} still holds when the triple targets themselves are replaced. It uses only the classical groups.
+
+\subsection{Six pair targets for one triple}
+
+Here is C562. Order the $2m$ signals by edge and within the edge by sign position. Write $s=s_e$ and use the unsigned letters $P_u=C_u$, $P_v=C_v$ for this subsection. Put
+\[
+ z=x/1000,\qquad h=\frac{2z}{1+4z^2},\qquad
+ l=\frac{1-4z^2}{1+4z^2},\qquad r=1-4h^2=l^2 .
+\]
+Let $n^-$ count earlier opposite-axis signals incident on either endpoint. Let $n_u^+,n_v^+$ count later opposite-axis signals at the respective endpoints. None of these counts exceeds $36$. No opposite-axis signal meets both endpoints by simplicity. Put $\theta=\tau r^{n^-}$, $A=1+\theta$. For each $t=\pm1$ use fresh qubits $a_t,b_t$. Prescribe three pairs.
+\begin{enumerate}
+\item The law of $(y,a_t)$ is diagonal, with $y$ balanced and $a_t=1$ of unconditional probability $h^2 A$, occurring only at sign $y=t$.
+\item On $(u,a_t)$ prescribe
+\[
+ \tfrac14\left[I+(1-2h^2 A)Z_{a_t}
+                      +hl A r^{n_u^+}P_u X_{a_t}\right].
+\]
+\item On $(v,a_t)$ use the second expression replacing $u$ by $v$ and $P_u$ by $t s P_v$.
+\end{enumerate}
+There is no target on $b_t$. These are genuine states even on NO. Given either endpoint Pauli eigenvalue the other Bloch vector has squared length at most
+\[
+ (1-2h^2 A)^2+h^2(1-4h^2)A^2=1-h^2 A(4-A)\le1 .
+\]
+Each endpoint table is a mixture with two equally probable endpoint eigenstates, hence separable. The sign law is valid since $h^2 A<1/2$.
+
+\subsubsection{Exactness after every attachment}
+
+Start from the dephased trial for the triple version. In the sector $y=t$ attach the following isometry on the fresh sites for that $t$, with the other two fresh sites in $\ket{00}$,
+\[
+ l\ket{00} I + h\ket{10}(P_u+t s P_v)
+                 +h\ket{01}(P_u-t s P_v).
+\]
+The two squares add to $4I$, proving normalization. After tracing the fresh sites the induced map on all preceding systems is
+\[
+ \rho\longmapsto l^2\rho+2h^2(P_u\rho P_u+P_v\rho P_v).
+\]
+It is the same in both sign sectors, including on correlations with the classical record. An observable anticommuting at just one of the touched endpoints is multiplied by $r$, while commuting words are unchanged. The map introduces no new Pauli coefficient. Immediately before this signal the conditional data pair at sign $t$ is therefore
+\[
+ \rho_t=(I+\theta t s P_uP_v)/4 .
+\]
+Only the sign is conditioned on here. In particular there is no assumption about earlier labels given all the auxiliary information.
+
+In the active branch set $Q=P_u+t s P_v$. After tracing $b_t$ the $a_t=1$ block is $h^2 Q\rho_t Q$ of trace $2h^2 A$. Both diagonal blocks lie in the span of $I,P_uP_v$, so their one-site reductions are scalar. The off-diagonal block is $lh\rho_tQ=lh A Q/4$, Hermitian. In the inactive branch $a_t$ is zero and both data singletons are maximally mixed. Averaging gives the prescribed sign law, and the two endpoint coefficients before later attachments are $hlA$ and $t s hlA$. All later reduced maps attenuate just these letters by the indicated powers of $r$. The sign law and the classical targets remain unchanged. This proves exact equality on a single global state. The $b_t$ can now be traced out.
+
+\subsubsection{A bound without assuming any attachment isometry}
+
+On an arbitrary state after classical dephasing, still denote by $M$ the expectation of the original signed signals on the remaining data and sign sites. The scalar bound \eqref{eq:signal-ceiling} continues to apply. Denote the individual pair errors by $e_{ut},e_{vt},e_{yt}$ at one signal. For signal $j$ let
+\[
+ W_j=\sum_{t=\pm1}\big\langle (P_u+t s P_v)X_{a_t}\big\rangle,\qquad A_0=1+\tau.
+\]
+The target sum is at least $4h A_0 r^{73}$ since $l\ge r$, $A\ge A_0 r^{36}$ and every later factor is at least $r^{36}$. Thus, writing a bar for the mean over signals,
+\[
+ \overline W\ge 4h A_0 r^{73}-12 S .
+\]
+Split a purification of the unnormalized active substate $y=t$ into vectors $\xi_0,\xi_1$ at the two values of $a_t$. Its contribution to the given term of $W_j$ is at most
+\[
+ h\|Q\xi_0\|^2+\|\xi_1\|^2/h
+ \le h\tr(Q^2\rho_{\rm active})+\Pr[y=t,a_t=1]/h .
+\]
+The other branch contributes at most $4\sqrt{e_{yt}}$ by the forbidden event and Cauchy--Schwarz. The probability in the display is at most $h^2 A_0+e_{yt}$. Since $Q^2=2(I+t s P_uP_v)$, summing over $t$ then averaging gives
+\[
+ \overline W\le2h(1+M)+2h A_0+6S/h+4\sqrt{12S}.
+\]
+No consistency between the two active-qubit registers was assumed. It follows that
+\begin{equation}\label{eq:signal-lower}
+ M\ge\tau-4(1-r^{73})-6S/h-3S/h^2-2\sqrt{12S}/h.
+\end{equation}
+Take
+\[
+ \delta'=\left(\frac{xh}{10000HJ}\right)^2.
+\]
+The first loss is at most $1168h^2\le x/8$. If $E\le\delta'$ then $S\le5E$, making the two linear losses at most $45x^2/10^8$ together and the square-root loss at most $2\sqrt{60}x/10000$. Hence $M\ge\tau-x/4$. But \eqref{eq:signal-ceiling} gives $M<\tau-x$. This proves the whole-space mean floor $\delta'$.
+
+\subsection{Making the graph simple and of bounded degree}
+
+C563 uses the fact that all high-incidence positions left by this construction can be made classical. Let $M_0=5U'$. Use $U'/(12m)$ separate replicas of the quantum data and $a_t$ qubits for the signal group. They all use the same classical record. Keep the four classical groups as before. To realize these repetitions on YES, sample one complete classical record and take independent copies of its \emph{conditional} quantum state. This is a density matrix existence argument. Conversely, restricting any state to each replica and the shared record gives the original lower bound on each restriction. Averaging gives precisely the new objective. The unused $b_t$ are omitted.
+
+For every classical bit allocate a separate qubit per appearance. Pair a unary test with a private maximally mixed pad by taking the tensor product target. Tracing the pad cannot increase half trace error. The data sites go on the left, the $a_t$ on the right. The sign copies meeting the $a_t$ go on the left. Put the two ends of each remaining pair on opposite sides. No two old rows now use the same pair. Data degree is at most $9\cdot2\cdot2=36$, and each $a_t$ has degree three.
+
+Every repeated classical variable has a consistent one-bit law even without a solution. Color indicators have probability $1/3$, including at links after permutation. Sign qubits are uniform, $g$ has the given bias and every joint indicator has its specified marginal. Assign $j\ge1$ appearances to distinct positions of the square grid of size $\lceil\sqrt j\rceil^2\le2j$. Add unused positions as needed, assigning these to either side. For every forward nonloop occurrence, including multiplicities, insert a private path of length two for like sides or three for opposite sides. Each bond prescribes a diagonal equal-bit pair with the given singleton. There are no multiple edges and each grid position has degree at most nine, counting one use outside the grid. The inserted sites have degree two. There are at most $4M_0$ grid positions, each starting at most four paths of length at most three. Thus the actual new count $M'$ satisfies
+\[
+ M_0\le M'\le49 M_0 .
+\]
+Use one unit per pair. All lengths, graph data and tables are polynomial in size at fixed parameters.
+
+On YES copy every sampled bit to all its positions and paths. On NO dephase only the classical sites and replace each grid by its majority bit, breaking ties deterministically. The minority has size at most half. At least a quarter as many forward occurrences as minority positions cross the cut, and every crossing path has an unequal pair. Thus the number of changed appearances is at most four times the number of failed path equalities.
+
+Keep the exact conditional quantum states while correcting classical bits. For each old row, the change in its marginal in half trace norm is bounded by the probability that some appearance in the row was changed. On unchanged outcomes the two substates agree, and on other outcomes their normalized distance is at most one. Each appearance has one use and each expected path violation is bounded by the error of its own pair marginal. Therefore the corrected total error on the $M_0$ old rows is at most four times the total on the $M'$ new rows. The mean error on the graph is at least $\delta'/196$.
+
+Before final mixing all targets already have consistent one-site reductions. In the quantum rows this follows from the common $a_t$ bias and maximally mixed data singletons. Set $\nu=\delta'/392$ and replace every pair target $\omega$ by
+\[
+ (1-\nu)\omega+\nu I/4 .
+\]
+Use precisely this mixture with the global maximally mixed state on YES. The reverse triangle inequality costs at most $\nu$ on NO. Every smallest eigenvalue is now at least $\nu/4$, and the left-sided basis property and separability persist. This proves the forward assertion of Theorem~\ref{th:perfect}.
+
+\subsection{The reverse direction}
+
+Take prescribed density matrices of fixed locality $k$ and rational entries, with a mean half trace error of at least $\nu$ on NO. For each support use all unsigned tensor Paulis $W$, including identity. Use equal fractions of that row's weight for the effects $(I+W)/2$, with target expectations $r_W$ computed from the given states. For a difference of marginals $\Delta$ on $s$ qubits,
+\[
+ \|\Delta\|_1^2\le 2^s\tr(\Delta^2)
+        =\sum_W|\tr(W\Delta)|^2 .
+\]
+Thus the weighted mean squared error of the effects is at least $\nu^2/4^k$ on NO by Jensen's inequality. With $T=\lceil4^k/\nu^2\rceil$ registers, print the square of the difference of each average effect and its scalar $r_W$, with the same weight, for total price one. Arity is at most $kT$. On $T$ copies of one exact trial the cost is at most $1/(4T)$ by variance. For every competitor the mean of its $T$ register marginals is one common data state, and nonnegative variance gives the same NO bound. This is the single-part argument of Section~\ref{sec:condition}. It proves the reverse assertion, including all entangled competitors.
+
+\subsection{An alternative with pinned inactive sites}
+
+C561 gives a different two-qubit implementation when the component condition of C558 holds. Its quantum targets have the simpler form $(I+vX X)/4$ or $(I+vY Y)/4$, and other targets are computationally diagonal. It permits repetitions. We give the construction to distinguish the two mechanisms.
+
+For each vertex $i$ of degree $r_i$ use $h_i=2^{r_i}\le512$ data positions, indexed by the string of incidence bits. Each incidence has an unbiased bit. When the switch is one require equal bits on each edge, and otherwise at most $K$ such equalities. Use the same classical construction with this relation. On $e=ij$ set $U_e=X$ for $X$ and $U_e=Y$ for $Z$. Use every position pair whose two indices agree at $e$, giving $H_e=h_i h_j/2\le B=2^{17}$ pairs. Prescribe on each
+\[
+ (I+s_e(\tau/H_e) U_e\otimes U_e)/4 .
+\]
+The active state is the component twirl of C558 rotated from $X,Z$ to $X,Y$. In that branch use independent fair bits shared along each edge. In the other branch use the matching law, with fair bits equal on the matching and opposite elsewhere. Place the rotated data or the maximally correlated signed matching states at the selected locations. Pin each unselected position independently to a fair computational bit. On an enabled edge, conditional on the branch and the matching when present, the probability of a given agreeing pair is $1/H_e$ by simplicity. Other positions average to mixed singletons. This proves the signal target formula.
+
+Use a one-hot selector $A_t$ with probabilities $1/h_i$ at a vertex. For each $t$ use a second one-hot triple $A_t,B_t^0,B_t^1$ with the latter two probabilities $(1-1/h_i)/2$. Require all singleton and within-group pair laws. Link $A_t$ separately to every incident bit by the pair law forcing the indicated bit when $A_t=1$. Link $B_t^l$ to its position by the diagonal law with mixed data singleton forcing bit $l$ when $B_t^l=1$. These joint laws follow from the trial just given. Pad the
+$h_i(h_i+1)/2+(8+r_i)h_i$ rows to $L_0=2^{18}$ by a repeated singleton. Repeat the block $r_i$ times. The two changed families have lengths $\sum_e H_e$ and $2mL_0$, beside the same four classical families with their new circuit. Repeat all six families to their product of lengths, giving mass six times that product. Use one independent mixed padding qubit shared by all singleton rows.
+
+For a dephased competitor choose sites directly by the incidence bits. If $\epsilon_i$ is the sum of the $L_0$ errors at $i$, invalid one-hot and incidence events have total probability at most $2\epsilon_i$, and the sum of wrong-pin probabilities is at most $\epsilon_i$. On a position pinned with conditional error $p$, any signal observable there with the other letter on a different site has absolute mean at most $2\sqrt p$ by the two cross terms in the pin basis. Thus the error in dropping unselected contributions from the sum of all signals divided by $m$ is at most $4B(L_0F+\sqrt{L_0F})$, with $F$ the new vertex-family mean. Here $\sum_i r_i\epsilon_i=2mL_0F$ and Cauchy--Schwarz is applied after weighting incidences.
+
+The signal sum before dropping is at least $\tau-2BS$. Preserve the selected data and correct only the equality indicators of the classical word. This gives the same right side as the first line of \eqref{eq:signal-ceiling}. In terms of the mean $D$ of all six families,
+\[
+ 2x-9d\le 2BS+4B(L_0F+\sqrt{L_0F})+2G+18HL+24HP+8HJV
+       \le1000 B L_0 J\sqrt D.
+\]
+Thus $(x/(1000 B L_0 J))^2$ is a mean floor. This alternate form uses the additional C558 hypothesis and has its own denominator. The degree-36 statement above uses the six-pair construction instead.

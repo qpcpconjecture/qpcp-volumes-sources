@@ -1,0 +1,149 @@
+\section{An all-state energy certificate from local logarithmic-depth recovery}
+\label{sec:local-recovery-energy}
+
+The preceding local decoders can be used on arbitrary input states without a Gaussian-elimination branch. They need only repair the low-distance syndrome sectors exactly; qLTC soundness charges the remaining sectors. This produces an all-state operator inequality while keeping the actual recovery computation local and logarithmic in depth.
+
+Let $S_1,\ldots,S_m$ be the listed commuting Pauli checks of a nonzero stabilizer code on $n$ qubits. Include dependent checks and identity stabilizer checks (zero penalty terms) exactly as specified by the tester. Write
+\[
+ h_j=(I-S_j)/2,\qquad K=\frac1m\sum_{j=1}^{m}h_j,
+ \qquad P_s=\text{the joint syndrome projector}.
+\]
+Only valid syndromes, for which $P_s\ne0$, are used below. For each such $s$, let $d_s$ be the minimum weight of a Pauli with syndrome $s$, and put
+\[
+ D=\sum_s d_sP_s,\qquad K\ge\sigma D/n
+\]
+for a constant $\sigma>0$. Let $P_{\mathscr C}=P_0$ project onto the code.
+
+Suppose a deterministic local decoder outputs a Pauli $E_s$ on every valid syndrome, with the following two properties:
+\begin{equation}
+ \operatorname{wt}(E_s)\le C|s|\quad\text{for every valid }s,
+ \qquad
+ E_sP_sE_s^\dagger\le P_{\mathscr C}
+ \quad\text{if }d_s\le\beta n.
+ \label{eq:local-recovery-premises}
+\end{equation}
+Here $C,\beta>0$ are constants; correctness outside the displayed range is not assumed. Define the quantum channel
+\[
+ \mathcal R(\rho)=\sum_s E_sP_s\rho P_sE_s^\dagger.
+\]
+Let
+\[
+ B=\sum_i w_i B_i,\qquad 0\le B_i\le I,
+ \qquad w_i\ge0,\quad\sum_iw_i=1,
+\]
+where $B_i$ has a specified physical support. Define
+\begin{align*}
+ T_i&=\{j:[B_i,S_j]\ne0\},\\
+ L_c&=m\max_j\sum_{i:j\in T_i}w_i,\\
+ L_q&=n\max_q\sum_{i:q\in\operatorname{supp}(B_i)}w_i.
+\end{align*}
+Suppose $P_{\mathscr C}BP_{\mathscr C}\ge bP_{\mathscr C}$ for a known $0\le b\le1$.
+
+\begin{theorem}[Local recovery gives an all-state certificate]
+\label{thm:local-recovery-energy}
+For every $\eta>0$,
+\begin{equation}
+ (1+\eta)B+
+ \left[
+  L_c(2+\eta^{-1})+C\frac mnL_q+\frac{b}{\sigma\beta}
+ \right]K
+ \ge bI.
+ \label{eq:local-recovery-operator-certificate}
+\end{equation}
+The inequality holds on the full physical Hilbert space, including arbitrary coherent syndrome superpositions. It assumes neither a local-stochastic fault law nor a lower bound on a global postselection probability. An arbitrary untouched reference register is also allowed: tensor all checks and corrections with its identity, require the code-space lower bound uniformly on the reference, and count only code-qubit support in $L_q$.
+\end{theorem}
+\begin{proof}
+First separate syndrome dephasing from the Pauli correction. Let
+$\mathcal M(\rho)=\sum_sP_s\rho P_s$.
+For $B_i$, only checks in $T_i$ affect $\mathcal M^*(B_i)$, since all check-dephasing maps commute. Put
+\[
+ P_i=\prod_{j\in T_i}(I-h_j),\qquad Q_i=I-P_i.
+\]
+The dephased effect fixes the $P_i$ block and has a positive-contraction block on its complement. Hence
+\[
+ \mathcal M^*(B_i)\le P_iB_iP_i+Q_i.
+\]
+For every vector $v$, write
+$\sqrt{B_i}P_iv=\sqrt{B_i}v-\sqrt{B_i}Q_iv$ and apply the weighted squared triangle inequality. This gives
+\[
+ P_iB_iP_i\le(1+\eta)B_i+(1+\eta^{-1})Q_i,
+\]
+so
+\[
+ \mathcal M^*(B_i)\le(1+\eta)B_i+(2+\eta^{-1})Q_i.
+\]
+The check projections commute, therefore
+$Q_i\le\sum_{j\in T_i}h_j$. Weighted summation and the definition of $L_c$ yield
+\begin{equation}
+ \mathcal M^*(B)\le(1+\eta)B+L_c(2+\eta^{-1})K.
+ \label{eq:local-recovery-dephasing-charge}
+\end{equation}
+
+Now condition on a syndrome $s$. A Pauli $E_s$ changes only objective terms whose support meets its own. The difference of two positive contractions has norm at most one, so the conditional increase in $B$ is at most
+\[
+ \sum_{i:\operatorname{supp}(B_i)\cap\operatorname{supp}(E_s)\ne\varnothing}w_i
+ \le\frac{L_q}{n}\operatorname{wt}(E_s)
+ \le\frac{CL_q}{n}|s|.
+\]
+For any input state $\rho$, the average syndrome weight is
+$\sum_s|s|\operatorname{Tr}(P_s\rho)=m\operatorname{Tr}(K\rho)$.
+Thus
+\begin{equation}
+ \mathcal R^*(B)\le\mathcal M^*(B)+C\frac mnL_qK.
+ \label{eq:local-recovery-correction-charge}
+\end{equation}
+This is an operator inequality because its expectation bound holds for every $\rho$.
+
+For the lower bound, define
+$P_{\rm good}=\sum_{s:d_s\le\beta n}P_s$ and
+$P_{\rm bad}=I-P_{\rm good}$.
+The promised syndrome correction gives
+\[
+ \mathcal R^*(B)
+ =\sum_sP_sE_s^\dagger BE_sP_s
+ \ge bP_{\rm good}.
+\]
+The other syndrome blocks contribute nonnegative operators because $B\ge0$. Moreover,
+\[
+ P_{\rm bad}\le\frac{D}{\beta n}\le\frac{K}{\sigma\beta}.
+\]
+Consequently
+\begin{equation}
+ \mathcal R^*(B)\ge bI-\frac{b}{\sigma\beta}K.
+ \label{eq:local-recovery-bad-sector-charge}
+\end{equation}
+Combining~\eqref{eq:local-recovery-dephasing-charge}--\eqref{eq:local-recovery-bad-sector-charge} proves the theorem.
+\end{proof}
+
+\subsection{Why the logarithmic-cycle decoder meets the global weight premise}
+
+The assertion on all syndromes in~\eqref{eq:local-recovery-premises} concerns the \emph{weight of the correction}, not its success. This distinction is essential.
+For an upward map, run a predetermined $R_n=O(\log n)$ number of complete color cycles. Every nonzero update strictly decreases integer syndrome weight, even when the syndrome is too large for the contraction theorem. The number of nonzero updates is therefore at most its initial weight. Each update changes a bounded number of data coordinates, so the accumulated correction has weight at most a fixed constant times that initial syndrome weight.
+
+For a transpose map, the ascending lift has bounded weight expansion, the top-cocycle updates again have this monotone budget, and the descending output is the fixed expression $L_0s+L_1u$. Equation~\eqref{eq:partial-transpose-constants} gives a correction-weight bound independent of the number of cycles. Valid input syndromes are cycles, so the vertical kernel-domain identities in the lift hold even when the syndrome is large. The deterministic total-map extensions described previously also define the computation on every binary input; they are unnecessary for the validity of this all-state syndrome argument.
+
+Choose $R_n$ large enough for the contraction theorem to finish every syndrome in its small range. If $d_s\le\beta n$, a minimum-weight Pauli representative and bounded check incidence imply that both component syndromes are below the respective fixed linear thresholds, after choosing $\beta$ sufficiently small. The ascending transpose lift also remains below its top threshold. Both sectors then have zero residual syndrome. The fixed binary conversion and combining the two sector corrections only enlarge the constant $C$. This verifies~\eqref{eq:local-recovery-premises} on every valid syndrome, with exact correction on the stated subset.
+
+No decoder needs to calculate $d_s$, select the good sectors, or execute a global fallback. The good/bad split is used only in the proof. The resulting channel uses constant-depth ideal stabilizer extraction, $O(\log n)$ local classical depth, and one correction layer, on the bounded-degree check/star interaction architecture. A fixed schedule and deterministic tie breaking suffice. It has $O(n\log n)$ work; a coherent reversible implementation can retain the corresponding workspace rather than assuming free erasure.
+
+\subsection{Normalization, completeness and limitation}
+
+Put
+\[
+ \alpha=1+\eta,\qquad
+ \gamma=L_c(2+\eta^{-1})+C(m/n)L_q+b/(\sigma\beta).
+\]
+The coefficient-mass normalized Hamiltonian
+\[
+ H_\eta=\frac{\alpha B+\gamma K}{\alpha+\gamma}
+\]
+has NO energy at least $b/(\alpha+\gamma)$. A code state with objective energy at most $a$ has energy at most $\alpha a/(\alpha+\gamma)$. Thus the certified additive promise gap is
+$(b-\alpha a)/(\alpha+\gamma)$ whenever positive. Local supports of the original $B_i$ and code checks are unchanged; this normalization counts their displayed coefficient masses.
+For perfect completeness and $L_c>0$, choosing $\eta=\sqrt{L_c}$ minimizes the denominator and gives
+\[
+ e(H_\eta)\ge
+ \frac{b}{1+2L_c+2\sqrt{L_c}+C(m/n)L_q+b/(\sigma\beta)}.
+\]
+For $L_c=0$, dephasing leaves $B$ unchanged and the same formula holds with its $L_c$ terms omitted, without taking an infinite coefficient.
+
+The theorem is conditional on a meaningful code-space lower bound $P_{\mathscr C}BP_{\mathscr C}\ge bP_{\mathscr C}$. It does not create that computational soundness statement. For physical objective supports smaller than the distance of a code block, local indistinguishability can make their compressions scalar, and independent logical-output replacement remains possible whenever the allowed space has that tensor factor. Consequently this is a local, all-state way to \emph{lift} a valid code-space energy bound. It does not by itself provide a hard family of locally implemented encoded computational predicates, nor an energetic analysis of the Bell-filter parent.

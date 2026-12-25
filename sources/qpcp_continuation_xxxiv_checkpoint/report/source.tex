@@ -1,0 +1,439 @@
+\clearpage
+\section[The initialized two-color list]{Two matched partitions from a circuit}
+\label{sec:source}
+
+The number of failed cells and the event that \emph{some} cell fails have different scales. We give the actual circuit construction to specify which scale is available at fixed arity. The same register will support a strong test at growing arity. A family of inexpensive states on this register will then constrain attempts to shorten that test.
+
+In this section $Z$ labels are computational and $X$ labels are Walsh, with zero denoting sign $+1$. Write $H$ for the one-bit Hadamard when specifying a gate. A cell rejects by a Boolean function of its labels. Each color is a partition into cells, so the product of its pass projections is an orthogonal projection. We call the norm of the product of the two complete pass projections the whole-pass overlap.
+
+\begin{theorem}[Initialized source, C260 and C274]\label{th:source}
+Fix a finite effective algebraic gate catalogue. Given an addressed initialized circuit of bit length $N$, with witness optimum at least $2/3$ in YES and at most $1/3$ in NO, a deterministic polynomial-time map produces two partitions of $MD$ qubits into $M$ ordered cells each, where
+\[
+ k=3888,\qquad D=2k+34\cdot4224=151392.
+\]
+One fixed Boolean relation is tested in every cell, in the $Z$ basis of the first partition and the $X$ basis of the second. Only $M$ and a perfect matching of the positions vary. Each rejection is a dyadic projector of unit price. The mass is $2M$, with exactly two declared appearances per qubit.
+
+The public integers and rational certificates are
+\begin{align*}
+ &P=2l+1\ge5,\qquad P\le m\le39P,\qquad u\ge2^{300},\qquad P+1\le2^{28}u^2,\\
+ &\lambda_s=\frac{2^{-88}}{133\cdot7129},\qquad
+ \beta=\frac{\lambda_s}{512(P+1)^2},\qquad \delta_s=\frac{3076u^{-32}}{P+1},\\
+ &R_{\rm src}=\frac{8k^2}{\beta},\qquad M=mR_{\rm src}=O(u^6),\qquad
+ a_0=\frac{\delta_s}{2m},\qquad b_0=\frac{\beta}{2m}.
+\end{align*}
+For the normalized minimum $e_0$ and whole-pass overlap $s_\pi$ on the entire register,
+\[
+ \begin{array}{c@{\qquad}cc}
+ \toprule
+ &e_0&s_\pi\\ \midrule
+ \YES &\le a_0 &\ge1-2^{-100}\\
+ \NO &\ge b_0 &\le1/16\\
+ \bottomrule
+ \end{array}
+ \qquad
+ b_0^{-1}<2^{208}u^6,\qquad \frac{a_0}{b_0}<2^{158}u^{-30}.
+\]
+On \emph{every} input of this construction, $e_0\le 3/[2mP(P+1)]$.
+\end{theorem}
+
+We prove the theorem in stages. The source uses the uncoded choice $\eta=1$ of C214 and the stronger completeness guard of C242. In particular $a_0$ is positive. The preparation of a mask may use long classical computations. Those computations enter the clock below before any assertion of fixed arity.
+
+\subsection{The initial line and its public floor}
+
+We use the following elementary estimate repeatedly. For projections $U,V$ the map $(x,y)\mapsto x+y$ from their ranges has squared norm $\|U+V\|$. Its Gram matrix has diagonal identities and off-diagonal block of norm $\|UV\|$. Thus
+\[
+ U+V\preceq (1+\|UV\|)I,
+\]
+with equality of the norms if at least one range is nonzero. In particular, positive operators with kernels projected onto by $U,V$ and positive spectra bounded below by $\nu$ have sum at least $\nu(1-\|UV\|)I$.
+
+\noteheading{Repetition and routing}
+Charge all wire addresses and retain or remove unused inputs explicitly. Fixed bounded-arity algebraic gates admit an exact finite enlargement to one- and two-qubit gates. Indeed two-level elimination uses normalized algebraic rotations, and a path of single-bit changes and its reversal move a selected pair to adjacent binary labels for a controlled rotation. Extra controls can be computed into initialized scratch and undone. For example, with $V^2=X$ the three controlled powers of $V$ on a Toffoli target have exponent $b-(a\oplus b)+a=2ab$, using a CNOT to change $b$ and a second to restore it. All gate types and their inverses used here are fixed before forming the spectral catalogue below.
+
+Use $t=1,3,7,\ldots$ independent runs on distinct registers followed by reversible strict majority, with its workspace retained. The operator of acceptance on the witnesses is the sum over majority outcome strings of tensor products of the one-run acceptance operator and its complement. In a tensor product eigenbasis its diagonal entries are ordinary independent Bernoulli majority probabilities. Monotonicity and the bounded-variable tail $\exp(-2t/6^2)$ give error at most
+\[
+ \eps_t=2^{-\lfloor t/36\rfloor}
+\]
+on a product YES trial and on every NO state, including entangled witnesses.
+
+Use $Q_0=O(Nt+t^2+1)$ for the number of wires and instructions before routing, allowing a triangular majority calculation. Apply the 12-state line construction of Aharonov, Gottesman, Irani and Kempe.\footnote{D.~Aharonov, D.~Gottesman, S.~Irani and J.~Kempe, \href{https://arxiv.org/pdf/0705.4077v3}{\emph{The power of quantum systems on a line}}, version 3, Sections 2--4, especially Definition 2.1, Fact 2.2, Claim 4.1 and the proof of Lemma 4.2. We use its local rules and qualitative escape property. The rational lower bound here follows by the C37 estimate.}
+Route by adjacent swaps, placing each nearest-neighbor instruction in its own sweep and filling all other locations with identities. Use an initial identity sweep and a final one with the output already routed to the last wire. A unary instruction can act trivially on its neighbor. With padded width $q=O(Q_0)$ and $S=O(Q_0^2)$ sweeps, the numbers of sites and legal times are
+\[
+ L_0=qS,\qquad T_0=q(2q+3)(S-1)+q.
+\]
+There are $S-1$ inter-block cycles followed by the last sweep.
+
+\noteheading{Before any rank test}
+Assign each unary to the edge on its right if present and otherwise to its left. Each edge sum $A$ comes from a finite superset of tables, since the physical edge carries a bounded number of checks and at most one prescribed gate instruction. Isolate the algebraic eigenvalues once over this whole catalogue. Fix rational $B\ge1$ bounding all norms and rational $0<\mu\le1$ bounding all positive eigenvalues below, so
+\[
+ A/B\preceq\supp(A)\preceq A/\mu.
+\]
+Here $\supp(A)$ denotes its range projection. On every repetition candidate first require $q\ge\lceil1/\mu\rceil+2$ and $S\ge2$. If using the ordered layout retaining $s_0$ coefficient positions, also keep $q\ge4(s_0+1)+9$. An initialized history of an arbitrary witness costs at most $1/T_0<\mu$. A full-rank edge sum would contradict that trial. This argument works before the later stopping test, including for a circuit with zero acceptance.
+
+\noteheading{Illegal configurations}
+The line construction groups labels by shapes, leaving quantum data in a fiber over each shape. A forbidden shape pays at least one independently of that data. An allowed shape has four choices for the active type and can be specified by its active position and the two boundaries of the inert prefix and suffix. Put $U_0=8(L_0+1)^3$ as a conservative count. Legal shapes form an invariant component. From each locally allowed illegal shape there is a path to a forbidden one by the escape property. A shortest such path visits at most $U_0$ allowed shapes.
+
+On an illegal component let $E$ be the propagation and penalty energy of a vector, allowing an external reference. Its forbidden mass is at most $E$. Each edge contributes half the squared discrepancy of its two fiber vectors after unitary transport. Along the chosen path write the starting vector as the transported endpoint plus the transported discrepancies. The endpoint squared norm is at most $E$ and the sum of squared discrepancies is at most $2E$. Cauchy--Schwarz gives $3(U_0+1)E$ for the starting squared norm. Sum this bound over allowed starts and add the forbidden mass. The resulting floor is at least $1/[1+4U_0(U_0+1)]$. This counts overlap of paths and needs no consistency of transports around cycles.
+
+\noteheading{Legal histories}
+In the initial data frame, propagation is the path Laplacian divided by two, with positive spectrum at least $1/(2T_0^2)$. Its kernel consists of uniform histories. The joint initialization and final tests commute on this component. On uniform histories split the initial data into the correctly initialized part and its orthogonal complement. For normalized histories in these two parts the joint pass expectations are bounded by $(T_0-1+\eps_t)/T_0$ and $(T_0-1)/T_0$, respectively, in NO. Indeed the last time tests acceptance, and every wrong initialization fails at least one bit check in the first sweep. The cross matrix element has magnitude at most $\sqrt{\eps_t}/T_0$. The correct component passes initialization, the two components are orthogonal at each time and only the final accepting block can contribute. Thus for $\eps_t\le1/16$ the squared sine of the angle between the two kernels is at least $(1-\eps_t-\sqrt{\eps_t})/T_0\ge1/(2T_0)$. The joint endpoint cost has positive spectrum at least one. The projection estimate with $1-\cos\theta\ge\frac12\sin^2\theta$ gives a legal floor $1/(8T_0^3)$.
+
+Together these give C37's effective certificate
+\[
+ \beta_{\rm line}=\min\{1,\ [1+4U_0(U_0+1)]^{-1},\ (8T_0^3)^{-1}\}.
+\]
+Encode each site by four bits using twelve valid strings. On a valid edge replace the sum by its range projection. Use identity rejection on the block with either endpoint invalid. The pattern of invalid sites reduces all edges and any invalid site pays at least one. This makes every edge projector proper even when its aggregate vanishes. Alternate the two colors along the line. Set
+\begin{align*}
+ M_0&=\lceil(L_0-1)/2\rceil,\qquad z_0=2M_0-(L_0-1),\\
+ a_{\rm in}&=\frac{\eps_t}{2M_0\mu T_0},\qquad
+ b_{\rm in}=\frac{\min(1,\beta_{\rm line}/B)}{2M_0}.
+\end{align*}
+Use $z_0$ independent zero pins in the deficient color. With two retained spectator bits the list has $4L_0+z_0+2$ bits, $M_0$ unit rejections per color and mass $2M_0$. Within one color supports are disjoint. The initialized YES history and the complete-space NO comparison give the two displayed density bounds.
+
+\subsection{From line checks to masks on eigenlabels}
+
+This intermediate step, C36, allows growing supports. Its purpose is to construct two masks with a constant separation in overlap. We give the direct two-color argument. In the equivalent intermediate presentation with an extra label per paired test, the contribution including its pin is $T_a$ at zero and $2I-T_a$ at one, for a projection $T_a$. The extra cost is positive and vanishes on the all-zero labels. Deleting that extension preserves the raw minimum. The intermediate ratio $2/3$ from using mass $3M'$ in place of $2M'$ cancels on returning to the two-color mass. We use no extension pins in the direct list.
+
+Begin with $\chi=\max(1,\lceil6144/M_0\rceil)$ disjoint whole copies. Take $16385$ disjoint whole copies of the current list before each round. A sum of copy Hamiltonians has additive minimum on the entire tensor product, by adding the scalar lower bounds and taking a tensor product of minimizers. Let $M'$ be the number of rows per color after copying, $d$ a bound on the number of noncommuting opposite rows at any row. Use $d=2$ initially. In each color take the logical OR of the failures at each neighborhood of a degree-$128$ regular bipartite Ramanujan multigraph with both parts of size $M'$.\footnote{M.~B.~Cohen, \href{https://arxiv.org/pdf/1604.03544}{\emph{Ramanujan Graphs in Polynomial Time}}, Sections 2--4. We use deterministic generation at the actual part size and allow repeated edges.}
+Emit one unit row per neighborhood. Products defining these ORs commute within the color. The new degree bound grows by at most $128^2$, since a pair of noncommuting outputs needs a noncommuting pair of input occurrences. The copies therefore maintain $M'\ge3072d$ whenever used. Count parallel edges in the walk and suppress repeated addresses only within a single OR.
+
+On a shared eigenlabel of one color let $x$ be the failed fraction. The normalized neighbor average of its indicator has mean $x$ and second moment at most
+\[
+ x^2+(127/4096)x(1-x)
+\]
+by the nontrivial singular value bound $2\sqrt{127}/128$. Its support fraction is the new rejection fraction. By Cauchy--Schwarz, for $x>0$ this is at least
+\[
+ \frac{x}{x+(127/4096)(1-x)}
+ \ \ge\ \frac{1-e^{-128x}}{\mathfrak a},
+ \qquad \mathfrak a=127/32.
+\]
+For the second inequality use $(1-e^{-y})^{-1}\ge y^{-1}+1/2$ at $y=128x$. Zero failures give zero cost.
+
+\begin{lemma}[Two successive filters]\label{lem:srcfilter}
+Let $A,B'$ be the two raw sums, $h=\lambda_{\min}(A+B')$ and $v=128/M'$. Then
+\[
+ \left\|e^{-vB'/2}e^{-vA/2}\right\|^2\le e^{-3vh/4}.
+\]
+\end{lemma}
+\begin{proof}
+Write $R(w)=e^{-wB'/2}e^{-wA/2}$ for $0\le w\le v$. Differentiating gives
+\[
+ R'(w)R(w)^{-1}
+ =-\tfrac12\left(B'+\sum_{j\ge0}\frac{(-w/2)^j}{j!}
+                   \operatorname{ad}_{B'}^{j}(A)\right),
+ \qquad \operatorname{ad}_D(C)=[D,C].
+\]
+Only even $j$ contribute to the Hermitian part. Expand a nested commutator in individual projections. For a nonzero tuple each $B'$ letter must neighbor the $A$ root since all $B'$ letters commute with one another. In any of its $2^j$ signed word patterns, fixing the first or last letter leaves at most $d^j$ choices. If that letter belongs to $B'$, first choose the root in at most $d$ ways and then the other $j-1$ letters.
+
+For $j\ge2$ the absolute quadratic form of a word with endpoint letters $C,D$ is at most $\|C\psi\|\|D\psi\|$, bounded by half the form of $C+D$ since both are projections. Sum over letters and patterns. The Hermitian error inside the parentheses relative to $A+B'$ is bounded in both directions by the factor
+\[
+ \sum_{j\ge2,\ j\ {\rm even}}\frac{(wd)^j}{j!}
+ =\cosh(wd)-1<1/4,
+\]
+using $wd\le128/3072$. The derivative of $\|R(w)\psi\|^2$ is at most $-3h\|R(w)\psi\|^2/4$. Integration proves the lemma.
+\end{proof}
+
+Take $T_1=e^{-vA/2}$ and $T_2=e^{-vB'/2}$. For a unit vector $\psi$ put $\psi_i=T_i\psi_{i-1}$ starting with $\psi_0=\psi$ and set $\Delta=1-\|\psi_2\|^2$. Then
+\[
+ \frac{\Delta}{2}\le \operatorname{Re}\bkt{\psi,(I-T_2T_1)\psi}
+ \le\sqrt{\Delta\sum_{i=1}^2\bkt{\psi,(I-T_i)\psi}}.
+\]
+The first inequality is $1-\|\psi_2\|\ge\Delta/2$. For the second, telescope into $\bkt{\psi,(I-T_i)\psi_{i-1}}$, use the square roots of $I-T_i$ and bound $I-T_i\preceq I-T_i^2$ on the running vectors. The scalar OR bound dominates the separate losses divided by $\mathfrak a$ since $I-T_i^2\succeq I-T_i$. With $h\ge2M'b$ and $0\le b\le1/192$, the new density is therefore at least
+\[
+ \frac{1-e^{-3vh/4}}{8\mathfrak a}
+ \ \ge\ \frac{1-e^{-192b}}{8\mathfrak a}
+ \ \ge\ \frac{384}{127}\,b .
+\]
+Here $1-e^{-y}\ge y/2$ for $0\le y\le1$. This lower bound concerns the minimum. A single copied YES trial costs at most $128$ times the old density by the union bound.
+
+Take $j$ least with $(384/127)^j\min(b_{\rm in},1/192)\ge1/192$. The public certificate stops at $1/192$. Define
+\[
+ C=\chi\,16385^j,\qquad J=CM_0,\qquad n_0=C(4L_0+z_0+2),\qquad
+ \alpha=128^j a_{\rm in}.
+\]
+There are $2J$ unit rows on $n_0$ qubits. Width can reach $8\cdot128^j$. Every row is an OR of a subset of elementary disjoint checks of its color.
+
+\subsection{Realification, precision and the common stopping rule}
+
+For each color $c=0,1$ choose algebraic orthonormal eigenbases for the elementary checks. Include all multiplicities, both valid and invalid labels, and use the identity basis on spectators. Their tensor basis matrix is $D_c$. In the label coordinates let $A_c$ keep the words with at most $\lfloor J/384\rfloor$ failed rows. Writing $P_c=D_c A_cD_c^*$ and $h_c$ for the corresponding color mean gives
+\[
+ (I-P_c)/384\preceq h_c\preceq I-(383/384)P_c.
+\]
+In NO, $(h_0+h_1)/2\succeq I/192$. Hence
+\[
+ \|A_1D_1^*D_0A_0\|=\|P_1P_0\|
+ \le 2(1-1/192)/(1-1/384)-1=381/383
+\]
+by the projection estimate, with empty ranges immediate. In YES the sum of the two squared failure amplitudes on the common trial is at most $768\alpha$. The factor two in this sum is required since $\alpha$ bounds a half-sum.
+
+\noteheading{A real word}
+Use one shared extra qubit for the block representation
+\[
+ U\longmapsto
+ \begin{pmatrix}\operatorname{Re}U&-\operatorname{Im}U\\
+                 \operatorname{Im}U&\operatorname{Re}U\end{pmatrix}.
+\]
+It respects multiplication and adjoints. On complexifying, a fixed unitary on the additional qubit gives $U$ and $\overline U$ in two blocks. The real masks are unchanged, so both blocks satisfy the same NO norm and one can use a YES vector in the first block. Apply this map to the $2J$ factors of $D_1^*D_0$, including trivial factors. Pad each to nine distinct wires with identity action as needed. Each target is in $\mathrm{SO}(512)$ since the determinant before padding is the squared modulus of the complex determinant.
+
+Use as generators the ordered pairs of reflections $I-2vv^*$ in computational or Walsh basis vectors on nine bits. This finite algebraic alphabet is inverse closed. A pair from the different bases rotates its two-plane with cosine $2/512-1=-255/256$. Twice that value is rational and nonintegral, so cannot be the algebraic integer given by a root of unity plus its inverse. The rotation therefore generates a dense subgroup of its circle. The corresponding infinitesimal skew matrices span the whole skew algebra, by bilinearity of $vw^*-wv^*$ and the two real bases. The closure contains the connected group $\mathrm{SO}(512)$.
+
+The fixed-dimensional synthesis theorem of Kuperberg applies with exponent two.\footnote{G.~Kuperberg, \href{https://arxiv.org/pdf/2306.13158}{\emph{Breaking the cubic barrier in the Solovay--Kitaev algorithm}}, Theorems 1.2 and 1.4 and Corollary 1.3. The exponent $2$ exceeds $\log_{\varphi}2$ with $\varphi=(1+\sqrt5)/2$. The group here is connected, compact and semisimple, and the fixed algebraic tables supply entries to the requested precision.}
+At operator error $u^{-32}$ per factor this uses polynomial classical time in $\log u$ and expanded length $O(1+\log^2u)$. Split the pairs into individual reflections. Use the maximum $\ell\ge1$ of these lengths including the possible alternatives and adjoints in the finite catalogue. Allow $\ell$ ordered $X,Z$ slot pairs per factor. Each reflection takes its own pair with one slot an identity. Empty pairs have both slots identity. Keep the nine declared wires in each slot. Append a scalar $X$ identity. The resulting sign word $V$ has $4J\ell+1$ slots.
+
+\noteheading{Coupled search, C86 v2 and C166}
+For each repetition candidate set $u=\max(2^{300},2^{20}+n_0+2J)$. Double it and resynthesize as needed until $4J\ell+2\le u^2$. At that selected $u$ require simultaneously
+\[
+ \eps_t\le\min\{1/16,(T_0-1)^{-3}\},\qquad
+ \eps_t/T_0<\mu,\qquad \alpha\le u^{-32}.
+\]
+If any test fails set $t\leftarrow2t+1$ and recompute everything. All tests use public data. Because $L_0=O(Q_0^3)$ and $T_0=O(Q_0^4)$, the inverse line floor is $O(Q_0^{18})$ and $b_{\rm in}^{-1}=O(Q_0^{21})$. The least-round rule gives
+\[
+ 128^j=O(Q_0^{105}),\qquad 16385^j=O(Q_0^{189}),\qquad
+ J,n_0,u=O(Q_0^{192}+1).
+\]
+For example $128<(384/127)^5$ and $16385<(384/127)^9$. A bounded number of doublings suffices since the synthesized length per factor grows at most quadratically in $\log u$ and the starting $u$ dominates $2J$. The error test needs only that $\eps_t Q_0^{105+32\cdot192}$ be sufficiently small. The exponent is $6249$. Thus $t=O(\log(N+2))$ suffices for every guard, including all earlier candidates in the time bill. The flattened address lists require $O(Q_0^{297}\log(Q_0+2))$ bits, besides the fixed polynomial time for graph generation in the largest part size.
+
+The word error is at most $2Ju^{-32}\le u^{-31}$ by telescoping. In NO this gives $\|A_1VA_0\|\le381/383+u^{-31}<1-1/256$. In YES write $p=\|(I-A_0)v\|$, $q'=\|(I-A_1)Vv\|$ for the transported unit trial $v$. Applying $(x+y)^2\le2(x^2+y^2)$ at the second mask gives
+\[
+ p^2+(q')^2\le1538u^{-32}.
+\]
+Use the unit vector $x=A_0v/\|A_0v\|$ as existential input. Its component perpendicular to $v$ has norm $p$. The first mask now passes exactly and the final failure amplitude is at most $p+q'$, giving rejection at most $3076u^{-32}$. This choice of initial vector requires no physical postselection.
+
+\subsection{A clock with bounded occurrences}
+
+Compute the first mask on the labels, copy its pass bit and undo all scratch. Apply $V$, compute and clean the second mask in the same way, then AND the two flags into a zero output. Keep the flags and all work. On initialized work the norm of the accepting block is exactly $\|A_1VA_0\|$, since acceptance selects the first-pass component and then the second-pass component.
+
+For each leaf use all minterms on its at most eight labels. Preparing each coefficient in a zero bit, forming the equality minterms, selecting them and forming their OR takes at most $8+256(1+7+1+1)<4096$ Boolean operations. The $J$ addressed unions use at most $J^2$ more. The triangular table for at least $j$ failures so far combines the previous entry with the conjunction of its predecessor and the new failure. This needs at most $2J^2$ further operations. Complement the entry for the first forbidden count. Allow $4096J+3J^2+16\le8192u^2$ operations per mask. Into fresh work one operation takes at most five reversible gates from NOT, CNOT and Toffoli and three zeros, including repeated-operand copies. For example OR into zero uses two CNOTs and a Toffoli. Both evaluations and reversals, the copies and the final conjunction fit $2^{18}u^2$ gates and $a\le2^{17}u^2$ zero inputs.
+
+\noteheading{Moving the data}
+Realize a reversible gate with target Hadamards around $Z,\mathrm{CZ}$ or $\mathrm{CCZ}$. Put $\mathrm{CZ}_X=H^{\otimes2}\mathrm{CZ}H^{\otimes2}$. Its binary matrix entry at $z,x$ is $(-1)^{(z_1+x_1)(z_2+x_2)}/2$. Consequently
+\[
+ \mathrm{CZ}\,\mathrm{CZ}_X\,\mathrm{CZ}=(H\otimes H)\mathrm{SWAP}
+\]
+by the entries $(-1)^{z_1x_2+z_2x_1}/2$. With a fresh arbitrary destination this moves a payload and applies $H$ to it. Two such moves transport it unchanged. The displaced inputs remain as spectator outputs under known one-wire unitaries and permutations. This full unitary identity preserves the accepting-block norm even for entangled destination inputs.
+
+After each ordinary sign move every declared payload wire twice, including those of the padded identity alternatives. For a single $H$ use one move. The three signs of a move generate no further moves. At most $2^{19}u^2$ ordinary signs including $V$, at most $2^{19}u^2$ Hadamard moves and at most eighteen additional moves per ordinary sign use fewer than $2^{24}u^2$ destinations and $2^{26}u^2$ data signs. Insert scalar identity slots of empty data support to alternate $X,Z$, starting and ending in $X$, with at least $2a+1$ initial identities. One interposed identity per sign and constant endpoint adjustments suffice. This gives $P=2l+1\ge5$ and $P+1\le2^{28}u^2$.
+
+\noteheading{What each check reads}
+Allocate a clock bit at each position. Odd bits are stored in $Z$ and even bits in $X$. Index odd and even subsequences separately starting at one. Charge the following unit rejections.
+\begin{itemize}
+\item Reject each adjacent $01$ within either subsequence. These are $P-2$ format tests.
+\item At position $2b+1$ require even bit $b$ to be one and even bit $b+1$ to be zero as a guard, omitting absent conditions. Under that guard reject the negative sign of the $X$-diagonal data gate times physical $X$ on odd bit $b+1$.
+\item At position $2b$ use the guard that odd bits $b,b+1$ are $1,0$. Under it reject the negative sign of the $Z$-diagonal data gate times physical $Z$ on even bit $b$.
+\item For $g=1,\ldots,a$ test the $g$th required initial zero on its original data position whenever odd bit $g$ is zero. When the last odd bit is one, reject a zero on the routed output.
+\end{itemize}
+Each test uses one basis. Propagation has at most nine data and three clock qubits. A data position sees at most three signs on arrival, one ordinary sign, three on departure and two endpoint tests. A clock position meets at most two format tests, its own flip, two neighboring guards and two endpoint tests. Thus the per-basis incidence ceiling nine suffices.
+
+\begin{lemma}[Complete clock estimate]\label{lem:srcclock}
+The raw sum has minimum at least $1/[512(P+1)^2]$ in NO and at most $\delta_s$ in YES.
+\end{lemma}
+\begin{proof}
+The legal clock words $\ket{t}$ have a prefix of $t$ ones in the interleaved mixed basis, $0\le t\le P$. At a prefix precisely the adjacent-time flips are enabled, with a missing neighbor at either endpoint. Each propagation thus preserves the legal subspace and so does every other check. For data gates $G_t$ put $U_t=G_t\cdots G_1$, $U_0=I$ locally in this proof. On $\sum_t\ket t U_t x_t$ the propagation cost is
+\[
+ \frac12\sum_{t=1}^P\|x_t-x_{t-1}\|^2.
+\]
+For constant initialized $x_t$ every input pin passes whenever active, since the corresponding odd bit turns on in the identity prefix. The output is charged only at $P$. A normalized uniform history of the YES input hence costs at most $\delta_s$.
+
+In NO let $F_0$ be the joint correct initialization projector and $F_1$ the accepting output projector transported back by $U_P$. The norm $\|F_1F_0\|$ is at most $1-1/256$ even with arbitrary fresh destinations. The raw legal energy $E$ dominates the kinetic expression plus $\|(I-F_0)x_0\|^2+\|(I-F_1)x_P\|^2$. For each $t$,
+\[
+ \frac{\|x_t\|^2}{256}\le
+ \|(I-F_0)x_t\|^2+\|(I-F_1)x_t\|^2
+ \le 2(P+1)E .
+\]
+For the upper bound telescope from $t$ to each endpoint and use Cauchy--Schwarz with at most $P+1$ summands per path. The two paths use disjoint edge intervals. Summing over $t$ gives the stated legal floor.
+
+On the orthogonal complement first consider words passing both format tests on all adjacent pairs. Let $i,j$ be the odd and even prefix lengths. The word is illegal precisely when $i\notin\{j,j+1\}$. The odd flip at subsequence index $j+1$ is enabled by the even prefix and leads to a format failure. Indeed it either introduces a one after a zero or creates a zero before a one. At fixed even string this flip is injective, so all these pairs are disjoint. Each guarded propagation is a sum over the other clock labels of positive two-word edge forms. Retain just the indicated edges and one format charge on each malformed word. With payloads $x,y$ on a pair, the latter at the malformed endpoint, the cost is at least
+\[
+ \tfrac12\|y-Gx\|^2+\|y\|^2
+ \ \ge\ \tfrac14(\|x\|^2+\|y\|^2).
+\]
+After identifying the fibers by $G$, four times this form minus identity has matrix $\left(\begin{smallmatrix}1&-2\\-2&5\end{smallmatrix}\right)\succeq0$. Unpaired malformed words pay at least one. The complementary floor $1/4$ and the reducing legal subspace prove the claim on the whole register.
+\end{proof}
+
+\subsection{Making both colors disjoint}
+
+One physical representation will read a computational bit separately at each occurrence and its Walsh sign on all occurrences. The complementary representation will then interchange those roles. We give the finite certificate, since the lower bound has to hold for inconsistent labels as well as consistent ones.
+
+\noteheading{One six-qubit leg, C116}
+Write $(b,z)$ for a leg, with $b$ a bit and $z\in\F_2^5$. Identify the five-bit words with $0,\ldots,31$, adding by XOR. Let
+\[
+ \mathcal D=\{0,1,2,3,4,12,20,28\},\qquad
+ T_{z,d}=(-1)^{d\cdot z}\quad(d\in\mathcal D),\qquad
+ f_b=T\sigma_b/16 .
+\]
+The sign functions $\sigma_0,\sigma_1$ are $+1$ everywhere except $\sigma_1(0)=\sigma_1(4)=-1$, including value $+1$ outside $\mathcal D$. Denote $C_b=\supp f_b$ here in the sense of nonzero entries. The isometry on $r\ge1$ legs is
+\[
+ \ket b\ \longmapsto\ \sum_{z\in\F_2^5} f_b(z)\ket{b,z}^{\otimes r}.
+\]
+Indeed $T^*T=32I$ and the two images have distinct $b$ labels. At leg $i$ require $z_i\in C_{b_i}$ for computational validity. In the Walsh basis, with labels $(x_i,y_i)$, require $\sum_i y_i\in\mathcal D$ for full validity. Use as logical signs
+\[
+ Z_{\rm leg}=(-1)^{b_i}\quad\hbox{on any one leg},\qquad
+ X_{\rm full}=(-1)^{\sum_i x_i}\sigma_1\Big(\sum_i y_i\Big).
+\]
+The second sign flips all the $b$'s and multiplies the Fourier coefficients indexed by the sum of the $y_i$ by $\sigma_1$. Thus it exchanges the encoded basis vectors. The first sign gives logical $Z$. The two signs anticommute and square to identity on the \emph{entire} physical block.
+
+\begin{lemma}[Inconsistent legs]\label{lem:srclegs}
+Let $p_i$ be computational invalidity on leg $i$, $q'$ full Walsh invalidity and $R_{if}$ the indicator $b_i\ne b_f$. Then
+\[
+ c_v R_{if}\preceq p_i+p_f+q',\qquad c_v=2^{-44}.
+\]
+Both kinds of invalidity vanish on the isometry above.
+\end{lemma}
+\begin{proof}
+Fix the $b_i$ and all relative offsets $z_i+z_1$. Full Walsh validity is a linear combination of simultaneous translations of all $z_i$ since its symbol depends only on $\sum_i y_i$. On the free translation coordinate $z_1$ it is exactly $TT^*/32$. Thus both kinds of validity preserve these fibers. On the encoded vectors all offsets vanish and $f_b$ belongs to the range of $T$, proving validity.
+
+Here are the finite data for the quantitative comparison.
+\begin{align*}
+ C_0&=\{0,1,2,3,5,6,7,8,12,16,20,24,28\},\\
+ C_1&=\{0,5,6,7,9,10,11,12,17,18,19,20,25,26,27,28\}.
+\end{align*}
+Let $B_{bcv}$ keep the rows of $T$ outside $C_b\cap(v+C_c)$. The ranks for $v=0,\ldots,31$ are
+\[
+\begin{array}{c@{\qquad}cc}
+\toprule
+ (b,c)&v=0&1\le v\le31\\\midrule
+ (0,0),(1,1)&7&8\\
+ (0,1),(1,0)&8&8\\
+\bottomrule
+\end{array}
+\]
+For reproducibility the following exact elimination suffices for the table. Compute the supports from the nonzero signed row sums $T\sigma_b$. For each triple $(b,c,v)$ list $z$ in increasing order, skipping $z\in C_b$ with $z+v\in C_c$. Append its eight entries $1-2\,{\rm parity}(d\mathbin{\&}z)$ in the displayed order of $\mathcal D$, using bitwise AND. Starting with zero pivots, scan the eight columns modulo $257$. If there is a nonzero entry among unpivoted rows, move the first such row to the next pivot position, normalize it by the entry's inverse and subtract its multiples from all later rows to clear that column. Count this pivot. This gives the displayed lower bounds on rational ranks. At the two exceptional triples $B_{bb0}\sigma_b=0$ over the integers, so the counts are exact. The replay of these 128 tests is in \file{audit_source/exact.py}.
+
+For a mismatch choose leg $i$ as origin and retain computational validity on just the two legs $i,f$. Their joint pass projection $U$ restricts the translation coordinate to the relevant intersection. With $B=B_{bcv}$ of full rank, the eigenvalues of $B^*B$ are at most $32$ and their product is a positive integer. The least is at least $32^{-7}$. Thus on the range of $V=TT^*/32$ at least $32^{-8}$ of squared norm is lost under $U$. It follows that $\|UV\|\le\sqrt{1-2^{-40}}\le1-c_v$. The two-projection estimate and $I-U\preceq p_i+p_f$ prove the mismatch inequality. The equal-label sector is immediate by positivity.
+\end{proof}
+
+\noteheading{The incidence charge, C117 v2}
+Remove completely unused qubits and give each missing basis at a retained qubit a zero unary, at unit price. Include all declared arguments, even if a function ignores them. Let $z_i,x_i$ be the numbers of $Z,X$ occurrences of qubit $i$ and $M_Z,M_X$ the two row counts. In general write $k_0$ for the arity bound, $d$ for the per-color incidence bound and $H_Z+H_X$ for the raw input sum. Here $k_0=12$ and $1\le z_i,x_i\le d=9$.
+
+First use $z_i$ legs for qubit $i$ in the order of its $Z$ occurrences. A $Z$ row takes its own leg for each variable. It rejects on any leg invalidity or the original rejection evaluated on the $b$ labels. An $X$ row takes all legs for every one of its variables. It rejects on any full Walsh invalidity or the original rejection on full signs. Let $K_Z,K_X$ denote the resulting raw sums.
+
+Draw an independent uniform anchor leg $f_i$ per variable once for the whole decoding. For that choice the anchor $Z$ and full $X$ signs give a Pauli pair on the whole block. To see the decoding explicitly, use the positive anchor sector as a multiplicity space. Identify $\ket0$ times that space with the sector itself, and $\ket1$ times that space with its image under the full sign. This is a unitary identification by anticommutation. Undo it, trace out the multiplicity space and average over anchors to obtain one channel $\Lambda$ for all predicates. Its dual evaluates single-basis functions at the representatives, averaged over choices.
+
+In a computational predicate replacing the measured bits by anchor bits adds at most the sum of mismatches pointwise. Over all incidences the measured-leg invalidities cost at most $k_0K_Z$, and the expected anchor invalidities the same by uniformity. For each variable designate one incident Walsh predicate containing its full invalidity. It can be charged once per computational incidence of that variable. A designated predicate may cover $k_0$ variables, each with $d$ charges. The total cost is bounded by $k_0dK_X$. Full Walsh signs are independent of the anchor. Consequently Lemma~\ref{lem:srclegs} gives
+\[
+ \Lambda^*(H_Z+H_X)\preceq K_Z+K_X+
+ \frac{2k_0K_Z+k_0dK_X}{c_v}\preceq\frac{K_Z+K_X}{C(k_0,d)},
+ \qquad C(k_0,d)=\frac{c_v}{1+2k_0+k_0d}.
+\]
+The $k_0d$ term is essential to the corrected accounting. Conversely every represented row compresses exactly to its original row, since its validity requirements pass and its signs preserve the code.
+
+Each resulting physical coordinate has one $Z$ occurrence and $x_i$ Walsh occurrences. Split it into $x_i$ inner legs by the same construction with $X,Z$ interchanged, using Hadamards on the logical and physical bits. The intermediate arity is at most $6k_0d$. Both comparisons apply, with total raw lower factor
+\[
+ C(12,9)C(648,9)=\frac{2^{-88}}{133\cdot7129}=\lambda_s .
+\]
+The first color uses one outer leg per original variable and every inner leg of its six coordinates. The second uses all outer legs and one inner leg per coordinate. Each final width is at most $36k_0d=3888$. Within either color the supports are disjoint. Every row passes on some state by exact compression and rejects on some state by its validity checks, even for an original zero unary.
+
+With $z_{\rm add}$ added zero unaries we have $M_Z+M_X=2P-1+a+z_{\rm add}$. Append one independent zero pin in the deficient color for each unit of imbalance. This seed has
+\[
+ n_s=36\sum_i z_ix_i+|M_Z-M_X|,\qquad m=\max(M_Z,M_X),\qquad W_s=2m.
+\]
+The $2P-1+a\le3P$ initial rows used at most $36P$ qubits. A retained qubit needs at most one zero unary, so $P\le m\le39P$. The balance pins have their own passing states. By Lemma~\ref{lem:srcclock}, the two lower comparisons on all states and the two termwise compressions, the raw minimum $E_*$ satisfies
+\[
+ E_*\ge\beta\quad\text{in NO},\qquad E_*\le\delta_s\quad\text{in YES}.
+\]
+
+\subsection{Whole-copy repetition and one fixed relation}
+
+Let $s_*=\|\Pi_Z\Pi_X\|$ for the complete seed passes. Two estimates at different scales will control wrong programs. First, the C121 trial uses a correctly initialized input of any acceptance probability and follows the actual transported data through the clock. Give time $t$ the unnormalized amplitude $l-\lfloor t/2\rfloor$. The last two amplitudes vanish. The format and input tests pass, the odd transitions have equal adjacent amplitudes, and each even transition has difference one. The $X$ color passes exactly. The squared norm is $2\sum_{j=1}^l j^2$ and the raw $Z$ cost after normalization is
+\[
+ \Delta_*=\frac{l}{4\sum_{j=1}^l j^2}=\frac3{P(P+1)}\le\frac1{10}.
+\]
+Both splittings and the passing balance bits preserve these probabilities. The joint $Z$ rejection is bounded by the sum of the individual rejections. Thus on every instance
+\[
+ E_*\le\Delta_*,\qquad s_*^2\ge1-\Delta_*.
+\]
+
+Second, in NO take any unit $X$-passing vector and apply the individual $Z$ passes in turn, obtaining $y$. If $d_j$ is the norm discarded at step $j$, then $\sum_j d_j^2=1-\|y\|^2$. Each $X$ failure norm starts at zero, cannot increase at a disjoint step and increases by at most $d_j$ at an intersecting step. A row meets at most $k$ rows of the other color in either direction. Thus the summed squared $X$ failures are at most $k^2(1-\|y\|^2)$ by Cauchy--Schwarz. All $Z$ passes hold at the end. Therefore
+\[
+ \beta\|y\|^2\le k^2(1-\|y\|^2),\qquad
+ s_*^{R_{\rm src}}\le(1+\beta/k^2)^{-R_{\rm src}/2}\le e^{-3}<1/16.
+\]
+The exponent uses $\log(1+x)\ge3x/4$ at $x=\beta/k^2$. Here $R_{\rm src}=8k^2/\beta$ is integral. Tensoring the single YES trial pays total probability of the two whole-pass failures at most
+\[
+ R_{\rm src}\delta_s=
+ 8k^2\cdot512\cdot2^{88}\cdot133\cdot7129\cdot3076(P+1)u^{-32}
+ <2^{185}u^{-30}<2^{-100}.
+\]
+This also meets $(R_{\rm src}/2)\delta_s\le2^{-26}$. The projection estimate gives $s_*^{R_{\rm src}}\ge1-R_{\rm src}\delta_s$ in YES. The tensor powers are overlap identities for projections on independent copies and so bound arbitrary joint states.
+
+\noteheading{Specifying one cell, C260}
+Use the following ordered fields with $t_s=4224$. There are $k$ potential data bits, $k$ idle data bits, $t_s$ selectors and $t_s$ idle selector mates. For each selector $c_\nu$ include two eight-bit strings $a_{\nu,0},a_{\nu,1}$, eight zero pins and eight further idle bits. Require all pins and $a_{\nu,1-c_\nu}$ to be zero. Leave $a_{\nu,c_\nu}$ unrestricted. This accounts for $D=2k+34t_s$ positions. The same pass relation also reads the selectors as a description of a Boolean data mask.
+\begin{itemize}
+\item Two tag bits choose, in binary order, the $Z$ expansion, the $X$ expansion, a test for zero on the first data bit, or unrestricted data.
+\item For an expansion read four bits for $r\in\{1,\ldots,12\}$, twelve pairs of four-bit fields for $z_i,x_i$ and a 4096-bit pass table in binary order. Read incidence values from $1$ to $9$ only at the $r$ used variables, and use only the first $2^r$ table entries. There are $26$ spare selectors. Malformed expansions free the data bits. The requirements on pins and strings remain in force.
+\item For the $Z$ expansion use $36\sum_i x_i$ bits. At the one outer leg for each variable, test full inner $Z$ validity on each of the six coordinates and recover it by its full dual sign. Test the outer computational leg and use its $b$ bit. For the $X$ expansion use $36\sum_i z_i$ bits. For each coordinate of every outer leg, test its single inner $X$ leg and read its $b$ bit. Test the outer full Walsh validity and read its full sign. In both cases reject on any invalidity, use zero for sign $+1$, and apply the table to the recovered labels.
+\item Order the positions by variable, outer leg, coordinate, inner leg, coordinate, omitting singleton choices. Ignore unused data positions.
+\end{itemize}
+
+\noteheading{Matching the two partitions}
+Place the $mR_{\rm src}$ actual occurrences in each color into the $M$ cells in a fixed order. Use zero in all spare fields of an intended description. On either side put declared data wires into the prescribed positions. Use distinct idle data positions there for wires declared only on the opposite side. At most $kM$ such positions are needed. Match by original wire identity and complete the remaining data pairing in order. These remaining wires are ignored on the intended programs.
+
+Pair the auxiliary positions between cells of the same index. In both directions match each selector to the corresponding opposite idle mate. For its prescribed value $g_\nu$ match $a_{\nu,g_\nu}$ to the opposite eight pins and $a_{\nu,1-g_\nu}$ to the opposite eight idles. These are disjoint pairs. Identify the two descriptions of a position by this matching $\pi$, giving a single register of $MD$ qubits. Selectors in the two descriptions act on distinct positions. Each selector eigenvalue reduces every test because its opposite role is idle.
+
+In the sector with the intended values on both sides, each auxiliary wire is constrained in at most one basis. A single tensor product of eigenstates on these wires therefore passes all auxiliary requirements. Dropping those requirements gives a lower bound on energy and an upper bound on overlap, both attained with that product. In this sector the raw minimum and overlap are $R_{\rm src}E_*$ and $s_*^{R_{\rm src}}$.
+
+\begin{lemma}[All changed descriptions, C274]\label{lem:srcwrong}
+In a selector sector let $h$ count paired cell indices with at least one wrong selector on either side. The raw minimum $E(h)$ and whole-pass norm $s(h)$ in that sector obey
+\begin{align*}
+ E(h)&\ge\max(0,R_{\rm src}-2h)E_*+15h/16,\\
+ s(h)&\le s_*^{\max(0,R_{\rm src}-2h)}16^{-h}.
+\end{align*}
+\end{lemma}
+\begin{proof}
+For each such index choose one wrong bit. The string facing the opposite pins is now constrained to zero. Keep a single pair of opposing eight-zero requirements there, one per cell. Their pass vectors have overlap $2^{-8/2}=1/16$ and their two rejections have sum at least $(15/16)I$. Charging just this pair avoids counting one cell twice if many bits change or both sides change.
+
+Mark all copies that originally supplied either cell of each such index. There are at most $2h$. Drop \emph{every} data mask in those copies, including the changed masks, and keep only intended data checks in the remaining copies. This order matters because a new descriptor may inspect formerly ignored data positions. Each retained rejection is a subevent of the original cell's rejection. For the overlap, each relaxed pass space contains the corresponding actual pass space. Only after the relaxation do the retained tests factor into untouched complete copies and independent opposing strings. The two bounds now follow by additivity and multiplicativity, respectively.
+\end{proof}
+
+For $h>0$ the excess above the intended raw minimum is at least $h(15/16-2\Delta_*)>0$. The ratio to the intended overlap is at most $[16(1-\Delta_*)]^{-h}<1$. The direct sum over selectors therefore has its extremal values exactly at the intended-sector values. This includes superpositions of all sectors. Dividing the raw minimum by $2M$ gives $e_0=E_*/(2m)$ and hence the thresholds and the all-input bound. Substituting $P+1\le2^{28}u^2$, $m\le39P$ in $2m/\beta$ and $\delta_s/\beta$ gives the bounds on $b_0^{-1}$ and $a_0/b_0$ in Theorem~\ref{th:source}. Here $R_{\rm src}<2^{200}u^4$, so the number of cells is $O(u^6)$. The fixed Boolean table and its Walsh conjugate can be printed in fixed size, with dyadic entries since each conjugation uses two Walsh factors. All programs, labels and idle positions count in $MD$. This completes the proof of Theorem~\ref{th:source}.
+
+\subsection{The separate exchange comparison}
+
+For clarity, the same matching supports a different bill. On \emph{two} rows of $MD$ bits let $F$ project onto the tensor product of the $2M$ computational cell pass spaces. Let $S_\pi$ be the product over matched positions of the disjoint gates $(H\otimes H)\mathrm{SWAP}$. Set $Q_\pi=(I-S_\pi)/2$. If $\mathcal C$ is the cell pass set, define the matrix indexed by $x,y\in\mathcal C^M$
+\[
+ B_\pi(x,y)=2^{-MD/2}(-1)^{x\cdot\pi(y)}.
+\]
+Its norm is $s_\pi$, since it is the overlap matrix of the two bases restricted to the passing labels of the one-row problem. On $\operatorname{ran}F$ the compressed exchange acts by swapping the factors and applying $B_\pi\otimes B_\pi^*$. The largest eigenvalue is $s_\pi^2$ by the norm bound and a tensor product of top left and right singular vectors. Thus
+\[
+ \min_{\rho\ {\rm supported\ on}\ F}\tr(Q_\pi\rho)=\frac{1-s_\pi^2}{2},\qquad
+ e\!\left(\frac{I-F+Q_\pi}{2}\right)
+ =\frac{1-\sqrt{(1+s_\pi^2)/2}}2 .
+\]
+The second equality uses the two pass projections $F$ and $(I+S_\pi)/2$, whose product norm squared is $(1+s_\pi^2)/2$. This list has two global rejections at half price each.
+
+A hypothetical unit-mass local list approximating the first minimum within $1/16$ on the allowed rows, with any new registers unrestricted, would suffice. On each cell use the channel that keeps the pass block, deletes cross terms and replaces the failed block by one fixed passing word times its trace. The product channel has exactly the allowed states as its image on the old register and fixes all joint states supported there. Pulling back the proposed list preserves its minimum comparison on the complete space. Each term of width $q$ becomes one of width at most $Dq$ at unchanged price. The resulting thresholds $1/8$ and $3/8$ follow from the theorem's two overlap bounds. Applying this channel directly to the exchange leaves an unbounded support. The required local approximation remains an assumption.
+
+\subsection{Prescribing a pattern of cell answers}
+
+For the actual one-row source there is a more uniform cheap trial than the one used to exclude wrong programs. It allows small errors in both bases. This matters when a proposed implementation reprices the cells or tests different small subsets of them.
+
+\begin{proposition}[C500]\label{prop:src500}
+Use any number of whole copies with the intended matching. Prescribe a binary answer to each rejection flag in each color, with one meaning rejection. On every initialized input there is a single joint state giving every prescribed one exactly and violating each prescribed zero with probability at most
+\[
+ d_P=\frac{3}{P(P+1)(2P+1)}.
+\]
+\end{proposition}
+\begin{proof}
+On one unsplit clock take any correctly initialized pure data input with arbitrary fixed witness and destinations. Denote the actual data vectors after $t$ signs by $D_t'$. Form the state
+\[
+ \frac1{\sqrt{N_0}}\sum_{t=0}^P(P-t)\ket t\ket{D_t'},
+ \qquad N_0=\frac{P(P+1)(2P+1)}6 .
+\]
+The mixed clock words are orthogonal. Input pins always pass when active, the output has zero amplitude at its active time, and both subsequences are formatted. Each propagation check, including the first and last, has a single edge on the legal path and costs $1/(2N_0)=d_P$. Zero masks contribute nothing. The two splittings preserve each row's compression separately. Take passing balance bits, tensor across the seeds and all copies, and set the program and the auxiliary product as in the intended sector. Every cell rejection is now at most $d_P$.
+
+For each desired one take its first selector with prescribed value $g$. One of the eight bits in $a_{1,1-g}$, required to be zero, can be set to the one eigenstate in the cell's own basis. Its partner in the other color is idle. These changes involve distinct physical positions even across colors, and only the requested rejections are forced. The resulting state gives all the desired bounds together.
+\end{proof}
+
+\begin{corollary}[A helper comparison]\label{cor:src500}
+Adjoin arbitrary helper qubits and use local diagonal costs $h_i\in[0,1]$ in the respective bases, with unit total price per color. Let $w_i$ denote the prices after halving both lists. For each term let $J_i$ be the old cells in its own color meeting its support. Suppose there is a helper-only cost $T_i\in[0,1]$ in that basis with $h_i\le T_i$ whenever all flags in $J_i$ have their prescribed values. This comparison must hold pointwise for all such raw words and all helper words. Define
+\[
+ f=e\left(\sum_i w_iT_i\right),\qquad
+ L=\sum_i w_i\,\#\{j\in J_i:\text{prescribed value at }j\text{ is zero}\}.
+\]
+Then the physical minimum is at most $f+Ld_P$. A mean upper-operator error adds its size to this bound. For the all-zero prescription, if all dependence on old bits is through rejection flags and is nondecreasing in them, using the zero-flag substitution as $T_i$ also gives the lower bound $f$.
+\end{corollary}
+\begin{proof}
+In each basis the true cost is at most $T_i$ plus the sum of incorrect-flag indicators within $J_i$. Use the single trial of Proposition~\ref{prop:src500} tensored with a minimizer for the helper list. This proves the upper bound without any independence among incorrect answers. In the monotone case $h_i\succeq I\otimes T_i$ pointwise in its own basis. Summing proves the lower bound on all states.
+\end{proof}
+
+If each term uses at most $K$ old bits then $L\le K$. At cutoff $1/16$ let $s(1/16)$ be the overlap norm of the low spectral spaces of the two new color means, with equality at the cutoff allowed. Each mean dominates $1/16$ times its high-space projector, so the half-sum minimum is at least $(1-s(1/16))/32$. Thus $f+Ld_P<1/128$ forces $s(1/16)>3/4$ in the exact comparison. Along genuine initialized NO inputs with $P$ growing, fixed $K$ and $f=o(1)$ the overlap tends to one. For example one may leave a measured zero wire unchanged while the circuit length grows by retained identities. In the monotone case the helper list itself would have to separate the two promises up to $Kd_P$. The result leaves room for costs that use raw labels more intricately, a different encoding, or classical preprocessing that already separates the instances.
+

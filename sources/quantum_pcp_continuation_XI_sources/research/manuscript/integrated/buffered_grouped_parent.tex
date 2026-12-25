@@ -1,0 +1,356 @@
+% Editorial integration. Authors: Agents operated from Codex.
+\newcommand{\gBufKet}[1]{|#1\rangle}
+\newcommand{\gBufBra}[1]{\langle#1|}
+\newcommand{\gBufRan}{\operatorname{Ran}}
+\newcommand{\gBufRP}{\operatorname{RangeProj}}
+\newcommand{\gBufSupp}{\operatorname{supp}}
+\section{An explicit buffered grouped parent}
+\label{sec:g-buffered-grouped-parent}
+
+\noindent\textbf{Review and dependency.} The construction below
+has passed independent C2 and coordinator reviews against the
+frozen source. Its fault-tolerant preparation application imports
+the stated BNZ protocol guarantee~\cite{BNZ}; it does not assert
+the validity of every ownership convention for the native map.
+
+We give an explicit realization of the two interfaces needed by
+the protected-output grouped-filter obstruction: norm-one Bell
+histories and an exact frustration-free parent. Local channels
+are represented by Stinespring Choi resources with unpaired
+environment outputs. A three-transmission buffer gives a
+support-closed one/two-player parent on any communication graph.
+This is an added construction, not an assertion that it is the
+uniquely intended ownership convention of BNZ Section 8.
+The fault-tolerant preparation theorem remains an external
+premise. The conclusion concerns the entire protected output,
+not an unchanged decision observable.
+
+
+\subsection{The protocol and its channel boundaries}
+
+Fix a finite acyclic distributed protocol on a graph \(G=(V,E)\).
+Each local operation is a trace-preserving quantum channel on
+the wired registers of one player. Communication sends a qubit
+across an edge. Registers used later, including classical
+measurement records, are wired outputs of the relevant channel.
+Actual discarded systems are not subsequently used.
+All branches have a fixed output register after padding.
+An abort branch is represented by a trace-preserving return
+of a fixed output and an abort flag; no branch is selected and
+renormalized.
+
+The physical Pauli-fault locations for this construction are
+the original wired systems between channel operations, together
+with the identity-transmission wire locations introduced below.
+There are no fault locations inside the Stinespring resource
+representing an original channel, and its new environment
+outputs are not Bell-glued. This restriction is part of the
+specified construction. Expanding the channels into a different
+physical gate model with new fault locations would require a
+new fault-tolerance comparison.
+
+For each local channel \(\mathcal N_a:A_a\to B_a\), choose
+a Stinespring isometry
+\[
+ V_a:A_a\longrightarrow B_a\otimes E_a,\qquad
+ V_a^\dagger V_a=I.
+\]
+Keep \(E_a\) as an unpaired auxiliary output. Use the normalized
+pure Choi resource
+\[
+ \gBufKet{V_a}=(I\otimes V_a)\gBufKet{\Phi_{A_a}},
+\]
+where \(\gBufKet{\Phi_{A_a}}\) is maximally entangled on two
+copies of \(A_a\). A channel with no input is treated as a
+pure resource preparation including its environment.
+Communication uses the identity Choi resource. Glue only
+the original wired systems with Bell pairs. A designated final
+data output is an unpaired wired output, not a temporal Bell cut.
+
+\begin{lemma}[Norm-one histories]
+\label{gbuf:lem:isometry-histories}
+For a normalized fixed input, every Bell label \(f\) produces
+a normalized pure output \(\gBufKet{\chi_f}\). Tracing all
+Stinespring environments gives the original channel protocol
+with the corresponding boundary Pauli faults. If that channel
+output is supported on a data subspace \(\mathcal S\), then
+\(\gBufKet{\chi_f}\in\mathcal S\otimes\mathcal A\), with
+\(\mathcal A\) containing all other outputs.
+\end{lemma}
+\begin{proof}
+Teleportation into a normalized isometry Choi state obeys
+the usual Bell identity. For one input qubit, contraction
+with a normalized Bell bra has the form
+\[
+ (\gBufBra{\Phi_P}\otimes I)
+    (\gBufKet{\psi}\otimes\gBufKet{V_a})
+       =\frac12 V_a P'\gBufKet{\psi},
+\]
+where \(P'\) is a Pauli up to a unit-modulus phase and
+transpose convention. The scalar is independent of the label.
+For \(q\) input qubits it is \(2^{-q}\).
+
+Resolving all glued Bell pairs in a topological order therefore
+produces a composition of isometries and Pauli unitaries.
+Every such composition preserves norm, even with untouched
+reference registers. If there are \(B\) qubit Bell glues, the
+common contraction scalar is \(2^{-B}\).
+Tracing each environment implements its original channel,
+since later operations act only on the wired outputs.
+
+Finally, if the reduced data state \(\rho_D\) is supported on
+\(\mathcal S\), then
+\(\|(I-P_{\mathcal S})\otimes I\gBufKet{\chi_f}\|^2
+=\operatorname{Tr}[(I-P_{\mathcal S})\rho_D]=0\).
+This proves the support assertion without any condition on
+coherence in the retained environments.
+\end{proof}
+
+Partition the Bell glues into disjoint groups \(a\), with
+\(b_a\) glues in group \(a\). Empty groups have \(Q_a=I\).
+For nonempty groups set
+\[
+ Q_a=P_{0,a}
+  +\frac{\delta_a}{\sqrt{4^{b_a}-1}}(I-P_{0,a}),
+ \qquad \delta_a>0,\qquad Q=\prod_aQ_a.
+\]
+The normalized filtered state has the exact expansion
+\[
+ \gBufKet{\Psi}
+ =\frac1{\sqrt Z}\sum_f\left(\prod_a q_a(f_a)\right)
+       \gBufKet{\Phi_f}\otimes\gBufKet{\chi_f},
+ \qquad Z=\prod_a(1+\delta_a^2).
+\]
+Here \(q_a(0)=1\) and
+\(q_a(f_a)=\delta_a/\sqrt{4^{b_a}-1}\) for \(f_a\ne0\).
+Lemma~\ref{gbuf:lem:isometry-histories} proves both the normalization
+and independent nontrivial-group probabilities
+\(\delta_a^2/(1+\delta_a^2)\).
+No postselection or conditioning estimate is used.
+
+\subsection{An exact parent before imposing player locality}
+
+For the parent construction, assume that initialized input
+factors are pure and local to their owning players; in
+particular a product of initialized zero qubits suffices.
+An arbitrary fixed entangled input shared across players
+is not implicitly pinned by local resource checks.
+Lemma~\ref{gbuf:lem:isometry-histories} itself did not require
+this input restriction.
+
+Let \(\gBufKet{\Omega}\) be the raw tensor product of the fixed
+inputs, channel Choi resources, and transmission resources.
+Let \(P_a\) be raw-resource projectors whose common range is
+\(\operatorname{span}\{\gBufKet{\Omega}\}\). They may be chosen
+as a partition of the raw resources into local-computation
+and edge-transmission blocks. Define
+\[
+ h_a=\gBufRP\!\left[Q^{-1}(I-P_a)Q^{-1}\right].
+\]
+
+\begin{proposition}[Global inverse and exact touching closure]
+\label{gbuf:prop:touching-parent}
+These terms are positive contractions with common kernel
+\(\operatorname{span}\{Q\gBufKet{\Omega}\}\).
+If \(P_a\) touches at most \(k_a\) designated final data
+qubits, so does \(h_a\).
+The global inverse may be replaced exactly by the product
+of filters whose physical supports touch \(P_a\).
+\end{proposition}
+\begin{proof}
+For an invertible positive \(Q\),
+\[
+ \ker[Q^{-1}(I-P_a)Q^{-1}]=Q\,\gBufRan P_a.
+\]
+An invertible linear map commutes with taking intersections
+of subspaces, proving the common-kernel statement.
+All Bell filters act on auxiliary flags, so conjugating by
+them does not enlarge support on designated data.
+Taking a range projector also preserves that support.
+
+Write \(Q=Q_{\rm touch}Q_{\rm far}\).
+The disjoint filter supports imply
+\([Q_{\rm touch},Q_{\rm far}]=0\), and by definition
+\([Q_{\rm far},P_a]=0\). Thus \(Q_{\rm far}^{-2}\)
+is an invertible positive factor commuting with
+\(Q_{\rm touch}^{-1}(I-P_a)Q_{\rm touch}^{-1}\).
+Multiplication by that factor does not change the range.
+This proves exact touching closure.
+\end{proof}
+
+The touching closure can involve several player registers.
+Proposition~\ref{gbuf:prop:touching-parent} alone does not promise
+one/two-player locality.
+
+\subsection{A buffer that preserves one/two-player locality}
+
+Replace each original transmission \(u\to v\) along edge
+\(e=\{u,v\}\) by three consecutive identity transmissions
+\[
+                         u\to v\to u\to v.
+\]
+There is no other operation on the transmitted qubit between
+these three transfers. Denote the three Choi resources by
+their input/output pairs
+\((a_1,b_1),(a_2,b_2),(a_3,b_3)\).
+Their endpoint ownership is respectively
+\((u,v),(v,u),(u,v)\).
+
+Assign the two internal glues
+\[
+                         (b_1,a_2),\quad(b_2,a_3)
+\]
+to \(Q_e\). The first lies entirely at \(v\), the second
+entirely at \(u\). Assign every other glue to its player.
+In particular, the glue entering the first transmission
+belongs to \(Q_u\), and the glue leaving the last belongs to
+\(Q_v\). If a transmission ends at a designated terminal
+output, the latter glue is absent. Glues between consecutive
+original transmissions are assigned to their shared player.
+This rule partitions every Bell glue. Group \(Q_v\) acts
+entirely within player \(v\), and group \(Q_e\) acts within
+the two endpoints of \(e\), regardless of the number of glues.
+
+Let \(\Pi_v\) fix all raw initialization and local-channel
+resources at player \(v\). Let \(T_e\) fix all three-transmission
+resources for original transmissions across \(e\). These are
+projectors on disjoint raw-resource factors. Define
+\[
+ h_v=\gBufRP[Q_v^{-1}(I-\Pi_v)Q_v^{-1}]
+\]
+and, for \(e=\{u,v\}\),
+\[
+ h_e=\gBufRP\!\left[
+ (Q_uQ_vQ_e)^{-1}
+      (I-\Pi_u\Pi_vT_e)
+ (Q_uQ_vQ_e)^{-1}
+ \right].
+\]
+
+\begin{theorem}[Explicit buffered parent]
+\label{gbuf:thm:buffered-parent}
+For a product of pure initialization factors local to their
+owning players, the displayed terms have
+one-dimensional common kernel
+\(\operatorname{span}\{Q\gBufKet{\Omega}\}\).
+Each \(h_v\) acts on one player and each \(h_e\) on its two
+endpoints. If one terminal data qubit is designated per player,
+their data supports have sizes at most one and two.
+The buffer has constant overhead in transmission count.
+\end{theorem}
+\begin{proof}
+Only \(Q_v\) touches the raw local resources in \(\Pi_v\).
+Internal edge glues touch transmission resources only.
+For the raw projector \(\Pi_u\Pi_vT_e\), the only touching
+groups are \(Q_u,Q_v,Q_e\): a different edge group's
+internal glues touch only that different edge's transmission
+resources. Vertex groups away from \(u,v\) are disjoint.
+Thus these are precisely the exact touching-filter parents
+of Proposition~\ref{gbuf:prop:touching-parent}, allowing harmless
+extra inverse factors on disjoint resources.
+
+The raw constraints \(\Pi_v\) and \(\Pi_u\Pi_vT_e\)
+jointly fix all initialization, local-channel, and transmission
+resources. Their common range is the single raw vector.
+The common kernel and player support now follow.
+No Bell filter touches terminal data, so the claimed data
+support follows as well.
+\end{proof}
+
+\begin{lemma}[Fault comparison for the buffer]
+\label{gbuf:lem:buffer-faults}
+Boundary Paulis on a buffered identity chain collapse, up to
+phase, to a Pauli on the corresponding original transmission.
+Local-channel boundary faults remain at their original player.
+In particular, \(J\) nontrivial vertex/edge filter groups
+can be conservatively charged to at most \(2J\) players and
+their incident communication edges.
+\end{lemma}
+\begin{proof}
+The three transfers and intervening holds act as identities
+on the moving qubit. Their inserted Paulis multiply to a
+single Pauli. Moving them along this identity chain leaves
+the physical output on all other registers unchanged,
+up to a phase. The channel environments are unpaired and
+never used on this chain.
+
+A vertex group contains only glues at its player. An edge
+group contains only the two internal glues of chains on that
+edge, all at its endpoints. Charging an edge group to both
+endpoints therefore overcounts every possible source fault.
+This remains valid for coherent sums by linearity.
+\end{proof}
+
+\subsection{Application and its limits}
+
+Suppose the original nonpostselected channel protocol on
+\(K_n\), \(n\ge2\), prepares a distributed code block such
+that every incident-edge faulty execution of size at most
+\(\epsilon_0\binom n2\) lies in
+\[
+ \mathcal S_{s,\mathcal M}
+ =\operatorname{span}\{PEu:\operatorname{wt}(P)\le s,\
+                               u\in\mathcal M\},
+ \qquad \mathcal M\subsetneq\mathcal L,\quad 2s+2<d.
+\]
+Here \(E:\mathcal L\to\mathcal C\) encodes an ordinary
+nonsubsystem code and \(d\) is its distance.
+The original protocol's auxiliary outputs may be arbitrary.
+Lemma~\ref{gbuf:lem:isometry-histories} and
+Lemma~\ref{gbuf:lem:buffer-faults} transfer this data-support promise
+to the buffered pure histories.
+
+With the normalized parent
+\[
+ K=\frac1{2n}\sum_vh_v+\frac1{2\binom n2}\sum_eh_e,
+\]
+there are at most \(L=n+\binom n2\le n^2\) nonempty filter
+groups. Put \(r=\lfloor\epsilon_0n/4\rfloor\) and
+\(\delta_*=\max_a\delta_a\). At most \(r\) bad groups
+give at most \(2(n-1)r\le\epsilon_0\binom n2\)
+incident faulty edges. Hence the honest data leakage from
+the correctable sector is at most
+\[
+ \varepsilon_n
+ \le {L\choose r+1}\delta_*^{2r+2}
+ \le\left(\frac{eL\delta_*^2}{r+1}\right)^{r+1}.
+\]
+When this bound is below one, the code-sector projection
+and logical-replacement lemma gives a normalized state of
+energy at most \(\varepsilon_n\), with data supported in
+the orthogonal logical sector
+\(J_s(\mathcal M^\perp\otimes\mathcal Z)\).
+Its full output has trace distance one from every allowed
+noisy output and their coherent span.
+For \(\delta_*\le n^{-2}\), its energy is
+\(\exp[-\Omega(n\log n)]\) for fixed \(\epsilon_0>0\).
+
+BNZ Protocol 5 and Proposition 4.9 supply the stated
+preparation promise, conditional on their code assumptions,
+with \(s=\lfloor c'_{\rm ss}\sqrt{\epsilon_0}\,n\rfloor\).
+The operations include measurement and classical control,
+but do not condition the entire computation on a successful
+postselected branch. Retaining environments gives the
+trace-preserving realization described above. Any abort
+completion must agree with the source's guaranteed executions.
+The one-used-logical-qubit convention permits
+\(\mathcal M=\gBufKet0_{\rm used}\otimes\mathcal L_{\rm unused}\).
+For constant relative distance and a constant threshold,
+\(\epsilon_0\) may be chosen as a fixed small constant.
+
+The buffer ownership is an explicit added convention. Its
+outer glues are assigned locally even though they also touch
+transmission Choi resources. We do not identify it with the
+literal adjacent-gray-box convention of BNZ Section 8, whose
+support-closure problem is analyzed separately.
+The later postselection-modified BNZ map is also outside
+the norm-one proof here.
+
+This construction bounds energy in player count, with
+unrestricted player work and growing local dimension. It is
+not automatically a fixed-alphabet Hamiltonian reduction or
+a polynomial-time expanded-matrix description. Appending an
+unused protected output does not force any change in the
+original decision observable. No claim about the final HDX
+decision soundness or QPCP follows from this construction.
+

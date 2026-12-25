@@ -1,0 +1,536 @@
+\clearpage
+\section[Two-site schedules]{Two-site tests by scheduling access to quantum data}
+\label{sec:pairs-schedule}
+
+A row can act on several qubits at once if they have been transported
+to a single site. The first issue is to prevent conflicting transports
+from taking the same input. The second is to pay for the chance that a
+particular test reaches its readout. The third is to prove a lower
+bound for arbitrary quantum data, memory and clock labels. We give
+three solutions, with different guarantees on the encoding maps.
+
+Let $H=\sum_e w_e h_e$ be an explicit list of $m\ge1$ positive
+contractions of nonempty declared supports $S_e$ on qubits. Write
+$l_e=|S_e|\le k$, $d_i$ for the occurrence count at site $i$,
+$d_i\le\Delta$, and $W=\sum_e w_e$. Discard unused sites. Use
+positive rational prices and rational input tables. A \emph{home}
+is the new site for one row, with a schedule label and $l_e$ qubits
+of memory. Every old data site keeps its qubit and gains a classical
+label. These are genuine qudit sites in the new Hamiltonian. In a
+lower comparison all their states are unrestricted.
+
+The desired raw comparisons are
+\[
+ J^*H'J=H,\qquad H'\ge c\,\Lambda^*(H),\qquad
+ \Lambda(J\rho J^*)=\rho ,
+\]
+with an isometry $J$, channel $\Lambda$ and $c\ge0$, positive for
+the first two constructions and for $\epsilon<1$ in the third.
+Thus $c\lambda_{\min}(H)\le\lambda_{\min}(H')\le\lambda_{\min}(H)$
+\emph{before} normalization. Division by the actual price
+$W'$ of the new list contributes another factor $W/W'$ to both
+normalized comparisons. All three constructions have two-site
+positive contractions. None is a two-qubit construction.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+ Claim & Guarantee on the encoding & Price bound $W'/W$\\ \midrule
+ C641 & Exact total compression by spectral ordering, using a
+            paid flag. The maps need only exist. & $2+3k^2\Delta$\\
+ C626 & Explicit local maps and exact compression for each old
+            term separately. & $(2k+1)(1+\Delta)^k+4k^2\Delta+k\Delta$\\
+ C629 & Explicit maps with the same per-term identities and
+            $c=1-\epsilon$ for $0<\epsilon\le1$. & $(2+k\Delta)^{80}/\epsilon$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Throughout, a link from label $a$ to $b$ with ratio $r>0$ and a
+unitary $V$ on the payload denotes the positive contraction with form
+\[
+ \frac{\norm{\psi_b-r V\psi_a}^2}{1+r^2}.
+\]
+The default ratio is one and the default action is identity. A guard
+restricts to the specified slices with zero elsewhere. Unchanged
+labels give orthogonal direct summands, retaining every spectator
+coordinate. Checks of label validity are diagonal projections.
+Charge separate occurrences of checks, links and reads. Where the
+same physical template is used for several original rows, sum its
+prices once on that occurrence.
+
+\subsection{Acquiring the inputs one at a time (C641)}
+
+Order $S_e$. Its home has stages $0,\ldots,2l_e$.
+The first $l_e$ stages after zero acquire the ordered positions
+one by one and the remaining $l_e$ steps swap them into memory
+in that order. A position $j$ is claimed at stages at least $j$.
+The data label is free or names an incident home. Put
+\[
+ B_e=\{f:S_f\cap S_e\ne\varnothing\},\qquad
+ b_f=\sum_{e\in B_f}w_e .
+\]
+For each position $j$ of $e$ print three rows of price $b_e$.
+Check that the claim predicate equals the label naming $e$.
+Join stage $j-1$ with the label free to stage $j$ with the label $e$.
+Join stages $l_e+j-1$ and $l_e+j$ with a SWAP of that site's
+qubit and memory slot $j$, requiring label $e$ on both sides.
+At the last stage read $h_e$ on the home memory at price $w_e$.
+Add a disjoint flag qubit with charge $W\ket1\bra1$.
+
+The exact number of rows is $1+\sum_e(3l_e+1)$ and the mass is
+$2W+\sum_e3l_e b_e$. The bound in the table follows from
+$|B_e|\le k\Delta$. Degree is at most $\max(3\Delta,3k+1)$.
+The data and home dimensions are $2(1+d_i)$ and $(2l_e+1)2^{l_e}$.
+Every emitted matrix and price here is rational.
+
+\paragraph{Arbitrary schedules.}
+Set the flag aside, writing $H_0$ for the rest. Every link preserves
+the truth value of each incidence equivalence, even on inconsistent
+words. In an acquisition the changed claim agrees with its label
+at both ends, and a switch between free and $e$ leaves the predicate
+of naming any other home false. Thus the broken incidence set defines
+reducing blocks. Call a home sound if all its incidences pass, and a
+row $e$ good if every home in $B_e$ is sound. An unsound $f$ pays
+at least $b_f$ and covers the prices of all affected rows. Hence
+all nongood old tests are covered at their full prices.
+
+At each label undo the swaps already executed by the sound homes,
+leaving the others alone. Sound homes executing swaps must own their
+entire supports and are disjoint. This defines a unitary coordinate
+change on every word. The preliminary decoder $\Lambda_0$ applies
+it and discards the labels and all memory. For a good $e$, the last
+read in these coordinates is $h_e$ on the old data, regardless of the
+initial memory.
+
+From any such word return each home of $B_e$ to stage zero by
+reversing its swaps and its claims. All positions of $e$ are now
+free, since any owner there belongs to $B_e$. Advance $e$ alone to
+its last stage. The path preserves the broken set and all used links
+act as identity on the decoded payload. This holds also when a
+distant unsound home claims an input without its label. No step
+requires undoing that home's work. Define
+\[
+ L_0=2k(1+k\Delta),\qquad
+ M_0=(2k+1)^{1+k\Delta}(1+\Delta)^{k^2\Delta}.
+\]
+The length is at most $L_0$ and the number of possible starting
+words with fixed outside labels at most $M_0$. Only stages in $B_e$
+and labels on the union of their supports can change.
+
+For arbitrary vector amplitudes $v_z$ in the decoded frame telescope
+along the path from $z$ to $z'$ after applying $\sqrt{h_e}$.
+Cauchy--Schwarz gives
+\[
+ \norm{\sqrt{h_e}v_z}^2\le
+ (L_0+1)\left(\norm{\sqrt{h_e}v_{z'}}^2+
+               \sum_{u\to v\ \mathrm{on\ path}}\norm{v_u-v_v}^2\right).
+\]
+At a fixed outside label the endpoint is charged at most $M_0$
+times and any link at most $L_0M_0$ times per direction per old
+row. The link projector pays half the squared difference. Summing
+$w_e$ over the users of each link of $f$ costs at most $b_f$.
+Together with the broken checks this proves
+\[
+ H_0\ge c_0\Lambda_0^*(H),\qquad
+ c_0=[4(L_0+1)L_0 M_0]^{-1}.
+\]
+There is no inverse minimum-price factor.
+
+\paragraph{Exact total compression without counting schedules.}
+Prepare the uniform coherent sum over all legal schedules with zero
+memory in the decoded frame, and perform the indicated swaps. The
+resulting isometry $J_0$ annihilates every link and check and
+$\Lambda_0$ inverts it. If $p_e$ is the probability of the final stage,
+\[
+ K=J_0^*H_0J_0=\sum_e p_e w_e h_e,\qquad M_0^{-1}H\le K\le H .
+\]
+The map to final schedules above has at most $M_0$ preimages for
+each fixed $e$, proving the lower probability estimate. Exact values
+of $p_e$ need not be computed.
+
+Order the eigenvalues $h_i,k_i$ of $H,K$ increasingly with
+multiplicity and choose corresponding orthonormal bases
+$e_i,f_i$. The variational principle gives $k_i\le h_i\le M_0 k_i$.
+Using the physical flag, define
+\[
+ J e_i=J_0 f_i\otimes
+   \bigl(\sqrt{1-d_i'}\ket0+\sqrt{d_i'}\ket1\bigr),\qquad
+ d_i'=(h_i-k_i)/W\in[0,1].
+\]
+The compression is exactly $H$ since the diagonal entries are
+$k_i+Wd_i'$ and the off-diagonals vanish by orthogonality and the
+eigenbasis of $K$. Decode by $\Lambda_0$ with the flag retained,
+undo its rotations controlled in the $f_i$ basis, discard it and
+send $f_i$ to $e_i$. This recovers coherences. The pullback of $H$
+through these last operations is
+$\sum_i h_i\ket{f_i}\bra{f_i}\otimes I\le M_0 K\otimes I$.
+Using $K\le H$ and the preliminary lower bound proves the advertised
+comparison with $c=c_0/M_0$. Spectral ordering is confined to this
+existence argument. Neither the eigenbasis nor a partition function
+is used in generating the Hamiltonian.
+
+\subsection{Independent owners and explicit local maps (C626)}
+
+Here the data labels are again free or name an incident home.
+Each home of size $l$ has a clock with labels $P_0,\ldots,P_{2l}$
+and first-failure endpoints $F_1,\ldots,F_l$. The dimension is
+$(3l+1)2^l$. A label $P_j$ requires the first $\min(j,l)$ owners to
+equal this home. At $F_j$ all earlier owners must equal it and the
+$j$th must differ. Use the following five templates per incidence at
+position $j$.
+\begin{enumerate}
+\item Check any required ownership condition at this position.
+\item Join $P_{j-1}$ to $P_j$ on ownership.
+\item Join $P_{j-1}$ to $F_j$ on nonownership at ratio
+      $\sqrt{2l+1-j}$.
+\item Join $P_{l+j-1}$ to $P_{l+j}$ with the SWAP at position $j$.
+      Both labels require the same full ownership, so the link may
+      be printed unconditionally.
+\item Join free to owner $e$ at the data site, guarded by $P_0$
+      of $e$.
+\end{enumerate}
+Add the final memory test at $P_{2l}$. For each old row $e$ let $K_e$
+include the first four templates at all incidences of $f\in B_e$
+and the fifth for all owners at each site of $S_e$, all at unit
+price. Include its own final test at price
+$\rho_e=(2l_e+1)\prod_{i\in S_e}(1+d_i)$. The printed list
+$H'=\sum_e w_eK_e$ has
+\[
+ W'=\sum_e w_e\left[\rho_e+4\sum_{f\in B_e}l_f+
+                           \sum_{i\in S_e}d_i\right].
+\]
+It has at most $(5k+1)m$ rows and occurrence at most
+$5\max(k,\Delta)+1$.
+
+Choose owners independently and uniformly. Given them, superpose
+the home path with amplitudes one on the successive $P$ labels.
+If the first mismatch is $j$, stop after $P_{j-1}$ and assign
+$F_j$ amplitude $\sqrt{2l+1-j}$. The squared norm is always $2l+1$.
+Normalize independently at each home. An owner change occurs at
+$P_0$, whose amplitude is constant in the two conditional paths.
+The ownership test at every other home is unchanged. All link ratios
+are therefore exact, and the probability of the final read at $e$
+is exactly $1/\rho_e$.
+
+Use the controlled permutation $U$ that, on every word, performs
+the first $h$ swaps for each valid home at $P_{l+h}$ with $h\ge1$.
+These homes have disjoint supports by ownership. Ignore invalid
+homes. For the square-root schedule vector $\chi$ just constructed put
+\[
+ J\psi=U(\chi\otimes\psi\otimes\ket{0}_{\rm mem}).
+\]
+The channel $\Lambda$ undoes $U$ and discards clock, owner and
+memory factors. It recovers every input and $J^*K_eJ=h_e$ for every
+$e$. For explicit local circuits, color intersecting homes greedily
+with $q_0=1+k(\Delta-1)$ colors. Prepare the uniform owners and then
+the controlled normalized path vectors in successive color layers.
+A reflection mapping a fixed basis vector to the required real unit
+vector suffices, using identity for equal vectors. The same coloring
+implements $U$ from the local validity and stage controls. Thus the
+circuit depth and gate size depend only on $k,\Delta$. Such a circuit
+gate can touch more than two sites. The Hamiltonian rows themselves
+retain the stated support bound.
+
+Each home's validity is invariant on every link. A test or failure
+step adds just the condition in its guard. A swap does not change
+any required owner. A change of owner at the free label affects only
+the home held at $P_0$. If a home of $B_e$ is invalid the checks
+in $K_e$ pay for the decoded old contraction. On the remaining
+sector, return all clocks of $B_e$ to $P_0$, reassign the owners of
+$S_e$ through free to $e$, and advance $e$ to the readout. These
+links have identity payload after undoing $U$, including in the
+presence of invalid exterior homes. Only the clocks in $B_e$ and
+the owners in $S_e$ vary. Put
+\[
+ s=2kq_0+4k,\qquad M_1=(3k+1)^{q_0}(1+\Delta)^k .
+\]
+The number of steps is at most $s$ and the number of possible starts
+per fixed exterior is at most $M_1$. For adjacent decoded amplitudes
+$v,v'$ in path order, with link energy $E_{\rm link}$, either
+orientation satisfies
+\[
+ \norm{\sqrt{h_e}v}\le\sqrt{2k+1}
+       \left(\norm{\sqrt{h_e}v'}+\sqrt{E_{\rm link}}\right)
+\]
+since the nonunit ratios lie in $[1,\sqrt{2k}]$ before reversal.
+Iterate, apply Cauchy--Schwarz and sum over starts, allowing $s+1$
+uses per path of an endpoint or step. This gives the per-row bound
+\[
+ K_e\ge\bigl[M_1(s+1)^2(2k+1)^s\bigr]^{-1}\Lambda^*(h_e).
+\]
+The histories in this argument test all ownership claims with
+physical terms. No prescribed state of memory is used on the lower
+side.
+
+\subsection{A polynomial price bound through conditional paths (C629)}
+
+The uniform independent owners give a very small chance of full
+ownership on a large support. To make an entire set of grants
+likely, first nominate a home at random and then test the relevant
+nominations in order at each site. We will need a separate estimate
+on the cost of enforcing this new distribution. In the formulas below
+let
+\[
+ B=2+k\Delta,\qquad p=\frac1{8k\Delta},\qquad M=4k\Delta+1.
+\]
+Write $h_f(i)$ for the position of $i$ at home $f$ and $j_i(f)$ for
+the position of $f$ in an ordered list at site $i$. The ordering
+at each site is fixed in the construction.
+
+\paragraph{Three conditional distributions.}
+At each home $f$ of size $l$ choose $g_f=(c_f,t_f)$, an independent
+candidate bit and prefix length, with law $\pi_f$ given by
+\[
+ \Pr(c_f=1)=p,\qquad
+ \Pr(t_f=l)=1-p,\qquad
+ \Pr(t_f=u)=p/l\quad(0\le u<l).
+\]
+Use independent choices across homes. A grant is present at $i$
+when $t_f\ge h_f(i)$.
+
+At each site of degree $d$, use scan labels $R_0,\ldots,R_d$,
+$F_1,\ldots,F_d$ and $W_1,\ldots,W_d$. Start at $R_0$. At step $j$
+check the $j$th home. A missing grant ends the path at $F_j$.
+A granting candidate ends the path at $W_j$. A granting noncandidate
+continues to $R_j$. The scan ends at $R_d$ in case of exhaustion.
+At fixed $g$ give each nonterminal state probability $1/M$ and
+the terminal state reached at step $j$ probability $(M-j)/M$.
+This is a normalized path law. Use these laws independently at the
+sites given $g$ and denote the resulting labels by $x$. Only $W_j$
+confers ownership.
+
+Finally take the C626 test path at every fully granted home
+$t_f=l$, using $H_j$ for its failure label to distinguish it from
+the site's $F_j$. The path is fixed by the ownership answers, with
+probabilities $1/(2l+1)$ on ordinary states and $(2l+1-j)/(2l+1)$
+on a first failure at $j$. At $t_f<l$ use just a dummy label. These
+choices $y_f$ are independent given $g,x$. The full dimensions are
+$2(3d+1)$ at a data site and $2(4l+1)2^l$ at a home. In particular a
+short prefix has no spare test labels.
+
+\paragraph{Physical rows and controlled swaps.}
+Use two diagonal checks per incidence. For a scan label each earlier
+step must have been a continuation, and the reached step must have the
+indicated response. At $R_j$ this means continuation through step
+$j$. For a home test label impose the ownership conditions of C626.
+Each of these two checks at the incidence uses only its adjacent
+home and data site. Print the following links and reads.
+\begin{enumerate}
+\item At site step $j$ join $R_{j-1}$ to $R_j,F_j,W_j$ in separate
+      rows, each guarded by its own response. Use squared ratio one
+      for continuation before exhaustion and $M-j$ for any terminal.
+      For $W_j$ require also $P_0$ at the granting home if it has a
+      full prefix.
+\item On a full prefix use the two C626 test links and one SWAP
+      link at each position. Read the original $h_f$ on home memory
+      when $y_f=P_{2l}$.
+\item Join $t_f=h-1$ to $h$ with its candidate unchanged and the
+      affected site at $R_0$. At $h=l$ the new home test must be at
+      $P_0$. Put
+      \[
+        a=\pi_f(c,h-1),\qquad a'=\pi_f(c,h),\qquad
+        u'=\begin{cases}
+        1,&h<l,\\
+        1/(2l+1),&h=l.
+        \end{cases}
+      \]
+      Use squared ratio $a'u'/a$. At $t_f=0$ also join the candidate
+      bit zero to one at squared ratio $p/(1-p)$.
+\end{enumerate}
+There are nine rows per incidence and two further rows per home.
+Occurrence is at most $9\max(k,\Delta)+2$.
+
+Each link preserves whether the scan at each site is valid and
+whether the test at each home is valid. A scan step appends one
+guarded predicate. Its winning step changes ownership only for a
+home that has no test or is at $P_0$. A grant changes only the scan
+response at the affected site, held at $R_0$. The new $P_0$ requires
+no ownership. A candidate flip at prefix zero changes no responses.
+The C626 home moves preserve validity as before. This accounts for
+the reverse moves and for unrelated failed predicates as well.
+
+Use the controlled permutation $U$ of C626, applied on full prefixes
+with valid home test, regardless of scan validity. These homes
+still have disjoint swap actions. Construct $J$ and $\Lambda$ as
+before with the new joint schedule amplitudes. Each link annihilates
+the embedding. Indeed at a winning step just one conditional test
+path might change and its $P_0$ probability is constant. At a grant
+step the affected $R_0$ probability stays $1/M$ and reaching the
+full prefix introduces just the factor $u'$. All other ratios are the
+ordinary path or bit ratios. Conditional state preparations on the
+three layers followed by $U$ give explicit maps independent of the
+numerical $h_f,w_f$. At fixed $k,\Delta$ each layer can again use
+boundedly many colors to separate operations sharing controls.
+
+\paragraph{One payment per predecessor.}
+For a target $e$ let $\mathcal P_e$ be the union of homes preceding
+$e$ at any of its sites. For $f\in\mathcal P_e$ put
+\[
+ h_f^*=\max\{h_f(i):i\in S_e\cap S_f,\ j_i(f)<j_i(e)\}.
+\]
+Even if $f$ precedes $e$ on several sites there is just one bit
+and one prefix to check. To reach the final read of $e$ we need it
+to be a fully granting candidate, every predecessor to be a granting
+noncandidate at all the relevant sites, every scan to be at the
+corresponding winning label, and the last home test label to be
+selected. Thus
+\[
+ \sigma_e=
+ \frac{p(1-p)}{2l_e+1}
+ \prod_{f\in\mathcal P_e}\left[(1-p)\Pr(t_f\ge h_f^*)\right]
+ \prod_{i\in S_e}\left(1-\frac{j_i(e)}M\right).
+\]
+The first product times $1-p$ is at least
+$(1-p)^{2k\Delta+1}\ge5/8$, and the second product is at least
+$1-k\Delta/M\ge3/4$. Hence
+$\rho_e=1/\sigma_e\le32k\Delta(2k+1)\le B^7$.
+
+Use $B_e$ as before and put $D_e=\bigcup_{f\in B_e}S_f$ and
+$T_e=\{f:S_f\cap D_e\ne\varnothing\}$. Write $L_e$ for the unit
+price sum of all scan checks and steps at $D_e$, all test checks
+and test or SWAP steps at $T_e$, and all prefix and bit moves at
+$B_e$. If $A_e$ denotes the final read of $e$ priced at $\rho_e$,
+print
+\[
+ K_e=A_e+\frac{B^{70}}{\epsilon}L_e,\qquad H'=\sum_e w_e K_e .
+\]
+The numbers of homes or sites in these three sets $B_e,D_e,T_e$
+are at most $B,B^2,B^3$ respectively. Thus
+\[
+ \#L_e=4\sum_{i\in D_e}d_i+4\sum_{f\in T_e}l_f+
+             \sum_{f\in B_e}(l_f+1)\le B^7,\qquad
+ W'=\sum_e w_e\left(\rho_e+\frac{B^{70}}\epsilon\#L_e\right)
+       \le\frac{B^{80}}\epsilon W .
+\]
+All templates occur because each support is nonempty. Merging
+prices on reused templates preserves this bill and gives at most
+$(9k+2)m$ rows. The calculation of $\sigma_e$ gives $J^*K_eJ=h_e$
+for every $e$.
+
+\paragraph{Contracting conditional paths.}
+Fix $e$ and undo $U$. The sector with any invalid scan of $D_e$ or
+invalid test of $T_e$ pays a full unit in $L_e$, which suffices for
+the decoded old contraction. In the remaining sector every used
+link has identity transport after decoding. A SWAP of a valid home
+is exactly undone. Other changes in ownership or in full grants
+take place at clocks with no swaps executed. This reasoning allows
+malformed labels outside the specified sets.
+
+Fix all labels other than the $g$ on $B_e$, the $x$ on $D_e$ and
+the $y$ on $T_e$. This includes fixing grants of $T_e\setminus B_e$.
+Every site affected by a varying grant is in $D_e$, and every test
+affected by a varying site is in $T_e$. A home test in $T_e$ can
+also use fixed outside owners. For each such assignment its path
+remains normalized. The varying valid labels therefore follow the
+same three conditional laws as above, with no further constraint on
+$g$ in $B_e$. The final event still has probability $\sigma_e$,
+since all required predecessors lie in $B_e$.
+
+For an arbitrary vector $\phi$ in this block put
+$E=\langle\phi,L_e\phi\rangle$ in the decoded coordinates. Let
+$\Pi_1$ project onto the normalized conditional test vectors at
+each fixed $g,x$. In the recovered coefficients on $g,x$ also
+project onto the conditional scans given $g$, giving the smaller
+projection $\Pi_2$. Finally project the recovered $g$ coefficients
+onto their independent product, giving $\Pi_3$. All projections
+leave every payload coordinate free. We claim that
+\[
+ \delta_j=\norm{(I-\Pi_j)\phi}^2,\qquad
+ \delta_3\le B^{58}E .
+\]
+
+Each individual coordinate path has at most $B^2$ labels and minimum
+probability at least $B^{-7}$. For the grant and bit this follows
+from $p^2/k\ge B^{-7}$. The prefix paths are connected by the
+candidate flip at zero. For the scan and test use $1/M$ and
+$1/(2k+1)$ respectively. With amplitudes $\sqrt{\pi_i}v_i$ the
+energy on an ideal edge is
+\[
+ \frac{\pi_i\pi_j}{\pi_i+\pi_j}\norm{v_i-v_j}^2
+ \ge \frac{B^{-7}}{2}\norm{v_i-v_j}^2 .
+\]
+The squared distance to the constant vector in these coordinates
+is $\frac12\sum_{i,j}\pi_i\pi_j\norm{v_i-v_j}^2$.
+Telescope each difference along at most $B^2$ edges and apply
+Cauchy--Schwarz. The distance squared is at most $B^{10}$ times the
+ideal edge sum. Independent conditional coordinates have the same
+bound by summing the complements of commuting projections. This
+gives $\delta_1\le B^{10}E$ directly for the home tests.
+
+For the next two stages the ideal links are guarded. On $\Pi_1$
+the scan links dominate $1/(2k+1)$ times their ideal sum. On each
+winning step the sole affected conditional test vector, if present,
+has $P_0$ amplitude $1/\sqrt{2l+1}$ on both sides. No other test
+path changes. On $\Pi_2$ the grant links dominate $1/[M(2k+1)]$
+times their ideal sum. At a bit flip all subordinate distributions
+agree. On a prefix step the affected scan at $R_0$ contributes
+$1/M$, and reaching full grants may impose the factor $u'$ from
+above. In fact, for recovered endpoint amplitudes $\xi,\xi'$ the
+contracted link energy is
+\[
+ \frac{u'}{M}\,
+ \frac{\norm{\sqrt a\,\xi'-\sqrt{a'}\,\xi}^2}{a+a'u'} .
+\]
+The ideal energy has the same norm numerator divided by $a+a'$.
+The ratio is at least $u'/M$. In particular a guard never charges
+the joint probability that all clocks are idle. Both comparison
+multipliers are at least $B^{-5}$.
+
+For either group $Y$ of links, $\norm{Y}\le B^7$, so
+$\norm{\sqrt{Y}\Pi_j\phi}^2\le2E+2B^7\delta_j$. Apply the ideal
+path bound and the multipliers just proved. By orthogonality of
+the discarded components,
+\[
+ \delta_{j+1}\le\delta_j+B^{15}(2E+2B^7\delta_j),\qquad j=1,2.
+\]
+Since $B\ge3$ this gives $\delta_2\le B^{34}E$ and
+$\delta_3\le B^{58}E$.
+
+\paragraph{Reading the answer.}
+With $\Pi=\Pi_3$ the decoded read has norm at most $\rho_e$ and
+$\Pi A_e\Pi=\Pi h_e\Pi$. The original effect commutes with $\Pi$.
+The squared triangle inequality with slack $\epsilon$ applied after
+$\sqrt{A_e}$ gives
+\[
+ \begin{aligned}
+ A_e&\ge(1-\epsilon)\Pi A_e\Pi
+                 -(\rho_e/\epsilon)(I-\Pi)\\
+    &\ge(1-\epsilon)h_e-(1+\rho_e/\epsilon)(I-\Pi).
+ \end{aligned}
+\]
+The last loss is paid by $(B^{70}/\epsilon)L_e$. Including the
+invalid sector and restoring the physical coordinates proves
+$K_e\ge(1-\epsilon)\Lambda^*(h_e)$ on the whole register. There is
+no initialization assumption on the memory in this direction.
+
+\paragraph{Arithmetic and verification scope.}
+The two explicit constructions use products of polynomially many
+rationals and local square roots of rational ratios. Their tables
+are generated in polynomial bit time with explicit dense input,
+allowing polynomial dependence on $2^k$ and $\Delta$. The exact
+comparisons above use the algebraic tables. For normalized additive
+error at most $\delta$, replace a row $D$ by
+$(T+rI)/(1+2r)$ with Hermitian rational $T$ satisfying
+$\norm{T-D}\le r\le\delta/2$ and rational $r>0$. This is a positive
+contraction with error at most $2r$, so the same bill and occurrence
+counts apply. It suffices to control entries to accuracy $r$ divided
+by the local matrix size.
+
+The C641 reconstruction proposed the independent-owner method.
+Its author then developed C626 and C629 and sealed both proofs
+before reading the C641 proof. The C641 verdict checks the spectral
+ordering argument directly under the existential convention for
+the maps. Two further reviewers reconstructed C626 and C629
+respectively before reading the corresponding proofs. The table
+gives SHA-256 prefixes of the four records for each comparison.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Claim & Statement & Proof & Reconstruction & Verdict\\ \midrule
+C641 & \texttt{044d7773} & \texttt{dda9d111} & \texttt{11497a42} & \texttt{e2bf34fa}\\
+C626 & \texttt{70ff848b} & \texttt{68c3921e} & \texttt{c806d6b0} & \texttt{3c9691f2}\\
+C629 & \texttt{84c51709} & \texttt{db3a9144} & \texttt{77d4ecba} & \texttt{5b586e8b}\\
+\bottomrule
+\end{tabular}
+\end{center}

@@ -1,0 +1,98 @@
+\subsection{Small honest errors and the number of affected sites}
+\label{angua:robust}
+
+There is also an estimate with approximate zeros on the \emph{unmodified} C677 construction. The distinction between earlier and later positions is important. A later counter can depend on a large block of original inputs even when the observable on the counter is a single bit. We first prove a local estimate on any fixed collection of original inputs, and then bound the number of final qubits for which the estimate can fail.
+
+Keep the notation of Theorem~\ref{angua:add}. We call each of the \(P_v\) complete C675 copies an original group, including its own C670 positions. All new sites introduced by C676 at any stage are outside these groups. In particular the first collection of count registers is outside the original groups.
+
+\begin{theorem}[C706]\label{angua:rob}
+The actual unit list has \(\Omega(P_vG)\) nonspectator qubits. One can deterministically compute a set \(\mathcal L\) of these with \(\abs{\mathcal L}=O_p(P_v\polylog(2N))\). Each positive contraction \(E\) on \(s\) physical sites outside \(\mathcal L\) and an arbitrary reference satisfies
+\begin{equation}
+ \sqrt{\langle E\rangle_{J\Phi}}
+ \le 3^{15552s}\sqrt{\langle E\rangle_{J\Psi}}
+                   +32(15552s/G)^{3/2}.
+ \label{angua:robust1}
+\end{equation}
+This one set depends only on the construction, independently of the trial data or of the choice of \(E\).
+
+Reprice, repeat or omit original rows and add positive contractions on at most \(s\) physical sites each, allowing a common reference. Use the actual new total \(X>0\). Set aside any additions with the exact mask condition of Theorem~\ref{angua:add}. Among the remaining additions, let \(e\) be the contribution on \(J\Psi\) of those avoiding \(\mathcal L\), divided by \(X\). Let \(\rho\) be the total price of those meeting \(\mathcal L\), divided by \(X\). For \(s_*=15552\max(s,3)\), the modified normalized minimum obeys
+\begin{equation}
+   e_{\min}\le
+   \left(3^{s_*}\sqrt e+32(s_*/G)^{3/2}\right)^2+\rho+\epsilon ,
+   \qquad
+   \rho\le \frac{\abs{\mathcal L}\,\Delta_{\rm add}V_{\rm add}}{X}.
+ \label{angua:robust2}
+\end{equation}
+Here \(\epsilon\) is a mean upper-operator error as in Theorem~\ref{angua:add}. The last estimate uses bounds on the occurrence \(\Delta_{\rm add}\) and individual price \(V_{\rm add}\) of the remaining additions on \(\mathcal L\). Their product can be replaced by the maximum total added price incident on a qubit of \(\mathcal L\).
+\end{theorem}
+
+\begin{proof}
+\textbf{A record of the old queries.}
+Take any \(h\) original groups, indexed by \(I\). Write \(\psi_c\) for the original normalized C675 traversal including its first C670 embedding and \(Y_c\) for its C675 query. On the chosen groups put
+\[
+ \psi_I=\bigotimes_{c\in I}\psi_c,\qquad
+ S_I=\prod_{c\in I}f_c,\qquad
+ A_I=\prod_{c\in I}(I-Y_c).
+\]
+Include the fixed reference vector in \(\psi_I\) and the identity on it in the operators. We have \(A_I S_I\psi_I=S_I\psi_I\). The reduced state of \(\Phi\) on these groups and the reference is the pure state of \(S_I\psi_I/\norm{S_I\psi_I}\). Indeed, passing the filters back through the extensions leaves an initial product with every old reading zero. On this subspace the first tester tensors a fixed private vector. Subsequent testers act only outside the original groups.
+
+There is a useful lower estimate on the corresponding marginal \(\rho_I\) of the ordinary traversal \(\Psi\),
+\begin{equation}
+           \rho_I \ \ge\ 3^{-h} A_I\ket{\psi_I}\bra{\psi_I} A_I .
+ \label{angua:marginal}
+\end{equation}
+To see this, trace out every extension beyond the first C676 step. These act by isometries outside the original groups. Among the first testers at most \(h\) blocks meet \(I\). In each of these blocks use the component of its private history in the final waiting interval, with boundary bit \(y=1\). It has squared norm \(p_f\ge1/3\) for every old word. Its initial query copies are intact. Each was written into a separate zero bit by controlled XOR, and all subsequent uses of that bit in the computation are as controls. The waiting component consists of the final computational endpoint and the appended identity histories. It retains these bits as orthogonal records. The extra bit in \(\ket{+}\) and the private C670 extension preserve the records.
+
+Partial trace of this component dephases the old space in all the original \(Y_c\) of its block, with multiplier \(p_f\). Different strings have orthogonal records, and identical strings give the same private vector. The cross terms with the complementary component disappear because their boundary bits differ. That complementary component contributes a positive matrix. Keep the waiting components simultaneously in all blocks meeting \(I\). The product multiplier is at least \(3^{-h}\). Since the initial traversal is a product, tracing out the other original groups leaves the product of the individually dephased states on \(I\). Its summand with all readings in \(I\) equal to zero gives \eqref{angua:marginal}. The argument uses no conditioning charge for the probability of this last event.
+
+\par\smallskip\noindent
+\textbf{A raw estimate without exact zeros.}
+Suppose a positive contraction \(H\) acts just on these groups and the reference. It may use any registers within the groups. Let \(r\) count the original C675 clock bits it touches. For \(r<G/8\) form \(S_0\) from the untouched bits on these \(h\) groups by the completion rule in the proof of Theorem~\ref{angua:add}. It is a contraction commuting with \(\sqrt H\), with \(S_0 A_I\psi_I=S_0\psi_I\) because any nonzero query on a legal clock has zero filter. The same calculation omitting one factor at a time gives
+\[
+     \norm{(S_I-S_0)\psi_I}
+        \le 2(r/G)^{3/2}\norm{S_I\psi_I}.
+\]
+Thus
+\begin{align*}
+ \norm{\sqrt H S_I\psi_I}
+ &\le \norm{\sqrt H A_I\psi_I}
+                +2(r/G)^{3/2}\norm{S_I\psi_I}\\
+ &\le 3^{h/2}\sqrt{\langle H\rangle_\Psi}
+                +2(r/G)^{3/2}\norm{S_I\psi_I}.
+\end{align*}
+The norm to divide by is at least \((2/5)^{h/2}\). In particular only the \(h\) touched groups enter its exponent. Since \(\sqrt{15/2}<3\), and \(32(r/G)^{3/2}\ge1\) when \(r\ge G/8\), we have in all cases
+\begin{equation}
+ \sqrt{\langle H\rangle_\Phi}\le
+             3^h\sqrt{\langle H\rangle_\Psi}+32(r/G)^{3/2}.
+ \label{angua:rawrob}
+\end{equation}
+
+\par\smallskip\noindent
+\textbf{Tracing possible supports through the compiler.}
+Start by marking every raw site outside the original groups. We describe a deterministic forward marking rule that suffices for all the conditional summands in C695.
+
+In one C662 application let \(R_e\) be the sites from its input space used by home \(e\). Private inputs promoted in this application and its new dirty work and clocks lie outside these sets. In particular the pin homes for promoted inputs have empty \(R_e\). Keep any old mark on a carried site. For every home \(e\) whose \(R_e\) intersects the incoming marks, mark its output work and clocks, including shared, promoted and moving positions. Use only the incoming marks for this decision in the current application.
+
+Indeed C695 conditions on the statuses of all homes whose clocks are untouched. A conditional pullback needs only the \(R_e\) of the touched-clock homes, the \(R_e\) of fixed active homes with touched work, and any directly touched input sites. The other fixed active isometries cancel. If one of them overlaps a home with touched clock, that latter home must be inactive in every compatible summand. The inactive components leave work unchanged, and the schedule probabilities are independent of the data. Taking the initialized private matrix elements then removes the private inputs. Thus each summand for an effect avoiding the new marks avoids the incoming ones. This is why the marking does not have to be iterated along the conflict graph. The bound on support within each summand is still the one in C695.
+
+At a C631 expansion mark the entire work and clock path of each marked site. Each such path depends on just that input. The independent C674 path states need no marks, since their preparation has no dependence on any incoming bit. Row deletions, rank splits and pricing passes do not alter the state space. Apply the rule to both C683 compilations in their actual order, retaining the remaining marks after relabeling and stripping spectators. This defines \(\mathcal L\).
+
+\par\smallskip\noindent
+\textbf{How many positions are marked?}
+Write \(Q\) for a fixed polynomial in \(\log(2N)\), enlarged by fixed powers as needed. By C677, a C676 block at stage \(j\) adds at most \(B_j Q\) positions. At the end this block occurs \(P_v/P_j\) times, giving initial mark count at most
+\[
+                    \sum_{j=1}^v\frac{P_v Q}{P_{j-1}}
+                             \le v P_v Q.
+\]
+Before the first compilation, the occurrence and the entry heights are polylogarithmic and the arity is at most 48. Each raw row gives at most \(2^{48}\) Schur programs of polylogarithmic length and width by C665. A marked site enters only polylogarithmically many such programs. Promoted pins have one home per initialized private bit. Each closed conflict neighborhood has size at most one plus the input count times the provisional incidence bound. By C662 and C657 the total work and clock count \emph{per home}, including the schedule padding, is polynomial in these size and neighborhood parameters. This first application therefore expands the mark count by at most a polylogarithmic factor.
+
+The resulting incidence, including rank pieces, is polylogarithmic. Consequently C631 has at most polylogarithmically many positions per path. After splitting its projections the arity and occurrence are at most nine and \(9\cdot2^9\). The C663 programs for this finite table family have fixed size, so the next C662 expands the number of marks by at most a constant. After the independent attenuation paths the second C683 starts with bounded incidence, arity at most four and a fixed table set. Its entire marking factor is constant. There are only two C683 applications. This proves \(\abs{\mathcal L}=O_p(P_v\polylog(2N))\) by the C677 bound on \(v\). The original unit list has at least \(P_vG\) actual occurrences with nonempty support. Absolute bounded occurrence gives the stated lower bound on nonspectator sites.
+
+\par\smallskip\noindent
+\textbf{One trial for the modified list.}
+By the marking rule and C695 twice, an effect avoiding \(\mathcal L\) pulls back to a convex combination of positive contractions avoiding all raw marks and using at most \(15552s\) old sites each, besides the reference. Both \(h,r\) in \eqref{angua:rawrob} are at most this number on every summand. Applying the weighted Euclidean triangle inequality to the square roots of the expectations gives \eqref{angua:robust1}.
+
+The old occurrences and the exact additions have the C704 bound without the honest-error term. For all the other additions avoiding \(\mathcal L\), use \eqref{angua:robust1}. Apply the same triangle inequality with weights \(x_i/X\), of sum at most one on these rows. For the remaining additions use the bound one per unpriced effect. Their mass fraction is at most the sum of incident prices on \(\mathcal L\) divided by \(X\), charging even an effect with several marked positions to just one of them if desired. The mean upper-operator tolerance adds \(\epsilon\). This proves \eqref{angua:robust2} using the same state \(J\Phi\) throughout.
+\end{proof}
+
+For bounded \(s,\Delta_{\rm add},V_{\rm add}\) and \(X\ge c m\), where \(c>0\) is fixed and \(m\) is the original unit length, we have \(\rho=O_p(\polylog(2N)/G)\). Thus even additions on arbitrary physical sites leave a vanishing upper bound when their ordinary contribution and the mean perturbation tend to zero. No locality restriction on the common reference is used. On a \(\NO\) instance this requires the small contribution on that same \(\NO\) traversal. Concentrating a large fraction of the added price on the exceptional sites can make the estimate ineffective.

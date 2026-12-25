@@ -1,0 +1,310 @@
+\section{What a code-space replacement for forgetting must prove}
+\label{sec:code-gram-interface}
+The live-frontier argument obtains its commuting baseline by
+forgetting the old quantum memory. A fault-tolerant code aims to
+preserve a logical subsystem instead. These two channel properties
+give different Gram operators; replacing one by the other requires
+an additional logical-propagation argument.
+
+\begin{lemma}[Preserved logical information gives a singular Choi factor]
+\label{lem:logical-choi-factor}
+Let $\mathcal E:L\otimes S\to L\otimes S'$ be a channel that
+preserves the logical subsystem exactly:
+\[
+ \Tr_{S'}\mathcal E(\rho)=\Tr_S\rho
+ \quad\hbox{for every operator }\rho.
+\]
+Then $\mathcal E=\operatorname{id}_L\otimes\Phi$ for a channel
+$\Phi:S\to S'$. If $q=\dim L>1$, its unnormalized Choi matrix is
+\[
+ J(\mathcal E)=q\ket{\Phi_q}\!\bra{\Phi_q}_{L_{\rm in}L_{\rm out}}
+                     \otimes J(\Phi),
+\]
+up to register ordering. Thus the associated block Gram operator
+is singular on the logical input/output boundary pair.
+For a known transmitted logical unitary $U$, replace the Bell
+vector by $(I\otimes U)\ket{\Phi_q}$.
+\end{lemma}
+\begin{proof}
+Take a Stinespring isometry of $\mathcal E$ and fix a basis vector
+of $S$. Every pure logical input must have the same pure logical
+output. The factorization argument of
+Lemma~\ref{lem:exact-syndrome-coherence} shows that the isometry
+is the identity on $L$ tensored with an isometry on $S$.
+Linearity extends this from basis states to all of $L\otimes S$.
+Tracing the environment gives the channel factorization.
+The Choi identity follows directly from its definition.
+\end{proof}
+
+If the syndrome channel additionally forgets its old syndrome,
+then the Gram baseline has the schematic form
+\[
+ S_0\propto\Pi_U^{L_{\rm in}L_{\rm out}}
+     \otimes I_{S_{\rm old}}\otimes T_{\rm fresh,S_{\rm out}},
+\]
+where $\Pi_U$ is rank one. One may invert $S_0$ on its support
+and prove a relative estimate there. That estimate controls a
+syndrome quotient. It does not provide the full-rank block map or
+the exact global intersection property used in the preceding
+parent-gap proofs.
+
+\paragraph{An exact boundary-condition counterexample.}
+Let a sequence of tensors have one nonzero Kraus matrix,
+$A_j^0=U_j$, with all other $A_j^p=0$.
+Each slice emits a fixed physical flag $\ket0$ while transmitting
+the logical state by $U_j$. For prescribed input $\ket0_L$, the
+intended state is
+\[
+ \ket0^{\otimes D}\otimes U_D\cdots U_1\ket0_L.
+\]
+Every open-window physical range is nevertheless the same fixed
+flag state, independent of the $U_j$. A window containing the
+terminal logical register has that register unrestricted when
+its left boundary is free. Hence the local propagation parent
+has the entire terminal logical space in its ground space.
+Any positive initial-boundary term acting only on the emitted
+flags and annihilating the intended state also annihilates all
+terminal logical states. An exact logical wire and a perfectly
+controlled syndrome Gram have therefore not encoded the
+prescribed logical input boundary condition. This is a failure
+of the required intersection/completeness interface, not a
+failure of the logical channel itself.
+
+\begin{proposition}[Logical blindness on a thick correctable subspace]
+\label{prop:thick-code-blindness}
+Let $\mathcal C$ be a stabilizer code of distance $d$, and choose
+one Pauli representative $E_s$ of weight at most $t$ for every
+syndrome attainable by such errors. Assume $2t<d$.
+The corresponding correctable span is
+\[
+ \mathcal C_t=\bigoplus_s E_s\mathcal C.
+\]
+Choose a syndrome decoding unitary identification onto the full
+product space $D:\mathcal C_t\to L\otimes S$, so
+$D^\dagger D=P_t$ and $DD^\dagger=I_{L\otimes S}$, with
+$D E_s\operatorname{Enc}\ket\psi=\ket\psi\otimes\ket s$.
+If an operator $O$ is supported on at most $k$ physical qubits
+and
+\begin{equation}
+ 2t+k<d,
+ \label{eq:thick-locality-margin}
+\end{equation}
+then its compression to $\mathcal C_t$ is logically trivial:
+\begin{equation}
+ D P_t O P_t D^\dagger=I_L\otimes M_O
+ \label{eq:thick-logical-blindness}
+\end{equation}
+for an operator $M_O$ on the syndrome space.
+The assertion extends to several disjoint code blocks and
+arbitrary auxiliary registers: if each term touches fewer than
+$d_b-2t_b$ qubits in block $b$, the joint compression is the
+identity on every logical subsystem tensored with an operator
+on syndromes and auxiliaries.
+\end{proposition}
+\begin{proof}
+Expand $O$ in Paulis on its support. A syndrome matrix element
+of its decoded compression is
+\[
+ \operatorname{Enc}^\dagger E_s^\dagger O E_{s'}
+             \operatorname{Enc}.
+\]
+For each Pauli in the expansion, the intervening product has
+weight at most $2t+k<d$. The code-distance property makes its
+compression a scalar times the logical identity. These scalars
+form the matrix $M_O$.
+For multiple blocks, expand in tensor products of local Pauli
+bases and apply the same argument in each block; auxiliary
+operators are left unchanged. This is an operator identity and
+does not assume an incoherent syndrome mixture or a product
+state with the auxiliary registers.
+\end{proof}
+
+This strengthens the exact-code local-indistinguishability
+obstruction in the form needed by a coherent repair argument.
+Taking $t=\tau n$ below half the code distance by a fixed margin
+still leaves every constant-local physical term logically
+trivial on the whole correctable span, not merely on exact
+codewords.
+
+\begin{corollary}[A quantitative obstruction to a logical-bond comparison]
+\label{cor:logical-bond-obstruction}
+Under Proposition~\ref{prop:thick-code-blindness}, let $B$ be any
+positive sum of such physical terms, including terms on
+arbitrary ancillas. In the decoded correctable subspace,
+$PBP=I_L\otimes B_{S,A}$.
+Let $A=A_L\otimes I_{S,A}$ be a logical propagation violation
+projector with $\norm{A_L}=1$.
+If some normalized state in that subspace has $B$ energy at
+most $\varepsilon$, then an operator comparison
+\[
+ PAP\le C PBP
+\]
+requires $C\varepsilon\ge1$.
+In particular, a frustration-free logical-bond comparison is
+impossible in this fixed-code regime.
+\end{corollary}
+\begin{proof}
+The minimum energy of $B$ in the subspace is the minimum
+eigenvalue of $B_{S,A}$, independently of the logical state.
+Choose a syndrome/ancilla state with energy at most
+$\varepsilon$ and an eigenvector of $A_L$ with eigenvalue one.
+The comparison on their tensor product gives
+$1\le C\varepsilon$.
+If the original low-energy state is entangled with the logical
+register, its syndrome/ancilla marginal has the same energy,
+so no product-state premise is needed.
+\end{proof}
+
+\begin{proposition}[A low-energy state with an arbitrary decoded logical value]
+\label{prop:code-logical-variational}
+Let $K$ be a normalized sum of positive-contraction physical
+terms, so $0\le K\le I$. Suppose the thick-code locality
+condition of Proposition~\ref{prop:thick-code-blindness} holds
+for one physical code block, allowing arbitrary other
+registers. Let a state $\omega$ have energy
+$\Tr(K\omega)=\eta$ and probability
+$p=\Tr(P_t\omega)=1-\varepsilon>0$ in that block's correctable
+span. Then, for every logical density matrix $\tau_L$, there
+is a physical state $\omega_{\tau}$ in the correctable span
+whose decoded logical marginal is $\tau_L$ and whose energy
+satisfies
+\begin{equation}
+ \Tr(K\omega_{\tau})\le
+ \frac{(\sqrt\eta+\sqrt\varepsilon)^2}{1-\varepsilon}.
+ \label{eq:code-logical-variational}
+\end{equation}
+In the frustration-free case $\eta=0$, the stronger bound
+$\varepsilon$ holds.
+If a decoded logical output effect $B_L$ has a zero-energy
+state $\tau_L$, the constructed state has zero output energy
+for $B=D^\dagger(B_L\otimes I)D$ and the same parent-energy
+bound. In particular, in the frustration-free case,
+\[
+ \e\left(\frac{B+\lambda K}{1+\lambda}\right)
+ \le\frac{\lambda\varepsilon}{1+\lambda}
+ \le\varepsilon
+ \quad(\lambda\ge0).
+\]
+This last observable may be nonlocal on physical
+qubits; a local implementation is a separate requirement.
+\end{proposition}
+\begin{proof}
+Purify $\omega$ and let $\psi$ denote its purification. Since
+$\norm K\le1$,
+\[
+ \norm{\sqrt K P_t\psi}
+ \le\norm{\sqrt K\psi}
+       +\norm{\sqrt K(I-P_t)\psi}
+ \le\sqrt\eta+\sqrt\varepsilon.
+\]
+The normalized projected state
+$\omega_P=P_t\omega P_t/p$ therefore obeys the displayed
+energy bound. If $\eta=0$, then $K\psi=0$, and on the purified
+space $K\otimes I\le I-\ket\psi\!\bra\psi$. The normalized
+projected purification has overlap $\sqrt p$ with $\psi$, so
+its $K$ energy is at most $1-p=\varepsilon$.
+Decode the projected state and retain its syndrome/other-register
+marginal $\sigma_{S,A}$.
+By \eqref{eq:thick-logical-blindness}, the compressed
+Hamiltonian is $I_L\otimes K_{S,A}$. Replacing the decoded
+state by $\tau_L\otimes\sigma_{S,A}$ leaves its energy
+unchanged. The onto identification ensures that this replacement
+remains in the decoded image. Apply its inverse to obtain
+$\omega_{\tau}$. The output assertion is immediate.
+\end{proof}
+
+The code block in this proposition must be an actual physical
+subsystem, and every parent term must meet the stated
+subdistance support bound on it. One cannot apply it merely
+because an intermediate virtual data register of a tensor
+network is usually correctable. With these physical hypotheses,
+however, it supplies a variational wrong-logical-value state,
+not only an excitation-gap observation. Ground-state uniqueness
+is unnecessary for that conclusion. Explicitly decoding the
+logical result into a physical one-qubit readout can evade the
+physical-code-block premise, and is not ruled out by this
+proposition.
+
+\paragraph{A sufficient operator interface, with its cost explicit.}
+A code-assisted repair strategy can still work if it proves a
+compressed comparison that escapes the preceding fixed-code
+locality hypotheses. Here is a precise sufficient condition.
+For disjoint code blocks, let normalized testers obey
+\[
+ K_b\ge\frac{\sigma_b}{n_b}D_b,
+ \qquad P_b=\mathbf1_{[0,t_b]}(D_b),\qquad
+ \Delta_0=\min_b\frac{\sigma_b(t_b+1)}{n_b}>0.
+\]
+For each comparison window $j$, let $P^{(j)}$ project its code
+blocks onto these thick correctable spaces. Suppose the
+quotient Gram and logical-boundary analysis establish
+\begin{equation}
+ P^{(j)}A_jP^{(j)}\le C P^{(j)}B_jP^{(j)},
+ \qquad 0\le A_j,B_j\le I,
+ \label{eq:required-quotient-comparison}
+\end{equation}
+on the entire coherent subspace, with $C$ independent of block
+size. For weights $w_j$ summing to one, let
+$\ell_b=\sum_{j:b\in S_j}w_j$ be the block incidence.
+Then the local-block lift already proved above gives
+\begin{equation}
+ \sum_jw_jA_j\le2C\sum_jw_jB_j+
+ \frac{2(\sqrt C+1)^2}{\Delta_0}\sum_b\ell_bK_b.
+ \label{eq:code-quotient-all-state}
+\end{equation}
+If there are $N$ blocks and $\ell_b\le L/N$, the code penalty
+coefficient relative to the average tester is
+$2L(\sqrt C+1)^2/\Delta_0$, a constant when the displayed
+parameters are constant. No extra locality is required of the
+analytical observable $A_j$, but every term actually added to
+the Hamiltonian must retain bounded physical locality and
+degree. A globally decoded logical observable is not itself a
+local Hamiltonian implementation.
+
+The normalization in \eqref{eq:required-quotient-comparison}
+is essential. If $B_j$ is the average of $M_j$ local checks
+and only a raw window gap $\gamma_j$ is available, the usual
+projector comparison gives $C=M_j/\gamma_j$, not
+$C=1/\gamma_j$. The lifting coefficient and normalized promise
+then retain that size loss. A repair theorem alone does not
+turn a constant raw block gap into constant energy density.
+
+For a protected logical wire, a valid quotient argument must
+therefore provide more than a good syndrome Gram: it must
+establish the correct logical input/output kernel, a constant
+\emph{normalized} compressed comparison, and a local physical
+implementation that evades
+\eqref{eq:thick-locality-margin}. Possible changes include
+code deformation or a locally tested computational subspace
+whose allowed output values are constrained by the witness,
+so the designated output is not an independently replaceable
+logical factor. Merely replacing independent blocks by one
+joint high-distance code does not remove local blindness on
+that code's full logical subsystem. None of the needed
+computational or boundary properties follows from code
+distance or qLTC soundness alone.
+
+\paragraph{Relation to the exact-ground commutator bound.}
+The Gosset--Huang compression argument applies to the actual
+ground-space projector of a frustration-free Hamiltonian. A
+thick correctable-space projector cannot simply be substituted
+for it. For example, let
+$K_0=\sum_{j=1}^n\ket1\!\bra1_j$ and let $P_{\le1}$ project
+onto states with at most one excitation. This Hamiltonian is
+commuting and has raw gap one. On the span of the vacuum and
+one-excitation vectors $\ket{e_j}$,
+\[
+ [P_{\le1}X_1P_{\le1},P_{\le1}X_nP_{\le1}]
+ =\ket{e_1}\!\bra{e_n}-\ket{e_n}\!\bra{e_1},
+\]
+which has norm one even for distant sites. There is no
+contradiction: $P_{\le1}$ is not the ground projector.
+If an augmented frustration-free parent still has separated
+early and late observables with noncommuting \emph{ground}
+compressions, the correlation-decay obstruction still applies;
+bounded-degree checks contained within single time slices do
+not remove the temporal separation. Restricting the ground
+space to an encoded input can instead make local early probes
+logically trivial. That can evade this particular commutator
+test, but does not establish the compressed comparison
+\eqref{eq:required-quotient-comparison}.

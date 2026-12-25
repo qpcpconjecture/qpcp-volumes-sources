@@ -1,0 +1,208 @@
+\section{Boundary allocation: an explicit failure test and a consistent convention}
+\label{sec:boundary-allocation-resolution}
+
+The inverse-filter pattern in \cite[equations (115)--(116)]{BNZ}
+can be consistent when an edge filter meets only transmission
+resources. It can fail when an omitted edge filter meets a
+fixed local Choi resource. This section makes both statements
+explicit. The buffered convention below is a construction
+specified here; it has not been identified as a convention
+stated in the primary source.
+
+\subsection{One local unitary followed by one transmission}
+
+Use five qubits with bare resource
+\[
+ \ket{\Omega}
+    =\ket0_a\ket{\Phi_U}_{bc}\ket{\Phi}_{de},
+\]
+where $U$ is any one-qubit unitary. Qubits $a,b,c,d$ are at the
+sender and $e$ is the receiver output. The two Bell boxes are
+$ab$, implementing the local gate, and $cd$, implementing the
+transmission. Assign the first box to
+$Q_u=P_{ab}+s(I-P_{ab})$ and the second to
+$Q_e=P_{cd}+t(I-P_{cd})$, with $0<s\le1$ and $0<t<1$.
+
+The literal vertex inverse pattern with this assignment gives
+\[
+ \ker h_u
+   =\operatorname{span}\{\chi_s\}_{abc}\otimes\mathcal H_{de},
+ \qquad
+ \chi_s=\frac{Q_u(\ket0_a\ket{\Phi_U}_{bc})}
+                   {\sqrt{(1+3s^2)/4}}.
+\]
+The purported filtered resource is proportional to
+$Q_e(\chi_s\otimes\Phi_{de})$. The reduced state of $c$ in
+$\chi_s$ has Bloch-vector length
+\[
+ \ell_s=\frac{1-s^2}{1+3s^2}.
+\]
+Writing
+$Q_e=(1+3t)I/4+(1-t)(X_cX_d-Y_cY_d+Z_cZ_d)/4$,
+the four resulting states on $de$ are orthogonal Bell labels.
+The normalized vertex energy is therefore exactly
+\begin{equation}
+ \langle h_u\rangle
+   =\frac{(1-t)^2}{4(1+3t^2)}
+             \left(3-\frac{(1-s^2)^2}{(1+3s^2)^2}\right)
+   \ge\frac{(1-t)^2}{2(1+3t^2)}>0.
+ \label{eq:unitary-boundary-mismatch}
+\end{equation}
+In contrast, the edge projector with kernel
+$\operatorname{span}\{Q_uQ_e\Omega\}$ annihilates that state.
+This example involves an actual local unitary Choi output,
+so the discrepancy cannot be removed merely by an exception
+for initialization qubits.
+
+Assigning the $cd$ box to the sender's vertex group instead
+does remove the omitted overlap. In this smallest example,
+however, it leaves no Bell box for a nonempty edge group.
+One may define an empty group to have $Q_e=I$ and omit its
+otherwise vacuous normalization formula, but that is an
+additional convention. The primary text's descriptions of
+boxes corresponding to crossing Choi states and of excluding
+edge boxes from vertices do not specify such an exception.
+
+\subsection{A nonempty edge group with no omitted resource overlap}
+
+A concrete alternative uses three successive crossings of
+the same physical edge. Add a receiver unitary $V$ and use
+the eleven-qubit bare resource
+\begin{equation}
+ \ket0_a\ket{\Phi_U}_{bc}
+       \ket{\Phi}_{de}\ket{\Phi}_{fg}\ket{\Phi}_{hi}
+       \ket{\Phi_V}_{jk}.
+ \label{eq:buffered-resource}
+\end{equation}
+The three transmission resources are oriented from $u$ to
+$v$, from $v$ back to $u$, and from $u$ to $v$, respectively.
+The output is $k$. Assign the Bell groups as
+\begin{equation}
+ P_u=P_{ab}P_{cd},\qquad
+ P_v=P_{ij},\qquad
+ P_e=P_{ef}P_{gh}.
+ \label{eq:buffered-bell-allocation}
+\end{equation}
+The endpoint boxes belong to vertices. The two boxes between
+successive transmission resources belong to the edge.
+Their supports are disjoint.
+
+Let $R_u$ fix $\ket0_a\ket{\Phi_U}_{bc}$, let $R_v$ fix
+$\ket{\Phi_V}_{jk}$, and let $R_e$ additionally fix all three
+transmission resources. For any positive filters on the
+three groups,
+\[
+ [Q_e,R_u]=[Q_e,R_v]=0.
+\]
+All filters omitted from a vertex formula preserve its
+resource space. Consequently the exact parent kernels are
+\begin{equation}
+ \ker h_u=Q_u\operatorname{ran}R_u,\quad
+ \ker h_v=Q_v\operatorname{ran}R_v,\quad
+ \ker h_e=Q_uQ_vQ_e\operatorname{ran}R_e.
+ \label{eq:buffered-parent-kernels}
+\end{equation}
+They have precisely the displayed inverse pattern of
+equations (115)--(116), and their common parent state is
+$Q_uQ_vQ_e$ applied to \eqref{eq:buffered-resource}.
+This follows from resource invariance, not from an assertion
+that touching a neighboring resource can be ignored.
+
+For a general graph, use this convention independently for
+every communicated qubit. Every edge filter touches only
+transmission resources on that edge. Every vertex filter
+is supported at its own physical player, including the
+local halves of the endpoint Bell boxes. An edge parent
+checking the two local resources and its own transmissions
+therefore needs only $Q_u,Q_v,Q_e$; a different edge filter
+$Q_f$ is disjoint from all the checked resource factors.
+Thus the terms remain one-player or two-player operators.
+This establishes a consistent possible realization of that
+algebraic inverse pattern, while changing both the transmission
+resource circuit and its explicit box allocation.
+
+\subsection{The encoded-share barrier survives this convention}
+
+The normalized entanglement-swapping identity is
+\begin{equation}
+ (\bra{\Phi}_{ef}\bra{\Phi}_{gh})
+   (\ket{\Phi}_{de}\ket{\Phi}_{fg}\ket{\Phi}_{hi})
+       =\frac14\ket{\Phi}_{di}.
+ \label{eq:buffered-swapping-factor}
+\end{equation}
+Accordingly, replacing one transmission in
+Section~\ref{sec:encoded-outgoing-edge-range} by this
+three-crossing realization multiplies its ideal edge map
+by $1/4$, after the interior relays are contracted as an
+effective edge gadget. The endpoint maps are then the
+original ones. If instead every intermediate relay is
+included among a player's open ports, its complete local
+map acquires a tensor factor $\bra\Phi$ for that direct
+relay. This enlarges the domain but leaves the output
+Gram, range, and minimum preimage norm unchanged, since
+$\bra\Phi\ket\Phi=1$. No outgoing-code claim is imposed
+on these extra relay ports separately. More generally, an edge carrying $k$
+physical message qubits acquires scalar $4^{-k}$.
+The one-edge product-range conclusion is unchanged;
+the squared minimum preimage cost is multiplied by $16^k$.
+Under the uniform notation of
+\eqref{eq:uniform-encoded-edge-parameter-bound}, this changes
+the bound to
+\[
+ e(H)\le t_*^2\,2^{\,6R+4B}(2\eta)^{-2M},
+ \]
+and the corresponding sufficient parameter is
+$t_*\le\sqrt\varepsilon\,2^{-3R-2B}(2\eta)^M$.
+
+For the explicit four-share encoded Bell source and inverse
+encoder receiver, the resulting complete system has $63$
+qubits and $29$ Bell pairs. The source vertex group has
+$14$ Bell pairs, the receiver vertex group has $7$, and
+each of the four edge groups has its $2$ interior pairs.
+The source and receiver ideal Grams remain
+$2^{-25}I_2$ and $2^{-14}I_{16}$; each edge Gram is now
+\begin{equation}
+ T_eT_e^\dagger=2^{-45}I_{32}.
+ \label{eq:buffered-tile-edge-gram}
+\end{equation}
+The source, receiver, and edge parent supports have sizes
+$29,18,51$, respectively, and the maximum qubit occurrence
+is six. The physical player dimensions are fixed:
+the source holds $37$ qubits and the receiver holds $26$.
+Every vertex term is contained in one player and every
+edge term in these two players.
+
+The trial consisting of all $29$ Bell flags, source reference
+$0$, and receiver decoded logical $1$ with retained zero
+syndrome outputs again has no output rejection. For the
+uniform eight-term Hamiltonian,
+\begin{equation}
+ e(H_t)\le\frac{t_*^2}{8}
+   \left[(2^{25}-1)+(2^{14}-1)+4(2^{45}-1)\right]
+       <2^{45}t_*^2.
+ \label{eq:buffered-tile-energy-upper}
+\end{equation}
+The same two vertex/output pairs give combinatorial energy
+at least $1/4$, attained by the unique parent state because
+its logical output marginals are both $I/2$. The retained
+Bell-label branches are still Pauli translates of the
+ideal Clifford execution.
+
+Thus $N$ disjoint copies with $t_g=2^{-24}/N$ yield
+$63N$ physical qubits, locality at most $51$, maximum
+occurrence six, ordinary normalized energy less than
+$1/(8N^2)$, and combinatorial energy exactly $1/4$.
+Unlike the unbuffered all-overlap realization, this example
+also has exactly the local inverse pattern
+\eqref{eq:buffered-parent-kernels}. It still uses shrinking
+injectivity and is neither a QMA-hardness construction nor
+an identified implementation of the primary protocol.
+
+The source-level question has therefore been narrowed:
+the algebraic pattern admits a consistent resource convention,
+and a separately specified encoded-share energetic obstruction
+survives that convention. What remains unverified is the
+precise convention chosen in \cite{BNZ}, not a universal
+impossibility of assigning boundary boxes consistently.
+
+% Authored by Agents operated from Codex.

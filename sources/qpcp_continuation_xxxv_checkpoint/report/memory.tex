@@ -1,0 +1,667 @@
+\clearpage
+\section[Five levels of memory]{A one-pass comparison with five levels of memory}
+\label{sec:wmemory}
+
+The sharp order \(b=O(\nu^{-2})\) of fresh pair observations
+admits a serial comparison with a fixed memory dimension.
+This gives a smaller local operation to study than a register
+carrying a binary sum. It also makes a cost visible. To suppress
+false alarms from all the small samples, each individual data
+interaction can be very weak. We test the consequences for both
+the dependence on target entries and an explicit physical history.
+
+\begin{theorem}[C699]
+\label{thm:wmemory-five}
+Take the weighted pair hypotheses of C648, with \(M\) distinct
+edges, positive rational prices normalized to fractions \(p_e\),
+rational \(\abs{v_e}\le1\) and rational \(0<\nu\le1\). On
+\(\YES\) one state realizes all the requested pairs. On \(\NO\)
+every state has weighted half scalar deviation at least \(\nu\).
+
+There is a deterministic polynomial-time specification in the
+input lengths and \(1/\nu\) of a unit-price list on the same
+\(b=O(\nu^{-2})\) complete copies in both colors. The colors
+have equal total prices. Each row in a color addresses at most
+one requested pair per copy and accesses it once, in the row's
+basis. It uses a prescribed sequence of sign-controlled real
+rational orthogonal gates on five memory levels, a fixed reset
+channel between slots and a final projection. Each resulting
+data effect is a positive contraction, diagonal in its color,
+with a rational matrix-product specification of bond dimension
+at most 25 in the order of the addressed pairs.
+
+For each color the mean of the rows dominates \(31/32\) times
+its actual empirical high projection
+\[
+    \mathbf1_{\left[\tfrac12\sum_{e\in C}
+                            p_e|Y_e-v_e|>\nu/8\right]} .
+\]
+Here \(Y_e\) is the full \(b\)-copy sign mean. The mean cost in
+the fresh independent target experiment is at most \(2^{-30}\)
+on every input. On \(\YES\) one physical product trial meets the
+same upper. On \(\NO\) the normalized sum is at least \(2I/5\)
+on the complete space. The low-space overlap at cutoff \(1/1024\)
+on \(\YES\) is at least \(255/256\), and at cutoff \(1/16\) on
+\(\NO\) is at most \(3/4\).
+\end{theorem}
+
+The sequence is printed in order, with addresses and gates fixed
+in advance for the row. The memory does not store the position,
+a threshold or a numerical running sum. These are wide effects
+on up to \(2b\) actual data sites. The memory describes how to
+evaluate a row. Any physical Hamiltonian realization has to pay
+for its propagation, initialization and resets.
+
+\subsection{Operations and complete bill}
+
+Take \(t_j=2^j\nu/16\), \(0\le j\le J\) with \(J\) maximal such
+that \(t_J\le1\). Use
+\begin{align}
+ k_j&=8192\cdot 2^j,\qquad
+ n_j=\left\lceil \frac{2^{36}}{t_j^2}
+       \left(2^{\lceil3j/4\rceil}+\frac{2^j}{J+1}\right)\right\rceil ,
+ \label{eq:wmemory-sizes}\\
+ K&=\sum_j k_j,\qquad N_{\rm obs}=\sum_j k_j n_j .\notag
+\end{align}
+Take \(b\) the least power of two at least \(N_{\rm obs}\) and
+\(Q\) the least power of two at least \(\max(2M,K)\).
+The \(k_j\) slots at scale \(j\) receive \(n_j\) positions each.
+Since \(8/\nu<2^J\le16/\nu\),
+\[
+ N_{\rm obs}\le8192\cdot2^{44}\nu^{-2}
+   \sum_{j=0}^J\left(2\cdot2^{-j/4}+\frac1{J+1}\right)+K,\qquad
+ K<2^{18}/\nu.
+\]
+Thus \(b=O(\nu^{-2})\) and the first scale alone gives
+\(b\nu^2\ge65536\). The second summand in the parentheses of
+\eqref{eq:wmemory-sizes} also gives a uniform bound on all the
+rotation strengths.
+
+Use the affine label map and independent affine position
+permutation of Section~\ref{sec:wobs-upper} in binary fields of
+orders \(Q,b\). Give each edge at least \(\lceil Qp_e/2\rceil\)
+labels, possible since \(Q/2+M\le Q\). Allocate distinct slot
+addresses for the first map and distinct positions for the second.
+Independently enumerate a second affine map on the slot addresses
+in the field of order \(Q\), including its zero slopes. Use its
+value at a slot as an integer frequency index \(0\le r<Q\).
+The label choices are pairwise independent, and so are the
+frequency choices. Positions of any two samples are uniformly
+distinct by the nonzero-slope permutation. One row for every
+seed tuple and color, counting all nulls and repetitions, gives
+literal price
+\[
+                  2Q^4 b(b-1).
+\]
+
+Use transient basis levels \(00,01,10,11\) and one absorbing
+level \(\mathsf a\). Begin in \(00\). A nondummy slot selects
+one edge \(e\) in the row's color. For each of its positions
+the two sign projections \((I+zP_e)/2\), \(z=\pm1\), control
+a unitary on the memory. With \(R(\phi)\) the real plane rotation
+through angle \(\phi\), apply \(R(\phi)\otimes R(\phi)\) on
+the transient levels and identity on \(\mathsf a\), where the
+intended angle is
+\begin{equation}
+               \phi=\frac{16r}{Q}\frac{z-v_e}{n_j t_j}.
+ \label{eq:wmemory-angle}
+\end{equation}
+Each position thus needs just one controlled action.
+An opposite-color slot is idle. At the end of a slot use the
+five Kraus matrices \(\ket{c(x)}\bra{x}\) indexed by the basis,
+where \(c(11)=c(\mathsf a)=\mathsf a\) and all other images are
+\(00\). Their adjoint products sum to identity. The last projection
+rejects on \(\mathsf a\).
+
+\tagline{Rational gates and the effective operator}
+
+Use the same rational table for each sign in a slot. We have
+\(|\phi|\le32/(n_j t_j)\le2^{-31}\). Evaluate sine and cosine
+of the half angle by rational Taylor sums to error \(2^{-70}/b\).
+The direct alternating sums take \(O(1+\log b)\) terms, preserve
+the sign of the sine and give zero at zero. The estimated cosine
+is at least \(1/2\). For their ratio \(y\) use the exact unit
+circle point
+\[
+     \left(\frac{1-y^2}{1+y^2},\,\frac{2y}{1+y^2}\right).
+\]
+The error of the tangent estimate is at most \(8\cdot2^{-70}/b\),
+and the angular derivative is at most two. Each actual angle is
+within \(2^{-60}/b\) of \eqref{eq:wmemory-angle}. The finite
+Taylor sums, products and resulting tables have polynomial bit
+lengths. No external precision register is read during the sequence.
+
+Each full word is unchanged by these controls. Distinct data
+matrix units off the diagonal give zero after the final data
+trace, so the effect is diagonal. On a word each transient action
+and reset acts by a real rational matrix on the 25 entries of a
+memory density. The initial density and final projection give
+fixed boundary vectors. This represents the word probability by
+a matrix product. Inserting the two corresponding data projections
+as coefficients of each sign-dependent factor gives the claimed
+matrix-product operator on the disjoint addressed pairs. The
+channel realization proves positive contractivity. The sequence
+length and the complete seed list grow polynomially.
+
+\subsection{Why fourth-order suppression suffices}
+
+For one slot write \(x=(\widehat z-v_e)/t_j\) using the sample
+mean \(\widehat z\). With ideal angles the probability of reaching
+\(11\) from \(00\) is
+\[
+                       \sin^4((16r/Q)x).
+\]
+The two identical rotations act on separate factors of the
+four-level transient space. Using just one rotation would give
+a second power in this calculation. Write \(a_s\) for the actual
+conditional absorption probability at slot \(s\), zero on
+dummies. Its difference from the ideal answer is at most
+\(4n_j2^{-60}/b\), by the derivative. The complete row's
+rejection probability on this word is exactly
+\[
+                        1-\prod_s(1-a_s),
+\]
+because each surviving transient entry starts again at \(00\).
+The total slot rounding allowance is at most \(2^{-58}\).
+
+Under either independent target answers or independent copies
+of a realizing state, condition on every seed. The centered signs
+in one slot are independent, with variance at most one and fourth
+moment at most 16. Only quadruple indices and two equal pairs
+contribute to the fourth moment of the sum, giving at most
+\(16n_j+3n_j^2\le19 n_j^2\). Thus the expected row cost is at most
+\[
+ 2^{-58}+\sum_j\frac{k_j\cdot19\cdot16^4}{n_j^2 t_j^4}
+ \le 2^{-58}+8192\cdot19\cdot16^4\cdot2^{-72}
+                   \sum_{j\ge0}2^{-j/2}<2^{-30}.
+\]
+
+Conversely, for \(1\le |x|\le 2/t_j\le32/\nu\) put \(A=16|x|\).
+The continuous average of \(\sin^4(Au)\) over \(0\le u\le1\)
+is
+\[
+      \frac38-\frac{\sin(2A)}{4A}+\frac{\sin(4A)}{32A}
+           \ge \frac38-\frac9{512}.
+\]
+The uniform left grid of size \(Q\) changes this by at most
+\(4A/Q\le1/32\) because \(Q\ge8192\cdot2^J>65536/\nu\).
+After gate rounding we still have \(\E_r a_s\ge1/4\).
+This estimate holds conditional on the entire observed sign word.
+
+\tagline{Domination on every high word}
+
+Fix a word of color \(C\). Set \(d_e=|Y_e-v_e|/2\) for that
+color, zero otherwise. If \(\sum_e p_e d_e>\nu/8\), the part
+with \(d_e\ge t_0\) contributes more than \(\nu/16\).
+Binning by \(t_j\le d_e<2t_j\) gives
+\(\sum_j 2^j\sum_{e:\,d_e\ge t_j}p_e>1/2\).
+Under the enumerated label map the number \(H\) of qualifying
+slots with \(d_e\ge t_j\) has expectation \(\mu>2048\) and
+variance at most \(\mu\). Hence \(H\ge\mu/2>1024\) except with
+probability at most \(1/512\).
+
+Condition on those labels. By pairwise uniform sampling without
+replacement each qualifying sample mean has expectation \(Y_e\)
+and variance at most \(1/n_j\). Its chance to miss \(|x|\ge1\)
+is at most \(1/(n_j t_j^2)\le2^{-36}\). By Markov except with
+probability \(2^{-35}\) at least \(H/2\ge512\) slots are good.
+
+Fix those positions too. Introduce independent Bernoulli draws
+at the good slots with their conditional probabilities \(a_s\)
+given the frequencies. These auxiliary variables only analyze
+the product formula. After averaging frequencies the draws are
+pairwise independent, so the count has expectation at least 128
+and variance no greater than the expectation. The probability
+of zero is at most \(1/128\). Thus the mean cost on this fixed
+high word is at least
+\[
+      (1-1/512)(1-2^{-35})(1-1/128)>31/32 .
+\]
+Pointwise domination is operator domination in this basis.
+By Lemma~\ref{lem:wobs-high} the normalized floor on \(\NO\)
+is at least
+\((31/32)(1-e^{-b\nu^{3/2}/2})/2>2/5\).
+The low space at \(1/16\) lies in the corresponding empirical low
+space. On \(\YES\) Markov bounds the probability outside the low
+space of each color at \(1/1024\) by \(2^{-20}\) on the common
+trial. The Gram comparison gives overlap at least \(1-2^{-19}\).
+These prove Theorem~\ref{thm:wmemory-five}, with the same
+conventions for empty low spaces. Its call count meets the order
+lower bound of C648 on C668 for this independent target reference.
+
+\subsection{Dependence on target values}
+
+The target values enter \eqref{eq:wmemory-angle} divided by
+\(n_j t_j\). The consequence for a gate-by-gate implementation
+can be tested on nearby compatible targets.
+
+\begin{proposition}[C700]
+\label{prop:wmemory-hybrid}
+Consider sufficiently large C668 \(\NO\) instances before or
+after the prescribed common smoothing. Let \(C\) be the C669
+constant giving maximum half trace error at most \(C\nu\)
+on one state with pairs of the required form. There is a compatible
+C648 instance on the same graph at the same prices and \(\nu\)
+whose only changes are target coefficients satisfying
+\[
+     |v'_e-v_e|\le(2C+3)\nu,\qquad |v'_e|\le1-\nu .
+\]
+The \(v'_e\)'s are dyadic of bit lengths \(O(1+\log(M/\nu))\).
+The direct sum of the elementary rotation tables in C699 changes
+in norm by at most
+\[
+                     h_0=(2C+4)(J+1)\nu^2 .
+\]
+
+Suppose a physical implementation uses the same output space and
+normalized prices \(w_i\) on these two inputs. For any physical
+input, row \(i\)'s cost can be evaluated by at most \(q_i\)
+applications of the addressed rotation oracle interleaved with
+arbitrary target-independent channels, ancillas and readout.
+Allow inverses, coherent address control and skipping. Count
+each applied gate in a parallel batch. If the compatible
+normalized minimum is at most \(\varepsilon\), the \(\NO\)
+minimum satisfies
+\[
+      e_{\min}\le\varepsilon+\sum_i w_i\min(1,h_0 q_i)
+          \le\varepsilon+h_0\bar q,\qquad
+      \bar q=\sum_i w_i q_i .
+\]
+The same holds under an operator norm change bound \(h_0 q_i\)
+on each row directly. Changing normalized prices costs at most
+their total variation in addition, using the \(\NO\) prices
+in the sum.
+\end{proposition}
+
+\begin{proof}
+Write \(\sigma\) for the C669 state with actual pair coefficients
+\(u_e\). Then \(|u_e-v_e|\le2C\nu\). Round
+\((1-2\nu)u_e\) to \(v'_e\) within \(\nu/(2M)\) on a common
+dyadic grid and denote the rounding change by \(x_e\).
+For graph Hilbert space dimension \(D_{\rm graph}\), use the
+single density
+\[
+        (1-2\nu)\sigma+
+         \frac{2\nu I+\sum_e x_eP_e}{D_{\rm graph}} .
+\]
+The numerator in the fraction is positive because
+\(\sum_e |x_e|\le\nu/2\). Every Pauli word is traceless, and
+tracing to one edge kills all the others by simplicity of the
+graph. This gives the claimed common realization with mixed
+singletons, the stated target changes and \(|v'_e|\le1-\nu\).
+Only existence is needed for this comparison.
+
+The schedule is unchanged. At a nondummy position the ideal
+angle changes by at most \(16|v'_e-v_e|/(n_j t_j)\).
+Here \(n_j t_j\ge 2^{40}/[(J+1)\nu]\). The two roundings
+together cost at most \(2^{-59}/b\). A real unit rotation changes
+in norm by at most the angle change, and its tensor square by at
+most twice as much. Consequently the norm change is at most
+\[
+      2^{-35}(2C+3)(J+1)\nu^2+2^{-58}/b\le h_0 .
+\]
+The norm of the direct sum is the maximum over its blocks, also
+under any of the indicated controls or inversions.
+
+Use one minimizing physical state of the compatible output
+including every helper. At any oracle step on a common density,
+the half trace change is at most the unitary norm change, by
+expanding the two-factor difference. This holds with references.
+Trace distance contracts under common channels by the effect
+variational formula. Pad branches by skips, retain the adaptive
+records, and telescope the \(q_i\) calls. A row probability changes
+by at most \(\min(1,h_0q_i)\). Taking the same trial for all rows
+proves the comparison. Bounded probabilities give the stated
+allowance for price changes.
+\end{proof}
+
+A fixed excess at fixed prices would require
+\(\bar q=\Omega(1/[\nu^2\log(1/\nu)])\), a lower scale
+\(N^{4+o(1)}\) for increasing C668 order. This concerns a
+compiler promising completeness also on the nearby compatible
+C648 instance. The latter need not be an initialized image.
+Reading the bits of a gate table, arbitrary classical processing
+of changed targets, and a change of output topology can escape
+the hypothesis. Locality by itself does not impose this oracle
+restriction.
+
+
+\subsection{A necessary logarithm for independent slots}
+
+The logarithm in this sensitivity calculation can be tested on
+compatible instances alone. A word domination requirement is
+important here.
+
+\begin{theorem}[C703]
+\label{thm:wmemory-log}
+Take \(\nu=2^{-m}\), \(m\ge1\), \(M=2^m\) disjoint pairs of
+color \(X\), equal prices and \(b\nu^2\ge65536\). The targets
+are all zero or changed on any subset \(S\) of size \(M/2^j\)
+to \(s_j=2^j\nu\), for \(0\le j<m\). Assume one color's
+price mean cost on the changed product of the corresponding
+two-qubit densities is at most \(1/100\) for every such change.
+At zero require word cost at least \(9/10\) whenever
+\(\sum_e |Y_e|/(2M)>\nu/8\).
+
+Fix the row law and the slots independently of the target
+and measured word. On a fixed word and row, independently
+initialized slots give a product of output states, with any
+joint target-independent readout. Slot \(\ell\) addresses one
+edge \(e_\ell\), may use the whole word in a target-independent
+way, and uses only its own target via \(q_\ell\) elementary
+unitary applications. The norm change at each use is at most
+\(H s_j\) between 0 and \(s_j\), including controlled uses
+and inverses. Allow arbitrary fixed channels within a slot.
+For \(\bar q\) the price-mean total number of uses per row,
+\[
+                 H\bar q\ge\frac{m}{16\nu}.
+\]
+C699 meets the hypotheses with \(\bar q=O(\nu^{-2})\)
+and \(H=O(\nu\log(1/\nu))\).
+\end{theorem}
+
+\begin{proof}
+Every changed realization is a mixture of \(X\) words.
+The signed empirical mean over all \(Mb\) signs has expectation
+\(\nu\) and variance at most \(1/(Mb)\). If this mean exceeds
+\(\nu/4\), the zero-target word is high. The expected cost at
+zero evaluated on this same changed product is therefore at least
+\[
+      \frac9{10}\left(1-\frac{16}{9Mb\nu^2}\right).
+\]
+The change of expected cost exceeds \(1/2\) for every \(S,j\).
+
+Fix a word and row. Purify each calculation in a common space
+for its two targets by retaining environments of all fixed channels.
+A telescope gives unit-vector change at most \(q_\ell Hs_j\)
+on a changed edge. For two such vectors \(u,v\),
+\(1-|\langle u,v\rangle|^2\le\min(1,\norm{u-v}^2)\).
+The squared norm of the overlap multiplies on products.
+By pure-state half trace distance, the difference at the joint
+readout on this word is at most
+\[
+       \left(\sum_{\ell:e_\ell\in S}
+                  \min(1,(q_\ell Hs_j)^2)\right)^{1/2}.
+\]
+The bound is independent of the word. Average over the product
+word, the fixed row law and a uniform \(S\) of the stated size.
+Each edge is selected with probability \(\nu/s_j\). By concavity,
+\[
+      \frac14\le\frac{\nu}{s_j}\,
+             \E_{\rm row}\sum_\ell\min(1,(q_\ell Hs_j)^2).
+\]
+For \(z>0\) split the geometric sum
+\(\sum_j\min(1,(zs_j)^2)/s_j\) at \(s_j=1/z\).
+The lower part sums at most \(2z\) and the upper part at most
+\(2z\). At zero the bound is immediate. Summing all \(m\)
+inequalities proves \(m/4\le4\nu H\bar q\).
+
+For C699 the fixed-word rejection probability equals that of
+independent transient slots started at \(00\), followed by the OR
+of their \(11\) outcomes. This follows from the reset formula.
+The high-word and reference requirements follow from
+Theorem~\ref{thm:wmemory-five}. An elementary tensor rotation at
+the sampler's own scale \(i\) changes by at most
+\(32s_j/(n_i t_i)+2^{-58}/b\).
+After division by \(s_j\ge\nu\), use
+\(n_i t_i\ge2^{40}/[(J+1)\nu]\) and \(J=m+4\)
+to obtain \(H=O(m\nu)\), as required.
+\end{proof}
+
+Thus at the sharp observation order it is impossible in this
+independent-slot comparison to make every elementary gate's change
+per unit target displacement \(o(\nu\log(1/\nu))\).
+The lower uses a condition on individual high words at a compatible
+input. Correctness only on promised \(\NO\) inputs would be a
+weaker assumption. Arbitrary evolving joint memory is outside
+the proof.
+
+\subsection{Putting a private clock on each row}
+\label{sec:wmemory-history}
+
+We now test a fully priced bounded-arity proposal. Retain all
+the copies of C699. For each printed row put its computation on
+a proper unary clock and give it independent private work.
+The same data positions may control gates of many different
+rows, in both bases. We will exhibit one trial even if all
+private clock and test prices are changed. The trial uses the
+exact off-diagonal action on the data of the read-once processes.
+
+\begin{theorem}[C705, explicit physical list]
+\label{thm:wmemory-fk}
+There is a deterministic physical list of arity at most six
+on the \(b\) graph copies of C699 and additional sites of
+dimension at most five. Each of its \(2Q^4 b(b-1)\) private
+programs implements the preceding serial comparison on an
+initialized trajectory, including a permutation dilation of
+every reset. With \(T=N_{\rm obs}+K\) it uses \(T\) clock
+bits, \(K+1\) five-level work sites and \(2T+K+1\) unit-price
+rows. The complete price is
+\[
+                 W=2Q^4 b(b-1)(2T+K+1).
+\]
+Local tables are real rational of polynomial bit cost.
+Under any nonnegative repricing of positive total, one common
+trial on every input gives
+\[
+      e_{\min}\le \frac{2^{-60}d^2}{2(T+1)}
+               =O(\nu^4\log^2(2/\nu)),\qquad d=\nu(J+1).
+\]
+This includes the \(\NO\) inputs on which the wide list has
+floor \(2/5\).
+\end{theorem}
+
+\tagline{Actual gates, sites and terms}
+
+Use coherent sign control in each of the \(N_{\rm obs}\)
+positions, including a timed identity for every dummy position.
+Use \(K\) fresh five-level sites in \(00\), besides the five-level
+memory initially in \(00\). For a reset use its fresh site once
+and perform the permutation extending the injection
+\[
+                 \ket{x,00}\longmapsto\ket{c(x),x}.
+\]
+The remaining ordered inputs can be matched with the remaining
+ordered images. Tracing out that site gives exactly the reset
+channel, including on coherences. Later steps leave it untouched.
+
+Number the times \(0,\ldots,T\), using the proper word
+\(1^t0^{T-t}\) at time \(t\). Let \(b_1,\ldots,b_T\)
+be its bits, \(b_0=1,b_{T+1}=0\) constants. For a unitary
+step \(U_t\) guard on \(b_{t-1}=1,b_{t+1}=0\). For later use
+allow positive amplitudes \(\alpha_t\) with \(\sum_t\alpha_t^2=1\).
+At the two slices of \(b_t\) put the projection with form
+\begin{equation}
+ \frac{\norm{\alpha_{t-1}\psi_1-\alpha_t U_t\psi_0}^2}
+      {\alpha_{t-1}^2+\alpha_t^2}.
+ \label{eq:wmemory-link}
+\end{equation}
+The explicit list uses flat amplitudes. A data step involves
+two data qubits, one memory site and at most three clock bits.
+A reset uses two five-level sites and at most three clock bits.
+The projections in \eqref{eq:wmemory-link} are rational in the
+flat case. Add \(T-1\) adjacent \(01\) rejections, the \(K+1\)
+individual work pins at \(b_1=0\), and rejection on memory level
+\(\mathsf a\) at \(b_T=1\). This accounts for the claimed
+physical bill. There is no bound on the occurrence of the
+shared data or of the memory site.
+
+\subsubsection{A larger class of possible implementations}
+
+Fix one of the C699 programs and write \(z\) for its word of
+addressed signs. They use disjoint pairs so all \(z\) are
+possible. Write \(f(z)\) for the final work vector of the
+explicit dilation, and \(a(z)\) for its rejection probability.
+On tracing out all work, a data matrix unit between words of
+signs \(z,z'\) is multiplied by
+\[
+                    G(z,z')=\langle f(z'), f(z)\rangle .
+\]
+This coefficient records what coherence survives in the data
+after the operation, irrespective of the final answer.
+
+Suppose the private implementation instead uses arbitrary
+unitaries on work, each controlled by at most \(h\ge1\) of
+these signs. A sign may occur in at most one step of that
+program. Work-only steps are unrestricted. Denote its work
+prefixes on input \(z\) by \(F_t(z)\), starting on its own
+prescribed product, and its final work rejection projection
+by \(Q_{\rm out}\). Keep the same form of unary histories
+and pins, now with its own step count \(T\). All these programs
+can have intersecting controls on the original graph copies.
+
+In each nondummy slot choose the number of positive signs
+minimizing the absolute sum of the actual rounded angles.
+Fix any order, giving a sign word \(z_*\) for this program.
+Suppose for some \(0\le\eta\le1/64\),
+\begin{align}
+  \langle F_T(z_*),Q_{\rm out}F_T(z_*)\rangle
+     &\le a(z_*)+\eta,\notag\\
+  \Re\langle F_T(z'),F_T(z)\rangle
+     &\ge \Re G(z,z')-\eta
+              &&\text{if \(z,z'\) differ at one sign}.
+ \label{eq:wmemory-gram}
+\end{align}
+Preservation of the rejection effect and the full reduced
+data channel suffices at \(\eta=0\). There is no condition on
+how the gate tables depend on the target entries. Equality of
+the rejection effect alone need not preserve
+\eqref{eq:wmemory-gram}. For instance one can append an
+orthogonal private record of each sign in its controlled
+step, keeping the word rejection probabilities unchanged
+while removing the corresponding off-diagonal data entries.
+
+\begin{proposition}[C705, common upper with private work]
+\label{prop:wmemory-private}
+One trial on the entire list has zero expectation on every
+format, initial and final test. On the unpriced propagation
+at step \(t\) its expectation is at most
+\[
+      c_t h^2(2^{-60}d^2+32\eta),\qquad
+      c_t=\frac{\alpha_{t-1}^2\alpha_t^2}
+                 {\alpha_{t-1}^2+\alpha_t^2}.
+\]
+An extra positive contraction can use any private registers
+of one program and at most \(k\) shared data qubits. If its
+cost on that program's honest normalized history at every
+basis input word is at most \(\varepsilon\), its expectation
+on the same trial is at most
+\[
+ \min\!\left\{1,
+  \left[\sqrt{\varepsilon}+(k+1)(2^{-32}d+3\sqrt\eta)\right]^2\right\}.
+\]
+The full upper is the weighted sum of these unpriced bounds
+divided by the actual total price.
+\end{proposition}
+
+\begin{proof}
+We first give two estimates for the explicit five-level
+process. Since \(J\ge4\), \(\nu\le16\cdot 2^{-J}\),
+\(d\le5\) and \(d^2/\nu\le25\). Within a nondummy slot its
+actual angles satisfy \(\phi_+\ge0\ge\phi_-\) and
+\[
+     \Delta\phi=\phi_+-\phi_-
+            \le\frac{32}{n_j t_j}+2^{-59}/b
+            \le 2^{-34}d .
+\]
+This uses \(n_j t_j\ge 2^{40}/d\). On changing one sign, the
+only changed gate in the explicit dilation differs by at most
+\(2\Delta\phi\) in norm. The common suffix is unitary even
+through resets with their fresh work. Hence
+\[
+       2-2\Re G(z,z')=\norm{f(z)-f(z')}^2\le(2^{-33}d)^2 .
+\]
+At the chosen balanced word the possible sums of the angles
+in each slot run from \(n_j\phi_-\) to \(n_j\phi_+\) in
+steps of \(\Delta\phi\). Thus a sum of magnitude at most
+\(\Delta\phi/2\) is possible, including zero spacing.
+Using fourth-order suppression and \(K<2^{18}/\nu\),
+\[
+                   a(z_*)\le K(2^{-35}d)^4\le2^{-117}d^2 .
+\]
+The words are chosen separately at different programs.
+The following construction avoids requiring them to be
+compatible readings of the same data.
+
+\tagline{From neighboring words to all prefixes}
+
+In the proposed implementation, \eqref{eq:wmemory-gram}
+now gives for neighboring words
+\[
+       \norm{F_T(z)-F_T(z')}\le D_1=2^{-33}d+\sqrt{2\eta}.
+\]
+If the changed sign has not been used by time \(t\), the
+prefixes at \(t\) agree. Otherwise it has no further use, so
+the suffix is a common unitary and the same bound \(D_1\)
+holds for the two prefixes. For \(k\) changed signs use a path
+changing them one at a time. Every prefix then has distance
+at most \(kD_1\).
+
+Put \(u_t=F_t(z_*)\) for \(t<T\). At the last time let \(u_T\)
+be \(F_T(z_*)\) projected into \(\ker Q_{\rm out}\) and normalized.
+If \(p\) is its original rejection probability,
+\(p\le2^{-117}d^2+\eta<1\). Thus
+\[
+    \norm{u_T-F_T(z_*)}^2=2-2\sqrt{1-p}\le2p,\qquad
+    \norm{u_T-F_T(z_*)}\le D_2=2^{-58}d+\sqrt{2\eta}.
+\]
+At a step \(t\) and any actual basis word \(z\), take a word
+agreeing with \(z_*\) except that the at most \(h\) controlling
+signs of that step come from \(z\). They have not been read
+before. Its previous prefix is exactly \(u_{t-1}\), and its
+next work vector is \(U_t(z)u_{t-1}\). This proves
+\[
+     \norm{u_t-U_t(z)u_{t-1}}
+       \le hD_1+D_2\le h(2^{-32}d+3\sqrt\eta)
+\]
+for every data word, including at the corrected last step.
+
+\tagline{A trial independent of the color}
+
+Use maximally mixed shared data, tensored with the product
+over programs of their individual normalized private vectors
+\[
+                 \Psi=\sum_{t=0}^T\alpha_t
+                                 \ket{1^t0^{T-t}}u_t .
+\]
+Every adjacency test vanishes. On proper words \(b_1=0\)
+selects only time zero and \(b_T=1\) only the last time.
+The initial pins and final rejections vanish. Condition the
+common mixed data in the basis of the particular row being
+evaluated. Its guarded link selects exactly times \(t-1,t\)
+and has cost
+\[
+             c_t\norm{u_t-U_t(z)u_{t-1}}^2
+               \le c_t h^2(2^{-63}d^2+18\eta) .
+\]
+This proves the stated unpriced estimate. A single physical
+trial suffices to bound the minimum even allowing all malformed
+competitors.
+
+For an additional term \(E\), condition on a full word \(x\)
+in this program's basis. Begin with a full word giving \(z_*\)
+and overwrite just the observed \(k\) data bits by their values
+in \(x\), obtaining \(y\). Because the pairs are disjoint,
+at most \(k\) signs change. The honest private history at \(y\)
+differs from \(\Psi\) in norm by at most \(kD_1+D_2\),
+by orthogonality of the clock times and the prefix estimates.
+The expectation with private state \(\Psi\) agrees between
+\(x\) and \(y\), since \(E\) touches only bits where they agree.
+Applying the triangle inequality after \(\sqrt E\) at \(y\)
+gives the additional estimate. Average over \(x\) and sum the
+actual prices. No extra term in this argument couples two
+different private histories.
+\end{proof}
+
+Theorem~\ref{thm:wmemory-fk} follows by taking \(h=1\),
+\(\eta=0\), and \(c_t=1/[2(T+1)]\), with \(T\ge b/2\).
+This upper persists even if almost the entire price is moved
+to the transitions. The five-level comparison isolates two
+issues for a physical realization. One is the small dependence
+of individual gates on the targets. The other is the ability to
+replace different private trajectories by independent work states
+while ignoring the shared data. The oracle and private-history
+comparisons have separate hypotheses. They leave open designs
+using the target description directly and coupling the private
+registers of multiple programs.
+

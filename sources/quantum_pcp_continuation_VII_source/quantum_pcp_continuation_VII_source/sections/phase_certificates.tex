@@ -1,0 +1,217 @@
+% VII: known verification method, elementary obstruction, and union consequence.
+\section{Commuting phase certificates and their own obstruction}
+\label{sec:phase-certificates}
+
+The block obstruction does not apply to every class with efficiently
+computable Pauli energies. A useful alternative is a stabilizer state
+acted on by one layer of commuting $\pi/8$ Pauli rotations, followed
+by a Clifford. The efficient simulation fact below is known in the
+IQP and shallow-magic literature; see Y.~Zhang and Y.~Zhang,
+\emph{Classical Simulability of Quantum Circuits with Shallow Magic
+Depth}, PRX Quantum \textbf{6}, 010337 (2025),
+\href{https://arxiv.org/abs/2409.13809}{arXiv:2409.13809}, and
+M.~J.~Bremner, B.~Cheng, and Z.~Ji,
+\emph{Instantaneous Quantum Polynomial-Time Sampling and Verifiable
+Quantum Advantage: Stabilizer Scheme and Classical Security},
+PRX Quantum \textbf{6}, 020315 (2025),
+\href{https://arxiv.org/abs/2308.07152}{arXiv:2308.07152}.
+The diagonal hierarchy structure is characterized by
+S.~X.~Cui, D.~Gottesman, and A.~Krishna,
+\emph{Diagonal gates in the Clifford hierarchy},
+Phys. Rev. A \textbf{95}, 012329 (2017),
+\href{https://arxiv.org/abs/1608.06596}{arXiv:1608.06596}.
+We include a direct proof to specify the certificate and its scope.
+
+Let a pure phase certificate on $N$ qubits be
+\[
+ |\Psi\rangle=C D|S\rangle,\qquad
+ D=\prod_{j=1}^m\exp(i k_j\pi Q_j/8),
+\]
+where $C$ is a Clifford, $|S\rangle$ is a stabilizer state,
+$Q_j$ are pairwise commuting Hermitian Paulis, and $k_j$ are
+integers specified modulo $16$. The description gives a Clifford
+circuit or tableau, a stabilizer preparation circuit, and the list
+$(k_j,Q_j)$. Polynomial-size certificates have $N,m$ and all their
+descriptions polynomial in the Hamiltonian input size.
+Let $\mathcal D^{\rm anc}_n$ denote the convex hull of their
+$n$-qubit reductions, permitting any finite ancillary register.
+For the geometric statements below, no bound on that register or
+on the description length is required.
+
+\begin{proposition}[Exact Pauli energy verification]
+\label{prop:phase-verification}
+Given a pure phase certificate and a Hermitian Pauli $P$, its
+expectation can be computed exactly in time polynomial in the
+certificate length. The expectation belongs to
+\[
+ \mathcal A=\{0\}\cup\{\pm2^{-r/2}:r\in\mathbb Z_{\ge0}\}.
+\]
+Consequently any polynomial list of rationally weighted Pauli
+terms has a deterministic polynomial-time energy verifier.
+Discarded ancillas are handled by replacing $P$ with $P\otimes I$.
+\end{proposition}
+\begin{proof}
+First compute the signed Pauli $P'=C^\dagger PC$.
+Because all $Q_j$ commute, one has the exact operator identity
+\begin{equation}\label{eq:phase-clifford-conjugation}
+ D^\dagger P'D
+   =P'\prod_{j:\{Q_j,P'\}=0}\exp(i k_j\pi Q_j/4).
+\end{equation}
+Each factor on the right is a Clifford. Its circuit and global
+phase are computable: a Pauli can be taken to a single $Z$ by a
+Clifford, and the corresponding $\pi/4$ rotation is a phase gate
+with a known scalar. Thus the right side is an explicitly described
+Clifford $V_P$, including its phase.
+The required expectation is the stabilizer overlap
+$\langle S|V_P|S\rangle$. Stabilizer overlap algorithms, or the
+equivalent quadratic-form evaluation of a Clifford circuit
+amplitude, compute it exactly in polynomial time. Tracking the
+phase is essential for its sign.
+
+The magnitude of an overlap between two normalized stabilizer
+states is zero or $2^{-r/2}$ for an integer $0\le r\le N$.
+The expectation is real because $D^\dagger P'D$ is Hermitian,
+so its value is zero or plus or minus that magnitude, regardless
+of the Clifford's global phase. Sums with rational coefficients
+are therefore exactly representable in $\mathbb Q(\sqrt2)$ with
+polynomial bit complexity, and can be compared to rational
+thresholds in polynomial time.
+\end{proof}
+
+This class contains the expander ground states used above: take
+$Q_j=Z_uZ_v$, $k_j=1$, $|S\rangle=|+\rangle^{\otimes n}$,
+and $C=I$. It also contains the fixed single-qubit magic factors
+used in the Clifford--$H$ certificate bound from Volume~VI.
+It is an alternative class, not a literal superset of all
+Clifford-product states with arbitrary continuous block states.
+A literal enlargement is obtained by taking their union.
+
+The direct condition used in the proof is
+$V^\dagger P V\in\mathrm{Clifford}$ for every Pauli $P$.
+It should not be replaced without qualification by an assertion
+about arbitrary output states $V|S\rangle$ with
+$V\in\mathcal C_3$. The third hierarchy level is not in general
+closed under inverse; see Z.~He, L.~Robitaille, and X.~Tan,
+\emph{Characterization of Permutation Gates in the Third Level of
+the Clifford Hierarchy}, TQC~2026, Article~2,
+\href{https://doi.org/10.4230/LIPIcs.TQC.2026.2}{doi:10.4230/LIPIcs.TQC.2026.2},
+Theorem~42. The explicit commuting phase class above has both
+conjugation orientations under control.
+
+\subsection{A one-qubit obstruction stable under all ancillas}
+
+\begin{proposition}[Discrete-coordinate energy gap]
+\label{prop:phase-tetrahedral-gap}
+Put
+\[
+ L_T=\frac{I-X}{2}+\frac{I-Y}{2}+\frac{I-Z}{2},\qquad
+ g_T=\frac{3-\sqrt3}{2},\qquad
+ d_T=\frac{\sqrt3-1-1/\sqrt2}{2}>0.
+\]
+Its true ground energy is $g_T$. For every one-qubit reduction of
+a pure phase certificate, and every convex mixture or limit of
+such reductions,
+\[
+ \operatorname{Tr}(\rho L_T)\ge g_T+d_T
+     =\frac{2-1/\sqrt2}{2}.
+\]
+Thus $n$ independent copies of this one-qubit objective have an
+energy penalty at least $nd_T$ throughout
+$\mathcal D^{\rm anc}_n$, regardless of the ancillary dimension.
+\end{proposition}
+\begin{proof}
+For each pure global phase certificate, the Bloch coordinates
+$x,y,z$ of a one-qubit marginal lie in $\mathcal A$ and satisfy
+$x^2+y^2+z^2\le1$. We claim
+\[
+ x+y+z\le1+1/\sqrt2.
+\]
+It suffices to bound the sum of their absolute values. If one
+coordinate has magnitude one, the other two vanish. Otherwise
+all are at most $1/\sqrt2$. If two attain $1/\sqrt2$, the third
+vanishes. If exactly one attains it, the other two are at most
+$1/2$. If none does, all three are at most $1/2$.
+These cases prove the stated bound.
+The ground state of $L_T$ has Bloch vector
+$(1,1,1)/\sqrt3$, giving energy $g_T$. Substituting the bound on
+$x+y+z$ gives the claimed gap, which is positive since
+$(1+1/\sqrt2)^2=3/2+\sqrt2<3$.
+The energy inequality is linear, so it survives convex mixing
+and limits even though the individual coordinates of a mixture
+need not remain in the discrete set $\mathcal A$.
+The same marginal argument applies to every physical qubit of a
+larger certificate, proving the tensor-sum statement without
+assuming any closure under partial trace.
+\end{proof}
+
+The geometric obstruction in this proposition applies more
+broadly to any state $V|S\rangle$ satisfying the direct Heisenberg
+condition $V^\dagger P V\in\mathrm{Clifford}$ for all Paulis.
+That is the orientation $V^\dagger\in\mathcal C_3$ under the
+usual hierarchy definition. This observation does not supply an
+efficient description or verifier for an arbitrary such $V$.
+
+\subsection{The convex union still has a fixed gap}
+
+The two obstructions can be combined because both were proved in
+the presence of unrestricted spectator ancillas. Let $G$ be a
+sufficiently large cubic Morgenstern graph from the preceding
+section, and define the unweighted sum of its $8n$ Pauli checks by
+\[
+ T_G=\sum_{v,J}\frac{I-P_{v,J}}2
+     =2\sqrt2\,H_G+n(4-\sqrt2)I.
+\]
+On a disjoint second register take $n$ tetrahedral objectives, and
+put
+\[
+ J_G^{(3)}=T_G+\sum_{i=1}^n L_T^{(i)}.
+\]
+There are $11n$ equal-weight checks, and the true ground energy is
+\[
+ E_0(J_G^{(3)})=n(4-\sqrt2+g_T).
+\]
+For $s=o(n)$, sufficiently large graphs satisfy the raw-parent
+penalty
+\[
+ \delta_3=\frac{2^{-116}}{20L_3},\qquad L_3=73+48\sqrt2,
+\]
+per physical vertex for every block certificate.
+Thus $T_G$ has an excess of at least $2\sqrt2\,\delta_3n$ on
+such certificates. The tetrahedral proposition gives an excess
+$nd_T$ on the second register for every pure phase certificate.
+In either case the other register's energy is at least its true
+ground energy. Therefore
+\begin{equation}\label{eq:union-energy-obstruction}
+ \inf_{\rho\in\operatorname{conv}
+    (\mathcal C^{\rm anc}_{2n,s}\cup\mathcal D^{\rm anc}_{2n})}
+ \operatorname{Tr}(\rho J_G^{(3)})
+ \ge n(4-\sqrt2+g_T)
+          +n\min\{2\sqrt2\,\delta_3,d_T\}.
+\end{equation}
+The same holds for the closed convex hull.
+The normalized Hamiltonian
+$\overline J_G^{(3)}=J_G^{(3)}/(11n)$ has
+\[
+ E_0(\overline J_G^{(3)})
+     =\frac{4-\sqrt2+g_T}{11}
+     =\frac{11-2\sqrt2-\sqrt3}{22},
+\]
+and its guaranteed multiplicative penalty is
+\[
+ \frac{E_{\rm union}(\overline J_G^{(3)})}
+      {E_0(\overline J_G^{(3)})}
+ \ge1+\frac{\min\{2\sqrt2\,\delta_3,d_T\}}
+                  {4-\sqrt2+g_T}>1.
+\]
+All terms are at most four-local with rational equal weights,
+bounded occurrence, and bounded anticommutation degree.
+
+The underlying elementary principle applies to any finite union:
+if class $j$ has a positive gap on a disjoint Hamiltonian factor,
+and that gap is valid with arbitrary spectators, then the sum of
+the factors has at least the smallest such gap on the convex hull
+of the union. This does not cover circuits that interleave or
+otherwise combine the two classes within one state preparation.
+No claim about such a hybrid class, or about all efficiently
+verifiable quantum states, follows from
+\eqref{eq:union-energy-obstruction}.

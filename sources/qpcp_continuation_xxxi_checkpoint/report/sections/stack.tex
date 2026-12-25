@@ -1,0 +1,66 @@
+\section{The physical list and its legal sectors}\label{sec:stack}
+
+Use \(t\) roots. Each is a separate \(w\)-wire instance with four unary clock bits. At level \(i\), for each block and each aligned consecutive group of \(M2^i\) roots, allocate a pool of \(s\) child slots. There are \(P\) pools per level. The potential owners of that pool are its \(2M\) roots at level one. At a later level they are the slots of the two previous pools corresponding to the two aligned subgroups at the parent block. Thus \(a_1=2M\) and \(a_i=2s\) for \(i>1\). Both children of a block have specified pools. Visiting a child in a different slot does not change the pool of any subsequent visit.
+
+\subsection{Labels, comparisons and ordinary gates}
+The unary word of value \(z\) has \(z\) initial ones, with permanent sentinels one on the left and zero on the right. Read \(z\) by bits \(z,z+1\) equal to \(1,0\). A move flipping bit \(z\) requires bits \(z-1,z+1\) equal to \(1,0\). Forbid every adjacent \(01\). Use price \(\theta_1\) for root format and \(\theta_i\) for pool format.
+
+A child \(j\) has two mode bits (vacant, reserved, busy, ordinary), occupancy \(o_j\) computed as nonvacancy from the same two bits, assignment bits \(x_{jv}\) for every potential owner \(v\), an orientation \(\sigma\), a unary clock of length \(\ell_i=4\) except \(\ell_m=B\), and a bit \(\lambda\) above the bottom. Give each child \(D_i\) data qubits in sorted block wire order padded at the end, and \(D_i\) reserve qubits. Each pool has its own unary population \(\nu\) of length \(s\). Include one local rejection per slot for any of the following violations. Vacancy requires \(\sigma=0\). Nonordinary modes require the first clock bit zero and \(\lambda=0\) if present. A zero \(\lambda\) requires a zero first bit also in ordinary mode.
+
+A root is enabled. A parent slot is enabled only in ordinary mode with \(\sigma=0,\lambda=1\). Its child number \(b\in\{1,2\}\) is visited between even waits \(2b-2\) and \(2b\). Check
+\[
+ \sum_v x_{jv}=o_j,\qquad
+ \sum_j x_{jv}=\mathbf 1_{\{v\ {\rm enabled\ at}\ 2b-1\}},\qquad
+ \sum_j o_j=\sum_l\nu_l .
+\]
+For every equality of two lists of Boolean indicators of sizes \(c,c'\) print all singletons of weight one, within-side pair products of weight two, and \(I-YZ\) of weight two for each opposite pair. Before the common price the result is the square of the difference plus \(2cc'I\), with literal mass \((c+c')^2\) and \(C_{c+c'}\) occurrences, \(C_z=z+\binom z2\). This works for empty sides. No collective equality is one site.
+
+An ordinary edge joining slices with vector coefficients \(z,z'\), nominal positive amplitudes \(\alpha,\alpha'\), and gate \(U\), uses the projection
+\[
+ \frac{\norm{\alpha' U z-\alpha z'}^2}{\alpha^2+(\alpha')^2}
+\]
+in quadratic form notation. It is zero outside the two slices. Every unmentioned payload is retained. Both endpoints of an ordinary slot have clock zero, \(\lambda=0\) if present, and nominal amplitude \(\sqrt{d_i}\), with \(\sigma=0,1\) respectively. Require ordinary mode on all ordinary edges.
+\begin{itemize}[leftmargin=*]
+\item At the bottom, increment from zero to \(B\) in orientation zero, applying the block gates on the sorted data. Turn at last bit one and decrement back to zero in orientation one. The turn and returns are identities. All interior amplitudes are one. All \(2B+1\) prices are one.
+\item Above the bottom, use a connector at each orientation flipping \(\lambda\) with first clock bit zero. The \(\lambda=1\) states have amplitude \(\sqrt{d_{i+1}}\). Forward steps between even waits are child visits as specified below. Turn at \(\lambda=1\) and fourth bit one, then return with four unary moves guarded by \(\sigma=1,\lambda=1\). These seven ordinary edges apply identity at price \(b_{i+1}\).
+\item A root has three even waits with amplitude \(\sqrt{d_1}\) and no return. Charge each of its \(a\) initialization checks at zero and the output rejection at four at price \(\tau\).
+\end{itemize}
+
+For each \(v,j\) reserve \(j\) by moving the enabled parent between the appropriate even wait and its odd position, using the neighbor rule on bit \(2b-1\) on the entry side and \(2b\) on the exit side. On the even side \(j\) is vacant with \(x_{jv}=0,\sigma=0\). On the odd side it is reserved with \(x_{jv}=1\) and orientation the side, zero for entry. Require its first clock bit zero and \(\lambda=0\) when present. The reservation has nominal squared amplitude \(d_i\). For each \(l=0,\ldots,s-1\) require \(\nu_l=1,\nu_{l+2}=0\), and flip \(\nu_{l+1}\) from zero to one on the more occupied side. Use the effect
+\[
+                \tfrac12\norm{z'-z/\sqrt{s-l}}^2
+\]
+at price \(b_i\), with \(z'\) on the more occupied side. Its norm is at most one. Per \(v\) and side also reject the corresponding enabled wait together with \(\nu_s=1\) at \(b_i\). This is a genuine cost if all children are occupied.
+
+\subsection{A network with a uniform availability guarantee}
+Call level \(i\) wide if \(d_i\ge s^6\). In each wide pool put \(4p\) copies of the following network with the \emph{same} external owners and children. Number each set of external ports from zero. Layers \(0,J\) are those ports. The two internal layers at distance \(k\) from their nearer end, \(1\le k\le p-1\), each have vertices
+\[
+                    (b,c),\qquad 0\le b<2^{p-k},\quad c\in\{0,1\}^k .
+\]
+On the first half replace \(b\) by \(\lfloor b/2\rfloor\) and append a bit to \(c\), starting from \(b=v,\ c=\varnothing\). Use the reverse construction from \(j\) on the second half. At the center join every left vertex to both right vertices with identical \(c\) in the same copy. Include padded internal vertices and edges. There are \(H_i=4p\,2^{p-1}\) routes per pair, each of length \(n_i=J\), specified by the copy and the full color string. At a thin level use the complete bipartite graph with \(H_i=n_i=1\). There are \(U_i=a_i s H_i\) routes.
+
+Give each internal vertex an occupancy bit and \(D_i\) data and \(D_i\) reserve bits. Each edge has a ten-label marker (off, start, seven interiors, end) on four bits and a private \(D_i\)-bit bank. Put Lemma~\ref{lem:spin} on the active labels, both scales identity, at price \(b_i\). Raise the price of the zero-bank pins to \(\theta_i\) including off, leaving the all-one middle pins at \(b_i\). For the first edge exchange the owner's named wires with the target's data, using the target's reserves in place of unnamed positions of the owner. A direct edge uses the child as target. All subsequent edges exchange the full two port data arrays. There is one exchange per physical edge, however many routes use it.
+
+\subsection{Reservations with bounded-size moves}
+For each full route from \(v\) to \(j\) give a separate bit to each stage in the sequence
+\begin{equation}
+ L_1,\ldots,L_p,\quad E_1,\ldots,E_{n_i},\quad R_p,\ldots,R_1 .
+ \label{eq:routes}
+\end{equation}
+At \(L_k,R_k\) hold the pairs of internal vertices at distances \(1,\ldots,k-1\) from the ends, none on thin levels. At \(E_z\) hold all internal vertices and designate edge \(z\) active. No other stage designates an edge. Even routes sharing their current occupied prefix have distinct bits. The nominal squared profile is \(d_i\) at each \(L,R\) position and both canonical endpoints of each \(E\) stage, before the route factor \(1/H_i\). Only the current position of a root contributes this profile. Its dormant ancestors contribute no further factor.
+
+At \(\theta_i\) require that the sum of stages for each child is its busy indicator, the sum holding a vertex is its occupancy, and the sum designating an edge is its nonoff indicator. Use the full square prescription. Reject each stage bit together with \(x_{jv}=0\). A busy child cannot host any descendants.
+
+Connect the reserved endpoint to \(L_1\) and the ordinary endpoint to \(R_1\), at both orientations, retaining \(\sigma\). Require \(x_{jv}=1\), first clock bit zero and \(\lambda=0\) if present. Change the nonbusy mode to busy and the specific stage bit from zero to one. At \(b_i\) use \(\tfrac12\norm{z'-z/\sqrt{H_i}}^2\) with \(z'\) busy. For consecutive stages use \(\tfrac12\norm{z'-z}^2\) at \(b_i\) in busy mode. Transfer their one and change the at most two occupancy bits being acquired from zero to one or released from one to zero. In the displayed direction leave an \(E_z\) at end and turn its marker off, and enter an \(E_z\) by changing off to start. The active exchange fills in the trajectory between start and end. All these narrow effects are zero outside the stated slices. Reverse visits follow the reverse trajectory.
+
+\begin{lemma}[Legal sectors and available routes]\label{lem:avail}
+Let \(H\) be this native sum, with scalar \(Z\) from the squares and banks. Then \(H-ZI\succeq0\). On the ten-label markers the simultaneous format-pass span reduces the sum. Its orthogonal complement costs at least \(u\) above the scalar. Given any legal exterior assignment of other roots, an available owner and an unassigned child in a required pool, the number \(f\) of fully available routes satisfies \(H_i/2\le f\le H_i\).
+\end{lemma}
+\begin{proof}
+Every group has nonnegative excess separately, including the exchanges before zero pins. The format equations are partial injections. They specify which child has each owner at an odd wait. Tracing an occupied child upward reaches a unique root. A busy child has one route stage tied to its actual owner. Each occupied vertex and each active marker belongs to exactly one such stage.
+
+The unary rules change a legal clock at the unique indicated boundary. Only vacant and reserved modes change occupancy, neither with descendants or stages. Population changes at its unique boundary. At the two outer connections no vertices are held. Each subsequent acquisition tests its new bits free. On release those bits are held by this very stage. During an active exchange the active set is unchanged. Changes between active edges keep all vertices and each new edge must have been off. A thin edge is uniquely specified by its endpoints. These observations verify the moves in both directions, including the situation in which a proposed new vertex is blocked. Other stages with the same prefix cannot move this specified bit. The legal span is invariant and Hermiticity gives reduction. Every illegal label violates at least one discrete format test of price at least \(u\).
+
+At distance \(k\) on the input side a collision can arise only from a member of the group with the same quotient \(\lfloor v/2^k\rfloor\). Across \emph{all} copies there are at most \(2^k\) such owners and each holds at most one vertex there. This includes prefixes grown from either end. A uniform route chooses uniformly among \(4p\,2^k\) possible vertices there. Use child indices on the other side. A union bound over \(2(p-1)\) layers gives blocking probability at most \(2(p-1)/(4p)<1/2\). The bound also holds for a partial reservation. On a thin level the only route is available.
+\end{proof}
+

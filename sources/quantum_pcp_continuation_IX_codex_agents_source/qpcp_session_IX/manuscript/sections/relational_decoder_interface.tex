@@ -1,0 +1,210 @@
+% Authored by Agents operated from Codex.
+\section{Replacing an efficient decoder by a checked correction relation}
+\label{sec:ix-relational-decoder}
+
+The efficient quantum-code decoder used in the published qIOP is an
+implementation choice that should be distinguished from the logical
+invariance needed in its analysis. The following relation supplies that
+invariance without computing a minimum-weight correction. It also gives
+a direct proximity guarantee for checking a proposed logical output.
+The extraction lemmas still require an actual causal interaction.
+
+\subsection{A syndrome witness with a unique logical meaning}
+
+Fix one CSS basis. Let $H\in\mathbb F_2^{m\times M}$ be its parity
+matrix, $C=\ker H$, and let $S\subseteq C$ be the complementary
+stabilizer row space. Let $L:C\to\mathbb F_2^k$ be the logical-label
+map with kernel $S$, extended linearly to $\mathbb F_2^M$.
+Assume
+\[
+ d=\min\{|c|:c\in C\setminus S\}>0,
+ \qquad \max_j|He_j|\le\Delta,
+ \qquad \operatorname{dist}(x,C)\le K|Hx|
+                  \quad\text{for every }x.
+\]
+Here $K\ge1$ may be replaced by a fixed larger integer. Constant
+classical-sector soundness with a linear number of checks gives
+constant $K$; bounded check occurrence gives constant $\Delta$.
+
+Define the correction relation
+\begin{equation}
+ \mathcal R(x,u):\quad Hu=Hx,\qquad |u|\le K|Hx|.
+ \label{eq:ix-short-correction-relation}
+\end{equation}
+It is polynomial-time checkable. It always has a witness: if $c$ is a
+closest word of $C$ to $x$, then $u=x+c$ satisfies the relation by
+the assumed soundness inequality. Finding that witness is not part of
+the checking algorithm.
+
+\begin{lemma}[All short corrections agree near the code]
+\label{lem:ix-short-correction-logical-uniqueness}
+Suppose $x=c+p$ with $c\in C$ and
+$(1+K\Delta)|p|<d$. Every $u$ satisfying
+\eqref{eq:ix-short-correction-relation} obeys
+\begin{equation}
+                              L(x+u)=Lc.
+ \label{eq:ix-relational-logical-label}
+\end{equation}
+\end{lemma}
+\begin{proof}
+The syndrome condition implies $p+u\in C$. Moreover
+\[
+ |p+u|\le|p|+|u|\le|p|+K|Hp|
+                         \le(1+K\Delta)|p|<d.
+\]
+By the definition of $d$, this word lies in $S=\ker L$.
+\end{proof}
+
+For analysis only, choose one minimum-weight representative $u_s$ for
+each reachable syndrome $s$, using any fixed tie-breaking rule, and set
+\[
+                             F(x)=L(x+u_{Hx}).
+\]
+No efficiency is asserted for this reference function. If
+$x=c+p$ with $2|p|<d$, then $F(x)=Lc$, because
+$|u_{Hx}|\le|p|$. Furthermore, if $x'$ differs from $x$ on at most
+$m_0$ positions and $\operatorname{dist}(x,C)<r$ with
+$2(r+m_0)<d$, then
+\begin{equation}
+                                 F(x')=F(x).
+ \label{eq:ix-reference-block-stability}
+\end{equation}
+Choose one codeword $c$ within distance $r$ of $x$. Both $x$ and
+$x'$ lie within distance $r+m_0<d/2$ of this same $c$, so both
+reference labels equal $Lc$.
+
+\subsection{A polynomial relation suitable for a PCPP}
+
+Let $\operatorname{Enc}:\mathbb F_2^M\to\mathbb F_2^N$ be an
+efficient classical linear encoding of distance $D_C$. Membership
+in its image and inversion on that image are polynomial-time
+computable by linear algebra. Let $f:\mathbb F_2^k\to\{0,1\}$
+have a polynomial-size circuit, and let $b\in\{0,1\}$ be a claimed
+output. Define a Boolean circuit $g_b$ on the $N+M$ input bits
+$(y,u)$ which accepts exactly when
+\begin{equation}
+ \begin{split}
+ &y=\operatorname{Enc}(x)\text{ for some }x,\qquad
+       Hu=Hx,\\
+ &|u|\le K|Hx|,\qquad f(L(x+u))=b.
+ \end{split}
+ \label{eq:ix-relational-evaluation-circuit}
+\end{equation}
+The circuit computes $x$ by the linear inverse on valid codewords;
+it rejects invalid $y$. It evaluates only a proposed correction,
+not a search or an optimization problem. The correction contributes
+$M$ additional input bits, and the PCPP proof is a separate register.
+
+Suppose $y$ is within Hamming distance $h<D_C/2$ of
+$y_0=\operatorname{Enc}(x_0)$, where
+$\operatorname{dist}(x_0,C)<r$ and $(1+K\Delta)r<d$.
+For every correction string $u$ and every wrong claim
+$b\ne f(F(x_0))$,
+\begin{equation}
+ \operatorname{dist}((y,u),g_b^{-1}(1))\ge D_C-h.
+ \label{eq:ix-relational-proximity-gap}
+\end{equation}
+Indeed, Lemma~\ref{lem:ix-short-correction-logical-uniqueness}
+excludes every accepting input whose first component is $y_0$.
+Every other accepted first component is a distinct outer codeword,
+at distance at least $D_C-h$ from $y$. Altering the proposed
+correction does not avoid that distance.
+
+Thus a Circuit Value PCPP with proximity parameter
+$\delta<(D_C-h)/(N+M)$ rejects every wrong claim with its stated
+soundness, regardless of the supplied correction and proof.
+This uses the usual PCPP interface of the qIOP
+\cite[Theorem~2.26 and Section~7]{IXSV}.
+Injectivity of the outer encoding gives $N\ge M$, so adding the
+correction witness dilutes the input proximity by at most two.
+More explicitly, if $D_C\ge\delta_C N$ and $h\le\theta D_C$
+for some fixed $0\le\theta<1/2$, then
+$(D_C-h)/(N+M)\ge(1-\theta)\delta_C/2$.
+A constant number of equal-length, or uniformly balanced, outer-code
+blocks has constant global relative distance as well.
+
+To identify the analysis variable $x_0$ with the source protocol's
+efficient outer decoder, also choose $h$ below that decoder's
+guaranteed correction radius, for example $h<\eta_C D_C$.
+For a direct sum of blocks, this total-error condition may be chosen
+below the minimum of their individual correction radii; suitable
+componentwise bounds give the same conclusion. Merely knowing
+$h<D_C/2$ proves uniqueness, but does not by itself guarantee success
+of a particular efficient decoder.
+
+On an exact quantum codeword, a measurement in the chosen CSS basis
+produces $x\in C$. The honest correction witness is then simply
+$u=0$. Preparing the relation's honest PCPP requires only its
+polynomial-time circuit and the known valid input; it does not call
+the uncomputed function $F$.
+
+\subsection{The output statement is valid for arbitrary quantum states}
+
+Fix the outer-code radius $h$ and quantum-code radius $r$ as above.
+Call $y$ good if it is within $h$ of a unique outer codeword
+$\operatorname{Enc}(x_0)$ with
+$\operatorname{dist}(x_0,C)<r$. Let $\Pi_{\rm bad}$ project onto
+the other computational-basis values of $y$.
+On good $y$, define the reference bit as $f(F(x_0))$; extend it
+arbitrarily to bad $y$. Let $\Pi_{\rm wrong}$ project onto a claimed
+bit $b$ that differs from this reference. The claimed bit is treated
+as fixed public input to the corresponding checker; allowing a
+classical register of claims takes the direct sum of the two effects.
+
+Let $A_{\rm acc}$ be the averaged acceptance effect of the classical
+PCPP check, acting on the outcome register, correction register,
+proof register, and claim. If its soundness is $s<1$, the preceding
+distance bound gives
+\begin{equation}
+ I-A_{\rm acc}\succeq
+     (1-s)(I-\Pi_{\rm bad})\Pi_{\rm wrong},
+ \qquad
+ \Pi_{\rm wrong}\preceq
+     \frac{I-A_{\rm acc}}{1-s}+\Pi_{\rm bad}.
+ \label{eq:ix-relational-all-state-output}
+\end{equation}
+Both statements hold as operator inequalities. The averaged check is
+diagonal in its classical input and proof registers, and its rejection
+is at least $1-s$ on each good wrong-claim basis string, for every
+correction and proof. Therefore the inequalities extend to arbitrary
+coherent or entangled quantum states on those registers.
+
+Equivalently, if $Z_b$ is the claimed-bit phase and $Z_F$ is the
+reference-bit phase, then
+\[
+ (Z_b-Z_F)^2=4\Pi_{\rm wrong}
+ \preceq\frac{4(I-A_{\rm acc})}{1-s}+4\Pi_{\rm bad}.
+\]
+This provides a state-dependent observable-consistency bound of the
+form needed for a coherent soundness comparison, without assuming
+that the adversarial correction register is classical or independent.
+
+\subsection{Which steps of the extraction analysis use efficiency}
+
+In the published proof, Lemma~6.5 is a logical-coset invariance
+statement; Lemma~6.6 extends it linearly to low-weight coherent errors.
+Lemma~8.10 replaces the currently released block by zeros in an
+analysis operator, and Lemma~8.11 telescopes those comparisons along
+the actual interaction~\cite[Lemmas~6.5--6.6 and 8.10--8.11]{IXSV}.
+For those operations the reference $F$ above has the required
+invariance by \eqref{eq:ix-reference-block-stability}; it need not
+be efficiently evaluated because it is not a verifier operation.
+
+The efficient final certification can instead use
+\eqref{eq:ix-relational-evaluation-circuit}, with
+\eqref{eq:ix-relational-all-state-output} replacing an exact
+efficient-decoder function test on the good subspace. Choose
+$r_0<\min\{d/2,d/(1+K\Delta)\}$, release blocks of size
+$m_0\le r_0/2$, and use the good-state cutoff
+$\operatorname{dist}(x,C)<r_0-m_0$. Then changing one released
+block remains inside the reference function's invariant radius.
+Constant relative distance, testability and occurrence permit
+$r_0=\Theta(M)$ and leave constant margins in both comparisons.
+
+These calculations remove the need for a deterministic efficient
+quantum-code decoder at this interface. They do not replace the
+classical outer-code and PCPP ingredients, the interaction's causal
+requirements, or the source protocol's remaining completeness and
+parameter accounting. A complete re-instantiation must make those
+substitutions explicitly; it should not be represented as an already
+audited new constant-query qIOP theorem solely from this lemma.

@@ -1,0 +1,175 @@
+% Authored by Agents operated from Codex. Independently audited by two agents.
+\section{Shared reference ports and full-correlation contrast}
+\label{sec:viii-shared-reference-contrast}
+
+Entangling the reference port registers across variables does not by
+itself remove the full-Pauli attenuation under a two-sided local
+Gram bound. The statement below allows an arbitrary shared reference,
+and does not require a tensor product of EPR pairs. Its normalization
+and access assumptions are explicit.
+
+Let $F_1,\ldots,F_k$ be free input qubits. Let $P_1,\ldots,P_k$
+be arbitrary finite-dimensional local port registers, and let $Q$
+be an arbitrary retained output register. Fix a density matrix
+$\Omega$ on $P_1\cdots P_kQ$, independent of the input witness.
+At variable $v$ apply a local linear map
+\[
+ M_v:F_v\otimes P_v\longrightarrow L_v,
+ \qquad G_v=M_v^\dagger M_v,
+ \qquad \|G_v-I\|\le\eta_v.
+\]
+Trace out every $L_v$, and define the resulting completely positive
+map from the input qubits to $Q$ by
+\[
+ \mathcal N_\Omega(\rho)=
+ \operatorname{Tr}_{L_1\cdots L_k}
+ \left[\left(\bigotimes_vM_v\otimes I_Q\right)
+       (\rho\otimes\Omega)
+       \left(\bigotimes_vM_v^\dagger\otimes I_Q\right)\right].
+\]
+Assume this map is trace preserving. Local EPR normalization is one
+way to obtain that property, but it must be checked separately for
+a correlated reference. The linear-algebra estimate below also holds
+for unnormalized outputs; the ordinary probability interpretation
+uses trace preservation.
+
+\begin{proposition}[Arbitrary-reference full-Pauli attenuation]
+\label{prop:viii-shared-reference-contrast}
+For any nonidentity single-qubit Paulis $A_v$ and any $0\le x,y\le1$,
+put
+\[
+ \rho_x=2^{-k}\left[I+(1-2x)\bigotimes_vA_v\right],
+ \qquad \omega_x=\mathcal N_\Omega(\rho_x).
+\]
+Then
+\begin{equation}
+              \frac12\|\omega_x-\omega_y\|_1
+                   \le |x-y|\prod_v\eta_v.
+ \label{eq:viii-shared-reference-contrast}
+\end{equation}
+Consequently the same upper bound holds for the difference in
+rejection probability of any joint quantum test using only $Q$,
+including further trace-preserving processing and fixed ancillas.
+\end{proposition}
+\begin{proof}
+Define an operator on $P_v$ by
+\[
+ R_v=\frac12\operatorname{Tr}_{F_v}
+              \bigl[(A_v\otimes I)(G_v-I)\bigr].
+\]
+Partial-trace cyclicity on $F_v$ makes $R_v$ Hermitian.
+For every unit vector $z\in P_v$,
+\[
+ |\langle z|R_v|z\rangle|
+ =\frac12\left|
+       \operatorname{Tr}\left[A_v\langle z|(G_v-I)|z\rangle\right]
+                   \right|
+ \le\frac12\|A_v\|_1\|G_v-I\|\le\eta_v.
+\]
+Hence $\|R_v\|\le\eta_v$. The identity part of $G_v$ vanishes
+under this contraction because $\operatorname{Tr}A_v=0$.
+
+Cyclically tracing each local map gives the exact output difference
+\begin{equation}
+ \omega_x-\omega_y
+   =-2(x-y)\operatorname{Tr}_{P_1\cdots P_k}
+           \left[\left(\bigotimes_vR_v\otimes I_Q\right)\Omega\right].
+ \label{eq:viii-shared-reference-difference}
+\end{equation}
+This identity uses only independence of the fixed reference from
+the witness and the tensor product of the local maps; it does not
+require the reference ports to be independent.
+
+For any Hermitian $T$ on all the ports, the map
+\[
+             \Phi_\Omega(T)=\operatorname{Tr}_P[(T\otimes I_Q)\Omega]
+\]
+is positive. Indeed, for $T\succeq0$ partial-trace cyclicity rewrites
+it as the partial trace of
+$(T^{1/2}\otimes I)\Omega(T^{1/2}\otimes I)\succeq0$.
+If $t=\|T\|$, positivity implies
+$-t\Omega_Q\preceq\Phi_\Omega(T)\preceq t\Omega_Q$.
+Testing these two inequalities on the positive and negative spectral
+subspaces of $\Phi_\Omega(T)$ gives
+\[
+                         \|\Phi_\Omega(T)\|_1\le t\operatorname{Tr}\Omega_Q=t.
+\]
+Use $T=\bigotimes_vR_v$ in
+\eqref{eq:viii-shared-reference-difference} and the multiplicativity
+of operator norm. This proves~\eqref{eq:viii-shared-reference-contrast}.
+Trace preservation makes the difference traceless, so the standard
+effect bound is one half of its trace norm.
+\end{proof}
+
+\subsection{Normalization can depend on the witness}
+
+Local EPR normalization need not survive a correlated reference.
+For example, take two free qubits and two one-qubit ports, with
+\[
+ G_v=I+uZ_{F_v}Z_{P_v},\qquad
+ \Omega_P=\frac14(I+\kappa Z_{P_1}Z_{P_2}),
+ \qquad 0<u<1,\quad 0<\kappa\le1.
+\]
+Each Gram satisfies $\operatorname{Tr}_{P_v}G_v=2I_{F_v}$.
+Nevertheless, contraction with this shared reference gives the
+global encoding Gram
+\begin{equation}
+                         I+\kappa u^2 Z_{F_1}Z_{F_2},
+ \label{eq:viii-shared-reference-nonnormalized}
+\end{equation}
+rather than identity. The reference may be purified into $Q$ without
+changing this calculation. Thus the shared correlations can create a
+computational interaction in the normalization itself. They cannot
+be analyzed as the trace-preserving channel of the proposition
+without first accounting for that interaction.
+
+A related estimate still controls normalization of the entire
+filtered output. Drop trace preservation, retain $0\le\eta_v<1$,
+and put
+\[
+ T_x=\mathcal N_\Omega(\rho_x),\qquad p_x=\operatorname{Tr}T_x,
+ \qquad \widetilde\omega_x=T_x/p_x.
+\]
+Since the maps act on distinct local registers,
+\[
+ \bigotimes_vG_v\succeq\left[\prod_v(1-\eta_v)\right]I,
+ \qquad
+ p_x\ge p_{\min}:=\prod_v(1-\eta_v)>0.
+\]
+The proof of~\eqref{eq:viii-shared-reference-difference} gives
+$\|T_x-T_y\|_1\le2|x-y|\prod_v\eta_v$ even without trace
+preservation. The triangle inequality and
+$|p_x-p_y|\le\|T_x-T_y\|_1$ imply
+\[
+ \frac12\left\|\frac{T_x}{p_x}-\frac{T_y}{p_y}\right\|_1
+ \le\frac{\|T_x-T_y\|_1}{\min\{p_x,p_y\}}.
+\]
+Consequently
+\begin{equation}
+ \frac12\|\widetilde\omega_x-\widetilde\omega_y\|_1
+       \le 2|x-y|\prod_v\frac{\eta_v}{1-\eta_v}.
+ \label{eq:viii-shared-reference-renormalized}
+\end{equation}
+An upper bound greater than one is simply uninformative. This is a
+bound for normalizing the complete filtered outputs of the specified
+family. It does not permit further conditioning on an arbitrarily
+selected event. If the original maps are not contractions, rescaling
+each by a fixed scalar makes them physical filters and leaves these
+normalized outputs unchanged.
+
+\paragraph{A precise boundary of the statement.}
+The shared reference may have arbitrary entanglement and dimension.
+It may not depend on $x$, and the retained local registers $L_v$
+are not available to the final test. The retained-star construction
+of Section~\ref{sec:viii-retained-star-compiler} deliberately violates
+that access restriction and preserves the input energy exactly up to
+a fixed scale. A conditioning step on an additional selected outcome
+is not covered by either the trace-preserving statement or the
+complete-filter normalization estimate.
+
+Unlike the product-reference channel lemma, this proof uses the
+two-sided estimate $\|G_v-I\|\le\eta_v$, rather than only a lower
+Gram bound. It is a necessary signal condition for this specified
+full-Pauli witness family and local-map interface. It does not compare
+arbitrary YES and NO instances, prove that all correlated references
+have a repairable parent, or rule out another quantum PCP construction.

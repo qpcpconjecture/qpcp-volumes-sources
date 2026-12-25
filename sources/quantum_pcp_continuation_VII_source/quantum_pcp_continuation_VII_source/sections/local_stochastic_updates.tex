@@ -1,0 +1,163 @@
+\section{Local stochasticity from monotone local correction updates}
+\label{sec:local-stochastic-updates}
+
+A stochastic fault assumption is different from an energetic assumption. Nothing in this section infers local-stochastic noise from an arbitrary low-energy state. Instead, the input is a random fault set already satisfying a local-stochastic bound, and the conclusion describes a class of local correction algorithms. The connected-witness counting mechanism follows the established dense-component/percolation approach to decoding~\cite{FGLrandom}; the useful point here is that strict local weight decrease supplies the needed witness density without a constant bound on the number of rounds.
+
+A random set $F$ in a finite vertex set is \emph{$p$-local stochastic} if
+\[
+ \Pr[T\subseteq F]\le p^{|T|}
+ \quad\text{for every fixed set }T.
+\]
+No independence between the faults is required.
+
+\begin{lemma}[Counting dense connected witnesses]
+\label{lem:dense-connected-witnesses}
+Let $\Gamma$ be a finite graph of maximum degree at most $\Delta$, and put $\Delta_* =\max\{2,\Delta\}$. Suppose that for every realization of a $p$-local-stochastic fault set $F$, an output set $Y$ admits a set $W\supseteq Y$ such that every connected component $C$ of $\Gamma[W]$ satisfies
+\begin{equation}
+ |C|\le K|C\cap F|,
+ \qquad K\ge1.
+ \label{eq:connected-witness-density}
+\end{equation}
+Then $Y$ is $p'$-local stochastic, where the explicit conservative choice
+\begin{equation}
+ p'=\min\{1,16\Delta_*^2p^{1/K}\}
+ \label{eq:connected-witness-noise-bound}
+\end{equation}
+is valid. The choice of $W$ may be adaptive and need not be unique.
+\end{lemma}
+\begin{proof}
+Fix a nonempty target set $A$, with $a=|A|$. On the event $A\subseteq Y$, keep only the components of $W$ meeting $A$. Their union still contains $A$, every component meets $A$, and it contains at least $|W|/K$ fault vertices.
+
+For a fixed size $w\ge a$, the number of possible such vertex sets $W$ is at most $(4\Delta_*^2)^w$. To see this, root each component at a vertex of $A$. There are at most $2^a$ choices of the root set and at most $2^w$ ordered compositions of the total size among the chosen roots. A connected vertex set of size $u$ containing a specified root has a spanning-tree depth-first traversal of length $2(u-1)$, hence there are at most $\Delta_*^{2(u-1)}$ possible such sets. Multiplying these bounds and using $a\le w$ gives the claim. Allowing overlaps or repeated descriptions only increases this upper bound.
+
+For any fixed $W$ of size $w$, the probability that it contains at least $w/K$ faults is at most
+\[
+ 2^wp^{w/K},
+\]
+by choosing a subset of $\lceil w/K\rceil$ fault vertices and using local stochasticity. Thus, with $z=8\Delta_*^2p^{1/K}$,
+\[
+ \Pr[A\subseteq Y]\le\sum_{w\ge a}z^w.
+\]
+If $16\Delta_*^2p^{1/K}<1$, then $z<1/2$, and the sum is at most $2z^a\le(2z)^a$. Otherwise the asserted bound is the trivial parameter $p'=1$. The case $p=0$ follows directly from \eqref{eq:connected-witness-density}.
+\end{proof}
+
+\begin{theorem}[Local monotone updates preserve local stochasticity]
+\label{thm:monotone-local-stochastic}
+Work in a fixed graph $\Gamma$ of maximum degree $\Delta$. Some vertices carry syndrome coordinates, and some carry output correction coordinates; extra geometric vertices are allowed. A random fault set $F$ is $p$-local stochastic.
+
+For each fault vertex $f$, let $I_f$ be a connected initial patch of size at most $a_0$ containing $f$. Assume that the initial syndrome $x_0$ is supported on syndrome coordinates in $\bigcup_{f\in F}I_f$, and that each patch contains at most $d_0$ possible initial syndrome coordinates.
+
+Consider any sequence of correction updates. Every applied update has a connected patch $P$ of size at most $b_0$ containing all syndrome coordinates it changes and every output coordinate it contributes to the correction. It changes no syndrome coordinate outside $P$, and it strictly decreases the integer syndrome support weight by at least one. Let $Y$ be the support of the accumulated correction, or its union with the original fault set. Then $Y$ is $p'$-local stochastic with
+\begin{equation}
+ K=a_0+b_0d_0,
+ \qquad
+ p'=\min\{1,16\Delta_*^2p^{1/K}\}.
+ \label{eq:monotone-update-noise-bound}
+\end{equation}
+The number and order of updates may depend on all prior syndrome values. Parallel updates can be treated in any order when their syndrome supports are disjoint. The conclusion is uniform over update choices and internal randomness.
+\end{theorem}
+\begin{proof}
+Let $W$ be the union of all initial patches $I_f$ and all applied update patches. Fix one connected component $C$ of $\Gamma[W]$. Every initial patch or update patch lies wholly in one component because it is connected. All changes to syndrome coordinates in $C$ are therefore caused by updates whose patches lie in $C$, and these updates strictly decrease the syndrome weight restricted to $C$.
+
+The initial weight in $C$ is at most $d_0|F\cap C|$: every initially nonzero coordinate is in some initial patch, and a patch intersecting $C$ lies wholly in it and contains its fault vertex. If $N_C$ updates occur in $C$, nonnegativity of the final weight implies
+\[
+ N_C\le d_0|F\cap C|.
+\]
+Consequently,
+\[
+ |C|\le a_0|F\cap C|+b_0N_C
+       \le(a_0+b_0d_0)|F\cap C|.
+\]
+This also rules out a component containing updates but no initial fault. The output support is contained in $W$, so Lemma~\ref{lem:dense-connected-witnesses} applies.
+\end{proof}
+
+\paragraph{Local linear syndrome maps.}
+For a sparse map $A$ producing the initial syndrome from errors on input coordinates, add an edge from each input coordinate to each syndrome coordinate it can affect. If column weight is at most $d_0$, the patch consisting of an input coordinate and its possible syndrome coordinates has size $a_0\le d_0+1$. Bounded row weight makes this graph degree bounded. Additional bounded-size local-update stars can be added using center vertices, provided each coordinate belongs to a bounded number of such stars. The theorem then applies without requiring independence of syndrome values or a particular order of greedy choices.
+
+\paragraph{Application to local cocycle descent.}
+For the upward local-descent decoder in Section~\ref{sec:constructive-syndrome-repair}, use the incidence graph containing input faces, syndrome faces, and a center for each vertex star. All of its degrees and patch sizes are constants when the cubical dimension, local directional degree, field, and stalk dimensions are fixed. An update above a vertex changes only the bounded number of syndrome faces in that star and adds a correction on a bounded number of input faces there. Choosing zero correction when the improvement is zero ensures that every nonzero applied update satisfies the strict-decrease hypothesis.
+
+Thus the correction support produced by local descent from a locally generated $p$-local-stochastic error support is itself local stochastic, with a dimension-independent parameter of the form $C p^\alpha$, where $C$ and $\alpha>0$ depend on the fixed local data. The stronger parallel contraction theorem supplies $O(\log N)$ color cycles for the small closed-syndrome regime; local stochasticity itself uses only monotone local updates. For arbitrary inputs the algorithm may stop without fully correcting the syndrome, and the stochastic-support statement does not claim otherwise.
+
+\paragraph{Rare global fallback branches.}
+A global Gaussian-elimination fallback is not a local update and is not covered by Theorem~\ref{thm:monotone-local-stochastic}. One can either omit it in the stochastic decoder or account for its failure branch separately. If the local witness argument holds outside an event of probability at most $q^{N_{\rm out}}$, with $0\le q\le1$ and $N_{\rm out}$ the number of possible output sites, then allowing arbitrary output on that event changes the local-stochastic parameter from $p'$ to at most $\min\{1,p'+q\}$. If $p'+q\ge1$ the claim is trivial. Otherwise, for every nonempty output set $A$,
+\[
+ \Pr[A\subseteq Y]\le(p')^{|A|}+q^{N_{\rm out}}
+       \le(p'+q)^{|A|}.
+\]
+For example, if a fallback can occur only when an initial syndrome of column degree at most $d_0$ has weight at least $\tau N_{\rm in}$, then it requires at least $\tau N_{\rm in}/d_0$ input faults. A union bound gives probability at most
+\[
+ \left(2p^{\tau/d_0}\right)^{N_{\rm in}}.
+\]
+When $N_{\rm out}\le cN_{\rm in}$ and the base is below one, one may take $q=(2p^{\tau/d_0})^{1/c}$. This is a distributional failure estimate, not a worst-case all-syndrome guarantee.
+
+\subsection{Bounded-spread maps and the explicit transpose construction}
+
+\begin{lemma}[A sparse support map]
+\label{lem:bounded-spread-local-stochastic}
+Let $Y$ be a $p$-local-stochastic subset of an input coordinate set.
+Suppose an output set $Z$ is contained in its neighborhood in a fixed
+bipartite relation, every output coordinate has at most $r$ input
+neighbors, and every input coordinate has at most $c$ output neighbors,
+where $r,c\ge1$. Then $Z$ is
+$\min\{1,rp^{1/c}\}$-local stochastic.
+\end{lemma}
+\begin{proof}
+For a fixed set $A$ of output coordinates, the event $A\subseteq Z$
+requires choosing, for each member of $A$, an input neighbor in $Y$.
+There are at most $r^{|A|}$ choices. Each choice uses at least
+$|A|/c$ distinct input coordinates, so its probability is at most
+$p^{|A|/c}$. A union bound proves the assertion.
+\end{proof}
+
+The preceding monotone-update theorem applies even when the initial
+syndrome is obtained by a fixed bounded-depth, bounded-incidence linear
+map, rather than one differential. For each input fault, take its initial
+patch to include its bounded forward cone in that fixed map and the
+connecting incidence paths. Both the patch size and the number of
+possible initial syndrome coordinates remain constants. The theorem
+then controls the joint support of the original faults and the
+accumulated monotone correction.
+
+In particular, the explicit transpose construction of
+Section~\ref{sec:partial-transpose-repair} has the form
+\[
+ x=F b,\qquad u=\text{local monotone correction of }x,\qquad
+ z=L_0b+L_1u,
+\]
+for fixed bounded-local linear maps $F,L_0,L_1$. This expression follows
+by expanding the descending recurrence; the number of lift and
+descent levels is fixed. If $b$ is itself produced locally from an
+assumed $p$-local-stochastic input error support, form initial patches
+for the whole fixed lift. Let $K=a_0+b_0d_0$ and $\Delta_*$ be the
+resulting constants of Theorem~\ref{thm:monotone-local-stochastic}.
+The final fixed linear map has some constant row and column support
+bounds $r,c$. Therefore the support of $z$ is local stochastic with
+parameter at most
+\begin{equation}
+ \min\left\{1,\,
+ r(16\Delta_*^2)^{1/c}p^{1/(Kc)}\right\}.
+ \label{eq:transpose-local-stochastic-support}
+\end{equation}
+No independence between the original input and the chosen correction
+is used: they are included in the same connected-witness bound before
+the final sparse map is applied. The constants are independent of the
+number of monotone cycles. Thus this statement covers both a fixed
+number of cycles and the logarithmic-cycle exact small-syndrome
+decoder. It is a support statement; outside the small-syndrome regime,
+local descent need not complete a repair. Any global fallback still
+requires the separate rare-branch estimate above.
+
+\paragraph{Remaining scope.}
+These results concern correction support under an assumed
+local-stochastic input law. The transpose extension uses the explicit
+bounded-local lift and descent just proved, not merely the existence
+of a polynomial-time filling algorithm. None of the statements covers
+faults occurring inside the classical computation or the application
+of a correction, or infers stochasticity from mean Hamiltonian energy.
+An application to a full noisy-syndrome quantum recovery protocol must
+verify the local witness conditions for every stage and separately
+prove preservation of the encoded logical state. The coherent/common-residual
+theorem in Section~\ref{sec:noisy-syndrome-repair} provides one such
+logical criterion, but the theorems have different premises and cannot
+be combined by omitting them.

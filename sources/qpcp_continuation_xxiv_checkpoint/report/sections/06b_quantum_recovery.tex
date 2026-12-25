@@ -1,0 +1,154 @@
+\subsection{From a leaked classical bit to exact quantum recovery}
+\label{subsec:quantum-recovery}
+
+Two independent protected bent key codes, combined with the standard
+quantum one-time pad~\cite{privatechannels}, give a stronger example:
+small regional defects coexist with exact recovery of an unknown qubit
+and its reference. The one-time pad and bent-query mechanisms are
+existing ingredients; their explicit physical-code composition and
+regional analysis are derived here.
+
+Let $W_s$ be the key isometry above, with
+$s=\lceil\log_3(k+1)\rceil$ and $k\ge3$. Each region of at most $k$
+key sites has complete marginal channel
+\[
+ \Phi_R(X)=\Tr(X)\tau_R+\Tr(ZX)D_R,
+ \quad\|D_R\|_1\le\eta_k,
+ \quad\eta_k=\min\{1,2^{k/2-1}/\sqrt m\}.
+\]
+Off-diagonal key operators vanish exactly. The fixed protected-label
+state factors from the diagonal data distribution.
+
+Use two key blocks $A,B$ and a physical ciphertext qubit $C$. Define
+\begin{equation}
+ V\ket\psi=\frac12\sum_{a,b\in\{0,1\}}
+ W_s\ket a_A\otimes W_s\ket b_B\otimes X^aZ^b\ket\psi_C.
+ \label{eq:quantum-key-encoding}
+\end{equation}
+Orthogonality of the four key codewords makes $V$ an isometry. All
+keys, seeds and purifications are physical and counted; there is no
+trusted external key. The length and an exact encoder bound are
+\[
+ N=4m+2(\log_2m+2)5^s+1
+ =4m+O(\log m\,k^{\log_3 5}),
+ \qquad \text{encoder size}=\operatorname{poly}(N).
+\]
+Prepare two $\ket+$ keys, encrypt the input with their controlled
+Paulis, and apply the two exact key encoders.
+
+\begin{theorem}[Regional privacy with exact quantum recovery]
+\label{thm:quantum-recovery}
+The code~\eqref{eq:quantum-key-encoding} has exact distance three.
+Every physical region $R$ with $|R|\le k$ has replacement defect
+\begin{equation}
+ \delta(R)\le2\eta_k+\eta_k^2.
+ \label{eq:quantum-private-basic}
+\end{equation}
+For fixed $0<\varepsilon<1$ and
+$k=\lfloor(1-\varepsilon)\log_2m\rfloor$, this tends to zero.
+Three data-degree-one coherent queries, with initially independent
+workspace, nevertheless recover the entire logical qubit and its
+untouched reference exactly.
+\end{theorem}
+
+\begin{proof}
+Split $R$ into key parts $R_A,R_B$ and its possible ciphertext site.
+The two key marginal channels kill every off-diagonal key branch.
+If $C$ is absent, the result is the exact replacement
+$\Tr(\rho)\tau_A\otimes\tau_B$. If $C$ is present, Pauli twirling
+gives the complete channel identity
+\begin{align}
+ \Phi_R(\rho)={}&\Tr(\rho)\tau_A\otimes\tau_B\otimes I/2\notag\\
+ &+\Tr(X\rho)\tau_A\otimes D_B\otimes X/2\notag\\
+ &+\Tr(Y\rho)D_A\otimes D_B\otimes Y/2\notag\\
+ &+\Tr(Z\rho)D_A\otimes\tau_B\otimes Z/2.
+ \label{eq:quantum-regional-channel}
+\end{align}
+The characters of the $X,Y,Z$ components are $b,a+b,a$ respectively.
+Since $X\mapsto\Tr(PX)M$ has diamond norm $\|P\|\|M\|_1$, the
+three nonconstant terms have total norm at most
+$\delta_A+\delta_B+\delta_A\delta_B$, where
+$\delta_A=\|D_A\|_1$ and $\delta_B=\|D_B\|_1$.
+This proves~\eqref{eq:quantum-private-basic} with references. At the
+stated threshold the bound is
+$m^{-\varepsilon/2}+m^{-\varepsilon}/4$.
+
+Every region of at most two sites is exactly private: a region with
+$C$ sees at most one key site, making both $D$ factors zero. Conversely,
+a cross-half pair in key $A$ and $C$ gives
+\[
+ V^*(X_{A,x}X_{A,m+y}Z_C)V
+ =\frac{H_{xy}}{\sqrt m}Z_{\rm logical},
+\]
+which proves exact distance three.
+
+For recovery, make one uniform addressed $X$ query on each key block.
+For every seed, the address vector $[(-1)^af,g]/\sqrt{2m}$ is an
+exact $(-1)^a$ eigenvector of
+$\left(\begin{smallmatrix}0&U\\U&0\end{smallmatrix}\right)$.
+A known workspace unitary extracts $a$ coherently, and likewise $b$.
+This does not assert that the physical key block remains in its
+original code space after becoming entangled with its address.
+
+The third query swaps $C$ into a fresh workspace qubit. It is charged:
+$\operatorname{SWAP}=(I\otimes I+X\otimes X+Y\otimes Y+Z\otimes Z)/2$
+has data degree one. Apply $Z^bX^a$ to that workspace qubit. In every
+branch $Z^bX^aX^aZ^b=I$. The final state factors into input-independent
+junk and the original logical/reference state, proving exact recovery.
+\end{proof}
+
+The explicit threshold is essential. Ciphertext plus the
+$\log_2m+2$-site sharp region of one key already reads a logical Pauli
+perfectly. An unrestricted statement about every logarithmic-size
+region would therefore be false. The theorem is also consistent with
+the exact-query threshold: here $d=3$ and $T=3$, so $2T<d$ fails.
+
+\subsection{A sharper regional bound and an optimization caveat}
+
+The pairs $(\tau_A,D_A)$ and $(\tau_B,D_B)$ commute. In common
+diagonal bases let the posterior key biases be $u,v$. Their flag
+probabilities are independent. Conditioned on a flag pair, the
+ciphertext Pauli multipliers are $(v,uv,u)$, and the diamond distance
+from depolarizing is exactly
+\[
+ h(|u|,|v|)=\max\{|u|,|v|,(|u|+|v|+|uv|)/2\}.
+\]
+The triangle inequality for the four Pauli coefficients is attained
+by a Bell input, proving the formula. The same Bell input attains the
+sum over flag blocks, so the average of $h$ is the distance to the
+particular replacement $\tau_A\otimes\tau_B\otimes I/2$.
+
+For $a,b\in[0,1]$, $h(a,b)\le a+b-ab/2$, since $2ab\le a+b$.
+Averaging and using independent flags proves
+\begin{equation}
+ \boxed{\delta(R)\le
+ \delta_A+\delta_B-\tfrac12\delta_A\delta_B}.
+ \label{eq:quantum-private-refined}
+\end{equation}
+This is an upper bound on the nearest-replacement defect. The average
+of $h$ need not equal that optimized defect, because a replacement
+may reweight the flags.
+
+An actual $m=4$ region demonstrates the difference. Select key-$A$
+sites left $0,e_1,e_2$ and right $0$, key-$B$ sites left $0,e_1$ and
+right $0$, and $C$, with label protection distance greater than eight.
+The $A$ key is known; the $B$ key is known with probability one-half
+and uniform otherwise. After corrections controlled by the observed
+flags, the regional channel is an equal flagged mixture of identity
+and $Z$ dephasing. Distance to the natural replacement is
+$(3/2+1)/2=5/4$. A replacement concentrated on the dephasing flags,
+with their probabilities doubled, has distance one. Perfect readable
+logical $Z$ gives the matching lower bound; the optimized defect is
+exactly one.
+
+The separate exact reviewer checked complete channel matrix units,
+all small-weight data and ciphertext Paulis, and a Bell-reference recovery
+calculation retaining all key and seed sectors. A negative control
+that omits one Pauli correction reduces entanglement fidelity to
+one-half. These checks supplement the arbitrary-size channel proof.
+
+\audit{agents/root_quantum_recovery_counterexample.md;
+agents/quantum_recovery_adversarial_review.md;
+agents/quantum_regional_refinement.md;
+agents/root_quantum_and_component_review.md;
+experiments/query_quantum_review/.}

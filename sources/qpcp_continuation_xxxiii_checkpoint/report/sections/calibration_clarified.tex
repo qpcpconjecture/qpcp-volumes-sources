@@ -1,0 +1,116 @@
+\section[Addressing and calibration]{The original verifier and two different calibrations}
+\label{sec:calibration}
+
+We now give the physical input to the threshold methods. We keep the predecessor's benchmark in order to track exactly what changed. Constants $r,d,A,C,\eta,m_0,s_0,k,F,f,B_*$ are those in Section~\ref{sec:thresholds}. For this section use the original pruned $G_0,w_0$ without the extra aggregate identities. Write $S_0=B_*(N+2)$. Heights, widths, copy counts and prices in this section pertain to this choice. When extra identities are present use their new gate count, the corresponding upper parameter $N_1$, and recompute all branch tests and prices as prescribed.
+
+\subsection{Initialized acceptance, including small instances}
+
+If $J$ inserts the prescribed zero inputs and $P_{\rm acc}$ is the accepting projection, the original effect on the witness is $M=J^*U^*P_{\rm acc}U J$. The promise is on $\lambda_{\max}(M)$. Taking $k$ separate copies of the work and coherently computing the strict majority of their designated outputs implements on initialized inputs the sum of the accepting tensor products formed from $M$ and $I-M$. For instance a triangular table stores the predicates that at least $j$ of the first $i$ bits are one. Its recurrence is the previous predicate or the conjunction of the current bit and the previous threshold $j-1$. Fresh scratch, reversible AND, XOR and OR, constants, and the retained intermediate entries use fewer than $F$ extra gates and bits. The table is charged to the actual computation.
+
+Diagonalizing the single-copy $M$ on each replica shows that arbitrary entangled initialized witnesses obey the NO bound obtained by taking the largest eigenvalue in every position. On YES use independent copies of a good witness. The bad probability in either calculation is at most
+\[
+ e_{\rm src}=(2\sqrt{2}/3)^k\le C^{-100000}.
+\]
+For example, for Bernoulli success at most $1/3$ the exponential moment at base two is at most $4/3$ and the target count is at least $k/2$. Apply the same calculation to failures in YES. The norm of the accepting amplitude on the initialized subspace in NO is at most $\sqrt{e_{\rm src}}$. Arbitrary physical work need not start in this subspace.
+
+The amplified gate count and width satisfy $G,w\le4F(G_0+1)$ and $w\le2F w_0$. Pad the amplified circuit to $L=r^m$, the least power at least $8F(G_0+1)$. For $g_0=\lceil\log_2 w_0\rceil$ we have
+\[
+ L<8rF(G_0+1),\quad h=1+\lceil\log_r(w+1)\rceil\le4+f+g_0,\quad Lh\le S_0 .
+\]
+Here $(G_0+1)g_0\le2N$ when $G_0\ge1$, and $w_0=1$ otherwise. This is the place where the address-length convention matters.
+
+When $m<m_0$, the active width is bounded by a fixed constant. When $w_0\le\lceil\log_2L\rceil$, the dimension of the original active work is at most $2L$. In either case compute a rational approximation to the \emph{original} initialized matrix $M$. With gate norm error at most $1/[256(G_0+1)]$, telescoping gives product error below $\exp(1/256)-1<1/200$, and the compressed acceptance error is less than $1/24$. Test the rational Hermitian difference of $I/2$ and the approximate matrix for positive definiteness by leading principal minors. In NO it is positive definite. In YES it is not. Denominators can be cleared and exact elimination uses polynomial bit lengths by the minor bounds. The decision is used only on this elementary branch, with the specified scalar output even outside the promises. A larger fixed height trigger, when specified for a fixed power, changes only the fixed constant in the first argument.
+
+\subsection{What C370 paid for}
+
+The native predecessor C370 has one root per top switch and
+\[
+ t=d^{m-1},\qquad \tau=1/(L^2h),\qquad u=t\tau.
+\]
+Its compacted-prefix assignment, corrected high-load charge and orientation mechanism are described in Section~\ref{sec:native}. It uses the C150 two-chart transfer and an expansion of each integer equality. We record the full transfer contract here because a compressed endpoint-only comparison would be insufficient for the lift.
+
+For $D\ge1$ disjoint pair swaps pad to $l=2\lceil D/2\rceil$ by an identity if needed. Put $a_l=2^{-l}\binom l{l/2}$, $\alpha=\sqrt{a_l}$ and $M_l=(l+1)/a_l+1$. One bank has $l$ qubits. There are nine visible labels
+$z_0,z_1,z_2,y_0,y_2,x_{00},x_{01},x_{20},x_{21}$ in addition to off. Let $J_b$ identify the retained space with label $b$ and $P_b=J_bJ_b^*$. Write $F_{ij}$ for bank swap with $F_{ll}=I$. Let $\Gamma_0,\Gamma_2$ be positive contractions on the retained control, both identity in the C370 application. For $h'=0,2$ use the following undressed terms.
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item At $y_{h'}$ use $(I-F_{ij})/2$ and $(I+Y_iY_j)/2$ for every $i<j$ with respective prices $2,4$, where $Y$ is the Pauli matrix. Use $I-P_{y_{h'}}$ at $l(l-2)$.
+\item At each $x_{h'e}$, $e=0,1$, use $(I-F_{ij})/2$ for $i<j\le l-1$ at price two, and the projection onto last bank bit $e$ at price $l/a_l$.
+\item For $Z_{h'0}=\Gamma_{h'}J_{z_{h'}}^*$, $Z_{h'1}=J_{z_1}^*$ and
+\[
+ R_{h'e i}=\alpha^{-1}J_{y_{h'}}^*-
+       \sqrt{l/a_l}\,F_{il}J_{x_{h'e}}^*-Z_{h'e},
+\]
+use $\frac12[I+\operatorname{Re}(R_{h'e i}^*R_{h'e j})/M_l]$ for both $e$ and every ordered $i,j$, at price $2M_l/l^2$. The identity includes off and all other labels. Here $\operatorname{Re}$ is the Hermitian part.
+\end{enumerate}
+Conjugate each chart by the activation-controlled product of its corresponding work factors. Chart zero performs the swaps, chart two the identities. The resulting local support uses at most nine sites beyond the declared control. Shared unit pins, two per bank bit, reject one on the outer and default off labels and zero at the middle. Orthogonal off sectors may require either word or no pin. For each stage the exact count, price and grouped scalar are
+\begin{align*}
+ n_l&=8l^2-6l+10,\\
+ W_l&=2[3l(l-1)+l(l-2)+2(l-1)(l-2)+2l/a_l+4M_l]+2l\le48l^2,\\
+ Z_l&=2[l(l-2)+2M_l].
+\end{align*}
+These formulas retain zero-price terms. A stage multiplier scales both $W_l$ and $Z_l$. No constituent is available with its price or scalar removed.
+
+
+For any vector let $E$ be the expectation above $Z_l$, $u_{h'}$ the true zero-bank outer amplitudes, $v_{h'}=\Gamma_{h'}u_{h'}$, $I_{\rm int}\psi$ the entire seven-label interior with all bank values and $p_{\rm bad}$ the outer and required off pin error probability. With default pins the C150 estimates on the whole bank, including arbitrary reference systems, are
+\begin{align*}
+ E&\ge0,\qquad \|v_2-Vv_0\|^2\le144E,\\
+ \|I_{\rm int}\psi\|^2+p_{\rm bad}&\le8(\|v_0\|^2+\|v_2\|^2)+2048 E,\\
+ \|I_{\rm int}\psi-Tv_2\|^2,\quad
+ \|I_{\rm int}\psi-TVv_0\|^2&\le4096 E .
+\end{align*}
+Here $V$ is the whole swap product. The compatible $T$ has $T^*T=\kappa_l I$, $3\le\kappa_l\le7$, independent of the rescaling on the retained control. An extension of arbitrary endpoints has energy $\|v_2-Vv_0\|^2/2$ and interior mass at most $4(\|v_0\|^2+\|v_2\|^2)$. In the compatible case every estimate is realized by the same interior $Tv_2$ where required. On unused labels the excess is exactly the stipulated bank pins. These are imported statements from the full transfer proof, including its single-chart spin calculation. The new transfer in this report supplies a different physical list and its own proof.
+
+For clarity about the older scalar, equality of sums of $a$ and $b$ Boolean indicators was implemented by expanding a square. The literal mass was $u(a+b)^2$, with grouped scalar $2uab$. Each summand of a negative cross product was written using the complementary positive effect. All such scalars and all $Z_l$ above enter the actual native $Z$. With $W$ the entire native bill C368 as amended and C369 give
+\begin{align*}
+ 0&\le Z\le W\le C^{100}th,\\
+ e_{\YES}&\le\eta u/16,\qquad H_{\NO}-ZI\succeq\eta u I,
+ \qquad 0\le e_{\rm all}\le2u ,
+\end{align*}
+where the $e$'s in this display denote minima above $Z$. The full NO comparison uses the same integer $t$ for the physical assignments, the lower estimate and the bill. In a binary encoding of the ten labels every affected occurrence is extended by identity on each incident invalid code. In a sector with fixed invalid positions, setting them to off preserves the other terms and can only lower the affected expectations. The block decomposition therefore compares the complete space to valid sectors, before any scalar is taken out.
+
+Scale old prices by $\gamma=L^2h/(tS_0)$, and put $\bar W=C^{200} S_0$, $Q_{\rm old}=S_0\bar W$. Append both
+\[
+  I\ \text{ at }\ \bar W-\gamma Z,\qquad
+  \ket{1}\!\bra{1}_{\rm fresh}\ \text{ at }\ \bar W-\gamma(W-Z).
+\]
+Since $\gamma W\le C^{100}S_0$, both prices are nonnegative and the exact mass is $2\bar W$. The first makes the scalar $\bar W$ and the second admits a common zero trial. The elementary branch gives the single effect $I/2$ or $(1/2+\eta/(2Q_{\rm old}))I$ at $2\bar W$ according to the determinant test, the latter in NO. With one common rail and rounding parameter $\epsilon_{\rm old}=\eta/(1024Q_{\rm old})$, the arity is at most $2048$ and the calibrated minima satisfy
+\begin{align*}
+ \lambda_{\YES}&\le \tfrac12+\eta/(32Q_{\rm old})+2\epsilon_{\rm old},\\
+ \bar H_{\NO}&\succeq[\tfrac12+\eta/(2Q_{\rm old})-2\epsilon_{\rm old}]I,\\
+ \tfrac12-2\epsilon_{\rm old}&\le\lambda_{\rm all}
+ \le\tfrac12+1/Q_{\rm old}+2\epsilon_{\rm old}.
+\end{align*}
+The exact difference of the displayed thresholds is $119\eta/(256Q_{\rm old})$. The all-input interval already prevents fixed separation by this list.
+
+\subsection{A single rail, rational tables and unit prices}
+
+These three operations apply separately to each specified construction. For complex Hermitian $E=A_1+iB_1$, with real $A_1,B_1$, use
+\[
+ {\cal R}(E)=I_2\otimes A_1+
+ \begin{pmatrix}0&-1\\1&0\end{pmatrix}\otimes B_1 .
+\]
+The extra qubit is shared across every effect. Diagonalizing the same $2$ by $2$ matrix gives one block $E$ and one $\overline E$ for every occurrence. This preserves positivity, contraction and the minimum of the sum, including competitors entangled with the rail. A real vector formed from the real and imaginary parts realizes the complex trial. Real rational tables need no further extension.
+
+Given a real effect $E'$ on the enlarged support, compute a rational symmetric $D$ within operator norm $\epsilon$ and print
+\[
+                       \frac{D+\epsilon I}{1+2\epsilon}.
+\]
+It lies between zero and identity. Its distance to $E'$ is at most $2\epsilon$ using $\|I-2E'\|\le1$. With $b$ support qubits, entry error $\epsilon\,2^{-b}$ suffices, with symmetrization. Positive price averaging keeps the same norm error in the normalized operator, without a term-count multiplier. Prices are unchanged. Exact rational terms can be retained. The assumed catalogue and the bounded formulas for individual gates, ratios and roots permit polynomial-time precision computation, including the inverse powers of two used above. Denominators of nonzero rationals of polynomial bit size can require polynomially many additional guard bits. Fixed local table sizes are constants even where they are prohibitive in practice.
+
+For $l$ occurrences at weights $w_i$ of total $W$, put $a_i=l w_i/W$. Repeatedly make a bucket of size one. If any remaining label has amount exactly one, make it a bucket and remove that label. Otherwise take any label with amount below one and any above one, deterministically the first of each, exhaust the smaller and use the missing amount from the larger. The amount left equals the number of labels left. This proves termination after $l$ buckets even if some labels started at zero. Print the convex combination of the two effects in a bucket on the union of their sites, extending both by identities on the remaining sites. Its price is one. The resulting sum is $lH/W$, so both the minimum and the operator in density units are identical. Arity at most doubles. All arithmetic can use a common denominator of polynomial bit length obtained by products; the number of occurrences does not scale with the numerical value of the denominator. Incidence may be large.
+
+\subsection{C451 without a scalar}
+
+The new native graph of Section~\ref{sec:native} instead satisfies
+\[
+ W\le C^{102}\Lambda_N th,\qquad
+ \lambda_{\YES}^{\rm raw}\le\eta^2u,\qquad H_{\NO}^{\rm raw}\succeq\eta u I,\qquad
+ 0\le\lambda_{\rm all}^{\rm raw}\le 2u .
+\]
+Use $\Lambda_N$ as in Section~\ref{sec:thresholds} with $N$ in place of $N_1$. Let $W_0=C^{200}\Lambda_N S_0$, $Q_0=W_0 S_0$, $\epsilon_0=\eta^2/(1024Q_0)$. The price multiplier $\gamma$ above gives $\gamma u=1/S_0$ and $\gamma W\le C^{102}\Lambda_N S_0$. Append only the fresh pin at $W_0-\gamma W$. In this list both sources of the older scalar have been replaced by positive checks that can vanish. On the elementary branch the effect at price $W_0$ is zero or $(\eta/Q_0)I$, the latter on rejection. The actual normalized mean has
+\begin{align*}
+ \lambda_{\YES}&\le\eta^2/Q_0+2\epsilon_0,\qquad
+ \bar H_{\NO}\succeq[\eta/Q_0-2\epsilon_0]I,\\
+ 0&\le\lambda_{\rm all}\le 2/Q_0+2\epsilon_0 .
+\end{align*}
+The threshold separation is at least $\eta/(2Q_0)$ and the ratio at most $2\eta$. The weighted arity including the rail is at most $1024$ and the unit version at most $2048$. With the actual $\Lambda_N=O(1)$ this removes the half baseline while retaining inverse-square separation. A single C402 step at tolerance $1/64$ has factor between $1.90$ and $2.04$ times the old minimum, since it is at most $1/16$. Repeated arity doubling remains an obstacle.
+

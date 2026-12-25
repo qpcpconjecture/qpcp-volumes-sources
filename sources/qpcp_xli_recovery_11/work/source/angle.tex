@@ -1,0 +1,289 @@
+\chapter{The exact angle cost of the path}\label{ch:angle}
+\topicline{C952 and C955 \enspace / \enspace The same list, two scales of counterexample}
+\begingroup
+\newcommand{\amin}{\lambda_{\min}}
+\newcommand{\ran}{\operatorname{ran}}
+The simplest counterexample to the proposed gain needs no
+spectral theory. The spectral calculation answers a different
+question: how much of the global improvement survives in the
+best possible lower certificate for this list? It also explains
+which baseline must be retained if the global test starts with
+a constant positive YES cost.
+
+\section{A product vector paying for just one occurrence}
+
+\begin{proposition}[C955]\label{prop:allzero}
+Set every physical work and clock qubit of one branch to
+computational zero, including each old copy and its internal
+registers. Its cost on the actual C949 list is exactly
+\[
+                   \frac1{d_\delta(2T+s)} .
+\]
+On a graph singleton at $v$ the cost is
+$1/(M d_{\delta_v} W_v)$. This applies to the first and the
+second invocation with their own true parameters.
+\end{proposition}
+
+\begin{proof}
+All format, input and output tests vanish. No interior clock
+pattern $100,110$ or final $10,11$ occurs. Only the $00$
+corner of the first propagation is present, whose diagonal
+block is $I/d_\delta$, independent of the gate. Divide by
+$W=2T+s$. A spanning-tree solution for the singleton edge
+word activates just the indicated branch. Since all its old
+sites were set to zero, the same calculation applies when
+the old register itself contains a previous clock.
+\end{proof}
+
+The all-zero branch register chart on every edge word $x$
+has only the first propagation cost
+$B_v(x)/d_{\delta_v}$ at vertex $v$ before pricing. It has
+degree at most three and is a second chart, not a change of
+the supplied graph family. For a valid output separation
+$G_{\rm out}$ on the first application we obtain
+\[
+   \frac{G_{\rm out}}{D_{\rm in}-A_{\rm in}}
+     \le \frac1{d_{\delta_v}W_v
+            (6b_{\min}-2^{-N}b_{\max}/32)}
+     \le \frac1{6W_v b_{\min}}
+      =O\!\left(\frac{\operatorname{polylog}N}{N^g}\right)
+\]
+for large $N$, using the actual positive YES term, the
+uniform comparability of branch scales, $d_\delta\ge2$ and
+$W_v\ge128m_v$. This is already enough to reject one-step
+gain. For arbitrary repricing, average the legal time labels
+with work zero. On one propagation the sum of its two diagonal
+expectations is
+$(1+\langle0|V_tV_t^\dagger|0\rangle)/d_\delta\le1$;
+all other rows vanish. Thus at least one computational time
+costs at most $1/(T+1)$. Evaluating the rational diagonal
+costs finds such a product vector in polynomial time for
+the actual list. Added scalar terms would have to be charged
+separately.
+
+\section{An endpoint-projection path}
+
+Write $L=T+1$ and let $P,Q$ be projections on the work space.
+The path operator with one projector penalty at each end is
+\begin{align}
+ J_T={}&\frac12\sum_{t=1}^T
+  (|t-1\rangle-|t\rangle)(\langle t-1|-\langle t|)\otimes I\notag\\
+   &+|0\rangle\langle0|\otimes(I-P)
+     +|T\rangle\langle T|\otimes(I-Q).
+\end{align}
+
+\begin{lemma}[C952-SC1]\label{lem:angle}
+For $T\ge1$ and nonzero $P,Q$,
+\[
+       \amin(J_T)=1-\cos\left(\frac{\arccos\|QP\|}{T+1}\right).
+\]
+The right side is still a lower bound if either projector
+is zero, strict if both are zero.
+\end{lemma}
+
+\begin{proof}
+Set $R_0=2P-I$, $R_1=2Q-I$. The interior diagonal of
+$J_T$ is $I$ and the endpoint diagonals are $I-R_j/2$.
+At eigenvalue $1-\cos\theta$ the recurrence is
+\[
+    2\cos\theta\,\phi_t=\phi_{t-1}+\phi_{t+1},\qquad
+    \phi_{-1}=R_0\phi_0,\quad
+    \phi_L=R_1\phi_{L-1}.
+\]
+The two outside values are boundary equations, not additional
+sites or zero-price rows.
+
+Diagonalize $PQP$ on $\ran P$. A unit eigenvector $u$ with
+eigenvalue $c^2$, $0<c<1$, generates with
+$(Qu-c^2u)/(c\sqrt{1-c^2})$ a two-dimensional invariant
+block. These two vectors are orthonormal, and the resulting
+blocks from orthogonal eigenvectors are orthogonal by
+$\langle Qu,Qv\rangle=\langle u,PQPv\rangle$.
+In this block
+\[
+   P=\begin{pmatrix}1&0\\0&0\end{pmatrix},\qquad
+   Q=\begin{pmatrix}c^2&c\sqrt{1-c^2}\\
+             c\sqrt{1-c^2}&1-c^2\end{pmatrix}.
+\]
+The remaining $0,1$ eigenvalues and the remaining kernel of
+$P$ give commuting sectors by splitting with $Q$. We have
+not simultaneously diagonalized two noncommuting projections.
+
+Put $\alpha=\arccos c\in(0,\pi/2)$. The product $R_1 R_0$
+has eigenvalues $e^{\pm2i\alpha}$. For an eigenvector $a$ of
+this product with eigenvalue $e^{2iL\theta}$ define
+\[
+    \phi_t=e^{i(t+1/2)\theta}a
+                 +e^{-i(t+1/2)\theta}R_0a .
+\]
+The recurrence and left endpoint hold directly. For the
+right endpoint use $R_1a=e^{-2iL\theta}R_0a$. The choices
+\[
+ \theta=\frac{\pi j+\alpha}{L}\ \ (0\le j<L),\qquad
+ \theta=\frac{\pi j-\alpha}{L}\ \ (1\le j\le L)
+\]
+are distinct and lie in $(0,\pi)$. The vector cannot vanish
+at two consecutive positions since that would require
+$a=0$ or $\sin\theta=0$. These $2L$ distinct eigenvalues
+exhaust the block. Its minimum is $1-\cos(\alpha/L)$.
+
+In a commuting sector the half-step cosine vector satisfies
+the left equation for $P=1$ and the half-step sine vector
+for $P=0$. Direct substitution at the right end gives:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+$(P,Q)$ & $\theta$ & Range\\
+\midrule
+$(1,1)$ & $\pi j/L$ & $j=0,\ldots,L-1$\\
+$(0,0)$ & $\pi j/L$ & $j=1,\ldots,L$\\
+$(1,0)$ or $(0,1)$ & $(2j+1)\pi/(2L)$ & $j=0,\ldots,L-1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The largest principal cosine gives the smallest angle.
+If $\|QP\|=1$ there is a common accepting vector; if
+$\|QP\|=0$ and at least one projector is nonzero there is
+a mixed sector. When both vanish the smallest angle is
+$\pi/L$ instead of $\pi/(2L)$. This proves all assertions.
+\end{proof}
+
+\section{Back to the 64-copy rejection effect}
+
+Use $e=\amin(H)$ on the old normalized branch, without an
+assumption on its attaining state. Let $P$ project onto the
+fresh zeros, and $Q$ be the accepting final-output projector
+pulled back through the entire ideal circuit. Both have
+positive rank. By Proposition~\ref{op:reject}, under the
+identification of $\ran P$ with the joint old inputs,
+\[
+     PQP\big|_{\ran P}=(I-H)^{\otimes64},\quad
+     \|QP\|=(1-e)^{32},\quad
+     \alpha=\arccos((1-e)^{32})=\arcsin\sqrt{z(e)} .
+\]
+The principal cosine is a square root of an acceptance
+probability. The operator identity already optimizes over
+arbitrarily entangled old registers.
+
+\begin{theorem}[C952-SC2--4]\label{thm:angle}
+On the actual physical work and clock spaces with $W=2T+s$,
+write $e'_0$ for the normalized ideal minimum and $e'_\delta$
+for the rounded one. Then
+\begin{align}
+  \frac{1-\cos(\alpha/L)}{W}
+     &\le e'_0 \le
+       \frac{T[1-\cos(\alpha/T)]}{WL},\label{eq:angideal}\\
+   |e'_\delta-e'_0|&\le\frac{4T\delta}{W},\label{eq:angpert}\\
+    e'_\delta&\le\frac{T[2\sin(\alpha/(2T))+\delta]^2}
+                                      {d_\delta W L}.\label{eq:angexplicit}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+The illegal-clock comparison of
+Theorem~\ref{op:full-lower} is exact also for nonunitary rounded
+matrices. Each legal substitution $100\leftrightarrow110$,
+$00\leftrightarrow10$ at the start or
+$10\leftrightarrow11$ at the end preserves the number of
+adjacent $01$'s. Endpoint and format checks are diagonal in
+the clock. Thus illegal sectors cost at least one raw, and
+no off-diagonal legal/illegal coherence can reduce that cost.
+
+On the ideal legal sector conjugate by the block diagonal
+prefix unitary $\sum_t |t\rangle\langle t|\otimes U_{[t]}$.
+The propagation becomes the bare path. At the start the
+actual sum of $s$ commuting bad-bit projections dominates
+$I-P$, and the output penalty becomes $I-Q$ at the end.
+The legal block dominates $J_T$ and its stated lower is at
+most one, giving the left of \eqref{eq:angideal} on the
+entire space. This replaces the input penalty only in the
+lower inequality, never in the physical list or its price.
+
+For the other direction take a unit $u\in\ran P$ with
+$PQP u=c^2u$, $c=\cos\alpha$. For $0<c<1$ put $v=Qu/c$
+and $w=(v-cu)/\sqrt{1-c^2}$. Then $u,w$ are orthonormal,
+$v\in\ran Q$ and $\langle u,v\rangle=c$. For $c=0$ choose
+unit $u,v$ in the two orthogonal ranges and take $w=v$.
+For $c=1$ use a constant common vector. Otherwise form
+\[
+   \phi_t=\cos(t\alpha/T)u+\sin(t\alpha/T)w,\qquad
+   |\Gamma\rangle=\frac1{\sqrt L}\sum_{t=0}^T
+             |t\rangle U_{[t]}\phi_t .
+\]
+
+The initial vector $u$ passes \emph{each} bad-bit test, the
+terminal vector $v$ passes the output check, and the clock is
+legal. The adjacent inner product in the transported frame is
+$\cos(\alpha/T)$. Thus the cost is the upper in
+\eqref{eq:angideal}. This vector uses a minimizing eigenspace
+only for the variational estimate. The generator does not query it.
+Proposition~\ref{op:trial} supplies the constructive positive-error
+trial instead.
+
+For a single rationalized step the printed operator is
+$L_t(V_t)L_t(V_t)^\dagger/d_\delta$ with
+$d_\delta=2+2\delta+\delta^2$.
+For $0<\delta\le1$ the matrix difference has norm at most
+\[
+ \frac{\delta(\sqrt2+\sqrt{d_\delta})}{d_\delta}
+               +2\left|\frac1{d_\delta}-\frac12\right|
+       \le4\delta ,
+\]
+using $\|L_t(V_t)-L_t(U_t)\|\le\delta$ in the numerator.
+For larger $\delta$ both operators are contractions and
+the bound still holds. Sum the full-space perturbations and
+divide by $W$ to get \eqref{eq:angpert}. On the same ideal
+prefix trial the actual unscaled residual satisfies
+\[
+   \|U_{[t-1]}\phi_{t-1}-V_t^\dagger U_{[t]}\phi_t\|
+        \le 2\sin(\alpha/(2T))+\delta .
+\]
+All endpoint tests still pass. Counting the $T$ differences
+and their precise normalization proves \eqref{eq:angexplicit}.
+\end{proof}
+
+\section{A precision choice the generator can actually use}
+
+\begin{corollary}[C952-SC5]\label{cor:scfive}
+For a public lower $0<d\le e$ and
+$\delta\le z(d)/(16 T L^2)$ one has
+\[
+  \frac{z(d)}{4WL^2}\le e'_\delta
+          \le\frac{3z(e)}{2WTL}\le\frac{96e}{WTL}.
+\]
+The upper in \eqref{eq:angexplicit} remains available without
+the public lower.
+\end{corollary}
+
+\begin{proof}
+Concavity of sine gives
+\[
+  1-\cos(\alpha/L)\ge
+  \frac{1-\cos\alpha}{L^2}
+  =\frac{z(e)}{(1+\cos\alpha)L^2}
+  \ge\frac{z(e)}{2L^2}.
+\]
+The perturbation subtracts at most $z(d)/(4L^2)$ before pricing.
+For the other direction, $\alpha\le \pi\sqrt{z(e)}/2$ and
+$\delta\le\sqrt{z(e)}/(16T)$. Use $d_\delta\ge2$ and
+$(\pi/2+1/16)^2/2<3/2$ in \eqref{eq:angexplicit}.
+Lastly $z(e)\le64e$.
+\end{proof}
+
+The same lower calculation actually leaves $z(e)/(4WL^2)$
+when the public precision hypothesis holds, since
+$z(d)\le z(e)$. Thus the order on NO is $z(e)/(WT^2)$.
+The constructed global test can have small-error slope 64
+while the physical minimum on this particular list pays the
+path and the sum of its occurrence weights. A better local
+soundness proof on the same list cannot remove that loss.
+On the disjoint guarded graph take the minimum over the
+branch values and divide by $M$ as in \eqref{op:graph-out}.
+All of these estimates use the true branch lengths, including
+the later invocation on the rounded first list.
+
+\recordnote{C952 SC1--5 and C955 PC1--4. The spectral calculation
+is for the specific endpoint-projection comparison used here.
+It does not claim a new general no-go theorem for history
+Hamiltonians.}
+\endgroup

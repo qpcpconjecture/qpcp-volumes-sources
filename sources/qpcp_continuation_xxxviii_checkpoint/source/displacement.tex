@@ -1,0 +1,280 @@
+\chapterx{Local tests and changed payloads}{Local tests on a single traversal}
+\label{sec:displacement}
+\tagline{C819--C820 \quad Pulling a measurement through the two histories}
+
+A new local measurement can involve unrelated programs and any
+combination of their clocks and work bits. It may have no preferred
+ancestor among the old checks. We first describe its action on the
+common compiler image. We then use an explicit rejecting family to
+show why exact passage on even a single prescribed traversal can
+limit the gains from such measurements.
+
+Let $v$ be the last compatible traversal before XXXV, C683, with the
+independent initialized choices of XXXVII, C756. Write $J$ for the
+entire C683 embedding, including the fixed private inputs, and
+$\psi=Jv$. When several independent replicas are used, the same
+notation will stand for their tensor products. The qubits of $v$
+include the original scheduler data as well as the private registers
+added in all repetitions. The two C662 calls and the incidence paths
+of C631 come \emph{after} this point.
+
+\subsection{Which input sites can a measurement reach?}
+
+In each C662 call, bound the number of old input sites used by a
+program by $d_i\ge1$, $i=1,2$. Count the union of its accesses,
+including its rejection reading. Exclude the program's private
+initialized and dirty workspace. The constant $d_1$ can be taken
+to be the fixed arity of the precompiler list, by C666 and C683.
+The second call uses the C663 programs on the bounded-arity C631
+list, so $d_2=9$ suffices. Neither bound limits the length of the
+first call's private computation.
+
+\begin{theorem}[C819, local compression]
+\label{disp:compression}
+For any positive contraction $X$ on $k$ physical qubits, including
+a support spread across replicas, there are probabilities $p_s$ and
+positive contractions $E_s$ on the original precompiler space with
+\[
+ J^*XJ=\sum_s p_s E_s,\qquad
+ |\supp E_s|\le C_J k,\qquad C_J=(d_1+1)(d_2+1).
+\]
+This is a separate representation for each measurement. Computing
+or printing the probabilities is unnecessary.
+\end{theorem}
+
+\begin{proof}
+Consider a single C662 call. Use as work sites all old inputs, all
+promoted private inputs of C662, \S1, and all fresh dirty sites of
+C661, \S2. A home is one program, including the programs for the
+promoted pins. Before restricting the work input, the embedding has
+the expansion
+\[
+      \sum_{z\ {\rm compatible}}\sqrt{\pi(z)}\,L_z .
+\]
+Here $z$ ranges over first-clock statuses, with all positive first
+ticks grouped into one active status. Each $L_z$ is an isometry.
+Distinct statuses at a home occupy orthogonal subspaces of its
+physical first clock. Inactive homes attach fixed private clock
+vectors and leave the work unchanged. An active home applies its
+entire computation history on its own work sites and private clocks.
+All active homes in a compatible schedule use disjoint work. These
+are the upper-image identities of C650, \S\S2,4, and C657,
+\S\S1--2, with C662's common topology. Equality of the two control
+sector norms in C657 ensures that the schedule probabilities are
+independent of the input. The same expansion works on the disjoint
+union of the graphs of several replicas.
+
+Let $F$ be the homes at which the support of $X$ touches a clock,
+and $T$ the work sites touched directly. Then $|F|+|T|\le k$.
+Two assignments that differ at a home outside $F$ give zero cross
+compression, since $X$ acts as the identity on that entire first
+clock. For each positive-probability exterior assignment $s$ on
+the complement of $F$, form
+\[
+       M_s=\sum_{z\text{ extending }s}
+                     \sqrt{\pi(z)/\pi(s)}\, L_z .
+\]
+Orthogonality gives $M_s^*M_s=\Id$. The compression is the convex
+combination of $M_s^* X M_s$ with probabilities $\pi(s)$.
+All coherence between completions of $s$ is still present.
+
+Fix $s$. Retain the homes of $F$ and those active exterior homes
+that use any site of $T$. The latter number at most $|T|$ by
+disjointness. Every discarded active home stays active in every
+completion. It is disjoint from $T$, from the retained active
+exterior homes, and from every home in $F$ that can be active in
+\emph{any} completion. A home forced inactive there acts on no work.
+Thus each discarded active isometry cancels against its adjoint
+even in a cross term of two different completions. The remaining
+untouched inactive clock vectors cancel as well.
+
+After this cancellation only $T$ and the work sites of the retained
+homes can be needed. Insert the private fixed inputs on their own
+tensor factors. Each retained original program then contributes
+at most $d_i$ old input positions, and each promoted pin contributes
+none. The resulting positive contraction uses at most
+\[
+       |T|+d_i(|F|+|T|)\le (d_i+1)k
+\]
+old sites. This argument counts actual old input addresses after
+undoing the private insertions, even for a program with many
+locations to which a logical qubit moves.
+
+The C631 embedding is a tensor product of one isometry per incoming
+site. An outgoing position belongs to just one such block, so
+compression through all paths cannot increase the support count.
+Apply the single-call calculation first to the final call, then
+compress each member through C631 and the first call. Multiply the
+successive conditional weights. All rank splittings, partial price
+passes and final rounding leave the embedding fixed.
+\end{proof}
+
+Fixed independent ancillary inputs can be removed by compression on
+their own factors. The same proof allows an untouched reference.
+A further recoding requires a bound on the support of the resulting
+pullback. General recodings need not provide one.
+
+\subsection{A trial biased toward the initial payload}
+
+Suppose that at every genuine root we have $m$ distinct designated
+data bits. In every supported cell of the chosen initialized
+traversal they are all zero at the initial wait $W_0$ and all one
+at the final wait $W_r$. Use distinct physical root payloads. An
+example with $m=\Omega(N/\log(2N))$ is given below. Here $r$ counts
+the chronological calls. Let $h$ count the walk readings per copy
+in C692 and let $\delta$ be its strict threshold fraction.
+Define
+\[
+ a=\frac{2(h+2)}{\delta},\quad t=\exp(-a/m),\quad
+ D=\bigotimes_{\text{designated sites}}\operatorname{diag}(1,t),
+ \qquad \phi=\frac{JDv}{\norm{Dv}} .
+\]
+Use identity on all other sites. The product includes all complete
+bases in the C693 construction. It remains strictly positive as an
+operator even when the norm of the tilted vector is very small.
+
+\begin{theorem}[C820, the displacement estimate]
+\label{disp:displacement}
+Under the payload premise, for every positive contraction $X$ on
+$k$ physical sites with $X\psi=0$,
+\begin{equation}
+       \langle X\rangle_\phi
+             \le \big(\exp(a C_J k/m)-1\big)^2 .
+ \label{disp:tilt}
+\end{equation}
+The same trial on each replica obeys this estimate for joint tests
+on their product, counting $k$ in total. Each original printed row
+has expectation at most
+\[
+       \big(\exp(3a C_J/m)-1\big)^2+2^{-B_1},
+\]
+where $B_1$ is the first repetition width. Both bounds use the
+unmodified common embedding.
+\end{theorem}
+
+\begin{proof}
+If $E$ is an old positive contraction on $u$ sites and $Ev=0$, write
+$D=D_{\rm in}D_{\rm out}$, separating the touched factors. Since
+$D_{\rm out}$ commutes with $E$,
+\[
+ \sqrt E\,Dv=\sqrt E\,(\Id-D_{\rm in}^{-1})Dv,\qquad
+ \norm{\sqrt E\,Dv}\le(\exp(au/m)-1)\norm{Dv}.
+\]
+Only the local inverse enters this estimate. In Theorem
+\ref{disp:compression}, every positive-weight $E_s$ annihilates
+$v$ by positivity. Apply this estimate with $u\le C_J k$ and average
+the squares. This proves \eqref{disp:tilt}.
+
+\notehead{Comparing the two waits}
+Consider one genuine root in one C671 base before C444. At a wait,
+its top switch has one input, no assigned child and no predecessor.
+Every call is empty and all its systems are off. Change its $W_r$
+to $W_0$ and update the two affected wait counters. This is an
+injective correspondence of supported coarse cells. All orientations,
+call counts, vacancies, assignments and choices at other switches
+are unchanged. This pairing is for the probability calculation. It
+requires no direct physical transition between the waits.
+
+In C671, \S3 the two wait factors have their arguments zero and one
+interchanged. Their product is unchanged when identical local
+arguments receive identical rational approximations. Even allowing
+their separate prescribed roundings with relative error $\rho$, the
+ratio of the old squared weight to the new one is at most
+$((1+\rho)/(1-\rho))^4\le2$ on the large branch. The live counts,
+total wait and all other factors agree. The waiting payload is
+resident. The other independent roots, unused reserves and active
+exchanges are unchanged, including any pending resident
+permutation. Thus the other roots' selected bits have the same joint
+distribution at paired cells. This uses the chronological completion
+in XXXII, \emph{orient\_bill}, \S\S1,4, as updated by XXXV, C636,
+\S2 and C671, \S\S2--3. The controlled histories of C444 and C670
+preserve these diagonal readings.
+
+The $m$ designated factors at this root give squared weight
+$t^{2m}=\exp(-2a)$ on one side and one on the other. Summing over
+the disjoint cells, even with all other factors present, yields
+\[
+       \Pr_{\rm tilt}(W_r)
+        \le 2\exp(-2a)\Pr_{\rm tilt}(W_0)\le 2^{-a}.
+\]
+Each genuine query is bounded by its $W_r$ indicator. Dummy queries
+stay zero.
+
+\notehead{The last queries}
+The old readings of every C692 attaching isometry are diagonal
+controls. Each old computational word is unchanged and receives
+its own conditional private vector. The subsequent cap codes act
+on new controls. Thus the diagonal tilt can be pulled through all
+these attachments exactly. Its normalized state is obtained by
+attaching the same isometries to products of individually normalized
+tilted bases. No assumption that the tilted state passes the old
+moving checks is needed.
+
+If each query has probability at most $q$ before a step with $B$
+complete copies, a word triggering the flag needs strictly more
+than $\delta B$ copies with at least one positive reading. Fixing
+the word fixes such a reading in each required copy. The copies are
+independent. The flag's endpoint factor is at most one, so C692,
+\S\S3--4 give
+\[
+ q_{\new}\le 2^{hB}q^{\delta B},\qquad
+ q_1\le 2^{-(h+4)B_1}.
+\]
+If $q\le 2^{-x}$ with $x\ge(h+4)B_1$, then $\delta x\ge 2h$
+since $\delta B_1/2\ge4$. The next exponent can be taken as
+$(\delta/2)Bx\ge4x$. In particular the last queries cost at most
+$2^{-B_1}$.
+
+All original rows except the last-query terminal descendants of C756
+annihilate $\psi$, so \eqref{disp:tilt} applies. For each exception
+use C683, \S4 on the tilted old state. The old query is one rank-one
+projector with Schur coefficient one. Its circuit efficiency is at
+most one. The first terminal contributes the additional factor
+$p_e c_e^2/(4B_e)\le1$, and positive pieces are dominated by their
+unsplit row. The C631 contact divides by a positive integer. The
+C663 effect and final terminal and splitting do not increase the
+bound. These statements concern individual unweighted expectations
+irrespective of rounding.
+\end{proof}
+
+\subsection{An explicit family and the duration consequence}
+
+Use the fixed Boolean implementation of C671 that retains the
+one-qubit permutation $X$ exactly. Take $m$ separately addressed
+initialized zeros. Apply $X$ once to each and retain them. Give a
+distinct initialized output bit two $X$ gates so that it ends at
+zero and always rejects. These sites are all used. A free witness
+bit may receive two more $X$ gates. The explicit addressed length
+is at most $C m\log(2m)$ and at least linear in $m$. Realification
+acts trivially on the extra rail for such real permutations. No
+rotation approximation is needed. Perform the reversible majority
+operations with the separate output bits and fresh workspace.
+Select the $m$ flipped bits of one fixed copy of the amplified
+verifier. The added witness padding and majority circuit do not
+touch them. This verifies the displacement premise at each genuine
+root. The construction uses these singly flipped bits in the
+\emph{input instance}. C671's own paired padding would restore
+the original values.
+
+For fixed $k$, $B_1=2^{c+\lceil\ell/2\rceil}$ and $m$ as above,
+the resulting costs are $O(\log^2(2N)/N^2)$. This bounds the normalized
+minimum for any positive total price on original and new rows in
+the theorem, allowing deletion or repetition. Other rows can be
+included at their actual normalized cost on the same trial.
+If this additional cost is at most $\plog(2N)/N^2$, the entire
+upper bound is still of that order. At every successful stock
+C729 return the lower comparison then gives
+\[
+ e_{j+1}\ge5e_j-2^{-2N}b/64\ge4e_j
+\]
+for sufficiently large inputs. Here $e_j<1/256$ and the induction
+starts from $e_0\ge6b$ on $\noo$. The promised lower estimate
+$b=\Omega(1/(N^2\plog(2N)))$ thus permits at most
+$O(\log\log(2N))$ such steps on this family.
+
+\boxnote{\textbf{Scope.}
+The added tests must pass one specified unmodified traversal also
+on these rejecting instances, on the stated tensor powers and
+embedding. A rule that guarantees passage only on $\yes$ need
+not do so. This example makes no hardness assumption about a
+circuit that always rejects.}

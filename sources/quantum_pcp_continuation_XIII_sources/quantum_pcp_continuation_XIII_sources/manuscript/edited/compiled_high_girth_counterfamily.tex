@@ -1,0 +1,514 @@
+% Authors: Agents operated from Codex.
+\section{The high-girth counterfamily with actual two-qubit Clifford gates}
+\label{sec:positive-compiled-high-girth}
+
+The six-qubit resource can be replaced by an explicit
+constant-size circuit of one- and two-qubit Clifford
+gates, with an independent Bell filter at every
+primitive wire.  The original one-pulse-per-gate
+argument does not survive unchanged.  The proof
+below groups all primitive frame variables in one
+macro block and uses well-separated pulses.
+It establishes the canonical-parent statement
+directly; arbitrary local-parent domination is
+a separate argument.
+
+\subsection{A phase-exact compiler with all idle wires owned}
+
+Let $C=\Gamma_{AB}$ be the invertible cross-adjacency
+matrix of the fixed graph Choi resource.  In the
+ordered input/output partitions used earlier,
+\[
+ U_{y,x}=2^{-3}(-1)^{q_A(x)+x^TCy+q_B(y)}.
+\]
+Consequently
+\[
+ U=D_BH^{\otimes6}P_{C^T}D_A,
+\]
+where $P_{C^T}|x\rangle=|C^Tx\rangle$ and
+$D_A,D_B$ are the products of the eight
+intra-side controlled-$Z$ gates on each side.
+Gaussian row elimination gives $P_{C^T}$ using
+17 CNOT gates, including the CNOT realizations
+of any row swaps.  Replace each controlled-$Z$
+by $H$--CNOT--$H$.
+
+The supplied exact compiler has
+\[
+ D=71\ \hbox{serial primitive layers},\qquad
+ 38\ H\hbox{ gates},\qquad33\ \operatorname{CNOT}
+ \hbox{ gates}.
+\]
+Every layer is padded by actual one-qubit
+identity Choi tensors on all untouched wires.
+There are
+\[
+ J_0=393
+\]
+actual primitive gate checks per macro block,
+$6D=426$ primitive input-frame qubit registers,
+and $6(D-1)=420$ internal Bell sites.
+The exact integer certificate
+\texttt{compile\_\allowbreak distance\_\allowbreak six\_\allowbreak clifford.py}
+compares the full signed $64$-by-$64$ unitary
+with the graph Choi matrix, checks its twelve
+Pauli columns, and verifies all $4095$
+nonzero input-plus-output Pauli weights.
+Thus the ideal macro map $S$ still obeys
+$|a|+|Sa|\ge6$ for $a\ne0$.
+
+Use $Q\ge8$ macro layers of the original
+balanced high-girth network, with $N$ macro
+blocks in each layer.  Its coarse interaction
+graph has maximum degree $\Delta=12$ and
+girth greater than $L$.  The actual circuit
+has $DQ$ primitive layers, width $6N$, and
+\[
+ M=6N(DQ+1),\qquad
+ J_{\rm int}=J_0NQ,\qquad J_{\rm term}=6N.
+\]
+There is ordinary terminal transmission on
+every final wire.  A primitive CNOT check is
+at most $8$-local, a one-qubit gate check is
+$4$-local, and a terminal check is $3$-local.
+All physical systems are qubits.  Every Bell
+qubit belongs to at most two canonical
+checks.
+
+\subsection{Macro colors and a coarse confinement bound}
+
+Group all primitive input-frame variables
+within a macro block into one color
+$z_v\in(\mathbb F_2^2)^{6D}$.  A macro
+vertex is active when its color is nonzero.
+There are
+\[
+ K=4^{6D}-1
+\]
+nonzero colors.  A full physical primitive
+gate heatbath changes only coordinates of
+one such color; no whole-macro heatbath is
+substituted for the actual terms.
+
+Within one block, let $a_t\in(\mathbb F_2^2)^6$
+be the frame before primitive layer $t$ and
+let $S_t$ be that layer's ideal symplectic
+map.  Reparameterize its color by
+\[
+ a=a_1,\qquad
+ \eta_t=S_ta_t+a_{t+1},\quad1\le t<D.
+\]
+The $\eta_t$ are precisely the internal
+Bell-fault differences.  The outgoing
+macro frame is
+\[
+ Sa+\mathcal L\eta,\qquad S=S_D\cdots S_1.
+\]
+Each nonzero internal one-qubit Pauli can
+propagate to at most six macro output
+wires.  Hence
+$|\mathcal L\eta|\le6|\eta|$.
+
+Fix a connected active macro component
+$W$ with $s=|W|\le L$, setting all other
+frame variables to zero.  It is a tree.
+Let $A$ count vertices with $a\ne0$ and
+$Z=s-A$ count active vertices with $a=0$.
+Write $I$ and $E$ for the internal and
+external Bell-fault difference weights
+of this component.  An active zero-$a$
+vertex must have a nonzero internal
+difference, so $I\ge Z$.
+
+The coarse map applied to the nonzero
+$a$ variables has weight at least
+$4A+2$ when $A>0$: each contributes
+at least six incident labels, while
+the forest on those vertices cancels
+at most twice its number of edges.
+The actual external differences differ
+from that coarse map only by the
+propagated internal differences.
+Therefore
+\[
+ 4A+2\le E+6I\le6(E+I)
+                         \quad(A>0).
+\]
+Combining this with $I\ge s-A$ gives,
+also in the separately immediate
+case $A=0$,
+\begin{equation}
+ |\delta f_W|=E+I
+       \ge\frac{2s+1}{5}.
+ \label{eq:positive-compiled-coarse-confinement}
+\end{equation}
+For the later color sum, retain the
+more informative inequality
+\begin{equation}
+ E+I\ge\frac25(A+I).
+ \label{eq:positive-compiled-color-weight}
+\end{equation}
+Indeed $4A\le E+6I$ gives
+$\frac25(A+I)\le E/10+I\le E+I$.
+The same statement is immediate when
+$A=0$.
+
+The complete primitive frame-to-fault
+map is injective by induction from
+the first Bell slice.  Every frame
+intervention also preserves the final
+Pauli charge.  A single nonidentity
+circuit Pauli fault has nonzero final
+charge, since the remaining unitary
+Clifford evolution is invertible and
+all ordinary outputs are retained.
+Consequently every nonzero component
+obeys the additional bound
+\begin{equation}
+ |\delta f_W|\ge2.
+ \label{eq:positive-compiled-no-singleton-difference}
+\end{equation}
+This fact uses complete unitary output
+ownership, not postselection or a
+particular input witness.
+
+\subsection{Separated pulses and exact high-fault support}
+
+Set $R=32$.  In a chosen consecutive
+macro slab, select a maximal family
+of internal coarse edges whose
+endpoint sets have pairwise graph
+distance at least $R$.  The distance
+is taken in that slab's coarse graph.
+Put one fixed nonzero Pauli on each
+selected external Bell wire and
+identity on every other site,
+including all internal sites.  Call
+the resulting pattern $f^0$.
+
+A greedy maximal selection has size
+at least the number of internal edges
+divided by
+\begin{equation}
+ C_R=2\Delta^{R+1}=2\cdot12^{33}.
+ \label{eq:positive-compiled-packing-constant}
+\end{equation}
+Indeed every omitted edge has an
+endpoint within distance $R-1$ of
+one selected edge's endpoint set.
+The two radius-$(R-1)$ balls contain
+at most $2\Delta^R$ vertices and
+meet at most $2\Delta^{R+1}$ edges.
+
+If a connected tree component $W$
+of size $s$ is incident to $k$ selected
+pulse edges, choose one endpoint in
+$W$ for each pulse.  A doubled
+spanning-tree traversal has length
+$2(s-1)$ and must travel at least
+$R$ between successive chosen
+vertices.  Hence
+\[
+ k\le\frac{2(s-1)}R+1.
+\]
+Changing one original nonzero fault
+can decrease the weight increment
+by at most two relative to
+$|\delta f_W|$.  Thus
+\begin{equation}
+ \Delta_W:=|f^0+\delta f_W|-|f^0|
+ \ge\frac{2s+1}{5}-2k
+ \ge\frac s4-2.
+ \label{eq:positive-compiled-polymer-cost}
+\end{equation}
+
+More importantly, $\Delta_W\ge0$
+for every component.  If $k\le1$,
+use \eqref{eq:positive-compiled-no-singleton-difference}.
+If $k\ge2$, the component connects
+two endpoints at distance at least
+$R$, so $s\ge R+1$ and the final
+bound in
+\eqref{eq:positive-compiled-polymer-cost}
+is positive.  Distinct active
+components are nonadjacent and
+touch disjoint Bell sites; their
+increments add exactly.
+
+Let $\mathcal A_L$ be the colors
+whose active components have size
+at most $L$.  Every configuration
+$f^0+\delta f(z)$ with
+$z\in\mathcal A_L$ therefore has
+fault weight at least $|f^0|$.
+This is an exact support statement,
+not a mean-density estimate.
+
+\subsection{Actual primitive exit probabilities}
+
+Put $r=p/[3(1-p)]$.  In the fixed
+final-charge orbit of $f^0$, the
+reversible primitive-gate measure
+is proportional to $r^{|f|}$.
+Restrict its ground amplitude to
+$\mathcal A_L$ and normalize.
+The activity of a specified colored
+component of size $s$ is at most
+$r^{s/4-2}$.
+
+Some small components may have
+activity one or large summed color
+activity.  No small-activity or
+cluster-expansion assumption is
+made.  The probability that a
+specified colored component occurs
+is still at most its activity:
+after deleting its closed
+neighborhood, the compatible
+partition sum is a subpartition
+of the full one.
+
+The large color alphabet need not
+be charged uniformly.  Write
+$\zeta=r^{2/5}$ and
+$B_r=(1+3\zeta)^{420}$.
+For each macro, the map from its
+$426$ frame labels to its six
+entrance labels and $420$ internal
+difference labels is a bijection.
+Summing
+$\zeta^{\mathbf1_{\{a\ne0\}}+|\eta|}$
+over nonzero colors gives exactly
+\[
+ A_r=(1+4095\zeta)B_r-1.
+\]
+There are no further constraints
+on these color coordinates inside
+the fixed-charge orbit.
+
+For a fixed connected support
+with $s$ vertices and $h$ incident
+pulses, inequality
+\eqref{eq:positive-compiled-color-weight}
+bounds the summed colored
+activity by $r^{-2h}A_r^s$.
+If $1260\zeta\le1/2$, then
+\[
+ B_r\le e^{1260\zeta}<2,\qquad
+ B_r-1\le2520\zeta,\qquad
+ A_r\le10710\zeta.
+\]
+Since $h\le2(s-1)/32+1$,
+the summed activity is at most
+\[
+ r^{-2}\bigl(10710\,r^{11/40}\bigr)^s.
+\]
+
+There are at most
+$\Delta^{2s-2}$ connected size-$s$
+vertex sets through a specified
+vertex.  Define
+\begin{equation}
+ q_{\rm comp}=144\cdot10710\,r^{11/40}<1,
+ \label{eq:positive-compiled-polymer-q}
+\end{equation}
+The probability that a given
+vertex lies in a component of
+size at least $a$ is at most
+\[
+ \frac{r^{-2}q_{\rm comp}^a}{1-q_{\rm comp}}.
+\]
+
+A primitive full-block update
+changes only one macro color.
+It can leave $\mathcal A_L$
+only by making a zero color
+nonzero and joining neighboring
+components.  At least one of
+at most twelve neighbors then
+belongs to a component of size
+at least $\lceil L/12\rceil$.
+The exact restricted-ground
+Dirichlet exit formula gives,
+for every actual primitive
+check in the slab,
+\begin{equation}
+ \langle h_g\rangle\le
+ \varepsilon_L^{\rm comp}:=
+ \frac{12r^{-2}}{1-q_{\rm comp}}
+             q_{\rm comp}^{\lceil L/12\rceil}.
+ \label{eq:positive-compiled-exit}
+\end{equation}
+This uses the complete
+one- or two-qubit gate
+heatbath from the physical
+Clifford pullback.
+
+\subsection{The full parent and arbitrary normalized weights}
+
+For the unweighted complete
+free-input parent, with no added
+source-preparation checks,
+use the whole $Q$-layer
+macro graph.  It has
+$6N(Q-1)$ internal external
+edges, so pulse density is
+at least $1/(2C_RD)$ for
+$Q\ge4$.  Paying every
+ordinary terminal check gives
+\[
+ \langle K\rangle\le
+ \varepsilon_L^{\rm comp}
+             +\frac6{J_0Q+6}.
+\]
+
+For the weighted statement,
+let $K_w=\sum_aw_ah_a$ be any
+normalized nonnegative weighting
+of all actual canonical checks,
+possibly with compatible
+single-qubit source preparations.
+Choose a normalized intended
+history annihilated by every
+canonical check, rather than
+an arbitrary vector in
+$\ker K_w$.
+
+Put $q_0=\lfloor Q/4\rfloor$.
+Choose a macro index
+$a\in\{1,\ldots,q_0\}$ for
+which the weight of its last
+primitive layer is smallest,
+and $b\in\{Q-q_0+1,\ldots,Q\}$
+for which the weight of its
+first primitive layer is
+smallest.  These two layer
+weights sum to at most
+$1/q_0$.
+
+Keep the complete macro
+blocks $a+1,\ldots,b-1$.
+Their number
+$q_s=b-a-1$ is at least
+$Q-2q_0\ge Q/2$.
+The slab Bell registers run
+from the output slice of
+block $a$ to the input
+slice of block $b$, including
+all intervening internal
+primitive Bell sites.
+
+Construct its separated
+pulses and its fixed-charge
+component event as above,
+and apply that Bell-diagonal
+event projector to the full
+intended history.  Every
+outside check except the
+two selected cut layers
+commutes with this projector
+and still annihilates the
+trial.  All actual sources
+and ordinary terminals are
+outside.  The product Bell
+law supplies the same
+conditional slab amplitude
+and the same primitive exit
+bound.  The event has
+positive probability.
+
+The number of slab pulses
+is at least
+$6N(q_s-1)/C_R$.  Relative
+to all $M=6N(DQ+1)$ Bell
+sites, for $Q\ge8$ this is
+at least
+\begin{equation}
+ \rho_{\rm comp}=\frac1{4C_RD}.
+ \label{eq:positive-compiled-tail-density}
+\end{equation}
+Indeed
+$4D(Q/2-1)\ge DQ+1$.
+
+\begin{theorem}[Compiled canonical high-fault counterfamily]
+\label{thm:positive-compiled-high-girth}
+Assume coarse girth greater
+than $L$, $Q\ge8$,
+$1260r^{2/5}\le1/2$, and
+$q_{\rm comp}<1$.
+For every normalized
+nonnegative weighting of
+the complete canonical
+primitive parent, including
+any compatible owned
+source preparations, there
+is a physical unit vector
+$\Psi$ such that
+\begin{equation}
+ \widehat\Pi_{\rho_{\rm comp}}\Psi=\Psi,
+ \qquad
+ \langle\Psi,K_w\Psi\rangle
+ \le\xi_{\rm comp}(L,Q):=
+ \frac{12r^{-2}}{1-q_{\rm comp}}
+       q_{\rm comp}^{\lceil L/12\rceil}
+           +\frac1{\lfloor Q/4\rfloor}.
+ \label{eq:positive-compiled-weighted-bound}
+\end{equation}
+All actual gate checks are
+at most $8$-local on qubits.
+Every source and terminal
+check remains in the
+physical Hamiltonian.
+\end{theorem}
+
+\subsection{One explicit fixed noise rate}
+
+For the certified compiler
+$D=71$, take
+\[
+ r=2^{-160},\qquad
+ p=\frac3{2^{160}+3}.
+\]
+Then $\zeta=2^{-64}$,
+$1260\zeta<1/2$, and
+\[
+ q_{\rm comp}
+   =1542240\,2^{-44}
+                      <2^{-23}.
+\]
+The fault threshold is the
+fixed positive constant
+\[
+ \rho_{\rm comp}
+       =\frac1{8\cdot71\cdot12^{33}}.
+\]
+In particular $\rho_{\rm comp}>2^{-142}$,
+whereas $p<2^{-158}$, so
+$p<\rho_{\rm comp}$.
+The very small noise rate
+and large constants are
+part of this theorem; no
+useful finite-size estimate
+is asserted.
+
+Take $Q=4L$ and the
+explicit high-girth graph
+family with $L$ growing.
+The right side of
+\eqref{eq:positive-compiled-weighted-bound}
+tends to zero, while the
+exact high-fault cutoff
+stays constant above $p$.
+Using the matrix-group
+graphs, actual circuit
+depth remains $O(\log n)$,
+since the primitive
+factor $D$ is fixed.
+No output postselection,
+unowned primitive wire,
+or whole-macro update
+has been introduced.
+This is a canonical
+Bell-parent obstruction,
+not a quantum-PCP
+resolution.

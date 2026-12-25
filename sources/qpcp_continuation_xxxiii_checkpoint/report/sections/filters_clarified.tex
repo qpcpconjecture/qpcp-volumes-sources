@@ -1,0 +1,849 @@
+\section[Filtered parents]{What small energy controls in a filtered circuit}
+\label{sec:filtered-parents}
+
+A circuit can be represented by a product of gate resources, with a positive
+invertible map on each group of teleportation pairs.  This gives two plausible
+ways to control cheap states.  One could try to place every cheap state near
+the exact ground space of the parent Hamiltonian.  Alternatively one could
+require its outputs to agree with \emph{some} execution with a bounded set of
+faults.  The distinction matters even for CNOTs.  In the initialized circuit
+below, every local filter has condition number 64 and one actual output qubit
+has a bias differing by more than \(1/5\) from its ground value at raw parent
+energy below \(64^{-d}\), where the circuit depth is at most \(2d+2\).
+A single early fault explains the bias.  The second approach therefore still
+has a possible use.
+
+Throughout this section \(\supp X\) for a positive operator is the orthogonal
+projector onto its range.  Replacing an inverse-filter sandwich by its range
+projector preserves the kernel.  Its nonzero eigenvalues, and hence its
+energy scale, can change.  All energies below refer to the actual printed
+effects with the specified prices.  The gap above a zero eigenvalue and the
+minimum energy of a verifier with output tests are different quantities.
+
+\subsection{The two soundness hypotheses and the actual source}
+
+Anshu, Breuckmann and Nguyen (ABN,
+\href{https://arxiv.org/abs/2309.16475v2}{arXiv:2309.16475v2}) give a
+circuit construction with injective tensor networks.  In their Theorem 4.3
+the depth \(D=O(\log n)\), the injectivity parameter obeys
+\(\delta=O(D^{-0.51})\), and the energy-density scale is
+\(\delta^{200D}/(D+1)\).  The conclusion concerns proximity to a noisy
+execution.  Theorem 4.4 separately controls states satisfying all but a
+specified fraction of terms exactly.  Their Theorem 4.16 gives a parent gap
+lower bound of \(\delta^{8k(D+1)}/\poly(nD)\) in its fixed-\(k\) setting.
+The dependence on depth and the convention for local effects have to be
+retained when comparing these results to a new list.
+
+Bafna, Nguyen and Zhang (BNZ,
+\href{https://arxiv.org/abs/2610.04952v1}{arXiv:2610.04952v1},
+Definitions 1.1 and 9.2 and Theorem 9.3) amplify a normalized input energy
+to a \emph{combinatorial} output guarantee.  For fixed-locality,
+bounded-degree input in the paper's model, the guaranteed violation mass is
+capped at \(1/\operatorname{polylogloglog} n\), or at a constant under
+their Assumption 4.2 on good quantum locally testable codes.  The two-site
+output allows growth of the degree and of the logarithm of the local
+dimension.  Its completeness assertion starts with zero input ground energy
+and permits a small positive output energy.  In their Propositions 8.3 and
+8.6 the choices of vertex and edge injectivity can shrink with the instance.
+For example, the former takes both at most
+\(\exp[-\poly(m,\log|V|)]\) in their protocol parameters.
+Section 2.6 discusses the additional problems posed by approximate faults
+and postselection.  Importing the construction here would require an energy
+estimate on its output, a completeness calculation for a possibly positive
+input cost, and a physical implementation with fixed local dimension.
+
+\paragraph{C404.  Counting support on the unmodified source.}
+Take the actual C274 list.  Its seed has \(2m\) unit occurrences, minimum
+raw sum \(E_*\), and clock parameter \(P\).  There are \(R\) copies,
+\(M=mR\) cells in each basis, \(151392M\) physical qubits and \(2M\) unit
+projectors of arity \(151392\).  Define
+\[
+ e=\lambda_{\min}\!\left(\frac1{2M}\sum_i h_i\right)
+   =\frac{E_*}{2m},\qquad
+ \Gamma=\min_\rho\frac{\#\{i:\Tr(h_i\rho)>0\}}{2M}.
+\]
+The support criterion counts an arbitrarily small positive expectation as
+one violation.  If \(E_*=0\), positivity gives \(\Gamma=0\).  Otherwise,
+\[
+ \frac{\lceil R/2\rceil}{2mR}\ \le\ \Gamma\ \le\ \frac1{2m}.
+\]
+If the two rows of occurrences, idle ports and residual matchings are all
+kept within their respective copies, the upper value is exact.
+
+To verify the lower bound, the selectors in the two bases have simultaneous
+reducing sectors because their opposite matches are idle.  An occurrence
+of expectation zero remains zero in every sector of positive weight.
+In one such sector let \(h\) count paired indices having a wrong descriptor
+on at least one side.  At each of these indices a wrong bit forces an
+eight-bit string against its eight opposite pins.  The two required
+one-dimensional pass spaces have overlap \(1/16\), so at least one of the
+two existing occurrences fails.  These are \(h\) distinct violations.
+Deleting all source copies incident to these pairs removes at most \(2h\)
+copies.  In each remaining copy the true cells dominate the original data
+rejections, whose sum has minimum \(E_*>0\) even with arbitrary other
+registers.  This gives at least \(h+\max(0,R-2h)\) violations.  It allows
+the changed masks to use formerly idle wires.
+
+Conversely an initialized uniform history passes every check except possibly
+its final output.  The two faithful incidence encodings, correct descriptors
+and simultaneous passing assignment of all auxiliary pins leave at most one
+violation per copy.  In the within-copy layout the \emph{entire} physical
+list factors into copy blocks even with incorrect masks, so reducing any
+competitor to each block gives at least one violation there.  This proves
+the exact claim.  On every NO instance, C274's ramp trial gives
+\[
+ \frac e\Gamma\le 2E_*\le\frac6{P(P+1)}.
+\]
+In the within-copy layout the ratio equals \(E_*\).  Thus the unchanged NO
+family itself has no uniform positive conversion factor.  A YES instance
+with \(E_*>0\) also gives the same within-copy support value, conditionally
+on that strict inequality.  No particular synthesized YES circuit is
+assumed to satisfy it.  The calculation is about C274 and makes no assertion
+about the ratio on the distinct BNZ output.
+
+\subsection{Which inverse filters are needed in a parent check?}
+
+Write \(\ket{\Phi}=(\ket{00}+\ket{11})/\sqrt2\) and
+\(Q_\alpha=\ket{\Phi}\bra{\Phi}+\alpha(I-\ket{\Phi}\bra{\Phi})\).
+For any positive invertible \(A\) and resource projector \(R\),
+\[
+ \ker\supp[A^{-1}(I-R)A^{-1}]=A\Ran R .
+\]
+Indeed, the unprojected quadratic form is
+\(\norm{(I-R)A^{-1}\psi}^2\).  This explains why the precise placement of
+inverse filters affects even perfect satisfaction.
+
+\paragraph{C412. A check on an explicit grouping convention.}
+Consider a transmission from vertex \(u\) to \(v\) of an initialized zero.
+The input and transmission resource are \(\ket0_0\ket{\Phi}_{12}\).
+Each vertex additionally has an unrelated unrestricted input and a local
+identity resource, on triples \(345\) and \(678\).  Assign the Bell filters
+\(Q_\alpha^{01}\), \(Q_{\beta_u}^{34}\), \(Q_{\beta_v}^{67}\) to the edge,
+\(u\), \(v\), respectively, with \(0<\alpha,\beta_u,\beta_v<1\).
+Let their inverses be \(\Lambda_e,\Lambda_u,\Lambda_v\).
+Write \(Z_0=\ket0\bra0_0\) for the initialization pass projector and
+\(P_{ij}=\ket{\Phi}\bra{\Phi}_{ij}\).  Test the following explicit operators
+at prices \(1/4,1/4,1/2\), respectively,
+\begin{align*}
+ h_u&=\supp[\Lambda_u(I-Z_0P_{45})\Lambda_u],\\
+ h_v&=\supp[\Lambda_v(I-P_{78})\Lambda_v],\\
+ h_e&=\supp[\Lambda_u\Lambda_v\Lambda_e
+       (I-Z_0P_{45}P_{78}P_{12})\Lambda_u\Lambda_v\Lambda_e].
+\end{align*}
+This gives mass one and arities at most \(4,3,9\).  The issue is whether
+a vertex check may omit a filter assigned to the edge when that filter
+touches the checked input.  This example tests a literal reading of BNZ
+Section 8.2, equations (113)--(117) in the HTML version, with the placement
+specified here.  Under the one-pair convention there, the small coefficient
+is \(\delta_{\rm edge}/\sqrt3\) or
+\(\delta_{{\rm vertex},w}/\sqrt3\).  Alternative placements or inserted
+resources would have to be checked on their own operators.  This conditional
+interpretation does not establish a defect in the main theorem.
+
+Let \(\Pi_w\) project onto the filtered identity-chain subspace at \(w\).
+Write \(\psi_0\) for the normalized main triple after filtering.  The three
+checks become \(I-Z_0\Pi_u,\ I-\Pi_v,\ I-\ket{\psi_0}\bra{\psi_0}\Pi_u\Pi_v\).
+Explicitly,
+\[
+ \ket{\psi_0}=
+ \frac{(1+\alpha)\ket{000}+2\alpha\ket{011}+(1-\alpha)\ket{110}}
+ {\sqrt{2(1+3\alpha^2)}},\qquad
+ p_\alpha=\langle I-Z_0\rangle_{\psi_0}
+ =\frac{(1-\alpha)^2}{2(1+3\alpha^2)}.
+\]
+The corresponding product of filtered resources has energy \(p_\alpha/4\)
+for every witness.  Outside the joint local pass space at least \(3/4\)
+is paid.  Within it the sum is
+\((I-Z_0)/4+(I-\ket{\psi_0}\bra{\psi_0})/2\).  On the normalized
+\(Z_0\) and \(I-Z_0\) components of \(\psi_0\) this matrix has trace
+\(3/4\) and determinant \(p_\alpha/8\).  The remaining directions cost
+at least \(1/2\).  The full minimum is consequently
+\[
+ \frac{3-\sqrt{9-8p_\alpha}}8>0 .
+\]
+For \(\alpha=1/2\) the candidate's cost is \(1/56\).  The candidate costs
+\(1/8\) in the limit \(\alpha\to0\).
+
+\paragraph{C416. Including every overlapping filter.}
+Take \(n\) vertex registers of at most \(s\) qubits on a loop-free graph
+with \(m\) edges and maximum degree \(d\).  Let \(R_v,R_e\) be disjoint
+resource passes supported at the indicated vertices or endpoints.  Give
+each positive invertible filter \(Q_g\) a disjoint physical support within
+a vertex or an edge.  Write \(Q=\prod_gQ_g\),
+\(\mathcal L=\Ran(\prod_vR_v\prod_eR_e)\), and
+\[
+ C_v=I-R_v,\quad C_{uv}=I-R_uR_vR_{uv},\quad
+ A_i=\prod_{g\sim i}Q_g,\quad
+ h_i=\supp[A_i^{-1}C_i A_i^{-1}].
+\]
+Here \(g\sim i\) means that the declared qubit supports of \(Q_g\)
+and \(C_i\) intersect.
+For \(\psi=Q\omega\), the omitted filters commute with \(C_i\) and are
+invertible.  Hence \(h_i\psi=0\) exactly when \(C_i\omega=0\).
+Intersecting these conditions proves
+\(\ker H=Q\mathcal L\) on the complete space, including all unrestricted
+witnesses and work.
+
+Vertex and edge prices \(1/(2n)\), \(1/(2m)\) give mass one in \(n+m\)
+occurrences for \(n\ge2,m\ge1\).  Equivalently repeat each vertex \(m\)
+times and each edge \(n\) times for a unit list of mass \(2nm\).  A vertex
+check reaches at most \(d+1\) vertices and an edge check at most \(2d\).
+Thus the qubit supports are at most \(s(d+1)\) and \(2ds\).  Choosing
+vertex-local maps \(F_v\) instead gives supports \(s,2s\), with the same
+kernel argument for \(F=\bigotimes_v F_v\).  A joint edge filter need not
+factor this way.  Transmission Choi pairs can place both halves of each
+teleportation measurement at one vertex, with a local identity between
+consecutive transmissions if a unique adjacent assignment is needed.  All
+such qubits count in \(s\).  Dense tables for \(2s\) and \(2ds\) qubits
+have \(2^{4s}\) and \(2^{4ds}\) entries, respectively.  Neither estimate
+allows a growing vertex register to count as one fixed-dimensional site.
+
+
+\subsection{The cost of a genuine output check}
+
+\paragraph{Completeness on a filtered unitary circuit (C416).}
+For a group \(g\) of \(r_g\) Bell pairs let \(P_g\) project onto their
+all-identity Bell label.  Take
+\[
+ Q_g=P_g+\frac{\delta_g}{\sqrt{4^{r_g}-1}}(I-P_g),
+ \qquad 0<\delta_g\le1 .
+\]
+Use the complete parent just proved, with groups lying inside a vertex
+when the vertex-local convention is used.  Expand the unfiltered resource
+product in Bell labels.  At each qubit, contraction of a Bell bra with a
+Choi input contributes \(1/2\) and a Pauli on the transmitted input.
+For a unitary circuit each resulting branch has the same norm before
+filtering.  No witness-dependent normalization is needed.  Different labels
+are orthogonal, so tracing those pairs gives the exact output mixture
+\[
+ \rho_{\rm out}=p_0\rho_{\rm ideal}+(1-p_0)\rho_{\rm fault},
+ \qquad p_0=\prod_g(1+\delta_g^2)^{-1}.
+\]
+This formula allows arbitrary witness entanglement.  It requires an output
+observable that leaves the Bell labels unobserved.  Postselected nonunitary
+branches with different norms require a separate calculation.
+
+Append ordinary output checks of total price \(W_{\rm out}>0\) and ideal
+mean cost \(a_0\), possibly positive.  On the one normalized filtered trial
+the parent cost is zero.  The full mean minimum therefore satisfies
+\[
+ e_0\le\frac{W_{\rm out}}{1+W_{\rm out}}
+        [p_0 a_0+(1-p_0)]
+ \le\frac{W_{\rm out}}{1+W_{\rm out}}
+        \left(a_0+\sum_g\delta_g^2\right).
+\]
+The estimate is one-sided.  It gives no control on a competitor outside the
+parent ground space.
+
+\paragraph{Terminal faithfulness (C421, corrected formulation).}
+Now take a final identity on each tested output qubit, with the single-pair
+filter \(Q_\delta\) of C412 at its incoming boundary.  Here \(0<\delta\le1\) is
+the amplitude of \emph{each} nonidentity Bell label.  Earlier filters can
+have any positive Bell-diagonal amplitudes.  By the kernel equivalence and
+the same Bell expansion, on any parent ground state the last channel is
+independent on each such qubit and equals
+\[
+ {\cal D}_\delta(\rho)=
+ \frac{\rho+\delta^2(X\rho X+Y\rho Y+Z\rho Z)}{1+3\delta^2}
+ =t\rho+(1-t)\frac I2\Tr\rho ,
+ \qquad t=\frac{1-\delta^2}{1+3\delta^2}.
+\]
+Set \(p=(1-t)/2\).  For \(r\) tested outputs \(S\) and any retained
+reference \(R\) excluding \emph{both} halves of every traced terminal Bell
+pair for \(S\), the channel expansion contains the positive full-replacement
+term
+\[
+ \rho_{SR}\ \ge\ p^r I_S\otimes\rho_R .
+\]
+Consequently a list of output-only effects \(o_i\) on \(r_i\le k\) physical
+outputs costs every ground-space trial at least
+\[
+ \frac{\sum_i w_i p^{r_i}\Tr_{\rm local}(o_i)}
+      {W_{\rm par}+W_{\rm out}}
+\]
+in the complete mean.  For fixed \(p,k\), an output mass fraction at least
+\(\theta>0\) and local traces at least \(\tau>0\) on all positive-price
+effects, this is at least \(\theta\tau p^k\).  Nonzero projectors permit
+\(\tau=1\).  The trace condition corrects an overly broad first formulation
+for effects whose scale may shrink.
+
+This floor applies to the specified trials.  Positivity gives a different
+conclusion on the full space.  A zero of the joint sum must be a parent
+ground vector, yet any positively priced nonzero bare output effect has
+strictly positive expectation on every such vector.  The finite sum thus
+has trivial kernel and strictly positive minimum.  This rules out exact
+zero preservation for that constructor on a zero input.  The size of the
+minimum is left open because a competitor can pay some parent energy to
+lower its output cost.  A coherent readout involving Bell labels also falls
+outside the channel argument.
+
+\paragraph{C407. An explicit price for letting the filter become singular.}
+On three qubits \(b,a,c\) use \(Q=Q_\delta^{ba}\) for \(0<\delta\le1\)
+and charge price \(1/3\)
+to each of
+\[
+ h_{\rm in}=\supp[Q^{-1}\ket1\bra1_b Q^{-1}],\quad
+ h_{\rm g}=\supp[Q^{-1}(I-P_{ac})Q^{-1}],\quad
+ h_{\rm out}=\ket0\bra0_c .
+\]
+The ideal initialized identity rejects with certainty when acceptance
+requires output one.  The gate kernel is spanned by the two orthonormal
+vectors \(\psi_j\propto Q(\ket j_b\ket\Phi_{ac})\).
+The unique parent zero is \(\psi_0\).  To check the other direction write
+\[
+ \ket{\psi_1}=
+ \frac{(1-\delta)\ket{001}+2\delta\ket{100}+(1+\delta)\ket{111}}
+      {\sqrt{2(1+3\delta^2)}} .
+\]
+The initialization rejection projects onto \(\ket{10}_{ba}\) and the
+normalized vector proportional to
+\((1-\delta)\ket{00}-(1+\delta)\ket{11}\).  Evaluation gives
+\[
+ \langle h_{\rm in}\rangle_{\psi_1}
+  =\frac{2\delta^2(\delta^2+3)}{(1+\delta^2)(1+3\delta^2)},\quad
+ \langle h_{\rm g}\rangle_{\psi_1}=0,\quad
+ \langle h_{\rm out}\rangle_{\psi_1}=\frac{2\delta^2}{1+3\delta^2}.
+\]
+The first number is positive, proving uniqueness as well.  The same false
+output trial has total mean at most \(8\delta^2/3\).  Its output has trace
+distance \((1-\delta^2)/(1+3\delta^2)\) from the parent ground output.
+For \(N\) copies, \(\delta=1/N\) and price \(1/(3N)\) on each occurrence,
+one gets a mass-one rational three-local list on \(3N\) qubits with
+minimum at most \(8/(3N^2)\).  This example requires varying \(\delta\).
+Combining both parent checks into the single rejection of the complement
+of \(\psi_0\) would charge the trial one unit of raw parent cost.  Thus
+the example concerns separate checks, and a different argument is required
+for grouped checks or fixed conditioning.
+
+\subsection{A transported metric on one fixed block}
+
+\paragraph{C409 and C411.}
+There is a useful positive result for a sequence of gates on one unchanged
+block of \(k\) wires.  Write \(q=2^k\) and use the real Pauli basis
+\({\cal P}=\{I,X,XZ,Z\}^{\otimes k}\) with the corresponding Bell labels
+\(\ket p=(I\otimes p)\ket\Phi\), where now
+\(\ket\Phi=q^{-1/2}\sum_x\ket{x,x}\).
+Use the same filter on each whole boundary,
+\[
+ D=\sum_p\alpha_p\ket p\bra p,\qquad
+ 0<m=\min_p\alpha_p\le\max_p\alpha_p=1,\qquad
+ z=\sum_p\alpha_p^2 .
+\]
+Define the following analytical flag observable,
+\[
+ \ket u=q^{-1}\sum_p\ket p,\qquad
+ \ket\phi=z^{-1/2}\sum_p\alpha_p\ket p,\qquad
+ B=D^{-1}(I-\ket u\bra u)D^{-1}.
+\]
+If \(\mu,\nu\) are its smallest positive and largest eigenvalues, put
+\(\kappa=\nu/\mu\), \(\widehat B=B/\nu\).  Its kernel is precisely
+\(\mathbb C\phi\).  Its nonzero eigenvalues are those of
+\((I-\ket u\bra u)D^{-2}(I-\ket u\bra u)\) on \(u^\perp\), so
+\[
+ 1\le\mu\le\nu\le m^{-2},\qquad
+ \kappa^{-1}(I-\ket\phi\bra\phi)
+   \le\widehat B\le I-\ket\phi\bra\phi .
+\]
+
+\begin{proposition}[Fixed-block propagation]
+For \(T\ge1\) arbitrary gates on this block, use one unit-price range
+projector per Choi rejection with all overlapping inverse filters.
+There are \((2T+1)k\) physical qubits and mass \(T\).  Supports have size
+\(4k\) in the bulk and \(3k\) at the end.  In the analytical Pauli frame
+\(V\) applying \(U_Tp_T\cdots U_1p_1\) on the final register controlled by
+the boundary labels, put \(P_{\rm good}=(\ket\phi\bra\phi)^{\otimes T}
+\otimes I\).  The propagation sum satisfies
+\[
+ \ker H_{\rm prop}=V\Ran P_{\rm good},\qquad
+ H_{\rm prop}\ \ge\
+ \frac{I-VP_{\rm good}V^\dagger}{\kappa(2T^2-T)}.
+\]
+The first ordinary bad-flag probability is at most
+\(\kappa(4T-3)E_{\rm prop}\) at raw energy \(E_{\rm prop}\).  Dividing the
+Hamiltonian by \(T\) divides its gap estimate by \(T\).
+\end{proposition}
+
+\begin{proof}
+For a bulk gate \(U\), take incoming and outgoing pairs of registers
+\(AB,CD'\), Choi state on \(BC\), and an additional register \(E\).
+In the local frame applying \(rUp\) on \(E\), the passing space is the
+image of a map \(K\) from the free registers \(A,D',E\).  Contract the
+two Bell bras against
+\(\ket a_A\ket{\Phi_U}_{BC}\ket b_{D'}\ket c_E\), filter and undo the
+frame.  The resulting block row and its coordinate map are
+\[
+ K_{p,r}=\alpha_p\alpha_r q^{-3/2}J(rUp),\qquad
+ J(W)_{y;(a,b,c)}=W_{b,a}(W^\dagger)_{y,c}.
+\]
+This covers the entire kernel by invertibility.  Entrywise completeness
+of the real Pauli basis,
+\(\sum_p p_{i,a}\overline{p_{j,b}}=q\delta_{ij}\delta_{ab}\), gives
+for every unitary \(A_0\)
+\begin{align*}
+ \sum_p J(A_0p)&=F=\sum_pJ(pA_0),&
+ F_{y;(a,b,c)}&=q\delta_{a,y}\delta_{b,c},\\
+ \sum_p J(A_0p)^\dagger J(A_0p)&=qI
+     =\sum_p J(pA_0)^\dagger J(pA_0).
+\end{align*}
+In \(K^\dagger B_{\rm left}K\) the inverse amplitudes cancel the two
+left coefficients.  The identities then give
+\[
+ K^\dagger B_{\rm left}K
+  =\frac{z}{q^3}(qI-q^{-2}F^\dagger F)
+  =K^\dagger B_{\rm right}K .
+\]
+For any purification write its vector as a passing part plus the
+orthogonal remainder.  At local projector energy \(e_t\) the remainder
+has norm \(\sqrt{e_t}\).  The two norms after applying
+\(\sqrt{\widehat B}\) agree on the passing part, and each changes by
+at most \(\sqrt{e_t}\) on restoring the remainder.  Thus the expectations
+\(b_t\) in the rotated state obey
+\[
+ |\sqrt{b_t}-\sqrt{b_{t+1}}|\le2\sqrt{e_t}.
+\]
+In the global frame the later controlled unitaries commute with the
+physical gate check.  The earlier ones commute with both tested flag
+observables.  This leaves exactly the local argument.
+
+At the last gate the Bell coefficient before rotation is
+\(\alpha_p U_Tp\ket a/q\), so the last rotated check is the ordinary
+bad-flag projector and \(b_T\le e_T\).  Telescoping and Cauchy--Schwarz
+give \(b_i\le[4(T-i)+1]\sum_{t=i}^T e_t\).  Ordinary bad probabilities
+are at most \(\kappa b_i\).  The good projectors on different boundaries
+commute.  A union bound and \(\sum_i[4(T-i)+1]=2T^2-T\) give the displayed
+operator estimate.  Conversely the full filtered resource map in the
+global frame sends any logical vector \(\xi\) to
+\((\sqrt z/q)^T\ket\phi^{\otimes T}\otimes\xi\), proving the opposite
+kernel inclusion.
+\end{proof}
+
+
+\paragraph{Ordinary flags and the CNOT test.}
+When \(\alpha_I=1\) and every other amplitude is \(\delta\), the ordinary
+good projectors on the two boundaries also have equal compression to the
+kernel.  In the preceding two Pauli sums, weighting by \(\alpha_p^2\)
+changes \(F\) to \(\delta^2F+(1-\delta^2)J(A_0)\), and \(qI\) to
+\(\delta^2qI+(1-\delta^2)J(A_0)^\dagger J(A_0)\).  Projecting \(K\) on the
+left good vector leaves rows proportional to
+\(\alpha_r[\delta^2F+(1-\delta^2)J(rU)]\).  The corresponding right rows
+replace \(rU\) by \(Up\) and \(\alpha_r\) by \(\alpha_p\).  Expanding their
+squared sums with the same two identities gives equality.  Thus the
+first-flag estimate in C409 has coefficient \(4T-3\) without a condition
+factor for this whole-block isotropic choice.
+
+For product one-qubit filters this ordinary balance can fail on a single
+exactly passing vector.  Let \(U=\mathrm{CNOT}\), \(q=4\), and take
+\(K\ket{01,10,10}\) normalized, using product amplitudes
+\(\alpha_{X^aZ^b}=\delta^{\wt(a,b)}\), where the weight counts nonzero
+bit pairs.  Set \(x=\delta^2\) and
+\(A_a=\sum_b\alpha_{X^a Z^b}^2\).  In order \(00,01,10,11\) these are
+\[
+ ((1+x)^2,\ 2x(1+x),\ 2x(1+x),\ 4x^2).
+\]
+In each nonzero row the outgoing flip label is
+\(f(a)=(a_1,a_1+a_2)+(1,1)\) over \(\F_2\).  The two signs in \(J\)
+cancel.  Thus the norm squared is
+\(\sum_a A_a A_{f(a)}/64\).  The two unnormalized good probabilities
+insert \(A_a/(1+3x)^2\) and \(A_{f(a)}/(1+3x)^2\) into this sum.
+The resulting ordinary bad probabilities are
+\[
+ a_{\rm L}=\frac{(1+x)(19x^2+4x+1)}{(1+3x)^3},
+ \qquad
+ a_{\rm R}=\frac{4x(5x^2+5x+2)}{(1+3x)^3}.
+\]
+At \(\delta=1/4\) they are \(5763/6859\) and \(2388/6859\).  As
+\(\delta\to0\) they tend to one and zero, respectively.  C411's weighted
+metric still works with \(\kappa\le\delta^{-2k}\) for a fixed product
+of \(k\) one-qubit filters.  It acts on the entire block and supplies no
+rule to split an incoming metric among differently grouped future gates.
+
+\paragraph{What exact covariance would require (C410).}
+In the Hermitian Pauli convention define \(W_\delta(P)=\delta^{\wt(P)}P\)
+on operator space, \(0<\delta<1\).  Its eigenspaces distinguish all
+weights.  If conjugation by \(U\) commutes with \(W_\delta\), each
+weight-one Pauli maps to a sum of traceless single-site operators \(A_j\).
+Squaring that image gives the identity, whose weight-two component vanishes.
+The terms \(2A_j\otimes A_k\) for different pairs of sites are orthogonal,
+so at most one \(A_j\) is nonzero.  The three Pauli images at a given site
+anticommute and must occupy the same site.  Different input sites have
+commuting full matrix algebras and hence use different output sites.
+Matching the Pauli triples by local unitaries leaves a site permutation and
+an overall phase.  These operations conversely preserve weight.  For CNOT
+the control \(X\) maps to weight two, so the commutator on this Pauli has
+normalized Hilbert--Schmidt norm \(\delta(1-\delta)\).
+
+The argument also works for a fixed partition into equal-size blocks.  Within a block the
+anticommutation graph of nonidentity Paulis is connected, since two
+distinct commuting labels have a common anticommuting label by the
+nondegenerate binary symplectic pairing.  The full algebra of one block
+must therefore map onto one full block algebra.  A genuinely entangling
+gate across blocks fails this covariance.  If each edge of a connected graph carries a genuinely entangling
+two-qubit gate and each such gate separately obeys the covariance,
+the whole component must occupy one block.  This excludes a
+fixed-width implementation by this exact symmetry alone.
+
+\subsection{Exact conditional resampling for Clifford propagation (C414)}
+
+ABN Appendix C identifies locality and cancellation of phases for the rotated
+Clifford propagation terms.  For the range-projector convention one can
+determine every transition probability.  Consider \(n\) wires and \(T\)
+layers, with gates partitioning the wires at each layer.  Permit changing
+partitions and include identity gates to cover idle wires in this model.
+Choose positive, possibly nonuniform Bell amplitudes on each one-wire
+boundary.  There are \(n(2T+1)\) physical qubits, one unit occurrence for
+each of \(M\) gates, and support \(4k\) for a bulk gate of size \(k\)
+or \(3k\) for a final gate.  This list comprises propagation alone.
+
+For a bulk Clifford gate \(U\), write \(f(p)\) for its action on Pauli
+labels modulo phase.  Let \(A(p)\) and \(C(r)\) denote the products of
+incoming and outgoing amplitudes.  In the coordinates used above,
+\(rUp\) agrees up to phase with \(sU\), where \(s=r+f(p)\).  The phase
+cancels inside \(J\), and the Pauli trace identity gives
+\(J(sU)J(tU)^\dagger=q\delta_{s,t}I\).  The initial spaces of these maps
+therefore exhaust the free triple in a direct sum.  The rotated kernel
+projector, tensored with identity elsewhere, is
+\[
+ \sum_s \frac{\ket{v_s}\bra{v_s}}{\norm{v_s}^2},
+ \qquad
+ \ket{v_s}=\sum_p A(p) C(s+f(p))\ket{p,s+f(p)} .
+\]
+In particular there is no action left on the final logical register.
+For a bulk layer \(t\) the controlled product in \(V\) factors as
+\[
+ [U_Tp_T\cdots U_{t+2}p_{t+2}U_{t+1}]
+ [p_{t+1}U_t p_t]
+ [U_{t-1}p_{t-1}\cdots U_1p_1].
+\]
+The first bracket commutes with the physical gate check, and the middle
+one factors on the partition of layer \(t\).  After its action on the
+local check only the two flag blocks remain, so the last bracket also
+cancels even if it groups the wires differently.  A final gate instead
+projects onto its normalized product flag vector for a pass.
+
+Let \(\pi\) be the product measure on all labels with one-wire probabilities
+proportional to the squared amplitudes.  For a bulk gate \(g\), let \(P_g\)
+resample the input label \(p\) with the normalized weights
+\(A(p)^2 C(s+f(p))^2\) at fixed outside labels and fixed \(s\), and set
+\(r=s+f(p)\).  At a last gate, refresh just the incoming labels from their
+product law.  Each \(P_g\) is reversible for \(\pi\).
+For \(S_\pi=\operatorname{diag}(\sqrt\pi)\) the full operator identity is
+\[
+ V^\dagger H_{\rm prop}V
+  =\left[S_\pi\sum_g(I-P_g)S_\pi^{-1}\right]\otimes I_{2^n}.
+\]
+Indeed on a fiber the conjugated transition entries are
+\(\sqrt{\pi(\eta)\pi(\eta')}/\pi(\text{fiber})\), exactly the rank-one
+projector above.  To see irreducibility, set all first-layer incoming labels
+to their desired values in their local updates.  Subsequent layers can then
+be set in order without changing earlier flags, ending with the last refresh.
+Every such choice has positive probability.  Hence the ground vectors in
+the rotated basis are \(\ket{\sqrt\pi}\otimes\xi\) with arbitrary \(\xi\).
+
+For any real nonzero function \(F\), the normalized vector with rotated
+coefficients \(\sqrt{\pi(\eta)}F(\eta)\xi\) has raw energy
+\[
+ \frac{\sum_g\E_\pi\operatorname{Var}_\pi
+          (F\mid\text{outside labels and any local invariant})}
+      {\E_\pi F^2}.
+\]
+This identity supplies a common variational trial.  Dividing by \(M\)
+gives the actual mean.  A centered indicator is orthogonal to the entire
+ground space, whereas an uncentered one can change local expectations.
+These two uses will be separated below.
+
+
+\subsection{An initialized Clifford circuit with a biased final output}
+
+\paragraph{The unpadded tree (C415).}
+Fix \(d\ge1\) and \(n=3^d\).  Start with \(n\) zeros.  At each internal
+node use the incoming wire as the control of two successive CNOTs onto fresh
+zeros.  Recurse on the two targets and the retained control.  Give each leaf
+a terminal identity.  This uses \(n-1\) CNOTs, \(n\) terminal identities
+and depth \(2d+1\).  There are no intervening identity resources on idle
+wires.  Each boundary uses \(Q_\delta\) from C412 with \(\delta=1/64\).
+
+There is one unit-price range projector per initialized input or gate
+resource, using all the filters that touch it.  The list has
+\[
+ M=3n-1,\qquad 7n-4\ \text{physical qubits},\qquad
+ 3n-2\ \text{disjoint Bell boundaries}.
+\]
+Initialization, CNOT and terminal supports have at most two, eight and three
+qubits, respectively.  A qubit is used by its own resource check and at most
+one neighboring check.  All local projectors are from a fixed rational
+catalogue, since their kernels have rational spanning columns and the
+orthogonal projector can be formed by a Gram inverse on a basis.
+The C416 kernel argument with one pass projector per resource gives a unique
+normalized ground vector \(\Psi_d\) up to phase on the entire physical
+space.  Write \(H_d\) for the raw sum.
+
+Let \(A\) mean that recursive ternary majority of the final computational
+output bits is one.  Put \(a=\ip{\Psi_d}{\Pi_A\Psi_d}\), where the diagonal
+projector \(\Pi_A\) is used only to define the following two vectors,
+\[
+ v_d=\frac{(\Pi_A-aI)\Psi_d}{\sqrt{a(1-a)}},
+ \qquad \tau_d=\frac{\Pi_A\Psi_d}{\sqrt a}.
+\]
+In the Bell expansion each label string yields a computational basis output
+up to phase.  Label probabilities are product, and each incoming bit flip
+has probability
+\[
+ p=\frac{2\delta^2}{1+3\delta^2}=\frac2{4099}.
+\]
+The \(Z\) component does not change computational bits.  It is important
+to apply product independence to the \emph{incoming errors}.  The final
+bits can be strongly correlated.
+
+Initialization and CNOT checks, including all their incident filters, are
+disjoint from the final output halves of the terminal identity resources.
+They annihilate both trials.  For a terminal identity the pass space on
+three qubits is \(Q_\delta^{12}(\mathbb C^2_1\otimes\ket{\Phi}_{23})\).
+Contracting the Bell bras gives the normalized flag vector
+\(\ket{\phi}\propto\ket{\Phi_I}+\delta\sum_{P\ne I}\ket{\Phi_P}\) once
+the controlled output Pauli is undone.  The reject projector is then
+\((I-\ket{\phi}\bra{\phi})\otimes I\).  The rest of the circuit depends
+only on other flags and commutes with this projector.  This direct terminal
+calculation works on the actual unpadded graph.  The energy numerator of
+either trial at leaf \(j\) is the variance upon refreshing this label,
+\[
+ p(1-p)\Pr(D_j),
+\]
+where \(D_j\) is the event that toggling the leaf changes the majority.
+
+\paragraph{Pivotal probabilities.}
+For incoming bit \(b\), denote the two control errors by \(u,w\) and the
+two target errors by \(v,z\), in chronological order within each type.
+The child inputs are
+\[
+ b\oplus u\oplus v,\qquad
+ b\oplus u\oplus w\oplus z,\qquad
+ b\oplus u\oplus w.
+\]
+Complementing the input complements every leaf and the decoded majority.
+A subtree's decoded error relative to its own input therefore depends only
+on internal errors.  The three child errors \(E_i\) are independent with
+the same probability \(q=q_{h-1}\) at a node of height \(h\).  At height
+zero \(q_0=p\).  Charge either control error directly.  If both controls
+are correct, at least two of \(v\oplus E_1,z\oplus E_2,E_3\) must be one
+to produce a majority error.  Hence
+\[
+ q_h\le 2p+(p+q)^2+2(p+q)q\le3p
+\]
+by induction, since \(2p+40p^2\le3p\).
+
+A leaf is pivotal precisely when the two off-path subtrees at every
+ancestor have different decoded bits.  For each choice of path child,
+their differences in order are
+\[
+ z\oplus E_2\oplus E_3,\qquad
+ v\oplus w\oplus E_1\oplus E_3,\qquad
+ v\oplus w\oplus z\oplus E_1\oplus E_2 .
+\]
+Each has probability at most \(3p+2q\le9p\).  The incoming bit cancels,
+so these events along a fixed path depend on disjoint ancestor and
+off-path error sets.  Thus \(\Pr(D_j)\le(9p)^d\).
+The initial control error at the root toggles all outputs and is independent
+of the other errors.  This gives \(p\le a\le 1-p\), while the recursion
+gives \(a\le3p\).  Both normalizations are legitimate.  In total,
+\[
+ \max\{\ip{v_d}{H_dv_d},\ip{\tau_d}{H_d\tau_d}\}
+ \le\frac{np(1-p)(9p)^d}{a(1-a)}
+ \le(27p)^d<64^{-d}.
+\]
+Orthogonality of \(v_d\) to the unique ground vector bounds the gap of
+\(H_d/M\) above by \((27p)^d/M\).  This is exponential decay in tree
+height and polynomial decay in width.  The parent minimum remains zero.
+
+\paragraph{The first physical Bell pair (C420).}
+The actual two-qubit effect \(R_\star=(I-Z\otimes Z)/2\) on the first
+root control boundary reads its \(X\)-error bit.  In the ground state it
+has expectation \(p\).  If \(q'\) is the decoded error probability with
+this bit fixed to zero, then \(a=p+(1-2p)q'\).  In the uncentered trial
+Bayes' rule gives
+\[
+ \ip{\tau_d}{R_\star\tau_d}
+ =\frac{p(1-q')}{a}
+ =\frac{p(1-p-a)}{(1-2p)a}
+ \ge\frac{1-4p}{3(1-2p)}>p+\frac14.
+\]
+Consequently even the two-qubit reduced state can be farther than \(1/4\)
+in trace distance from the exact ground marginal at vanishing raw energy.
+Appending \(M\) unit copies of \(I-R_\star\) gives total mass \(2M\).
+The exact parent ground vector costs \((1-p)/2\) in the new mean.  The
+same \(\tau_d\) costs less than
+\((1-p)/2-1/8+(27p)^d/(2M)\).  The repeated support now has occurrence
+\(M+2\).
+
+\paragraph{A final output qubit (C423).}
+Add an initialized monitor, a prefix CNOT from the root onto the monitor,
+and one terminal identity on the monitor.  The root continues into the
+tree.  No resources are inserted during the monitor's wait.  This gives
+depth at most \(2d+2\), \(7n+3\) physical qubits, \(3n+1\) Bell boundaries
+and \(M'=3n+2\) unit checks, still of arity at most eight and occurrence
+at most two.  The kernel proof is unchanged.  Define \(A\) on the tree
+leaves alone and use the corresponding uncentered trial for this new list.
+
+Let \(B,T\) be the prefix control and target errors and \(U\) the monitor
+terminal error.  They are independent of one another and of the tree error
+\(E\) of probability \(q_d\le3p\).  The decoded event bit and the actual
+monitor bit are
+\[
+ {\bf1}_A=B\oplus E,\qquad Y_{\rm bit}=B\oplus T\oplus U .
+\]
+Now \(a'=p+(1-2p)q_d\in[p,4p]\).  The monitor terminal has zero cost,
+and the pivotal probabilities are unaffected by the common input flip.
+Thus the new trial has raw energy at most \((27p)^d\).  For
+\(Y=\ket1\bra1\) on the final monitor and \(s=2p(1-p)\), its ground and
+trial expectations are respectively
+\[
+ y_0=s+(1-2s)p,\qquad
+ y_1=s+(1-2s)\frac{p(1-q_d)}{a'},\qquad
+ y_1-y_0\ge\frac{(1-4p)(1-7p)}4>\frac15 .
+\]
+Appending \(M'\) unit copies of \(I-Y\) gives mass \(2M'\) and monitor
+output occurrence \(M'+1\).  Relative to the ground reference
+\((1-y_0)/2\), the minimum is lower by at least
+\(1/10-(27p)^d/(2M')\), by this single trial.  This excludes a
+size-independent estimate forcing convergence to the exact ground output
+as parent energy vanishes.  A single prefix control fault produces precisely
+the shared flip that the conditioning favors.  An analysis allowing faulty
+executions could accommodate this behavior.
+
+
+\subsection{A fixed diagonal filter with exponentially small gap}
+
+A more general endpoint filter shows how much the structure of a circuit
+matters.  The correspondence between reversible Markov dynamics and
+quantum Hamiltonians is classical.  See Henley,
+\href{https://arxiv.org/abs/cond-mat/0311345}{arXiv:cond-mat/0311345},
+and Verstraete, Wolf, P\'erez-Garc\'ia and Cirac,
+\href{https://arxiv.org/abs/quant-ph/0601075v2}{arXiv:quant-ph/0601075v2},
+equations (1)--(2) for square-root Gibbs amplitudes and page 3 for the
+parent construction.  Here the required estimates can be obtained
+directly for the printed range projectors.
+
+\paragraph{A bounded-degree family (C418).}
+Take \(N=\ell^2\), \(\ell\ge2\), and two copies of \(\mathbb Z_\ell^2\).
+Connect each left vertex \((x,y)\) to the five right vertices
+\[
+ (x,y),\quad(x,x+y),\quad(x,x+y+1),\quad(x+y,y),\quad(x+y+1,y)
+\]
+modulo \(\ell\), keeping the five permutation matchings distinct even
+for parallel edges.  There are \(m=5N\) edges.  Gabber and Galil,
+\href{https://doi.org/10.1016/0022-0000(81)90040-4}{JCSS 22 (1981)},
+Theorem 2, give the left neighbor bound
+\[
+ |\Gamma(X)|\ge |X|[1+d_0(1-|X|/N)],\qquad
+ d_0=(2-\sqrt3)/4>1/15.
+\]
+For a set \(S\) with \(a\) left and \(b\) right vertices and
+\(0<s=a+b\le N\), the cut has at least \(5|a-b|\) edges.  If
+\(|a-b|\ge s/1280\), this is at least \(s/256\).  Otherwise
+\(s/3\le a\le2s/3\) and the cut contains at least
+\(|\Gamma(X)|-b>-s/1280+s/135>s/256\) edges, where \(X\) is the left
+part of \(S\).  Taking complements proves
+\[
+ |\partial S|\ge h\min(|S|,2N-|S|),\qquad h=1/256.
+\]
+
+Place one qubit at each endpoint of every edge and one Bell resource
+projector \(P_e\) on the two qubits of each edge.  Set
+\(\lambda=2^{-1024}\).  The diagonal map \(F_v\) on each vertex's five
+qubits has eigenvalue \(\lambda^{k(5-k)}\) on words of weight \(k\).
+Its condition number \(2^{6144}\) is large and independent of size.  Emit
+only the unit-price edge projectors
+\[
+ h_e=\supp[(F_uF_v)^{-1}(I-P_e)(F_uF_v)^{-1}]
+ \quad (e=uv),\qquad H_\ell=\sum_eh_e .
+\]
+This uses \(2m\) physical qubits and mass \(m\).  Each check touches at
+most ten qubits, each qubit occurs at most five times, and each matching
+is a layer of disjoint checks.  The catalogue is a fixed rational table
+up to port order.
+
+All overlapping filters are present.  Undoing the full product of maps
+gives the separate Bell pass constraints on the entire physical space,
+hence a unique ground vector.  In the notation
+\(\ket{x,x}=\bigotimes_e\ket{x_ex_e}\) it is
+\[
+ \Omega_F=\sum_x\sqrt{\pi(x)}\ket{x,x},\qquad
+ \pi(x)=\lambda^{2D(x)}/Z,\qquad
+ D(x)=\sum_v k_v(x)(5-k_v(x)),
+\]
+where \(k_v(x)\) counts the incident ones and \(Z\) is the normalizing sum.
+Freeze the eight other qubits at the endpoints of \(e\) in a computational
+basis configuration.  If \(f_{ab}\) are the four remaining diagonal
+entries of \(F_uF_v\), the kernel on the pair is the line spanned by
+\(f_{00}\ket{00}+f_{11}\ket{11}\).  The sector with equal bits on each
+edge is therefore invariant.  On this sector the pass projector is the
+symmetrized conditional refresh of \(x_e\) given the other bits, since the
+two weights are proportional to \(f_{00}^2,f_{11}^2\).  The sector suffices
+for a trial only after uniqueness on the entire space has been proved.
+
+\paragraph{A majority cut and two trials.}
+Let \(U\) be the set of vertices with a majority of incident ones and put
+\(B=\sum_v\min(k_v,5-k_v)\).  Every crossing edge between opposite
+majorities contributes at least one minority endpoint.  Also \(B\)
+bounds the error in replacing the total number \(2|x|\) of endpoint
+ones by \(5|U|\).  Applying the same estimate to the zeros gives
+\[
+ B\ge|\partial U|
+ \ge\frac h5\,[2\min(|x|,m-|x|)-B],\qquad
+ D(x)\ge\frac52 B\ge\frac{\min(|x|,m-|x|)}{512}.
+\]
+Here \(|x|\) denotes Hamming weight.  The all-zero and all-one words give
+\(Z\ge2\).  The central band \(\mathcal B=\{x:\big||x|-m/2\big|\le1\}\)
+has mass at most \(2^m2^{-4(m/2-1)}/2=2^{3-m}\).  By complement symmetry
+the event \(\mathcal A=\{x:|x|<m/2\}\) has probability
+\(p_A\in[1/4,1/2]\).
+
+Use amplitudes \(\sqrt{\pi(x)}F(x)\) on \(\ket{x,x}\).  For
+\(F={\bf1}_{\mathcal A}-p_A\) or \(F={\bf1}_{\mathcal A}\), the energy
+numerator of one check is the stationary probability of moving from
+\(\mathcal A\) to its complement by refreshing that edge.  Such a move
+must start in \(\mathcal B\), so the sum is at most \(m2^{3-m}\).
+The centered trial has squared norm \(p_A(1-p_A)\ge1/8\) and is orthogonal
+to the unique ground vector.  The normalized uncentered trial
+\(\tau=p_A^{-1/2}\sum_{x\in\mathcal A}\sqrt{\pi(x)}\ket{x,x}\)
+has the larger pre-normalization squared norm \(p_A\ge1/4\).  Thus
+\[
+ 0<\operatorname{gap}(H_\ell)\le64m\,2^{-m},\quad
+ \operatorname{gap}(H_\ell/m)\le64\,2^{-m},\quad
+ \ip{\tau}{H_\ell\tau}\le32m\,2^{-m}.
+\]
+Even an inverse-polynomial lower bound for general endpoint maps needs
+more hypotheses than the fixed local parameters here.
+
+\paragraph{Conditioning and a paid one-qubit readout (C419).}
+The centered test alone cannot decide whether all cheap states agree
+locally with the ground vector.  Coherent combinations with that vector
+can retain off-diagonal local matrix elements.  For the uncentered trial
+the larger band \(m/3\le|x|\le2m/3\) has unconditional probability at
+most \(2^m2^{-4m/3}/2=2^{-m/3-1}\).  Hence
+\[
+ \E_\pi[|x|/m\mid\mathcal A]\le\tfrac13+2^{-m/3}\le\tfrac38,
+\]
+using \(|x|/m<1/2\) on \(\mathcal A\), \(p_A\ge1/4\) and \(m\ge20\).
+Measure \(o_e=\ket1\bra1\) on the left endpoint of each edge.  The
+average ground expectation is \(1/2\) by symmetry.  The trial average
+is at most \(3/8\), so at least one single-qubit trace distance is at
+least \(1/8\).  All \(m\) readouts can be printed with unit prices,
+without finding that particular qubit.  The new mass is \(2m\).  The
+parent ground vector pays \(1/4\) in this mean, whereas
+\[
+ \frac{\lambda_{\min}(H_\ell+\sum_eo_e)}{2m}
+ \le \frac3{16}+16\,2^{-m}<\frac14 .
+\]
+
+\paragraph{What remains to be shown.}
+The diagonal family uses general invertible endpoint maps and has no
+initialized computation.  The monitored tree uses the actual single-pair
+Bell filters, with an early error that can affect many outputs.  Neither
+comparison provides a rejecting fault-tolerant verifier.  A viable energy
+argument could still associate a low-energy state with an allowed faulty
+execution, tracking the size and placement of faults through conditioning.
+It would have to compare the resulting rejection to the \emph{paid}
+positive completeness cost, count all physical supports and prices, and
+hold for arbitrary entangled competitors.  No such implication from the
+combinatorial guarantee alone was obtained.
+

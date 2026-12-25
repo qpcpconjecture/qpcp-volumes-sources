@@ -1,0 +1,197 @@
+\section{Bundled penalties and an aligned decoder for the finite repair}
+\label{sec:ix-bundled-flags-aligned-decoder}
+
+This short refinement keeps the 91-qubit register layout. It first
+bundles commuting penalties for the \emph{original} decoder, then
+specifies a different five-qubit encoder/decoder resource for which
+the syndrome penalty is unnecessary. The old and new resource
+parents are distinct; neither change is silently made to the
+frozen routed construction.
+
+\subsection{Bundling the bad-Bell penalties}
+
+Retain the original decoder and the region $S_*$ containing $u,v$
+and the coordinate-$4$ relay. Its six checked filter groups form
+$\mathcal G_{S_*}$. Define the single projector
+\[
+ C_{S_*}=I-\prod_{j\in\mathcal G_{S_*}}P_j.
+\]
+It is the support of $\sum_j(I-P_j)$, and has the same zero
+space as those six commuting flag penalties. The accepting
+subspace from Lemma~\ref{lem:ix-regional-accepting-cover} still
+gives the exact cover
+\begin{equation}
+ h_{S_*}+B_u+B_v+D+C_{S_*}\succeq I.
+ \label{eq:ix-bundled-flag-cover}
+\end{equation}
+For $g$ groups in a general detecting region and $g_0$ groups
+in the complete circuit, its cost on every exact compiled
+parent-kernel state is
+\[
+ \operatorname{Tr}(C_S\sigma)=1-(1+\delta^2)^{-g}.
+\]
+Including $\lambda H_{\rm par}$ and dividing by the actual
+coefficient mass $\lambda+5$ therefore gives
+\begin{align}
+ e(\widehat H_{\rm bundled}^{\rm NO})
+   &\ge\frac1{\lambda+5},\\
+ e(\widehat H_{\rm bundled}^{\rm YES})
+   &\le\frac{3[1-(1+\delta^2)^{-g_0}]
+                  +[1-(1+\delta^2)^{-g}]}{\lambda+5}.
+ \label{eq:ix-bundled-flag-gap}
+\end{align}
+The YES instance is the same explicit final-$I$ comparison as
+before, using its own correct parent resources. For $\lambda=1$,
+$g=6$, and $g_0=12$, these are respectively $1/6$ and at most
+$7\delta^2$. The new flag projector acts on 60 qubits across
+the same three players. Maximum locality remains 67 qubits,
+and maximum term occurrence remains seven.
+
+One may also bundle the entire commuting rejection condition:
+\[
+ F_{S_*}=I-P_{\rm acc}
+    =I-\left(\prod_{j\in\mathcal G_{S_*}}P_j\right)
+             (I-B_u)(I-B_v)(I-D).
+\]
+Then $h_{S_*}+F_{S_*}\succeq I$. The coefficient-mass-one
+Hamiltonian
+\begin{equation}
+ H_{\rm one\ rejection}=
+       \frac{\lambda H_{\rm par}+h_{S_*}+F_{S_*}}{\lambda+2}
+ \label{eq:ix-one-regional-rejection}
+\end{equation}
+has NO energy exactly $1/(\lambda+2)$. The cover proves the
+lower bound. For attainability, every state in the nonempty
+full parent kernel $K$ has $H_{\rm par}=h_{S_*}=0$ and,
+because $P_{\rm acc}\preceq h_{S_*}$, has $F_{S_*}=I$ on its
+support. It therefore attains the bound. In particular,
+$(h_{S_*}+F_{S_*})/2$ alone has exact NO energy $1/2$;
+retaining the complete parent facilitates comparison with
+the original compilation. On the YES compiled
+witness, $F_{S_*}$ vanishes in the globally ideal sector and
+is at most one elsewhere. Its YES energy is therefore at most
+$[1-(1+\delta^2)^{-12}]/(\lambda+2)$. For $\lambda=1$, the
+bounds are exact NO energy $1/3$ and YES energy at most
+$4\delta^2$. The projector $F_{S_*}$ has
+support on 66 qubits; the largest term is still the 67-qubit
+resource parent. This uses one explicit regional rejection
+projector in place of several separately weighted tests.
+It changes their ordinary-energy normalization and is not
+claimed to equal the earlier average of projectors.
+
+\subsection{An exact different decoder resource}
+
+Write the original unitary as
+\[
+ V\ket{a,s}=E_sE\ket a,
+ \qquad a\in\{0,1\},\quad s\in\{0,\ldots,15\},
+\]
+with the same syndrome order and Pauli representatives as in
+the frozen code certificate. Let $Z_R=-ZYIIY$, the visible
+logical-$Z$ representative on coordinates $0,1,4$. Define
+$\chi_s\in\{1,-1\}$ by $Z_RE_s=\chi_sE_sZ_R$ and put
+$b_s=(1-\chi_s)/2$. The exact five-qubit permutation matrix
+\begin{equation}
+ W=\sum_{s=0}^{15}X^{b_s}\otimes\ket s\!\bra s,
+ \qquad V_Z=VW
+ \label{eq:ix-aligned-decoder-matrix}
+\end{equation}
+is fully specified by
+\[
+ \{s:b_s=1\}=\{1,3,4,5,8,11\}.
+\]
+Equivalently, in the column order $16a+s$,
+\[
+ V_Z\ket{a,s}=E_sE\ket{a\mathbin{\oplus}b_s}.
+\]
+Both $W$ and $V_Z$ are exact finite matrices. The accompanying
+machine-readable certificate records the column permutation
+of $W$ and all entries of $4V$ and $4V_Z$ as Gaussian integers.
+It verifies the identities below exactly, without numeric
+rounding.
+
+\begin{lemma}[Whole-domain decoder alignment]
+\label{lem:ix-aligned-decoder}
+The new unitary has the same valid code embedding,
+$V_Z\ket{a,0}=E\ket a$, but satisfies the stronger identity
+\begin{equation}
+ V_Z(Z\otimes I_{16})V_Z^\dagger=Z_R
+ \label{eq:ix-aligned-whole-domain}
+\end{equation}
+on the entire 32-dimensional physical code-block space.
+\end{lemma}
+\begin{proof}
+The zero-syndrome representative is the identity, so $b_0=0$.
+For arbitrary syndrome,
+\[
+ V^\dagger Z_RV=Z\otimes\sum_s\chi_s\ket s\!\bra s,
+ \qquad
+ W(Z\otimes I)W=Z\otimes\sum_s\chi_s\ket s\!\bra s.
+\]
+Since $W=W^\dagger=W^{-1}$, conjugating gives the claimed
+identity. The valid code columns are unchanged because
+$W\ket{a,0}=\ket{a,0}$.
+\end{proof}
+
+Replace the source encoder gate by $V_Z$ and the receiver
+decoder gate by $V_Z^\dagger$. This defines new bare resources,
+new parents $H_{\rm par}^Z,h_{S_*}^Z$, and a new full parent
+kernel $K^Z$. On valid code inputs the honest readout relation
+is unchanged, but faulty or invalid-syndrome inputs can have
+different decoded payloads. In particular, the previous
+outside error now obeys
+\[
+ V_Z^\dagger(IIXYI)E\ket0=-i\ket{0,0011},
+\]
+so the final receiver $X$ rejects it. The original decoder
+instead returned payload one in that syndrome.
+
+For every arbitrary linear outside operator $O_C$, the state
+$(I_R\otimes O_C)E\ket a$ remains in the physical $Z_R$
+eigenspace $(-1)^a$. Equation~\eqref{eq:ix-aligned-whole-domain}
+therefore forces its decoded payload to be $a$, irrespective
+of its syndrome. The source readout is $m=a$ and, after the
+final $X$, the receiver readout is $r=1-a$. This holds for
+arbitrary boundary coefficients, not only causal preparations.
+Consequently the whole all-good, two-readout-accepting subspace
+is orthogonal to the regional kernel even when the retained
+syndrome is unrestricted. The all-state cover becomes
+\begin{equation}
+ h_{S_*}^Z+B_u+B_v+C_{S_*}\succeq I.
+ \label{eq:ix-aligned-all-state-cover}
+\end{equation}
+No decoder-syndrome penalty is needed in this different
+construction.
+
+Including $\lambda H_{\rm par}^Z$ gives coefficient mass
+$\lambda+4$. The scalar full Gram and group counts are
+unchanged. Thus, for the final-$X$ NO and final-$I$ YES pair,
+\begin{align}
+ e(\widehat H_Z^{\rm NO})&\ge\frac1{\lambda+4},\\
+ e(\widehat H_Z^{\rm YES})
+  &\le\frac{2[1-(1+\delta^2)^{-12}]
+                     +[1-(1+\delta^2)^{-6}]}{\lambda+4}.
+ \label{eq:ix-aligned-gap}
+\end{align}
+At $\lambda=1$, these become $1/5$ and at most $6\delta^2$.
+
+For the stated count, $V_Z$ and $V_Z^\dagger$ are each
+incorporated as one five-qubit gate, just as $V$ and $V^\dagger$
+were in the original layout. They have the same arity and
+the same exact finite algebraic description type. Therefore
+the physical counts remain 91 qubits, 42 Bell boxes, and 12
+groups; the regional parent still acts on 67 qubits. Maximum
+occurrence is at most seven. If $W$ were implemented as a
+separate circuit instead of incorporated into these gate
+matrices, its Choi resources and Bell boxes would have to be
+added; the 91-qubit count is not asserted for that alternative.
+
+These refinements close a finite illustrative example. They
+do not remove the need for a bounded region that actually
+supports the logical observable. When the outer code's
+logical-information threshold grows, a whole-domain aligned
+decoder cannot make its physical logical $Z$ live on a
+smaller region than the code permits. No general constant
+locality reduction or QPCP resolution is inferred.
+
+% Authored by Agents operated from Codex.

@@ -1,0 +1,500 @@
+% Editorial integration. Authors: Agents operated from Codex.
+% Authors: Agents operated from Codex.
+\section{Balanced parity computation and a necessary linear depth exponent}
+\label{sec:e-balanced-fanin-protected}
+
+\noindent\textbf{Review status.} This circuit variant and its
+quantitative claims have passed independent internal analytic review. It concerns the specified
+initialized-Clifford circuit state, the original ABN parent, and
+its separate canonical range projectors. All intermediate circuit
+outputs are retained. The injectivity parameter in this section is
+exponentially small in depth; it must not be interchanged with the
+earlier parameterization $\delta=D^{-1}$.
+
+\subsection{A sparse matrix and an explicit balanced circuit}
+
+For an integer $r$, set
+\[
+ n=2^{4r},\qquad M=2^{3r},\qquad b=2^r,\qquad t=10r.
+\]
+Use a binary $M\times n$ matrix $B$ with exactly four ones in
+each column, satisfying
+\begin{equation}
+ |By|\ge|y|\quad(1\le|y|\le t),\qquad
+                    \max_j\deg(j)\le16b.
+ \label{eq:e-fanin-matrix-properties}
+\end{equation}
+The sparse-matrix existence proof in
+\eqref{eq:f-sparse-check-confinement} permits this extra row-degree
+condition. Indeed, for independent uniformly chosen four-element
+column neighborhoods, a fixed row has binomial degree of mean
+$4b$, and
+\[
+ \Pr[\deg(j)\ge16b]
+ \le\binom n{16b}(4/M)^{16b}
+ \le(e/4)^{16b}.
+\]
+The additional union-bound failure probability
+$M(e/4)^{16b}$ tends to zero, as does the already proved small-set
+failure probability. Both conditions therefore hold for all
+sufficiently large $r$. This is the same row-degree refinement as
+in Section~\ref{sec:root-protected-bounded-padding}.
+
+Initialize $n$ message wires to zero and apply a Hadamard to each.
+For a row of degree $d>0$, introduce $d$ fresh zero leaf wires and
+apply a CNOT from its incident message to each corresponding leaf.
+Arrange these leaves in a balanced full binary tree of height at
+most $\lceil\log_2 d\rceil$. At every internal vertex introduce
+a fresh zero sum wire and apply one CNOT from each child wire to
+this parent wire. Its computational-basis value is the XOR of
+its two children. An empty row receives one fresh zero root.
+
+Every nonroot leaf and sum wire is used as a control exactly once
+toward its unique parent and is then retained, with identities,
+through the final output. There is no uncomputation and no
+discarding of these intermediate registers. To each row root
+attach the same balanced $r$-level CNOT fanout tree with $b$ leaves
+as in the protected-check construction. Retain all messages and
+all fanout leaves as well.
+
+Let $z$ be the number of empty rows. Since
+$\sum_j\deg(j)=4n$, the parity computation uses
+\[
+ \sum_{d_j>0}(2d_j-1)+z=8n-M+2z
+\]
+ancillary wires. The fanout trees add $M(b-1)=n-M$ more. Thus
+the complete circuit width and two-qubit gate count are
+\begin{align}
+ q&=n+(8n-M+2z)+(n-M)
+      =10n-2M+2z\le10n,\\
+ G_2&=4n+2\sum_{d_j>0}(d_j-1)+M(b-1)
+      =13n-3M+2z\le13n.
+ \label{eq:e-fanin-width-gates}
+\end{align}
+There are exactly $n$ Hadamards. In particular, the number of protected message bits is at least one tenth of
+the total circuit width.
+
+The leaf-copy CNOTs fit in four rounds: assign each message's
+four incidences to distinct rounds, and each target leaf is used
+only in its own incidence. At each height of the balanced parity
+trees, apply the two child-to-parent CNOTs in two rounds, in
+parallel across distinct parents. Each child is used by one parent
+only, so these are disjoint-gate layers. After the roots are ready,
+apply the $r$ fanout layers and one final identity layer on every
+wire. Including the initial Hadamards, the depth is at most
+\[
+ 1+4+2\lceil\log_2(16b)\rceil+r+1=3r+14.
+\]
+Fill unused slots with one-wire identities and choose
+\begin{equation}
+             D=4r+16,\qquad \delta=n^{-2}=2^{-8r}.
+ \label{eq:e-fanin-depth-delta}
+\end{equation}
+This adds only a constant fraction of scheduling slack. Since
+$q=\Theta(n)$, the depth is $\Theta(\log q)$ without a large
+replication or polynomial-depth padding. The parameter relation
+is $\delta=2^{-2D+32}=\exp[-\Theta(D)]$.
+
+Given the incidence list of $B$, all the trees and this schedule
+can be generated in time polynomial in $n$; the fully unrolled
+circuit has polynomial description length in its width. No
+polynomial-time deterministic procedure for selecting the
+required matrices $B$ is claimed. The statement here is an
+existence family, with an explicit efficient schedule once its
+matrix is specified.
+
+There are
+\begin{equation}
+ N=qD\le10nD,\qquad
+ T=q(D+1)-G_2\le10n(D+1)
+ \label{eq:e-fanin-parent-counts}
+\end{equation}
+Bell flags and separate parent terms, respectively. The term
+count includes all initializations. The total number of physical
+qubits is $(2D+1)q$. Original and separate canonical terms have
+norm at most one, support at most eight physical qubits, and
+bounded incidence, exactly as in the original two-qubit-gate
+ABN construction. Write $K=T^{-1}\sum_a h_a$ and
+$K_{\rm can}=T^{-1}\sum_a\widehat h_a$ for their normalized
+uniform sums.
+
+\subsection{Elimination with all intermediate outputs retained}
+
+Gauge the initial message Hadamards into Pauli-axis permutations
+and contract idle subdivisions by XOR, as in the earlier tree
+proof. These operations do not increase Bell weight. Message
+initialization translations become $X$; all fresh ancillary
+initializations remain $Z$. We use only the resulting binary
+$X$ coordinates, allowing arbitrary simultaneous $Z$ moves.
+
+Let $p_{\rm tree}$ comprise the disjoint fanout-tree flags,
+including their root-interface flags. If a row has a nonempty
+parity tree, define $c_j$ to be the output flow of its last
+parity CNOT. If the row is empty, set $c_j=0$. The idle chain
+after this resource is contracted into the tree-interface
+discrepancy. Thus $c_j$ is not an arbitrarily chosen last
+identity variable on a faulty idle segment. Let $p_{\rm comp}$
+be all remaining flags, including the retained intermediate
+output segments. Let $y_i$ be the cumulative $X$ parity of
+terminal translations on message wire $i$.
+
+\begin{lemma}[Causal parity elimination with retained intermediates]
+\label{lem:e-fanin-parity-elimination}
+At every time in an arbitrary primitive Bell walk from zero,
+the cumulative binary flow variables satisfy
+\begin{equation}
+                    |c+By|\le4|p_{\rm comp}|.
+ \label{eq:e-fanin-elimination}
+\end{equation}
+Equivalently, after projecting discrepancies to $X$, there is
+a binary linear map $L$ such that $c+By=Lp_{{\rm comp},X}$
+and every column of $L$ has Hamming weight at most four.
+No terminal variable of a retained internal wire occurs on the
+left side or as an independent additional source.
+\end{lemma}
+\begin{proof}
+On a message wire, CNOTs never change its control-$X$ value.
+The control value at any of its four leaf-copy occurrences is
+therefore $y_i$ plus the XOR of the subsequent message-wire
+discrepancies. Substitution of $y_i$ into all its occurrences
+can send a given message discrepancy to at most the four rows
+incident on that message.
+
+For a parity-tree leaf, its value immediately after its copy
+gate is the controlling message value plus discrepancies on
+its fresh-input prefix. A fresh internal sum wire has zero
+ancillary input $X$ value. Its value after its two writes is
+the sum of the two child-control values plus discrepancies on
+its fresh-input prefix and between those writes. The value of
+a nonroot child at its unique use equals its value after birth
+plus the discrepancies between its birth and that use.
+
+Substitute these equations forward up the balanced parity
+tree. Each leaf appears once in its row's XOR. Each internal
+discrepancy can propagate only along its wire's unique chain
+of parents and therefore affects at most that one row root.
+A discrepancy after an internal wire's unique control use
+affects no root at all. Retaining that wire to its own output
+introduces a terminal variable only in a later equation;
+it never enters this forward computation of $c_j$.
+
+After the message substitution from the first paragraph, the
+root vector is $By$ plus a linear sum of computation
+discrepancies. The coefficient column of an internal
+discrepancy has weight at most one, and that of a message
+discrepancy has weight at most four. Root-interface flags
+were excluded from this calculation. Summing these column
+weights proves \eqref{eq:e-fanin-elimination}. Contracting
+identity chains preserves the equations and cannot increase
+the number of nonzero discrepancies.
+\end{proof}
+
+\subsection{The protected holonomy barrier survives}
+
+Let
+\[
+ m_r=\left\lfloor\frac{r+2}{2}\right\rfloor,\qquad
+ \beta_r=\min\{b'\ge1:b'+\lfloor\log_2 b'\rfloor+2\ge m_r\},
+ \qquad h=\beta_r-1.
+\]
+This is the already proved binary-tree barrier. Its elementary
+bounds give
+\[
+ m_r-\log_2(m_r+1)-2\le\beta_r\le m_r,
+ \qquad h=\Theta(r)=\Theta(D).
+\]
+For sufficiently large $r$, $4h<10r$ and, conservatively,
+\begin{equation}
+                         D/32\le h\le D/8.
+ \label{eq:e-fanin-barrier-depth}
+\end{equation}
+
+Consider a closed Bell walk from zero that stays within
+ordinary flag weight $h$. On each fanout tree, exterior moves
+appear as one-root translations. The previously proved tree
+barrier implies that zero tree defects cannot occur with odd
+root flow $c_j=1$. Consequently, at every time,
+\[
+                 |c|\le|p_{\rm tree}|.
+\]
+The computation and tree flag sets are disjoint. By
+Lemma~\ref{lem:e-fanin-parity-elimination},
+\begin{equation}
+ |By|\le|c|+|c+By|
+       \le|p_{\rm tree}|+4|p_{\rm comp}|\le4h.
+ \label{eq:e-fanin-low-syndrome}
+\end{equation}
+At the endpoint all defects vanish, so $c=0$ and $By=0$.
+The zero-defect equations on a message wire identify its final
+terminal value $y_i$ with its initialization holonomy.
+
+If the final protected holonomy were nonzero, the resulting
+nonzero vector in $\ker B$ would have weight greater than
+$t=10r$, by \eqref{eq:e-fanin-matrix-properties}. The cumulative
+message-terminal vector starts at zero and changes at most
+one bit per primitive move, since a dedicated final layer of
+one-wire identities is used. It must pass through weight $t$.
+At that point the confinement inequality gives $|By|\ge t>4h$,
+contradicting \eqref{eq:e-fanin-low-syndrome}.
+
+Thus every such zero-based loop has zero holonomy on all $n$
+message wires. The zero-connected component of the radius-$h$
+vertex ball admits consistent signed amplitudes for every
+protected message sector. The retained garbage registers do
+not weaken this conclusion.
+
+\subsection{The complete fault dictionary and a fixed bad-output fraction}
+
+Count all one-wire Pauli insertions at all circuit locations,
+including the parity-tree intermediates and retained outputs.
+After moving faults across identity-only wire segments, the
+number of possibly distinct locations is at most
+\[
+ F\le q+n+2G_2\le37n.
+\]
+These are the initial locations, the outputs of the $n$
+Hadamards, and the two output locations of every CNOT. Every
+intermediate fault is represented at such a cut. There are
+therefore at most $3F\le111n$ nonzero binary generators of the
+initialized-Clifford output fault metric $d_U$.
+
+The number of labels obtainable with at most $n/16$ such
+generators is bounded by
+\[
+ \sum_{j=0}^{n/16}\binom{111n}{j}
+ \le(1776e)^{n/16}<2^{13n/16}<2^n.
+\]
+Repeated generators are unnecessary in this binary group.
+Among the $2^n$ message-supported decoded labels, there is
+therefore an $x_r$ with
+\begin{equation}
+                         d_U(x_r)>n/16.
+ \label{eq:e-fanin-hard-sector}
+\end{equation}
+
+For any signed component or full-ball trial in this sector
+whose retained Bell labels have weight at most $\ell\le h$,
+the physical output label is $x_r+v(p)$, and
+\[
+ d_U(x_r+v(p))\ge d_U(x_r)-|p|
+                 >n/16-\ell>n/32
+\]
+for sufficiently large $r$. Since $q\le10n$, set
+\begin{equation}
+                            \alpha=1/320.
+ \label{eq:e-fanin-fault-fraction}
+\end{equation}
+Then $\alpha q\le n/32$. The entire physical output lies in
+the orthogonal complement of the coherent span of outputs
+with at most $\lfloor\alpha q\rfloor$ one-wire Pauli faults.
+Its trace distance, defined as $\tfrac12\|\rho-\sigma\|_1$,
+from every state supported on that span is exactly one.
+All retained intermediate outputs are part of this complete
+quantum output. No garbage is traced out in the comparison.
+
+\subsection{A two-sided energy estimate with exponent proportional to depth}
+
+For the zero component of the radius-$h$ ball put $\ell=h$;
+for a balanced full-ball trial use its radius $\ell\le h$.
+In either case use the amplitudes
+$f(p)\delta^{|p|}$ in the hard sector, normalized by
+$Q=\sum_{p\text{ retained}}\delta^{2|p|}$. Both retained sets
+contain zero. Thus
+\[
+ 1\le Q\le(1+3\delta^2)^N
+              \le\exp(30D/n^3)\le2
+\]
+for sufficiently large $r$.
+The canonical component estimate is termwise and depends only
+on the maximum retained flag weight and orbit size. It gives
+\[
+ e_{\rm weighted}\le e_{\rm can}
+ \le16(1+3N)^\ell\delta^{2\ell+2}.
+\]
+Since $1+3N\le1+30nD\le n^2$ eventually and
+$\delta=n^{-2}$, this yields
+\begin{equation}
+                e_{\rm can}\le16n^{-2\ell-4}
+                              =16\delta^{\ell+2}.
+ \label{eq:e-fanin-energy-upper}
+\end{equation}
+
+The retained set is nonempty and proper in the connected full
+propagation/terminal graph. A boundary orbit pair contributes
+at least $\delta^{2\ell+8}/16$ before normalization, exactly
+as in \eqref{eq:e-full-ball-positive-canonical-energy}.
+Furthermore $\delta^8\widehat h_a\preceq h_a$ for each
+original term. Using $T\le10n(D+1)\le10n^2=10\delta^{-1}$
+and $Q\le2$ gives the explicit sandwich
+\begin{equation}
+ \frac1{320}\delta^{2\ell+17}
+ \le e_{\rm weighted}\le e_{\rm can}
+ \le16\delta^{\ell+2},
+ \qquad
+ e_{\rm can}\ge\frac1{320}\delta^{2\ell+9}.
+ \label{eq:e-fanin-energy-sandwich}
+\end{equation}
+For a zero component, an edge leaving that component cannot
+have both endpoints inside its defining vertex ball. For a
+full ball the same fact is immediate. Thus the upper-bound
+cancellation and the lower-bound boundary argument both apply.
+
+Taking $\ell=h=\Theta(D)$ gives
+\begin{equation}
+                         e_{\rm weighted},e_{\rm can}
+                              =\delta^{\Theta(D)}.
+ \label{eq:e-fanin-linear-depth-exponent}
+\end{equation}
+For example, after increasing the fixed lower bound on $r$ if
+necessary, \eqref{eq:e-fanin-barrier-depth} and
+\eqref{eq:e-fanin-energy-sandwich} imply the conservative
+dimensionless bounds
+\begin{equation}
+                  \delta^D\le e_{\rm weighted}
+                         \le e_{\rm can}\le\delta^{D/32}.
+ \label{eq:e-fanin-explicit-linear-window}
+\end{equation}
+The factors $16$ and $320$ are absorbed using
+$\delta=2^{-8r}$; no assertion of optimal constants is made.
+These are trial-energy estimates, not matching lower and upper
+bounds on a Hamiltonian spectral gap.
+
+\begin{theorem}[A linear-in-depth injectivity exponent can be necessary]
+\label{thm:e-fanin-necessary-linear-exponent}
+There are initialized Clifford circuits of width $q=\Theta(n)$,
+depth $D=\Theta(\log q)$, and injectivity
+$\delta=\exp[-\Theta(D)]$, with normalized local parent terms
+of support at most eight qubits, admitting pure states whose
+outputs have trace distance one from the coherent
+$1/320$ circuit-fault class and whose original and separate
+canonical energies satisfy
+\eqref{eq:e-fanin-explicit-linear-window}.
+
+Consequently no universal energetic-output guarantee for this
+specified circuit-state construction can use a sufficient energy
+threshold equal to the reciprocal of a fixed positive polynomial
+in $D$ and $1/\delta$. More generally, a threshold
+$\delta^{g(D)}$ divided by such a polynomial is insufficient
+when $g(D)=o(D)$, in this parameter regime.
+\end{theorem}
+\begin{proof}
+Use the hard-sector zero-component trial just constructed.
+For a fixed polynomial $P(D,1/\delta)$, there are constants
+$C,a,b'$ such that $P\le CD^a\delta^{-b'}$ on this family.
+The product $P e_{\rm can}$ is at most
+$CD^a\delta^{D/32-b'}$, which tends to zero. The same argument
+with exponent $D/32-b'-g(D)$ proves the second assertion.
+The output remains entirely outside the stated allowed fault
+subspace, independently of its small parent energy.
+\end{proof}
+
+The lower bound also puts these actual trial energies above
+the proved ABN Theorem~4.3 energy premise
+$\delta^{200D}/(D+1)$ for sufficiently large $r$. This result
+therefore does not contradict that theorem. It establishes
+the possible necessity of a depth-linear exponent in
+$\delta$, without identifying a sharp constant and without
+claiming the constant $200$ is optimal. The statement is
+distinct from the earlier polynomial-in-depth choice
+$\delta=D^{-1}$.
+
+\subsection{The routing and local-marginal extension also survives}
+
+Consider a physical Pauli of support at most $k$ whose decoded
+$X$ syndrome is zero. Its Bell-$X$ shift $g$ and terminal-$X$
+pattern $\gamma$ obey $|g|+|\gamma|\le k$; its backward static
+$X$ flow has zero ancillary inputs and message input equal to
+the protected decoded-$Z$ charge, by the physical coordinate
+argument in Lemma~\ref{lem:root-static-x-flow}.
+
+There are at most $4k$ selected control-$X$ generators at the
+message-to-leaf copies. Every nonroot parity leaf or sum wire
+is used as control only once and is retained to an idle
+terminal afterward. Its control value is its terminal value
+plus subsequent discrepancies. Thus at most $k$ further
+fanin control generators are selected. This estimate uses
+the retained intermediate outputs explicitly.
+
+The new elimination lemma yields
+$|c+B\gamma_{\rm message}|\le4|g_{\rm comp}|$, so the same
+conservative bound $|c|\le8k$ holds. The fanout core-spin
+identity then bounds its selected controls by
+$|g_{\rm tree}|+|\gamma_{\rm tree}|+|c|\le10k$.
+There are at most $15k$ branching generators in total and at
+most $2k$ message-initialization and terminal singleton
+generators. Applying these first gives frontier at most
+$3(15k)+2k=47k$.
+
+All remaining selected generators are target-$X$ or identity-$X$
+edges along disjoint wire paths, cut at control gates. Their
+total endpoint set has size at most $k+47k=48k$. Sweeping
+their selected intervals consecutively keeps the frontier
+at most
+\[
+                         47k+48k+2\le128k.
+\]
+The route has the required protected charge. Hence the same
+$128k$ local-Pauli routing constant applies to this architecture,
+independently of its identity subdivisions and row degrees.
+
+Choose
+\begin{equation}
+ H=\lfloor h/4\rfloor,\qquad K_{\max}=\lfloor h/256\rfloor.
+ \label{eq:e-fanin-local-radius}
+\end{equation}
+Then $2H+128K_{\max}\le h$. Augment the full Bell ball of
+radius $H$ by all physical Paulis of support at most $K_{\max}$
+with zero decoded-$X$ syndrome. Projecting a closed augmented
+walk to $X$, replacing its added edges by the routes above,
+and translating its initial point gives a primitive closed
+walk of weight at most $h$. The protected holonomy barrier
+therefore proves vector-valued balance on every augmented
+component.
+
+The simultaneous component gauges produce $2^n$ mutually
+orthogonal sector trials whose marginals on every support of
+at most $K_{\max}=\Theta(D)$ qubits agree exactly with the
+honest state truncated to this full ball. This is the same
+Pauli-expectation cancellation proved in
+Proposition~\ref{prop:e-conditional-local-marginal-matching}.
+For the hard sector, the output-distance conclusion above is
+unchanged. Its parent energies satisfy
+\eqref{eq:e-fanin-energy-sandwich} with $\ell=H=\Theta(D)$.
+
+The honest nonzero-flag mean satisfies
+\[
+ \mu=\frac{3N\delta^2}{1+3\delta^2}
+          \le30D/n^3\le\delta
+\]
+for sufficiently large $r$. Thus the omitted probability and
+the local trace-distance error obey
+\begin{equation}
+ \tau_H\le\left(\frac{e\delta}{H+1}\right)^{H+1},
+ \qquad
+ \sqrt{\tau_H}\le\delta^{(H+1)/2}
+                         =\delta^{\Omega(D)},
+ \label{eq:e-fanin-local-marginal-error}
+\end{equation}
+where the second estimate uses $H+1\ge e$. There is no
+dimension factor from comparing Pauli coefficients, since
+the truncated local density matrices agree exactly.
+In particular, any normalized average of positive effects of
+locality at most $K_{\max}$ has honest-versus-hard-trial energy
+difference at most $\delta^{\Omega(D)}$, regardless of its
+honest completeness energy.
+
+Disjoint replication preserves the normalized parent energies
+and adds the fault metric over copies. A marginal on $k$ qubits
+meets at most $k$ base copies, so its error is at most
+$k\sqrt{\tau_H}$, independently of the total replication count.
+If a specified smaller constant in a logarithmic-depth bound
+is required, replication by $\lceil2^{cD}\rceil$ copies for a
+fixed $c$ supplies it. This replication is polynomial in $n$
+for fixed $c$ and does not by itself make the selection of
+$B$ an efficient uniform algorithm.
+
+All claims retain the specified initialized circuit state and
+the complete quantum output, including every intermediate
+register. They do not show that these states pass a particular
+NO-instance verifier, do not apply to arbitrary changed
+encodings, and do not resolve the quantum PCP conjecture.

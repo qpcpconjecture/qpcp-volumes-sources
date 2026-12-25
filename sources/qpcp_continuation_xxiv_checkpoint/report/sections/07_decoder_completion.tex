@@ -1,0 +1,265 @@
+\section{Completing a small-error decoder and testing its limits}
+\label{sec:decoder}
+
+The selected decoder interface in XXIII is a small-error suppressor,
+with bounded circuit lightcones and a noisy-syndrome guarantee.
+It does not automatically define an all-state energy contraction.
+This section supplies an explicit global completion and an equally
+explicit counterexample to omitting that completion. Its ordinary-energy
+comparison is an implementation of the inherited positive-pinching
+argument, not a second new linear-completion theorem.
+
+\subsection{The exact syndrome and reduced-weight conventions}
+
+Let $g_1,\ldots,g_N$ be the full listed commuting Pauli checks on $n$
+qubits, including any dependent, repeated or zero rows. Write
+\[
+ a_j=(I-g_j)/2,\qquad K=\frac1N\sum_ja_j,\qquad
+ \Pi_s=\text{the attainable syndrome-}s\text{ projector}.
+\]
+Assume $N=\Theta(n)$, bounded check weight and incidence, a nonzero code,
+and the explicit normalized qLTC operator inequality used in the
+preceding checkpoint. Its syndrome consequence is
+\begin{equation}
+ d(s)\le\chi_P|s|,\qquad \chi_P=\frac n{\sigma N},
+ \label{eq:syndrome-min-weight}
+\end{equation}
+where $d(s)$ is minimum physical Pauli weight over the entire syndrome
+class, including all logical classes.
+
+For CSS errors $e=(e_X,e_Z)$, let
+$z(e)=|e_X|_{R,X}+|e_Z|_{R,Z}$, minimizing each component modulo its own
+stabilizer row space. A minimum physical syndrome representative has
+\[
+ z(e_s)\le2d(s)\le\chi|s|,\qquad\chi=2\chi_P.
+\]
+The factor two accounts for a $Y$ contributing to both components.
+If a single component bit changes at most $\Delta$ listed syndrome bits,
+then $|He|\le\Delta z(e)$.
+
+Assume a total deterministic bounded-depth, bounded-fan-in/out suppressor
+$D$ can be selected with any fixed residual factor $\rho>0$, so that
+\[
+ z(e)\le\beta n
+ \Longrightarrow z(e+D(He))\le\rho z(e).
+\]
+Only its exact-syndrome specialization is used in the following
+Hamiltonian argument; arbitrary physical input states are still allowed.
+
+Putting $e=0$ shows $D(0)$ is a stabilizer correction. Compile the fixed
+mask away and set $g(s)=D(s)+D(0)$, so $g(0)=0$ physically.
+If $F$ bounds forward lightcone size, changing $|s|$ input bits from
+zero changes at most $F|s|$ correction bits. Therefore
+\begin{equation}
+ \operatorname{wt}(g(s))\le F|s|
+ \quad\text{for every record }s.
+ \label{eq:physical-correction-weight}
+\end{equation}
+A residual weight modulo stabilizers alone would not imply this physical
+support estimate.
+
+\subsection{A total contracting channel}
+
+Choose $q\in(0,1)$, select $\rho$ with $\rho\Delta\chi\le q$, and choose
+a fixed threshold $\tau\le\min(\beta/\chi,1)$.
+For an attainable syndrome set
+\[
+ f(s)=
+ \begin{cases}
+ g(s),&|s|\le\tau n,\\
+ \text{a fixed exact Pauli syndrome section},&|s|>\tau n.
+ \end{cases}
+\]
+The section can be precomputed by Gaussian elimination on the check
+matrix. Its physical weight is at most $n$. On light syndromes, use the
+minimum representative from~\eqref{eq:syndrome-min-weight} in the
+suppressor promise to obtain
+\[
+ |s+Hg(s)|\le\Delta\rho\chi|s|\le q|s|.
+\]
+On heavy syndromes the final syndrome is zero. Moreover
+\[
+ \operatorname{wt}(f(s))\le\chi_{\rm step}|s|,
+ \qquad \chi_{\rm step}=\max(F,1/\tau).
+\]
+
+The actual CPTP channel is
+\begin{equation}
+ \Phi(\rho)=\sum_sE_{f(s)}\Pi_s\rho\Pi_sE_{f(s)}^*.
+ \label{eq:completed-syndrome-channel}
+\end{equation}
+Its Kraus operators prove trace preservation, and the syndrome bound
+proves the full operator inequality
+\[
+ \Phi^*(K)\preceq qK.
+\]
+Since $f(0)=0$, it fixes the entire code with arbitrary reference
+correlations. The unknown logical class in a nonzero syndrome sector
+need not be identified: the repaired syndrome depends only on $s$.
+
+The construction is efficient, but the heavy/light decision and the
+Gaussian-elimination section are global functions. Bounded-weight
+commuting checks can be extracted in constant quantum depth by bounded
+overlap coloring. The global classical processing and distribution can
+be implemented with polynomial size and conservative depth
+$O(\log^2n)$. This is not a constant-depth local repair theorem.
+
+Iterating the light correction gives geometric syndrome decrease.
+The total physical correction satisfies
+\[
+ \operatorname{wt}\!\left(\sum_tg(s_t)\right)
+ \le\sum_tFq^t|s_0|
+ \le\frac F{1-q}|s_0|.
+\]
+There is no extra logarithmic factor in its support, despite
+$O(\log n)$ rounds. Combining this with the heavy section yields an
+explicit exact recovery section with
+\begin{equation}
+ \operatorname{wt}(E_s)\le\chi_{\rm exact}|s|,
+ \quad
+ \chi_{\rm exact}=\max(F/(1-q),1/\tau).
+ \label{eq:exact-section-weight}
+\end{equation}
+
+\subsection{The inherited positive-pinching comparison, now implemented}
+
+Let $R=M^{-1}\sum_ir_i$, $0\preceq r_i\preceq I$, with readout
+occurrence $\Delta_r$. Let $S_i$ contain the checks not commuting with
+$r_i$, and let $v=\max_j|\{i:j\in S_i\}|$. Define the literal constants
+\[
+ C=\frac{Nv}{M},\qquad
+ D_{\rm step}=\frac{N\Delta_r\chi_{\rm step}}M.
+\]
+For full syndrome pinching $\mathcal D$, the inherited local positive
+comparison is, for all $t>0$,
+\[
+ \mathcal D^*(R)\preceq
+ (1+t)R+(2+1/t)CK.
+\]
+After conditioning on a syndrome, a correction supported on
+$\chi_{\rm step}|s|$ qubits can change at most
+$\Delta_r\chi_{\rm step}|s|$ positive readout contractions.
+Thus
+\[
+ \Phi^*(R)\preceq
+ (1+t)R+[D_{\rm step}+(2+1/t)C]K.
+\]
+For $x=\Tr(K\rho)$ and $y=\Tr(R\rho)$, optimizing $t$ gives
+\begin{equation}
+ x_{\rm next}\le qx,\qquad
+ y_{\rm next}\le y+(D_{\rm step}+2C)x+2\sqrt{Cxy}.
+ \label{eq:discrete-relative-repair}
+\end{equation}
+This treats coherent superpositions of syndrome sectors. Their
+off-diagonal blocks are precisely what the pinching inequality controls.
+
+If $PRP\succeq bP$, the exact recovery from
+\eqref{eq:exact-section-weight} gives a stronger direct inherited bound.
+With $D_{\rm exact}=N\Delta_r\chi_{\rm exact}/M$,
+\[
+ (1+t)R+[D_{\rm exact}+(2+1/t)C]K\succeq bI.
+\]
+Choosing the actual parent coefficient
+$\kappa=[D_{\rm exact}+(2+1/t)C]/(1+t)$ yields normalized floor
+\[
+ \frac b{1+t+D_{\rm exact}+2C+C/t}.
+\]
+At $t=\sqrt C$ this becomes
+\begin{equation}
+ \frac b{1+D_{\rm exact}+2C+2\sqrt C}.
+ \label{eq:pinching-retention}
+\end{equation}
+The efficiency of the chosen section is new implementation information
+relative to the previous existential repair. Formula
+\eqref{eq:pinching-retention} is not credited again as a new energy theorem.
+
+\subsection{A Tanner-local suppressor can have a positive-energy trap}
+
+A concrete construction shows why the global completion cannot simply
+be dropped. On a $d$-regular edge expander with $m$ vertices, put one
+qubit at each vertex and list both singleton checks $Z_i$ and redundant
+edge checks $Z_iZ_j$. There are
+\[
+ N_{\rm anc}=m+dm/2
+\]
+checks, all charged. The exact code is $\ket{0^m}$.
+For an $X$-error word $x$, singleton syndrome bits are $s_i=x_i$ and
+edge bits are $s_{ij}=x_i+x_j$. Minimum repair weight is $|x|$, and the
+raw energy is $|x|+|\partial\operatorname{supp}(x)|$.
+The exact normalized testing constant is $1/(1+d/2)$.
+
+On an arbitrary complete record define the local rule
+\[
+ g_i(s)=s_i\ \mathrm{AND}\
+       \left(\mathrm{OR}_{ij\text{ incident to }i}s_{ij}\right).
+\]
+It reads only checks adjacent to qubit $i$ in the actual Tanner graph.
+On valid syndromes it removes precisely the support boundary. If
+$|\partial S|\ge h|S|$ for $|S|\le m/2$, at least $h|S|/d$ vertices are
+removed:
+\[
+ |x+g(Hx)|\le(1-h/d)|x|.
+\]
+A fixed number $T$ of rounds gives any fixed contraction factor.
+The circuit is total on inconsistent records; a corrupted edge bit
+influences at most $2(d+1)^T$ correction outputs. Comparing noisy and
+noiseless circuits proves the adversarial noisy-record guarantee.
+
+Yet $x=1^m$ has singleton syndrome1 and every edge syndrome0.
+It is an exact fixed point of every round, with normalized energy
+$1/(1+d/2)>0$. Thus the small-error suppressor interface, even with
+Tanner locality and noisy-record stability, does not imply
+$\Phi^*(K)\preceq qK$ for any $q<1$ on all states.
+
+Tensor this appendage with a supplied good CSS qLTC, taking
+$m=\Theta(n_0)$. Logical distance is unchanged, and rate and relative
+distance lose only constant factors. The exact combined testing
+certificate is
+\begin{equation}
+ \sigma_{\rm new}
+ =\frac{n_0+m}{N_0+m+dm/2}
+   \min\!\left(\frac{\sigma_0N_0}{n_0},1\right).
+ \label{eq:tanner-tensor-soundness}
+\end{equation}
+The syndrome distance operator is additive across factors, so the
+comparison applies coherently, not only to basis errors.
+A suitably reduced common radius preserves the small-error decoder
+promise. The appended all-ones sector is still a positive-energy
+fixed state.
+
+This is an interface counterexample. It does not assert that a
+particular published decoder has this trap.
+
+\subsection{Why retained records do not close the readout problem}
+
+The coherent recovery isometry
+\[
+ W=\sum_s\ket s_{\rm record}\otimes E_s\Pi_s
+\]
+is exact, maps the data into the code, and fixes code inputs with a zero
+record. For record-diagonal readout $I_{\rm record}\otimes R$, its
+compression is the recovered readout. This provides a genuine
+orthogonal syndrome grading. If a later operation mixes the records,
+a new coherent readout comparison is required.
+
+More basically, on a static code with distance larger than every
+readout support, each $Pr_iP$ is scalar. Local code tests cannot thereby
+implement a non-scalar logical Hamiltonian. A changing code, a decoded
+port, or another physical computational parent must supply that missing
+construction. Compiling the global recovery into a history Hamiltonian
+introduces a different parent, new coefficient mass and off-history
+states. The present channel inequalities do not automatically apply to it.
+
+Two simple alternatives were checked. Independently enforcing $X$ and
+$Z$ records with constraints
+$(I-XZ_{f_1})/2$ and $(I-ZZ_{f_2})/2$ gives a frustrated parent with
+minimum $1-1/\sqrt2$. Proper sequential dressing makes the record
+constraints commute but changes the compressed readout, as already
+shown in Continuation XX. A clock-free OR extension common-undresses
+to $P_i+(I-P_i)n_i$; it retains source support. Neither is a new return.
+
+\audit{agents/decoder_nonstatic_followup.md;
+agents/decoder_nonstatic_adversarial_review.md;
+agents/tanner_local_suppressor_trap.md;
+agents/root_gated_and_tanner_review.md.}
+

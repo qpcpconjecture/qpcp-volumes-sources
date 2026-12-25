@@ -1,0 +1,410 @@
+\section{Exact rational entry and an improved two-layer comparison}
+\label{sec:sourceinterfaces}
+
+This section records two source interfaces. The rational projectorization
+handles positive contractions without a promise-dependent additive error.
+The independent-set construction gives a two-layer normal form with an
+improved dependence on support overlap. They are useful alternatives at
+entry, with different costs; neither is silently repeated at every round.
+
+\subsection{Foundation: a dyadic rational projectorization}
+
+\begin{theorem}[Accepted rational projectorization]
+\label{thm:rationalprojectors}
+Let $H=\sum_{i=1}^M h_i$, where every explicitly given matrix $h_i$ is
+rational complex Hermitian, $0\preceq h_i\preceq I$, and has support at
+most $k$. Suppose the support-overlap degree is at most $g$. A
+deterministic exact-rational construction emits two nonzero norm-one
+projectors per input atom, using one private flag per atom, such that
+\[
+ G\succeq \frac1{24}H\otimes I,\qquad
+ \frac9{109}H\preceq W_0^\dagger G W_0\preceq H,\qquad
+ \ker G=W_0\ker H.
+\]
+Here $W_0\psi=\psi\otimes\ket{0}^{\otimes M}$. The literal mass is $2M$,
+locality is at most $k+1$, overlap is at most $g+1$, and occurrence is
+at most $\max\{g+1,2\}$. Thus NO density is retained by at least $1/48$,
+and honest YES density is at most half its source value. The running
+time and coefficient lengths are polynomial in the explicit dense
+input description.
+\end{theorem}
+
+\begin{proof}
+For one input matrix, clear denominators: $T=Qh$ is a Gaussian-integer
+Hermitian matrix of dimension $d\le2^k$. If its rank is $r>0$, the
+product of the $r$ positive eigenvalues of $h$ equals $Q^{-r}$ times
+the sum of the $r$-by-$r$ principal minors of $T$. That sum is a
+positive integer. Since every eigenvalue of $h$ is at most one,
+\[
+ \lambda_{\min}^{+}(h)\ge Q^{-r}\ge Q^{-d}.
+\]
+Choose an integer $J\ge1$ with $4^J\ge Q^r$, or use the safe exponent
+$d$. Define the rational matrix function
+\[
+ A=f_J(h),\qquad
+ f_J(x)=\frac13\sum_{j=0}^{J}2^{-j}\frac{x}{x+4^{-j}}.
+\]
+The zero eigenvalue is mapped to zero. For
+$Q^{-r}\le x\le1$, a dyadic sum estimate gives
+\[
+ \frac3{10}\sqrt{x}\le f_J(x)\le\sqrt{x}.
+\]
+For the upper bound, split the sum at the scale nearest $\sqrt{x}$;
+the two geometric tails reduce to $2v+1/v\le3$ for $1/2\le v\le1$.
+For the lower bound, retain the two adjacent scales. For
+$1\le v\le2$ their contribution is at least $9/10$, since
+\[
+ \frac{v}{1+v^2}+\frac{2v}{4+v^2}\ge\frac9{10}.
+\]
+After clearing the positive denominators, the last inequality factors
+as $-3(v-1)(v-2)(3v^2-v+6)\ge0$.
+
+On the private flag, use the two projectors
+\[
+ n=\begin{pmatrix}0&0\\0&I\end{pmatrix},\qquad
+ P_h=\begin{pmatrix}A\\I\end{pmatrix}
+       (I+A^2)^{-1}\begin{pmatrix}A&I\end{pmatrix}.
+\]
+The second is an orthogonal rank-$d$ projector, including when $h=0$;
+in that case it duplicates $n$ and both charged atoms remain nonzero.
+Its clean-flag compression is
+$\theta=A^2(I+A^2)^{-1}$, so
+\[
+ \frac9{109}h\preceq\theta\preceq h.
+\]
+For a source eigenvalue $\lambda$, the two eigenvalues of $n+P_h$
+are $1\pm(1+f_J(\lambda)^2)^{-1/2}$. Consequently
+\[
+ n+P_h\succeq
+ \left(1-\frac{10}{\sqrt{109}}\right)h\otimes I
+ \succeq \frac1{24}h\otimes I.
+\]
+One may verify the last constant without an irrational comparison:
+the principal minors after subtracting $\lambda I/24$ have
+nonnegative numerators
+$\lambda(116-9\lambda)$ and
+$\lambda(384-332\lambda+9\lambda^2)$ on $[0,1]$.
+Summing the termwise inequalities proves the full-space comparison.
+Positivity of the $n_i$ makes every zero vector have clean flags;
+the compression then identifies the kernel exactly.
+\end{proof}
+
+The rational computation uses
+\[
+ 2^{-j}h(h+4^{-j}I)^{-1}
+   =2^jT(4^jT+QI)^{-1}.
+\]
+If the entries initially have $B$ bits, $J=O(dB)$ suffices.
+Determinant and cofactor estimates bound the intermediate and final
+rational heights polynomially in $d,B,J$. This is a statement about
+explicit local matrices. It is not polynomial in $k$ for a succinct
+description of an arbitrary $2^k$-dimensional matrix. In a fixed-locality
+reduction, the transformation is applied once; an exact idempotence
+test skips it thereafter. Iterating a generic polynomial height bound
+without this skip would not establish cumulative polynomial precision.
+
+\status{Accepted by an independent adversarial reviewer. The subsequent
+odds-based refinement below improves this same interface; the foundational
+constant is retained for provenance and is not counted again as a
+separate breakthrough.}
+
+\audit{notes/rational_relative_projectorization.md; reviews/rational_projectorization_adversarial_review.md; notes/rational_odds_projectorization.md}
+
+\subsection{Accepted odds refinement: retention approaching one quarter}
+\label{sec:odds}
+
+\begin{theorem}[Rational odds projectorization]
+Under the same source hypotheses, an exact-rational construction with
+the same two-projector private-flag format satisfies
+\[
+ G\succeq\frac{81}{200}H\otimes I,\qquad
+ \frac{81}{100}H\preceq W_0^\dagger GW_0\preceq H,\qquad
+ \ker G=W_0\ker H.
+\]
+The literal mass is $2M$, so NO density is retained by $81/400$
+and honest density is at most $a/2$, with no additive error.
+For rational $0<\eta\le1$, an adjustable version has normalized
+retention $(1-\eta)/4$, with exact kernel preservation and the
+same honest upper bound and physical resources. Its bit complexity
+is polynomial in the explicit input and $1/\eta$; no logarithmic
+inverse-accuracy claim is made.
+\end{theorem}
+
+\begin{proof}
+Let $Q$ clear the rational entries of $h$ and set $\delta=Q^{-d}$.
+The eigenvalue floor applies to both $h$ and $I-h$.
+Compute exactly the rational projector $E_1$ onto $\ker(I-h)$,
+using a rational kernel basis and its Gram inverse, and define
+\[
+ t=(I-E_1)h(I-h+E_1)^{-1}.
+\]
+At source endpoints $0,1$, $t=0$; in the interior its eigenvalue
+is $x=\lambda/(1-\lambda)\in[\delta,\delta^{-1}]$.
+The eigenvalue-one space will be restored separately.
+
+For the fixed version, let $q=33/32$, $c=224/363$, and choose
+integers $\ell=-K,u=K$ such that
+$q^{-K}\le\delta/80$. Put
+\[
+ A=c(q-1)\sum_{j=\ell}^u q^j t(t+q^{2j}I)^{-1}.
+\]
+For $x>0$, the decreasing integrand $x/(x+s^2)$ has integral
+$(\pi/2)\sqrt{x}$ on $[0,\infty)$. Its infinite left geometric
+Riemann sum $U(x)$ obeys
+$I(x)\le U(x)\le qI(x)$.
+The discarded tails are at most $q^\ell+xq^{-u}$, at most
+$\sqrt{x}/40$ on the stated interval. The elementary bounds
+$3<\pi<22/7$ therefore give
+\[
+ \frac{1652}{1815}\sqrt{x}\le A(x)\le\sqrt{x},
+ \qquad \frac{81}{100}t\preceq A^2\preceq t.
+\]
+All matrices are functions of the same Hermitian source matrix;
+no noncommuting inequality is being squared.
+
+In flag-first coordinates, use
+\[
+ P_A=\begin{pmatrix}A\\I\end{pmatrix}
+      (I+A^2)^{-1}\begin{pmatrix}A&I\end{pmatrix},
+ \qquad P_h=P_A+Z_f\otimes E_1 .
+\]
+On $E_1$, $P_A=\diag(0,1)$ and the correction changes it to
+$\diag(1,0)$. On its orthogonal complement it is unchanged.
+Thus $P_h$ is an exact rank-$d$ rational projector, not a sum
+of arbitrary noncommuting projectors. Its clean-flag compression
+is exactly one at $\lambda=1$, zero at $\lambda=0$, and
+$A(x)^2/(1+A(x)^2)$ in the interior. Scalar monotonicity yields
+$(81/100)h\preceq\theta_h\preceq h$.
+The two eigenvalues of $n_f+P_h$ are
+$1\pm\sqrt{1-\theta}$, so its minimum is at least $\theta/2$.
+Summing proves the all-state bound. The common flag pins identify
+the kernel exactly, as in the foundational proof.
+
+For the adjustable version set $q_\eta=1+\eta/8$, choose
+$q_\eta^{-K}\le\delta\eta/16$, and let $S_\eta(x)$ be the
+finite geometric sum including its factor $q_\eta-1$.
+Use the entirely rational normalization
+\[
+ R=2q_\eta^{-K},\qquad C=S_\eta(1)+R,\qquad
+ A_\eta=S_\eta(t)/(q_\eta C).
+\]
+Writing $C_*=\int_0^\infty(1+s^2)^{-1}ds>1$, the same tail
+comparison gives
+$C_*\le C\le q_\eta C_*+\eta/8$ and
+$(C_*-\eta/8)\sqrt{x}\le S_\eta(x)\le q_\eta C_*\sqrt{x}$.
+Consequently
+\[
+ (1-\eta/2)\sqrt{x}\le A_\eta(x)\le\sqrt{x}.
+\]
+The lower comparison follows from the exact residual
+\[
+ 1-\eta/8-(1-\eta/2)(1+\eta/8)(1+\eta/4)
+ =\eta^2(\eta+10)/64\ge0.
+\]
+Thus the corrected compression is between $(1-\eta)h$ and $h$,
+and the two-term minimum is at least $(1-\eta)h/2$.
+At $\eta=1$ this displayed coefficient vanishes, but every
+positive interior odds eigenvalue still has a strictly positive
+finite resolvent sum; the endpoint-one correction is exact.
+The claimed kernel equality therefore remains valid at that endpoint.
+\end{proof}
+
+For fixed $q$, $K=O(1+d\log Q)$. If $t=N/D$ and a rational
+scale is $a/b$, each resolvent is computed exactly as
+$abN(b^2N+Da^2I)^{-1}$. The inverted matrix is positive definite
+Gaussian-integer; determinant/cofactor height bounds, summed over
+polynomially many scales, give a one-shot polynomial bit bound.
+For adjustable $q_\eta$, the number of scales is
+\[
+ O\!\left(\eta^{-1}
+ [d\log Q+\log(1/\eta)+1]\right).
+\]
+The additional rational normalizer has the same polynomial
+accounting. Inverse-polynomial accuracy is permitted; exponentially
+small $\eta$ does not receive a polynomial-in-input-length guarantee.
+
+The exact coefficients are not practically small. The author's
+$\lambda=1/1024$ control has a compression denominator of
+$2{,}737{,}816$ bits. An independent irrational-eigenvalue
+two-by-two matrix control uses $609$ scales and cleared
+determinant certificates of about $7.48$ million bits.
+These finite controls support the exact arithmetic and expose
+its cost; their runtime is not research elapsed time, and they
+are not a proof of a small constant overhead.
+
+Combining this refinement with the independently proved marking
+comparison below gives a compatible balanced four-atom-per-input
+version:
+$K_{\rm bal}=L_{\rm mark}+\sum_i n_i+2\sum_i S_iP_{h_i}$.
+Its mass is $4M$, with two layers of $2M$ atoms.
+The local flag block $n+2P$ has trace three and determinant
+$2\theta$, so it is at least $(2/3)\theta$.
+For $g\ge1$ this gives
+\[
+ \epsilon_{\rm bal}\ge\frac{189}{26000g}\epsilon,\qquad
+ a_{\rm bal}\le\frac p2a.
+\]
+Its locality is $k+g+2$, occurrence $2g+3$, cross degree $2g+2$,
+and safe overlap $(k+g+2)(2g+2)$.
+The adjustable coefficient is $7(1-\eta)/(780g)$.
+This uses the original source overlap graph and the stated mark
+hypotheses, with every duplicate atom counted.
+
+There is a narrow matching ceiling. For a scalar source
+$h=\lambda$, one flag pin of weight $u>0$ and one rank-one
+projector of honest compression $\theta\le\lambda$ have mass
+$u+1$ and normalized minimum
+\[
+ \frac{1-\sqrt{1-4u\theta/(u+1)^2}}2
+ \le\frac{1-\sqrt{1-\lambda}}2.
+\]
+Dividing by $\lambda$ and taking $\lambda\downarrow0$ gives
+a uniform retention ceiling $1/4$, even if $u$ depends on
+$\lambda$. The adjustable family approaches this supremum
+within this two-term architecture. More ancillas, other honest
+scalings, baselines or networks are outside the statement.
+
+\status{Fresh independent adversarial review accepted the fixed
+and adjustable constructions, endpoint correction, literal
+normalization and one-shot bit accounting. The $1/4$ ceiling
+was separately reconstructed by reviewer and coordinator.
+This improves the same source-entry interface and does not
+reset a growing amplified locality.}
+
+\audit{notes/rational_odds_projectorization.md; reviews/rational_odds_projectorization_adversarial_review.md}
+
+\subsection{Independent-set marking with linear overlap loss}
+
+Let $Q_i=I-\proj{\phi_p}_i$, where
+$\ket{\phi_p}=\sqrt{1-p}\ket0+\sqrt p\ket1$, and set
+\[
+ n_i=\proj1_i,\qquad
+ A_i=\prod_{j\sim i}(I-n_j),\qquad
+ S_i=n_iA_i,\qquad
+ L=\sum_iQ_i,\qquad V=\sum_iS_i h_i.
+\]
+The mark layer $L$ commutes internally. In $V$, adjacent source terms
+have orthogonal selectors, while nonadjacent source terms have disjoint
+data supports. Hence $V$ also commutes internally on the full Hilbert
+space, including arbitrary mark states.
+
+\begin{proposition}[Improved marking comparison]
+For $pg<2/3$,
+\[
+ L+V\succeq c(p,g)H,\qquad
+ c(p,g)=\frac{p(1-\tfrac32pg)}{2+3pg}.
+\]
+The honest product-mark compression is
+$\sum_i p(1-p)^{\deg(i)}h_i\preceq pH$.
+For $g\ge1$, a rational choice
+$p=1/(\lceil\sqrt{3g}\rceil^2+1)$ gives
+\[
+ c(p,g)\ge \frac7{130g},\qquad \frac{c(p,g)}p\ge\frac16.
+\]
+\end{proposition}
+
+\begin{proof}
+The one-mark inequalities
+$Q+nh\succeq(p/2)h$ and $n\preceq3Q+(3p/2)I$ hold for
+$0\preceq h\preceq I$. Summing them on selected and blocked
+neighborhoods gives
+\[
+ p\sum_i A_i h_i\preceq2V+2L,\qquad
+ p\sum_i(I-A_i)h_i\preceq3pgL+\tfrac32p^2gH.
+\]
+Absorbing the final source term yields the claim. With
+$q=\lceil\sqrt{3g}\rceil$, $3g<q^2+1\le5g$ and
+$pg\in[1/5,1/3)$. The claimed constant reduces to
+$(5x-1)(14-39x)\ge0$ on that interval. The mark projector is
+exactly rational:
+$Q=(q^2+1)^{-1}\left(\begin{smallmatrix}1&-q\\-q&q^2\end{smallmatrix}\right)$.
+\end{proof}
+
+For projector inputs, the $2M$ output atoms are projectors. The
+locality is $k+g+1$, mark occurrence is $g+2$, data occurrence is
+at most $g+1$, and overlap is at most $g^2+g+1$. NO density is at
+least $7\epsilon/(260g)$ and honest density at most $pa/2$.
+For $g=0$, choose $p=1$ and the unnormalized ground energy is preserved.
+For growing $g$, writing dense matrices at locality $k+g+1$ itself
+requires a separate size charge.
+
+The $1/g$ behavior is order-optimal for this architecture: a clique
+of $M=g+1$ overlapping complementary one-qubit tests has an honest
+compression factor $p(1-p)^g\le1/(g+1)$. This easy family is a
+limitation of independent-set marking, not a lower bound against
+general locality reductions.
+
+\audit{notes/independent_set_energy_optimization.md; reviews/independent_set_and_readout_adversarial_review.md}
+
+\subsection{What commuting physical readouts can compress to}
+
+Joint measurability provides the background for this
+interface~\cite{Heinosaari,Pellonpaa}. There is a separate obstruction to using globally commuting physical
+tests to represent arbitrary logical projectors at unit strength.
+It is useful precisely because it does not assume a particular parent.
+
+\begin{proposition}[Rank-one joint-readout criterion]
+Let $V$ be one common isometry and let commuting physical positive
+contractions $R_i$ satisfy
+$V^\dagger R_iV=\rho_iP_i$. Suppose the $P_i$ are distinct rank-one
+projectors on the \emph{entire logical Hilbert space}. Then
+\[
+ \sum_i\rho_iP_i\preceq I.
+\]
+Conversely this inequality admits a global commuting-projector
+dilation. The converse supplies no locality or efficient matrix
+description.
+\end{proposition}
+
+\begin{proof}
+The commuting effects define a joint POVM after compression:
+\[
+ G_S=V^\dagger\prod_{i\in S}R_i\prod_{i\notin S}(I-R_i)V.
+\]
+Every $G_S$ with $i\in S$ is supported inside $\ran P_i$ by positivity.
+Distinct rank-one ranges have zero intersection, so all events
+$|S|\ge2$ vanish. The remaining singleton events sum to at most $I$.
+Conversely the singleton effects $\rho_iP_i$ and their positive
+remainder form a POVM, to which a joint orthogonal dilation applies.
+\end{proof}
+
+For common retention, $\rho_{\max}=1/\|\sum_iP_i\|$. For two distinct
+rays this is $1/(1+|\langle p_1,p_2\rangle|)$. Identical repeated rays
+must first be grouped: a class contributes its maximum retention, not
+the sum of duplicate retentions. Higher-rank projectors require their
+actual intersection pattern; one cannot apply this rank-one theorem
+to a local rank-one projector tensored with identity spectators.
+
+If $\ell$-local physical readouts have occurrence $\Delta$, coloring
+their support graph uses at most $\chi=\ell(\Delta-1)+1$ colors.
+Applying the theorem within each commuting color gives
+$\sum_i\rho_iP_i\preceq\chi I$, under the same global rank-one
+hypothesis. A scalar family of $L$ distinct rational qubit rays and
+their complements has $\sum_iP_i=LI$, hence common
+$\rho\le2\chi/m$. That source has growing overlap; it is not a
+bounded-degree hard-family obstruction.
+
+The approximate extension also needs uniform tests on \emph{all}
+accepting vectors. If $Q_i=I-P_i$,
+$Q_iV^\dagger R_iVQ_i\preceq a_iQ_i$, and
+$P_iV^\dagger R_iVP_i\succeq\rho_iP_i$, then for distinct rays
+with overlaps $c_{ij}<1$,
+\[
+ \sum_i\rho_iP_i\preceq
+ \left(1+\sum_i\sqrt{a_i}
+ +\sum_{i<j}\frac{a_i+a_j}{1-c_{ij}}\right)I.
+\]
+This follows from the positive off-diagonal bound, joint-event
+intersection estimates, and the Boolean inequality
+$N\le1+\binom N2$. One global honest YES vector does not supply these
+uniform hypotheses, and nearly duplicate rays worsen the denominator.
+
+Finally, preserving only the sum can avoid the termwise condition:
+a global dilation of $A=H/\Lambda$, with its range parent and one flag
+readout, has
+$\E=1-\sqrt{1-\E(H)/\Lambda}\ge\E(H)/(2\Lambda)$.
+Its mass is two. The construction is global, may require exponential
+matrices, and needs a known bound $\Lambda\ge\|H\|$; it is a conditional
+interface rather than a local compiler.
+
+\audit{notes/commuting_readout_interface.md; reviews/independent_set_and_readout_adversarial_review.md}

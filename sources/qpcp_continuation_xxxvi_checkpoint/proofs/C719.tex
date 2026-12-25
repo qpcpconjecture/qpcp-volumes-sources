@@ -1,0 +1,151 @@
+
+\section{Exact-marginal weighted coupling (C719)}
+\label{sec:coupling}
+\begin{theorem}[Rational sparse coupling]
+Let $\mu\in\mathbb Q_{>0}^{p}$ and $\nu\in\mathbb Q_{>0}^{q}$ be probability
+vectors, and let $0<\lambda\le1$ be rational. There is a deterministic
+rational law $\pi$ on $[p]\times[q]$, of support at most
+\[
+ \min\{pq,\ \lceil(p+q-1)/(\lambda/16)^2\rceil+p+q-1\},
+\]
+with marginals exactly $\mu,\nu$, and
+\[
+ \left\|D_\mu^{-1/2}(\pi-\mu\nu^\top)D_\nu^{-1/2}\right\|\le\lambda.
+ \tag{1}
+\]
+Its computation has polynomial bit time in the explicit rational input
+and $1/\lambda$. For Hermitian operators $L_i,R_j$ on disjoint factors,
+write $\bar L=\sum_i\mu_iL_i$,
+$V_L=\sum_i\mu_i(L_i-\bar L)^2$, and define $\bar R,V_R$ analogously.
+Then on the entire tensor product,
+\[
+ -\frac{\lambda}{2}(V_L+V_R)
+ \preceq\sum_{ij}\pi_{ij}L_i\otimes R_j-\bar L\otimes\bar R
+ \preceq\frac{\lambda}{2}(V_L+V_R).
+ \tag{2}
+\]
+Identity factors are implicit. The sharper statewise bound is
+$\lambda\sqrt{\langle V_L\rangle\langle V_R\rangle}$.
+\end{theorem}
+\begin{proof}
+Use the complete weighted bipartite graph, with edge weight
+$w_{ij}=\mu_i\nu_j$. Its full Laplacian has kernel exactly the constants.
+Ground the last vertex and denote its positive definite principal
+Laplacian by $L$. Put $n=p+q-1$ and $M=pq$. Each grounded incidence
+vector $b_e$ has at most two nonzero entries. The vectors
+$v_e=L^{-1/2}\sqrt{w_e}b_e$ satisfy $\sum_e v_ev_e^\top=I_n$.
+In particular $\|v_e\|\le1$. The following barrier argument is a
+rational implementation of the rank-one sparsification principle of
+Batson--Spielman--Srivastava \cite{bss}.
+
+Set $s=\lambda/16$, $Q=\lceil n/s^2\rceil$, $u=n/s$, $l=-n/s$,
+$\delta=1/(1-4s)$, and initialize $A=0$ in whitened coordinates.
+Maintain $lI\prec A\prec uI$ and
+\[
+ \Phi^u(A)=\operatorname{Tr}(uI-A)^{-1}\le s,\qquad
+ \Phi_l(A)=\operatorname{Tr}(A-lI)^{-1}\le s.
+\]
+Advance to $u'=u+\delta$, $l'=l+1$ at each step. These barriers
+are valid before the rank-one update: in particular every eigenvalue of
+$A$ exceeds $l+1$, because its distance from $l$ is at least $1/s$.
+For each vector $v=v_e$ let
+\begin{align*}
+ U_e&=\frac{v^\top(u'I-A)^{-2}v}{\Phi^u(A)-\Phi^{u'}(A)}
+       +v^\top(u'I-A)^{-1}v,\\
+ L_e&=\frac{v^\top(A-l'I)^{-2}v}{\Phi_{l'}(A)-\Phi_l(A)}
+       -v^\top(A-l'I)^{-1}v .
+\end{align*}
+Summing and using $\sum vv^\top=I$ gives
+$\sum U_e\le1/\delta+s=1-3s$. Indeed
+$\Phi^u-\Phi^{u'}\ge\delta\operatorname{Tr}(u'I-A)^{-2}$.
+For the lower sum, let $x_k$ be the eigenvalues of $A-l'I$ and
+$\Delta=\sum_k[x_k(x_k+1)]^{-1}$. Then
+\[
+ \frac{\sum_k x_k^{-2}}{\Delta}
+ =1+\frac{\sum_k[x_k^2(x_k+1)]^{-1}}{\Delta}
+ \ge 1+\frac{\Delta}{\Phi_l(A)}
+ \ge1+\Delta.
+\]
+The first inequality is Cauchy--Schwarz. Consequently
+$\sum L_e\ge1-\Phi_l(A)\ge1-s$.
+A deterministic maximum-gap choice of edge gives
+$L_e-U_e\ge2s/M>0$.
+
+Choose a positive rational update $t$ with
+$U_e\le1/t\le L_e$. The Sherman--Morrison formula shows that
+$A+t vv^\top$ stays strictly between $l'$ and $u'$ and that the two
+potentials at the new barriers do not exceed the previous potentials.
+For example the upper potential increases by
+$t v^\top (u'I-A)^{-2}v/(1-t v^\top(u'I-A)^{-1}v)$, at most
+$\Phi^u-\Phi^{u'}$; the lower decreases by the corresponding
+positive-denominator expression. This proves the inductive assertion.
+
+Here is an explicit bit-cost safeguard. Throughout the process
+let $D=2n/s+Q\delta+2$ and $C=(D+1)^2$.
+Each eigenvalue $x_k$ used in the lower potential is at least
+$1/s-1\ge15$ and at most $D$, whence $\Delta\ge n/(D+1)^2$.
+Thus the selected $L_e\le C$, and $0<U_e<L_e$.
+Use the fixed rational grid $\eta=s/(MC^2)$ and choose
+$t=\eta\lceil(1/L_e)/\eta\rceil$. The interval
+$[1/L_e,1/U_e]$ has length at least $2\eta$ and
+$t\le M/(2s)+1$. All updates use the same grid and have polynomial-bit
+descriptions. To compute scores, keep the unwhitened partial
+Laplacian $A_{\rm raw}=\sum t_e w_e b_eb_e^\top$.
+For instance the upper inverse quadratic is
+$w_e b_e^\top(u'L-A_{\rm raw})^{-1}b_e$ and the squared inverse
+inserts $L$ between the two rational inverses.
+The trace is $\operatorname{Tr}((u'L-A_{\rm raw})^{-1}L)$.
+No irrational whitening needs to be evaluated. Rational matrix
+inversion and trace calculations have polynomial bit cost by
+determinant bounds; the common grid avoids growing denominators
+through adaptive updates.
+
+After $Q$ steps the lower barrier is $Q-n/s\ge(1-s)Q$ and the
+upper is $\delta Q+n/s\le(1+7s)Q$. Dividing by $Q(1+7s)$ gives a
+nonnegative supported edge matrix $P$ whose Laplacian obeys
+\[
+ (1-8s)L_{\rm full}\preceq L_P\preceq L_{\rm full}.
+ \tag{3}
+\]
+The comparison on the grounded matrices implies this on the full
+matrices by translating vectors by constants. Every vertex degree of
+$P$ is below its prescribed degree and at least $(1-8s)$ times that
+degree. The row and column deficits are nonnegative and have equal
+total. Fill them greedily in lexicographic order by transportation:
+at each step transfer the smaller of the current row and column
+deficits. This adds at most $p+q-1$ pairs. It gives exactly the desired
+marginals.
+
+For arbitrary real vectors $x,y$ on the two sides, the bilinear
+consequence of (3), using $(x,0),(0,y)$, bounds
+$|x^\top(P-\mu\nu^\top)y|$ by
+$8s\sqrt{\sum_i\mu_ix_i^2\sum_j\nu_jy_j^2}$.
+The repair matrix has the same bound by weighted Cauchy--Schwarz
+and its degree deficits. Hence the final law satisfies (1).
+The algorithm may instead return the full independent product if its
+support is already smaller than the stated bill.
+
+For (2), exact marginals remove the mean terms.
+For any unit vector $\psi$, the coupling discrepancy is the scalar
+pairing, through the matrix in (1), of the two vector families
+$\{\sqrt{\mu_i}(L_i-\bar L)\psi\}_i$ and
+$\{\sqrt{\nu_j}(R_j-\bar R)\psi\}_j$.
+Operators in the two families act on disjoint factors, so this
+pairing represents the required product expectation.
+Cauchy--Schwarz bounds its absolute value by the sharper
+statewise estimate, and $2\sqrt{ab}\le a+b$ gives (2).
+No product-state premise is used.
+\end{proof}
+
+\paragraph{Finite check.}
+The accompanying \texttt{experiments/c719\_coupling.py} implements the
+grounded rational calculation and exact deficit repair. Its forced
+$2$-by-$2$ barrier test uses 768 updates and checks both Laplacian
+bounds and the rational block-matrix certificate
+\[
+ \begin{pmatrix}\lambda D_\mu&\pi-\mu\nu^\top\\
+ (\pi-\mu\nu^\top)^\top&\lambda D_\nu\end{pmatrix}\succeq0.
+\]
+Two additional unequal-size tests use the independent-product shortcut.
+These verify arithmetic on small examples; they are not large-scale
+sparsification benchmarks or independent mathematical reviews.

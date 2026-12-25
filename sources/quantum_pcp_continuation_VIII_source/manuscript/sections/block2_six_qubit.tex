@@ -1,0 +1,178 @@
+% Authored by Agents operated from Codex.
+\section{Two-qubit input blocks: an exact six-qubit exclusion}
+\label{sec:viii-block2-six-qubit}
+
+The following finite symplectic certificate handles the smallest
+full-Bell ancillary case for blocks of size two.  It is retained as an
+independent small-case check; the later variance obstruction covers
+arbitrary finite ancillary size.
+
+\begin{lemma}[Nine Pauli labels admit four uncertainty groups]
+\label{lem:viii-three-plane-cover}
+Let $A_1,\ldots,A_6$ be a basis of a six-dimensional symplectic vector
+space over $\mathbb F_2$.  Consider its nine labels
+\[
+ A_1,A_2,A_1+A_2,\quad
+ A_3,A_4,A_3+A_4,\quad
+ A_5,A_6,A_5+A_6.
+\]
+These labels can be partitioned into at most four sets such that
+every two distinct labels in each set have symplectic pairing one.
+Consequently, for any corresponding Hermitian Pauli observables and
+any quantum state, the sum of their nine squared expectations is at
+most four.
+\end{lemma}
+\begin{proof}[Finite exhaustive certificate]
+In the given basis the symplectic Gram matrix is a nonsingular
+alternating $6\times6$ matrix.  It has zero diagonal and is specified
+by its $15$ upper-triangular binary entries.  Enumerate all $2^{15}$
+such matrices and retain those of rank six over $\mathbb F_2$; there
+are $13{,}888$.
+
+The supplied file \texttt{block2\_uncertainty\_colorings.json} gives,
+for each retained matrix, a coloring of the nine displayed labels
+with at most four colors.  For every same-color pair, direct binary
+matrix multiplication verifies symplectic pairing one.  The
+certificate generator is \texttt{block2\_uncertainty\_scan.py}; its
+verification requires only enumerating the $2^{15}$ matrices, exact
+binary rank, and checking the supplied pairings.  It uses no
+floating-point arithmetic or optimization solver.
+
+Within one color class, the Paulis anticommute pairwise.  For their
+real expectation vector $(x_j)$, the operator
+$\sum_j x_jP_j$ has square $(\sum_jx_j^2)I$.
+Taking its expectation gives
+$\sum_jx_j^2\le\sqrt{\sum_jx_j^2}$, hence
+$\sum_jx_j^2\le1$.  Summing over at most four colors proves the
+uncertainty bound.
+\end{proof}
+
+\begin{theorem}[Three ancillary qubits do not suffice for two-qubit blocks]
+\label{thm:viii-block2-three-ancillas}
+The Hoggar state cannot be obtained exactly as a physical reduction of
+$C D\bigotimes_j|\chi_j\rangle$ with input blocks of size at most two
+and at most three ancillary qubits.
+More generally, any exact factorization
+$|\omega\rangle\otimes|\xi\rangle$ of this form needs at least four
+ancillary qubits after all pure stabilizer factors of $|\xi\rangle$
+have been Clifford-decoded and removed.
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:viii-block-no-physical-only}, after removing
+ancillary stabilizer factors the frame must have three Bell pairs.
+Thus fewer than three remaining ancillas are impossible.  If exactly
+three remain, there are six total frame coordinates and no
+ancillary-only characters.  Group singleton input blocks, if needed,
+into blocks of size two.  This only enlarges the allowed class, so
+there are three two-coordinate blocks.
+
+In the full-Bell frame the six physical labels are a basis of the
+physical Pauli space.  Let the three block probability laws have
+nonidentity Fourier coefficients $f_{j,1},f_{j,2},f_{j,3}$, and put
+$s_j=\sum_{a=1}^3f_{j,a}^2$.  Each such coefficient is a product of
+a physical Hoggar Pauli expectation of magnitude $1/3$ and an
+ancillary Pauli expectation.  The nine ancillary labels have the same
+symplectic Gram matrix as their physical labels, because the full
+frame commutes.  Lemma~\ref{lem:viii-three-plane-cover} therefore gives
+\[
+ s_1+s_2+s_3\le\frac49.
+\]
+Independence of the three blocks makes the normalized collision
+\[
+ 64\operatorname{collision}(p)
+       =\prod_{j=1}^3(1+s_j)
+       \le\left(1+\frac4{27}\right)^3
+       =\left(\frac{31}{27}\right)^3.
+\]
+But Lemma~\ref{lem:viii-general-collision} requires that same quantity
+to be $16/9$.  The difference is the positive rational number
+$5201/19683$, a contradiction.
+\end{proof}
+
+For a fixed maximum of three actual ancillary qubits, compactness of
+the finitely many Clifford choices, the diagonal phase torus and the
+input pure-state spaces also gives a positive approximation gap.
+This finite-dimensional observation is not a uniform gap for arbitrary
+ancillary size, and no such larger-block gap is claimed here.
+
+\subsection{Why the singleton Fourier argument does not extend directly}
+
+There is an exact classical counterexample to the proposed inference
+that constant normalized conditional collision in $(1,2)$ forces
+independence of all active physical labels for two-bit product blocks.
+This counterexample does not satisfy all quantum constraints and is
+not a preparation of the Hoggar state.
+
+Set
+\[
+ R=\frac{16}{9},\qquad
+ \lambda=\left(\frac49\right)^{1/3},\qquad k=1-\lambda.
+\]
+Let $a$ be the unique root in $(0,1/3)$ of
+\begin{equation}
+ \bigl(1+a^2+2ka\bigr)^3=R(1+a^6),
+ \label{eq:viii-block2-classical-root}
+\end{equation}
+and put $b=\sqrt{ka}$.  Such a root exists and is unique: the
+left-minus-right expression is negative at zero and positive at
+$1/3$, and its derivative is positive on that interval.
+For an entirely rational check of these assertions, use
+$3/4<\lambda<4/5$, hence $1/5<k<1/4$.
+At $a=1/3$ the left side is larger than $(56/45)^3$, which exceeds
+$R(1+3^{-6})$.  The derivative is at least
+$6/5-32/729>0$.
+
+Define a two-bit probability law, for signs $x,y\in\{-1,1\}$, by
+\[
+ p_*(x,y)=\frac14(1+ax+by-bxy).
+\]
+It has nonidentity Fourier coefficients $a,b,-b$, all of magnitude
+less than $1/3$.  Positivity follows from
+$4b^2=4ka<a<(1-a)^2$ on $0<a<1/3$.
+Take three independent copies of this law, and condition on the
+parity $z=x_1x_2x_3$.  Write
+\[
+ A_*=1+a^2+2b^2,\qquad B_*=2(a-b^2)=2\lambda a.
+\]
+The parity probability is $(1+za^3)/2$, while the squared-probability
+mass of its fiber is $(A_*^3+zB_*^3)/128$.  Since
+\[
+ A_*^3=R(1+a^6),\qquad B_*^3=2Ra^3,
+\]
+each conditional law on its $32$-point fiber has collision
+\[
+ \frac{A_*^3+zB_*^3}{32(1+za^3)^2}=\frac R{32}.
+\]
+Every one of the three active first-coordinate labels participates in
+the nonzero kernel word $x_1x_2x_3$.  Thus active labels are dependent,
+despite the exact same normalized collision $R<2$ used in the
+singleton proof.  Appending an independent uniform bit doubles the
+fiber size to $64$ and gives collision $R/64=1/36$, the numerical
+Hoggar Bell value, without removing this dependence.
+
+This particular example can be ruled out as an actual full-Bell
+Hoggar law by a simple additional quantum constraint.  Its root obeys
+$a>27/100$: at $a=27/100$, using $k<1/4$, the left side of
+\eqref{eq:viii-block2-classical-root} is less than
+$(12079/10000)^3<16/9$, while the right side exceeds $16/9$.
+Conditioning on parity $z=+1$ gives
+\[
+ \mathbb E[x_1\mid z=+1]
+ =\frac{a+a^2}{1+a^3}
+ =\frac{a}{1-a+a^2}>\frac13.
+\]
+The last inequality holds already at $a=27/100$ and remains strict
+up to $1/3$.  In a full-Bell measurement of
+$|\omega\rangle\otimes|\xi_z\rangle$, every nonidentity Fourier
+coefficient has magnitude at most $1/3$, because it is the product
+of a Hoggar Pauli expectation and an ancillary Pauli expectation.
+Thus this example fails an exact conditional Pauli bound, before
+positivity or the full pure-state equations need to be checked.
+
+The obstruction to extending the singleton proof is therefore
+algebraic, not merely a missing estimate: within a two-bit block,
+Fourier products such as $b(-b)$ can be negative.  The positivity
+step in Lemma~\ref{lem:viii-finite-collision} is unavailable.  Ancillary
+quantum purity, all conditional Pauli bounds and their compatibility
+would still have to be imposed before this classical example could
+say anything about quantum representability.

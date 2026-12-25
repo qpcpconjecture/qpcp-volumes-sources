@@ -1,0 +1,199 @@
+% Credit: Agents operated from Codex.
+\section{A weighted logical fault falsifies the recursive five-share network}
+\label{sec:xviii-recursive-junction-fault}
+
+The preceding junction reduces stochastic logical noise. We now
+test the concrete proposal that recursively nesting its five
+parallel paths protects a constant-fraction output readout against
+arbitrary low-energy states. The proposal fails for a stronger
+reason than matching a noise distribution: paired full Hamiltonians
+with opposite initialized input bits are unitarily close in operator
+norm. The proof retains the actual inverse-filter effects, every
+physical direction, and arbitrary normalized nonnegative weights.
+
+\subsection{An explicit fixed-alphabet network}
+
+For an integer $r\ge1$, use a depth-$r$ tree of the five-qubit
+encoder $E$, with one encoder per internal vertex, and the reverse
+decoder tree. Each of the $5^r$ middle wires passes through a
+separate identity Bell-resource block. Represent every encoder by
+its six-qubit Choi vector $\Omega_E$ and every decoder by the
+corresponding six-qubit vector $\Omega_D$. The middle blocks have
+two qubits each. Add one input qubit initialized to $|b\rangle$,
+$b\in\{0,1\}$. Pair adjacent ports with an invertible Bell filter
+$Q_{\delta_e}$, $0<\delta_e\le1$, on each edge. The final decoder
+output is unfiltered. Different edges use distinct physical ports.
+
+There are $(5^r-1)/4$ encoders and the same number of decoders.
+The total numbers of seed checks and physical qubits are
+\[
+ M_r=\frac{3\cdot5^r+1}{2},\qquad
+ N_r=5^{r+1}-2.
+\]
+Every non-input seed check is $g_v=I-|\Omega_v\rangle\langle\Omega_v|$;
+the input check is $g_{{\rm in},b}=I-|b\rangle\langle b|$.
+Let $\Lambda_v$ be the product of inverse filters on the edges
+incident to seed block $v$. The actual physical term is
+\[
+ h_{v,b}=\Lambda_vg_{v,b}\Lambda_v.
+\]
+Every such term is a positive contraction. An encoder or decoder
+term has support at most twelve qubits, a middle-wire term at most
+four, and the input term at most two. The physical alphabet is
+qubits throughout. Rational filter parameters give explicit
+constant-size rational matrices. No exact Hamiltonian simulation,
+degree bound, or decoder requirement has been added.
+
+With all checks present, their common kernel is exactly the one
+dimensional filtered product of the seed vectors. To verify this,
+let $F=\prod_eQ_{\delta_e}$. For every block $v$,
+$\Lambda_vF$ is a positive scalar times the product of filters
+not incident to $v$, which commutes with $g_v$ and is invertible.
+Thus $h_vF\psi=0$ for every $v$ if and only if $g_v\psi=0$ for
+every $v$. This is a kernel statement, not a claimed preparation
+probability of one.
+
+Choose any weights $w_v\ge0$ summing to one and put
+\[
+ K_b=\sum_vw_vh_{v,b},\qquad
+ W_{\rm mid}=\sum_{v\text{ a middle block}}w_v\le1.
+\]
+The two instances use the same graph, filters, and weights. Only
+the initialized bit differs. Let $B$ be any common positive
+contraction acting on the decoder half and final output, and set
+\[
+ G_b=\theta K_b+(1-\theta)B,\qquad0\le\theta\le1.
+\]
+For a fixed-locality readout one may simply take
+$B=|1\rangle\langle1|$ on the final output. At uniform parent
+weights, listing $M_r$ copies of this one-qubit readout gives
+$\theta=1/2$ and exactly half of the total sampling mass and term
+count. Distinct readout sites are not needed or claimed in this
+example. The theorem also permits arbitrarily many local effects
+anywhere in the decoder half, with any normalized weights.
+
+\subsection{A logical Pauli flow through a sparse set of middle blocks}
+
+For every logical Pauli $L\in\{X,Y,Z\}$, select one of its ten
+weight-three representatives $R_L$ in the five-qubit code.
+The Choi vector of $E$ is invariant, up to phase, under the logical
+Pauli on its input port together with $R_L$ on its five output
+ports. The transpose/conjugate convention on the input is fixed
+by vectorization; scalar Pauli phases do not affect a projector.
+
+Start with $X$ at the input. At every active encoder vertex,
+replace its incoming logical Pauli by a weight-three representative
+on the five outgoing ports. Continue recursively. Exactly $3^r$
+middle wires are active. Use the matching conjugate Pauli at both
+ends of each Bell link. On the middle Bell resource, act only on
+its encoder-side port, leaving its decoder-side port fixed.
+Act as the identity on the entire decoder tree and final output.
+This defines a physical tensor-product Pauli unitary $U$.
+
+The filter identity
+\[
+ (A\otimes\overline A)|\Phi\rangle=|\Phi\rangle
+\]
+for unitary $A$ shows that $U$ commutes with every $Q_{\delta_e}$
+and every inverse filter. Every encoder resource projector is
+unchanged by its Choi stabilizer relation. Every decoder resource
+is untouched. The input check for zero is conjugated into the
+input check for one. Only the selected middle-resource checks can
+change, and $UBU^\dagger=B$.
+
+To account for arbitrary weights, choose each weight-three
+representative uniformly from its ten options, independently at
+each active vertex. Every child port is then active with probability
+$3/5$, independently of the particular nonidentity logical Pauli
+arriving there. Consequently each specified middle wire is active
+with probability $(3/5)^r$. The expected total weight of the
+changed middle checks is
+\[
+ \mathbb E\sum_{v\text{ active middle}}w_v
+       =\left(\frac35\right)^rW_{\rm mid}.
+\]
+At least one such Pauli flow has cost no larger than this value.
+This selection argument is variational; efficient minimum-weight
+selection is unnecessary for the obstruction.
+
+\begin{theorem}[Full-Hamiltonian indistinguishability of the paired inputs]
+\label{thm:xviii-recursive-junction-obstruction}
+For the displayed network and weights, there is a tensor-product
+Pauli unitary $U$, supported on the input/encoder half and selected
+middle input ports, such that
+\[
+ \|UG_0U^\dagger-G_1\|
+ \le \theta\left(\frac35\right)^rW_{\rm mid}.
+\]
+In particular,
+\[
+ |E_0(G_0)-E_0(G_1)|
+ \le\theta\left(\frac35\right)^rW_{\rm mid}.
+\]
+\end{theorem}
+\begin{proof}
+Choose a flow whose changed-check weight is at most the preceding
+expectation. All unselected terms are exactly conjugated to their
+counterparts, including the two different input terms, and the
+readout is fixed. Each changed term and its unitary conjugate are
+positive contractions; their difference has operator norm at most
+one. The triangle inequality gives the full operator bound with
+the actual weights. The minimum-eigenvalue variational principle
+then gives the ground-energy difference bound.
+\end{proof}
+
+For uniform weights the cost is exactly $3^r/M_r$. No assumption
+about the size of a tensor-network norm, a fault distribution, or
+restriction to the intended code was used. In particular, a fixed
+stochastic-noise threshold is not an ordinary soundness theorem.
+The input-side Pauli flow also leaves every possible decoder-side
+readout invariant, so adding more such readout tests cannot repair
+this example.
+
+The bound concerns actual ground energies. It does not merely
+compare a YES trial with a NO trial sharing a positive noise floor.
+For any proposed YES threshold $a_r$ attained on the zero-input
+instance, the one-input instance has energy at most
+$a_r+\theta(3/5)^rW_{\rm mid}$. Hence the displayed paired-instance
+construction cannot separate these inputs by a size-independent
+ordinary promise gap.
+
+\subsection{The output-side version and the amplified-verifier interface}
+
+There is a dual Pauli flow through the decoder tree. It acts as
+the identity on the input/encoder half, changes only a weighted
+set of middle checks of the same cost, and flips the final output.
+Applied to a zero-parent-energy computation state, it creates a
+physical state of parent energy at most
+$(3/5)^rW_{\rm mid}$ while complementing the final one-qubit
+rejection expectation. It commutes with all filters, so the
+filtered-state norm is unchanged exactly. There is no hidden
+postselection renormalization in this adversarial state.
+
+This is the relevant test of using the network as terminal
+redundancy for the source amplifier's measurement circuit. A
+readout error at the logical level can be induced by a vanishing
+normalized cost in the proposed redundant tensor resources while
+leaving upstream constraints untouched. An asserted all-state
+ordinary transfer theorem for this terminal wrapper would therefore
+need additional checks that detect these logical Pauli flows.
+
+The theorem does not prohibit arbitrary promise reductions from
+recognizing and simplifying an elementary constant-output verifier.
+Nor does it exclude different quantum-code networks with constant
+relative logical distance, cross-network checks, changed interfaces,
+or source-dependent readout terms that fail the stated invariance.
+It falsifies this explicit fixed-arity concatenated-code proposal,
+including its arbitrary normalized reweightings. It is not a
+general quantum PCP impossibility statement or a claim of novelty
+priority.
+
+\paragraph{Finite precision.}
+If implemented Hamiltonians $\widetilde G_b$ differ from their
+ideal counterparts by operator errors $\epsilon_b$, the final
+ground-energy difference is at most
+$\theta(3/5)^rW_{\rm mid}+\epsilon_0+\epsilon_1$.
+For termwise errors, use their actual weighted sum. Thus negligible
+rounding errors do not restore a constant gap. The rational exact
+parent formulation avoids that issue altogether for rational
+filter parameters.

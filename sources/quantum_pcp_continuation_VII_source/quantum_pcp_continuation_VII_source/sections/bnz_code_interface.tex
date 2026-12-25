@@ -1,0 +1,95 @@
+\section{The code-theoretic interface to BNZ and the remaining energetic inequality}
+\label{sec:bnz-code-interface}
+
+Bafna--Nguyen--Zhang~\cite[Assumption~4.2]{BNZ} require more than the existence of a good qLTC. Their ``nice qLTC'' has bounded check weight and incidence, a polynomial-time single-shot decoder with zero residual dependence on the incoming data error, and a constant-depth error suppressor with residual factor $1/100$. The preceding sections address precisely this additional decoder interface, subject to the stated Gay--Jeronimo geometric, coefficient and realization hypotheses. They do not by themselves establish energetic soundness of the BNZ Hamiltonian.
+
+\subsection{Matching the two decoder promises}
+
+In one CSS sector, BNZ's Definition~4.1 asks for constants $\alpha,\delta>0$ such that
+\[
+ |e|_R+\alpha|\nu|\le\delta n
+ \quad\Longrightarrow\quad
+ |e+f|_R\le\eta|e|_R+\alpha|\nu|.
+\]
+Here $|e|_R$ is stabilizer-reduced weight; the statement is required separately in both sectors. Their efficient decoder uses $\eta=0$, and their constant-depth suppressor uses $\eta=1/100$.
+
+Let the constants in Section~\ref{sec:noisy-syndrome-repair} be enlarged to work in both sectors after fixed binary conversion. Write $d\ge d_0n$ and $d_{\rm syn}\ge s_0n$, let $C_D,\Delta,L$ be its decoder, check-incidence and syndrome-repair constants, and let $\sigma>0$ be the qLTC soundness. Let $\beta>0$ be a common incoming-data fraction for the constant-cycle suppressors of Section~\ref{sec:partial-transpose-repair}, chosen with sector factor at most $1/100$ and with all their distance budgets satisfied. Let $L_R$ be a common syndrome-noise Lipschitz constant. One conservative common choice is
+\begin{align*}
+ \alpha&=\max\{1,C_DL,L_R\},\\
+ \delta&=\frac14\min\left\{\sigma,\beta,
+             \frac{s_0}{L},
+             \frac{d_0}{1+C_D\Delta+2C_DL}\right\}.
+\end{align*}
+Indeed, the input promise implies $e,v\le\delta n$, so the exact decoder's conditions
+$Lv<d_{\rm syn}$ and
+$(1+C_D\Delta)e+2C_DLv<d$
+hold. Its residual reduced weight is at most $C_DLv\le\alpha v$.
+For the suppressor, the uncorrupted data error lies in its proved regime, and its residual is at most $e/100+L_Rv\le e/100+\alpha v$. The same fixed constants work for both CSS sectors. The exact decoder is polynomial time, while the suppressor has constant ideal extraction, classical-control and correction depth on the specified bounded-degree architecture.
+
+Thus the decoder conclusions required by BNZ's Assumption~4.2 follow from the preceding lemmas and the six-degree GJ realization, rather than from code distance alone. We adopt BNZ's stated convention of using one logical qubit of a positive-rate code and ignoring the other logical qubits. We do not fix those unused logical qubits by adding nonlocal stabilizers.
+
+\subsection{Available block lengths and pinned padding}
+
+The length issue can be checked at the arithmetic tower. In~\cite[Section~9.4]{GJ},
+$\Gamma_\nu=\Gamma(\mathfrak l_0\mathfrak w^\nu)$, and the code length is a fixed multiple of $[\Gamma_0:\Gamma_\nu]$ after a fixed initial segment. If the residue field at $\mathfrak w$ has size $q$, the map
+\[
+ \Gamma_\nu/\Gamma_{\nu+1}
+ \longrightarrow
+ \mathfrak w^\nu\mathcal M_{\mathfrak w}/
+       \mathfrak w^{\nu+1}\mathcal M_{\mathfrak w},
+ \qquad g\longmapsto g-1,
+\]
+is injective for $\nu\ge1$. Products reduce to sums because
+$\mathfrak w^{2\nu}\subseteq\mathfrak w^{\nu+1}$. A quaternion order has local module rank four, so the length ratio is at most $q^4$, a fixed constant.
+One can choose the tower place to be split and outside the finitely many excluded places. The strong-approximation statement in~\cite[Lemma~9.2.2]{GJ}, omitting one walking place, then makes reduction of $\Gamma_0$ onto
+$\mathrm{SL}_2(\mathcal O_{\mathfrak w}/\mathfrak w^\nu)$ surjective. Its kernel is $\Gamma_\nu$. In this choice the successive index ratio is exactly $q^3$: the reduction kernel at each step consists of trace-zero $2\times2$ matrices over the residue field. In particular, the level satisfies $\nu=O(\log N_\nu)$.
+
+For clarity, uniform construction can use a fixed sufficiently deep finite base quotient, its finite cosheaf and compatible charts, and fixed generators with their arithmetic reduction matrices. These are fixed family data, not part of the varying input. Breadth-first enumeration of the image of the generators modulo $\mathfrak w^\nu$ lists the deck group in time polynomial in the output length; arithmetic has $O(\nu)$-bit precision. The fixed base incidence data then lists the cover. The quotient description in~\cite[Theorem~12.4.1]{GJ} identifies the cosheaf at a deeper cover with the pullback of this fixed base cosheaf, so its check matrices and local charts are copied with the same finite transition data. This is the explicit-cover implementation used here; an existential code family without such accessible check/chart data would not suffice for the decoder claims.
+
+A subsidiary normalization in~\cite[Proposition~4.4]{BNZ} assumes that the listed check count is at least the block length. If necessary, repeat every original check the same fixed number of times, using the positive lower bound on $m/N$. Uniform repetition preserves the normalized tester exactly and increases row/column incidence only by a constant. A decoder may read one fixed representative of each repeated check; the number of corrupted representatives is no larger than the total number of corrupted recorded bits. Thus both single-shot promises are preserved up to fixed constants. The pinned padding below then preserves $m\ge n$.
+
+Let $Q\ge1$ bound successive lengths. For a requested sufficiently large length $n$, choose $N\le n$ from the family with $N\ge n/Q$. Add $p=n-N$ independent qubits fixed to $\ket0$ by one-qubit $Z$ checks. This is pinned padding, not unused free qubits. If the old code has $m=\Theta(N)$ listed checks and normalized tester $K\ge\sigma D_{\rm code}/N$, the new raw tester is
+\[
+ mK+J_{\rm pad}
+ \ge\min\{m\sigma/N,1\}
+       (D_{\rm code}+J_{\rm pad}).
+\]
+The minimum syndrome-correction weight is additive across the two tensor factors. Dividing by $m+p=\Theta(n)$ therefore gives constant normalized soundness relative to
+$(D_{\rm code}+J_{\rm pad})/n$. Rate and relative distance lose at most the constant factor $Q$, and all locality and incidence bounds remain constant.
+
+On the padding qubits, correct each measured $Z$ syndrome by an $X$ flip. The remaining reduced error is at most the number of corrupted padding-syndrome bits. Therefore both single-shot promises persist with the same $\alpha\ge1$ and with $\delta$ reduced by $Q$. These observations supply codes at the clique sizes required by the BNZ construction, within its stated convention on unused logical qubits.
+
+\paragraph{Conditional consequence for the published template.}
+Taking the stipulated GJ realization and the decoder derivations above as inputs, the code-theoretic premise of the constant-corruption branch of~\cite[Assumption~4.2 and Theorem~9.3]{BNZ} is satisfied with $\delta=\Theta(1)$. The consequent BNZ statement has $\epsilon_{\rm out}=\min\{\epsilon_{\rm in}\operatorname{polylog}n,\epsilon_{\max}(n)\}$ with $\epsilon_{\max}(n)=\Theta(1)$, while their other hypotheses are retained. An actual constant \emph{combinatorial} output gap therefore requires $\epsilon_{\rm in}\operatorname{polylog}n=\Omega(1)$. This is not an energetic-gap conclusion. In the high-gap regime their theorem still has degree and log-alphabet size $2^{\operatorname{polyloglog}n}$, and the stated noncommuting completeness premise is zero input energy with exponentially small output energy. No QMA-perfect-completeness assumption is inferred from that premise; an approximate-completeness extension must be supplied separately.
+
+\subsection{What the code interface does not charge}
+
+There is a genuine all-state consequence of qLTC soundness. On an actual physical code block, let $D$ be the minimum syndrome-correction weight operator and
+$Q_{>\tau n}=\mathbf1_{\{D>\tau n\}}$. Since the normalized code tester and $D$ are diagonal in the common syndrome decomposition,
+\begin{equation}
+ Q_{>\tau n}\le\frac{K_{\rm code}}{\sigma\tau}.
+ \label{eq:code-defect-charge}
+\end{equation}
+This controls code defects, including coherent syndrome superpositions. It does not control a wrong logical value inside the code space: every codeword has zero tester energy, and the recovery circuit preserves its logical value.
+
+Even the time aggregation has a necessary normalization cost. For $D_{\rm time}$ disjoint spacetime copies of a block, a bad-at-some-time projector is at most the sum of the per-time bad projectors. Comparing this sum with the \emph{average} of the code testers costs a factor $D_{\rm time}$. The factor is attained in the elementary product model by making exactly one time slice bad and all other slices good. A global average fault density cannot replace a per-slice or appropriately weighted condition.
+
+There is also a conditional wrong-logical variational example. Consider an encoded identity-memory spacetime parent, possibly with ideal recovery cycles. Assume that cutting across a full data slice leaves prefix and suffix pieces admitting states that satisfy all their internal positive parent terms, including every listed physical code check. Assume also that the suffix admits such a state with a logical input that passes its final output test. Tensor an internally satisfying prefix state with this accepting suffix state. Only the checks crossing the cut can contribute energy. These are hypotheses on the physical parent; a description in terms of virtual encoded data alone does not establish them. If their raw total weight is $O(n)$ while the parent has $\Theta(nD_{\rm time})$ uniformly bounded checks, the normalized parent-plus-output energy is $O(1/D_{\rm time})$, provided the output test is confined to that suffix. This is the cut-and-replace principle applied to logical memory, and holds regardless of how well the recovery corrects small physical errors. BNZ's distributed verification is more elaborate and need not have this particular separator; the example identifies why the code improvement alone cannot provide its missing energetic analysis.
+
+\paragraph{A precise remaining operator target.}
+One possible completion of the local-repair approach would require an actual computational consistency estimate. For normalized positive parent $K$, average readout $B$, and a weighted bad-view operator $W$, it would suffice to construct repaired readouts satisfying, on the full Hilbert space,
+\[
+ B_{\rm repaired}\ge bI,\qquad
+ B_{\rm repaired}\le(1+\eta)B+(2+\eta^{-1})W,
+ \qquad W\le\chi K,
+\]
+with $b,\chi$ independent of system size and with a compatible YES-energy bound. This would imply
+\[
+ \frac{(1+\eta)B+(2+\eta^{-1})\chi K}
+ {1+\eta+(2+\eta^{-1})\chi}
+ \ge
+ \frac{b}{1+\eta+(2+\eta^{-1})\chi}I.
+\]
+The code-defect estimate~\eqref{eq:code-defect-charge} supplies such a charge for code syndromes only. It does not establish the first inequality for an instance-dependent computation, or charge logical inconsistencies in a coherent Bell-filter history. Different local repairs cannot silently choose inconsistent boundary witnesses.
+
+Finally, local-stochastic preservation under the assumed input law in Section~\ref{sec:local-stochastic-updates} does not provide this all-state charge. A mixture with weight $\varepsilon$ on an extensive-fault branch can have mean energy at most $\varepsilon$ while its local-stochastic parameter must be at least $\varepsilon^{1/n}$. Conditioning on an exponentially rare event can make that branch dominant. BNZ explicitly retain a coherent/postselected fault model; the suppressor's linearity controls the corrected deviation span but does not bound its postselection normalization. Their separate alphabet-reduction issue also persists. These are the concrete remaining interfaces between the code-theoretic progress and a quantum PCP reduction.

@@ -1,0 +1,284 @@
+% Credit: Agents operated from Codex.
+\section{A full physical-Pauli frame localizes control but leaves the logical relation free}
+\label{sec:xviii-full-frame-record}
+
+We analyze one concrete attempt to replace a syndrome frame by
+all $2n$ physical Pauli-frame bits. This does make the proposed
+conditional transversal gate a bounded-support controlled
+operation. The emitted parent, however, accepts an arbitrary
+state of two encoded blocks. The natural frame correction
+preserves that logical freedom; it does not discard it. This
+gives an exact zero-energy counterexample to this architecture's
+claimed logical-Choi relation, including a code-preserving
+non-Clifford version.
+
+\subsection{The candidate matrices and a local Clifford normal form}
+
+Let $\mathcal Q$ be an $[[n,k,d]]$ CSS code, $k\ge1$, with
+stabilizer label space $\mathcal S\subseteq\mathbb F_2^{2n}$ of
+rank $r=n-k$. Use a specified list of $M$ unsigned CSS Pauli
+generators $S_j$ of weight at most $w$, allowing dependencies.
+Their full syndrome map is $\sigma(f)_j=[S_j,f]$.
+A qLTC soundness assumption may hold, but the counterexample
+below does not need it: all relevant energies are exactly zero.
+
+There are two data blocks $A,B$ and $2n$ record qubits
+$R=(R^x,R^z)$, for a total of $4n$ physical qubits. Write
+$f=(a,b)$ and choose the Hermitian Pauli convention
+\[
+ F_f=i^{a\cdot b}X(a)Z(b),\qquad
+ \mathcal B(f)=\overline{F_f}_A\otimes F_f{}_B.
+\]
+The exponent $a\cdot b$ here is its integer overlap count.
+Pauli multiplication phases cancel bilaterally, so
+$\mathcal B(f)\mathcal B(g)=\mathcal B(f+g)$ exactly.
+For a binary word $h$ on the record coordinates write
+$X_R(h)$ and $Z_R(h)$ for its Pauli products.
+
+The proposed commuting Pauli generators are
+\begin{align}
+ T_{iX}&=X_{A_i}X_{B_i}X_{R^x_i},&
+ T_{iZ}&=Z_{A_i}Z_{B_i}X_{R^z_i},\\
+ Q_j&=S_{j,A}^* Z_R(\sigma_j),&
+ G_j&=X_R(s_j),
+ \label{eq:xviii-full-frame-generators}
+\end{align}
+where $s_j$ is the phase-free word of $S_j$ and $\sigma_j$
+is the binary row $f\mapsto[S_j,f]$. The row uses the opposite
+record axis: an $X$ check uses $R^z$ in $Q_j$, while its $G_j$
+uses $R^x$. Every $T$ has support three. For CSS checks,
+$Q_j$ has support at most $2w$ and $G_j$ at most $w$.
+The more general Pauli bounds would be $3w$ and $2w$.
+The reject effects $(I-T)/2,(I-Q)/2,(I-G)/2$ are explicit
+rational local projectors. Assign them, for example, uniform
+weight $1/(2n+2M)$; the total sampling mass is one. The kernel
+conclusions also hold for arbitrary strictly positive weights,
+and allowing zero weights can only enlarge the accepted space.
+
+Define the exact controlled bilateral Pauli unitary
+\begin{equation}
+ C=\sum_{f\in\mathbb F_2^{2n}}|f\rangle\langle f|_R
+                  \otimes\mathcal B(f).
+ \label{eq:xviii-full-frame-clifford}
+\end{equation}
+It is a Clifford circuit acting separately within each four-qubit
+bundle $(A_i,B_i,R^x_i,R^z_i)$. A depth-four implementation uses
+two CNOTs controlled by $R^x_i$ and two controlled-$Z$ gates
+controlled by $R^z_i$. The two whole bilateral controlled
+operations commute. In particular $C=C^\dagger$.
+Direct conjugation gives
+\begin{align}
+ C^\dagger T_e C&=X_R(e),\\
+ C^\dagger Q_j C&=S_{j,A}^*,\\
+ C^\dagger G_j C&=S_{j,A}^*S_{j,B}X_R(s_j).
+ \label{eq:xviii-full-frame-normal-form}
+\end{align}
+These identities check all signs, the record-axis convention,
+and mutual commutation.
+
+The $2n$ first constraints set every record to $|+\rangle$ in
+normal-form coordinates. The $Q$ family then sets $A$ to
+$\overline{\mathcal Q}$, and the $G$ family sets $B$ to
+$\mathcal Q$. The independent ranks are $2n,r,r$.
+Consequently the exact kernel is
+\begin{equation}
+ \mathcal K=C\left(\overline{\mathcal Q}_A\otimes\mathcal Q_B
+                          \otimes|+\rangle_R^{\otimes2n}\right),
+ \qquad \dim\mathcal K=2^{2k}.
+ \label{eq:xviii-full-frame-exact-kernel}
+\end{equation}
+There is no additional Bell relation in
+\eqref{eq:xviii-full-frame-exact-kernel}.
+
+\subsection{The conditional decoder preserves the ambiguity exactly}
+
+Measure the full record $f$ and apply
+$\overline{F_f^\dagger}$ on $A$ and $F_f^\dagger$ on $B$.
+The resulting fixed CPTP map is exactly
+\begin{equation}
+ \mathcal D(\rho)=\operatorname{Tr}_R(C^\dagger\rho C).
+ \label{eq:xviii-full-frame-decoder}
+\end{equation}
+The measured outcome can also be retained classically.
+For every code state $|\psi\rangle_{AB}$ and every reference,
+\[
+ \mathcal D\!\left[
+ C\bigl(|\psi\rangle\langle\psi|\otimes|+\rangle\langle+|^{\otimes2n}\bigr)
+ C^\dagger\right]=|\psi\rangle\langle\psi|.
+\]
+Each record outcome has probability $4^{-n}$, independent of
+that code state, and every corrected branch returns the same
+state and reference. This is a preservation of the entire
+$2k$-qubit logical space, not a removal of unwanted logical
+directions. Extra syndrome corrections act trivially on this
+kernel after the displayed frame correction.
+
+Let $\Pi_\Phi$ project onto the desired encoded Bell state in
+$\overline{\mathcal Q}\otimes\mathcal Q$. The exact full-space
+recovered-failure operator is
+\begin{equation}
+ B_\Phi=\mathcal D^*(I-\Pi_\Phi)
+       =C\bigl[(I-\Pi_\Phi)_{AB}\otimes I_R\bigr]C^\dagger.
+ \label{eq:xviii-full-frame-recovered-failure}
+\end{equation}
+Its restriction to $\mathcal K$ has rank $2^{2k}-1$.
+Choose any nontrivial logical Pauli $L$ and put
+$|\psi_L\rangle=(I\otimes L)|\Phi_{\mathcal Q}\rangle$.
+Then
+\[
+ |\Psi_L\rangle=C(|\psi_L\rangle|+\rangle^{\otimes2n})
+\]
+has parent energy zero and recovered failure one. Thus no
+strictly positive coefficient in a claimed inequality
+$H\succeq\gamma B_\Phi$ can hold, for any choice of normalized
+positive weights on these effects. This is an actual ground
+state witness, not a comparison of unrelated trial baselines.
+
+Let $\lambda_L\cdot f=[L,f]$. The exact joint data/record
+identity is
+\[
+ |\Psi_L\rangle=(I_A\otimes L_B)Z_R(\lambda_L)|\Psi_0\rangle.
+\]
+The logical Pauli contributes the record character
+$(-1)^{[L,f]}$. Its physical action supplies the matching signs
+needed to preserve the $T$ constraints. A record phase alone
+would not preserve those constraints. Since $L$ normalizes the
+original stabilizers, this character preserves every
+stabilizer-record $X_R(s)$ check. Imposing $X_R(\ell)$ for
+the missing logical normalizer directions would supply the
+paired logical Bell correlations. Such a nontrivial logical
+word has physical Pauli weight at least $d$, and therefore
+record support at least $d$. This is not a fixed-support fix
+for growing-distance families; no ordinary-energy guarantee
+is inferred merely from adding these nonlocal checks.
+
+\subsection{Local positive pins cannot select the desired kernel vector}
+
+Every operator of physical support less than $d$ compresses
+to a scalar on $\mathcal K$. To prove this, conjugate a
+supported Pauli by $C$. The circuit never couples different
+site bundles. An operator supported on $q$ original qubits
+therefore touches at most $q$ data positions on either code
+block after conjugation. Taking its expectation on the
+record $|+\rangle$ leaves an operator with those same data
+position bounds. If $q<d$, error detection on each of
+$\overline{\mathcal Q}$ and $\mathcal Q$ makes its compression
+scalar, or zero. Expand a general supported operator in Paulis.
+
+If a positive effect $h$ of support below $d$ annihilates the
+intended $|\Psi_0\rangle$, its scalar compression is zero.
+Positivity then implies $h\mathcal K=0$. Any number of such
+positive pins, with any positive weights or degrees, leaves
+the entire bad kernel accepted. For a fixed pure ancillary state $|a\rangle$, the same conclusion
+holds on $\mathcal K\otimes|a\rangle$. For a fixed mixed state
+$\tau$, zero expectation on the intended product state and
+positivity imply annihilation on
+$\mathcal K\otimes\operatorname{supp}\tau$. Taking the fixed
+ancillary expectation still yields a supported operator whose
+compression on the old kernel is scalar. This conclusion concerns
+that fixed ancillary support only.
+This does not rule out a different encoding with ancillas
+correlated with logical information. A frustrated parent
+whose minimum leaves this exact kernel is also outside the
+positive-annihilator statement.
+
+\subsection{The controlled non-Clifford gate is local but does not fix the kernel}
+
+For a physical unitary $U$ on $B$, the proposed full-frame
+controlled gate is
+\begin{equation}
+ W_U=\sum_f |f\rangle\langle f|_R
+            \otimes I_A\otimes F_fUF_f^\dagger
+       =C(I_A\otimes U\otimes I_R)C^\dagger.
+ \label{eq:xviii-full-frame-controlled-gate}
+\end{equation}
+If $U$ is a transversal layer on disjoint groups of at most
+$a$ physical qubits, each controlled group acts on at most
+$a$ data and $2a$ record qubits. Its parent conjugation has
+bounded support for fixed $a,w$. This is a real locality
+improvement over computing a global syndrome frame.
+Furthermore, for every physical input, not just on the code,
+\begin{equation}
+ \mathcal D(W_U\rho W_U^\dagger)
+   =(I\otimes U)\mathcal D(\rho)(I\otimes U^\dagger).
+ \label{eq:xviii-full-frame-gate-covariance}
+\end{equation}
+
+However, if $U\mathcal Q=\mathcal Q$, then $W_U\mathcal K=\mathcal K$.
+Thus the conjugated parent $H_U=W_UHW_U^\dagger$ has exactly
+the same $2^{2k}$-dimensional zero space. The intended target
+$|\Phi_U\rangle=(I\otimes U)|\Phi_{\mathcal Q}\rangle$ is only
+one vector in it after decoding. Its failure pullback is
+$C[(I-|\Phi_U\rangle\langle\Phi_U|)\otimes I_R]C^\dagger$.
+Any orthogonal code vector, for example
+$(I\otimes UL)|\Phi_{\mathcal Q}\rangle$ for nontrivial logical
+$L$, produces another exact zero-energy, failure-one witness.
+The failure persists for a genuinely code-preserving
+non-Clifford gate; it is not caused by identifying $U\mathcal Q$
+with $\mathcal Q$ without proof. Indeed $W_U$ commutes with
+all $T_e$ and $Q_j$ by the normal form; only the stabilizer
+record-gauge terms can change off the code.
+
+\subsection{An explicit eight-qubit logical CCZ control}
+
+The familiar cube $[[8,3,2]]$ CSS code provides a finite
+non-Clifford check; see, for example,
+Rengaswamy--Calderbank--Newman--Pfister, Example 3
+\cite{xviii-transversal-t-css}. The following direct calculation
+fixes our basis and signs without assuming a gate identification.
+Index the eight coordinates by $x\in\mathbb F_2^3$. Take
+$H_X$ to have the all-one row and $H_Z$ to have rows
+$1,x_1,x_2,x_3$. The encoded basis is
+\[
+ |u_L\rangle=\frac{|f_u\rangle+|1+f_u\rangle}{\sqrt2},
+ \qquad f_u(x)=u\cdot x,\quad u\in\mathbb F_2^3.
+\]
+The check rank is five. Every weight-one Pauli is detected,
+while $Z_0Z_{e_i}$ is a nontrivial logical operator, so $d=2$.
+Let $T=\operatorname{diag}(1,e^{i\pi/4})$ and
+\[
+ U=\bigotimes_{x\in\mathbb F_2^3}T_x^{\tau_x},
+ \qquad \tau_x=(-1)^{x_1+x_2+x_3}.
+\]
+The signed weights obey
+\[
+ \sum_x\tau_x f_u(x)=-4\,1_{\{u=111\}},\qquad
+ \sum_x\tau_x(1-f_u(x))=+4\,1_{\{u=111\}}.
+\]
+Both components therefore acquire phase $-1$ exactly for
+$u=111$ and phase $+1$ otherwise. This is logical CCZ on
+the three fixed encoded qubits.
+
+For this diagonal physical layer,
+$F_fUF_f^\dagger=X(a)UX(a)$ depends only on the $X$-frame
+bits. Each factor of $W_U$ has support two, a data qubit
+and its $R^x$ record. The base parent has 32 physical qubits,
+26 independent constraints, and a 64-dimensional zero space.
+Its CCZ-conjugated version retains that same zero space.
+The finite code has distance two and is not an assertion of
+asymptotically good qLTC parameters. The general zero-kernel
+and local-pin arguments above apply conditionally to any
+growing-distance code family supplied to this architecture.
+
+This packet does not rule out other non-Clifford resources,
+locally correlated ancillary encodings, or a compatible
+circuit recovery. It identifies the exact missing logical
+correlation in this full-frame candidate; qLTC soundness and
+large positive weights cannot repair an already accepted
+failure-one state.
+
+
+\paragraph{Independent audit disposition.}
+The source froze at 13:59:45 UTC. The independent analytic review
+froze at 14:11:07 UTC before inspecting the author's finite results.
+Its targeted controls passed at 14:14:17 UTC. They verified all
+17 manifest entries, 26 base local matrices and the one CCZ
+replacement matrix, exact weights and projector identities,
+the cube-code CCZ basis and phases, and all 32 compressed witness
+amplitudes. A separate eight-qubit physical example checked all
+16 Kraus identities on its full 256-dimensional space and the
+controlled-$T$ covariance on every computational column.
+The joint logical/record witness had energy zero and failure one;
+the record-only phase had energy $1/6$. These controls test the
+stated architecture and phase conventions, not a general
+impossibility theorem for non-Clifford resources.

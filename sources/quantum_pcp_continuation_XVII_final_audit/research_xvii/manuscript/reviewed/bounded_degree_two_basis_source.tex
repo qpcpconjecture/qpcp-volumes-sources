@@ -1,0 +1,451 @@
+% Contributor: Agents operated from Codex.
+% Continuation XVII: construction and analytic proof frozen before controls.
+\section{A bounded-incidence two-basis QMA source}
+\label{sec:xvii-source-bounded}
+
+The common initial clock site in the input terms of the
+Ma--Natarajan construction can be removed without changing its clock
+Hamiltonian.  The repair uses prefix checks at distinct first-use times.
+It preserves the invalid-clock analysis because that analysis needs
+only propagation and formatting.  The construction below also counts
+all computational and compiler-helper qubits.
+
+\begin{theorem}[Bounded-incidence two-basis source]
+\label{thm:xvii-source-bounded}
+There is a deterministic polynomial-time reduction from any QMA promise
+problem to an explicitly listed Hamiltonian
+\begin{equation}
+ H=\frac1M\sum_{j=1}^{M}P_j
+   =\frac12\left(\frac1{M_X}\sum_{j\in X}P_j
+                   +\frac1{M_Z}\sum_{j\in Z}P_j\right),
+ \qquad M_X=M_Z=M/2,
+ \label{eq:xvii-source-normalized}
+\end{equation}
+with the following properties.  Every $P_j$ is a nonzero projector,
+has support at most six, and is diagonal entirely in the computational
+basis or entirely in the Hadamard basis.  There are exactly two
+commuting basis layers, with equal weights.
+
+Let $T\geq3$ be the odd length of the final alternating-basis circuit,
+and let $r\geq1/2$ be its minimum NO rejection probability.  The
+construction has
+\begin{equation}
+ T\leq n\leq19T,\qquad
+ 2T\leq M\leq8T,\qquad
+ \Delta\leq842,
+ \label{eq:xvii-source-counts}
+\end{equation}
+where $n$ is the number of physical qubits and $\Delta$ is their maximum
+listed-term incidence, counting repeated terms.  If an honest verifier
+witness has rejection probability at most $\varepsilon$, then
+\begin{equation}
+ \lambda_{\min}(H)\leq\frac{\varepsilon}{M(T+1)}.
+ \label{eq:xvii-source-yes}
+\end{equation}
+For a NO instance,
+\begin{equation}
+ \lambda_{\min}(H)\geq\frac{r}{36M(T+1)^2}
+ \geq\frac{1}{576T(T+1)^2}.
+ \label{eq:xvii-source-no}
+\end{equation}
+The YES parameter can be made negligible and positive.  No assumption
+that QMA has perfect completeness is used.
+
+For either layer sampled uniformly by itself, every qubit $u$ obeys
+\begin{equation}
+ \Pr_{j\text{ uniform in layer }\chi}[u\in\operatorname{supp}P_j]
+ \leq\frac{15998}{n}.
+ \label{eq:xvii-source-layer-incidence}
+\end{equation}
+For a uniform term in the combined list the corresponding bound is
+$7999/n$.  The constants are conservative.  If zero projectors are
+allowed as padding, the construction instead has $\Delta\leq170$,
+per-layer incidence at most $3230/n$, and combined-list incidence at
+most $1615/n$, with the same spectral bounds and size bounds.
+\end{theorem}
+
+\subsection{An ordinary-QMA entry point}
+
+Start with error reduction for an ordinary QMA verifier
+\cite{xvii-mw}, and approximate its fixed-arity gates to negligible
+total operator-norm error over Hadamard and controlled phase-$i$ gates.
+The real simulation in \cite[Definition 1, Theorem 2]{xvii-aharonov}
+replaces the latter gates exactly by Hadamard--Toffoli circuits.
+For an original witness acceptance operator $A$, its realified matrix is
+\begin{equation}
+ \mathcal R(A)=
+ \begin{pmatrix}\operatorname{Re}A&-\operatorname{Im}A\\
+                 \operatorname{Im}A&\operatorname{Re}A\end{pmatrix}.
+ \label{eq:xvii-source-realification}
+\end{equation}
+Its eigenvalues are those of $A$, each repeated twice.  Consequently
+allowing the real/imaginary qubit to belong to the witness preserves
+soundness even for arbitrary complex witness states.  A realification
+of an accepting witness supplies completeness.
+
+Replace an individual Hadamard by a double-Hadamard on its data qubit
+and a fresh otherwise unused witness qubit.  These added operations
+act as independent Hadamards on the extra qubits, so the acceptance
+operator is tensored with their identity, even for initially entangled
+witnesses.  We thereby obtain an exact circuit over
+\begin{equation}
+ \mathcal G_2=\{X,CX,CCX,\widehat H\otimes\widehat H\}
+ \label{eq:xvii-source-g2}
+\end{equation}
+with negligible YES rejection and NO rejection at least $r=1/2$.
+All approximation error is charged at this entry point.  Every later
+step is exact.
+
+Let $L\geq1$ be its gate count.  Remove unused initialized ancillas
+and unused witness wires.  If necessary, append two $X$ gates to the
+output wire before defining $L$, so that the output is among the used
+wires.  The number of used initial wires is at most $3L$.
+
+\subsection{Unrolling before exact gate conversion}
+
+Maintain one current physical wire for each logical circuit wire.
+After every logical gate, swap each of its at most three current wires
+into a separately allocated fresh qubit initialized to zero, and update
+the current-wire map.  The old physical wire is then never used again.
+Implement each swap as three CNOTs.  If $S$ is the sum of logical gate
+arities, then
+\begin{equation}
+ S\leq3L,\qquad L'=L+3S\leq10L.
+ \label{eq:xvii-source-unroll-count}
+\end{equation}
+There are at most $3L+S\leq6L$ physical wires before the subsequent
+compiler helpers are introduced.  Every such wire occurs in at most
+three incoming-swap CNOTs, one logical gate, and three outgoing-swap
+CNOTs: at most seven $\mathcal G_2$ gates in all.  A wire at an endpoint
+uses fewer gates.
+
+The new initialized wires are part of the verifier's initialized
+register.  On that register's all-zero state, the swaps implement the
+original computation on the moving current wires exactly.  The final
+measurement is made on the current physical representative of the
+logical output.  Thus the circuit has the same acceptance probabilities
+as the original verifier.  No no-cloning operation is used: each update
+is a unitary swap, and the old location is retired.
+
+Now convert each of the $L'$ gates separately to
+\begin{equation}
+ \mathcal G_{XZ}=\{X,CZ,CCZ,\widehat G\},\qquad
+ \widehat G=(\widehat H\otimes\widehat H)CZ
+                    (\widehat H\otimes\widehat H).
+ \label{eq:xvii-source-gxz}
+\end{equation}
+Use the exact identities from \cite[Lemma 4.1]{xvii-mn}.  Writing
+$\widehat F=\widehat G\,CZ\,\widehat G
+ =\mathrm{SWAP}(\widehat H\otimes\widehat H)$, they are
+\begin{align}
+ CX_{i,j}\otimes I_a
+   &=\widehat F_{j,a}CZ_{i,a}\widehat F_{j,a},\label{eq:xvii-source-cnot}\\
+ CCX_{i,j,k}\otimes I_a
+   &=\widehat F_{k,a}CCZ_{i,j,a}\widehat F_{k,a}.
+ \label{eq:xvii-source-toffoli}
+\end{align}
+They use seven $\mathcal G_{XZ}$ gates and one helper apiece.  Expand
+$\widehat H\otimes\widehat H=\mathrm{SWAP}\,\widehat F$ by three
+such CNOT gadgets and one $\widehat F$, using at most 24 gates and
+three helpers.  Allocate a different helper for every CNOT or Toffoli
+gadget, including those inside swaps and double-Hadamards.
+
+Equations \eqref{eq:xvii-source-cnot} and
+\eqref{eq:xvii-source-toffoli} are operator identities on the entire
+tensor-product space, not identities restricted to a chosen helper
+state.  They therefore hold with helpers entangled with the data or any
+other registers.  Every helper is returned by its gadget unchanged;
+the overall compiled unitary equals the unrolled circuit tensored with
+the identity on all these helpers.  Treat the helpers as unrestricted
+witness qubits.  Its acceptance operator is exactly the unrolled
+acceptance operator tensored with $I_{\mathrm{helpers}}$, so this does
+not add a soundness assumption or an initialization check.
+
+Let $\tau$ be the number of resulting $\mathcal G_{XZ}$ gates.  Then
+$L'\leq\tau\leq24L'$ and there are at most $3L'$ helper qubits.
+An original physical wire occurs in at most $7\cdot24=168$ compiled
+gates.  Each newly allocated helper occurs in at most seven.
+There is no globally reused catalytic wire.
+
+Finally pad each compiled gate to a two-slot pair: an $X$-diagonal gate
+occupies the odd slot, a $Z$-diagonal gate the even slot, and the other
+slot is an identity acting on no data qubits.  Append one more identity.
+The resulting circuit $U_T\cdots U_1$ has
+\begin{equation}
+ T=2\tau+1,\qquad
+ U_t\text{ is pure-}X\text{ for odd }t,
+ \quad U_t\text{ is pure-}Z\text{ for even }t.
+ \label{eq:xvii-source-padding}
+\end{equation}
+All gates are Hermitian involutions, with arity at most three.
+
+\subsection{The clock and the distributed input checks}
+
+Use the alternating clock of \cite[Section 4.3]{xvii-mn} on $T$ qubits.
+In its mixed clock basis, identify $|0\rangle,|+\rangle$ with bit zero
+at odd, even positions respectively, and $|1\rangle,|-\rangle$ with
+bit one.  The legal clock states $|\widehat t\rangle$ correspond to
+$1^t0^{T-t}$ in these labels.
+
+The propagation terms are exactly the Ma--Natarajan terms.  For interior
+odd $t$, they can be written
+\begin{equation}
+ P^{\mathrm{prop}}_t
+ =|-+\rangle\langle-+|_{t-1,t+1}
+       \otimes\frac{I-U_t\otimes X_t}{2},
+ \label{eq:xvii-source-prop-odd}
+\end{equation}
+with the absent neighbor removed at the endpoints.  For even $t$,
+\begin{equation}
+ P^{\mathrm{prop}}_t
+ =|10\rangle\langle10|_{t-1,t+1}
+       \otimes\frac{I-U_t\otimes Z_t}{2}.
+ \label{eq:xvii-source-prop-even}
+\end{equation}
+The first mask is $|+\rangle\langle+|_2$ at $t=1$ and
+$|-\rangle\langle-|_{T-1}$ at $t=T$.  These are projectors of locality
+at most six, entirely diagonal in $X$ for odd $t$ and in $Z$ for even
+$t$.  Formatting penalizes $01$ on successive odd clock sites and
+$+- $ on successive even clock sites, giving $T-2$ two-local projectors.
+
+Let $\mathcal I$ be the set of physical qubits required to start at
+zero, excluding all dirty compiler helpers, and put $A=|\mathcal I|$.
+For each $a\in\mathcal I$, compute its first nontrivial use index
+$f_a$ in the \emph{final padded} $\mathcal G_{XZ}$ circuit, and set
+\begin{equation}
+ \ell_a=\begin{cases}f_a,&f_a\text{ odd},\\f_a-1,&f_a\text{ even}.
+                   \end{cases}
+ \qquad
+ P^{\mathrm{in}}_a=|1\rangle\langle1|_a
+                     \otimes|0\rangle\langle0|_{\ell_a}.
+ \label{eq:xvii-source-prefix-input}
+\end{equation}
+Unused initialized qubits were removed, so $f_a$ exists.  The index
+$\ell_a$ is odd, positive, and at most $f_a$, so every input term is
+a two-local pure-$Z$ projector.  At most six initialized qubits can
+share an $\ell_a$: their first uses must lie in the two slots
+$\ell_a,\ell_a+1$, each of arity at most three.  The chosen padding
+actually makes at most one of those slots nontrivial, but the bound six
+is sufficient.
+
+On the good-clock space,
+\begin{equation}
+ |0\rangle\langle0|_{\ell_a}
+ =\sum_{t=0}^{\ell_a-1}|\widehat t\rangle\langle\widehat t|.
+ \label{eq:xvii-source-prefix-restriction}
+\end{equation}
+The honest computation has not touched $a$ at any of these times,
+so its input-check energy is zero.  More strongly, on that entire
+subspace as an operator,
+\begin{equation}
+ \sum_{a\in\mathcal I}P^{\mathrm{in}}_a
+ \geq \sum_{a\in\mathcal I}|1\rangle\langle1|_a
+                     \otimes|\widehat0\rangle\langle\widehat0|.
+ \label{eq:xvii-source-input-domination}
+\end{equation}
+This domination holds on arbitrary data states; it does not require the
+state under test to be an honest history.
+
+The output term is unchanged apart from its physical output label:
+\begin{equation}
+ P^{\mathrm{out}}=|0\rangle\langle0|_{\mathrm{out}}
+                      \otimes|1\rangle\langle1|_T.
+ \label{eq:xvii-source-output}
+\end{equation}
+Let $K$ be the unnormalized sum of propagation, formatting, distributed
+input, and output projectors.
+
+\subsection{Every clock sector remains controlled}
+
+Every new input term is diagonal in the mixed clock basis, so the
+good-clock subspace remains invariant.  The original propagation and
+format terms preserve it as well.  Hermiticity therefore gives the
+orthogonal invariant splitting into good clocks and their complement.
+
+Here is a direct audit of the latter sector.  The format-zero strings
+have separately unary odd and even subsequences, parametrized by their
+two endpoint counts $(z,x)$.  They are good precisely when $z=x$ or
+$z=x+1$; the others are fake.  All remaining strings are bad and each
+receives formatting energy at least one.
+
+Propagation edges flip bit $t$ when its neighboring labels are $10$;
+at the left endpoint only the right zero is required, and at the right
+endpoint only the left one.  Thus the interior binary rewrite is
+$100\leftrightarrow110$.  Every such rewrite, including the boundary
+versions, preserves the set of positions occupied by the adjacent
+substring $01$.  For a fake formatted string, that nonempty set
+uniquely determines $(z,x)$: if $x\geq z+1$ its $01$ pairs start at
+$2z+1,2z+3,\ldots,2x-1$; if $z\geq x+2$ they start at
+$2x+2,2x+4,\ldots,2z-2$.  Consequently two distinct fake strings cannot
+be in the same propagation component and cannot share a bad neighbor.
+
+Each fake string has a bad neighbor.  Flip the odd position $2x+1$,
+using the appropriate boundary rule for $x=0$ or $x=(T-1)/2$.
+The adjacent even labels permit this move.  If $z\leq x-1$, it creates
+a zero followed by a one in the odd subsequence; if $z\geq x+2$, it
+does so on the other side of the flipped bit.  The endpoint cases have
+the same property.  Select one such neighbor for each fake string;
+all selected neighbors are distinct.
+
+For an arbitrary state in the invalid-clock sector, write its data
+amplitudes as $v_c$ for mixed clock strings $c$.  A propagation edge
+$(f,b)$ contributes $\tfrac12\|v_f-U_{fb}v_b\|^2$, with $U_{fb}$
+unitary.  Retain the selected fake--bad edges and the formatting penalty
+on every bad string, discarding all other positive contributions.
+For each selected pair,
+\begin{equation}
+ \frac12\|v_f-U_{fb}v_b\|^2+\|v_b\|^2
+ \geq\frac14(\|v_f\|^2+\|v_b\|^2).
+ \label{eq:xvii-source-invalid-pair}
+\end{equation}
+For example, after bounding the cross term by the product of norms,
+the difference from the right side is at least
+$(\|v_f\|/2-\|v_b\|)^2+\|v_b\|^2/4$.
+Unselected bad strings have penalty at least their squared norm.
+This proves
+\begin{equation}
+ (K_{\mathrm{prop}}+K_{\mathrm{format}})
+     |_{\mathrm{good}^{\perp}}\geq\tfrac14 I.
+ \label{eq:xvii-source-invalid-gap}
+\end{equation}
+It is the clock-sector argument of \cite[Sections 5--6]{xvii-mn},
+with its independence from input and output checks made explicit.
+The distributed input checks remain positive and cannot lower this
+bound.
+
+\subsection{An explicit bound on arbitrary good-sector states}
+
+Let $V_t=U_t\cdots U_1$ and conjugate the good-sector Hamiltonian by
+$\sum_{t=0}^TV_t\otimes|\widehat t\rangle\langle\widehat t|$.
+The propagation part becomes one half of the path graph Laplacian.
+Let $P$ project onto the valid initial data space, consisting of
+arbitrary witness and dirty-helper qubits with every qubit in
+$\mathcal I$ equal to zero.  Since
+$\sum_{a\in\mathcal I}|1\rangle\langle1|_a\geq I-P$,
+\eqref{eq:xvii-source-input-domination} lower-bounds the input term by
+$(I-P)\otimes|\widehat0\rangle\langle\widehat0|$.
+The conjugated output projector is $Q=V_T^\dagger
+|0\rangle\langle0|_{\mathrm{out}}V_T$ at time $T$.
+The verifier's NO guarantee is exactly
+\begin{equation}
+ PQP\geq rP.
+ \label{eq:xvii-source-rejection}
+\end{equation}
+
+Consider any normalized, possibly entangled, vector
+$\sum_{t=0}^Tv_t\otimes|\widehat t\rangle$ in the conjugated good
+sector.  Write $E$ for the lower-bounding quadratic form
+\begin{equation}
+ E=\frac12\sum_{t=1}^{T}\|v_t-v_{t-1}\|^2
+        +\|(I-P)v_0\|^2+\|Qv_T\|^2.
+ \label{eq:xvii-source-path-energy}
+\end{equation}
+The actual energy is at least $E$.  Telescoping and Cauchy--Schwarz give
+\begin{equation}
+ \|v_t-v_0\|\leq\sqrt{2tE},\qquad
+ \sum_{t=0}^T\|v_t-v_0\|^2\leq T(T+1)E.
+ \label{eq:xvii-source-path-telescope}
+\end{equation}
+By the triangle inequality on the direct sum of time slices,
+\begin{equation}
+ \|v_0\|\geq\frac1{\sqrt{T+1}}-\sqrt{TE}.
+ \label{eq:xvii-source-initial-norm}
+\end{equation}
+Put $z=Pv_0$.  Input leakage and \eqref{eq:xvii-source-rejection} imply
+\begin{align}
+ \|z\|&\geq\frac1{\sqrt{T+1}}-(\sqrt T+1)\sqrt E,\\
+ \sqrt r\,\|z\|&\leq\|Qz\|
+ \leq(2+\sqrt{2T})\sqrt E.
+ \label{eq:xvii-source-boundary-control}
+\end{align}
+The second upper bound uses the final penalty, the difference
+$v_T-v_0$, and the input leakage.  Therefore
+\begin{equation}
+ \frac{\sqrt r}{\sqrt{T+1}}
+ \leq\left[2+\sqrt{2T}+\sqrt r(\sqrt T+1)\right]\sqrt E
+ \leq6\sqrt{T+1}\sqrt E,
+ \label{eq:xvii-source-path-final}
+\end{equation}
+which proves $E\geq r/[36(T+1)^2]$.  This proof covers every vector
+in the good-clock sector, rather than only history states.
+Together with \eqref{eq:xvii-source-invalid-gap} and the invariant
+splitting, it gives
+\begin{equation}
+ K\geq\frac{r}{36(T+1)^2}I.
+ \label{eq:xvii-source-full-no}
+\end{equation}
+
+For YES completeness, use the honest uniform history.  Propagation,
+formatting, and all prefix input checks have zero energy.  The output
+term has energy at most $\varepsilon/(T+1)$.  No perfect-completeness
+premise was used.
+
+\subsection{Normalization, balance, and all incidence constants}
+
+The number of initialized physical qubits satisfies $A\leq6L$.
+Adding at most $3L'$ dirty compiler helpers to at most $6L$ unrolled
+physical wires gives at most $36L$ data qubits.  Since $T\geq2L+1$,
+\begin{equation}
+ n\leq36L+T\leq19T,\qquad A\leq3(T-1).
+ \label{eq:xvii-source-data-count}
+\end{equation}
+There are $T$ propagation terms, $T-2$ format terms, $A$ input terms,
+and one output term.  The $X$ and $Z$ counts are respectively
+\begin{equation}
+ m_X=T-1,\qquad m_Z=T+A.
+ \label{eq:xvii-source-layer-counts}
+\end{equation}
+Both are positive.  To obtain equal counts with nonzero projectors,
+add $A+1$ copies of $X$-layer terms, distributing them cyclically through
+that layer.  Each original $X$ term then has multiplicity at most
+\begin{equation}
+ \left\lceil\frac{T+A}{T-1}\right\rceil
+ \leq\left\lceil4+\frac1{T-1}\right\rceil=5.
+ \label{eq:xvii-source-layer-duplicate}
+\end{equation}
+Let $K_{\mathrm{bal}}$ be the resulting sum and
+$M=2(T+A)\leq8T$.  It satisfies $K_{\mathrm{bal}}\geq K$.
+Every added term is an $X$ propagation or format term and annihilates
+the honest history, so the YES energy upper bound is unchanged.
+Dividing by $M$ proves \eqref{eq:xvii-source-yes} and
+\eqref{eq:xvii-source-no}.
+
+A data qubit occurs in at most 168 propagation terms before balancing,
+and in at most one input and one output term.  After balancing its
+incidence is at most $5\cdot168+2=842$.  A clock qubit occurs in at most
+three propagation terms, two format terms, six prefix checks, and one
+output check before balancing.  Multiplying all of the first five by
+five gives the safe post-balancing bound $25+6+1=32$, below 842.
+This proves the asserted maximum incidence.
+
+Each balanced layer has $T+A\geq T$ terms.  Thus the per-layer sampling
+incidence is at most $842/T\leq15998/n$.  A uniformly sampled term from
+the combined list gives at most half that bound.  These are different
+sampling distributions and their constants are stated separately.
+
+Alternatively, use $A+1$ zero projectors in the $X$ layer.  These are
+legitimate positive contractions and projectors and need no support.
+Then $K_{\mathrm{bal}}=K$, and the pre-balancing bounds $\Delta\leq170$
+and per-layer incidence $170/T\leq3230/n$ apply.  The nonzero-copy
+version above avoids relying on any convention that permits zero
+terms.
+
+All local matrices come from a fixed finite collection of exact
+dyadic matrices: $X,CZ,CCZ,\widehat G$, the fixed clock masks, and the
+input/output projectors.  Thus the only growing part of a term's
+description is its list of qubit labels.  The normalized weights are
+exactly $1/M$, and both layer weights are exactly $1/2$.  There is no
+precision-dependent gadget coupling, no polynomial-strength penalty,
+and no unlisted global operator.
+
+\paragraph{Scope and remaining gap.}
+This establishes the bounded-incidence, two-basis source premise needed
+for applying the separate amplification and sampling results.  It does
+not provide a locality reset for amplified clauses and hence does not
+prove the quantum PCP conjecture.  Its proof is an internally derived
+adaptation of the cited primary construction. An independent analytic
+review approved the frozen construction without a mathematical correction.
+Independent exact gate checks, small clock-sector enumerations, and
+arbitrary-boundary path controls passed; a deliberately late input check
+failed completeness as predicted. These finite controls support the
+implementation audit and do not replace the proof.

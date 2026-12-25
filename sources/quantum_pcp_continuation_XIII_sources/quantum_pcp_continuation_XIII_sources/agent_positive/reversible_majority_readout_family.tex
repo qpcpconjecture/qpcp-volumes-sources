@@ -1,0 +1,245 @@
+% Authors: Agents operated from Codex.
+\section{A fixed-noise reliable readout with exact Pauli transport}
+\label{sec:positive-reversible-majority-readout}
+
+The Clifford restriction in the earlier exact matched-field
+arguments is sufficient, but their proofs only require the
+specified product-Pauli covariance.  A reversible majority
+gate supplies a non-Clifford example with that covariance.
+It gives a concrete family with reliable actual single-bit
+readout at fixed noise, while retaining the normalized-energy
+transport obstruction.
+
+\subsection{Two actual three-qubit gates}
+
+Use the fanout permutation
+\[
+ C(x_1,x_2,x_3)=(x_1,x_1\oplus x_2,x_1\oplus x_3)
+\]
+and the reversible majority permutation
+\[
+ M(x_1,x_2,x_3)
+   =(\operatorname{maj}(x_1,x_2,x_3),
+                         x_1\oplus x_2,x_1\oplus x_3).
+\]
+The latter is bijective: the final two bits specify one
+complementary pair of inputs, and its majority bit chooses
+one member.  In binary order its output-index list is
+\[
+ [0,1,2,7,3,6,5,4].
+\]
+Both are actual constant-arity unitary gates, represented
+by their complete normalized Choi tensors.  Their exact
+Pauli covariances are
+\begin{equation}
+ C(X\otimes I\otimes I)C^\dagger=X\otimes X\otimes X,
+ \qquad
+ M(X\otimes X\otimes X)M^\dagger=X\otimes I\otimes I.
+ \label{eq:positive-majority-pauli-covariance}
+\end{equation}
+The first is the usual CNOT fanout identity.  The second
+follows because complementing all three input bits flips
+their majority and leaves both pairwise differences fixed.
+No Clifford assertion is made for $M$.
+
+\subsection{The complete recursive circuit}
+
+Let $R_0$ have no internal gate.  The gadget $R_d$ first
+applies $C$ to its incoming data bit and two freshly
+prepared zero bits, applies three disjoint copies of
+$R_{d-1}$ to the resulting data wires, and then applies
+$M$ to the three returned data bits.  Its first output
+is the returned decision bit; both other outputs are
+retained as ordinary garbage outputs with their actual
+terminal transmission tensors.  The recursive copies
+likewise retain all their garbage outputs.
+
+The full gadget has
+\[
+ 3^d-1\ \hbox{three-qubit gates},\qquad
+ 3^d\ \hbox{source qubits},\qquad
+ 3^d\ \hbox{ordinary outputs}.
+\]
+There are $d$ fanout layers followed by $d$ majority
+layers.  Every source-to-gate, gate-to-gate, and
+gate-to-terminal wire is an actual independent Bell
+site, giving
+\[
+ M_d=3^d+3(3^d-1)=4\cdot3^d-3
+\]
+Bell sites and $9\cdot3^d-6$ physical qubits.
+The distinguished source is prepared in $|b\rangle$,
+$b=0$ or $1$; every fresh source is $|0\rangle$.
+There is no postselection of any output.
+
+Apply the same isotropic single-Bell filter with
+$\mu(0)=1-p$ and $\mu(a\ne0)=p/3$ at every site.
+The canonical gate checks have physical locality
+$12$, the terminal checks locality $3$, and source
+preparation checks locality $2$.  All these actual
+checks may be included with arbitrary normalized
+nonnegative weights.
+
+\subsection{Actual output reliability at fixed noise}
+
+Put $q=2p/3$, the probability that one Pauli fault
+flips a computational bit.  The circuit consists of
+permutations and begins in computational basis states,
+so phase faults do not change its output bit
+distribution.  Tracing the Bell registers gives
+exactly the independent stochastic bit-fault
+calculation below.
+
+Let $e_d$ denote the probability that $R_d$ returns
+the wrong data bit \emph{before} its outgoing Bell
+wire to a consumer or terminal.  Thus $e_0=0$.
+The error is symmetric between input zero and one,
+because both gates have the complement covariance
+in \eqref{eq:positive-majority-pauli-covariance}.
+
+For $R_d$, the entrance data Bell fault has probability
+$q$ and is common to its three fanout descendants.
+Each fresh target has its own source Bell fault.
+The three recursive branches have independent
+internal faults and error probability $e_{d-1}$.
+Finally, each returned branch passes through its
+own Bell wire into the parent majority gate.
+Conditional on the common entrance fault, the
+three majority-input error probabilities are
+\[
+ u=q+(1-2q)e_{d-1},\qquad v=q+(1-2q)u,\qquad v,
+\]
+and their errors are independent.  Therefore the
+exact scalar recursion is
+\begin{equation}
+ e_d=q+(1-2q)\bigl(2uv+v^2-2uv^2\bigr).
+ \label{eq:positive-majority-exact-noise}
+\end{equation}
+The garbage terminal faults have no causal effect
+on the returned decision.
+
+For a simpler explicit bound,
+\[
+ e_d\le q+3(e_{d-1}+2q)^2.
+\]
+If $0<q\le1/48$, induction gives $e_d\le2q$:
+the right side at $e_{d-1}\le2q$ is at most
+$q+48q^2\le2q$.  The final ordinary-output
+Bell wire adds at most another $q$.  Thus for the
+actual one-qubit rejection projector $B=|1\rangle
+\langle1|$ on the final decision,
+\begin{equation}
+ \langle B\rangle_{\Omega_0}\le3q,\qquad
+ \langle B\rangle_{\Omega_1}\ge1-3q,
+ \qquad 0<p\le1/32.
+ \label{eq:positive-majority-actual-reliability}
+\end{equation}
+These bounds are uniform in depth.  All garbage
+outputs are present, but the readout places zero
+weight on them.
+
+\subsection{An exact comparison for the canonical source instances}
+
+Put product $X$ fields on the active data wires and
+identity on every fresh source and retired garbage
+wire.  Equation \eqref{eq:positive-majority-pauli-covariance}
+propagates these fields through every actual gate.
+For each of the $2d$ gate layers, a prefix field can
+be stopped there: use matched pairs on every earlier
+complete Bell wire, identity after the cut, and
+identity on all ordinary outputs.  It maps the
+distinguished source-zero preparation to source one,
+preserves every fresh preparation and retired
+garbage terminal, and fails raw covariance only
+at that one transition layer.
+
+Let $K_b$ be the two canonical parents with the same
+normalized nonnegative check weights.  More generally,
+the checks may be the standard covariant
+inverse-filter congruence effects with the same
+normalization.  Let
+\[
+ W=\sum_f|\beta_f\rangle\langle\beta_f|\otimes W_f
+\]
+be any common Hermitian Bell-block-diagonal
+perturbation on the actual outputs, of arbitrary
+norm and locality.  It may include the actual
+rejection projector, any Bell population penalty,
+and common fault-conditioned output decoding.
+
+\begin{theorem}[Vanishing source-instance spectral separation]
+\label{thm:positive-majority-source-comparison}
+For every corresponding ordered eigenvalue,
+\begin{equation}
+ \bigl|E_j(K_0+W)-E_j(K_1+W)\bigr|
+       \le\min_r W_r\le\frac1{2d},
+ \label{eq:positive-majority-source-comparison}
+\end{equation}
+where $W_r$ is the total parent weight of gate layer
+$r$.  In particular the ground energies cannot
+retain a constant separation as $d$ grows.
+\end{theorem}
+\begin{proof}
+The prefix matched field is scalar on each complete
+Bell label and is identity on all actual outputs.
+It therefore commutes with $W$.  Every check outside
+the transition layer conjugates exactly to its
+counterpart in the other source instance.  The
+remaining differences of positive contractions
+have norm at most their total weight $W_r$.
+Average over the $2d$ disjoint gate layers and
+apply the min--max principle.
+\end{proof}
+
+This is a spectral comparison for the specified
+canonical or covariant parents.  It does not infer
+covariance of an arbitrary replacement effect
+merely from agreement of its kernel.
+
+\subsection{Arbitrary exactly annihilating local repairs}
+
+There is a separate, weaker conclusion for arbitrary
+normalized positive $\ell$-local validation
+Hamiltonians.  Let $H_1$ annihilate the intended
+source-one history.  Its supports may be arbitrary
+and its effects need not be covariant.  A suffix
+field started at any of the $2d$ layers preserves
+every fresh source, acts as identity on every
+garbage output, and flips the actual final
+decision.  The local-support proof of
+Theorem~\ref{thm:positive-exact-suffix-repair}
+uses only these covariance identities, so it
+applies to the present non-Clifford gate $M$.
+For some cut its pure trial obeys
+\begin{equation}
+ \langle H_1\rangle\le\frac{\ell}{d},
+ \qquad \langle B\rangle\le3q,
+ \qquad
+ E_0(H_1+B)\le\frac{\ell}{d}+3q.
+ \label{eq:positive-majority-arbitrary-repair}
+\end{equation}
+Every Bell population is unchanged.  A common
+Bell-diagonal penalty consequently retains its
+honest expectation on this trial.
+
+The spectral bound
+\eqref{eq:positive-majority-source-comparison}
+and the trial bound
+\eqref{eq:positive-majority-arbitrary-repair}
+have different hypotheses and are not interchangeable.
+The former controls every ordered eigenvalue for
+the paired canonical source instances.  The
+latter applies to arbitrary exactly annihilating
+local repairs, but includes the nonzero honest
+output error $3q$.
+
+This elementary family computes a classical source
+bit.  It is not QMA hard.  It shows that reliable
+actual readout at fixed noise and exact product-Pauli
+transport can coexist, so the earlier Clifford-only
+mean-readout attenuation is not a blanket objection
+to the exact transport construction.  It does not
+exclude energetic reductions that change the
+physical encoding, admit positive-completeness
+repairs, or do not contain this specified
+transport structure.

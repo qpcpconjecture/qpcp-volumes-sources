@@ -1,0 +1,60 @@
+\section{An all-state local repair bound from stabilizer testability}
+\label{sec:qltc-repair}
+This section replaces a high-order noise assumption by a direct comparison of local-observable expectations. The correction map may be nonlocal; its \emph{effect on a bounded-incidence local observable} is controlled. The result is an elementary consequence of stabilizer syndrome measurement, a gentle-projection estimate, and the stated quantum local-testability inequality. It is not an alphabet-reduction theorem.
+
+Let $S_1,\ldots,S_m$ be commuting Hermitian Pauli checks with a nonempty common $+1$ code space $\mathcal C$ on $n$ qubits, and put
+\[K=\frac1m\sum_{j=1}^m\frac{I-S_j}{2}.\]
+For every realizable syndrome $s$, let $P_s$ be its joint eigenspace projector, and choose a Pauli $E_s$ of minimum weight that carries $\operatorname{ran}P_s$ to $\mathcal C$. Write $d_s=\operatorname{wt}(E_s)$ and
+\[D=\sum_s d_sP_s.\]
+Assume the following explicit soundness property for a constant $\sigma>0$:
+\begin{equation}K\ge\frac{\sigma}{n}D.\label{eq:qltc-soundness}\end{equation}
+This is the syndrome-distance operator form of the required testability hypothesis. Define the trace-preserving repair map
+\[\mathcal R(\rho)=\sum_s E_sP_s\rho P_sE_s^\dagger.\]
+Its range is supported on $\mathcal C$. Everything below remains valid with an arbitrary external register on which the checks and corrections act trivially.
+
+Consider $B=\sum_iw_iB_i$, where $w_i\ge0$, $\sum_iw_i=1$, and $0\le B_i\le I$. Set
+\[T_i=\{j:[B_i,S_j]\ne0\},\qquad
+ L_c=m\max_j\sum_{i:j\in T_i}w_i,\qquad
+ L_q=n\max_{q\in[n]}\sum_{i:q\in\operatorname{supp}B_i}w_i.\]
+Support on the external register is not counted in $L_q$.
+
+\begin{theorem}[Local-observable repair]
+For every state $\rho$, writing $\epsilon=\operatorname{Tr}(K\rho)$,
+\begin{equation}
+ \left|\operatorname{Tr}(B\rho)-\operatorname{Tr}[B\mathcal R(\rho)]\right|
+ \le 2\sqrt{L_c\epsilon}+\frac{L_q}{\sigma}\epsilon.
+ \label{eq:local-qltc-repair}
+\end{equation}
+No purity assumption, independent-noise assumption, or lower bound on the normalized excitation gap of $K$ is used. If an efficient syndrome decoder outputs a correcting Pauli with weight at most $c_{\rm dec}d_s$, the same proof gives an efficient map with $L_q/\sigma$ replaced by $c_{\rm dec}L_q/\sigma$.
+\end{theorem}
+\begin{proof}
+Let $\mathcal M(\rho)=\sum_sP_s\rho P_s$ be syndrome dephasing. For the expectation of $B_i$, dephasing checks outside $T_i$ has no effect, since their adjoint channels fix $B_i$ and all check-dephasing channels commute. Let $P_i^+=\prod_{j\in T_i}(I+S_j)/2$, and let $p_i=\operatorname{Tr}[(I-P_i^+)\rho]$. The dephasing on $T_i$ fixes $P_i^+\rho P_i^+$. Contractivity and the gentle-projection bound yield
+\[\|\rho-\mathcal M_{T_i}(\rho)\|_1\le4\sqrt{p_i}.\]
+The difference has trace zero, so the expectation of a positive contraction changes by at most $2\sqrt{p_i}$. The commuting-projector union bound gives
+\[p_i\le\sum_{j\in T_i}\operatorname{Tr}[(I-S_j)\rho/2].\]
+Weighted Cauchy--Schwarz and the definition of $L_c$ therefore show
+\[|\operatorname{Tr}[B(\rho-\mathcal M(\rho))]|\le2\sqrt{L_c\epsilon}.\]
+Conditioned on syndrome $s$, conjugation by $E_s$ leaves $B_i$ unchanged if their supports are disjoint. Otherwise the change of expectation is at most one, since both the original and conjugated operators are positive contractions. Thus its weighted change is at most
+\[\sum_{q\in\operatorname{supp}E_s}\sum_{i:q\in\operatorname{supp}B_i}w_i\le(L_q/n)d_s.\]
+Averaging over syndromes and using \eqref{eq:qltc-soundness} bounds this second change by $(L_q/\sigma)\epsilon$. The triangle inequality proves the claim. The decoder extension changes only the support-size bound.
+\end{proof}
+
+\begin{corollary}[A normalized code-penalty comparison]
+Let $e_{\mathcal C}(B)$ be the minimum of $\operatorname{Tr}(B\rho)$ over states supported on $\mathcal C$ (and the arbitrary external register, if present). For $\lambda>L_q/\sigma$,
+\begin{equation}
+\frac{e_{\mathcal C}(B)-L_c/(\lambda-L_q/\sigma)}{1+\lambda}
+\le e\!\left(\frac{B+\lambda K}{1+\lambda}\right)
+\le\frac{e_{\mathcal C}(B)}{1+\lambda}.
+\label{eq:qltc-penalty}
+\end{equation}
+The lower bound may be maximized with zero.
+\end{corollary}
+\begin{proof}
+The upper bound uses a code-space minimizing state. For any $\rho$, \eqref{eq:local-qltc-repair} gives
+\[\operatorname{Tr}[(B+\lambda K)\rho]\ge e_{\mathcal C}(B)+(\lambda-L_q/\sigma)\epsilon-2\sqrt{L_c\epsilon}\ge e_{\mathcal C}(B)-\frac{L_c}{\lambda-L_q/\sigma}.\]
+Complete the square and normalize.
+\end{proof}
+
+The constants require incidence to be controlled in the \emph{normalized} observable, not merely in the code. The map is not automatically efficient: worst-case minimum-weight decoding was used only to prove an energy comparison. A decoder that corrects only a promised low-weight ball does not establish the stated global weight-approximation property.
+
+There is also an essential local-indistinguishability limitation. If the code corrects erasure of the code-qubit support of every $B_i$ and there is no active external register, then each compression $P_{\mathcal C}B_iP_{\mathcal C}$ is scalar on $\mathcal C$. The restricted objective then carries no nontrivial logical Hamiltonian. The lemma can transfer an already meaningful restricted energy promise, but cannot create logical checks of support smaller than the code's erasure distance. With external active registers the compression can act on those registers, but remains independent of the encoded logical state. These facts must be checked before using \eqref{eq:qltc-penalty} as an alphabet-reduction ingredient.

@@ -1,0 +1,848 @@
+\chapterx{Arbitrary second order}{Arbitrary second order with bounded private initialization}
+\label{sec:sparsity}
+\begingroup
+\clubpenalty=5000 \widowpenalty=5000 \displaywidowpenalty=5000
+\tagline{C931 \quad An approximation at both completed visits}
+
+A bus can visit the private names a second time in an order
+that breaks almost every neighboring pair from the first
+visit. Keeping a bounded number of qubits per surviving block
+would then give a linear bill. We obtain a smaller bill by
+looking at how much of a single observable the bus can leave
+at many different sites.
+
+The relevant dynamics can preserve norm on exactly one real
+line. If one contact passes that line on to the next, most of
+the other component is lost after a bounded number of such
+contacts. Between two losses there can also be many
+norm-preserving rotations. They can bring the line very close
+to its next target. The arithmetic of a fixed finite catalogue
+will bound the number of short intervals that achieve close
+but imperfect agreement. Long intervals consume a different
+resource, the number of available contacts.
+
+An observable with only a few large coefficients may still
+involve every qubit. A coefficient at the right end of a
+Majorana string multiplies a parity of the entire preceding
+interval. We will preserve these parities simultaneously in
+the two orders by keeping the edges of a forest.
+
+\begin{theorem}[C931, both boundaries]
+Fix a nonnegative integer $s_0$ and a finite effective
+algebraic catalogue satisfying the moving two-mode test of
+C927. Take two visits to the same $k\ge1$ private positions
+by an exterior bus qubit $B$. Each visit uses each position
+once. The second order can be any permutation and the contacts
+can be chosen separately on both passes. At most $s_0$ of
+the private inputs are prescribed zeros. All remaining private
+inputs are unrestricted witnesses. The private positions occur
+only in the two visits.
+
+There is a public replacement using
+\[
+       O_{s_0,\mathrm{cat}}\left(1+\frac{k}{\log_2(2k)}\right)
+\]
+private qubits and the same order of one- or two-qubit gates
+in total across both visits. In each direction there is one
+fixed channel on the private witness input such that the
+reduced exterior states agree to trace distance at most
+$1/100$ after the first visit and after the second visit.
+This holds with arbitrary references, arbitrary entanglement
+of the witness with the exterior and arbitrary exterior
+operations before, between and after the visits. The measured
+qubit is exterior. Exterior initialized inputs are unrestricted
+in number.
+
+The replacement is deterministic in polynomial bit time at
+the original address length $N$. Its gates are formal exact
+unitaries with uniform evaluation to every polynomial bit
+precision. Count the original gates and binary addresses,
+including those inside any permitted fixed finite repertoire
+of constant-size contacts. Use the actual selection tests
+and fallback below for a public verifier.
+\end{theorem}
+
+\subsection{Which observables need a sparse description?}
+
+Let $D$ be the first visit and $E$ the second. In the first
+visit the bus moves from the left end to the right end.
+In the second it moves from right to left. In each case we
+write the contact matrix from its moving input order to its
+moving output order. For a fixed bus-and-name matrix $M$
+these matrices are $SM$ and $MS$, respectively, with $S$
+ordinary swap. Require the appropriate matrix to commute
+with $ZZ$ and to carry $XI,YI,ZX,ZY$ by conjugation to
+real linear combinations of themselves with coefficient
+matrix in $\mathrm{SO}(4)$. This test puts no common bound
+below one on the through component of the bus.
+
+Use $c_{j,X}=Z_{<j} X_j$ and $c_{j,Y}=Z_{<j}Y_j$, where
+$Z_{<j}$ is the product of all $Z$'s earlier in the specified
+order. A real coefficient vector $v$ gives the operator $c(v)$
+by linear combination. At the turn use two orders on the same
+physical sites. The first private list is followed by $B$ in
+order one. The reverse of the second chronological list is
+followed by $B$ in order two. The contact test gives an
+orthogonal transformation of the generators throughout each
+visit, since the parity of the crossed pair is unchanged in
+every longer prefix.
+
+Put $s$ equal to the actual number of private zero inputs.
+We use two orthonormal lists of real vectors, called frames.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lXcr@{}}
+\toprule
+Direction & Operators at the turn & Order & Frame size\\
+\midrule
+Forward & $D c_i D^*$ for the incoming bus pair and
+           both axes of each incoming pin & First & $2(s+1)$\\
+Backward & $E^* X_B E,\ E^*Y_B E$ for the final bare
+           bus observables & Second & $2$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The incoming bus and outgoing bus are each first in their
+respective outside orders. Thus a pair describes their full
+matrix algebra. Each pin is described by the product
+$Z_j=-i c_{j,X}c_{j,Y}$, even with many witnesses before
+it. The frames will be treated separately until the parity
+calculation. In particular inner products of vectors written
+in different orders have no role.
+
+\capproof{A single path of the bus}\nopagebreak[4]
+Follow either incoming bus generator forwards or either
+outgoing bus generator backwards. Starting with a two-vector
+of norm one, apply a sequence of maps
+\[
+    x_{j+1}=T_jx_j,\qquad y_j=E_jx_j,\qquad
+    E_j^{\mathsf T}E_j+T_j^{\mathsf T}T_j=I_2 .
+\]
+Here $y_j$ is left at the private site crossed at step $j$,
+and $x_{j+1}$ continues on the bus. The notation $E_j$
+denotes the emission block of this contact in the chosen
+direction. Both kinds of blocks belong to fixed finite
+algebraic sets. Later steps preserve all previous emissions
+because those sites are behind the moving pair. A generator
+of an incoming pin passes unchanged up to its own contact,
+including the parity of all preceding pairs. Retain that
+site's own emission and start the recurrence from the residual
+bus vector, of norm at most one. The private site reached by
+each emission is distinct within a path. In every case the
+squared norms satisfy
+\[
+    \sum_{j=u}^{v}\norm{y_j}^2
+           =\norm{x_u}^2-\norm{x_{v+1}}^2 .
+\]
+We will always keep the final bus coordinates.
+
+\subsection{How many large emissions can one path have?}
+
+\begin{lemma}[Sparsity for a finite catalogue]
+For any fixed $0<e<1$, along a path of at most $k$ steps one
+can retain $O_{e,\mathrm{cat}}(1+k/\log_2(2k))$ private sites
+so that the omitted squared emission norms sum to at most
+$e^2$. The input vector can have any norm at most one.
+\end{lemma}
+
+\begin{proof}
+End the considered prefix as soon as the incoming norm is
+at most $e/2$. All subsequent emissions together cost at
+most $e^2/4$ by the telescoping identity. Include the step
+that first reduced the norm to that threshold if it occurs.
+
+Orthogonal $T_j$ emit zero and may be suppressed while
+keeping their action between the other steps. A strict
+contraction has $\norm{T_j}<1$. If this case occurs in the
+catalogue, the minimum of $1-\norm{T_j}^2$ over all such
+matrices is a positive constant $\lambda$. Each occurrence
+in the prefix loses at least $\lambda e^2/4$ in squared
+norm. Retain all of them. They divide the prefix into
+boundedly many pieces.
+
+The remaining effective steps have singular values $1$
+and $\tau_j<1$. If none occur the proof is complete. Write
+$q<1$ for a common upper bound on $\tau_j$. Let $L_j$ be
+the line on which norm is preserved and $L'_j=T_jL_j$ its
+output line. The component perpendicular to $L_j$ goes to
+the perpendicular of $L'_j$, with its norm multiplied by
+$\tau_j$. This includes $\tau_j=0$.
+
+\capproof{Counting changes of the preserved line}\nopagebreak[4]
+Consider consecutive effective steps $i,j$ in a piece,
+with $O$ the product of orthogonal matrices between them.
+Use unoriented lines. Call the link aligned when $OL'_i=L_j$.
+If equality fails then
+\[
+                        M=T_j O T_i,\qquad \norm M<1 .
+\]
+Indeed attaining norm one would require the same unit input
+to attain equality at every step.
+
+For a gap of at most $b$ orthogonal steps there is a constant
+$C\ge1$ depending only on the catalogue such that every
+misaligned link satisfies
+\[
+          1-\norm{M}^2
+             \ \ge\ \det(I_2-M^{\mathsf T}M)
+             \ \ge\ 2^{-C(b+1)} .
+\]
+The first inequality uses the fact that the two eigenvalues
+of $I_2-M^{\mathsf T}M$ lie in $(0,1]$. Their product is at
+most the smaller eigenvalue. For the second, work in a fixed
+real number field containing all the entries. Choose one
+integer that clears the denominators of the catalogue into
+algebraic integers. A power of this integer with exponent
+$O(b+1)$ clears the determinant as well. At every embedding
+the matrix entries grow at most exponentially with the
+length, by matrix multiplication in fixed dimension. The
+cleared determinant therefore has all conjugates bounded by
+$2^{O(b+1)}$. The product over embeddings is a nonzero
+integer. Bounding all but the chosen factor above and then
+dividing by the clearing integer proves the estimate.
+
+Along the ordered events of each piece, at least half of
+the short misaligned links can be chosen with disjoint
+endpoint pairs by taking one of the two parities of the
+link indices. Their complete path intervals are disjoint.
+Each loses at least $(e^2/4)2^{-C(b+1)}$ in squared norm,
+so the total number of short misaligned links is at most
+$(8/e^2)2^{C(b+1)}$. Gaps longer than $b$ number at most
+$k/(b+1)$, regardless of their alignments. For large $k$
+take
+\[
+                     b=\left\lfloor
+                           \frac{\log_2 k}{2C}\right\rfloor .
+\]
+The two counts have orders at most $\sqrt{k}$ and
+$k/\log_2(2k)$ respectively. Break the pieces at all long
+gaps and all short misalignments. The resulting number of
+runs is $O_{e,\mathrm{cat}}(1+k/\log_2(2k))$.
+
+\capproof{Discarding the tail in every aligned run}\nopagebreak[4]
+Let $u$ be the norm perpendicular to the preserved line at
+the start of a run. Its first loss is at least $(1-q^2)u^2$.
+The norm of the perpendicular component falls by a factor
+at most $q$ at each event with alignment to the next.
+The parallel part suffers no loss. Thus after the first
+$H$ events the total further squared loss within the run is
+at most $q^{2H}u^2$, also valid if the run ended earlier.
+The first losses of all runs sum to at most one. Choose
+a fixed positive $H$ with
+\[
+                       \frac{q^{2H}}{1-q^2}\le\frac{e^2}{4}.
+\]
+For $q=0$ one event suffices. Retaining the first $H$
+events of each run costs a bounded number of sites per run
+and gives at most $e^2/4$ in total omitted losses there.
+Adding the stopped tail proves the result, with slack.
+\end{proof}
+
+The selection algorithm only needs the actual squared norms.
+Sort them in decreasing order, resolving ties by the fixed
+order of names, and keep the shortest prefix with omitted
+sum at most $e^2$. If a path starts at a pin, one may also
+keep its own first site. This sorting costs at most the
+number of sites proved sufficient above, up to that single
+site. The numerical choice of the field constant $C$ and
+the list of runs can be omitted from the computation.
+
+\subsection{Adjusting the two visits near the turn}
+
+Fix
+\[
+                     h_0=2(s_0+1),\qquad e=2^{-10}3^{-h_0}.
+\]
+Take the union $A$ of the retained private names for every
+vector of both frames. There are at most $h_0+2$ vectors.
+By the lemma $|A|=O_{s_0,\mathrm{cat}}(1+k/\log_2(2k))$.
+In each order let $P$ be real coordinate projection onto
+the two axes of each name in $A$ and both bus axes. Project
+the frame in its own coordinates and use Gram--Schmidt in
+the given order with positive normalization.
+
+The projected frame will be exact for a slightly changed
+visit. It is important to change a single unitary for the
+whole frame. An approximation to the expectations of
+individual pins would give no immediate legal input channel.
+
+\capproof{A bound for a whole frame}\nopagebreak[4]
+Let $a_1,\ldots,a_t$ denote the original vectors, with
+$t\le h_0$ and $\norm{(I-P)a_j}\le e$. Carry them by successive
+real plane rotations to the orthonormalized projections.
+Suppose the first $j-1$ vectors have been placed and let
+$L_*$ be the accumulated sum of the Euclidean chord lengths
+of the rotations. A rotation in a plane differs from the
+identity in operator norm by its chord length. Thus the
+current image $a'_j$ of $a_j$ satisfies
+\[
+            \norm{a'_j-a_j}\le L_*,
+       \qquad \norm{(I-P)a'_j}\le e+L_*.
+\]
+The projection $Pa'_j$ is orthogonal to every earlier
+target, since those targets already belong to the range
+of $P$. It is the Gram residual of $Pa_j$. To see this,
+each earlier rotation changed $a_j$ only by a vector in
+the span of an earlier current vector and its projection.
+Inductively all such changes lie in the span of $a_i,Pa_i$
+for $i<j$. After projection the difference from $Pa_j$ is
+therefore in the earlier projected span. This proves the
+residual identity.
+
+Rotate $a'_j$ to $Pa'_j/\norm{Pa'_j}$ in their plane,
+leaving its orthogonal complement fixed. For a coinciding
+pair use the identity. The chord length is at most
+$2(e+L_*)$, since projection and then normalization each
+move the vector by at most $e+L_*$. The cumulative bound
+therefore updates as
+\[
+        L_*^{\rm new}\le 3L_*+2e,\qquad
+        L_*^{(j)}\le (3^j-1)e .
+\]
+Starting at zero this ensures $e+L_*<1$ at each step.
+Every required projection is nonzero. Every plane used is
+orthogonal to the previously fixed vectors.
+
+For an orthonormal pair of real axes $u,v$, the generator
+product $c(u)c(v)$ is skew adjoint and squares to $-\Id$.
+A rotation in that plane of principal angle $\theta$ is
+implemented, with the appropriate sign, by
+\[
+        U_\theta=\exp\bigl(\pm\theta c(u)c(v)/2\bigr),
+       \qquad
+        \norm{U_\theta-\Id}=2\sin(|\theta|/4)
+                  \le 2\sin(|\theta|/2).
+\]
+The last quantity is the chord just charged. The product
+of these lifts is within $3^{h_0}e$ of the identity in
+operator norm, including its scalar phase.
+
+\capproof{Two nearby visits on the original wires}\nopagebreak[4]
+Let $V_1,V_2$ be the lifts for the forward and backward
+frames in their respective orders at the turn. Define
+\[
+                     D_0=V_1 D,\qquad E_0=E V_2^* .
+\]
+Conjugating forward by $D_0$ realizes the first supported
+frame. Pulling back by $E_0$ realizes the second, because
+$E_0^*X_BE_0=V_2E^*X_BE V_2^*$ and likewise for $Y_B$.
+Both adjustments act on the original physical system.
+They are used only to compare processes.
+
+Use trace distance $\tfrac12\norm{\rho-\sigma}_1$. On any
+pure input including a reference, the trace distance
+between two unitary outputs is at most the norm of the
+difference of the output vectors. Purifying, tracing out
+and using contractivity for every intervening exterior
+operation gives the bounds
+\[
+ \begin{array}{cc}
+ \text{completed visit} & \text{distance between the original and adjusted processes}\\
+ \hline
+ 1 & 3^{h_0}e=2^{-10}\\
+ 2 & 2\cdot3^{h_0}e=2^{-9}.
+ \end{array}
+\]
+These estimates are uniform on every input. We next obtain
+an exact shorter representation of the adjusted process.
+
+\subsection{A common representation for both families of strings}
+
+The set $A$ can be sparse and still leave many $Z$'s in
+the supported operators $c(v)$. In each turn order divide
+the private sites outside $A$ into gaps before, between
+and after the successive names in $A$. Include empty gaps.
+Every contributing generator on a site of $A$ contains
+the parity of each earlier complete gap. A through generator
+on $B$ contains them all. The relevant observable algebra
+at the turn is contained in the one generated by
+\begin{itemize}
+\item all matrices on $A$ and on the bare bus,
+\item the diagonal parity of each gap in either order.
+\end{itemize}
+An individual site outside $A$ contributes to exactly one
+gap in each order.
+
+\capproof{The binary incidence matrix}\nopagebreak[4]
+Make a bipartite multigraph with the $|A|+1$ first gaps
+on one side and the $|A|+1$ second gaps on the other.
+Give each private name outside $A$ one edge joining the
+two gaps containing it. Let $J$ be the binary incidence
+matrix, with a one at each end of an edge. If $x$ is a
+computational string on these names, the vector of parity
+bits is $Jx$ over $\mathbb F_2$. A parity bit $z$ gives
+the eigenvalue $(-1)^z$.
+
+Keep the names of a deterministically chosen spanning
+forest. For every discarded edge, the sum of the columns
+of its forest path equals its own column. Internal vertices
+of the path occur twice. Thus the image of the incidence
+map is unchanged. Keeping extra redundant columns also
+preserves that image.
+
+For example, suppose four names occur in two gaps on
+either side, one name for each pair of gaps. Write the
+names as $11,12,21,22$ according to their endpoints.
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Parity bit & $11$ & $12$ & $21$ & $22$\\
+\midrule
+First order, gap 1  & 1 & 1 & 0 & 0\\
+First order, gap 2  & 0 & 0 & 1 & 1\\
+Second order, gap 1 & 1 & 0 & 1 & 0\\
+Second order, gap 2 & 0 & 1 & 0 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last column is the binary sum of the other three.
+An occupied $22$ can therefore be removed by toggling all
+three other occupations. In both descriptions the product
+of the first two parity signs equals that of the last two.
+Four independent freely chosen parity signs would include
+states with no preimage.
+
+Retain $h_0+2$ further unused private names as spares.
+The number $k'$ of retained private names satisfies
+\[
+                k'\le |A|+2(|A|+1)+h_0+2 .
+\]
+If there are too few unused names, keep the original word.
+For each fixed catalogue and $s_0$ this exception is bounded
+in $k$, since the active and forest sizes are $o(k)$. Its
+original visits also fit the asymptotic bound. Both reduced
+orders are obtained by literal deletion of the same names
+in their respective orders.
+
+\capproof{Channels preserving all the products}\nopagebreak[4]
+Write $J'$ for the reduced incidence matrix, including the
+spares. Let $f(x)$ be a fixed solution of $J'f(x)=Jx$,
+and let $g(y)$ solve $Jg(y)=J'y$ in the other direction.
+One can take $g$ to extend by zeros. In the two directions
+use Kraus operators on the inactive names
+\[
+              \ket{f(x)}\bra{x}
+       \quad\text{and}\quad
+              \ket{g(y)}\bra{y}
+\]
+respectively, indexed by all computational strings of the
+corresponding source. The sum of each family's adjoint
+products is the identity. These channels trace out the
+inactive part in each joint parity sector and supply a
+fixed representative. Extend them by identity on $A$ and
+the bus.
+
+For every Kraus operator $K$ going forward and every gap
+parity $P_i$ we have $K P_i=P'_i K$. The corresponding
+identity in reverse holds for every reverse Kraus operator.
+The same holds for the full matrix algebra on $A$ and the
+bare bus. By multiplication and linearity the identities
+therefore apply to the entire displayed algebra, including
+mixed products from the two frames, always in their original
+multiplication order. The shorter form of a supported
+generator uses precisely its surviving coefficient and its
+prefix in the reduced order. No orthogonal action of an
+arbitrary qubit permutation has been assumed. Arbitrary
+coherences on the active sites and correlations with
+references are allowed.
+
+\subsection{Realizing the shorter visits and the input channels}
+
+At the input of the new circuit designate $s$ of the
+$k'$ private positions as actual zero pins. All the others
+are unrestricted witnesses. At the turn, every spare mode
+is an ordinary physical mode whose coordinates in both
+prescribed frames vanish. There is no constraint on its
+occupancy at that time.
+
+Synthesize the first short visit $D'$ to take the incoming
+bus pair and all incoming pin pairs to the reduced first
+frame. Synthesize $E'$ with the prescribed pullback of the
+outgoing bare bus pair equal to the reduced second frame.
+Each list is orthonormal because deletion has removed only
+zero coefficients. The two prescriptions concern separate
+unitaries.
+
+\capproof{A linear number of elementary gates}\nopagebreak[4]
+For completeness let $m'=k'+1$ be the number of modes
+including $B$. For a prescription of $d_0\le h_0$ axes let
+$w_i$ be their target unit vectors. Choose $d_0$ distinct
+real standard axes $z_i$ on the spares. They are orthogonal
+to all targets. First use a signed permutation of determinant
+one taking the required input axes to the $z_i$ with the
+chosen signs. Place the axes successively by coordinate
+quarter turns. An axis already at its assigned coordinate
+with wrong sign can be corrected by a half turn with an
+unused direction. Previously placed axes stay fixed.
+
+Now use the quarter turn taking $z_i$ to $w_i$ in their
+plane. All these planes are mutually orthogonal. To perform
+one turn, move $z_i$ to an end by adjacent signed exchanges.
+By adjacent rotations on its complement reduce the moved
+$w_i$ to the neighboring standard axis. Perform the signed
+quarter turn and undo the preparation. Each adjacent
+rotation is implemented by the exponential of a product
+of two adjacent Majoranas. Their common prefixes cancel,
+leaving a one- or two-qubit gate. This also permits a
+nonadjacent coordinate turn by bringing the coordinates
+together and moving them back. The backward prescription
+is inverted to give the second visit.
+
+As in C928 one may charge $8m'$ adjacent rotations per
+placed axis and $8m'+1$ per target plane. Ordinary changes
+of the tensor orders at the boundaries can be implemented
+by at most $4m'$ additional qubit transpositions. Thus a
+sufficient gate bound for both visits is
+\[
+                    (16m'+1)(2s+4)+4m'.
+\]
+Together with the bound on $k'$ this proves the gate and
+qubit estimates. The two visits can use different gate
+orders. They need no implementation of the two dense
+comparison unitaries $V_1,V_2$.
+
+\capproof{Recovering a channel of witnesses only}\nopagebreak[4]
+For each forward turn Kraus operator $K$ put
+\[
+                             A_K=D'^* K D_0.
+\]
+The two forward frame identities give
+$A_K X_B=X_B A_K$ and $A_KY_B=Y_B A_K$ at the inputs.
+Since these generate the two-by-two matrix units,
+$A_K=\Id_B\otimes F_K$ for a map on the private inputs.
+Indeed the two diagonal matrix units force the off-diagonal
+blocks to vanish, and the off-diagonal matrix units equate
+the two diagonal blocks. Moreover $\sum_K F_K^*F_K=\Id$.
+
+For each actual old pin let $\Pi_j$ be its zero projector
+and $\Pi'_j$ the corresponding new one. The product
+formula for $Z_j$ gives $F_K\Pi_j=\Pi'_j F_K$. Let $I_0$
+and $I'_0$ be the isometries inserting all zero pins into
+the respective private witness inputs. Then
+\[
+                  \Phi_K=(I'_0)^*F_K I_0,\qquad
+                  \sum_K\Phi_K^*\Phi_K=\Id ,
+\]
+since every $F_K I_0$ lands in the range of $I'_0$.
+These are Kraus operators of the desired witness channel.
+Use $D_0^*K_{\rm rev}D'$ in the reverse direction to obtain
+the other channel in the same way. In particular it is
+defined on every shorter witness input, with no implicit
+test on the extra modes.
+
+Starting with either witness and its image under the
+corresponding channel, apply the prescribed pins. The
+channel acts only on the private witnesses and commutes
+with all earlier exterior actions. After $D_0$ and $D'$
+the two turn states are related by the corresponding
+turn channel, directly by its defining Kraus formula.
+Their reduced exterior states agree. Every intervening
+exterior operation commutes with the turn channel too.
+At the exit of $E_0$ and $E'$, the pullbacks of the bus
+matrix units are intertwined by the second frame identities.
+Multiplying by arbitrary exterior or reference coefficients
+and summing the Kraus adjoint products gives equality of
+all reduced exterior observations at the second exit.
+
+Finally use the distance bounds on the original large
+input in the forward comparison, and on the large input
+produced by the reverse channel in the reverse comparison.
+The same channel in each direction serves both boundaries.
+The larger error bound $2^{-9}$ is less than $1/100$.
+There is no preprocessing of an unknown witness in the
+printed circuit.
+
+\ifdim\pagetotal>.85\textheight\clearpage\fi
+\capproof{Uniform arithmetic}\nopagebreak[4]
+Use a fixed real field containing the real data of both
+catalogues of contact directions, obtained if necessary
+by adjoining conjugates and $i$ and taking real entries.
+Every original path uses at most $k$ fixed-dimensional
+multiplications. Clearing denominators by successive
+powers of a fixed integer and bounding sizes at the
+embeddings gives polynomial bit heights. The exact squared
+norm sort, the omitted-sum tests with the rational $e$
+and the incidence calculations are polynomial bit
+computations.
+
+For a projected vector $a$ in one frame, form its residual
+against the previous projected columns $U$ as
+\[
+                  a-U(U^{\mathsf T}U)^{-1}U^{\mathsf T}a .
+\]
+Omit the second term for the first vector. The chord bound
+proved the required independence. The Gram matrix has
+bounded dimension and its entries are sums of polynomial
+length in the fixed field. Its inverse and the unnormalized
+residual have polynomial bit heights. Each target therefore
+has the form $w_i=v_i/\sqrt{d_i}$ with $v_i$ and
+$d_i=v_i^{\mathsf T}v_i>0$ over the original field.
+
+When preparing one target, surviving norms in its adjacent
+elimination are square roots of suffix sums of squares
+divided by $\sqrt{d_i}$. All those sums are in the fixed
+field. Skip zero pairs and use the exact sign when one
+coordinate vanishes. The resulting plane cosines and sines,
+followed by half-angle formulas with a separate half turn
+at cosine $-1$, use bounded radical depth. Each new target
+plane is prepared from its own original data. There is no
+accumulating field of earlier plane rotations in the next
+calculation. Every required scalar has bounded degree and
+polynomial bit height. The field norm bound after clearing
+denominators gives separation $2^{-\poly(N)}$ from zero
+for nonzero values. Exact algebraic tests and evaluation
+with polynomial guard bits therefore suffice for all the
+claimed precisions. This completes the two-visit proof.
+
+\subsection{From the approximation to a physical bound}
+
+A fixed additive error on an exterior state is much larger
+than the intended positive-instance energy. We use that
+error once at the original verifier promise. Later all
+physical histories refer to the actual repaired verifier.
+
+\capproof{Public choice and the repaired promise}\nopagebreak[4]
+Use a publicly supplied layout or a polynomially bounded
+list of candidates, checking their actual supports, gates,
+orientations, initializations and exclusive private uses.
+When backwards pruning could remove part of the pattern,
+construct the candidate on the full named input. Charge
+the true exterior and replacement gates and every used
+position. The original pruned decomposed gate and name
+counts remain the two limits for selection.
+
+Write $G_c,w_c$ for the gate and name counts of one candidate
+verifier, including the exterior. Let $F$ be its accepting
+effect compressed to the prescribed initialized inputs.
+Trace distance bounds the difference of the acceptance
+probabilities for either matched pair. Since the reverse
+channel applies to every candidate witness, on the original
+promise we have
+\[
+ \begin{array}{ll}
+ \yes & \text{one actual witness with probability at least }
+                    2/3-1/100,\\
+ \noo & \norm F\le 1/3+1/100 .
+ \end{array}
+\]
+Use the C922 repair by $101$ disjoint copies and a reversible
+strict majority. This is a fixed factor in the circuit size.
+\par
+\ifdim\pagetotal>.84\textheight\clearpage\fi
+For example, for each accepting string complement
+the zero letters on the $101$ controls, compute their
+conjunction into $100$ clean work bits by a chain, toggle
+a fresh measured bit, uncompute the chain and undo the
+complements. Reuse those work bits for the next string.
+There are $2^{100}$ accepting strings. Thus even this
+truth-table implementation can be charged at
+\[
+ \begin{aligned}
+        G'&\le101 G_c+(202+200+1)2^{100},\\
+        w'&\le101 w_c+101 .
+ \end{aligned}
+\]
+Here each majority gate has arity at most three. The truth
+table is only a sufficient finite bound. A smaller actual
+majority circuit can be costed directly. Choose the measured
+name by relabeling. Drop unused names except the measured
+one, so $w'\le3G'+1$.
+
+The accepting effect of the replicated verifier is the sum
+over strict-majority output strings of tensor products with
+factors $F$ or $\Id-F$ according to the output letter. In a
+product eigenbasis of $F$ it is diagonal. On $\noo$ each
+eigenvalue is a binary majority probability with individual
+success probabilities bounded above by $1/3+1/100$.
+This bounds all entangled witnesses. On $\yes$ use $101$
+independent copies of the indicated successful trial.
+Either error probability is at most
+\[
+          \exp\left(-2\cdot101(1/6-1/100)^2\right)<1/3 .
+\]
+Indeed the centered log moment of a binary variable has
+second derivative at most $1/4$, giving the bound by
+exponential Markov optimization. The original two promises
+are restored before the physical construction.
+
+Test $G',w'$ against both original pruned counts and retain
+only passing choices, with a fixed tie rule. On failed
+tests use the unchanged verifier. Apply the original scalar
+rule on its small branch and keep every size and precision
+guard of the chosen physical construction. The promise
+suffices for the scalar decision and for the next actual
+fixed amplification by the same product-eigenbasis argument.
+No equality of optimal acceptance on intermediate circuits
+is required.
+
+\capproof{The address and the three stages}\nopagebreak[4]
+Take the fixed enlargement of C875 with $n=\Theta(N)$,
+$n\ge4N$. Use the constants of the physical calculation
+later in this report,
+\[
+\begin{aligned}
+ r&=2^{409},\qquad d=2r+1,\qquad
+ A_* =2^{d^4},\qquad C=2^{A_*^{1000}},\qquad
+ \eta=C^{-20000},\\
+ k_M&=10^7\log_2 C+1,\qquad F_M=64(k_M^2+k_M+1),\\
+ G_1&=G'+\lceil n/\lceil\log_2 n\rceil\rceil,\\
+ L&=r^m=\min\{r^a:a\ge0\text{ integral},\
+                       r^a\ge8F_M(G_1+1)\}.
+\end{aligned}
+\]
+Here $G_1-G'$ identities are measured-position operations.
+Use $k_M$ complete copies with the actual reversible majority
+and scratch, then measured padding to $L$. The amplified
+error is at most $\exp(-k_M/18)\le C^{-100000}$ on all
+initialized $\noo$ witnesses and on a product $\yes$ trial.
+
+For fixed small height or $w'\le\lceil\log_2 L\rceil$ use
+the C875 decision on the repaired verifier before this last
+amplification. The dimension is bounded by a fixed constant
+or by $2L$. Gate norm errors at most $1/[256(G'+1)]$ give
+product error below $1/200$ by telescoping and acceptance
+error below $1/24$. Rational positive definiteness of half
+the identity minus the approximate initialized effect decides
+the promise by the leading minors. Print the one price-one
+effect $\Id$ for rejection or zero for acceptance, with $Q=1$.
+
+\ifdim\pagetotal>.82\textheight\clearpage\fi
+On the large branch impose all physical guards and use C860
+with the actual local widths and no release. In the notation
+of that calculation, $t=d^{m-1}$, $l=1+\sum_{i<m}\overline\theta_i$
+uses the actual depth averages, $j_0=\lceil\log_2m\rceil$ and
+$a_0=\lfloor409m/2\rfloor$. Use
+\[
+ \begin{aligned}
+ B_1&=2^{a_0-10000j_0},\qquad B_2=2^{a_0-30000j_0},\\
+ B_3&=\min\{2^z:z\ge0\text{ integral},\
+                         2^zB_1B_2\ge nm^{22040}\},\\
+ P_i&=\prod_{j=1}^i B_j,\qquad
+ T_i=\frac{P_i t}{L^2l}.
+ \end{aligned}
+\]
+\ifdim\pagetotal>.78\textheight\clearpage\fi
+\capproof{The native bounds and the printed trials}\nopagebreak[4]
+Every gate, initialization and changed support of the
+repaired word enters the movement and query prices. Use
+the complete first private tests of C478 before C444,
+including both endpoint failure charges. At each of the
+two successors use C482 with the changed last links and
+actual deleted output rows. Write $W_3$ for the resulting
+third total price. The later physical proof gives
+$W_3=\Theta(P_3tl)$ and the whole-space native lower
+$5\eta T_3/8$ on $\noo$.
+
+On $\yes$ start with the actual successful product trial
+above. Take independent copies of each full preceding trial
+and adjoin the clean conditional histories coherently.
+With $\xi_0=\eta/(8m^{5000})$ and $\Delta=m^{-6015}$ the
+first private threshold has tail at most $\exp(-X_1)$,
+$X_1=2B_1\xi_0^2$. A successor requires more than
+$B_i\Delta$ successes. The binary string count and the
+guard $\Delta X_{i-1}\ge2\ln 2$ give
+\[
+          X_i=B_i\Delta X_{i-1}/2,\qquad
+          X_3=\frac{\eta^2P_3}{128m^{22030}} .
+\]
+In detail, at a fixed index a triggering word among the
+$B_i$ complete copies has probability at most
+$\exp(-B_i\Delta X_{i-1})$. There are at most $2^{B_i}$
+words, giving the displayed recursion. Within one copy,
+distinct indices may be correlated. The first output price
+sum is at most $2m^{5004}T_1$ and each further sum grows
+by a factor at most $m^5B_i$ by the measured normalizers.
+Hence the last sum is at most $2m^{5014}T_3$.
+Use $P_3\ge nm^{22040}$ and $\eta\ge1/m$ to get
+$X_3\ge nm^8/128$. The last output prices times $\exp(-X_3)$
+therefore total at most $\eta2^{-n}T_3/1024$ under the
+physical guards.
+The common initial components cancel all previous links
+on that same trial. On an arbitrary input use the early
+threshold bounds and bound the final indices by one at
+the first private stage. The resulting trial costs at most
+$5T_1/2$. Each successor uses a selected fraction bounded
+by the original fraction and the price factor $13/12$.
+This gives at most $(5/2)(13/12)^2T_3<4T_3$ on every input.
+
+Use the measured divisor $Q=W_3/T_3=\Theta((L l)^2)$,
+a fresh exact pin at zero price and one common real rail.
+Approximate every real effect symmetrically within
+$\eps=\eta2^{-n}/(1024Q)$, then print
+$(D_{\rm app}+\eps\Id)/(1+2\eps)$ for each approximation
+$D_{\rm app}$. The norm change is at most $2\eps$ and the
+effects lie in $[0,\Id]$. Indeed the approximation lies
+between $-\eps\Id$ and $(1+\eps)\Id$. Subtracting the
+original effect $H$ from the corrected one gives numerator
+$D_{\rm app}-H+\eps(\Id-2H)$ over $1+2\eps$.
+The rail is common to all terms, so its complexification
+gives the original and conjugate sectors with equal minima.
+The true normalized mean changes by at most $2\eps$ on
+every state. With the same trials this gives
+\[
+ \lmin(\widehat H_{\noo})\ge\frac{\eta}{2Q},\qquad
+ E_{\yes,\trial}\le\frac{\eta2^{-4N}}{64Q},\qquad
+ \lmin(\widehat H)\le\frac5Q
+                       \quad\text{on every input}.
+\]
+The arity is at most $2048$. The two counts of weighted
+rows and sites separately obey
+\[
+           O(P_3tLm^2)=
+           O\left(N^{2+\log_r d}\lceil\log_2(2N)\rceil^{22042}\right).
+\]
+
+\ifdim\pagetotal>.55\textheight\clearpage\fi
+\capproof{The growing saving}\nopagebreak[4]
+Take $N=\Theta(k\log k)$ and a genuinely retained original
+pair of sweeps, with both pruned counts of order at least
+$k$. Allow $O(k/\log_2(2k))$ exterior gates and active
+exterior width, including at least
+$\lceil\log_2(k+1)\rceil^2$ genuinely retained exterior
+names. The two counts after the $101$ copies are still
+$O(k/\log_2(2k))$. Both tests therefore pass eventually.
+The retained exterior names force
+$w'>\lceil\log_2 L\rceil$ and the measured padding makes
+the height diverge. The actual local-width estimate gives
+\[
+ \Omega(N/\log N)\ \le\ L\ \le\ L l
+       =O\left(N/\log N+G'\log_2(2w')\right)
+       =O(N/\log N).
+\]
+To see the upper estimate, C860 measures $L l$ up to
+a constant by $L$ plus the sum of local distinct name
+counts over internal blocks. The fixed number of variable
+pieces each have length $G'$ and width at most $w'$.
+At block lengths $\delta_i=L/r^i\ge G'$ a piece meets at
+most two blocks per depth and contributes
+$O(G'(1+\log_r(L/G')))=O(L)$ over those depths. At
+smaller lengths it meets $O(G'/\delta_i)$ blocks of
+contribution at most $\min(3\delta_i,w')$ each. The
+lengths form a geometric progression, so these contributions
+sum to $O(G'\log_2(2w'))$ per piece. The remaining
+measured padding and fixed majority contribute $O(L)$.
+The fixed number of copies and the constants in these
+bounds are independent of $k$. Here $G'\log_2(2w')=O(k)$
+and the padding uses the original address. Thus the printed
+$Q$ is $\Theta((N/\log N)^2)$. The rejecting minimum has
+order $\log^2 N/N^2$ on these words.
+
+For instance the rational odd-sector mixing contacts of
+C927 can occur in any second permutation, with the required
+order-specific swaps. Additional exterior positions can
+be touched by controlled signs from $B$ after the visits.
+A separate promised computation may exchange its output
+into the measured $B$ with both supports retained.
+The estimate concerns the public replacement and fixed
+enlargement. It supplies neither a general shorter-address
+test nor an extension from a spent physical stop.
+
+The number of forward vectors here depends on the number
+of private pins. With unbounded private initialization,
+both their union of selected sites and their synthesis
+cost could be too large. C929 avoids that dependence when
+the two orders have a small common block description.
+These arguments leave the unrestricted combination of both
+freedoms in C930 open.
+\endgroup

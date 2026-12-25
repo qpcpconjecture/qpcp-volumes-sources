@@ -1,0 +1,572 @@
+% Agents operated from Codex. Analytic statement frozen before numerical controls.
+% Independently reviewed copy; the author's frozen original is preserved.
+% Corrections and audit trail: agent_grouped_conditioning_review/soft_fault_review/.
+% This is an inclusion, not a standalone article. No user name appears here.
+\section{Soft faults, coherent support, and the missing energy decoder}
+\label{sec:xvii-group-soft}
+
+\paragraph{Scope.}
+This section isolates the all-state step that would be needed to turn the
+grouped tensor-network parent of \cite[Sections 8--9]{xvii-bnz} into an
+ordinary-energy soundness theorem.  It proves a decoder-model obstruction,
+two coherent-support extensions, and an explicit conditional decoding
+criterion.  The criterion is not proved with useful constants for the
+actual fault-tolerant BNZ family.  No quantum PCP conclusion follows.
+Independent derivations and control expectations were frozen before the
+dedicated independent checks; the author's original files are preserved.
+
+\subsection{Fixed-support mixtures and coherent unions are different}
+
+For a circuit with a specified valid-input space, write
+$\mathcal F_S$ for the linear space of outputs of arbitrary coherent
+faults confined to one fixed location set $S$.  Two possible targets are
+\[
+ \mathcal M_{\alpha}
+ =\left\{\sum_Sp_S\rho_S:
+       \operatorname{ran}\rho_S\subseteq\mathcal F_S,
+       \sum_Sp_S\operatorname{wt}(S)\leq\alpha\right\},
+ \qquad
+ \mathcal U_{\alpha}
+ =\operatorname{span}_{\operatorname{wt}(S)\leq\alpha}\mathcal F_S.
+\]
+The first permits a classical mixture over supports; the second preserves
+coherence between different supports.  ABN's noisy subspace is of the
+second kind \cite[Definitions 4.1--4.2]{xvii-abn}.  BNZ's distributed
+readout theorem fixes one corrupted edge set $\mathcal E$ throughout its
+coherent sum \cite[Equation (66), Theorem 7.17]{xvii-bnz}.
+
+\begin{proposition}[An exact obstruction to an output-faithful mixture decoder]
+\label{prop:xvii-group-w-mixture}
+Let
+\[
+ K_N=\frac1N\sum_{j=1}^N |1\rangle\langle1|_j,
+ \qquad
+ |W_N\rangle=\frac1{\sqrt N}\sum_{j=1}^N|1_j\rangle,
+ \qquad
+ \mathcal F_S=\mathcal H_S\otimes|0\rangle_{S^c}.
+\]
+Then $\langle W_N,K_NW_N\rangle=1/N$.  For every mixture
+$\sigma=\sum_Sp_S\sigma_S$ with
+$\operatorname{ran}\sigma_S\subseteq\mathcal F_S$,
+\[
+ \langle W_N|\sigma|W_N\rangle
+       \leq\sum_Sp_S\frac{|S|}{N}.
+\]
+Consequently, if $\frac12\|\sigma-|W_N\rangle\langle W_N|\|_1\leq t$,
+then the expected fault fraction is at least $1-t$.
+In particular, no uniform output-faithful decoder into fixed-support
+mixtures can charge expected fault fraction $O(\operatorname{Tr}K_N\rho)$
+for all states, even for a commuting, depth-zero initialization parent.
+\end{proposition}
+
+\begin{proof}
+The projection of $W_N$ into $\mathcal F_S$ has squared norm $|S|/N$.
+This is the largest possible expectation of
+$|W_N\rangle\langle W_N|$ on a density matrix supported in
+$\mathcal F_S$.  Sum over $S$ and use the two-outcome measurement
+$\{|W_N\rangle\langle W_N|,I-|W_N\rangle\langle W_N|\}$ to compare
+the overlap with trace distance.
+\end{proof}
+
+This proposition does not rule out a coherent-support decoder:
+$W_N\in\mathcal U_{1/N}$.  It also does not rule out a decoder that only
+preserves one specified diagonal readout statistic.  It rules out the
+stronger, frequently implicit requirement of preserving the full output
+state while selecting a small classical support.
+
+\begin{lemma}[Hard support extends; an expectation bound need not]
+\label{lem:xvii-group-hard-support}
+Let $P$ be a projector and $\mathcal F_i$ subspaces.  If
+$\mathcal F_i\subseteq\operatorname{ran}P$ for every $i$, then
+$\operatorname{span}_i\mathcal F_i\subseteq\operatorname{ran}P$.
+By contrast, the bounds
+$\langle\psi,B\psi\rangle\geq b$ for unit
+$\psi\in\mathcal F_i$ do not, in general, imply the same bound on their
+linear span.  In a two-dimensional space take
+\[
+ |u_\pm\rangle=\sqrt{1-\epsilon}|r\rangle
+                \mathbin{\pm}\sqrt\epsilon|a\rangle,
+ \qquad B=|r\rangle\langle r|.
+\]
+Each line has rejection $1-\epsilon$, but their span contains the perfectly
+accepting vector $|a\rangle$.
+\end{lemma}
+
+\subsection{A common rejecting subspace in the commuting BNZ case}
+
+Let $B=|V|^{-1}\sum_v\Pi_v$ be the physical vertex OR readout of
+\cite[Definition 6.15]{xvii-bnz}.  Its spectral projectors are diagonal
+in the physical measurement register.  The following statement exposes
+a stronger premise than a separate expectation lower bound for each
+fault support.
+
+\begin{proposition}[Pointwise readout support and coherent edge unions]
+\label{prop:xvii-group-commuting-union}
+Consider the commuting-input protocol of \cite[Section 6]{xvii-bnz}.
+Let $\mathcal E$ be a family of corrupted edge sets satisfying the
+fault-tolerance and HDX sampling hypotheses used there.  For each
+$\mathcal E$, use the enlarged omitted output set from BNZ Definition 6.16,
+\[
+ K'_{\mathcal E}
+ =\mathrm{FL}\bigl(\mathrm{BL}(K_{\mathrm{meas}}\cup K_{\mathrm{data}})\bigr).
+\]
+The retained coordinate at vertex $v$ for a measurement $(i,t)$ must satisfy
+$(i,t)\notin K'_{\mathcal E}$ and $v\notin W_i(\mathcal E)$.
+This enlarged set contains the relevant forward lightcone; merely omitting
+the original exceptional gate sets $L_t$ would not justify that guarantee.
+Suppose the following uniform constants are valid for every
+$\mathcal E\in\mathcal E$: the omitted measurement positions occupy at most
+an $\eta$ fraction of each logical layer, and for every logical measurement
+string $y$ of weight at least $\mu M$, at least a fraction $b$ of vertices
+see a $1$ among their retained coordinates.  Then
+\[
+ \operatorname{span}_{\mathcal E\in\mathcal E}\mathcal F_{\mathcal E}
+ \ \subseteq\
+ \operatorname{ran}\mathbf 1_{[b,1]}(B).
+\]
+Here $\mathcal F_{\mathcal E}$ includes arbitrary coherent Pauli patterns
+and arbitrary input states for that edge set, as in the BNZ theorem.
+
+The deterministic sampling step in the proof of BNZ Lemma 6.9 supplies
+such a uniform $b$ under its stated regime assumptions: it is of order
+$(\mu-\eta)/\lambda$ in the low-gap regime, and an absolute constant in
+the high-gap regime.  These are the original regimes, with their original
+small-corruption requirements, not a single formula asserted outside
+those regimes.
+\end{proposition}
+
+\begin{proof}
+By BNZ Fact 6.5, every computational-basis measurement string appearing
+in the ideal sequential measurement of a commuting Hamiltonian of
+normalized ground energy $\mu$ has at least $\mu M$ ones.
+Proposition 6.10 expands every faulty protocol vector into Pauli
+deviations of encoded ideal outputs.  On each retained measurement
+coordinate its support guarantee forbids the $X$ component of an error,
+including a $Y$ error.  Repetition encoding maps a logical basis string to
+its physical copies.  Thus every physical measurement basis string $z$
+having a nonzero amplitude in a summand agrees with some ideal $y$ on all
+retained coordinates.  Arbitrary $Z$ errors can change amplitudes but
+cannot create an unsupported measurement string.
+
+The sampling premise gives $B(z)\geq b$ for every such $z$.
+Equivalently, writing a summand as $\sum_z|z\rangle|\chi_z\rangle$ with
+all data, discarded, and other records kept in $|\chi_z\rangle$, we have
+\[
+ (\mathbf 1_{[0,b)}(B)\otimes I_{\mathrm{rest}})
+       \sum_z|z\rangle|\chi_z\rangle=0.
+\]
+The record vectors need not be orthogonal.  No recovery map, dephasing,
+or loss of record coherence is used.  This is one and the same annihilating
+projector for every edge set.  Apply Lemma
+\ref{lem:xvii-group-hard-support}.
+\end{proof}
+
+The proposition eliminates a coherence obstruction at the commuting
+readout stage.  It does not convert low-energy parent states into that
+coherent union.  In the noncommuting case the ideal sequential circuit
+can have a nonzero low-weight tail, so the preceding hard-support proof
+does not apply unchanged.
+
+\subsection{An entropy-priced coherent extension at the logical circuit}
+
+\begin{lemma}[Orthogonal ancilla sectors control a coherent union]
+\label{lem:xvii-group-ancilla-entropy}
+Let $U$ be a unitary circuit with an arbitrary witness register and $a$
+input ancillas initialized to $0$.  Let its measured output contain $M$
+bits.  Assume the forward lightcone of any one input ancilla contains at
+most $\beta_f$ measured output bits.  Let $P_{\leq L}$ project onto output
+measurement strings of Hamming weight at most $L$.
+
+Suppose every valid input satisfies
+\[
+ \|P_{\leq L+\beta_ft}U(|\psi\rangle|0^a\rangle)\|^2
+ \leq\varepsilon.
+\]
+Define
+\[
+ \mathcal A_t=\mathcal H_{\mathrm{wit}}\otimes
+       \operatorname{span}\{|z\rangle:|z|\leq t\},
+ \qquad N(a,t)=\sum_{j=0}^{\lfloor t\rfloor}\binom aj.
+\]
+Then
+\[
+ \|P_{\leq L}\Pi_{U\mathcal A_t}\|^2
+          \leq\min\{1,N(a,t)\varepsilon\}.
+\]
+\end{lemma}
+
+\begin{proof}
+For a fixed string $z$ of weight at most $t$, the inputs
+$|\psi\rangle|z\rangle$ and $|\psi\rangle|0^a\rangle$ have the same
+marginal outside $\operatorname{supp}z$.  Their output distributions
+agree outside a set of at most $\beta_ft$ measurement bits.  Therefore
+the former's probability of total weight at most $L$ is at most the
+latter's probability of weight at most $L+\beta_ft$, hence at most
+$\varepsilon$.
+
+Every unit vector of $U\mathcal A_t$ has a unique expansion
+$\sum_{|z|\leq t}U(|\psi_z\rangle|z\rangle)$ with
+$\sum_z\|\psi_z\|^2=1$.  The triangle inequality followed by
+Cauchy--Schwarz gives
+\[
+ \left\|\sum_zP_{\leq L}U(|\psi_z\rangle|z\rangle)\right\|^2
+ \leq\varepsilon\left(\sum_z\|\psi_z\|\right)^2
+ \leq\varepsilon N(a,t).
+\]
+The orthogonality is at the input to $U$; no condition number for a
+nonorthogonal collection of faulty outputs is assumed.
+\end{proof}
+
+\begin{corollary}[Logical coherent faults with varying supports]
+\label{cor:xvii-group-logical-union}
+In the constant-depth logical circuit of BNZ, let $\mathcal U_q$ be the
+span of all outputs obtained with at most $q$ faulty gate locations,
+where the support may vary between summands.  If $\beta_b$ bounds the
+number of input ancillas in the backward lightcone of one gate, then
+BNZ Lemma A.8 gives
+\[
+ \mathcal U_q\subseteq U\mathcal A_{\beta_bq}.
+\]
+Consequently Lemma \ref{lem:xvii-group-ancilla-entropy} applies to this
+entire union.  In particular, with $a=O(M)$, an ideal tail
+$\varepsilon\leq\exp(-c\mu M)$ at threshold $2L=\Theta(\mu M)$
+remains at most $\exp(-c\mu M/2)$ provided
+\[
+ \beta_f\beta_bq\leq L,
+ \qquad
+ \log N(a,\beta_bq)\leq c\mu M/2.
+\]
+A sufficient asymptotic choice is
+$q/M\leq c'\mu/\log(e/\mu)$ for a sufficiently small constant $c'>0$.
+The constants depend on the logical gate/lightcone bounds.
+\end{corollary}
+
+This is a logical-circuit extension of the robust detectability argument,
+using \cite[Lemma A.8 and the ideal case of Lemma A.9]{xvii-bnz}.
+It does not yet establish a coherent-union version of BNZ's distributed
+noisy-repetition theorem: the exceptional cliques, encoded records, and
+terminal filtering in that theorem still require a common operator
+argument.  A bare union bound over nonorthogonal faulty subspaces would
+not justify the corollary; the input-ancilla decomposition does.
+
+\subsection{An all-state sufficient criterion for the grouped decoder}
+
+For this subsection assume a complete causal resource dilation and
+covariant inverse-filter closure.  Every term must include all filters
+intersecting its raw resource projector, or the omitted filters must
+preserve that projector's image.  This premise is stated explicitly
+because the abbreviated inverse-factor lists in the displayed grouped
+terms cannot by themselves substitute for the closure check.
+
+Let $g$ index the nonempty disjoint Bell groups, of sizes $s_g\geq1$,
+and assume $0<\delta_g\leq1$, hence $0<\epsilon_g\leq1$.
+Empty groups are omitted.  Put
+\[
+ Q_g=|0_g\rangle\langle0_g|+\epsilon_g
+                  (I-|0_g\rangle\langle0_g|),\qquad
+ \epsilon_g=\frac{\delta_g}{\sqrt{4^{s_g}-1}},\qquad
+ |\phi_g\rangle=
+ \frac{|0_g\rangle+\epsilon_g\sum_{f\ne0}|f\rangle}
+      {\sqrt{1+\delta_g^2}}.
+\]
+Here $|0_g\rangle$ is the all-good Bell label.  Under the Bell-label
+identification define
+\[
+ V=\sum_F|F\rangle\langle F|\otimes U_F.
+\]
+Each $U_F$ is the unitary extension of the faulty causal circuit on the
+witness and all initialization-input registers: an ancilla initialized
+later is held untouched until its introduction, and all discarded physical
+outputs are retained.  Thus $V$ maps reference inputs to physical histories,
+and $V^\dagger$ rotates the honest causal parent space to
+\[
+ \bigotimes_g|\phi_g\rangle\ \otimes\
+ |0\rangle_{\mathrm{initialized}}\ \otimes\
+ \mathcal H_{\mathrm{witness}}.
+\]
+The initializations in BNZ Equation (109) are explicitly $|0\rangle$.
+For a different pure reference initialization, first choose a fixed basis
+that sends that reference to $0$; arbitrary witness inputs are never pinned.
+Set $G_g=I-|\phi_g\rangle\langle\phi_g|$, and let $A_v$ be the
+projector onto the complement of the valid initialization block at vertex
+$v$.  These are mutually commuting projectors on distinct rotated registers.
+
+Use BNZ-normalized weights
+$a_v=1/(2|V|)$ for vertex groups and $a_e=1/(2|E|)$ for edge groups,
+omitting empty groups.  Put
+\[
+ L=\sum_ga_gG_g+\sum_va_vA_v,
+ \quad
+ F=\sum_ga_g(I-|0_g\rangle\langle0_g|)+\sum_va_vA_v,
+ \quad
+ \nu=\sum_ga_g\frac{\delta_g^2}{1+\delta_g^2}.
+\]
+The operator $F$ counts a weighted union of Bell-fault groups and wrong
+initialization blocks; counting the two kinds separately only
+overestimates the physical corrupted-vertex union.  A basis vector with
+$F$-weight at most $\alpha$ therefore has corrupted-vertex fraction
+$\beta_v\leq2\alpha$ and transmission-edge fraction
+$\beta_e\leq2\alpha$ in BNZ Definition 8.2.
+
+To apply the edge-only terminology of Section 6, use BNZ Definition 3.21,
+which also charges a local vertex fault to all its incident edges.
+Under the regularity and unweighting assumptions of BNZ Section 9, the
+support conversion has edge density at most $2\beta_v+\beta_e/c$, where
+$c>0$ is the unweighting code's constant decoding radius.  Hence
+$(4+2/c)\alpha$ is a sufficient bound here.  The Section 6 corruption
+and sampling hypotheses must hold at this converted budget.  This
+bookkeeping is separate from proving the operator comparison below.
+
+\begin{proposition}[Reference comparison implies a coherent decoder]
+\label{prop:xvii-group-reference-decoder}
+Let $K$ be the normalized preterminal parent.  Suppose the all-state
+operator inequality
+\[
+ L\ \preceq\ C V^\dagger K V
+ \tag{\ensuremath{\star}}\label{eq:xvii-group-reference-comparison}
+\]
+holds.  For every physical density matrix $\rho$ of parent energy
+$E=\operatorname{Tr}K\rho$ and every $\alpha>0$, there is a normalized
+state supported in the coherent faulty-execution subspace of weighted
+fault budget $\alpha$ whose output is within trace distance
+\[
+ \min\left\{1,\sqrt{\frac{2\nu+2CE}{\alpha}}\right\}
+\]
+of $\rho$'s output.  The guarantee is for every $\rho$ and requires no
+assumption that $\rho$ already describes an execution.
+\end{proposition}
+
+\begin{proof}
+For any two unit vectors $u,v$ and any orthogonal projector $P$ with
+$\|Pv\|^2=p$, decomposition along $v$ gives
+\[
+ P\preceq2pI+2(I-|v\rangle\langle v|).
+\]
+Apply this with $P=I-|0_g\rangle\langle0_g|$ and $v=\phi_g$ to obtain
+$F\preceq2\nu I+2L$.  Hence in the rotated state
+$V^\dagger\rho V$, the spectral projector
+$T_{>\alpha}=\mathbf1_{(\alpha,\infty)}(F)$ has weight at most
+$(2\nu+2CE)/\alpha$.
+When the complementary projection has nonzero weight, project a
+purification onto it and normalize.  The resulting state's trace distance
+is at most the square root of the discarded weight; the same holds after
+applying $V$ and tracing out records.  If the projection has zero weight,
+the bound is the trivial value one; choose any normalized zero-fault
+reference state in the nonempty complementary subspace instead.  Expansion in the joint Bell-label and ancilla
+computational basis shows that every retained vector is a coherent sum
+of faulty executions within the stated weighted budget.  This keeps
+coherence across differing initialization supports; it does not perform
+the forbidden rounding of Proposition \ref{prop:xvii-group-w-mixture}.
+\end{proof}
+
+\begin{corollary}[Conditional ordinary-energy lower bound]
+\label{cor:xvii-group-energy-if-reference}
+Suppose every normalized output in the coherent fault-budget-$\alpha$
+subspace has rejection at least $b$ for a readout $0\preceq B\preceq I$,
+and $\nu\leq\alpha b^2/16$.  If
+\eqref{eq:xvii-group-reference-comparison} holds, then for
+$H_\theta=\theta K+(1-\theta)B$,
+\[
+ \lambda_{\min}(H_\theta)\geq
+ \min\left\{\frac{\theta\alpha b^2}{16C},
+                  \frac{(1-\theta)b}{2}\right\}.
+\]
+\end{corollary}
+
+\begin{proof}
+If the parent energy exceeds $\alpha b^2/(16C)$, the first alternative
+holds.  Otherwise the preceding decoder gives trace distance at most
+$b/2$, so the readout energy is at least $b/2$.
+\end{proof}
+
+Equation \eqref{eq:xvii-group-reference-comparison}, with controlled
+$C$, is the missing ordinary-energy bridge.  Honest-state normalization
+does not prove it.  If the exact kernel condition
+$\ker(V^\dagger K V)\subseteq\ker L$ also holds, a spectral gap $\gamma$
+gives the comparison with
+$C\leq\|L\|/\gamma\leq3/(2\gamma)$.  Covariant closure and joint coverage
+of all raw initialization and Choi resources give the required honest
+kernel.  A positive gap with an unchecked initialization block would not
+suffice.  This fallback is useful only when an explicit adequate gap has
+been established for the actual normalized parent.
+
+\begin{lemma}[An explicit but generally unusable global comparison]
+\label{lem:xvii-group-global-comparison}
+Let $C_a$ be commuting raw resource projectors, let
+$K_0=\sum_aw_a(I-C_a)$ have ground projector $P_0$ and gap $\gamma_0$,
+and let $T$ be invertible.  Define the fully covariant support parent
+\[
+ K_T=\sum_aw_a(I-\Pi_{T\operatorname{im}C_a}).
+\]
+Then
+\[
+ K_T\succeq
+ \frac{\gamma_0}{\kappa(T)^2}
+       (I-\Pi_{T\operatorname{im}P_0}).
+\]
+When the raw projectors are products of the disjoint initialization and
+Choi resource projectors and jointly cover them,
+$\gamma_0\geq\min_aw_a$.  Before the terminal filter,
+$T=\prod_gQ_g$ gives
+\[
+ \kappa(T)^2=\prod_g\epsilon_g^{-2}
+   =\prod_g\frac{4^{s_g}-1}{\delta_g^2}.
+\]
+This is a completely explicit all-state bound, but normally exponential
+in the total resource size; it does not yield the desired gap.
+\end{lemma}
+
+\begin{proof}
+For any vector $x$,
+\[
+ \operatorname{dist}(x,T\operatorname{im}C_a)^2
+ \geq\sigma_{\min}(T)^2
+       \operatorname{dist}(T^{-1}x,\operatorname{im}C_a)^2.
+\]
+Sum with weights, apply the raw gap, and use
+$\operatorname{dist}(x,T\operatorname{im}P_0)
+ \leq\|T\|\operatorname{dist}(T^{-1}x,\operatorname{im}P_0)$.
+For commuting raw projectors, each nonzero joint syndrome violates at
+least one term of weight at least $\min_aw_a$.
+\end{proof}
+
+\subsection{Why direct unfiltering is not a low-fault channel}
+
+The honest causal resource isometry has the form
+\[
+ W=2^{-S}\sum_F|\Phi_F\rangle U_F,
+ \qquad U_F^\dagger U_F=I,
+ \qquad S=\sum_gs_g.
+\]
+For the grouped diagonal $Q=\prod_gQ_g$,
+\[
+ W^\dagger Q^2W=cI,
+ \qquad c=4^{-S}\prod_g(1+\delta_g^2).
+\]
+Thus $J=QW/\sqrt c$ is an exact isometry; there is no witness-dependent
+condition number in honest preterminal normalization.
+
+The maximal scalar multiple of $Q^{-1}$ that is a contraction is
+$R=\sigma_{\min}(Q)Q^{-1}$.  Its success probability even on an honest
+zero-parent-energy vector $J|\xi\rangle$ is
+\[
+ p_{\mathrm{unfilter}}
+ =\frac{\sigma_{\min}(Q)^2}{c}
+ =\prod_g
+   \frac{4^{s_g}\delta_g^2}
+        {(4^{s_g}-1)(1+\delta_g^2)}.
+\]
+For small fixed group fault amplitudes this is exponentially small in
+the number of groups.  Consequently, a CPTP procedure that unfilters,
+measures the commuting raw syndromes on success, and labels failure as
+arbitrary corruption has order-one fault cost even at zero parent
+energy.  This calculation rejects that particular channel construction;
+it does not rule out a different recovery channel or the rotated
+coherent decoder above.
+
+\subsection{Actual terminal direction and parameter budgets}
+
+BNZ uses
+\[
+ A_\eta=\sqrt\eta|0\rangle\langle0|
+       +\sqrt{1-\eta}|1\rangle\langle1|,
+ \qquad 0<\eta\leq\tfrac12.
+\]
+It favors $1$, the rejecting value in the OR readout.  It is not a
+zero-favoring postselection.  On $M_{\mathrm{out}}$ measured bits,
+\[
+ \kappa(A_\eta^{\otimes M_{\mathrm{out}}})^2
+ =\left(\frac{1-\eta}{\eta}\right)^{M_{\mathrm{out}}}.
+\]
+Writing $\eta=1/2-a$, its logarithm is
+$M_{\mathrm{out}}\log((1+2a)/(1-2a))=4aM_{\mathrm{out}}+O(a^3M_{\mathrm{out}})$.
+Therefore ``arbitrarily close to $1/2$'' as a fixed constant is not a
+polynomial global conditioning guarantee.  Such a guarantee requires
+$aM_{\mathrm{out}}=O(\log N)$ when $a=o(1)$.
+For a covariantly terminal-filtered parent one may always use Lemma
+\ref{lem:xvii-group-global-comparison} with $T=AQ$; this only worsens
+the already inadequate explicit global estimate.
+
+The direction of $A_\eta$ alone does not imply that arbitrary near-ground
+states have improved rejection after its application: their
+normalization, correlations with discarded records, and the relation
+between the physical low-energy state and a prefiltered execution all
+need control.  The actual diagonal $A_\eta$ commutes with $B$ and therefore
+preserves its common rejecting spectral subspace exactly.  A general
+invertible $A$ only transports an inclusion $\mathcal F\subseteq\mathcal S$
+to $A\mathcal F\subseteq A\mathcal S$; it need not preserve the original
+subspace.  A small approximation error can be amplified in either case.
+
+For ordinary per-wire ABN filters, the published spectral estimate is
+\[
+ \gamma_{\mathrm{ABN}}
+ \geq\frac1{\operatorname{poly}(nD_{\mathrm{phys}})}
+       \prod_{\ell=0}^{D_{\mathrm{phys}}}
+            \delta_\ell^{8k_\ell}.
+\]
+Here $k_\ell$ is the gate locality in layer $\ell$, not an extra factor
+of $\ell$ in the exponent \cite[Theorem 4.16]{xvii-abn}.
+Constant per-wire injectivity, bounded gate locality, and
+$D_{\mathrm{phys}}=O(\log N)$ therefore suffice for an inverse-polynomial
+propagation gap.  By contrast, ABN's direct general-soundness Theorem 4.3
+assumes $\delta=O(D_{\mathrm{phys}}^{-0.51})$ and works at energy density
+$\delta^{200D_{\mathrm{phys}}}/(D_{\mathrm{phys}}+1)$.
+
+Three substitutions must be kept distinct.
+\begin{enumerate}
+\item A constant BNZ \emph{group} parameter $\delta_g$ still has smallest
+filter eigenvalue
+$\epsilon_g=\delta_g/\sqrt{4^{s_g}-1}$, so
+$\log(1/\epsilon_g)=\Theta(s_g)+\log(1/\delta_g)$.
+The per-wire ABN theorem is not a theorem about these joint group
+filters.
+\item Replacing the grouped filters by independent per-wire filters is
+a different construction.  If a group has $s$ opportunities with
+independent fault probability $p$, its probability of having any fault
+is $1-(1-p)^s$.  Keeping this bounded by a fixed number below one
+requires $p=O(1/s)$ for large $s$, or per-wire injectivity
+$O(s^{-1/2})$.  With $s=\operatorname{polylog}N$ and physical depth of
+order $\log N$, the standard ABN gap estimate can deteriorate to
+$N^{-O(\log\log N)}$.  A stochastic fault-tolerance theorem that avoids
+declaring an entire edge/vertex bad after its first fault would be an
+additional premise.
+\item Actual BNZ routing has $O(\log n)$ communication rounds, while
+the published bound on per-vertex work is
+$m=(1/\lambda)^{O(d^2)}\operatorname{polylog}n$.
+Local MPC, encoding, decoding, and coherent classical subroutines are
+specified with polynomial size; the paper does not provide the
+bounded-gate physical-depth $O(\log n)$ estimate needed for the first
+substitution.  The physical depth is the longest causal elapsed time,
+not the number of high-level logical measurement layers and not just
+the routing-round count.
+\end{enumerate}
+
+Moreover, BNZ Proposition 8.6 uses sufficiently small parameters
+\[
+ \delta_{\mathrm{vertex}},\delta_{\mathrm{edge}}
+ \leq\exp\!\left[-\operatorname{poly}
+       \left(\frac m\varepsilon,\log|V|\right)
+       \log(1/\eta)\right],
+\]
+together with a relation between their logarithms and $|E|/|V|$.
+One explicit sufficient condition in its proof is
+$\log(1/\delta_g)\geq200\log(1/\eta)m/\alpha$.
+These are sufficient conditions of that proof, not a necessity theorem
+for all possible soundness analyses.  In the high-gap version, choosing
+$\gamma=\Theta(1)$ and
+$\eta=1/2-\Theta(\varepsilon_0/\delta_{\mathrm{code}})$ relaxes terminal
+postselection, but does not supply a constant group injectivity or an
+all-state decoding bound.
+
+\paragraph{Remaining mathematical obligation.}
+The strongest concrete target from this section is
+\eqref{eq:xvii-group-reference-comparison}, or a direct weighted tail
+inequality strong enough to replace it, proved for the actual grouped
+parent with its incidence closure and normalized weights.  In the
+commuting-input case, Proposition
+\ref{prop:xvii-group-commuting-union} can then consume coherent fault
+unions without a mixture-rounding step.  In the noncommuting case,
+Corollary \ref{cor:xvii-group-logical-union} resolves that issue only at
+the logical circuit; the distributed noisy readout and friendly filter
+still need a common coherent-support estimate.  None of these missing
+estimates follows from the exact honest-state isometry alone.

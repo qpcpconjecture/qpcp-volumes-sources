@@ -1,0 +1,93 @@
+\chapterx{Quantum packets}{Repeated packets with both initialized and unknown inputs}
+
+\pin{C923 \quad Symmetry of a purified witness}
+
+Can a return act on several qubits of each packet, possibly entangling them, when only some of those qubits are initialized? There is a way to do this without computing a decomposition into irreducible representations. Make a symmetric representation of \emph{pairs} of packets and enforce its total occupation coherently. Symmetry is justified by the complete action of a visit, including the controls.
+
+\subsection{The public input test}
+
+Use disjoint families indexed by $t$. Family $t$ has $k_t$ packets of $q_t\ge1$ qubits, with $d_t=2^{q_t}$ at most a fixed power of $N$. The same subset in each packet of a family is initialized to zero. All other packet positions are unrestricted witness positions. The measured bit is exterior. One can move a packet containing a measured position to the exterior, paying its full cost and reducing the family size by one before applying the test.
+
+There are $g_t$ collective operations on a family. Each applies an identical unitary to the same bounded subset of every packet, in arbitrary packet order. A common exterior bit can choose two alternatives coherently in the same control basis. Within a collective operation it does not change in this basis. Other gates are arbitrary exterior gates. Charge the actual conditioned branch decompositions with at most three private positions per elementary action, including every component of a larger fixed-catalogue gate. Check the original chronology, allowing only verified commutations. In particular a repeated circuit may run packet by packet inside a visit if the exterior controls are all unchanged in their common basis and different packets have no data dependencies. At each fixed exterior basis word their gates on different packets commute. This proves the reordering by elementary gate index on superpositions as well.
+
+With $K$ the original number of private bits and $G_{\rm ext}$ the exterior gate count, use
+\[
+ D=1+G_{\rm ext}+\sum_t d_t^2(1+g_t),\qquad
+ b=\big\lceil\log_2\big(10^8(D+N+K+2)^3\big)\big\rceil+4 .
+\]
+
+\begin{theorem}[Packet compression]\label{thm:packets}
+For every admitted description the unrepeated verifier has initialized optimum within $1/100$ of the original. It uses $O(Db^3)$ gates of arity at most three and $O(w_{\rm ext}+Db^2)$ bits, including all witness bits, tests and workspace. Its tables have uniform polynomial precision access. The promise restoration of Theorem~\ref{thm:sweep} applies at the same orders.
+\end{theorem}
+
+\subsection{Why a symmetric space is sufficient}
+
+Fix one family, abbreviating $d_t,k_t$ by $d,k$. Let $H$ be a single packet space and $H_0$ its input subspace. Use a copy $H'$ in the computational basis. The ideal private space and the legal input are
+\[
+            \Sym^k(H\otimes H'),\qquad
+            \Sym^k(H_0\otimes H').
+\]
+A packet action $U$ acts by the symmetric power of $U\otimes\Id$. An arbitrary witness need have no initial permutation symmetry.
+
+Take any joint state on the original systems including arbitrary exterior references. Average over independent permutations of the packets in each family. Every complete collective operation commutes with these permutations, as do exterior observations. Thus this average has no effect on any exterior experiment at the specified contacts and preserves the input support.
+
+Let $\rho$ be the averaged density. Vectorize $\sqrt\rho$ in the computational basis, using a copy of the full space for its column index. The resulting vector has norm one and marginal $\rho$ on the original legs. It is invariant under the original permutations and their simultaneous conjugates on the copied legs. Indeed each corresponding conjugation leaves the positive square root invariant. The permutation matrices are real. Hence, on pairing each packet with its copy, the vector lies in the required symmetric space of each family independently. Its original legs have the initial restriction. Trace out the exterior copy. This gives an available joint input achieving the desired exterior experiment.
+
+Conversely, any joint state on the restricted symmetric spaces is a state on the original and copied packets. Trace the copied legs out. The remaining state is legal on the original input, with the same exterior statistics since all the extra legs are spectators. This works jointly for all families with entangled exterior controls. The argument proves existence in both directions. No nonlinear purification map on a supplied unknown state is implemented.
+
+\subsection{Operations on the modes}
+
+Introduce $s=d^2$ modes per family, one per pair of computational letters. For each vector of occupations summing to $k$, take the normalized equal sum of all distinct strings with those counts. These vectors form the symmetric tensor basis. The initialized restriction is the requirement that every mode whose original letter violates the initial pattern has number zero. Copied letters are unrestricted.
+
+An elementary operation on $p\le3$ bits of the packet is a direct sum of identical blocks of order $2^p$, indexed by the remaining original and all copied bits. Factor each fixed block into two-letter unitaries and phases by canceling the subdiagonal column by column with plane operations. Zero pairs are skipped. All these fixed tables have algebraic entries. The action of a two-letter unitary on modes $i,j$ is its occupation action on these two modes, with every other mode unchanged. For a real rotation this follows from the raising-operator identity in Theorem~\ref{thm:grid}, now applied to a normalized product in all $s$ coordinates. A phase $\alpha$ on one letter acts by $e^{i\alpha N_i}$.
+
+\boxnote{A common phase $\phi$ of a two-letter block acts by $e^{i\phi(N_i+N_j)}$. Use two number rotations. Replacing it by $e^{ik\phi}$ would give a wrong phase whenever particles occupy other modes.}
+
+An order-eight block takes at most 28 two-letter factors and eight diagonal phases. Even $10^4$ complete number or plane rotations per mode per collective operation cover both alternatives. The exterior control remains coherent throughout. Every operation acts on the oscillator representation of the private packets. None requires a $q_t$-bit physical site.
+
+\subsection{The entrance must erase its individual counts}
+
+Take $M,\Delta,R,Z$ of Theorem~\ref{thm:grid} in each of the $s$ modes. Write $J$ for the joint bin isometry, $B_0$ for the product of the front ends and $\Pi$ for the projection onto total number $k$ with zero in the forbidden modes. Use the same momentum and position flags. Then do the following.
+\begin{enumerate}
+ \item Estimate each oscillator number coherently with a distinct $40b$-bit label.
+ \item Compute one flag requiring ordinary integer total $k$ and zero in each forbidden mode. Include carries, using at least $40b+\lceil\log_2(s+1)\rceil+1$ bits in the total.
+ \item Undo the summation and comparison workspace while retaining the flag. Apply the inverse number estimators to their labels and modes.
+\end{enumerate}
+Keep every system. In the ideal low subspace the individual labels return to zero. Reading or leaving an uncontrolled copy of them would dephase legal superpositions of different occupations at the same total number. The flag alone is constant there.
+
+\notehead{All-input estimate}
+Here $s\le D\le2^{b/3}$, $k\le 2^{b/3}$ and $b\ge30$. For a vector of norm at most one and total number less than $Z$, the sum of squared coordinate moments is at most $2Z+s$. On the restricted input it is at most $2k+s$. Apply the one-variable estimates of Theorem~\ref{thm:grid} with every other variable a spectator and telescope over the coordinates. The projection cost on $P_{<Z}$ is at most $20s\Delta\sqrt Z$. On $\Pi$ use $20s\Delta\sqrt{k+s}$. Taking adjoints of the low-input disturbance bound gives
+\[
+ \norm{\Pi J(B_0-\Id)}\le10^4 s\sqrt{k+s}(1/R+\Delta).
+\]
+For arbitrary unit grid input $u$, set $v=B_0u$. Tensor the linear interpolations of the one-variable proof. Every other interpolant is a contraction and commutes with the relevant divided difference. The resulting function $f$ has norm at most one, distance at most $4s\Delta R$ from $Jv$, and derivative and position norms at most $4R$ and $3R$ per variable. Integration by parts as in \eqref{eq:tail} gives
+\[
+ \norm{(\Id-P_{<Z}) Jv}\le 4s\Delta R+8\sqrt s R/\sqrt Z .
+\]
+Thus a spurious occupation congruent to a valid count is controlled on the original, unrestricted grid input.
+
+The complete forward estimation, integer test and inverse estimation use fewer than $10^4 s b$ elementary continuum operations. One such operation, with all other bin projections included, incurs error at most $2^{32}s\Delta\sqrt Z$ on the ideal intermediate states. In fact the sum of first moment norms with the vector norm is at most $5s\sqrt Z$ at complete rotation boundaries. Even doubling it twenty times and using a factor 100 for the mesh error fits the stated bound. The total low-input simulation error is at most $2^{50}bs^2\Delta\sqrt Z$. The ideal number circuit on $P_{<Z}$ computes the true labels since each number is less than $Z$. It returns the labels to zero on inversion. The successful low component is exactly $\Pi$.
+
+Replace the arbitrary $v$ by $J^*P_{<Z}Jv$ in the successful comparison, pay the tail, and use the low-input and disturbance bounds. The total error from the ideal successful map $\Pi J$ with clean labels and flags is at most
+\[
+ \begin{aligned}
+ &10^4s\sqrt{k+s}(1/R+\Delta)+4s\Delta R\\
+ &\hspace{18mm}{}+8\sqrt{s}R/\sqrt Z+2^{50}bs^2\Delta\sqrt Z
+    <2^{-b}.
+ \end{aligned}
+\]
+The input projection error and every legal single rotation error are also below $2^{-b}$. These statements include arbitrary references. The physical inverse estimator is a unitary even away from the ideal inputs.
+
+\subsection{Total cost and two examples}
+
+The sum of the entrance and rotation errors on ideal trajectories is at most $(1+10^4)D\,2^{-b}$. The upper comparison projects only in the proof. The lower uses the bin adjoint of a maximizing legal state, adding at most $D2^{-b}$. Doubling the respective norm errors bounds the probability errors by less than $1/100$. Each entrance uses $O(sb^3)$ gates and $O(sb^2)$ bits including the true sum and comparison, their inverses and the flag. The $O(sb^2)$ gates per collective operation use only fixed local matrices and explicitly computed binary phases. This proves Theorem~\ref{thm:packets}, including all the systems retained in the final verifier.
+
+Take $k$ packets and $q=\max(2,\lfloor(\log_2 k)/8\rfloor)$, with two visits and $g=O(q)$ elementary operations touching every position. For example, on the one branch use additions between adjacent packet bits and a non-Clifford single-site rotation on each bit. The second visit can use any packet permutation. The initialization pattern is the same across packets, with no product requirement on the other positions. Keep a polynomial in $\log k$ exterior gates and at least $\lceil\log_2(k+1)\rceil^2$ separate exterior names on the scan. The promised and coherent variants of the preceding example both work, with the genuine controlled gates charged. Then
+\[
+ N=\Theta(kq\log(kq)),\qquad
+ D=O(k^{1/4}\log k+\poly(\log k)).
+\]
+The verifier size is smaller than the two original counts eventually. The long construction gives $Q=\Theta(N^2/\log^2 N)$. For $q=\max(2,\lfloor\log_2\log_2(k+2)\rfloor)$ both new counts are polynomial in $\log N$, while the retained exterior positions keep the width above the short trigger. The short construction and the fixed wider transition described below apply. In both examples the private bit count is $\Theta(N/\log N)$. These are examples of admission, with no hardness claim for the displayed syntax.
+
+An arbitrary change of the bus between packet contacts can destroy permutation symmetry. It can also make two regrouped products different as unitaries. The next test handles one form of changing bus by a different certificate.
+

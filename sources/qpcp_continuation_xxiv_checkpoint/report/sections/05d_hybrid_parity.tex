@@ -1,0 +1,242 @@
+\subsection{A hybrid parity compiler with exact ground-energy retention}
+\label{subsec:hybrid-parity}
+
+A restricted positive construction can reduce the support of growing
+classical parity controls while leaving genuinely noncommuting quantum
+coefficients intact. Its full-space soundness needs the emitted parent:
+invalid control words can otherwise erase the readout's source floor.
+The construction retains the quantum support and requires all logical
+controls to be diagonal in one common basis.
+
+\begin{theorem}[Three-copy hybrid parity compiler]
+\label{thm:hybrid-parity}
+Let $s\ge1$, $L=2^s$, and let $C$ be $s$ logical control qubits with
+an arbitrary quantum register $Q$. Suppose
+\begin{equation}
+ H_{\rm src}=\frac1m\sum_{i=1}^m h_i,\qquad
+ h_i=\sum_{c\in\mathbb F_2^s}\proj c_C\otimes h_i^{a_i\cdot c},
+ \label{eq:hybrid-source}
+\end{equation}
+where $a_i\in\mathbb F_2^s$, and both positive contractions
+$h_i^0,h_i^1$ are supported on the same quantum set $S_i$,
+$|S_i|\le k$. These quantum terms need not commute. Let their declared
+quantum occurrence be at most $\Delta$. Assume that each parity label
+is used at most $L$ times, and $m\ge\alpha L^2$ for a fixed
+$0<\alpha\le1$.
+
+There is an explicit uniform positive-contraction Hamiltonian
+$H_{\rm out}$ with locality at most $\max(3,k+1)$, occurrence at most
+$\max(\Delta,25)$, an honest isometry $J$, and a common CPTP decoder
+$\mathcal D$ satisfying
+\begin{align}
+ H_{\rm out}&\succeq\frac mW\mathcal D^*(H_{\rm src}),
+ &J^*H_{\rm out}J&=\frac mW H_{\rm src},
+ \label{eq:hybrid-main-comparison}\\
+ \E(H_{\rm out})&=\frac mW\E(H_{\rm src}),
+ &\mathcal D(J\rho J^*)&=\rho.
+ \label{eq:hybrid-exact-ground}
+\end{align}
+Here the literal mass and its bound are
+\begin{equation}
+ W=m+L^2+3E_{\rm eq}\le25m+73L^2,
+ \qquad \frac mW\ge\frac1{25+73/\alpha}.
+ \label{eq:hybrid-mass}
+\end{equation}
+There are at most $2(3L^2+m)$ copied-control qubits in addition to $Q$.
+Every emitted term is a projector if both branch effects are projectors.
+All statements hold with arbitrary references. The dense case
+$m=L^2$ has conservative retention $1/98$.
+\end{theorem}
+
+\begin{proof}
+For $c\in\mathbb F_2^s$ write $f_c(a)=a\cdot c$ for its Hadamard
+word. On an $L$-bit word $y$, use all $L^2$ ordered parity tests
+$y_a+y_b+y_{a+b}=0$. Denote their violation count by $V_{\rm B}(y)$.
+The exact Fourier charging inequality is
+\begin{equation}
+ L\,d(y,\{f_c\})\le V_{\rm B}(y).
+ \label{eq:hybrid-fourier}
+\end{equation}
+Indeed, for $g(a)=(-1)^{y_a}$ and normalized Fourier coefficients,
+\[
+ 1-\frac{2V_{\rm B}(y)}{L^2}=\sum_c\widehat g(c)^3,
+ \qquad \sum_c\widehat g(c)^2=1.
+\]
+Writing $u=\max_c\widehat g(c)$ gives
+$\sum_c\widehat g(c)^3\le u$. The closest character has distance
+$L(1-u)/2$, proving~\eqref{eq:hybrid-fourier} at every violation
+density. The zero coordinate and coincident labels are included, so
+no unchecked affine offset is introduced.
+
+Allocate a distinct physical control-copy qubit to each literal slot
+of every parity test and to every quantum readout. Even coincident
+labels within one test use different copies. A parity label $a$ has
+$N_a=3L+n_a$ assigned slots, where $n_a\le L$ is its readout count.
+Pad this block to $N'_a=t_a^2$, $t_a=\lceil\sqrt{N_a}\rceil$.
+Since $N_a\ge6$, $N'_a\le2N_a$, and therefore
+\begin{equation}
+ C':=\sum_aN'_a\le2(3L^2+m).
+ \label{eq:hybrid-copy-count}
+\end{equation}
+On each $t_a\times t_a$ block use the degree-eight
+Margulis--Gabber--Galil multigraph. Its forward edge occurrences are
+\[
+ (x,y)\mapsto(x+2y,y),\ (x+2y+1,y),\
+ (x,y+2x),\ (x,y+2x+1)
+\]
+modulo $t_a$. Keep parallel edge occurrences and omit self-loop
+operators, which would be zero. Let $E_{\rm eq}\le4C'$ be the actual
+number of remaining edge occurrences.
+
+The external graph dependency is the explicit construction and the
+printed adjacency estimate $\lambda_2\le73/10$ in the institutional
+Hoory--Linial--Wigderson treatment~\cite{hlw}. This weaker displayed
+estimate already suffices; no sharper graph constant is needed here.
+For a set $A$ of size at most half a block, apply $8I-\mathrm{Adj}$
+to the centered indicator. Its quadratic form is the number of
+crossing edge occurrences, and its squared norm is
+$|A|(1-|A|/N'_a)$. Hence
+\begin{equation}
+ |\partial A|\ge\frac{8-73/10}{2}|A|
+ =\frac7{20}|A|>\frac13|A|.
+ \label{eq:hybrid-expansion}
+\end{equation}
+Deleting loops changes no cut. In particular every equality block is
+connected. Emit one three-qubit parity-rejection projector per ordered
+test and \emph{three literal copies} of each nonzero equality projector
+$(I-Z_uZ_v)/2$. The equality repetitions are counted separately in $W$.
+All these parent terms commute, and their common kernel is spanned by
+words $\operatorname{Enc}(c)$ that repeat $f_c(a)$ throughout block $a$.
+The original logical controls are replaced by this encoding; they are
+not left as unchecked extra qubits.
+
+Readout $i$ uses its assigned copy $z_i$ and its unchanged quantum set:
+\begin{equation}
+ B_i=\proj0_{z_i}\otimes h_i^0+\proj1_{z_i}\otimes h_i^1.
+ \label{eq:hybrid-readout}
+\end{equation}
+The honest map $J(\ket c\ket\psi)=\ket{\operatorname{Enc}(c)}\ket\psi$
+is a linear CNOT encoding and preserves coherent control--data--reference
+states. It makes every parent zero and reproduces each source atom.
+
+For soundness, round an arbitrary physical copied word $y$ to its
+block-majority word $\mu(y)$, breaking ties to zero, and choose the
+lexicographically first nearest Hadamard label $c^*(y)$. Put
+$e(y)=y+\operatorname{Enc}(c^*(y))$. The map
+\begin{equation}
+ V_{\rm dec}\ket y=\ket{c^*(y)}\ket{e(y)}
+ \label{eq:hybrid-coherent-decoder}
+\end{equation}
+is an isometry because its outputs reconstruct $y$. Applying it,
+retaining $Q$ and tracing the error register defines $\mathcal D$.
+Majorities, a length-$L$ Walsh transform and deterministic tie-breaking
+are computable reversibly in polynomial time in the emitted length.
+On a valid codeword, the output is $\ket c\ket0$, so the decoder
+preserves every valid superposition rather than measuring its logical
+label. For the diagonal-control observable~\eqref{eq:hybrid-source},
+$\mathcal D^*(H_{\rm src})$ is block diagonal in $y$, with quantum
+block $H_{\rm src}(c^*(y))$. Injectivity in~\eqref{eq:hybrid-coherent-decoder}
+removes every possible off-diagonal matrix element of this observable.
+
+Let $E_{\rm B},E_{\rm R},E_{\rm P}$ count minority copies assigned to
+parity-test slots, readout slots and padding, respectively, and set
+$E=E_{\rm B}+E_{\rm R}+E_{\rm P}$. These classes are disjoint because
+no physical copy serves two non-equality slots. If $V_{\rm eq}(y)$
+counts violated equality edges before repetition,
+\eqref{eq:hybrid-expansion} gives
+\[
+ E\le\frac{20}{7}V_{\rm eq}(y)\le3V_{\rm eq}(y).
+\]
+Rounding test slots changes at most $E_{\rm B}$ test outcomes. Writing
+$V_{\rm B}^{\rm phys}(y)$ for the emitted parity-test violations,
+\[
+ V_{\rm B}(\mu(y))\le V_{\rm B}^{\rm phys}(y)+E_{\rm B}.
+\]
+A readout can disagree with its decoded branch because its own copy is
+a minority or because its majority parity is wrong. There are at most
+$L$ readouts per parity label. Equation~\eqref{eq:hybrid-fourier} therefore
+yields the decisive charge
+\begin{align}
+ \operatorname{Bad}(y)
+ &\le E_{\rm R}+L\,d(\mu(y),\{f_c\})\notag\\
+ &\le V_{\rm B}^{\rm phys}(y)+E_{\rm B}+E_{\rm R}
+ \le V_{\rm B}^{\rm phys}(y)+E
+ \le V_{\rm B}^{\rm phys}(y)+3V_{\rm eq}(y).
+ \label{eq:hybrid-disjoint-charge}
+\end{align}
+This is where disjoint literal slots improve five equality repetitions
+to three. The right side is exactly the emitted parent energy on $y$.
+
+For a bad readout the actual branch is at least the decoded branch
+minus $I$, since both are positive contractions. Good branches agree.
+No simultaneous quantum eigenbasis is used. Summing gives, on the
+entire $Q$ register for each $y$,
+\[
+ \sum_i B_i(y)+[V_{\rm B}^{\rm phys}(y)+3V_{\rm eq}(y)]I_Q
+ \succeq mH_{\rm src}(c^*(y)).
+\]
+The block inequalities prove the full operator inequality
+in~\eqref{eq:hybrid-main-comparison}. The honest compression is an
+equality. Positivity and unitality of $\mathcal D^*$ give the
+corresponding ground-energy lower bound, and an encoded source ground
+state attains it, proving~\eqref{eq:hybrid-exact-ground}.
+
+Each copy belongs to at most one parity/readout atom and eight equality
+edge slots, each repeated three times, so its occurrence is at most
+$1+3\cdot8=25$. Quantum occurrence remains $\Delta$. The common branch
+support gives locality $k+1$ for~\eqref{eq:hybrid-readout}; separate
+branch bounds without a common $k$-site support would instead give
+$2k+1$. Finally
+\[
+ W=m+L^2+3E_{\rm eq}\le m+L^2+12C'\le25m+73L^2.
+\]
+The load assumptions imply $\alpha L^2\le m\le L^2$, so
+$0<\alpha\le1$ is necessary and the explicitly emitted quadratic
+parity table is polynomial in $m$. This proves all resource bounds.
+\end{proof}
+
+\paragraph{A noncommuting example in which the parent is necessary.}
+Take $s=2$, the three nonzero parity labels, and one quantum data qubit.
+Let $p_0=\proj1$, $p_+=\proj-$ and $p_-=\proj+$. Set
+$h_i^1=p_0$ for all three terms, and
+$(h_1^0,h_2^0,h_3^0)=(p_+,p_-,p_+)$. Valid parity triples have even
+weight. At $000$ their sum has minimum one; at each weight-two triple
+its characteristic polynomial is $\lambda^2-3\lambda+1$. Thus
+\[
+ \E(H_{\rm src})=\frac{3-\sqrt5}{6}>0.
+\]
+The inconsistent readout word $111$ gives three copies of $p_0$ and
+zero readout ground energy. The branches are genuinely noncommuting,
+so the example tests a quantum coefficient family while retaining the
+common classical control basis. The emitted parent supplies the missing
+soundness. Its actual sparse ledger is
+$C'=64$, $E_{\rm eq}=192$, $L=4$, $m=3$, and
+\[
+ W=3+16+3\cdot192=595,
+ \qquad \E(H_{\rm out})=\frac3{595}\E(H_{\rm src}).
+\]
+The dense estimate $1/98$ is not assigned to this sparse instance.
+
+\paragraph{The control-$X$ and quantum-support limits.}
+Flipping logical control $j$ changes $L/2$ parity blocks, each with at
+least $3L$ physical copies. Hence the two encoded words differ on at
+least $3L^2/2$ sites. Any operator supported on fewer copied-control
+sites has zero matrix element between them, whatever its quantum-data
+support. A sum of such local terms cannot compress to a nonzero logical
+$X_j$. A positive local rejection also cannot have zero energy on the
+logical plus superposition but positive energy on the minus
+superposition: its compressed two-dimensional block is diagonal.
+The decoder can recover the phase coherently, but its pullback of
+$X_j$ has large support.
+
+This is a classical-control compiler with arbitrary noncommuting
+quantum coefficients, exact ground-energy retention by a charged
+constant factor, and a genuine parent-dependent soundness proof.
+It leaves $k$ unchanged, has no factor above one, and supplies no
+locality reset for quantum controls or arbitrary amplified hard
+images. It is not a composition theorem for the buffered-gate parent.
+
+\audit{agents/nonstatic_output_hybrid_parity.md;
+agents/hybrid_parity_adversarial_review.md;
+agents/hybrid_parity_three_copy_addendum.md;
+agents/root_hybrid_three_copy_review.md}

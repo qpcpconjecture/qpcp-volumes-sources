@@ -1,0 +1,215 @@
+\section{Full Clifford circuit resources: exact recovery and exact normalization}
+\label{sec:clifford}
+\status{Independent analytic review accepted; finite physical controls inspected}
+
+The new composition theorem applies to a complete circuit of code-preserving
+Clifford gates, not only a single CNOT or one Bell swap. It also determines
+the exact best parent-versus-failure coefficient for one specified balanced
+parent and recovery. That coefficient decreases with the number of resources.
+
+\subsection{Explicit physical construction}
+Fix a real CSS $[[n,k,d]]$ code with $k\ge1$, an actual list of $M\ge1$
+checks of weight at most $w$, and qubit-check incidence at most $\Delta_c$.
+Let $\Sigma\subseteq\F^M$ be the valid syndrome space. Assume a fixed
+minimum-weight correction $E_t$ for each $t\in\Sigma$ obeys
+\begin{equation}
+ \abs{E_t}\le c\abs t,\qquad c=\frac{n}{\sigma M},\qquad \sigma>0.
+ \label{eq:syndrome-testing-assumption}
+\end{equation}
+Tie choices are deterministic. Efficiency of this analytic minimum decoder
+is not needed for emitting the Hamiltonian.
+
+Let a circuit have $s\ge1$ code-block wires and gates $g$ of arity
+$a_g\le a$. Each physical gate acts within one physical coordinate across
+its participating blocks, is Clifford, and preserves the product codespace.
+The gatewise condition is stronger than preservation only by the full
+circuit. Define the number of elementary $n$-Bell-pair resources by
+\[
+ R=s+\sum_g a_g.
+\]
+There are $s$ root Bell resources and one disjoint Choi resource for every
+gate input. Only the root reference halves carry $M$ physical syndrome
+records each. The extraction unitary is
+\[
+ U_{\rm ext}=\sum_{t\in\Sigma}\Pi_t^*\otimes X_C(t).
+\]
+The conjugate notation fixes the vectorization convention; for the real
+CSS checks $\Pi_t^*=\Pi_t$.
+
+Prepare each gate resource by applying its physical gate to its resource
+output halves. Connect output and subsequent input halves by disjoint
+sitewise Bell-basis transforms, keeping their outcome registers as physical
+qubits. Let $V$ denote the disjoint resource preparations and root extraction,
+and $W$ the product of these Bell transforms. Start from
+\begin{equation}
+ H_0=\sum_{\ell=1}^{R}\frac{\alpha_\ell}{n}
+       \sum_{i=1}^{n}(I-\Phi_{\ell,i})
+   +\sum_{j=1}^{s}\frac{\beta_j}{M}
+       \sum_{b=1}^{M}\ket1\bra1_{C_{j,b}},
+ \label{eq:clifford-seed}
+\end{equation}
+where all masses are positive and
+$\sum_\ell\alpha_\ell+\sum_j\beta_j=1$. Emit
+$H=WVH_0V^\dagger W^\dagger$ term by term.
+
+The parent has $2nR+Ms$ qubits and $nR+Ms$ effects. All effects commute,
+are positive contractions, and have a unique common zero state. Their
+locality is at most
+\begin{equation}
+ q=\max\{2(a+1),\,3+\Delta_c,\,w+1\}.
+ \label{eq:clifford-locality}
+\end{equation}
+A gate-resource Bell effect initially touches one input pin and at most
+$a$ output pins after conjugation; the Bell transforms at most double
+that support. A root Bell effect is dressed by at most $\Delta_c$ record
+X operators, and only its output pin enters a Bell transform. A root
+record effect touches its check and that record bit. These are physical
+support counts, not grouped-qudit locality counts.
+
+\subsection{One trace-preserving recovery for all inputs}
+Measure every retained Bell outcome and root record. Compute the usual
+final Clifford Pauli byproduct and undo it. Repair a received record $y$
+to $\widehat y=y+e[y]\in\Sigma$, where $e[y]$ is a fixed minimum leader
+of the coset $y+\Sigma$. For true syndrome $t$ and record error $z$,
+\begin{equation}
+ t+\widehat{t+z}=z+e[z]=:a_z,\qquad \abs{a_z}\le2\abs z.
+ \label{eq:record-translation}
+\end{equation}
+Choose any fixed Pauli frame $F_{\widehat y}$ with that syndrome. Apply
+the conjugate frame to the reference ports and its Clifford transport
+$UF_{\widehat y}U^\dagger$ to the output ports. Finally measure and
+minimum-correct every surviving port's syndrome. All outcomes are kept
+or summed over. Each operation is a complete measurement or a conditional
+unitary, so the channel $\mathcal R$ is CPTP on arbitrary physical inputs.
+
+With $\ket C\!\rangle=\sum_{u,v}C_{v,u}\ket u_A\ket v_O$, one has
+$(X\otimes Y)\ket C\!\rangle=\ket{YCX^T}\!\rangle$. In the Bell
+convention $M_m=X(v)Z(u)$, the correction is $M_m^\dagger$; a Pauli's
+projective class does not license discarding its phase before coherent
+branches are combined. The final reference transpose is likewise retained.
+
+For a complete resource-basis label consisting of output Paulis
+$P_\ell$ and root record errors $z_j$, exact teleportation identities
+give a residual output Pauli
+\begin{equation}
+ Q_{\rm out}=P_{\rm eff}UE_{a_z}^{T}U^\dagger
+ \label{eq:clifford-residual}
+\end{equation}
+up to the actual branch scalar. Its syndrome, and hence the logical class
+after fixed minimum correction, depend only on the basis label. They do
+not depend on the Bell outcomes or true root syndromes.
+
+Let $\Phi_{U_L}$ be the target encoded Choi state and set
+\[
+ B=\mathcal R^*(I-\Phi_{U_L}),\qquad 0\preceq B\preceq I.
+\]
+Every complete basis label has failure exactly zero or one: a trivial
+logical Pauli gives the target ray, while a nontrivial logical Pauli gives
+an orthogonal Choi ray. Positivity makes this a statement about all coherent
+inputs. If $\langle v,Bv\rangle=0$, then $Bv=0$; if it is one, then
+$(I-B)v=0$. Thus $B$ is precisely the diagonal projector onto bad labels.
+This argument is stronger than simply dephasing an arbitrary input.
+
+\subsection{No depth factor, but an unavoidable resource-count factor}
+Write
+$p=\sum_\ell\abs{P_\ell}$ and $z=\sum_j\abs{z_j}$. All physical
+gates preserve coordinate columns. Therefore every final output block
+is affected within the same coordinate union, of integer size $f$, with
+\[
+ f\le p+2cz.
+\]
+A minimum correction on an output block weighs no more than its residual
+error, so the corrected normalizer has weight at most $2f$ on each block.
+If $2f<d$, all normalizers are stabilizers. Every bad label consequently
+satisfies $f\ge\lceil d/2\rceil$.
+
+The exact basis energy is
+\[
+ E(P,z)=\sum_\ell\frac{\alpha_\ell}{n}\abs{P_\ell}
+       +\sum_j\frac{\beta_j}{M}\abs{z_j}.
+\]
+Set $t_0=\min\{\alpha_{\min},\sigma\beta_{\min}/2\}$. Then
+$E(P,z)\ge(t_0/n)(p+2cz)$, and simultaneous diagonality gives
+\begin{theorem}[Full-space Clifford resource inequality]
+For the physical parent and the fixed recovery above,
+\begin{equation}
+ H\succeq\frac{\lceil d/2\rceil}{n}
+       \min\{\alpha_{\min},\sigma\beta_{\min}/2\}\,B.
+ \label{eq:clifford-full-bound}
+\end{equation}
+The inequality holds for arbitrary coherent inputs and reference systems.
+\end{theorem}
+
+The balanced uniform masses are
+\[
+ \alpha_\ell=\frac{\sigma}{\sigma R+2s},
+ \qquad \beta_j=\frac{2}{\sigma R+2s}.
+\]
+For these masses the exact largest coefficient in $H\succeq\gamma B$ is
+\begin{equation}
+ \boxed{\displaystyle
+ \gamma_* =\frac{\sigma\lceil d/2\rceil}
+                   {n(\sigma R+2s)}.}
+ \label{eq:exact-clifford-gamma}
+\end{equation}
+
+To prove sharpness, put a minimum nontrivial logical Pauli $L$ of weight
+$d$ on a least-mass resource before its own gate. Split its support into
+Paulis $P,Q$ of weight at most $\lceil d/2\rceil$ with $P^\dagger Q$
+equal to $L$ up to phase. The suffix Clifford circuit maps them to errors
+with the same final syndrome and a nontrivial logical quotient. The fixed
+decoder cannot correct both. With no record errors, at least one is bad;
+the lower bound forces its weight to equal $\lceil d/2\rceil$. Its energy
+attains \eqref{eq:exact-clifford-gamma}. Arbitrary minimum-decoder ties and
+stabilizer degeneracy do not change the argument.
+
+The absence of a circuit-depth factor in error support is useful, but
+$R$ still occurs in the actual sampling normalization. For a good code
+with $d=\Theta(n)$, the coefficient is $\Theta(1/R)$ for fixed parameters.
+The unique zero-energy resource by itself is not a hard Hamiltonian family.
+
+\subsection{A representation-specific obstruction to extra local tests}
+The limitation is not removed by adding arbitrary local positive tests
+on the same registers while keeping the same logical interpretation.
+
+For each elementary resource, insert a whole nontrivial logical Pauli on
+its output half and conjugate it through the physical resource preparation.
+Each resulting state has recovered failure one. Before gate preparation,
+these fault supports are disjoint output halves. A gate can spread at most
+$a$ candidate supports onto one output pin. A Bell transform pairs an
+occupied output pin with an unoccupied input pin, so the maximum support
+incidence remains $a$.
+
+Let $K=\sum_b\pi_bk_b$ be any normalized positive-contraction Hamiltonian
+of locality $q$ on this same physical space. A term disjoint from a fault
+support is unchanged; an intersecting term can increase by at most one.
+Each term meets at most $aq$ fault supports. Averaging over all $R$ faults
+therefore proves
+\begin{equation}
+ \exists\rho_{\rm bad}:\quad
+ \Tr(B\rho_{\rm bad})=1,\qquad
+ \Tr(K\rho_{\rm bad})\le
+ \langle\Psi,K\Psi\rangle+\frac{aq}{R}.
+ \label{eq:clifford-influence}
+\end{equation}
+Commutation, frustration freedom, and bounded interaction degree are not
+required. This is a bound above the honest state's energy, which need
+not be zero. It does not compare a pair of source-dependent YES and NO
+instances and is not a no-go theorem for quantum PCP. A different physical
+representation or a different relevant recovery can escape its hypotheses.
+
+\subsection{Finite verification and its limits}
+The author's controls checked Steane-code Clifford fault propagation and
+record labels. A separate coordinator control built the physical CNOT
+resource directly on two $[[2,1,1]]$ repetition-code wires, with three
+redundant copies of each root parity, all Bell transforms, all measurement
+branches, and an external reference. It used a coherent superposition of
+six orthogonal error labels, including pairs with the same logical error
+and final syndrome. Exact integer-amplitude arithmetic gave trace one,
+acceptance $1/3$, failure $2/3$, reference state $I/2$, and 2,048 nonzero
+branches. The referee inspected this implementation without rerunning it.
+
+This checks physical preparation, branch phases, redundant-record repair,
+and a coherent failure calculation. It does not test growing-distance
+correction, non-Clifford gates, or an entire asymptotic family. The theorem
+rests on the analytic argument, not on extrapolation from the control.

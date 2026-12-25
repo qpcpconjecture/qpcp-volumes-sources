@@ -1,0 +1,141 @@
+\section{Eliminating two shallow involutions}\label{sec:path}
+
+This section answers a concrete localization question. Suppose a list of local tests is accompanied by two tests of global signs. For example, each sign might be a product of disjoint reflections, with unrelated partitions for the two products. The question is whether charging each product only once permits us to remove both products at a small additive error in the \emph{normalized minimum}. An exact simulation of either sign on the whole logical space would impose a much stronger requirement.
+
+\begin{theorem}[Additive localization, C129 v2]\label{th:path}
+Let
+\[
+ K=H+\sum_{a=1}^{2} b_a(I-U_a)/2,\qquad
+ H=\sum_i w_i h_i,\qquad W=\sum_i w_i+\sum_a b_a>0.
+\]
+The $h_i$ are positive contractions of fixed arity $k$ on qubits. The $U_a$ are Hermitian unitaries given by depth-$D$ circuits of disjoint layers of width-$g$ gates from a fixed finite algebraic alphabet. All sites of these circuits belong to the input space. The coefficients are nonnegative binary rationals. For fixed rational $0<\epsilon<1$ there exists a list $L$ of fixed arity with one additional register of at most $\lceil8/\epsilon\rceil$ levels such that
+\[
+  W_L=W,\qquad \big|E_0(K)-E_0(L)\big|\le\epsilon W .
+\]
+The comparison holds over the complete spaces. The construction is uniform in deterministic polynomial time given rational or fixed-field algebraic local matrices and the absolute phases of the bounded-support differences specified below, in a fixed algebraic field with polynomial bit length. For circuits presented as monomial gates or effectively nonresonant words the phases needed here are automatic.
+\end{theorem}
+
+The same result holds for fixed $q$ global signs given a nonempty list of $m$ bounded words $V_i$ and the following condition. For each $a$ there is a partial injection $\pi_a$ of the indices into themselves such that
+\[
+  U_a V_i=V_{\pi_a(i)}\quad\text{on at least }(1-\epsilon/4)m
+       \text{ indices in its domain}.
+\]
+One may restrict the domain to those indices. The length bound $\ell$ and $m$ are fixed and the new register has at most $m$ levels. To see why two involutions suffice, take $m=\lceil8/\epsilon\rceil$ successive words beginning at identity and alternately multiply by $U_1,U_2$ on the left. Each letter exchanges its edge endpoints, missing at most two indices. Actual words are allowed to repeat.
+
+\subsection{Building the list}
+
+Use cost units with $W=1$ during the proof. The differences under consideration are
+\[
+        V_i^\ast V_j,\qquad V_i^\ast U_a V_j .
+\]
+The support of a unitary is the smallest set outside which it acts as identity, ignoring a scalar phase. Choose a fixed integer $t$ so that every difference has support at most $t$ or at least $B(t)>2t$. We give the constants below. Call the first possibility small. Relate $i,j$ when $V_i^\ast V_j$ is small. This is transitive because multiplying two small differences in a composable pair has support at most $2t$. Choose one representative $R_c$ per class. The flag has one basis element for each class. Set
+\[
+ (T_a)_{cd}=
+ \begin{cases} R_c^\ast U_aR_d &\text{if small},\\
+                 0&\text{otherwise},
+ \end{cases}
+ \qquad
+ L=\sum_i w_i\diag_c(R_c^\ast h_iR_c)+\sum_a b_a(I-T_a)/2 .
+\]
+Two small blocks in a column would give a small difference between two representatives. Each $T_a$ is therefore a Hermitian partial permutation of unitary blocks. Its norm is at most one. All the displayed effects are positive contractions. Each direct sum is charged once. Unused labels in a binary implementation carry identity on every effect. They have density one.
+
+\method{Upper comparison.} Write $f_c$ for the fraction of word indices in class $c$. For a unit vector $\psi$ use $\sum_c\sqrt{f_c}\ket c R_c^\ast\psi$. The local costs are exact. Each nonzero block contributes $\sqrt{f_cf_d}\langle U_a\rangle_\psi$ to the sign expectation. For any witnessed transition from $d$ to $c$, factoring through the two corresponding words shows the block is small. The fraction of witnessed transitions for that pair is at most $\min(f_c,f_d)$. The sum of the square-root weights is thus at least $1-\epsilon/4$ and at most one. This costs at most $\epsilon/8$ per unit of sign weight, irrespective of the sign of the expectation.
+
+\subsection{Why arbitrary flag coherences are safe}
+
+For a set of sites $S$ let $\mathcal E_S$ be the average over independent single-qubit Pauli conjugations there. This is normalized partial trace with identity restored. It will occur only in the proof. For a difference $C$ define
+\[
+ B_j(C)=C^\ast\mathcal E_{\{j\}}(C)
+       =\tfrac14\sum_{P=I,X,Y,Z} C^\ast P_j C P_j.
+\]
+The operator is supported in the backward light cone of $j$. Let $h=(2\ell+1)D$, $a=(g+1)^h$ and $k_0=ka$. A structural cone has at most $a$ sites, and a site is in at most $a$ cones per circuit. The normalized trace $\tr(B_j^\ast B_j)$ is strictly less than one whenever $j$ is active, since the average is the orthogonal projection onto the site-identity subspace for this trace. Only finitely many cone circuits occur up to relabeling. Enumerating them gives a rational $0<r<1$ such that every strict trace is at most $r^2$.
+
+Choose $s$ active centers $j$ with pairwise disjoint cones, denote the centers by $I_C$ and let $S_C$ contain the cones. The conjugated and unconjugated Paulis of distinct centers commute with one another, giving
+\[
+  \mathcal E_{I_C}(C)=C\prod_{j\in I_C} B_j(C),\qquad
+  \|\mathcal E_{S_C}(C)\|^2
+     \le \prod_{j\in I_C}\tr(B_j^\ast B_j)\le r^{2s}.
+\]
+Indeed first average over the centers, then use the operator Schwarz inequality for the full average and factor the normalized trace over the disjoint cones. This gives operator norm control, which is essential when the input is entangled with the flag.
+
+Take $p=(q+1)m^2$, $\zeta=\epsilon/(100m)$, $s\ge1$ with $r^s\le\zeta$, $J=ps$, and use
+\[
+ B(t)=2t+2+\left\lceil a(pt+Ja)+100aJmk_0/\epsilon\right\rceil .
+\]
+Test $t=1,B(1),B(B(1)),\ldots$ until the open interval $(t,B(t))$ contains none of the at most $p$ sizes. This takes at most $p+1$ tests. Protect the union of all small supports, of size at most $pt$. Add load $w_i$ to every site of each chosen cone support for $R_c^\ast h_iR_c$ for every $c$. Total load is at most $mk_0$. Exclude centers whose cones meet a protected or previously selected site. This excludes at most $a(pt+Ja)$ centers at each choice. Also exclude cones of load above $\epsilon/(100J)$. Their number for a given difference is at most $100aJmk_0/\epsilon$. The threshold leaves enough centers for every large difference. The union $S$ of the selected cones satisfies
+\[
+   \|\mathcal E_S(C)\|\le\zeta\ \text{for every large }C,\qquad
+   \sum_{i:\,\text{some pulled-back support meets }S}w_i
+       \le\epsilon/100 .
+\]
+Every small difference is fixed. This step uses the actual coefficients and permits high occurrence.
+
+\method{Lower comparison.} For any unit vector $\Phi=\sum_c\ket c\psi_c$ on the represented space, average its density on $S$ and apply the row $[R_c]_c$ on the left and its adjoint on the right. The positive output $\Omega$ obeys
+\[
+ \Tr(A\Omega)=\sum_{c,d}\ip{\psi_c}{\mathcal E_S(R_c^\ast A R_d)\psi_d}.
+\]
+Since $(\sum_c\|\psi_c\|)^2\le m$, taking $A=I$ gives $|\Tr\Omega-1|\le m\zeta$. For $A=U_a$, small blocks are exact and the rest cost at most $m\zeta$. For an unaffected local term factor $R_c^\ast h_iR_d$ as $(R_c^\ast h_iR_c)(R_c^\ast R_d)$. Pull the first factor through the average. Only the off-diagonal terms contribute error, again at most $m\zeta$. On the exceptional terms use $\Tr(h_i\Omega)\le1+m\zeta$. Hence
+\[
+ (1-m\zeta)E_0(K)\le\Tr(K\Omega)
+ \le \langle L\rangle_\Phi+m\zeta+\tfrac{\epsilon}{100}(1+m\zeta).
+\]
+As $E_0(K)\le1$, this proves the asserted error. The argument permits any vector on the flag and data. Restoring units multiplies both inequalities by $W$.
+
+\subsection{Uniformity and a limitation}
+
+A direct-sum term touches at most $mk_0$ original sites and a sign term at most $mt$, in addition to the flag. Commutation with each one-site $X,Z$ decides actual support by the same light-cone computation. For a small difference, conjugating matrix units of its support gives all column outer products. One further scalar is needed, for example the phase of the first nonzero entry in lexicographic order. A circuit of monomial gates gives that entry by tracking a basis input. If every nonempty freely reduced word tested is large beyond an effective finite prefix, all remaining small words reduce to identity and the prefix can be checked directly. The unconditional analytic result uses the true phase. Polynomial output bit length by summing products of fixed algebraic entries does not give a polynomial-time method for finding this scalar.
+
+Thus a fixed hard gap $\Delta$ in this class, under the effective phase hypothesis, would leave $3\Delta/4$ before rational conversion by taking $\epsilon=\Delta/8$. Section~\ref{sec:matching} explains why the hard pair constructed below misses one of the hypotheses.
+\record{C129 v2 and the nonempty-list convention, with independent reconstructions by the fresh reviewer and the adversary. See \path{proofs/path_elimination_v2_proof.md} and \path{adversary/path_v2_verdict.md}.}
+\subsection{Recovering the missing absolute phase}
+
+\begin{proposition}[C167]\label{pr:phase}
+For the two generators, suppose that for every bounded-site insertion $A$ we can evaluate the normalized trace $\tr(AG)$ exactly in polynomial time for either generator $G$. Suppose at least one generator has some such insertion with nonzero trace, at a known constant size bound. Then the absolute phases required by Theorem~\ref{th:path} can be computed in polynomial time.
+\end{proposition}
+\begin{proof}
+Find a nonzero witness $D,G$ by enumerating small sets and matrix units. An odd word reduces to an alternating palindrome $P G' P^\ast$. If its support is small, compute the entries by taking traces against local matrix units $A$. The insertion $P^\ast A P$ has bounded support and its exact table is available by cone conjugation. This does not require $\tr G'$ to be nonzero.
+
+For an even small word $W$ choose a letter $F$ such that $FW=P G P^\ast$. The two possible left letters give opposite central letters after cancelling, including the choice when $W$ is empty. Compute $A=PDP^\ast$ locally. Recover a matrix $W_0$ equal to $W$ up to a phase as above. With $W=\gamma W_0$ we have
+\[
+                  \gamma=\frac{\tr(DG)}{\tr((W_0 A)F)} .
+\]
+The denominator is nonzero by the identity defining $A$. Only bounded matrix units and fixed extensions for square roots of cone entries are needed. Inversion in a fixed number field preserves polynomial bit length, even for exponentially small nonzero traces.
+\end{proof}
+
+In particular, use supplied presentations as products of disjoint signs, including separate conjugations by supplied bounded-depth circuits. A bounded insertion meets boundedly many factors before multiplying in the remaining individual traces. If one product has only boundedly many traceless factors, inserting those factors cancels them and witnesses a nonzero trace. The other product can have arbitrarily many traceless factors.
+
+\record{C167, \path{proofs/phase_witness_proof.md}, \path{fresh/review_phase_witness.md}. The algorithmic example assumes access to the stated presentations.}
+
+\subsection{Many local insertions inside the same two motions}
+
+\begin{theorem}[C169]\label{th:insert}
+Under the two-generator hypotheses use arbitrarily many polynomially listed local terms and terms of the form
+\[
+                     (I-\Rea(A_i W_i))/2 ,
+\]
+where each $A_i$ is a contraction on at most $k$ sites and $W_i$ a word of length at most a fixed $a\ge1$ in the two involutions. There is a fixed-arity list of the same mass, count and weights with additive normalized error at most $\epsilon$ on the complete spaces. One common register of at most $m=\lceil16(a+1)/\epsilon\rceil$ levels suffices. The same phase provision for the bounded word differences gives a uniform deterministic algorithm. The number of distinct local insertions need not be bounded.
+\end{theorem}
+
+\begin{proof}
+Take the alternating interval of length $m$ counting the empty prefix. Composing the partial injections along a word $w$ loses at most $2a$ indices. The partial map still witnesses exact multiplication by that word. Classify all $V_j^\ast V_l$ and $V_j^\ast w V_l$ with $|w|\le a$. In the previous cone estimates take
+\[
+          p=m^2(1+\textstyle\sum_{j=0}^a2^j),\qquad h=(2m+a)D .
+\]
+Use representatives as before and put $(T_w)_{cd}=R_c^\ast w R_d$ if small and zero otherwise. Each $T_w$ is a partial permutation of unitary blocks because two retained entries in a row or column would identify two representatives. No self-adjointness is needed. Emit for an inserted cost
+\[
+       [I-\Rea(\diag_c(R_c^\ast A_i R_c)\, T_{W_i})]/2 .
+\]
+The product is contractive, so this effect is positive and bounded by identity. It uses at most $m(k_0+t)$ original sites and the common flag. A bounded number of intermediate local contractions can be moved to the left by bounded cone conjugations, increasing only the constant $k$.
+
+In the upper trial every retained entry contributes the original complex inserted expectation times $\sqrt{f_cf_d}$. The sum of these factors lies in $[1-2a/m,1]$, giving normalized error at most $a/m$. For the reverse comparison charge the normalized occurrence weight on the pulled support of each $A_i$ or ordinary $h_i$ for every representative. The total load is still at most $mk_0$. The selection of $S$ and the reconstruction of $\Omega$ are unchanged. For an unaffected insertion
+\[
+ \mathcal E_S(R_c^\ast A_i w R_d)
+   =(R_c^\ast A_i R_c)\,\mathcal E_S(R_c^\ast w R_d).
+\]
+Thus the complex error is at most $m\zeta$. The same holds for the identity and therefore the rejection. The exceptional weight is at most $\epsilon/100$ and costs at most that fraction of $\Tr\Omega$. This proves the comparison with the same allowance for the full coherent flag. Only the bare bounded words require a scalar-phase computation.
+\end{proof}
+
+\method{Attenuation.} Allow ordered factors $(1-p_j)I+p_j D_j$, with $D_j$ bounded-support contractions, inserted at any places, with $\sum p_j\le C$ per occurrence and fixed $C$. Independently retain each $D_j$ with probability $p_j$. The ordered product is exactly the mean by multilinearity. Keep all subsets of size at most $J=\lceil4(C+1)/\epsilon\rceil$. Charge $I/2$ with the remaining probability times the weight. The tail costs at most $\epsilon/8$ in normalized operator norm by Markov's inequality. The retained list has at most $1+\sum_{j=0}^J\binom{b}{j}$ occurrences per original term with $b$ positions, and exactly the same mass. Apply the theorem with tolerance $\epsilon/2$. Polynomial-bit rational probabilities give polynomial-bit weights. No commutation was required.
+
+\record{C169 in \path{proofs/decorated_proof.md}, with independent check \path{adversary/decorated_verdict.md}. The application and its quantitative limitation are in Section~\ref{sec:attacks}.}
+

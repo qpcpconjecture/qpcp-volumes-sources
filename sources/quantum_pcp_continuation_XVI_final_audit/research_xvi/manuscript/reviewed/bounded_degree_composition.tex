@@ -1,0 +1,186 @@
+% Credit: Agents operated from Codex.
+% Analytical freezes: BOUNDED_DEGREE_COMPOSITION_FREEZE.md and addendum 01.
+\subsection{Bounded-degree projective sources and finite precision}
+\label{sec:xvi-bounded-degree-composition}
+
+The chain restriction is unnecessary for preservation of a supplied
+gap. Fix source locality $k\geq1$ and maximum site incidence $d\geq1$.
+Let $H_{\rm src}=\sum_{i=1}^mP_i$ on $n$ witness qubits, where each
+$P_i$ is a projector on a nonempty support of size at most $k$, and
+each witness site lies in at most $d$ supports. Assume the local
+projectors have exact rational or algebraic descriptions, or that
+their matrix entries can be computed to requested precision in
+polynomial time. The projector property is part of the premise.
+
+The overlap graph has maximum degree at most $k(d-1)$. A greedy
+coloring gives $g\leq k(d-1)+1$ layers with disjoint supports. Apply
+the coherent measurements in this order, with one fresh flag per
+term, and define
+\[
+ b=\sum_{r=0}^{g-1}k^r,\qquad M=b-1,\qquad
+ \beta=2^M,\qquad C_{\rm comp}=b(4b-3).
+ \tag{QD1}
+\]
+These constants can be large; all are independent of $n,m$ when
+$k,d$ are fixed.
+
+To identify the honest effect $A_i$, retain the entire backward
+measurement cone: start from the support of $P_i$ and, in reverse
+layer order, include every earlier term that intersects the current
+support, then enlarge the support. At the first earlier layer at most
+$k$ disjoint gates are included, and each further layer increases
+the active witness support by at most a factor $k$. There are at
+most $M$ earlier gates. The corresponding forward argument shows
+that each source flag occurs in at most $b$ readout cones, including
+its own. Each witness cone contains at most $k^g$ sites.
+
+\begin{proposition}[Bounded-degree gap preservation]
+\label{prop:xvi-bounded-degree-composition}
+With the preceding assumptions, the honest effects obey
+\[
+ H_{\rm src}\preceq\beta\sum_iA_i,
+ \qquad \sum_iA_i\preceq C_{\rm comp}H_{\rm src}.
+ \tag{QD2}
+\]
+The exact clean construction has $n+4m$ qubits, $5m$ terms, locality
+at most $k^g+4b$, and incidence at most $b+4$. Its decoder is
+$\mathcal D_{\rm clean}(\rho)=\operatorname{Tr}_{\rm anc}
+(U^\dagger\rho U)$, and for every physical state
+\[
+ \frac{\operatorname{Tr}[H_{\rm src}\mathcal D_{\rm clean}(\rho)]}{m}
+ \leq 2\beta\operatorname{Tr}(B_{\rm out}\rho)
+       +12\beta b\operatorname{Tr}(K_{\rm par}\rho).
+ \tag{QD3}
+\]
+Thus source YES energy at most $a$ and NO energy at least $\epsilon$
+give, under the specified honest encoding and for all physical NO
+states respectively,
+\[
+ \text{YES}\leq\frac{C_{\rm comp}a}{5},\qquad
+ \text{NO}\geq\frac{\epsilon}{15\beta b}.
+ \tag{QD4}
+\]
+
+The actual-cell construction has $n+37m$ qubits, $16m$ terms,
+locality at most $\max\{12,k^g+37b\}$, and incidence at most $b+4$.
+With $\eta=\delta^{32}/(3b)$ and the same explicit decoder as
+(QC13), it satisfies
+\[
+ \operatorname{Tr}(J_{\rm open}\rho)
+ \geq\frac{\eta(1-q_1)}{64\beta m}
+       \operatorname{Tr}[H_{\rm src}\mathcal D_{\rm open}(\rho)],
+ \qquad
+ \langle J_{\rm open}\rangle_{\rm honest}
+       \leq\frac{\eta(q_0+C_{\rm comp}a)}{16}.
+ \tag{QD5}
+\]
+The displayed bounds separate only in the corresponding regimes
+\[
+ a<\frac{\epsilon}{3C_{\rm comp}\beta b}
+ \quad\text{or}\quad
+ q_0+C_{\rm comp}a<\frac{(1-q_1)\epsilon}{4\beta},
+ \tag{QD6}
+\]
+respectively. These inequalities alone do not assert hardness;
+Section~\ref{sec:xvi-qma-source-applicability} supplies an
+inverse-polynomial-gap hard application.
+\end{proposition}
+
+\begin{proof}
+Each earlier projective pinching costs a factor at most two in
+L\"owner order, proving $A_i\succeq2^{-M}P_i$. For completeness,
+write each pinching as the average of the identity conjugation and
+conjugation by $R_j=I-2P_j$. The composition is an average of
+conjugations by ordered subsets $R_S$ of the cone's reflections.
+Telescoping the product gives, for every purified witness $\psi$,
+\[
+ \|(R_S-I)\psi\|\leq2\sum_{j\in S}\|P_j\psi\|,
+ \qquad
+ \|P_iR_S\psi\|\leq\|P_i\psi\|
+          +2\sum_{j\in\operatorname{cone}(i)}\|P_j\psi\|.
+\]
+Weighted Cauchy--Schwarz with coefficient vector $(1,2,\ldots,2)$
+therefore bounds $A_i$ by
+$(1+4M)(P_i+\sum_{j\in\operatorname{cone}(i)}P_j)$.
+Each source term occurs at most $b$ times in this sum, proving (QD2).
+
+After the five copy and majority layers, each source-flag pin has
+support within $k^g$ witness sites and $b$ four-qubit blocks. Each
+backward output cone contains its own four source ancillas and at
+most $b-1$ earlier flags. The ancilla incidence in these cones is
+at most $b$. Lemma~\ref{lem:xvi-composition-compression} thus gives
+\[
+ U(H_{\rm src}\otimes I)U^\dagger
+       \preceq2\beta\sum_iB_i+3\beta b H_{\rm par}.
+\]
+This proves (QD3). Since $3\beta b\geq2\beta$, comparison with
+$(H_{\rm par}+\sum_iB_i)/(5m)$ proves (QD4).
+
+For the literal-cell construction, each test pin meets at most
+$k^g$ witness sites and $b$ controlled $37$-qubit blocks. The same
+test-only comparison has coefficients $2\beta$ and $3\beta b$.
+The cell gap and output compression give (QC20), now with
+$\eta=\gamma/(3b)$. Taking $c=\eta(1-q_1)/(4\beta)$ makes
+$2\beta c=\eta(1-q_1)/2$ and
+$3\beta b c\leq\gamma/4\leq1$. This proves (QD5). The honest
+upper bound follows from the exact compressed output (QC15) and
+(QD2). Comparing the bounds gives (QD6).
+\end{proof}
+
+For a supplied constant NO lower bound $0<\epsilon_0\leq1$, choose
+\[
+ p=\frac{\epsilon_0}{256\beta},\qquad
+ \delta^2=\frac{p}{2-3p},\qquad \eta=\frac{\delta^{32}}{3b}.
+ \tag{QD7}
+\]
+Then $q_0,q_1\leq\epsilon_0/(16\beta)$. For a frustration-free
+source YES witness, the actual-cell construction has
+\[
+ \text{YES}\leq\frac{\eta\epsilon_0}{256\beta},\qquad
+ \text{NO}\geq
+ \frac{\eta(1-\epsilon_0/(16\beta))\epsilon_0}{64\beta},
+\]
+with separation at least $11\eta\epsilon_0/(1024\beta)$.
+These estimates explicitly require a supplied source promise; they
+do not assume a QMA-hard exact frustration-free source. If
+$\epsilon_0$ tends to zero while $k,d$ remain fixed, then
+\[
+ \gamma=\left(\frac{p}{2-3p}\right)^{16}
+          =\Theta(\epsilon_0^{16}),
+\]
+and the displayed NO bound and preserved FF-versus-NO separation
+scale as $\Theta(\epsilon_0^{17})$. This is a quantitative
+preservation result, not an amplification result.
+
+\paragraph{Finite precision.}
+Let $J$ be either ideal normalized sum of local positive contractions,
+with a separated promise gap $\Delta>0$. Approximate each local term
+$h$ by a rational Hermitian matrix $A$ with
+$\|A-h\|\leq s=\nu/4$, and set
+\[
+ \widetilde h=\frac{A+sI}{1+2s}.
+ \tag{QD8}
+\]
+Its spectrum lies in $[0,1]$, it acts on the same set of physical sites, and
+$\|\widetilde h-h\|\leq4s=\nu$. Hence the normalized sums satisfy
+$\|\widetilde J-J\|\leq\nu$. Taking $\nu\leq\Delta/8$
+leaves at least $3\Delta/4$ separation. The relevant $\Delta$ is
+the gap after the explicit promise comparison (QD6).
+This rounding makes no claim to preserve the kernel or matrix range.
+
+All local matrix dimensions and lightcones are fixed. Matrix
+products, roots, and the fixed Householder blocks can therefore be
+computed to the required polynomial bit precision in polynomial
+time under the source-description premise. The large fixed matrix
+cost of the literal-cell construction remains part of this
+description. The exact decoder is a composition of the explicitly
+specified local gates and a partial trace; it also admits a
+polynomial-time approximation to any requested inverse-polynomial
+error. Such decoder synthesis does not change the fixed supports
+of the physical Hamiltonian matrices. Rounded parent terms satisfy
+the same lower comparison with an additive error of at most $\nu$.
+
+The extension supplies no fixed cones for two amplified global
+projectors. Their measurement pins still contain those projectors
+as in (QC22), and a growing-depth local synthesis requires a further
+Hamiltonian comparison before the theorem can be used.

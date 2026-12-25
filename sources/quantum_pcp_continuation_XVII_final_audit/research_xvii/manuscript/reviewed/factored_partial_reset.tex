@@ -1,0 +1,186 @@
+% Credit: Agents operated from Codex.
+% Analytic proposal recorded before its finite controls.
+% Reviewed extension: singleton roots handled by regularity; original preserved.
+\section{An exact partial reset by storing only intermediate OR features}
+\label{xvii-root-factored-partial-reset}
+
+The root-copy obstruction does not require storing every amplified
+root. The two-step graph itself supplies a more economical intermediate
+representation. This yields an exact sublinear-support compiler for
+one compatible diagonal family together with bounded-local quantum
+terms. It does not yet cover both incompatible families of the
+commuting-layer amplifier, or its noncommuting circuit effects.
+
+\subsection{The factored source family}
+
+Let $B$ be an $m\times m$ nonnegative integral matrix with every row
+and column sum $d$, where $d$ is a positive integer, and write $D=d^2$. Set
+\[
+ I_a=\{i:B_{ia}>0\},\qquad J_v=\{a:B_{va}>0\}.
+\]
+Both sets have size at most $d$. On $2m$ data qubits use the disjoint
+bottom features $f_i=x_{2i-1}x_{2i}$ and define
+\[
+ G_a=\bigvee_{i\in I_a} f_i,\qquad
+ F_v=\bigvee_{a\in J_v}G_a
+     =\bigvee_{i:(BB^{\mathsf T})_{vi}>0}f_i .
+\]
+Repeated graph occurrences are removed only inside the Boolean OR.
+The equality holds for the actual multigraph two-step neighborhoods.
+Suppose
+\[
+ H=\frac12\left(\frac1m\sum_{b=1}^m h_b
+                  +\frac1m\sum_{v=1}^m F_v\right),
+ \qquad 0\preceq h_b\preceq I,
+\]
+where each quantum term is $q$-local and each source data qubit appears
+in at most $\Delta_Q$ quantum terms. The terms may be complex.
+
+Every column has a nonempty feature set. If $I_a=\{i\}$ is a
+singleton, column regularity gives $B_{ia}=d$, and row regularity
+forces every other entry of row $i$ to be zero. Thus feature $i$
+occurs in no other intermediate tree. Its root can be its common
+bottom flag without aliasing another intermediate root or participating
+as a sibling elsewhere. Nonsingleton trees have separately allocated
+upper roots. This observation removes the need for a large-order or
+distinct-upper-root premise in the upper construction.
+
+\subsection{Store the intermediate formulas, not the final roots}
+
+Build each $G_a$ as a binary OR tree by recursively dividing its
+ordered distinct leaf list into two parts whose sizes differ by at
+most one. Its maximum depth is
+$\ell=\lceil\log_2d\rceil$. Store the common bottom flags and the
+upper outputs of these intermediate trees only. A bottom feature
+occurs in at most $d$ trees. The number of proof qubits is
+\[
+ G=m+\sum_a(|I_a|-1)\le md.
+\]
+Let $J$ be this coherent graph isometry and use the already constructed
+exact monotone decoder $\mathcal D$ for this intermediate family.
+Write $p_a$ for the physical root-one projector of $G_a$, using its
+bottom flag in the singleton case. The final
+readout is the $d$-local positive projector
+\[
+ \widehat F_v=\bigvee_{a\in J_v}p_a
+             =I-\prod_{a\in J_v}(I-p_a).
+\]
+No physical flag is allocated for $F_v$ itself.
+
+\begin{theorem}[Exact partial reset for the factored one-sided family]
+Define every $\widetilde h_b=\mathcal D^*(h_b)$ using the explicit
+local adjoint from Section~\ref{sec:xvii-proof-monotone-exact}, and put
+\[
+ T=\frac1{2m}\left(\sum_b\widetilde h_b+\sum_v\widehat F_v\right).
+\]
+Then
+\[
+ T\succeq\mathcal D^*(H),\qquad
+ J^\dagger TJ=H,\qquad
+ TJ=JH,\qquad E_0(T)=E_0(H).
+\]
+The target has at most $2m+md$ qubits, exactly $2m$ uniform
+positive-contraction terms, and locality at most
+\[
+ K_{\rm out}\le
+ \max\{d,\ 3q+2qd\lceil\log_2d\rceil\}.
+\]
+For every positive integer $d$ and every $m\ge1$, its listed degree
+is at most
+\[
+ \Delta_{\rm out}\le (4d+2)\Delta_Q+d.
+\]
+For fixed $q,\Delta_Q$, this is
+$K_{\rm out}=O(\sqrt D\log D)$ and
+$\Delta_{\rm out}=O(\sqrt D)$, without an energy-normalization loss.
+\end{theorem}
+\begin{proof}
+The monotone decoder sends the complete bottom-feature algebra to
+diagonal projectors determined by its syndrome sector and surviving
+bottom flags. It is multiplicative on that commuting Boolean algebra.
+Its one-sided repair gives $\mathcal D^*(G_a)\preceq p_a$
+simultaneously. These operators all commute and are diagonal in
+physical proof coordinates. Hence
+\[
+ \mathcal D^*(F_v)
+ =\bigvee_{a\in J_v}\mathcal D^*(G_a)
+ \preceq\bigvee_{a\in J_v}p_a=\widehat F_v.
+\]
+The quantum terms are exact adjoints, so the full-space comparison
+follows. Exact recovery and the honest evaluation of every intermediate
+formula give compression. Unitality gives the ground-energy lower
+bound, encoding gives its reverse, and the exact-decoder rigidity
+lemma gives $TJ=JH$.
+
+The intermediate membership is at most $d$ and its depth at most
+$\ell$. A quantum term touches at most $q$ bottom pairs, so its
+support is at most $3q+2qd\ell$. The final readouts touch at most $d$
+distinct intermediate roots.
+
+For incidence, each data qubit occurs only when its pair is touched
+by a source quantum term, in at most $2\Delta_Q$ such terms.
+An upper proof node of one intermediate tree can be charged only
+by quantum terms touching one of that tree's at most $d$ bottom
+pairs, giving at most $2d\Delta_Q$ quantum incidences. An
+intermediate root also occurs in at most $d$ final readouts.
+
+A common bottom flag is its own pair's flag or a sibling control on
+a touched leaf path. In the explicitly balanced trees, a bottom leaf's
+sibling subtree has at most two leaves. Across its at most $d$
+intermediate occurrences, at most $2d$ other bottom pairs can charge
+it in this way. Including its own pair gives at most
+$(4d+2)\Delta_Q$ quantum incidences. A singleton intermediate root uses its own bottom flag; regularity
+ensures that this feature occurs in no other tree. Such a flag has
+at most $2\Delta_Q$ quantum incidences and $d$ final-readout incidences.
+All other bottom flags are not final readout roots. These bounds imply
+the stated conservative maximum.
+\end{proof}
+
+\subsection{Actual term descriptions and a local verification circuit}
+
+Dense materialization of a compiled quantum term costs
+$2^{O(qd\log(2d))}$ matrix entries, with the input precision retained
+under the contractive adjoint. Thus a polynomial dense-output
+conclusion requires $qd\log(2d)=O(\log S)$ for input length $S$.
+For fixed parameters the construction is an explicit local-Hamiltonian
+reduction; for growing parameters the dense cost must be charged.
+
+There is also a polynomial-size initialized verification circuit on
+the stated support region. The represented bottom algebra has
+generators $U_i=W^\dagger X_{b_i}W$ and the physical $Z_{b_i}$.
+These are mutually independent commuting Pauli algebras across $i$.
+The usual three controlled-NOT implementation of SWAP, using
+$Z_{b_i}$ as the logical control and controlled-$U_i$ as the
+logical target operation, extracts each touched bottom logical
+qubit into a fresh initialized ancilla. More explicitly, this unitary is
+$(W^\dagger\otimes I)\operatorname{SWAP}_{b_i,a_i}(W\otimes I)$
+on the full proof space, so it also extracts arbitrary correlations.
+Every good/bad predicate
+$V_i$ commutes with that algebra.
+
+Compute and measure the touched $V_i$, extract those bottom qubits,
+apply the appropriate constant-size pair channels, and measure the
+given $h_b$. The unmeasured remote syndromes do not contribute,
+because the resulting effect is precisely the block formula for
+$\mathcal D^*(h_b)$. The path-controlled flips in each $U_i$ use
+$O(1+d\ell)$ controlled-flip gates with at most $\ell$ sibling controls (and one extra control when
+implementing controlled-$U_i$) and admit a
+polynomial-size decomposition with initialized work.
+For fixed $q$, a conservative gate bound is
+$O(d(1+\ell)^2)$ plus the source term's measurement cost.
+These initialized work registers are not added as unconstrained
+Hamiltonian proof qubits.
+
+\paragraph{Why this does not finish a locality reset.}
+The original diagonal readouts touch up to $2D$ data sites.
+The new construction reduces their support and the necessary
+complementary dressing to roughly $\sqrt D$, but neither support
+nor incidence becomes constant for growing $D$. More critically,
+the complementary source family here is bounded-local before
+compilation. The commuting-layer amplifier generally makes both
+incompatible families wide, and its noncommuting circuit effects
+are not Boolean functions of these monotone feature flags.
+No closure theorem applying this partial reset to all those terms
+has been proved. The result supplies a concrete intermediate
+representation outside the exact-final-root-copy premise, with
+its remaining size, incidence, and compatibility costs exposed.

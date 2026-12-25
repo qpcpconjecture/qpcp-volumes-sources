@@ -1,0 +1,410 @@
+\chapterx{Repeated allocations}{Tracking pure states across separated uses}
+
+\pin{C867} A temporary name may occur in two widely separated
+intervals. If its state between them is known exactly and disentangled
+from everything else, the next interval can acquire a new qubit in
+that state. We test for this property on the full external space.
+The test uses one-qubit marginals, with a restart after a failed
+interval to avoid assuming that removing a tracked name preserves
+admissibility.
+
+\subsection{What is selected}
+
+Keep the fixed catalogue, original unshortened wire list, amplified
+word and scalar branch of \pin{C860}. Put
+$K=\max(3,\lfloor\log_2 n\rfloor)$. Partition the leaves into subtrees
+of pairwise incomparable proper nodes, called parts, each touching
+at most $K$ distinct names. Two useful partitions are the leaves and
+the coarsest cut obtained by stopping at the first eligible proper
+node on every path. The candidates are initialized unmeasured names
+in each full copy of the original verifier, excluding all witnesses,
+every original measured name and common amplification scratch.
+A public subset can also be used.
+
+For a proposed tracked set $S$, let $R(u)$ be all names in a part $u$
+and $A(u)=R(u)\cap S$. Off the parts put $A(v)=\varnothing$. As in
+\pin{C870}, $E(v)$ omits the union of the $A$ sets at or below $v$
+from the names occurring in $v$. Each $q\in S$ starts at zero and
+has a prescribed pure one-qubit state. At each part supply its most
+recent state, or zero on first use. Require the part to map this
+product input on $A(u)$ and \emph{arbitrary} input on $E(u)$ into a
+fixed product of one-qubit states on $A(u)$ tensored with a unitary
+action on $E(u)$. The output states become the prescriptions for
+the next uses. This defines admissibility. In particular the output
+can differ from the input.
+
+\begin{theorem}[Largest tracked set and its cost]
+For any fixed efficiently chosen partition there is a greatest
+admissible $S$ under inclusion, computable in deterministic polynomial
+bit time. The greatest set on the coarsest cut contains every set
+admissible on any allowed cut. With
+\[
+ N(v)=\max(1,|E(v)|+|A(v)|),\qquad
+ D_{\rm cost}=L+\sum_{|v|<m}N(v)
+\]
+and $D_{\min}$ the minimum over admissible sets and partitions,
+the coarsest greatest choice satisfies
+\[
+ D_{\rm cost}\le D_{\min}+O(L\log_2(2K)).
+\]
+\end{theorem}
+
+\begin{proof}
+At a part $u$ and current prescriptions $P_q$, form
+\[
+ \rho=U_u\left(\bigotimes_{q\in A(u)}P_q
+        \otimes\frac{\Id_{E(u)}}{2^{|E(u)|}}\right)U_u^*
+\]
+in the specified name order. Test each reduced $\rho_q$, $q\in A(u)$,
+for zero determinant. Positivity and trace one make this precisely a
+rank-one test. When all tests pass, each complementary projection
+annihilates the whole support of $\rho$. The exterior input in this
+calculation has full rank. Thus this support is the entire image of
+the prescribed factors tensored with the external input space. Every
+image vector has the indicated product of rays. Removing those rays
+leaves a square isometry, hence a unitary, and the conclusion extends
+to references. Conversely the required factorization implies every
+rank test.
+
+Start with all candidates and scan the parts chronologically. At
+each successful part update the prescriptions. At the first failure
+delete every name with a mixed tested marginal there and restart
+from the initial zeros. A complete successful scan terminates the
+algorithm. There are at most one plus the number of candidates many
+scans.
+
+To prove safety of the deletions let $T$ be any admissible subset
+of the current $S$. At the start the prescriptions on $T$ agree
+in both scans. Suppose they agree at a part. Its $T$ guarantee holds
+on all exterior inputs, hence when the extra $S\setminus T$ positions
+are supplied in their current states and all remaining exterior
+positions have the test input. The resulting $T$ marginals are pure
+and coincide with the $T$ prescriptions. Induction proves agreement
+through every passing part and for the $T$ marginals at the first
+failure. None of the deleted names can lie in $T$. All admissible
+sets therefore survive, and the final set is itself admissible.
+The proof does not require downward closure.
+
+Every allowed partition refines the coarsest one. Composing certified
+parts in their actual order preserves the tracked product at their
+joint boundary, since an idle name keeps its state and successive
+prescriptions agree. The induced operations on all other names are
+unitary. Thus the coarsest cut admits every set certified on a
+refinement.
+
+\notehead{Bit complexity}
+Each part uses matrices of dimension at most $2^K=O(n)$ over the
+fixed number field of the catalogue, amplification gates and their
+conjugates. To bound the heights of the retained prescriptions,
+consider for the proof one global input with $S$ zero and all other
+positions maximally mixed. Through each passed part the other
+positions stay maximally mixed by unitarity on that entire space.
+Thus each retained projector is a marginal of a genuine prefix on
+that input. In a fixed field basis choose an integer clearing the
+denominators of all elementary density conjugations. One gate
+multiplies a common denominator by at most this fixed integer and
+bounds each new numerator by a fixed multiple of the previous
+maximum, by locality. The initial denominator divides $2^w$. A
+partial trace adds at most $w+O(1)$ bits of magnitude. Hence each
+retained coordinate in reduced form uses $O(L+w+1)$ bits. This
+argument also covers a scan that will later fail. The global density
+is never formed. A local product of at most $K$ such projectors,
+its conjugation and determinant checks cost polynomial bit time,
+including at the failing part.
+
+\notehead{Cost on the cut}
+Above the coarsest cut, both it and a comparison refinement have
+$A(v)=\varnothing$. Their exterior counts exclude precisely the
+tracked names occurring there. The greatest set at the coarsest
+cut therefore costs no more at those nodes. In a coarsest part of
+length $d_0$ and width $w_p\le K$, include the part root itself
+when internal. At each internal descendant length
+$\delta=r,r^2,\ldots,d_0$ there are $d_0/\delta$ nodes of cost at most
+$\min(w_p,3\delta)$. Their total is at most
+\[
+ d_0\sum_\delta\min(w_p/\delta,3)=O(d_0\log_2(2w_p)).
+\]
+For $\delta>w_p$ use the geometric tail. For a leaf the sum is empty.
+The part lengths sum to $L$, proving the asserted additive estimate.
+\end{proof}
+
+\subsection{From projectors to acquired qubits}
+
+For a recorded rank-one projector $P$, choose the smallest index $i$
+of a greatest diagonal entry and set
+\[
+ (a,b)^{\mathsf T}=P\ket{i}/\sqrt{P_{ii}},\qquad
+ R_P=\begin{pmatrix}a&-\bar b\\ b&\bar a\end{pmatrix}.
+\]
+The denominator is at least $1/\sqrt{2}$. This fixes representatives
+consistently at equal projectors and gives identity on the initial
+zero. Each local table needs fixed-field arithmetic and a single
+positive square root, evaluated by rational approximation with
+polynomially many bits. A linear combination in the fixed basis uses
+additional precision bounded by the coordinate lengths plus a fixed
+allowance. Exact tracking used only densities. It never has to form
+a common extension field for all these different square roots.
+
+At a part take $V_u$ by inserting the chosen incoming vectors and
+taking the components on the fixed outgoing vectors after $U_u$.
+This fixes its phase. At strict ancestors compose child unitaries
+in chronological order. Inside a part use the actual subword on all
+its names. Each real leaf advances by its true gate, even when the
+leaf is itself a part. On any prefix of complete parts the evolution
+of the original initialized $S$ agrees with this exterior evolution
+tensored with the prescribed states. Idle intervals preserve the
+actual factors. In the effective trajectory omit a factor outside
+a part and supply it again at its next use. Equal representatives
+give equality of amplitudes with an arbitrary entangled exterior.
+In particular the measured root statistics are unchanged. The
+permanently unused original $S$ positions are zero spectators at
+both boundaries.
+
+The child union identity remains valid,
+\[
+ E(v)\cup A(v)=\bigcup_{u\ {\rm child}} E(u).
+\]
+Strictly below a part all touched positions are external to the
+current node. At a part its own tracked names occur in the child
+exteriors. At a strict ancestor every tracked occurrence lies in a
+part, and a name allocated in several children is absent from each
+of their external sets. This uses assignment at \emph{every} touched
+part. It would fail for an isolated reassignment of a name still
+needed externally elsewhere.
+
+Use $n_*,D_v^{\rm ext},D_v,l,c_v,z_v$ from \pin{C870}. With
+$B_i^{\rm name}=\sum_{|v|=i}N(v)$ we obtain
+\[
+ B_i^{\rm name}\le B_{i+1}^{\rm name}\le3L,\qquad
+ B_i^{\rm name}\le\sum_{|v|=i}n_*(v)\le B_i^{\rm name}+B_{i+1}^{\rm name}.
+\]
+It follows that $Ll=\Theta(D_{\rm cost})=O(Lh)=O(N)$, with
+$L=\Omega(N/\log(2N))$. In particular if $L=\Theta(N/\log(2N))$
+and $D_{\min}=o(N)$, then the coarsest choice has $D_{\rm cost}=o(N)$
+since $\log_2(2K)=O(\log\log(2N))$. The minimum is a benchmark.
+The generator need not compute it.
+
+\subsection{Physical implementation and soundness}
+
+\begin{theorem}[Repeated temporary names]
+For every verified layout the direct displacement construction with
+the preparations below has one-graph mass $\Theta(tl)$ and whole-space
+NO floor $\eta t/(L^2l)$. After the three stages the native mass is
+$W=\Theta(P_3tl)$ and the exact $Q=W L^2l/(P_3t)$ has order
+$D_{\rm cost}^2$. The rational normalized bounds are
+\[
+ \noo\ \ge\eta/(2Q),\qquad
+ \yes\text{ trial }\le\eta2^{-n}/(64Q),\qquad
+ \text{all-input minimum }\le5/Q.
+\]
+The weighted arity is at most $2048$. Both counts are $O(P_3tLm^2)$.
+\end{theorem}
+
+\begin{proof}
+Use \pin{C870} on the actual word, all levels mobile. At the last
+stage entering a part $u$, operate on each temporary bit of $j$
+by $R_P$ for its incoming state on side zero or its outgoing state
+on side one. Include one such factor per assigned name, even if an
+identity. They commute with the external exchanges, whose missing
+positions come from $j$'s reserve. Pad to $D_v$ and then to the actual
+activation width. The inverse uses the true adjoints. When $j<k$ the
+first exchange still swaps external and temporary arrays of $j,k$,
+including holes, leaving any delegated part of the resident at the
+same $f$ and deeper locations. When $j=k$ only the last exchange
+and preparations occur. The narrow step acts as identity on work.
+No common physical register is accessed under the repeated name.
+Distinct jobs use distinct output arrays, and a job cannot be inside
+two incomparable parts at once.
+
+On a legal word form the root pass range as in \pin{C870}, keeping
+the original $S$ spectators projected onto zero, following the
+current job path, and inserting prescribed vectors at the active part.
+The isometry may entangle these names with the rest during the part.
+Use its full complementary projection and identities on other holes
+and unused positions. Complete each active path by its true product
+$V$ on $z_0,w_0$, $VU_b^*$ on $y_0$, and identity afterwards, with
+the remaining stage if present. The down owner and up $j,k$ exclude
+every conflicting active path. Completion is controlled unitary even
+on arbitrary program words and references.
+
+At the first raw $z_0$ the tested bits are at $k$, also when $j=k$.
+Let $P_0$ project them onto zero. Completion gives the new job
+exactly the incoming or outgoing vectors of its part. On side one
+the certified effective unitary agrees with the completed parent
+prefix. The incumbent's logical placement is preserved. Thus the two
+pulled-back joint symbol resolutions agree on $P_0$, including their
+complements. With $x,y$ the raw pre and post vectors and $a_e$ the
+printed amplitude ratio,
+\[
+ \|L_1y-a_eL_0x\|^2\le
+ 2\|y-a_ex\|^2+8\|(\Id-P_0)y\|^2 .
+\]
+The first-start post pins at the actual arm multiplier pay the second
+term once per slice by uniqueness of the inverse selector. This includes
+a dirty pre vacancy. The local weighted $2^{40}$ estimate, the flip
+gradients and $1/(q\xi)\le72M_e^2$ cost at most a fixed multiple of
+$M_e^{66}/\beta_v$ for the pin error before multiplication by
+$b_vM_e^{-1024}$. The same at most four orientation clamps and ordinal
+bounds give scalar cost at most $C^{100}E+2C^{-100000}u'$ for legal
+energy $E$, $u'=t/(L^2l)$. The initialization tests dominate the failed
+root symbol, and the amplified NO compression holds on the pass
+range by the external evolution just proved.
+
+The union estimates suffice for the scalar proof. In particular
+the two-sided smoothing bounds $\sum_i[z]_i\le 4l$ and adjacent
+ratios in $[r^{-2},r^2]$ preserve the individual $K_v$ charges at
+high loads and $[K]_a\le5l$ elsewhere. The radius-ten estimate on
+$z_vg^i$, the $dr^3$ running maximum ratio and the single $H^{1026}$
+early penalty are those proved for the two allocation rules. The
+scalar floor $C^{-1000}u'$ therefore gives the legal floor $\eta u'$.
+On the canonical trial inverse completion takes both prescribed
+vectors to zero, returning it to $k$ after undoing displacement.
+All preparation tests and motions pass individually. The early and
+endpoint prices give the same YES and all-input trial costs at most
+$\eta^2u'$ and $2u'$.
+
+\notehead{Every incidence is charged}
+Use the direct switch bill, replacing $2D_vrs$ by
+$2D_v^{\rm ext}rs+s\sum_{u\ {\rm child}}|A(u)|$. Keep $tw$,
+the original root initialization pins, $2ers^2$ stages per switch and
+one post start test per temporary bit per arm on either side at
+$\beta_v/(1+R)^{64}$. Each use in a different part pays again.
+The preparation is a single work factor of an existing stage.
+There is no register encoding a list of rays. The linear and squared
+width bounds of \pin{C870} pay all pins and systems, and the
+first-ordinal arm gives the matching lower. The pins commute with all
+equality indicators. The actual equality charges extend the legal
+bound to the full space at mass $\Theta(tl)$. Uniform rescaling at
+the reference floor gives mass $\Theta(tl^2/h)$.
+
+Before first aggregation the data pins are disjoint from early and
+root tests. The preparations act on temporary work, while active
+transfers at a root require its assigned role. This gives legal
+commutation there and no new changed field. The early
+$m^{850}/L^2$ estimate still gives affected mass at most
+$tm^{6000}/L^2$ per graph. Apply the exact \pin{C860} count and
+price recurrences with these revised retained totals. Delete $P$
+and final queries, raise only the control singles and apply
+\pin{C478} with $\gamma=2a/p$, $\beta=2Zw$ and
+$\lambda=2^{16}n_A^2[w+\beta+\sum(a+\gamma)]$ before \pin{C444}
+at $T_1$ with the guarded price. At both successors delete every
+former $Y$, replace its last link once, and keep
+$\lambda=2^{16}n_A^2[w+B_ja+13(\beta+B_j\gamma)]$. Each tester
+adds $r_{j,\alpha}+1-B_j$ rows and $s_{j,\alpha}$ sites above
+replication. No preparation touches those private outputs. The
+affected bound, uniform first means and the same joint independent
+copies therefore give $W=\Theta(P_3tl)$, native NO at least
+$5\eta T_3/8$, all-input trial at most $4T_3$ and YES cost at most
+$\eta2^{-n}T_3/1024$ from $X_3\ge nm^8/128$. Add the exact zero-price
+pin and common rail. The single correction at
+$\eps=\eta2^{-n}/(1024Q)$ costs at most $2\eps$ in mean. The local
+preparation tables have the required precision by the field argument.
+There are no added control fields. The direct arity and both counts
+follow, with $O(\log(2N))$ address lengths.
+\end{proof}
+
+\notehead{Competing trials and selection}
+The effective root unitary is available in the proof on the entire
+external space. Choose a pure initialized vector or the inverse on
+a prescribed external accepting ray. Keep permanent $S$ spectators
+zero on both. Use the \pin{C870} progress density of length
+$2r\sum_{|v|<m}A_{D_v}=\Theta(D_{\rm cost})$. The new preparations
+are last-stage factors. Every acquired pin passes even on the inverse
+choice. A displaced job has unchanged $f$ and coordinate. Each
+changing instruction alters one root coordinate by at most one,
+giving the same per-effect bound $\pi^2/(8D_{\rm tot}^2)$ before
+the terminal allowance. After deletion of $P$ the early law is
+unchanged and final answers vanish. Coherent private histories
+leave the latest output costs at most $\exp(-X_3)$. Thus one state
+costs $O(D_{\rm cost}^{-2})$ per rounded occurrence, including
+$2\eps$.
+
+One can select the better actual rational scale from the leaf and
+coarsest layouts and the \pin{C869} alternatives. The physical scale
+is between constant multiples of $N^{-2}$ and $\log^2(2N)/N^2$.
+The count guards and $n\ge4N$ give the required original-address
+YES margin. With the unchanged scalar branch this supplies the same
+stock entry at the recomputed stop, using the common first step and
+the chosen list from step two. The stop difference under the maximum
+choice is $\log_g(d/d_B)+O(1)$ for bridge gain $g$ and selected scale
+$d$. This is an admission from the original input.
+
+\subsection{A separation with distant noncomputational states}
+
+Let $y$ be the initialized measured qubit, $z_1,\ldots,z_k$ initialized
+zeros and $w$ a witness qubit. Use an initial and final
+$\mathrm{CNOT}_{w\to y}$, surrounding two increasing sweeps over $i$,
+\[
+ \begin{array}{c|l}
+ \text{first}&\mathrm{CNOT}_{z_i\to y},\ H_{z_i},\ Z_y\\
+ \text{second}&H_{z_i},\ \mathrm{CNOT}_{z_i\to y}.
+ \end{array}
+\]
+Each $z_i$ is zero at its two controls and is $\ket{+}$ for at least
+$2k-O(1)$ intervening positions between its Hadamards. The $Z$ gates
+preserve the computational values of $y$, and the final witness
+control returns $y$ to zero even with a reference. Any one of the
+$k$ equal-length changes $Z_y\mapsto X_y$ gives deterministic acceptance.
+Use the zero witness for the designated accepting trials.
+
+Here $G_0=5k+2$, $N=\Theta(k\log k)$, $w_0=k+2$ and $L=\Theta(k)$.
+All $z_i$ pass the leaf tests on arbitrary $y$. The remaining exterior
+above the leaves has bounded width after fixed amplification. Thus
+$D_{\rm cost}=\Theta(L)$ on the physical branch and the actual NO
+minimum has order $\log^2 N/N^2$, with the stated YES allowance and
+$2\log_g\log(2N)+O(1)$ extra restart steps over \pin{C832}.
+
+For this leaf layout all rays, assignments, program lengths and prices
+agree across tag changes. The chosen accepting neighbors have the
+same final amplified ray up to phase. Prescribe it and the common
+initial ray on the rejecting trial. Its measured nonpayload law,
+resident root factors with spectator zeros, early answers, zero
+final rejections and conditional private histories with scratch
+then agree. Temporary quantum work is outside this record. Under
+the \pin{C847} hypotheses of within-neighbor injections, at least
+$b_{\rm match}$ neighbors per matched addition, normalized price
+ratio at most $D_{\rm match}$ and designated neighbor cost at most
+$a_\star$, summation on that state gives
+$O(L^{-2})+x+D_{\rm match}k a_\star/b_{\rm match}$, with $x$ the
+actual normalized exception cost.
+
+\notehead{Why the other rules stop earlier}
+The \pin{C864} backward scan retains every gate. All CNOTs are
+junctions because the controls have multiple uses. The longest
+single-persistent run on $z_i$ consists of two Hadamards, and on $y$
+at most one $Z$ separates junctions. A contiguous interval containing
+all uses of one $z_i$ touches every $z$ because the sweeps are in the
+same index order. At most $b$ of these may cross an interval boundary.
+At least $k-b$ whole names would therefore be live at the cut between
+sweeps, exceeding $c\lceil\log_2(2N)\rceil$ for fixed $c$. An admissible
+interval containing no whole $z_i$ touches at most $b$ different $z$
+names. These account for at most $4b$ gates, the associated tags and
+a partial endpoint add at most $b+1$, and the witness controls add
+two. The total $5b+3$ is below the selection threshold of \pin{C864}
+for any fixed allowed parameters.
+
+Under \pin{C870} a single assignment covering a given $z_i$ must
+span $\Omega(k)$ gates and so lie at depth $O(1)$. All sufficiently
+deep levels pay for at least $k$ names whether assigned or still
+external. Thus both this arbitrary single-assignment choice and
+the unchanged \pin{C864} word have NO order $N^{-2}$ on these
+descriptions. On the original broad and star controls the leaf
+tracker accepts every singleton $X$ or $Z$, retaining the
+$\Theta(\log^2 N/N^2)$ NO order and the star comparison of
+\pin{C870}.
+
+\notehead{A restriction of the test}
+Instead apply $\mathrm{CNOT}_{y\to z_i}$ in two consecutive increasing
+sweeps with all bits initialized. This rejects. No eligible part
+contains both uses of one $z_i$ since that would touch all $k$ names.
+At its first use $y$ must be treated as external. Taking $y$ maximally
+mixed leaves a mixed marginal on that $z_i$, since the surrounding
+controls do not alter $y$. A part entering a fresh copy cannot prepare
+its $y$ from preceding disjoint work. Nor can a part spanning the end
+of that copy include a first-sweep use without touching all $k$ names.
+Thus no $z_i$ passes on any allowed cut. The same crossing argument
+excludes the specified \pin{C864} compression and forces any single
+assignment in \pin{C870} to bounded depth. The resulting physical
+order remains $\Theta(N^{-2})$. A procedure exploiting the actual
+initial value of $y$ could behave differently.
+

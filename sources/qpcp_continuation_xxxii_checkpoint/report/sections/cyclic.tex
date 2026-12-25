@@ -1,0 +1,92 @@
+\section{A sharp test for modular programs}\label{sec:cyclic}
+\record{C364, including \path{review/cyclic_scope.md}. The finite Fourier argument and the physical example appear in \path{research/triple/cyclic_proof.md}. The sums generating the changes of basis below run over the free interior cuts.}
+
+A verifier can read only a few bits at each occurrence and still make a global test. Even one binary question can take the parity of every input bit. We test this possibility on addition modulo a power of two. The comparison charges the loss of fitting the YES minima by one state in a family of local bases. Section~\ref{sec:tapes} treats a different hypothesis on the responses of a joint trial.
+
+\subsection{What the list can learn}
+
+Fix integers $k,B\ge1$, $b\ge2$ and $R=2^b>2kB$. For $n\ge1$ let $x\in\mathbb Z_R^n$ have $bn$ binary entries. Use the uniform conditional laws
+\[
+ \YES\colon\ \sum_j x_j=0,\qquad
+ \NO\colon\ \sum_j x_j=R/2\pmod R .
+\]
+An initialized circuit adds the symbols and accepts on a zero most significant bit. In each of $n$ public blocks supply $R-1$ modular increments, enabling the first $x_j$ and filling the rest with identities on the same wires. An increment visits the target bits from high to low, flipping on the conjunction of all lower bits and uncomputing this temporary conjunction immediately. Finish with a flip of the most significant bit to make one the accepting output. At most $2b$ work bits and fixed gates of arity at most three suffice. The addressed length is $\Theta_b(n)$ and the two acceptance probabilities are one and zero. This is a diagnostic family of easy inputs.
+
+Write $H_x=\sum_i w_i K_i(x)$ on fixed qubits including every auxiliary, with $0\preceq K_i\preceq I$, public $w_i\ge0$ and $\sum_i w_i=1$. Let $\lambda_x=\lambda_{\min}(H_x)$. Occurrence $i$ can ask $h_i$ adaptive affine binary questions of the original $bn$ bits. Each question can be any XOR with a fixed offset. The transcript specifies the entire table and ordered support on at most $k$ qubits. This includes binary linear evaluation-code queries. Alternative addresses are allowed. Any additional nonlinear processing of the input must fit this question budget.
+
+Give each qubit a public cut $j\in\{0,\ldots,n\}$ and integer charge in $[-B,B]$ in a fixed one-qubit basis. Let $Q_j$ be the sum at cut $j$ of charges times the corresponding $\ket1\bra1$ projections. Choose uniform $q\in\mathbb Z_R^{n-1}$, set $q_0=q_n=0$ and put $(\partial q)_j=q_j-q_{j-1}$. With $z=(0,\ldots,0,R/2)$ define
+\begin{align*}
+ V(q)&=\exp\left(\frac{2\pi i}{R}\sum_{j=1}^{n-1}q_j Q_j\right),&
+ U&=\exp\left(-\frac{\pi i}{n}\sum_{j=1}^{n-1}jQ_j\right),\\
+ \bar H_y&=\E_q V(q)^* H_{y+\partial q} V(q),\qquad y\in\{0,z\},&
+ D_{\rm fr}&=\lambda_{\min}(\bar H_0)-\E_{\YES}\lambda_x .
+\end{align*}
+Partial sums invert $\partial$ on the zero-sum words. The variational principle gives $D_{\rm fr}\ge0$, with equality if $H_{\partial q}=V(q)H_0V(q)^*$ for the whole YES operator. Both endpoint cuts stay fixed in $U$. Including cut $n$ in its exponent would flip a charge-one endpoint between $\ket+$ and $\ket-$, even for an input-independent pin there.
+
+\begin{theorem}\label{thm:cyclic}
+Put $C_{\rm fr}=2^{k+20}R(1+kB)^2$ and $T=\sum_i w_i\min\{1,(h_i+1)^2/n^2\}$. Then
+\begin{align}
+ \left\|\frac{U^*\bar H_z U+U\bar H_z U^*}{2}-\bar H_0\right\|
+       &\le C_{\rm fr} T, \label{eq:cyclic-twirl}\\
+ \E_{\NO}\lambda_x-\E_{\YES}\lambda_x
+       &\le D_{\rm fr}+C_{\rm fr} T .\nonumber
+\end{align}
+More directly, any state $\rho$ giving mean YES cost $a$ on its $V(q)$ orbit implies $\E_{\NO}\lambda_x\le a+C_{\rm fr}T$.
+\end{theorem}
+
+For the implication test $V(q)U$ and $V(q)U^*$ on that same $\rho$ at $x=z+\partial q$. Minimizing the right side over $\rho$ gives the second inequality. A common compression or channel pullback is allowed when the resulting operators meet the stated hypotheses. Operator approximations cost their actual mean norm error on each side. Exceptional occurrences cost at most their normalized mass, by positivity and contractivity.
+
+\subsection{Why the affine questions do not remove the square}
+
+Work with one occurrence of depth $h$. The two compared averages are effects, so their difference has norm at most one. This suffices when $n\le8(h+1)$. Otherwise, a reachable leaf imposes a consistent affine system of rank $\ell\le h$. Its indicator on the unrestricted cube is
+\[
+             p\sum_{\eta\in E} s_\eta\chi_\eta(x),\qquad
+       p=2^{-\ell},\quad |E|=2^\ell,\quad s_\eta\in\{-1,1\},
+\]
+by expanding independent equations as factors $(1\pm\chi)/2$. Here $\chi_\eta$ are binary Walsh signs. The unrestricted probabilities $p$ sum to one over leaves.
+
+Let $\omega=\exp(2\pi i/R)$. Expand each symbol's sign in the cyclic characters $\omega^{\alpha v}$. The empty mask and the least-bit sign have only frequencies $0$ and $R/2$, respectively. A mask using a higher bit has zero coefficient at both. All its remaining coefficients have modulus at most $1/\sqrt2$ since they occur in conjugate pairs with total square sum one. Thus for a mask with $a$ such symbols every product coefficient is bounded by $2^{-a/2}$.
+
+In a fixed matrix entry of this leaf let $\Delta_j$ be row charge minus column charge at each interior cut. We have $\sum_j|\Delta_j|\le kB$. Averaging over $q$ keeps precisely the cyclic frequency words with
+\[
+      \alpha_j-\alpha_{j+1}=\Delta_j\pmod R,\qquad 1\le j<n .
+\]
+There are at most $R$. Lift $\alpha_n$ to any integer $t_n$ and set $t_j=t_{j+1}+\Delta_j$. The last-coordinate defect contributes $(-1)^{\alpha_n}$. Including the two opposite rotations gives the multiplier
+\[
+ c(\alpha)=(-1)^{\alpha_n}\cos\left(\frac{\pi}{n}\sum_{j<n}j\Delta_j\right)
+          =\cos\left(\frac{\pi}{n}\sum_{j=1}^n t_j\right).
+\]
+The lift spans at most $kB<R/2$. At all $n-a$ lower-bit or empty positions it must therefore equal one common multiple of $R/2$, an even integer. Subtracting this value inside the cosine gives
+\[
+                  |1-c(\alpha)|\le 5(1+kB)^2 a^2/n^2 .
+\]
+When $a=n$ the right side already exceeds two.
+
+Set $A=4(h+1)<n/2$. For any two contributing words with $a\le A$ their sets of lower-bit or empty positions intersect. At such a position the lifts differ by an even integer, and the fixed $\Delta_j$ make this difference constant across the word. Thus all these contributions have a common multiplier $c_*$. Use one if they are absent. Multiply the \emph{whole} YES entry at the leaf by $c_*-1$. Its unmultiplied modulus is at most $Rp$ since the conditioning event has probability $1/R$. The correction for $a>A$ has multiplier $c(\alpha)-c_*$ and modulus in total at most
+\[
+ \frac{10pR(1+kB)^2}{n^2}\,2^h\sup_{a>A} a^2 2^{-a/2}
+           \le \frac{1280pR(1+kB)^2}{n^2}.
+\]
+Indeed $2^{h-a/2}\le 2^{-a/4}$ and $a^2 2^{-a/4}\le128$. Keeping the first sum intact avoids paying $2^h$ on its low frequencies. The resulting entry bound is $2^{12}pR(1+kB)^2(h+1)^2/n^2$. Both rotations act independently on each qubit, so the leaf still acts only on its chosen sites. Multiply by at most $2^k$ for its norm, sum using $\sum p=1$, then average at the public prices. This proves \eqref{eq:cyclic-twirl} even when every transcript selects different sites.
+
+\subsection{A clock-free list attaining the order}
+
+For $k\ge2$ choose $1\le p\le n$ and make $m=\lceil n/p\rceil$ nonempty consecutive blocks of size at most $p$. Place a charge-one spin at each block boundary. For block sum $a$, put on its two endpoints the rejection
+\begin{equation}
+ \frac{I-(I\otimes T^a)F(I\otimes T^{-a})}{2},
+ \qquad T=\diag(1,\omega),\quad F=\text{swap} .                    \label{eq:cyclic-swap}
+\end{equation}
+Pin both outer spins to $\ket+$ with one rejection each. All $m+2$ terms have price $1/(m+2)$, no shifts, at most $bp$ raw questions and arity at most two on $m+1$ qubits. Equal rotations on both spins commute with $F$. Applying successive partial sums therefore gives exact YES covariance and transports the all-plus state to a zero vector. Removing the actual partial sums on NO leaves ordinary swaps and opposite pins.
+
+For an arbitrary purification, write $e_j$ for each unpriced rejection probability, numbering the pins $0,m+1$, and $x_j$ for the Pauli $X$ mean at spin $j$. Then
+\[
+ 1-x_0=2e_0,\qquad 1+x_m=2e_{m+1},\qquad
+ |x_j-x_{j-1}|\le 2\norm{\psi-F_{j-1,j}\psi}=4\sqrt{e_j}.
+\]
+Telescoping gives $2\le4\sqrt{(m+2)\sum_j e_j}$. Conversely put spin $j$ in $(\ket0+\exp(i\pi j/m)\ket1)/\sqrt2$ in the rotated frame. Both pins pass and every edge costs $\sin^2(\pi/(2m))/2$. Thus on every NO word
+\begin{equation}
+ \frac{1}{4(m+2)^2}\le\lambda_x\le\frac{\pi^2}{8m(m+2)} .            \label{eq:cyclic-chain}
+\end{equation}
+The separation is $\Theta((p/n)^2)$ including $m=1$.
+
+For a real rational list add one \emph{common} rail, which splits the realification into the operator and its conjugate under one fixed unitary. Approximate each resulting effect by a symmetric rational $A$ within $e=1/[512(m+2)^2]$, then print $(A+eI)/(1+2e)$. This is a positive contraction within $2e$ of the exact effect. The $m+2$ qubits and $m+2$ occurrences now have arity at most three and mass one, with YES at most $1/[128(m+2)^2]$ and NO at least $1/[8(m+2)^2]$. Fixed algebraic phases need $O_b(\log(n+2))$ bits at this precision. Computing all block sums and printing the local tables is polynomial in the addressed length. The frame claim concerns the exact native list. The construction tests only this modular promise.

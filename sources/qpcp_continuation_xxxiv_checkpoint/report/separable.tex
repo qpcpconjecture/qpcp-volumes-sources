@@ -1,0 +1,94 @@
+\clearpage
+\section[Separable extensions on sublists]{Separable extensions on a linear fraction of the edges}\label{sec:sublists}
+
+Can we expose the NO discrepancy by finding a small collection of incompatible pairs? We now arrange that every collection up to a fixed positive fraction of the output has an exact joint solution, even with fully separable states. The state can depend on which collection is examined.
+
+\begin{theorem}[C569 and C570]\label{th:sub}
+At each fixed set of parameters in Theorem~\ref{th:main} there exist effective rational constants $\nu,\alpha>0$ and a deterministic polynomial-bit map with $O(n_{\rm in}+m_{\rm in}+1)$ qubits and edges. The outputs satisfy the conclusions of Theorems~\ref{thm:two-axis}, \ref{thm:axeslaw} and \ref{th:scalar}, with the new value of $\nu$. On \emph{every} input, for any set $F$ of at most $\alpha M$ final edges,
+\[
+ \forall z\in[-\nu/6,\nu/6]^F\quad
+ \exists\ \text{fully separable }\rho\quad
+ \rho_{ij}=\Omega(C_e,v_e+z_e)\qquad(e=ij\in F).
+\]
+Here $M$ counts all final edges. Fully separable means a mixture of products over single qubits. No consistency is required between solutions for different sets $F$.
+\end{theorem}
+
+Two issues affect this statement. First, the upper bound on inactive energy is a global count. A general classical proof of proximity and the product of the group lengths need not give a linear count of rows. Second, if a sublist sees a signal, we must make that signal exact without finding an optimal original state. We handle the first issue by a routing network and direct summation of violations. We handle the second by assigning provisional values only for the placement probabilities.
+
+\subsection{A linear number of budget checks}
+
+Use the onsite version of Section~\ref{sec:degree-nine}, with its actual rational thresholds $a,b$. In particular $a>0$ by \eqref{eq:axeslaw-room}. Let $W_1$ be its price and take $k=\lceil1/d\rceil$ copies, with $x,d$ as in Section~\ref{sec:two-axis}. Thus $W=kW_1$. Use the same 32 placements, three ordinary signs or four center signs per location, switch $g$, enabled fields, and coverage rule. Give the common active label its own five bits $T_*$. Define the cap and constants
+\[
+ K_0=\lfloor(1/18+d)W\rfloor,\qquad D=10\cdot16^{128},\qquad q=2D+1024.
+\]
+\input{routing}
+
+\subsection{The complete physical bill}
+
+Keep all $S$ rows of Section~\ref{sec:two-axis} exactly once, with no conditional data replicas. Write $s_0=96n_o+128n_c\le256W$ for the number of signs in the word, and $V_0\le16W$ for the number of predicates in Lemma~\ref{lem:budget}. Use
+\[
+ H=1024,\quad J=100(q+2)2^{q+1},\quad C=1000HJ,\quad
+ f=\frac{d}{10^9 D},\quad \nu=\frac{f}{1952C},\quad
+ \alpha=\frac{a}{7\cdot61Ck}.
+\]
+The constants are impractical. Their independence from input length is what matters.
+
+Use the palette of Section~\ref{sec:perfect} directly for each of the $V_0$ predicates with $J$ inequalities per predicate. Arguments use shared logical vertices, with guards against the base color. Private clause gadgets have fresh internal vertices. There is no random tape. Labels, flags and flow bits need only logical vertices. Link each word sign once, and the common physical switch $W$ times, to its logical vertex. Repeat each of the three palette inequalities $W$ times. Give each occurrence of a link or inequality its own group of $H$ old binary rows. Use $W$ copies of the switch singleton. Every old classical row prints three $ZZ$ correlations, using the common reference as before.
+
+The count before splitting is exactly
+\[
+ R_0=3W+3H[(s_0+W)+3W+JV_0]+N,\qquad N=32m+s_0+8n_X .
+\]
+Here $N\le2336W$, so $R_0\le CW$. Use the split grids in each classical site's own basis. There are at most $4R_0$ padded positions and $60R_0$ new segments. Therefore the price $M$, obtained by counting every edge actually printed, satisfies
+\begin{equation}\label{eq:linear-total}
+ R_0\le M\le61R_0\le61CkW_1.
+\end{equation}
+Each appearance has its own classical position. Data sites have degree at most six, comparison sites degree four, and the grids have degree at most six. The same choice of sides as in Section~\ref{sec:two-axis} gives a simple bipartite graph. The size bound follows from the linear size of the onsite reduction. Construction takes polynomial bit time at fixed parameters, even charging for all truth tables. The final mixture, performed only after splitting, has fraction $\nu$.
+
+On YES, extend every valid word of Section~\ref{sec:two-axis} by choosing the flow and logical labels. A proper coloring and the common uniform palette permutation give all classical pair laws, including those linking the switch and sign bits. The signal, comparison and path realizations are unchanged. On every input the sign law of Section~\ref{sec:axeslaw} extends by the same procedure. These assertions hold before the final mixture.
+\subsection{The price of arbitrary auxiliary values}
+
+On the raw list put $F_0=\sum_e r_e/W$, where the residuals use the unmixed coefficients. Division by $W$ lets us count corrected signs and failures relative to the onsite price. Dephase the classical sites, undo the data reference flips conditional on their values and retain all conditional correlations. By the three-moment inversion the sum of the old classical total variation errors is at most $F_0W$.
+
+\begin{itemize}
+ \item The $W$ singleton tests bound the physical switch bias error by $F_0$. The expected total number of link mismatches is at most $2F_0W$ by the indicator block estimate. A mismatch is detected even with an incorrect palette, since decoding uses equality to its true vertex. The logical switch therefore has bias error at most $3F_0$.
+ \item The probability of an improper palette is at most $2F_0$ by the $W$ repetitions. On a correct palette each violated predicate requires a violated inequality in its own group. Counting all predicates against an improper palette gives
+ \[
+  \E V\le 2F_0W+16W\cdot2F_0\le98F_0W.
+ \]
+ \item The eight-row comparisons give at most $2F_0W$ expected disagreements of the relative $X$ and $Z$ representations. Repair the logical assignment by Lemma~\ref{lem:budget}. The expected number of sign readings changed, including links and comparisons, is at most
+ \[
+ (2+2+128\cdot98)F_0 W\le13000 F_0 W .
+ \]
+\end{itemize}
+Each sign has one sign-data appearance. Hence all corrected sign-data and original bond expectations together have summed absolute errors divided by $W$ at most $B_0=27000F_0$. This uses at most two per changed sign and $2F_0$ for the initial errors.
+
+Each vertex now has exactly 31 pins. As before, the normalized expected pin failure is at most $B_0/4$. Drop uncovered locations with absolute loss at most $128\cdot98F_0$. Other removed bonds cost at most $20\sqrt{B_0}$ by the perpendicular pin bound. The weighted enabled fields cost at most $7B_0/2$ in absolute error. Including bond errors the selected statistic has expectation at least
+\[
+ \tau-5B_0-20\sqrt{B_0}-128\cdot98F_0.
+\]
+At switch one conjugate the negative field signs on the common selected sites and apply the NO comparison $1-2b$. At zero use the corrected cap $1/18+d+(D+8)V/W$. The logical switch bias error yields
+\[
+ 2x\le d+6F_0+(D+8+128)98F_0+5B_0+20\sqrt{B_0}.
+\]
+At $F_0\le f$ the right side is at most $2d+20\sqrt d<x$. Thus the actual raw mean exceeds $f/C$. The majority correction for scalar residuals in Section~\ref{sec:scalar} gives at least $f/(976C)=2\nu$. Mixing reduces it by at most $\nu/2$. This proves the NO bound, and the cube, rank and compatible perturbation arguments apply with this new value of $\nu$.
+
+\subsection{An exact global state for a chosen sublist}
+
+Fix at most $\alpha M$ final rows. For each chosen data bond or ordinary sign-data pair mark the corresponding original bond or field \emph{before} the $k$ repetitions. No marks are needed for any other rows. Since a marked item costs at most seven, \eqref{eq:linear-total} gives
+\[
+ \text{total marked price}\ \le 7\alpha M\le aW_1.
+\]
+Use provisional signed readings $\theta_j=0$ on marked items and $+1$ elsewhere, identically on every copy, even if a mark arose in just one of them. Their weighted mean is at least $1-a\ge1-2a$. This and $|\theta_j|\le1$ suffice for the matching probabilities in Section~\ref{sec:two-axis}. The per-copy law is identical so Lemma~\ref{lem:sym-matching} applies at the original cap. We require no state realizing the provisional vector.
+
+Use the inactive placement exactly as before, with separable matched pairs, matched field eigenstates and the other selected sites mixed. At switch one choose a common label and enable all fields, but now put independent $I/2$ on every selected site and use fair field signs. Keep the original rules for pins, center pairs, flow, palette, references, comparison states and paths. Every word is valid and every linked bit has the prescribed bias. All classical, center, comparison and path marginals are correct.
+
+For every marked item the selected contribution in the active branch is zero, and the inactive term uses
+\[
+ (1-\lambda)p_j=\tau .
+\]
+Thus all the full pair laws for the marked items hold, including the pin contributions at other locations. Unmarked items require no such assertion. All factors in this construction are separable over individual qubits. In particular the matched pairs are mixtures of products of axis eigenstates, and the reference flips are products. Conditioning on classical information and averaging preserves separability.
+
+For a specified perturbation $z$ on the sublist keep this unmixed state with weight $1-\nu$. In the remaining fraction $\nu$ use six matching classes on the sublist, with coefficient $6z_e/\nu$ on an edge when its own class is chosen. This realizes exactly the desired pairs and remains fully separable, proving Theorem~\ref{th:sub}.
+
+\boxnote{What a local obstruction would have to do.}{On a NO output, a linear functional separating the scalar vector from $K$ must use more than $\alpha M$ edges. A functional supported on fewer would have the same value on an actual separable state. This does not exclude arguments that combine many small calculations with a global compatibility test.}

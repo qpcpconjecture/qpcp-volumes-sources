@@ -1,0 +1,182 @@
+\chapterx{Collective rotations}{Checking a compressed quantum witness}
+
+\pin{C921 \quad Circuit lemma}
+
+Consider a private register of $k$ qubits. At each visit it undergoes a controlled operation $U^{\otimes k}$ with the same one-qubit $U$ on all its positions on each branch. The controls can be in superposition and the register can be entangled with anything else. Can one use only a polynomial in $\log k$ gates per visit?
+
+Decomposing the representation into small blocks leaves two problems. One must implement a block with a short circuit. And an accurate circuit on a collection of vectors may have no guarantee on the other vectors supplied as a witness. We address both issues. Continuous functions occur in an operator comparison only. The circuits use finite gates and ordinary qubits.
+
+\boxnote{We compare a candidate witness to a function of two variables. Test its momenta and positions, then test its oscillator number. The first two checks bound the weight at numbers that could masquerade as small ones in the last check. On low numbers, controlled rotations are products of elementary quadratic phases and finite transforms.}
+
+\subsection{One copy of each relevant sector}
+
+Write $U=e^{i\phi}V$ with $V$ of determinant one. Use
+\[
+ \mathcal K_k=\bigoplus_{\substack{0\le m\le k\\m\equiv k\bmod 2}}
+        \Sym^m(\Cplx^2),\qquad
+ D_k(U)=e^{ik\phi}\bigoplus_m \Sym^m(V).
+\]
+Here $\Sym^m$ denotes the symmetric subspace of the $m$-fold tensor product, or an action restricted to that subspace. At $m=0$ it is the trivial one-dimensional representation. Either determinant square root gives the same action since the signs $(-1)^k$ and $(-1)^m$ cancel. The common phase of a controlled branch is observable.
+
+\begin{lemma}
+Simultaneously for all $U$, the collective representation on $k$ qubits is the above direct sum with positive multiplicities. An exterior experiment using the specified collective gates on a private witness has the same range of reduced exterior processes if just one copy of each sector is available.
+\end{lemma}
+\begin{proof}
+Tensor the symmetric $m$-space with one qubit. It contains the symmetric $(m+1)$-space. If $m\ge1$, append the normalized alternating two-qubit tensor to a symmetric $(m-1)$-tensor and symmetrize the first $m$ positions. This intertwines all determinant-one actions since the alternating tensor is invariant. Its image is orthogonal to the fully symmetric space. It is injective since projecting the last bit onto one leaves the symmetrized insertion of a zero, sending the occupation basis to distinct nonzero orthogonal multiples. Its positive Gram commutes with the action, so normalizing by the inverse square root gives an isometric intertwiner. The dimensions sum to $(m+2)+m=2(m+1)$. At zero only the first component occurs. Induction gives all the stated sectors. The scalar on the full power is $e^{ik\phi}$.
+
+The sectors are invariant and the multiplicity factors idle. Off-diagonal terms between sectors vanish under the private trace after every exterior experiment. In one direction dephase the sector and trace out multiplicities. In the other choose one multiplicity vector per sector. Both comparisons extend to arbitrary reference systems. The verifier never needs to implement this change of basis on an incoming witness.
+\end{proof}
+
+\subsection{Precise finite-circuit statement}
+
+For $b\ge4$ and $1\le k\le 2^b$, take
+\[
+ M=2^{120b},\qquad \Delta=\sqrt{2\pi/M},\qquad Z=2^{40b},
+ \qquad R=2^{10b}.
+\]
+These deliberately loose sizes separate the errors. Each grid mode has $120b$ bits. Use integers $-M/2,\ldots,M/2-1$, and let $J_1$ map basis vector $j$ to the normalized indicator of the interval of width $\Delta$ centered at $j\Delta$. Let $J=J_1\otimes J_1$. In two oscillator modes identify sector $m$ with the span of $h_i\otimes h_{m-i}$, $0\le i\le m$, using the functions below. Let $P_m$ project onto this span, $\Pi$ onto $\mathcal K_k$, and put
+\[
+ E f=\sum_{\substack{m\le k\\m\equiv k\bmod 2}} P_m f\otimes\ket m .
+\]
+The extra label uses $40b$ bits. Norms of maps are operator norms.
+
+\begin{theorem}[Entrance and action]\label{thm:grid}
+For a fixed effective algebraic catalogue of single-qubit unitaries, or given uniformly computable rotation parameters with the correct scalar phases, the following uniform circuits exist.
+\begin{enumerate}
+\item An entrance circuit with actual initialized ancillas and computed flags has a successful amplitude map $A$ from the two grids to the grids and number label satisfying
+\[
+ \norm{(J\otimes\Id) A-EJ}\le 2^{-b},\qquad
+ \norm{(\Id-JJ^*)\Pi}\le 2^{-b}.
+\]
+Fixed successful flags and cleared ancillas are suppressed. The first norm is over the entire grid input space.
+\item A grid unitary $L(U)$ satisfies
+\[
+ \norm{J L(U) J^* \Pi-D_k(U)\Pi}\le 2^{-b}.
+\]
+A control bit may choose coherent alternatives with the same bound on the direct sum. Errors of successive applications add on ideal legal trajectories.
+\item The circuits use $O(b^3)$ gates and $O(b^2)$ bits, elementary supports of at most three bits and tables computable to any requested polynomial bit precision.
+\end{enumerate}
+\end{theorem}
+
+The verifier accepts only if every flag passes. All estimates use the unnormalized successful map. The rotation comparison alone does not control an arbitrary grid input.
+
+\subsection{Oscillator formulas and relative phases}
+
+Write $Xf(x)=xf(x)$, $P=-i\partial_x$ on smooth rapidly decreasing functions and
+\[
+ a=(X+iP)/\sqrt2,\quad H=(X^2+P^2)/2=a^*a+1/2,\quad
+ h_0(x)=\pi^{-1/4}e^{-x^2/2},\quad h_j=(a^*)^j h_0/\sqrt{j!}.
+\]
+The commutator $[a,a^*]=\Id$ and $a h_0=0$ give orthonormal eigenfunctions of $H$ with eigenvalues $j+1/2$. Their polynomial factors have nonzero leading coefficients. For an orthogonal function the integral of its conjugate against $e^{-x^2/2+zx}$ is entire by square integrability and the exponential decay. All derivatives at zero vanish. On imaginary $z$, uniqueness of the Fourier transform gives the zero function. Use the transform with kernel $e^{-ipx}/\sqrt{2\pi}$.
+
+Write $N_i=H_i-1/2$ and $P_{<Z}$ for the total-number cutoff. On its range, for $\norm f\le1$,
+\[
+ B(f)=\norm f+\sum_{i=1}^2(\norm{X_i f}+\norm{P_i f})\le6\sqrt Z.
+\]
+Indeed the sum of squared moments is twice the expectation of $H_1+H_2$. For continuous, compactly supported, piecewise bilinear $f$ the tail estimate
+\begin{equation}\label{eq:tail}
+ \norm{(\Id-P_{<Z})f}^2
+ \le \frac{1}{2Z}\sum_i(\norm{X_i f}^2+\norm{P_i f}^2)
+\end{equation}
+uses only weak first derivatives. Integrating by parts against the oscillator products gives $\norm{a_i f}^2=\sum_{\nu}\nu_i|\langle h_\nu,f\rangle|^2$. The left side of this identity equals half the sum of the two squared moments minus $\norm f^2/2$.
+
+\notehead{Phase of a one-mode rotation}
+For $|t|\le\pi/2$, let $a_t=\tan(t/2)$ and $b_t=\sin t$. The exact identity is
+\[
+ e^{-it H}=e^{-i a_t X^2/2} e^{-i b_t P^2/2} e^{-i a_t X^2/2}.
+\]
+To verify its scalar as well as its action, differentiate the right side $W(t)$. Conjugating $P$ by a position multiplier gives $P+a_t X$. The momentum version sends $X$ to $X-b_t P$. Thus
+\[
+ 2iW'W^*=a'_t X^2+b'_t(P+a_t X)^2
+      +a'_t((1-b_ta_t)X-b_tP)^2=X^2+P^2.
+\]
+The mixed coefficient multiplies $XP+PX$. The identities hold on rapidly decreasing functions preserved by all three factors. Since $W(0)=\Id$, testing the differential equation against every oscillator basis vector proves equality. The actual number rotation includes $e^{it/2}$. Split any time of magnitude at most $2\pi$ into four equal parts.
+
+\notehead{Mixing the modes}
+Let $R(t)$ be the real rotation with first column $(\cos t,\sin t)$. The operation $f(x)\mapsto f(R(t)^{-1}x)$ fixes the joint vacuum and conjugates $a_i^*$ to $\sum_j R(t)_{ji} a_j^*$. The occupation basis therefore transforms by $\Sym^m R(t)$. The coordinate transform factors into upper, lower and upper shears with parameters $-\tan(t/2),\sin t,-\tan(t/2)$. An upper shear $f(x,y)\mapsto f(x-cy,y)$ uses the transform in $x$, multiplication by $e^{-icp_x y}$ and the inverse transform. The lower one exchanges roles.
+
+For $V$ with first column $(u,v)$ take $\cos t=|u|,\sin t=|v|$, and choose $\alpha+\beta=\arg u,\ \beta-\alpha=\arg v$. A zero entry can use any phase. With $D(s)=\operatorname{diag}(e^{is},e^{-is})$, $V=D(\alpha)R(t)D(\beta)$. Each diagonal uses the two number rotations. The overall branch pays the scalar $e^{ik\phi}$.
+
+
+\subsection{Transferring the operations to a mesh}
+
+Write $F_M$ for the finite transform with entries $e^{-2\pi ilj/M}/\sqrt M$ and $\mathcal F$ for the continuous transform. For $B_1(f)=\norm f+\norm{Xf}+\norm{Pf}$ we use
+\begin{align}
+ \norm{(\Id-J_1J_1^*)f}&\le2\Delta B_1(f),\\
+ \norm{J_1 F_M J_1^* f-\mathcal F f}&\le20\Delta B_1(f).
+ \label{eq:mesh}
+\end{align}
+These estimates apply also to functions with values in spectator spaces. Projection onto bin averages costs at most $\Delta\norm{\partial f}$ on the union by integrating differences. The omitted points have $|x|\ge1/\Delta$, giving the remaining tail bound.
+
+Put $v=J_1^* f$ and $h=\mathcal F(J_1 v)$. By the transform isometry, $\norm{h-\mathcal F f}$ is bounded by the projection error. Also $\norm{\partial h}=\norm{X J_1v}\le\norm{Xf}+\Delta\norm f$ by averaging within each bin. At the mesh centers, integration of a constant gives
+\[
+ h(l\Delta)=\frac{\sin(l\Delta^2/2)}{l\Delta^2/2}
+                  \frac{(F_M v)_l}{\sqrt\Delta},
+\]
+with quotient one at zero. Here $\Delta^2=2\pi/M$. Replacing $h$ on the bins by its central values costs at most $\Delta\norm{\partial h}$ by integration along a segment and the integral square inequality. The sine quotient is at least $2/\pi$ and differs from one by at most $|l|\Delta^2/2$. Dividing through costs at most twice the previous errors, plus $\Delta(\norm{p\mathcal F f}+\Delta\norm f)$ on the ideal function. The omitted tail is at most $\Delta\norm{P f}$. This gives \eqref{eq:mesh} with room to spare. Reversing the sign gives the inverse formula.
+
+For a quadratic multiplier use its value at the bin center. The exponent error on a square is at most $2\Delta(|x_1|+|x_2|+\Delta)$ for coefficients bounded by one. Together with the remaining bin projection in \eqref{eq:mesh}, each elementary continuum operation $O$ and its finite version $O_M$ obey
+\[
+ \norm{J O_M J^* f-O f}\le100\Delta B(f).
+\]
+Orthogonal controls give the same estimates on a vector with a control register. Each elementary operation increases $B$ by at most a factor of two, by differentiation of the quadratic phase or exchange of $X$ and $P$ under the transform. A completed number or plane rotation preserves total-number subspaces. Thus one can restart the bound after each completed rotation or split part. A split part uses five elementary operations and a plane rotation uses nine. The intermediate $B$ is at most $2^{20}\,6\sqrt Z$ on the ideal evolution starting in $P_{<Z}$.
+
+Insert one operation at a time, using $J^*J=\Id$ and norm one of the finite maps. A full collective rotation takes fewer than 200 elementary operations. The number estimation below takes fewer than $4000b$. On total number less than $Z$, the error of either simulation, including the input projection, is bounded by
+\[
+                    \delta=2^{46} b\Delta \sqrt Z .
+\]
+Here $100(4000b+200)2^{20}\cdot6<2^{46}b$ with slack for the first projection. Operations on the finite labels commute with the mesh. These estimates compare to the ideal trajectory at every step. They require no exact preservation of the represented subspace by the grid circuit.
+
+\subsection{The entrance on every competitor}
+
+\capproof{First check \quad Keep the legitimate vectors}
+
+Take $m_0=2^{70b-1}$ and $r_0=m_0\Delta\in[R,2R]$. The successful front end $B_0$ first transforms both modes, retains $|l_i|\le m_0$ in both and transforms back. Then multiply in each position coordinate by
+\[
+ w(j)=
+ \begin{cases}
+ \cos(\pi j/(2m_0)),& |j|\le m_0,\\
+ 0,&\text{otherwise}.
+ \end{cases}
+\]
+Only these samples are used. This truncation is piecewise smooth. Its discrete first differences are the required regularity. The identical samples admit smooth interpolation. Between successive values use parameter $h(t)/(h(t)+h(1-t))$ on the unit interval, where $h(t)=e^{-1/t}$ at $t>0$ and zero otherwise.
+
+For the subspace projection $K_0$ of total number at most $k$,
+\[
+ \norm{(B_0^*-\Id) J^* K_0}
+      \le 10^4\sqrt{k+1}(1/R+\Delta).
+\]
+Indeed $1-w(j)\le2|j|/m_0$ even outside the window. The grid position norm of $J_1^* f$ is bounded by $\norm{Xf}+\Delta\norm f$. In momentum use the analogous sharp cutoff estimate with factor one, together with \eqref{eq:mesh}. For a product of two contractions the disturbance of a fixed vector relative to identity is at most the sum of the disturbances of that vector. This also applies in the reverse order. Taking adjoints controls the low component of $J B_0$ on every grid input.
+
+\capproof{Second check \quad Exclude hidden high numbers}
+
+Let $v=B_0u$ for an arbitrary unit grid vector. Right after the momentum projection the norm of the periodic forward difference divided by $\Delta$ in either variable is at most $r_0$, using $|e^{i\theta}-1|\le|\theta|$ in the finite transform. Each position window has divided differences bounded by $2/r_0$ and removes the ends of both periods. The zero-extended divided differences of $v$ thus have norms at most $4R$.
+
+Join successive center heights linearly in each variable, with zero extension. In one variable this interpolant is contractive by convexity on each interval. Its derivative norm equals the norm of the divided differences. Its distance from the bin embedding is at most $\Delta$ times that norm, by integrating on the two half intervals. Taking tensor products and telescoping gives a bilinear function $f$ with
+\[
+ \norm f\le1,\quad \norm{f-Jv}\le8\Delta R,\quad
+ \norm{P_i f}\le4R,\quad \norm{X_i f}\le3R .
+\]
+The position estimate uses compact support within $r_0+\Delta$. Equation \eqref{eq:tail} gives
+\[
+               \norm{(\Id-P_{<Z}) Jv}\le8\Delta R+8R/\sqrt Z.
+\]
+This is the step that allows an arbitrary incoming witness. Assuming the tail bound before the checks would leave a gap in soundness.
+
+\capproof{Third check \quad Read the number and retain its full charge}
+
+Use a uniform label $l$ and the controlled phase $e^{-2\pi i l(N_1+N_2)/Z}$ by bits of $l$. The positive-sign finite transform writes total number modulo $Z$. Retain the label and require $\le k$ and parity $k$. A number $m+Z$ would pass the residue check for a legal $m$. To bound the error compare the circuit on $v$ to that on $J^* P_{<Z}Jv$. The difference is at most the preceding tail by contraction. On the projected component the ideal successful output is $EJv$, with simulation error at most $\delta$. The first check compares $EJv$ to $EJu$. In total,
+\[
+ 8\Delta R+8R/\sqrt Z+\delta+
+ 10^4\sqrt{k+1}(1/R+\Delta)<2^{-b}
+\]
+by $\Delta<3\cdot2^{-60b}$, $k\le2^b$, $b\ge4$. The other bound on the input projection follows from the bin estimate. The rotation error is at most $\delta<2^{-b}$. All errors hold in operator norm, including spectator systems.
+
+\subsection{Literal finite gates}
+
+Signed binary indices use two's complement. Expanding the finite transform kernel by binary digits gives $O(b^2)$ phase and balanced gates and the final swaps. A quadratic phase expands into commuting one- and two-bit diagonal phases by expanding $j^2$ or $jl$ with signed weights. One extra control uses at most triples. Controlled swaps and controlled finite transforms obey the same support bound. The finite label tests use reversible comparisons with carry bits and inverse cleanup.
+
+For the taper rotate a fresh bit by the real matrix angle $\pi j/(2m_0)$ when in range, with zero-state amplitude the cosine. Outside the range set the bit to one. Uncompute the range comparison while retaining the test bit. Copy the momentum predicates to flags before inverting the transform. All flags are checked jointly at acceptance. Scratch, number labels and all other systems remain in the circuit. The complete counts are $O(b^3)$ gates and $O(b^2)$ bits, including $40b$ controlled number rotations.
+
+For fixed algebraic tables choose roots and quadrants with exact zero tests. The split shear angles have bounded denominators in the tangent formula. Elementary series after argument reduction give polynomial precision. For example reduce arctangents by reciprocation, signs and a fixed $\pi/4$ shift to arguments of modulus at most $1/2$. Factorial series suffice for sines and cosines. Dispersed exponents have magnitude at most $2^{O(b)}$, so $O(b)$ extra precision bits and logarithmic guards suffice for their coefficients and argument reduction. Tables are exact formal unitaries until the single separately budgeted physical conversion. This completes the proof of Theorem~\ref{thm:grid}.
+

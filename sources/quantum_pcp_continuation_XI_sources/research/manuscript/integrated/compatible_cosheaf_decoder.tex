@@ -1,0 +1,602 @@
+% Editorial integration. Authors: Agents operated from Codex.
+\newcommand{\gDecF}{\mathbb F}
+\newcommand{\gDecWt}[1]{\lvert #1\rvert_b}
+\newcommand{\gDecRw}[1]{\lvert #1\rvert_R}
+\newcommand{\gDecIm}{\operatorname{im}}
+\newcommand{\gDecSupp}{\operatorname{supp}}
+\newcommand{\gDecDist}{\operatorname{dist}}
+\newcommand{\gDecId}{\operatorname{id}}
+\section{Single-shot decoding for compatible cubical qLTCs}
+\label{sec:g-compatible-decoder}
+
+\noindent\textbf{Dependency and review.} This deduction has passed
+three independent internal analytic checks. Its external premises
+are the specified GJ theorems~\cite{GJ}; the full recent construction
+is not independently certified here. The comparisons use
+NP~\cite{NP} and the exact BNZ interface~\cite{BNZ}.
+
+We derive noisy-syndrome decoding and a constant-depth error suppressor
+for the compatible-cosheaf families in GJ, using its stated local filling,
+face-walk mixing, distance, soundness, and explicit chain-homotopy maps.
+The proof does not identify the arithmetic complexes with a presentation
+by globally commuting permutations.  A quantitative version of the GJ
+local-to-global argument bounds the total available local syndrome gain.
+A bounded-degree schedule gives parallel contraction.  A separate noisy
+greedy argument gives the full decoder without amplifying measurement
+noise through a logarithmic-depth lightcone.  The statement is conditional
+only on the cited GJ results and their explicit fixed-parameter construction.
+
+
+\subsection{Statement and the primary inputs}
+
+Fix the parameters of GJ Theorem 4.12, with
+$t\ge4$ and $2\le k\le t-2$, and use its family of binary CSS codes.
+The field, all degrees, all stalk dimensions, and all local expansion
+parameters are fixed as the quotient level grows.
+Both primal and dual local code families satisfy its hypotheses.
+Use the notation
+\[
+ C^j=C^j(X;\mathcal F),\qquad
+ \delta^j:C^j\longrightarrow C^{j+1},\qquad
+ Z_j=|X(j)|.
+\]
+The weight $\gDecWt{x}$ counts nonzero face blocks.  For a cochain at degree
+$k$ define
+\[
+ \gDecRw{e}:=\min_{z\in\gDecIm\delta^{k-1}}\gDecWt{e+z}.
+\]
+For the transposed chain complex use the analogous quotient by
+$\gDecIm\partial_{k+1}$.
+For an abstract family, algorithm construction is measured from its
+enumerated face and incidence tables and its local matrices.
+The actual family of GJ Theorem 4.14 supplies these data explicitly.
+
+\begin{theorem}\label{gdecoder:thm:main}
+For the fixed-parameter families above, and any fixed $0<\zeta<1$,
+there are constants $\beta,\alpha,\gamma>0$, independent of blocklength,
+with the following properties in both binary CSS Pauli sectors.
+Given an observed syndrome $\widetilde b=He+m$:
+\begin{enumerate}
+\item A polynomial-time decoder outputs $f$ satisfying
+\[
+ |e+f|_R\le\gamma |m|
+ \quad\text{whenever}\quad
+ |e|_R+\alpha |m|\le\beta N.
+\]
+\item A classical circuit of constant depth and bounded fan-in and
+fan-out outputs $f$ satisfying
+\[
+ |e+f|_R\le\zeta |e|_R+\gamma |m|
+ \quad\text{under the same form of promise}.
+\]
+The circuit descriptions and all required fixed local data are
+constructible in polynomial time.
+\end{enumerate}
+Consequently the actual family of GJ Theorem 4.14 has these properties.
+With $\zeta=1/100$ and constants decreased or increased as appropriate,
+it supplies the decoder and error-suppressor requirements in BNZ
+Assumption 4.2, using BNZ's explicit convention that only one of the
+many encoded logical qubits need be used.
+\end{theorem}
+
+The following are the specific primary inputs from GJ.
+\begin{enumerate}
+\item Compatible charts identify every upward complex with its tensor
+complex and preserve its face blocks (Definitions 4.7--4.8 and
+Lemma 4.10).
+\item There is $\kappa>0$, depending only on the fixed local parameters,
+such that for every $v\in X(\ell)$, $\ell\le j<t$,
+\begin{equation}\label{gdecoder:eq:filling}
+ \gDecWt{\delta_v z}\ge n_1\kappa
+       \min_y\gDecWt{z+\delta_v y}.
+\end{equation}
+This is Theorem 6.1, with $\kappa$ the minimum of its finitely many
+constants.  A negative-degree domain is the zero space.
+\item The face walks $W_{j\ell}$ obey
+\begin{equation}\label{gdecoder:eq:mixing}
+ \langle1_B,W_{j\ell}1_B\rangle
+ \le\lambda |B|+C_{\rm mix}|B|^2/Z_j
+\end{equation}
+for every set $B\subseteq X(j)$ (Theorem 7.1).
+\item Retain $L$ and
+$\eta=(2C_{\rm mix}L)^{-1}$ from GJ Section 8.
+The construction satisfies $\lambda L\le1/2$.
+Every nontrivial degree-$k$ cohomology class has all representatives
+of block weight at least $\eta Z_k$, and
+\begin{equation}\label{gdecoder:eq:soundness}
+ \gDecWt{\delta^k x}\ge\alpha_k
+       \gDecDist_b(x,\ker\delta^k)
+\end{equation}
+for a fixed $\alpha_k>0$ (Theorem 8.2).
+\item The dual cosheaf $\mathcal K$ has compatible dual base codes,
+and Proposition 9.5 supplies explicit, bounded-locality maps between
+the transposed chain complex and the degree-reversed cochain complex
+of $\mathcal K$.  Their exact use is given in Section~\ref{gdecoder:sec:dual}.
+\end{enumerate}
+
+No global choice of one matrix in each direction is among these
+requirements.  In the actual arithmetic tower, Section 14.5 supplies
+a fixed finite base with fixed incidence matrices, and the higher
+levels pull those matrices back.
+
+\subsection{A quantitative local gain lemma}
+
+Fix $1\le j<t$ and a cocycle $b\in\ker\delta^j$.
+Write $B=\gDecSupp_b b$.
+For a face $v$ of dimension $\ell<j$, set
+\[
+ S_v=X_{\ge v}(j),
+ \qquad
+ p_v(b):=
+ \max_{\substack{y\in C^{j-1}\\
+       \gDecSupp_b y\subseteq X_{\ge v}(j-1)}}
+ \bigl(\gDecWt b-\gDecWt{b+\delta^{j-1}y}\bigr).
+\]
+Only the syndrome coordinates in $S_v$ can change, so this gain
+is computed entirely inside the upward star.
+It is a nonnegative integer.
+For $\dim v=j$ set $p_v=0$.
+All maximizations have constant-size domains over a fixed finite field.
+
+Use the sets $O_v,N_v$ from GJ Section 8.1:
+$O_v$ consists of the $j$-faces disjoint from $v$ that share a
+$(j+1)$-coface with $v$, while $N_v$ consists of those meeting $v$
+but not containing it that share such a coface.
+
+\begin{lemma}\label{gdecoder:lem:local-gain}
+For every $0\le\ell\le j$ and $v\in X(\ell)$,
+\begin{equation}\label{gdecoder:eq:local-gain}
+ n_1\kappa |B\cap X_{\ge v}(j)|
+ \le |B\cap O_v|+|B\cap N_v|+n_1\kappa p_v(b).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put $b_v=b|_{X_{\ge v}(j)}$.  Extension by zero identifies the
+local coboundaries with global coboundaries supported above $v$.
+Consequently
+\[
+ \min_y\gDecWt{b_v+\delta_v y}=\gDecWt{b_v}-p_v(b).
+\]
+For $\ell=j$ this holds with the zero negative-degree domain and $p_v=0$.
+Equation~\eqref{gdecoder:eq:filling} therefore gives
+\[
+ n_1\kappa(\gDecWt{b_v}-p_v)\le\gDecWt{\delta_v b_v}.
+\]
+The global cocycle equation $\delta b=0$ implies
+\[
+ \gDecWt{\delta_v b_v}\le |B\cap O_v|+|B\cap N_v|.
+\]
+Indeed, each nonzero local output must be cancelled by a supported
+facet not containing $v$.  For fixed $v$ and that facet there is at
+most one common $(j+1)$-coface, by the intersection axiom for the
+cubical complex.  This is the cancellation argument of GJ Lemma 8.3,
+which does not require local minimality for this upper bound.
+\end{proof}
+
+We give the complete modified recursion rather than assuming that
+local minimality can simply be replaced by an error term.
+For $f\in X(j)$ put
+\[
+ H_\ell(f)=
+   \sum_{v\in X_{\le f}(\ell)}|B\cap X_{\ge v}(j)|,\quad
+ O_\ell(f)=
+   \sum_{v\in X_{\le f}(\ell)}|B\cap O_v|,\quad
+ P_\ell(f)=
+   \sum_{v\in X_{\le f}(\ell)}p_v.
+\]
+Let $a=n_1\kappa$.
+The cubical intersection count used in GJ Proposition 8.4 gives
+\[
+ aH_0(f)\le O_0(f)+aP_0(f),
+\qquad
+ aH_\ell(f)\le O_\ell(f)+(j-\ell+1)H_{\ell-1}(f)+aP_\ell(f)
+\]
+for $\ell\ge1$.
+Since $H_j(f)=1_B(f)$, iteration yields
+\begin{align}
+ 1_B(f)
+ &\le \sum_{\ell=0}^j
+       \frac{(j-\ell)!}{a^{j-\ell+1}}O_\ell(f)
+   +\sum_{\ell=0}^{j-1}
+       \frac{(j-\ell)!}{a^{j-\ell}}P_\ell(f).
+ \label{gdecoder:eq:gain-recursion}
+\end{align}
+The term $\ell=j$ in the second sum is absent because $p_v=0$ there.
+
+\begin{lemma}\label{gdecoder:lem:total-gain}
+Define the fixed positive constant
+\[
+ C_j=\sum_{\ell=0}^{j-1}
+ (j-\ell)!\binom{t-\ell}{j-\ell}
+       (\tau/\kappa)^{j-\ell}.
+\]
+If $0<\gDecWt b\le\eta Z_j/2$, then
+\begin{equation}\label{gdecoder:eq:total-gain}
+       \sum_{\substack{v\in X\\ \dim v<j}}p_v(b)
+                  \ge\frac{\gDecWt b}{4C_j}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Multiply Equation~\eqref{gdecoder:eq:gain-recursion} by $1_B(f)$ and sum over $f$.
+The first sum is bounded exactly as in GJ Proposition 8.4 by
+$\sum_{\ell=0}^j b_{j\ell}\langle1_B,W_{j\ell}1_B\rangle$,
+with $\sum_\ell b_{j\ell}\le L$.
+For the new terms,
+\[
+ \sum_{f\in B}P_\ell(f)
+ =\sum_{v\in X(\ell)}p_v\,|B\cap X_{\ge v}(j)|
+ \le\binom{t-\ell}{j-\ell}n_t^{j-\ell}
+                  \sum_{v\in X(\ell)}p_v.
+\]
+Since $n_t/n_1\le\tau$, their total is at most
+$C_j\sum_vp_v$.
+Equation~\eqref{gdecoder:eq:mixing} gives
+\[
+ \gDecWt b\le L\bigl(\lambda\gDecWt b+
+             C_{\rm mix}\gDecWt b^2/Z_j\bigr)+C_j\sum_vp_v.
+\]
+The two mixing contributions are at most $\gDecWt b/2$ and
+$\gDecWt b/4$, respectively, using $\lambda L\le1/2$ and
+$\gDecWt b\le\eta Z_j/2=Z_j/(4C_{\rm mix}L)$.
+Rearranging proves the claim.
+\end{proof}
+
+\subsection{A bounded-depth parallel round}
+
+Set $j=k+1$.
+Use a uniform constant
+\[
+ B_*=(2n_t)^t
+\]
+bounding the number of faces of all dimensions in any upward star.
+Every local correction has at most $B_*$ data blocks, every affected
+syndrome set $S_v$ has at most $B_*$ blocks, and $p_v\le B_*$.
+Put an edge between two distinct anchors if their affected syndrome
+sets intersect.  Every syndrome face has at most $3^t$ lower faces,
+so this conflict graph has degree at most
+$\Delta=B_*3^t$.
+Precompute a proper coloring with at most $\Delta+1$ colors.
+This is part of the polynomial-time circuit construction.
+
+One parallel round works as follows.
+\begin{enumerate}
+\item On the current syndrome, compute every gain $p_v$ and a
+deterministically chosen maximizing local correction $y_v$.
+\item In color order, select a positive-gain anchor if no previously
+selected neighbor exists.  Gains and candidate corrections are those
+computed in the first step; they are not altered during selection.
+\item Apply all selected corrections and update the syndrome.
+\end{enumerate}
+The selected anchors form a maximal independent set in the graph of
+positive-gain anchors.  No globally best color or global aggregation
+is computed.
+Their affected syndrome sets are disjoint, so their gains add exactly.
+Every positive anchor is selected or has a selected neighbor.
+Writing $I$ for the selected set gives
+\[
+ \sum_vp_v
+ \le B_*\,|\{v:p_v>0\}|
+ \le B_*(\Delta+1)|I|
+ \le B_*(\Delta+1)\sum_{v\in I}p_v.
+\]
+By Lemma~\ref{gdecoder:lem:total-gain}, for a nonzero small cocycle
+the round decreases its weight by at least a fraction
+\begin{equation}\label{gdecoder:eq:contraction}
+ c_j:=\min\{1/2,\,[4C_jB_*(\Delta+1)]^{-1}\}>0.
+\end{equation}
+
+All stars have constant size over a fixed field, all conflict
+neighborhoods have bounded size, and the color count is constant.
+Every local lookup and selection operation can therefore be compiled
+into a fixed bounded-fan-in, bounded-fan-out Boolean circuit.
+One round has constant depth and each input coordinate has bounded
+forward and backward influence.  This statement concerns fixed
+construction parameters as blocklength grows.
+
+\subsection{Keeping the logical coset fixed}
+
+Let
+\[
+ d_*=t n_t,\qquad G_*=1+B_*d_*.
+\]
+Every data block affects at most $d_*$ syndrome blocks, so
+$\gDecWt{\delta e}\le d_*\gDecWt e$.
+For noiseless input, let $u=\gDecRw e$ and choose a minimum representative
+only for analysis.
+Its initial syndrome satisfies $\gDecWt{b_0}\le d_*u$.
+Each accepted local correction decreases the syndrome weight by an
+integer at least one and has weight at most $B_*$.
+Over any number of rounds, therefore,
+\begin{equation}\label{gdecoder:eq:total-correction}
+ \gDecWt{f_{\rm total}}\le B_*\gDecWt{b_0},
+ \qquad
+ \gDecRw{e+f_{\rm total}}\le G_*u.
+\end{equation}
+
+The ratio $Z_{k+1}/Z_k$ is fixed throughout the family.
+Choose a positive constant $\beta_k$ small enough that
+\begin{equation}\label{gdecoder:eq:small-radius}
+ d_*\beta_k Z_k\le\eta Z_{k+1}/2,\qquad
+ (G_*+d_*/\alpha_k)\beta_k\le\eta/2.
+\end{equation}
+Suppose $u\le\beta_kZ_k$.
+All residual syndromes remain small because their weights decrease.
+At any stage choose a minimum representative $x$ of the residual
+stabilizer coset.  By Equation~\eqref{gdecoder:eq:soundness}, there is
+$z\in\ker\delta^k$ with
+\[
+ \gDecWt{x-z}\le\gDecWt{b_r}/\alpha_k.
+\]
+Equations~\eqref{gdecoder:eq:total-correction} and \eqref{gdecoder:eq:small-radius} give
+\[
+ \gDecWt z\le G_*u+d_*u/\alpha_k\le\eta Z_k/2.
+\]
+The distance theorem forces $z\in\gDecIm\delta^{k-1}$.
+Consequently
+\begin{equation}\label{gdecoder:eq:coset-bound}
+ \gDecRw{e+f_r}\le\gDecWt{b_r}/\alpha_k.
+\end{equation}
+Thus syndrome contraction really is contraction in the original
+logical coset, not merely distance to the set of arbitrary codewords.
+
+Combining Equations~\eqref{gdecoder:eq:contraction} and \eqref{gdecoder:eq:coset-bound},
+after $R$ parallel rounds,
+\[
+ \gDecRw{e+f_R}
+ \le(d_*/\alpha_k)(1-c_j)^R\,u.
+\]
+For any desired fixed contraction factor, a fixed number of rounds
+suffices.
+
+\subsection{Noisy syndrome: suppressor and full decoder}
+
+\subsubsection{Constant-depth suppressor}
+
+Let $F_R$ be the deterministic correction function of the preceding
+$R$-round circuit.  Since $R$ is fixed, bounded fan-out and depth give
+a constant $\Gamma_R$ such that for every syndrome perturbation $m$,
+\[
+ \gDecWt{F_R(b+m)-F_R(b)}\le\Gamma_R\gDecWt m.
+\]
+This can also be seen directly from the bounded-radius dependency
+neighborhoods of the star updates and color selections.
+Comparing the noisy and noiseless executions therefore gives
+\[
+ \gDecRw{e+F_R(\delta e+m)}
+ \le\zeta_b\gDecRw e+\Gamma_R\gDecWt m
+\]
+whenever the true initial error obeys Equation~\eqref{gdecoder:eq:small-radius}.
+The observed syndrome need not be a cocycle.
+No argument incorrectly applies the cocycle gain lemma to it.
+
+\subsubsection{A direct polynomial-time full decoder}
+
+For the full decoder, repeatedly choose any positive-gain local
+correction for the \emph{observed} current syndrome and apply it.
+Stop when every observed gain is zero.
+Every step decreases its integer block weight, so at most
+$\gDecWt{\widetilde b_0}=O(N)$ corrections occur.
+Searching all constant-size patches afresh at each step is already
+polynomial time; no stronger runtime is needed here.
+
+Write the fixed syndrome noise as $m$, with $M=\gDecWt m$, and let
+$u=\gDecRw e$.
+Throughout this execution,
+\[
+ \widetilde b_r=b_r+m,\qquad b_r=\delta(e+f_r),
+\]
+and observed syndrome descent gives
+\begin{align}
+ \gDecWt{f_r}&\le B_*(d_*u+M),\label{gdecoder:eq:noisy-growth}\\
+ \gDecRw{e+f_r}&\le G_*u+B_*M,\nonumber\\
+ \gDecWt{b_r}&\le d_*u+2M.\nonumber
+\end{align}
+Choose another constant $\beta'_k>0$ so that
+$u+M\le\beta'_k Z_k$ implies
+\begin{align*}
+ d_*u+2M&\le\eta Z_{k+1}/2,\\
+ (G_*+d_*/\alpha_k)u+(B_*+2/\alpha_k)M&\le\eta Z_k/2.
+\end{align*}
+These are only fixed-constant restrictions.
+The first keeps every true syndrome in the gain-lemma regime.
+The second repeats the argument of
+Equation~\eqref{gdecoder:eq:coset-bound} and gives
+\begin{equation}\label{gdecoder:eq:noisy-coset}
+ \gDecRw{e+f_r}\le\gDecWt{b_r}/\alpha_k
+\end{equation}
+at every stage.
+
+For a fixed anchor, each candidate's gain changes by at most
+$2\gDecWt{m|_{S_v}}$ when its syndrome input is perturbed by $m$.
+Taking a maximum preserves this Lipschitz bound:
+\[
+ |p_v(b_r)-p_v(\widetilde b_r)|
+ \le2\gDecWt{m|_{S_v}}.
+\]
+At termination $p_v(\widetilde b_r)=0$.
+Each syndrome face belongs to at most $3^t$ affected stars, whence
+\[
+ \sum_vp_v(b_r)\le2\cdot3^t M.
+\]
+If $b_r\ne0$, Lemma~\ref{gdecoder:lem:total-gain} now gives
+\[
+ \gDecWt{b_r}\le8C_j3^t M.
+\]
+It also holds when $b_r=0$.
+Equation~\eqref{gdecoder:eq:noisy-coset} proves the full single-shot guarantee
+\begin{equation}\label{gdecoder:eq:full-decoder}
+ \gDecRw{e+f_r}\le(8C_j3^t/\alpha_k)M.
+\end{equation}
+When $M=0$ the residual is a stabilizer.
+This proof does not propagate measurement faults through the entire
+runtime as one large lightcone.
+
+\subsection{The other Pauli sector}\label{gdecoder:sec:dual}
+
+Let $C_p=(C^p)^*$ and $\partial_p=(\delta^{p-1})^*$.
+GJ Lemma 9.3 constructs a compatible cosheaf $\mathcal K$ whose
+base codes are the duals of those of $\mathcal F$.
+Its hypotheses therefore permit the cochain decoders just proved,
+at degree $t-k$, which again lies between $2$ and $t-2$.
+Write $D^{t-p}=C^{t-p}(X;\mathcal K)$.
+GJ Proposition 9.5 gives maps of block norm at most a fixed $M_h$,
+\[
+ \phi_p:C_p\to D^{t-p},\quad
+ \psi_p:D^{t-p}\to C_p,\quad
+ h_p:C_p\to C_{p+1},
+\]
+with
+\[
+ \delta_D\phi_p=\phi_{p-1}\partial_p,\qquad
+ \partial_p\psi_p=\psi_{p-1}\delta_D,\qquad
+ \psi_p\phi_p+\gDecId=\partial_{p+1}h_p+h_{p-1}\partial_p.
+\]
+
+Given $s=\partial_ke+m$, run the dual cochain decoder on
+$\phi_{k-1}s$, obtaining $f_D$, and output
+\begin{equation}\label{gdecoder:eq:transferred-correction}
+ f_C=\psi_k f_D+h_{k-1}s.
+\end{equation}
+The homotopy identity gives
+\[
+ e+f_C
+ =\partial_{k+1}h_ke
+   +\psi_k(\phi_ke+f_D)+h_{k-1}m.
+\]
+Chain maps take stabilizers to stabilizers.  Hence, if the dual decoder
+has residual bound $\zeta_D|\phi_ke|_R+\gamma_D|\phi_{k-1}m|_b$,
+\begin{equation}\label{gdecoder:eq:transfer-bound}
+ \gDecRw{e+f_C}
+ \le M_h^2\zeta_D\gDecRw e+
+              (M_h^2\gamma_D+M_h)\gDecWt m.
+\end{equation}
+For the suppressor choose the dual contraction factor small enough;
+for the full decoder use $\zeta_D=0$.
+The dual promise follows after a constant rescaling because
+$|\phi_ke|_R\le M_h|e|_R$, $|\phi_{k-1}m|_b\le M_h|m|_b$,
+and the face counts at the relevant degrees have fixed ratios.
+
+The block norm statement alone would not prove constant-depth
+implementability.  We use the actual construction in GJ Section 9.3:
+$i_C,p_C,h_C$ act inside one lower cube,
+$i_K,p_K,h_K$ act inside one upward star, and $\Delta,\nabla$ connect
+incident pairs.  These incidence neighborhoods have uniformly bounded
+size in both directions.  The formulas for $P_C,P_K,H_K$ contain
+only $t+1$ terms and a bounded number of compositions.
+Thus $\phi,\psi,h$ have bounded row \emph{and} column dependency,
+and bounded-radius support.
+The local matrix operations and their required complements are
+constant-size operations over the fixed field.
+They are computable at each anchor, or pulled back from the fixed
+base in the arithmetic family.
+Therefore Equation~\eqref{gdecoder:eq:transferred-correction} preserves
+constant depth and bounded fan-in and fan-out.
+
+\subsection{Binary conversion and the BNZ parameters}
+
+All face-block dimensions and the extension-field degree are fixed.
+If $B_{\rm bit}$ bounds the number of binary coordinates in a block,
+then, for the appropriate stabilizer cosets,
+\[
+ |x|_{R,\rm block}\le |x|_{R,\rm bit}
+        \le B_{\rm bit}|x|_{R,\rm block}.
+\]
+The same elementary inequalities hold for syndrome errors.
+Choose the internal block contraction factor smaller by this fixed
+factor before converting to binary.
+GJ Lemma 10.1 supplies the dual field basis needed for the transposed
+sector, so both binary CSS check matrices are covered.
+All check counts and face counts are constant multiples of $N$.
+This proves the two claims of Theorem~\ref{gdecoder:thm:main}.
+
+For BNZ Assumption 4.2 take the minimum of the fixed promise radii,
+the qLTC soundness, and any required distance constant as $\delta>0$.
+Take one constant $\alpha$ at least as large as all input-noise
+coefficients and output-noise coefficients.
+Increasing it only restricts the promise and weakens the permitted
+residual bound.
+Choose the suppressor contraction to be $1/100$.
+Applying the computed one-qubit Pauli corrections adds constant depth.
+The bounded-degree LDPC checks themselves can also be measured in
+constant depth by a fixed conflict coloring if that operation is
+included in the suppressor interface.
+
+The code still encodes linearly many logical qubits.
+The statement uses the convention explicitly allowed immediately
+after BNZ Assumption 4.2: one logical qubit is used and the others
+are ignored.
+It does not add high-weight checks to freeze those other logical qubits.
+The argument establishes code and decoder properties, not any
+Hamiltonian-energy-to-initialized-computation theorem.
+
+\subsection{Why the literal NP presentation is a different question}
+
+NP Definitions 6.1 and 6.3 use globally commuting permutation
+directions and a single fixed local matrix in each direction.
+The actual GJ family does not acquire that presentation merely by
+choosing different local bases.
+Two exact diagnostics explain why a direct invocation needs care.
+
+\paragraph{Endpoint dimensions.}
+GJ's realization chooses $h=2t+2$ and $q_i=2^{r+i-1}$.
+In its Equation (14.1),
+\[
+ e_i=\left\lfloor\frac{q_i-1}{2^h+1}\right\rfloor,\qquad
+ d_i=e_i+R_i,\qquad
+ R_i=(q_i-1)\bmod(2^h+1).
+\]
+The two endpoint dimensions differ by $R_i$, with a sign change
+for complementary local codes.
+The order of $2$ modulo $2^h+1$ is $2h$: for $0<a\le h$,
+$0<2^a-1<2^h+1$, while for $h<a<2h$ reduction gives
+$2^a-1\equiv-2^{a-h}-1\not\equiv0$.
+Thus $R_i=0$ precisely when $2h$ divides $r+i-1$.
+At most one of the $t$ consecutive exponents has this property.
+At least $t-1$ directions therefore have unequal endpoint dimensions
+in the actual family.
+A face- and type-preserving basis change cannot replace these by
+NP's single $m_i$ per direction.
+
+\paragraph{Globally commuting directions.}
+Suppose an unbounded family with the GJ connected direction-graph
+condition had a type- and parity-preserving NP presentation.
+For fixed other parity bits, NP's direction-$i$ graph is the
+bipartite double cover of $\operatorname{Cay}(G,A_i)$.
+The sets $A_i$ are inverse-closed, so the Cayley adjacency is symmetric.
+Connectedness of the double cover implies connectedness of the
+Cayley graph, hence $H_i=\langle A_i\rangle$ acts transitively on $G$.
+The groups $H_i$ commute elementwise for distinct directions.
+
+Two commuting transitive permutation groups are regular.
+Indeed an element of one fixing a point fixes the orbit of the other,
+and therefore every point.
+The centralizer of a regular permutation group is regular of the
+same order.
+For three directions,
+\[
+ H_2=\operatorname{Cent}(H_1)=H_3.
+\]
+Their elementwise commutation makes this regular group abelian;
+its centralizer is itself, so $H_1$ and then all direction groups
+are this same regular abelian group.
+
+Bounded-degree Cayley graphs of unbounded finite abelian groups
+cannot have a uniform spectral gap.
+To see this directly, evaluate all characters on a fixed generating
+set of size $d$.  They give distinct points in a $d$-dimensional
+torus.  If $|G|>K^d$, two lie in the same one of $K^d$ equal boxes.
+Their quotient is a nontrivial character whose value on every
+generator has argument of absolute value at most $2\pi/K$.
+Its real normalized adjacency eigenvalue is at least
+$\cos(2\pi/K)$.
+Letting $K$ grow contradicts a uniform bound $\lambda<1$.
+The nontrivial eigenvalue bound for the Cayley graph follows from
+the GJ bound for its bipartite double cover, whose spectrum is the
+positive and negative singular spectrum of the Cayley adjacency.
+
+This proves only the absence of the indicated literal presentation
+for the actual connected expanding family.
+It does not preclude blocking, a different code equivalence, or
+decoder transfer.  The preceding sections prove the decoder transfer
+directly using the compatible charts and GJ's own estimates.
+

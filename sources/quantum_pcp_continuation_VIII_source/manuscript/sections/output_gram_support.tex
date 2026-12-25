@@ -1,0 +1,243 @@
+\section{Output checks charge ideal-invalid local directions}
+\label{sec:output-gram-support}
+
+The preceding examples suggest inspecting the exact local Gram
+operators, rather than only the singular values of the Bell filters.
+There is an especially useful identity when a vertex has a retained
+readout register. It applies to the displayed vertex-parent formula
+independently of any claim about the allocation of edge filters.
+Its application to a particular protocol requires that the readout
+register be contained in the fixed local resources, as stated below.
+
+\begin{lemma}[Exact output compression]
+\label{lem:exact-output-compression}
+Let $J:\mathcal L\to\mathcal H$ be an isometry, $P$ a projector,
+and $0\le B\le I$ an output effect such that $[B,P]=0$ and
+$J^\dagger BJ=\beta I$. For $0<t\le1$, define
+\[
+ Q_t=P+t(I-P),\quad M_t=Q_tJ,\quad
+ A=J^\dagger PJ,\quad C=J^\dagger PBPJ,
+\]
+\[
+ G_t=M_t^\dagger M_t=t^2I+(1-t^2)A,
+ \qquad V_t=M_tG_t^{-1/2}.
+\]
+The map $V_t$ is an isometry onto the filtered resource kernel, and
+\begin{equation}
+ \widetilde B_t:=V_t^\dagger BV_t
+ =G_t^{-1/2}\bigl[t^2\beta I+(1-t^2)C\bigr]G_t^{-1/2}.
+ \label{eq:exact-output-compression}
+\end{equation}
+Writing $Z=\Pi_{\ker A}$, one has
+\begin{equation}
+ [\widetilde B_t,Z]=0,\qquad
+ Z\widetilde B_tZ=\beta Z,
+ \qquad \widetilde B_t\ge\beta Z.
+ \label{eq:invalid-output-charge}
+\end{equation}
+More generally, for $0\le\lambda\le1$,
+\begin{equation}
+ \widetilde B_t\ge
+ \frac{\beta t^2}{t^2+(1-t^2)\lambda}\,
+           \mathbf1_{[0,\lambda]}(A).
+ \label{eq:small-gram-output-charge}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Since $B$ commutes with $P$,
+$Q_tBQ_t=t^2B+(1-t^2)PBP$, giving the formula.
+Also $0\le C\le A$. Therefore $C$ annihilates $\ker A$, including
+all cross blocks with that kernel. The matrix $G_t$ is a function of
+$A$ and equals $t^2I$ on $\ker A$. This proves the exact charge.
+For the last claim, drop the positive $C$ term and apply the spectral
+calculus to $\beta t^2G_t^{-1}$.
+\end{proof}
+
+For a circuit vertex, $J$ inserts its specified pure local Choi and
+initialization resources and leaves the boundary ports free. If $B$
+acts only on retained output qubits belonging to those local
+resources, $J^\dagger BJ=\beta I$ holds with $\beta$ equal to the
+output rejection probability in the unfiltered resource state.
+The condition is a register statement: it must be checked if a
+readout is itself a free port or belongs to a transmission resource.
+The Bell filters act on consumed wires and commute with these
+retained-output effects.
+
+\subsection{A full-space local charge}
+
+Let $h=I-V_tV_t^\dagger$ be the vertex parent projector, and let
+\[
+ F=I-V_t(I-Z)V_t^\dagger=h+V_tZV_t^\dagger.
+\]
+Thus $F$ projects onto either a vertex violation or a filtered local
+direction whose ideal Bell contraction vanishes. For every $\eta>0$,
+\begin{equation}
+ \beta F\le(1+\eta)B+(\beta+1+\eta^{-1})h.
+ \label{eq:full-space-output-support-charge}
+\end{equation}
+Indeed, $\beta V_tZV_t^\dagger\le(I-h)B(I-h)$ by the lemma, while
+the squared triangle inequality gives
+$(I-h)B(I-h)\le(1+\eta)B+(1+\eta^{-1})h$.
+In particular, when $\beta\ge1/2$,
+\begin{equation}
+ F\le4B+5h.
+ \label{eq:half-output-support-charge}
+\end{equation}
+This bound is independent of the filter parameter, local tape size,
+port dimension and smallest nonzero eigenvalue of $A$. It provides
+a direct local repair charge onto the strictly smaller subspace
+$V_t\operatorname{supp}(A)$, beyond merely repairing to the full
+vertex kernel. It does not itself prove soundness of the remaining
+edge constraints on that subspace.
+
+\subsection{Local friendly postselection and readout thresholds}
+
+Suppose a positive local operator $D$ commutes with $P$ and $B$ and
+acts only on fixed resource registers, so that
+\[
+ J^\dagger D^2J=\alpha I,\qquad
+ J^\dagger DBDJ=\alpha\beta_D I,
+ \qquad \alpha>0.
+\]
+Then $J_D=DJ/\sqrt\alpha$ is an isometry. Applying the lemma with
+$J_D$ proves the same charge with $\beta_D$. No factor $1/\alpha$
+occurs in the final invalid-subspace penalty. If $D$ is invertible,
+$\ker(J_D^\dagger PJ_D)=\ker(J^\dagger PJ)$, because $D$ commutes
+with $P$ and has no kernel.
+
+For example, assume the $M\ge1$ retained readout bits have joint
+marginal $I/2^M$ in the local resource state. This holds if they are
+output halves of the local unitary Choi resources: tracing the
+corresponding input halves gives the maximally mixed state, also
+for any subset of outputs from a multi-qubit gate. For the OR
+rejection check,
+\[
+ \beta=1-2^{-M}\ge\frac12.
+\]
+For the friendly readout filter used in \cite[equations (149)--(150)]{BNZ},
+\[
+ D=\bigotimes_{j=1}^M
+       \left(\sqrt\eta\ket0\!\bra0+
+             \sqrt{1-\eta}\ket1\!\bra1\right),
+ \qquad 0<\eta\le\frac12,
+\]
+one has $\alpha=2^{-M}$, while
+\[
+ \beta_D^{\mathrm{OR}}=1-\eta^M\ge\frac12.
+\]
+For a threshold rejecting whenever the Hamming weight is at least
+an integer $k$,
+\[
+ \beta_D^{(k)}=
+       \Pr[\operatorname{Bin}(M,1-\eta)\ge k].
+\]
+This is at least $1/2$ whenever $k\le\lceil M/2\rceil$.
+The exact integer threshold should be used when checking a concrete
+protocol; no convention at a half-integer boundary is being assumed.
+
+The BNZ reduction places OR or threshold output checks at every
+vertex \cite[Definition 7.2 and Section 9]{BNZ}. These formulas
+identify a useful sufficient register condition under which those
+checks already charge the ideal-invalid port space. In particular,
+the output checks can obstruct a proposed overwrite state even
+when every Bell-filter parameter is very small. This is a local
+statement; the assignment of all readout qubits to the required
+local resource factors, and the remaining edge computation, must
+still be established for the complete construction.
+
+\subsection{The surviving support and its conditioning}
+
+On $S=\operatorname{supp}(A)$ define the ideal output effect
+\[
+ W=A^{-1/2}CA^{-1/2},\qquad 0\le W\le I_S,
+\]
+where inverses are restricted to $S$. Let
+$R_t=t^2G_t^{-1}|_S$. The exact formula can be rewritten as
+\begin{equation}
+ \widetilde B_t|_S
+   =\beta R_t+(I-R_t)^{1/2}W(I-R_t)^{1/2}.
+ \label{eq:surviving-output-filter}
+\end{equation}
+If $\lambda_* =\lambda_{\min}^+(A)>0$, then
+\[
+ \|R_t\|\le r_t:=
+    \frac{t^2}{t^2+(1-t^2)\lambda_*},
+\]
+and
+\begin{equation}
+ \|\widetilde B_t|_S-W\|
+ \le\beta r_t+2(1-\sqrt{1-r_t})\le3r_t.
+ \label{eq:surviving-output-comparison}
+\end{equation}
+Thus this additive operator-norm approximation is controlled by
+the ratio $t^2/\lambda_*$, not merely by a bound on $t$.
+A constant one-sided energetic comparison is stronger in a
+different sense and does not need this ratio, as proved below.
+If $A=\kappa\Pi_S$
+is flat on its support, the formula is the exact convex mixture
+\[
+ \widetilde B_t|_S=r_t\beta I_S+(1-r_t)W,
+ \qquad r_t=\frac{t^2}{t^2+(1-t^2)\kappa}.
+\]
+Flatness holds for stabilizer resource isometries and Bell stabilizer
+postselections, but fails for general local unitary circuits, even
+with retained classical branch records; the next section gives
+explicit counterexamples. Neither the local charge nor the ideal
+comparison supplies the missing all-state computational energy bound.
+
+\subsection{A universal one-sided ideal-output comparison}
+\label{subsec:universal-output-comparison}
+
+Extend $W=A^{-1/2}CA^{-1/2}$ by zero on $\ker A$, with the inverse
+understood on the support, and assume $\beta>0$. On the complete
+virtual space define
+\[
+ F_t=\bigl[(1-t^2)AG_t^{-1}\bigr]^{1/2},\qquad
+ R_t=t^2G_t^{-1}=I-F_t^2.
+\]
+Then $0\le F_t\le I$, and the exact output identity reads
+\[
+ \widetilde B_t=F_tWF_t+\beta R_t.
+\]
+Despite possible arbitrarily small nonzero eigenvalues of $A$,
+one always has
+\begin{equation}
+ \widetilde B_t\ge\frac{\beta}{1+\beta}W.
+ \label{eq:universal-ideal-output-charge}
+\end{equation}
+To prove it, put
+$a=\|W^{1/2}F_tv\|^2$ and $r=\langle v,R_tv\rangle$.
+Since $W\le I$ and $(I-F_t)^2\le I-F_t^2=R_t$,
+\[
+ \|W^{1/2}v\|
+ \le\sqrt a+\sqrt r
+ \le\sqrt{(1+\beta^{-1})(a+\beta r)}.
+\]
+Squaring gives
+$W\le(1+\beta^{-1})\widetilde B_t$ as an operator.
+
+Combining this with the exact block on $Z=\Pi_{\ker A}$ yields
+the slightly stronger joint charge
+\[
+ \widetilde B_t\ge
+       \beta Z+\frac{\beta}{1+\beta}W
+ \ge\frac{\beta}{1+\beta}(Z+W).
+\]
+The sum $Z+W$ is an effect: its two summands have orthogonal
+supports. In physical coordinates, if $\beta\ge1/2$ this implies
+\begin{equation}
+ h+V_t(Z+W)V_t^\dagger\le6B+7h.
+ \label{eq:physical-ideal-output-charge}
+\end{equation}
+Indeed, compress $B$ to the vertex kernel, use the preceding
+constant $c=\beta/(1+\beta)\ge1/3$, and apply
+$(I-h)B(I-h)\le2B+2h$.
+
+These inequalities compare the ideal and filtered output effects
+on the same virtual coordinates. They do not identify their
+communication kernels, and they do not provide additive convergence
+in operator norm. Thus the conditioning examples below limit the
+operator-norm approximation, while the universal one-sided output
+charge remains valid. The unresolved energetic issue is the
+compatibility of ideal local processes across the filtered
+communication constraints.

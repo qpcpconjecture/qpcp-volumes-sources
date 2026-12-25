@@ -1,0 +1,538 @@
+% Credit: Agents operated from Codex.
+% Claims and controls frozen in candidate_freeze.md before numerical checks.
+\section{Weighted Pauli transport through actual filtered causal parents}
+\label{sec:xviii-weighted-pauli-transport}
+
+This section gives an operator-norm comparison between two physical
+Hamiltonians whose initialization data are related by a Pauli operator.
+It applies to every physical state and every common terminal readout
+that is invariant under the chosen transport. It does not infer
+ordinary energy soundness from an honest history or a combinatorial
+defect count. Its purpose is to identify a concrete obstruction that
+an ordinary soundness construction must avoid.
+
+\subsection{Actual effects, matched labels, and heterogeneous filters}
+
+On a Bell splice $e$, put
+\[
+ Q_e=\Phi_e+\delta_e(I-\Phi_e),\qquad
+ \Lambda_e=\delta_e\Phi_e+(I-\Phi_e)=\delta_e Q_e^{-1},
+ \qquad 0<\delta_e\le1,
+\]
+where $\Phi_e=|\Phi^+\rangle\langle\Phi^+|$.
+The strengths may differ on every splice. The physical qubits of
+different splices are disjoint. If $C_v^{(b)}$ is a raw resource
+projector, extended by the identity on the neighboring ports, the
+actual inverse-filter effect is
+\begin{equation}
+ h_v^{(b)}=L_v^\dagger(I-C_v^{(b)})L_v,
+ \qquad L_v=\prod_{e\in\mathcal I(v)}\Lambda_e.
+ \label{eq:xviii-transport-actual-effect}
+\end{equation}
+This is the local parent rule of ABN, Definition 2.2, with the
+same varying-time initialization convention discussed in its
+Remark 4.5 \cite{xviii-abn}. Here $L_v$ is a contraction, so
+$0\preceq h_v^{(b)}\preceq I$. The arguments below also allow
+any common contractive dressing $L_v$ satisfying the stated
+commutation condition.
+
+A matched physical Pauli assigns $A$ to one end of each splice
+and $\overline A$ to the other. Because
+$(A\otimes\overline A)|\Phi^+\rangle=|\Phi^+\rangle$,
+it commutes with $Q_e$ and $\Lambda_e$. More generally,
+$A\otimes\overline A$ is diagonal in the Bell basis, so it
+commutes with every Bell-diagonal filter, including joint filters
+diagonal in a product Bell basis. The latter statement requires
+that the actual supports and every dressing factor are included;
+it does not assert that an arbitrary global dressing can be
+localized. All products of physical Pauli labels below are denoted
+by $P$; scalar Pauli phases have no effect on projector covariance.
+
+Consider two instances on the same physical registers, with the
+same dressings and the same actual nonnegative normalized weights:
+\begin{equation}
+ K_b=\sum_v w_v h_v^{(b)},\qquad
+ w_v\ge0,\quad\sum_v w_v=1,\qquad
+ G_b=\alpha K_b+(1-\alpha)B,\quad 0\le\alpha\le1.
+ \label{eq:xviii-transport-hamiltonians}
+\end{equation}
+The common readout $B$ may be any positive contraction. Its locality
+and its internal form are immaterial to the comparison. Weights
+in this display are the actual weights after every normalization;
+renormalizing individual effects would have to be included in them.
+
+\begin{theorem}[Weighted transport comparison]
+\label{thm:xviii-transport-comparison}
+Suppose $P$ commutes with every $L_v$. Define
+\[
+ d_v=\|PC_v^{(0)}P^\dagger-C_v^{(1)}\|,
+ \qquad
+ \epsilon_v=\|L_v^\dagger
+     (C_v^{(1)}-PC_v^{(0)}P^\dagger)L_v\|.
+\]
+Then $\epsilon_v\le d_v\le1$ and
+\begin{equation}
+ \|PG_0P^\dagger-G_1\|
+ \le \alpha\sum_vw_v\epsilon_v
+       +(1-\alpha)\|PBP^\dagger-B\|
+ \le \alpha\sum_vw_vd_v
+       +(1-\alpha)\|PBP^\dagger-B\|.
+ \label{eq:xviii-weighted-transport-bound}
+\end{equation}
+Consequently every ordered eigenvalue, including the ground
+energy, differs between $G_0$ and $G_1$ by at most this quantity.
+If $P$ is the identity on a region $R$, the readout cost vanishes
+for every common $B$ supported on $R$.
+\end{theorem}
+
+\begin{proof}
+Commuting $P$ through the common dressing gives the exact identity
+\[
+ Ph_v^{(0)}P^\dagger-h_v^{(1)}
+ =L_v^\dagger(C_v^{(1)}-PC_v^{(0)}P^\dagger)L_v.
+\]
+Taking norms and using $\|L_v\|\le1$ proves the local estimate.
+The triangle inequality proves \eqref{eq:xviii-weighted-transport-bound}.
+For Hermitian matrices, an operator-norm bound by $\varepsilon$
+implies the two-sided operator inequalities with
+$\varepsilon I$; the variational characterization of each ordered
+eigenvalue then gives the spectral conclusion. Unitary conjugation
+does not change the spectrum of $G_0$.
+\end{proof}
+
+In particular, if an instance $G_0$ has energy at most $a$, its
+paired instance has energy at most $a+\varepsilon$ under the bound
+above. A promised NO threshold $b>a+\varepsilon$ cannot hold for
+that pair. This is an ordinary ground-energy comparison, not a
+claim restricted to the circuit's ground space or low-error states.
+If weights, filters, terminal readouts, or physical registers differ
+between the two instances, their additional discrepancies must be
+bounded separately. Numerical or encoding approximations with
+operator errors $\zeta_0,\zeta_1$ add $\zeta_0+\zeta_1$ to the
+comparison; they are not silently discarded.
+
+\subsection{The exact raw cost of a changed resource}
+
+For rank-one normalized resources,
+\begin{equation}
+ d_v=\sqrt{1-|\langle\Omega_v^{(1)}|P|
+                         \Omega_v^{(0)}\rangle|^2}.
+ \label{eq:xviii-transport-rank-one}
+\end{equation}
+Use input-first vectorization
+$|\Omega_U\rangle=d^{-1/2}\sum_i|i\rangle\otimes U|i\rangle$
+for a unitary on a $d$-dimensional input. If the physical input
+label is $\overline A$ and the physical output label is $F$, then
+\[
+ (\overline A\otimes F)|\Omega_{U_0}\rangle
+   =|\Omega_{F U_0 A^\dagger}\rangle.
+\]
+Thus the exact raw projector discrepancy is
+\begin{equation}
+ d_v=\sqrt{1-
+       \left|\frac{\operatorname{tr}
+          (U_1^\dagger F U_0 A^\dagger)}d\right|^2}.
+ \label{eq:xviii-transport-trace-cost}
+\end{equation}
+For Hermitian phase-free Pauli representatives, $A^\dagger=A$.
+In particular, for an unchanged Clifford gate $U$ and
+$F=UAU^\dagger$, the cost is zero. A gate terminated with
+$F=I$ has cost one whenever its incoming Pauli $A$ is nonidentity,
+because the trace of a nonidentity Pauli vanishes. This last
+statement holds for every unitary gate, not only Clifford gates.
+
+For an isometry, a coisometry, or another nonzero rectangular resource
+matrix $M$, the normalized overlap is instead
+\begin{equation}
+ \frac{\operatorname{tr}(M_1^\dagger F M_0 A^\dagger)}
+      {\|M_1\|_{\rm F}\|M_0\|_{\rm F}}.
+ \label{eq:xviii-transport-rectangular-overlap}
+\end{equation}
+One must not replace this denominator by the input dimension for
+an arbitrary decoder coisometry. State resources are the special
+case of a one-dimensional input. For a changed or transported
+magic-state resource, the cost is its actual state overlap in
+\eqref{eq:xviii-transport-rank-one}. For example, an unchanged
+$|T\rangle=(|0\rangle+e^{i\pi/4}|1\rangle)/\sqrt2$ has costs
+\[
+ d_I=0,\qquad d_X=d_Y=1/\sqrt2,\qquad d_Z=1.
+\]
+Representing a non-Clifford operation by Clifford gates and a
+magic state does not remove this cost. Initialization pins,
+measurement records, postselection conditions, and classical
+controller resources must also appear in the comparison whenever
+their projectors are not covariant.
+
+An encoder's image subspace alone does not establish exact
+covariance. If a specified Clifford encoding isometry $E$ satisfies
+$FE=EA$, but the actual resource is $M=EV$ for a logical unitary
+$V$, then its overlap is
+$\operatorname{tr}(V^\dagger A V A^\dagger)/d$.
+A logical basis rotation can therefore introduce a nonzero cost
+while leaving the image code unchanged. Exact transport requires
+the intertwining relation for the actual resource map.
+
+\subsection{Support projectors can enlarge an approximate error}
+
+It is essential to distinguish the actual congruence effects from
+their support projectors. Let
+$q_v^{(b)}=\operatorname{supp}(h_v^{(b)})$ and assume $L_v$ is
+invertible. Write $T_v=L_v^{-1}$. Then
+\[
+ q_v^{(b)}=I-\Pi_{T_v\operatorname{im} C_v^{(b)}}.
+\]
+
+\begin{lemma}[Filtered subspace angle]
+\label{lem:xviii-transport-support-angle}
+With $\kappa_v=\|T_v\|\|T_v^{-1}\|$,
+\begin{equation}
+ \|Pq_v^{(0)}P^\dagger-q_v^{(1)}\|
+       \le \min\{1,\kappa_v d_v\}.
+ \label{eq:xviii-transport-support-angle}
+\end{equation}
+For the standard incident filters,
+$\kappa_v=\prod_{e\in\mathcal I(v)}\delta_e^{-1}$.
+\end{lemma}
+
+\begin{proof}
+For two subspaces $S,R$, put
+$d=\|\Pi_S-\Pi_R\|$. If $y=Tx\in TS$ is a unit vector, then
+\[
+ \operatorname{dist}(y,TR)
+ \le\|T\|\operatorname{dist}(x,R)
+ \le\|T\|d\|x\|
+ \le\|T\|\|T^{-1}\|d.
+\]
+Interchanging $S,R$ bounds the other directed subspace gap.
+The norm of a difference of orthogonal projectors is the maximum
+of these two gaps. Apply this fact to
+$S=P\operatorname{im} C_v^{(0)}$ and
+$R=\operatorname{im} C_v^{(1)}$, using $PT_v=T_vP$.
+The trivial bound is one. For disjoint incident Bell pairs,
+the maximum and minimum singular values of the product multiply,
+giving the stated condition number.
+\end{proof}
+
+Consequently Theorem~\ref{thm:xviii-transport-comparison} also
+applies to a support-projector parent if its local costs are
+replaced by the left side of
+\eqref{eq:xviii-transport-support-angle}. Exact covariance still
+costs zero. A completely changed projector still costs at most
+one. It is only the approximate covariance estimate that may
+incur a large factor. Exact covariance also remains exact for a
+singular dressing, by unitary covariance of spectral support;
+the approximate condition-number assertion requires invertibility.
+
+A fixed local example shows why the distinction is necessary.
+In the Bell sector spanned by $(|\Psi^+\rangle,|\Phi^+\rangle)$,
+take
+\[
+ |r\rangle=\cos a\,|\Psi^+\rangle+\sin a\,|\Phi^+\rangle,
+ \qquad P=Z\otimes Z.
+\]
+The matched Pauli has signs $(-,+)$ in this sector, while $Q$
+has eigenvalues $(\delta,1)$. For $C=|r\rangle\langle r|$ and
+$h=\Lambda(I-C)\Lambda$, direct calculation gives
+\begin{align}
+ \|PCP-C\|&=|\sin(2a)|,\nonumber\\
+ \|PhP-h\|&=\delta|\sin(2a)|,\nonumber\\
+ \|P\operatorname{supp}(h)P-\operatorname{supp}(h)\|
+   &=\frac{2\delta|\cos a\sin a|}
+           {\delta^2\cos^2a+\sin^2a}.
+ \label{eq:xviii-transport-angle-example}
+\end{align}
+For $a\ll\delta$, the last discrepancy is approximately
+$\delta^{-1}$ times the raw discrepancy. This is a standalone
+linear-algebra example, not an asserted causal Choi circuit.
+
+\subsection{An arbitrary-weight physical time cut}
+
+Consider a circuit with $D$ actual wire-complete layers of unitary
+Clifford resources. Every wire crossing a layer has a resource in
+that layer: an idle wire must have an explicit identity Choi
+resource, not an implicit identity step. All changed initialization
+pins are before these layers and are related by a product Pauli
+$P_0$; unchanged fresh initializations can be labeled by the
+identity. Free witness inputs are allowed because their raw
+subspace is invariant. Assume the common readout is on final
+output ports, or, more generally, on a region where the transport
+below acts as the identity. There are no omitted noncovariant
+checks.
+
+Let $W_t=\sum_{v\text{ in layer }t}w_v$ and
+$W_{\rm prop}=\sum_{t=1}^D W_t\le1$. For each cut
+$\ell\in\{1,\ldots,D\}$, propagate $P_0$ exactly through the
+layers before $\ell$. At layer $\ell$, label the incoming ports
+by their matched propagated Paulis and every outgoing port by the
+identity. Use identity labels afterwards. Call the resulting
+physical product Pauli $P^{[\ell]}$.
+
+\begin{corollary}[Physical time-cut bound]
+\label{cor:xviii-transport-time-cut}
+For the actual congruence parents,
+\begin{equation}
+ |\lambda_j(G_0)-\lambda_j(G_1)|
+ \le\alpha\min_{1\le\ell\le D}W_\ell
+ \le\frac{\alpha W_{\rm prop}}D
+ \le\frac\alpha D
+ \quad\hbox{for every ordered eigenvalue }j.
+ \label{eq:xviii-transport-time-cut}
+\end{equation}
+The same conclusion holds if each effect is replaced by its
+support projector, with the actual normalized weights for that
+parent. Heterogeneous positive filter strengths do not change
+the bound.
+\end{corollary}
+
+\begin{proof}
+Every Bell splice has matched labels. Initialization checks
+transform to their counterparts. Each prefix gate is exactly
+covariant; each later gate has identity labels on both sides.
+Only gates in layer $\ell$ can change. A cut gate with a
+nonidentity incoming Pauli has raw cost one by
+\eqref{eq:xviii-transport-trace-cost}; the other cut gates have
+cost zero. The terminal readout is fixed. Theorem
+\ref{thm:xviii-transport-comparison} bounds the comparison by
+$\alpha W_\ell$. For support projectors use exact zero covariance
+away from the cut and the bound one at the cut. Average the $D$
+actual layer loads to obtain the result.
+\end{proof}
+
+The conclusion depends on the number of actual available barriers,
+not merely on the maximum depth of a circuit DAG. For example, a
+marked input can traverse one identity gate of constant weight
+while an unrelated branch has depth $D$. That maximum depth does
+not provide $D$ places to terminate the marked Pauli before its
+readout. Similarly, an output exposed early can already carry a
+nonidentity Pauli at a later cut. One cannot use those later cuts
+with an arbitrary readout on that output. A terminal region
+containing gate input ports may require an earlier cut than a
+region containing only final gate output ports.
+
+For a general ordered DAG, the correct object is the actual
+successor frontier. Give gates integer times $t_v$, with strictly
+earlier predecessors. Give changed initializations time zero.
+Choose a full exact Clifford Pauli flow. Every allowed cut is
+strictly after every changed initializer. At cut $\ell$, keep its
+labels on outputs of gates with $t_v<\ell$, and use identity
+labels on outputs of all remaining gates. Input labels always
+match the labels at the other ends of their splices. A remaining
+gate is changed precisely when at least one nonidentity incoming
+label arrives from the retained prefix or a changed initializer.
+Thus its discrepancy is bounded by
+\[
+ f_v(\ell)=\mathbf 1\{t_v\ge\ell\text{ and some incoming
+ nonidentity flow label has source time }t_u<\ell\}.
+\]
+For a nonempty set $\mathcal C$ of valid cuts after the changed
+initializers, with the common readout fixed under each one, Theorem
+\ref{thm:xviii-transport-comparison} yields
+\begin{equation}
+ |\lambda_j(G_0)-\lambda_j(G_1)|
+ \le\frac\alpha{|\mathcal C|}
+       \sum_v w_v\sum_{\ell\in\mathcal C} f_v(\ell).
+ \label{eq:xviii-transport-frontier-average}
+\end{equation}
+If every cut $1,\ldots,D$ is valid, define
+\[
+ s_v=\max_{u:\,u\to v\text{ carries a nonidentity flow label}}
+                   (t_v-t_u),
+\]
+with $s_v=0$ when there is no such predecessor. Then
+$\sum_\ell f_v(\ell)\le s_v$, and the right side of
+\eqref{eq:xviii-transport-frontier-average} is at most
+$\alpha D^{-1}\sum_vw_vs_v$. Long skip edges can make this
+temporal-span budget much larger than $1/D$. Unchanged fresh
+initializers carry the identity and do not contribute an
+artificial long interval. Any additional resource or check is
+included through its actual discrepancy under the same cuts.
+
+\subsection{Approximate Pauli covariance and sparse non-Clifford resources}
+
+Retain the physical complete-layer assumptions, but allow
+non-Clifford gates. Choose a single consistent full Pauli flow:
+use exact Clifford propagation on Clifford gates, and choose some
+output Pauli on every other gate. An identity input can and should
+receive the identity output. Let
+\[
+ E_t=\sum_{v\text{ in layer }t}w_vd_v
+\]
+be the raw covariance cost of that full labeling, with $d_v$ given
+by \eqref{eq:xviii-transport-trace-cost}. Terminating at layer
+$\ell$ gives the full-Hamiltonian comparison
+\begin{equation}
+ \|P^{[\ell]}G_0(P^{[\ell]})^\dagger-G_1\|
+ \le\alpha\left(W_\ell+\sum_{t<\ell}E_t\right).
+ \label{eq:xviii-transport-approx-cut}
+\end{equation}
+Prefix noncovariant resources retain their explicit costs;
+cut-layer resources cost at most one; later resources cost zero.
+Averaging over all cuts proves
+\begin{equation}
+ |\lambda_j(G_0)-\lambda_j(G_1)|
+ \le\alpha\left[\frac{W_{\rm prop}}D
+        +\sum_{t=1}^D\frac{D-t}{D}E_t\right]
+ \le\alpha\left[\frac{W_{\rm prop}}D+\sum_tE_t\right].
+ \label{eq:xviii-transport-approx-average}
+\end{equation}
+This uses one consistent full labeling before averaging; it does
+not assume that independently optimized local Pauli choices can
+be combined along a wire.
+
+If non-Clifford gates have total actual weight $W_{\rm nc}$,
+the coarse bound $d_v\le1$ gives an upper bound
+$\alpha(W_{\rm prop}/D+W_{\rm nc})$. A small number of such gates
+is insufficient to conclude that $W_{\rm nc}$ is small under
+arbitrary weights. Conversely, a positive density of non-Clifford
+gates by count is insufficient to prove a large covariance cost.
+
+For a quantitative near-Clifford estimate, suppose
+$\min_\varphi\|U-e^{i\varphi}V\|\le\varepsilon$ for a Clifford
+$V$, and choose $F=VAV^\dagger$. After removing the irrelevant
+phase, $FVA^\dagger=V$ and
+\[
+ \|FUA^\dagger-U\|
+ \le\|F(U-V)A^\dagger\|+\|U-V\|
+ \le2\varepsilon.
+\]
+The norm of the difference of the normalized Choi vectors is at
+most this operator norm, and a pure-state projector difference
+is no larger. Therefore
+\begin{equation}
+ d_v\le\min\{1,2\varepsilon\}.
+ \label{eq:xviii-transport-near-clifford}
+\end{equation}
+As exact single-qubit checks, an $H$ gate has zero cost for
+$A=X,F=Z$; a $T$ gate has cost $1/\sqrt2$ for $A=F=X$ and zero
+for $A=F=Z$; and $R_z(\varepsilon)$ has cost
+$|\sin\varepsilon|$ for $A=F=X$.
+
+For support-projector parents, replace each prefix cost $d_v$ in
+$E_t$ by $\min\{1,\kappa_vd_v\}$. The cut-layer bound remains
+one. Magic states, measured ancillas, and their associated
+constraints add their actual weighted discrepancies; the displayed
+unitary-layer formula does not omit them by relabeling them as
+free operations.
+
+These are bounds for a Pauli family of transports. In fact, the
+standard isotropic filter $Q_e$ also commutes with
+$U\otimes\overline U$ for an arbitrary single-qubit unitary $U$.
+A single-qubit non-Clifford gate can therefore permit an exact
+non-Pauli product-unitary transport even when a chosen Pauli
+transport incurs positive cost. A positive lower bound against
+Pauli transports alone is not a sufficient soundness condition.
+
+\subsection{What a construction would have to change}
+
+For a fixed pair of initialization instances and an invariant
+terminal region, define the admissible Pauli transport cost
+\begin{equation}
+ \tau_w=\min_P\sum_vw_v
+            \|PC_v^{(0)}P^\dagger-C_v^{(1)}\|,
+ \label{eq:xviii-transport-minimum-cost}
+\end{equation}
+where the minimum is over matched physical Pauli labelings that
+map the initialization boundary as required and act as the
+identity on that region. Extra checks are included in this sum.
+Assume this admissible set is nonempty; otherwise define its
+infimum as $+\infty$ and make no finite comparison from it.
+Theorem~\ref{thm:xviii-transport-comparison} implies that a
+constant separated promise for this pair requires
+$\tau_w=\Omega(1)$, unless another premise of the comparison is
+changed. This requirement is only necessary. It neither proves a
+repair inequality nor bounds the energy of general states from
+below. For stabilizer resource states, Pauli-transformed states
+are either identical up to phase or orthogonal, so each raw
+discrepancy is zero or one; the weighted transport problem is
+then an explicit weighted constraint-violation problem.
+
+A spatial code with large logical Pauli support does not by
+itself eliminate the time cut. Cutting every active wire in one
+of $D$ physical complete layers costs at most the total load of
+that layer, irrespective of the logical operator's spatial
+weight. Static code checks invariant under the transported
+logical Pauli incur zero discrepancy. Ordinary graph expansion
+alone does not replace the actual weighted resource calculation.
+
+For an explicit diagnostic on proposed extra spacetime checks,
+retain a family of $D$ admissible cut labelings. If an extra check
+$a$ changes on at most $s_a$ of them, its average contribution
+is at most $w_as_a/D$. Together with the base cut budget,
+\begin{equation}
+ \min_\ell\sum_vw_vd_v(P^{[\ell]})
+ \le\frac{W_{\rm prop}}D+\frac1D\sum_a w_as_a.
+ \label{eq:xviii-transport-extra-check-exposure}
+\end{equation}
+Thus extra checks with uniformly bounded cut exposure cannot
+create a constant barrier under a normalized total weight budget.
+To evade this particular family of attacks, the extra checks must
+have a total weighted exposure of order $D$, or invalidate the
+cut labelings by some other actual interaction. Bounded physical
+locality does not bound temporal span: a local check can join
+ports at widely separated circuit times. Such checks could evade
+the average, but their existence, compatibility with honest
+computations, local matrices, normalization, and ordinary
+arbitrary-state soundness would still need proof.
+
+The result therefore rules out the stated paired-instance
+architecture with cheap admissible transport. It does not rule
+out generic QPCP, arbitrary non-Clifford reductions, a verifier
+whose problem input changes its gate resources or readout, or a
+code construction with proved robust spacetime constraints.
+There is no asserted resolution or priority claim.
+
+\subsection{Targeted controls after the analytic freeze}
+
+The script \texttt{check\_transport.py} implements the three
+controls fixed in \texttt{candidate\_freeze.md}, whose SHA-256 is
+\texttt{274a5ea80d117bcaa43ea0fe0eb869072eac7675bea8bddd80d60011d4e96b75}.
+It uses full matrices for a five-qubit physical wire, with two
+heterogeneous Bell filters of strengths $1/3$ and $2/5$. The
+common final readout is the projector onto
+$(|0\rangle+e^{i\pi/7}|1\rangle)/\sqrt2$, and $\alpha=0.6$.
+No angle, depth, or filter sweep was used.
+
+For the Clifford circuit $H$ then $S$, initialization pins
+$|0\rangle$ and $|1\rangle$, and actual resource weights
+$(0.7,0.2,0.1)$, the second-layer cut has bound $0.06$.
+The full actual-effect operator discrepancy is
+$0.0456946386352$; the support-projector discrepancy is
+$0.0493996093353$. The two preceding actual effects are
+unchanged to $6\times10^{-17}$, and all matched-filter and
+readout commutators vanish in the matrix representation.
+
+For $R_z(1/50)$ then $H$, weights $(0.6,0.35,0.05)$, and
+approximate prefix label $X$, the raw covariance cost is
+$\sin(1/50)$. The actual-effect operator discrepancy is
+$0.0250763560033$, below the analytic bound
+$0.0341997200056$. The support-projector discrepancy is
+$0.0274729815639$, below the condition-number-aware bound
+$0.0614979000420$. The relevant local condition number is $7.5$.
+Both controls verify the ordered-spectrum bound directly.
+
+Finally, the Bell-sector control in
+\eqref{eq:xviii-transport-angle-example}, at $\delta=0.1$ and
+$a=0.001$, has raw, actual-effect, and support-projector
+discrepancies respectively
+\[
+ 0.00199999866667,\qquad
+ 0.000199999866667,\qquad
+ 0.0199980068646.
+\]
+The support-projector error is $9.99901$ times the raw error.
+The exact analytic expressions agree with the matrix calculations
+to $3.3\times10^{-14}$. These diagnostics check the fixed local
+identities and scope distinction; the all-depth claims rest on
+the analytic proofs above.
+
+
+\paragraph{Independent review and scope controls.}
+The packet was frozen at 11:09:39 UTC. The independent analytical
+review was frozen at 11:16:08 UTC and three exact controls passed
+at 11:17:15 UTC. They checked a complex rectangular encoder/decoder,
+an actual Clifford DAG with a skip edge, and a two-local check with
+large temporal exposure. The last check changed on four of six cuts
+despite acting on only two ports; locality alone does not bound cut
+exposure. The report copy makes the nonzero-resource, positive-cut,
+and nonempty-admissible-set conventions explicit. Frozen originals
+and their independent controls are preserved.

@@ -1,0 +1,214 @@
+% Credit: Agents operated from Codex.
+% Analytic extension frozen before controls and independent review.
+\section{An all-state repair decoder for read-once formula proofs}
+\label{xvii-root-formula-repair}
+
+The syndrome-aware idea has an energy-comparison extension beyond the
+single AND diagnostic. The construction below handles one read-once
+Boolean formula on disjoint two-bit predicates, together with an additive
+single-qubit $X$ test. It supplies the same explicit decoder for either
+root sign. The independence of the bottom blocks and the additive form
+of the complementary test are essential premises.
+
+\subsection{Formula, proof, and Hamiltonians}
+
+Let $k=2^d\ge2$, and partition the data into $m=k/2$ disjoint pairs.
+The bottom predicate in pair $j$ is its two-bit AND, denoted $f_j$.
+Above these $m$ flags, take a complete binary tree whose gates are
+specified nonconstant Boolean functions of their two inputs. Each flag
+occurs once as a leaf of this upper formula. Every subtree function is
+surjective: its children are independently surjective, and its gate is
+nonconstant. Denote the full data predicate by $F(x)$.
+
+Copy every internal gate output coherently into one proof qubit, giving
+an isometry $J_F|x\rangle=|x\rangle|f_F(x)\rangle$ and a uniform
+three-local consistency parent
+\[
+ K=\frac1{k-1}\sum_v k_v,
+ \qquad k_v=\operatorname{proj}
+       [\text{output}_v\ne f_v(\text{inputs}_v)].
+\]
+For every proof word, let $b_1,\ldots,b_m$ be its bottom flags and
+let $e_v$ be its upper gate syndromes. The map from proof words to
+$(b,e)$ is a permutation. Let $U_j$ flip $b_j$ while holding every
+upper syndrome fixed. It is a Hermitian involution. In physical proof
+coordinates it touches the ancestor path and its sibling roots, at most
+$2d-1$ sites.
+
+For completeness, if the path enters the first input of a binary gate
+$f_v$, its one-bit derivative is
+$\partial_1 f_v(s)=f_v(0,s)\oplus f_v(1,s)$; use $\partial_2 f_v$
+for the other orientation. Flipping a bottom flag changes an ancestor
+exactly when all derivatives along that path are one. These derivatives
+depend only on off-path sibling flags, so the controlled flips commute
+and implement $U_j$ on invalid as well as valid proof records.
+
+Let $V_j$ project onto zero upper syndromes along pair $j$'s path,
+and define
+\[
+ E_j'=V_j\frac{I+U_j}{2}+(I-V_j)I.
+\]
+For either data qubit $i$ in pair $j$, put $h_i=(I-X_i)/2$.
+The operator $E_j'$ is a positive projector and
+$J_F^\dagger(h_i\otimes E_j')J_F=h_i/2$.
+Define
+\[
+ H_X=\frac1k\sum_i h_i,\qquad
+ B_X'=\frac1k\sum_j(h_{2j-1}+h_{2j})\otimes E_j'.
+\]
+For $s\in\{0,1\}$, let $R_s$ be the source projector onto $F(x)\ne s$,
+and $\widehat R_s$ the physical projector onto root flag different from
+$s$. The source and target are
+\[
+ H_s=\frac{H_X+R_s}{2},\qquad
+ T_s=\frac K2+\frac{B_X'}4+\frac{\widehat R_s}4.
+\]
+They use exactly the same normalization as the AND diagnostic.
+
+\begin{theorem}[Uniform repair comparison for the formula class]
+\label{xvii-root-formula-comparison}
+There is an explicit polynomial-circuit CPTP channel $\mathcal D_F$
+such that, for both signs $s$,
+\begin{gather*}
+ \mathcal D_F(J_F\rho J_F^\dagger)=\rho,
+ \qquad
+ T_s\succeq\frac1{12}\mathcal D_F^*(H_s),\\
+ J_F^\dagger T_sJ_F=\frac14R_s+\frac18H_X
+                \preceq\frac12H_s.
+\end{gather*}
+The first identity preserves arbitrary external reference systems.
+Consequently
+\[
+ \frac1{12}E_0(H_s)\le E_0(T_s)\le\frac12E_0(H_s).
+\]
+The target has $2k-1$ qubits and locality at most $\max\{3,2d\}$.
+An explicit uniform presentation has $4k(k-1)$ terms; its incidence
+is not bounded independently of $k$.
+\end{theorem}
+
+\subsection{A local coherent repair channel}
+
+For one data pair, let $f(x)=x_1x_2$ and
+$J_0|x\rangle=|x,f(x)\rangle$. Choose $r_0=00$ and $r_1=11$.
+Define a three-qubit-to-two-qubit channel $\mathcal C$ by Kraus operators
+\[
+ L_0=\sum_x|x\rangle\langle x,f(x)|,
+ \qquad L_x=|r_{1-f(x)}\rangle\langle x,1-f(x)|.
+\]
+Their squared adjoints sum to identity. The channel coherently decodes
+the honest graph subspace and, on each invalid computational word,
+prepares a pair whose AND equals the supplied flag. Hence
+\[
+ \mathcal C\circ J_0=\mathrm{id},\qquad
+ \mathcal C^*(|11\rangle\langle11|)
+       =I_{\rm data}\otimes|1\rangle\langle1|_{\rm flag}.
+\]
+The first notation denotes the induced channel identity on density
+operators, including reference extensions.
+
+Let $Q=I-J_0J_0^\dagger$ be the bottom consistency projector,
+$H_{\rm pair}=(h_1+h_2)/2$, and
+$B=H_{\rm pair}\otimes|+\rangle\langle+|$.
+The positive block estimate, with consistency gap one and honest
+compression $J_0^\dagger BJ_0=H_{\rm pair}/2$, gives
+\[
+ Q+B\succeq\frac16\mathcal C^*(H_{\rm pair}).
+\]
+Indeed, it gives at least
+$J_0H_{\rm pair}J_0^\dagger/6+Q/2$; the channel's invalid branches
+have $H_{\rm pair}$ expectation $1/2$, so this dominates the displayed
+right side.
+
+There is also a uniform local bound when the eraser is identity.
+For either fixed flag value, use
+$h_1+h_2\succeq I-|++\rangle\langle++|$ and
+$|\langle11|++\rangle|=1/2$. The two-dimensional projector calculation
+gives
+\[
+ \frac12Q+\frac14(h_1+h_2)\otimes I
+ \succeq c I,\qquad
+ c=\frac{3-\sqrt7}{8}>\frac1{24}.
+\]
+The other flag value has the larger lower bound $(3-\sqrt3)/8$.
+
+\subsection{Repairing an arbitrary upper-syndrome sector}
+
+All terms of $T_s$ preserve the upper syndrome vector $e$. The decoder
+first changes proof coordinates to $(b,e)$ and measures $e$. Fix one
+sector. Call a pair bad if it has a faulty upper ancestor, and good
+otherwise. For a good pair, $E_j'=|+\rangle\langle+|_{b_j}$; for a bad
+pair, $E_j'=I$.
+
+Take the upper faulty nodes with no faulty ancestor. Their subtrees are
+disjoint and contain precisely the bad bottom pairs. At each such node,
+measure its current computed output bit. Replace the data in that
+entire bad subtree by a fixed computational assignment whose honest
+subtree output is that measured bit. Such an assignment exists by
+surjectivity and can be found recursively in time linear in the
+subtree. Apply $\mathcal C$ independently to each good data pair and
+its bottom flag. Discard all remaining proof registers. This defines
+the sector channel $\mathcal D_e$, and the initial syndrome measurement
+defines $\mathcal D_F$.
+
+Outside the replaced subtrees every upper syndrome is zero. Therefore
+the honest source formula on the decoded data has exactly the same
+root bit as the supplied physical proof, even on invalid bottom records:
+\begin{equation}
+ \mathcal D_e^*(R_s)=\widehat R_s\big|_e.
+ \label{xvii-root-formula-root-preserved}
+\end{equation}
+To check this as an operator identity, expand the root predicate in
+the commuting bottom-flag and cut-root spectral projectors. The good
+channels send the source AND projectors exactly to the supplied flags;
+the bad-subtree preparation preserves its measured root bit. Products
+over disjoint subsystems are preserved, so every term of the expansion
+has the stated pullback. This also accounts for quantum coherences.
+
+Write $A_e=K_{\rm bottom}/2+B_X'/4$ in the sector. For a good pair,
+its contribution is at least
+\[
+ \frac1{2k}(Q+B)\succeq
+              \frac1{12k}\mathcal C^*(H_{\rm pair}).
+\]
+The decoded contribution of that pair to $H_X$ is
+$(2/k)\mathcal C^*(H_{\rm pair})$, and is thus bounded by 24 times
+its contribution to $A_e$.
+For a bad pair, the displayed local uniform bound gives a contribution
+at least $c/k$ to $A_e$. Its output data are computational, so the
+decoded pair contributes exactly $1/k$ to $H_X$. Since $c>1/24$,
+this is also at most 24 times its contribution to $A_e$.
+Adding the disjoint-pair inequalities proves
+\[
+ \mathcal D_e^*(H_X)\preceq24 A_e.
+\]
+The measurement and replacement on bad subtrees are trace preserving
+and do not change the good-pair adjoint terms. The conclusion permits
+arbitrary correlations between pairs.
+
+Combining this inequality with \eqref{xvii-root-formula-root-preserved},
+\[
+ \mathcal D_e^*(H_s)
+ \preceq12 A_e+\tfrac12\widehat R_s
+ \preceq12T_s\big|_e.
+\]
+Upper-parent penalties were only discarded and are nonnegative.
+Since $T_s$ is block diagonal in $e$, the inequality holds on the full
+space. On the honest image $e=0$ and there are no bad subtrees;
+the tensor product of the local coherent decoders recovers every source
+state. The exact honest compression proves completeness. This completes
+the theorem.
+
+\subsection{Why this is still a restricted reset}
+
+The theorem gives a constant-loss reduction from one wide formula to
+logarithmic locality, with an all-state decoder independent of the root
+sign. It does not supply fixed locality, bounded degree, or QMA-hardness.
+If bottom predicates overlap on physical data, the local channels are
+no longer a tensor product; the proof does not assert a simultaneous
+repair. Several overlapping formula readouts likewise require mutually
+compatible repairs. Finally, a wide complementary OR is not the
+additive $H_X$ used here. The inequality
+$I-|+^k\rangle\langle+^k|\preceq kH_X$ only gives a linear loss when
+used with this decoder, while the aggregate eraser remains globally
+supported. These are missing interfaces, not conclusions of impossibility.
+

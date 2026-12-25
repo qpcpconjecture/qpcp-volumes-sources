@@ -1,0 +1,202 @@
+% Credit: Agents operated from Codex.
+\section{An explicit expander-history proposal and its failed local implementation}
+\label{sec:xviii-expander-history}
+
+We next test a different concrete construction: use an expander graph
+on clock labels, group propagation into matching projectors, and put
+input/output tests on constant fractions of the clock. At the level
+of global effects this has a constant ordinary YES/NO gap on every
+state, including wrongly initialized data. Two explicit obstructions
+then falsify the proposed conversion to constant-support local checks.
+Neither obstruction assumes bounded degree for the final QPCP target.
+
+\subsection{Global matching effects with a constant ordinary gap}
+
+Let $V$ be a set of $L$ clock labels and let
+$\pi_1,\ldots,\pi_d$ be fixed-point-free involutions on $V$.
+Let $A=d^{-1}\sum_a\Pi_a$ be the symmetric stochastic adjacency
+matrix, where $\Pi_a|v\rangle=|\pi_a(v)\rangle$. Suppose its
+uniform eigenvector is unique and its next largest eigenvalue is at
+most $1-\kappa$, with $0<\kappa\le2$. Let $V_v$ be unitaries on the entire computation
+data register, and set
+\[
+ D_V=\sum_vV_v\otimes|v\rangle\langle v|,
+ \quad M_a=D_V(I\otimes\Pi_a)D_V^\dagger,
+ \quad C_a=(I-M_a)/2,
+ \quad H_{\rm graph}=\frac1d\sum_aC_a.
+\]
+Each $M_a$ is a Hermitian unitary and each $C_a$ is a projector.
+Writing
+\[
+ W\psi=\frac1{\sqrt L}\sum_vV_v\psi\otimes|v\rangle,
+ \qquad P=WW^\dagger,
+\]
+unitary conjugation gives the exact all-state inequality
+\[
+ H_{\rm graph}=D_V\bigl(I\otimes(I-A)/2\bigr)D_V^\dagger
+ \succeq g(I-P),\qquad g=\kappa/2.
+\]
+
+To include initialization explicitly, let $\Pi_{\rm in}$ project
+onto valid initialized data and let $\Pi_{\rm rej}$ be the final
+output rejection projector. The full verification unitary is $U$.
+Suppose disjoint label sets $S_0,S_1$ have fractions $f_0,f_1\ge f>0$,
+where $f\le1/2$, with $V_v=I$ on $S_0$ and $V_v=U$ on $S_1$; intermediate labels
+may carry circuit prefixes. Define the positive global projectors
+\[
+ B_{\rm in}=(I-\Pi_{\rm in})\otimes\Pi_{S_0},\qquad
+ B_{\rm out}=\Pi_{\rm rej}\otimes\Pi_{S_1},
+ \qquad B=(B_{\rm in}+B_{\rm out})/2,
+\]
+and the normalized target
+\[
+ G_{\rm graph}=\tfrac12(H_{\rm graph}+B).
+\]
+It is a convex average of the actual projectors: each matching gets
+weight $1/(2d)$, and the two boundary effects get weight $1/4$.
+
+Suppose every valid initialized witness is rejected with probability
+at least $b$, where $0<b\le1$, so
+$\Pi_{\rm in}U^\dagger\Pi_{\rm rej}U\Pi_{\rm in}
+ \succeq b\Pi_{\rm in}$.
+The elementary two-projection bound gives
+\[
+ I-\Pi_{\rm in}+U^\dagger\Pi_{\rm rej}U
+ \succeq(1-\sqrt{1-b})I\succeq(b/2)I.
+\]
+For completeness, put $C=I-U^\dagger\Pi_{\rm rej}U$. Then
+$\|\Pi_{\rm in}C\|\le\sqrt{1-b}$, and the sum of the two
+orthogonal projectors obeys
+$\|\Pi_{\rm in}+C\|\le1+\|\Pi_{\rm in}C\|$.
+This proves the displayed inequality without assuming valid
+initialization of the state under test.
+Compressing $B$ to the history space now yields
+\[
+ PBP\succeq\beta P,\qquad \beta=fb/4.
+\]
+
+Here is a direct projection estimate sufficient for the promise.
+If $A_0\succeq g(I-P)$, $0\preceq B\preceq I$, and
+$PBP\succeq\beta P$, then for every unit vector of energy
+$E=\langle A_0+B\rangle$,
+\[
+ \beta(1-E/g)
+ \le\beta\|P\psi\|^2
+ \le 2\langle B\rangle+2\|(I-P)\psi\|^2
+ \le 2E+2E/g.
+\]
+The middle inequality follows from the triangle inequality for
+$B^{1/2}P\psi=B^{1/2}\psi-B^{1/2}(I-P)\psi$.
+Consequently, on a NO input,
+\[
+ E_0(G_{\rm graph})\ge
+ \frac{g\beta}{2(2g+2+\beta)}
+ \ge \frac{\kappa f b}{80}.
+\]
+On a YES input with rejection probability at most $a$, the honest
+history has zero propagation/input energy and output energy
+$f_1a/4$. Thus this globally specified operator has a constant
+ordinary gap if $\kappa,f,b$ are constants and $a$ is small.
+If every global effect is approximated with weighted total operator
+error $\eta$, the lower and upper energy bounds shift by at most
+$\eta$ in the adverse directions.
+
+The effects have polynomial-size circuit descriptions if the
+$V_v$, involutions, and masks do. Their being circuit-described
+does not give explicit constant-size local matrices. The input
+projector $I-\Pi_{\rm in}$ itself tests many initialized wires.
+This paragraph is an ideal candidate calculation, not a completed
+local Hamiltonian reduction.
+
+\subsection{Expanding matchings into edges loses the normalization}
+
+Each $C_a$ is an orthogonal direct sum of $L/2$ edge projectors.
+For an edge $e=\{u,v\}$, the corresponding block is
+\[
+ C_e=\frac12\begin{pmatrix}
+ I&-V_uV_v^\dagger\\-V_vV_u^\dagger&I
+ \end{pmatrix}_{u,v}.
+\]
+Every $C_e$ is a positive contraction of norm one. With all edge
+occurrences listed separately, their number is $dL/2$ and their
+normalized average is exactly
+\[
+ H_{\rm edge}=\frac1{dL/2}\sum_eC_e
+             =\frac2L H_{\rm graph}.
+\]
+The matching's global direct-sum norm cannot be counted as the cost
+of its many separate local terms.
+
+This is a ground-energy failure, not merely a smaller spectral gap.
+Choose a valid initialized data vector and one label $v\in S_0$.
+Both boundary effects annihilate that slice, while
+$\langle H_{\rm edge}\rangle=1/L$. Hence the proposal
+$(H_{\rm edge}+B)/2$ has ground energy at most $1/(2L)$ on every
+input, including NO inputs. More generally, any normalized
+nonnegative edge weighting admits an initialized slice in $S_0$
+of energy at most $1/|S_0|$: each edge contributes at most one to
+the sum of its expectations over those slices. Reweighting these
+same edge projectors therefore does not repair the loss.
+
+\subsection{Local transition unitaries cannot provide generic expander shortcuts}
+
+An alternative would be to keep a constant number of matching
+effects while arranging that all their transitions are local.
+There is a separate obstruction already at the level of individual
+data transitions. Suppose each edge $u\to v$ has the exact unitary
+$U_{uv}=V_vV_u^\dagger$ supported on at most $k$ data qubits.
+For a graph path $v_0,\ldots,v_r$, the transition product telescopes:
+\[
+ U_{v_{r-1}v_r}\cdots U_{v_0v_1}=V_{v_r}V_{v_0}^\dagger.
+\]
+It is supported on at most $kr$ data qubits. Thus if two labels
+satisfy $V_s=I$ and $V_t=X^{\otimes n}$ on $n$ distinct active
+data wires, their graph distance must be at least $n/k$.
+
+For a symmetric stochastic graph with gap $\kappa$, lazy mixing
+gives the elementary diameter upper bound
+\[
+ \operatorname{diam}(G)
+ \le\left\lceil\frac{2\ln(2L)}\kappa\right\rceil.
+\]
+Indeed $(I+A)/2$ has all nonuniform eigenvalues in
+$[0,1-\kappa/2]$. After the displayed number of steps, every
+entry differs from $1/L$ by at most $1/(2L)$, so every pair is
+connected by a walk of that length. Therefore a polynomial-size
+graph with constant gap cannot realize the specified generic
+exact-unitary history connection using constant-support edge gates
+when $n/\log L$ diverges.
+
+There is a sharper version when the labels are the simple prefixes
+$V_t=X_1\cdots X_t$, $t=0,\ldots,T$, with $T\ge1$. Here an edge transition has
+support exactly $|t-s|$, so constant-support edges require
+$|t-s|\le k$. For any symmetric stochastic adjacency supported
+on these allowed edges, the Rayleigh quotient of $f(t)=t$ yields
+\[
+ \kappa\le\frac{6k^2}{T(T+2)}.
+\]
+The variance of $f$ is $T(T+2)/12$ and its graph Dirichlet form
+is at most $k^2/2$. Thus the proposed shortcut is already absent
+for a circuit consisting of separate one-qubit gates.
+
+If each actual supported edge unitary approximates its intended
+transition within $\delta$, a path of length $r$ accumulates at
+most $r\delta$ operator error. A unitary which is the identity on
+one of the $n$ active sites cannot approximate $X^{\otimes n}$
+within error less than one: diagonalizing that site's $X$ gives
+the two blocks $B-A$ and $-B-A$, whose maximum norm is at least one.
+Consequently the support argument persists whenever $r\delta<1$,
+as holds for inverse-polynomial precision on logarithmic-length
+paths. This is a finite-precision check on the specified proposal.
+
+\paragraph{Scope and remaining route.}
+These statements do not prohibit a promise compiler from
+preprocessing a simple verifier or changing its witness encoding.
+They address an exact-unitary connection on one common data
+register, or an approximation with the stated small edge error.
+Teleportation, noisy tensor-network encodings, and checks that act
+nontrivially outside the intended history space need not have this
+connection structure. The exact all-state ideal promise above
+therefore identifies a constructive target, while the two failed
+implementations explain why this expander substitution alone is
+not a constant-support, fixed-alphabet localizer.

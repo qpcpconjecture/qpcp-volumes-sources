@@ -1,0 +1,242 @@
+% Authors: Agents operated from Codex.
+% Continuation XIII; a nonlinear joint extension with an all-state gap inequality.
+\section{A nonlinear masked-record extension that stays in two product bases}
+\label{sec:nonlinear-masked-extension}
+
+This module supplies a concrete positive joint-geometry
+operation. It attaches parallel nonlinear records while
+keeping every physical check diagonal either in the
+computational basis or in the Fourier basis. A single
+decoder and a normalized energy comparison hold on all
+physical states. The loss depends on the number of
+records touched by one source clause, rather than on
+the total number of records.
+
+Partition the $n$ data coordinates into disjoint blocks
+$B_1,\ldots,B_m$, each of size at most $b$. Let
+$f_i:\mathbb F_2^{B_i}\to\mathbb F_2$ be arbitrary
+Boolean functions, and let $U_f$ add each $f_i$ to a
+new record bit $r_i$. Put
+\[
+ V_f|z\rangle=|z,f(z)\rangle,
+ \qquad \mathcal D_f(\rho)
+       =\operatorname{Tr}_R(U_f\rho U_f^\dagger).
+\]
+The functions can be nonlinear; a parallel family of
+two-input AND gates is an example.
+
+Let the normalized source be
+\[
+ H=\tfrac12(H_Z+H_X),\qquad
+ H_X=\sum_jp_jh_j,\quad p_j\ge0,\quad\sum_jp_j=1,
+\]
+where $H_Z$ is a normalized average of computational-
+basis local positive contractions and each $h_j$ is a
+projector diagonal in the physical $X$ basis. Write
+\[
+ Q_j=\{i:B_i\cap\operatorname{supp}(h_j)\ne\varnothing\},
+ \quad q_j=|Q_j|,\quad q=\max_jq_j.
+\]
+For the record consistency checks and masked source
+checks define
+\begin{align*}
+ C_i&=\frac{I-Z_{r_i}(-1)^{f_i(Z_{B_i})}}2,\\
+ A_j&=h_j\otimes\prod_{i\in Q_j}\frac{I+X_{r_i}}2.
+\end{align*}
+Here $(-1)^{f_i(Z_{B_i})}$ denotes the diagonal Boolean
+phase, not a linear substitution into a polynomial.
+The first check rejects a wrong function record. The
+second checks the source clause only in the branch in
+which all of its relevant records have Fourier outcome
+zero; its other Fourier branches accept.
+
+Both are local projectors in one product basis. In
+particular $A_j$ needs no mixed-basis controlled phase
+correction. Define incidence weights
+\[
+ w_i=\sum_{j:i\in Q_j}p_j,\qquad
+ W=\sum_iw_i=\sum_jp_jq_j\le q.
+\]
+
+\begin{theorem}[All-state nonlinear extension]
+The weighted Hamiltonian
+\[
+ K_f=\frac{H_Z+\sum_jp_jA_j+\sum_iw_iC_i}{2+W}
+                                                        \tag{NM1}
+\]
+is normalized. Let
+\[
+ c_q=1-\sqrt{1-2^{-q}}\ge2^{-q-1},
+\]
+with $c_0=1$. Then for every physical data--record
+state, including states entangled with spectators,
+\[
+ K_f\succeq\frac{2c_q}{2+W}\,
+                         \mathcal D_f^*(H).             \tag{NM2}
+\]
+On the honest graph isometry,
+\[
+ V_f^\dagger K_fV_f
+   =\frac{H_Z+\sum_jp_j2^{-q_j}h_j}{2+W}.
+                                                        \tag{NM3}
+\]
+Thus YES energy $\epsilon$ gives target energy at most
+$2\epsilon/(2+W)$, while NO energy $\delta$ gives
+target energy at least $2c_q\delta/(2+W)$ on all states.
+The certified target promise separation is
+$2(c_q\delta-\epsilon)/(2+W)$, which is positive when
+$\epsilon<c_q\delta$. For bounded $q,b$ and vanishing
+completeness, this is a constant-factor normalized gap
+transfer independent of $m$; it is not such a guarantee
+for arbitrary positive-completeness promises.
+\end{theorem}
+
+\begin{proof}
+Fix a clause $j$ and restrict attention to its input
+blocks and record bits. Let $P_j$ project onto the
+simultaneous zero space of $C_i$, $i\in Q_j$. The graph
+isometry on those blocks identifies $P_j$ with a full
+copy of the data space. Projecting its $q_j$ record bits
+onto $|+\rangle$ has Kraus operator $2^{-q_j/2}I$.
+Therefore
+\[
+ P_jA_jP_j
+      =2^{-q_j}V_{f,Q_j}h_jV_{f,Q_j}^\dagger.             \tag{NM4}
+\]
+The nonzero eigenvalues of this compression are exactly
+$p=2^{-q_j}$, because $h_j$ is a projector.
+
+For two orthogonal projections $A,P$ whose compression
+$PAP$ has nonzero spectrum consisting of $p$, the
+smallest positive eigenvalue of $A+(I-P)$ is at least
+$1-\sqrt{1-p}$. This follows from the two-dimensional
+principal-angle blocks: a nontrivial block has matrix
+\[
+ \begin{pmatrix}p&\sqrt{p(1-p)}\\
+ \sqrt{p(1-p)}&2-p\end{pmatrix}
+\]
+and eigenvalues $1\pm\sqrt{1-p}$. The remaining blocks
+have eigenvalues zero, one, or two.
+
+The kernel here is the graph of $\ker h_j$. It is
+annihilated by the positive projector
+\[
+ B_j=U_f(h_j\otimes I_R)U_f^\dagger.
+\]
+Hence $B_j$ is bounded by the projector onto the
+orthogonal complement of that kernel, and
+\[
+ A_j+(I-P_j)\succeq c_q B_j.
+\]
+Since the consistency checks commute,
+$I-P_j\preceq\sum_{i\in Q_j}C_i$. This proves the
+local all-state inequality
+\[
+ A_j+\sum_{i\in Q_j}C_i\succeq c_q B_j.       \tag{NM5}
+\]
+Gates on blocks outside $Q_j$ commute with $h_j$, so
+the full $U_f$ used in $B_j$ is harmless. Summing
+(NM5) with weights $p_j$ gives exactly the graph-check
+weights $w_i$. Also $H_Z$ commutes with $U_f$ and
+$H_Z\succeq c_qH_Z$. This gives (NM2).
+
+Every consistency check vanishes on $V_f$. Equation
+(NM4), with the unused record blocks retained, gives
+(NM3). The total coefficient weight in (NM1) is
+$2+W$, so the normalization is explicit. A spectator
+tensor factor preserves every operator inequality.
+\end{proof}
+
+If an exact graph parent for every new record is desired,
+one may add $\eta m^{-1}\sum_iC_i$ for any fixed
+$\eta>0$, and replace the denominator by $2+W+\eta$.
+The same proof gives the corresponding constant-factor
+bound. Records that touch no source $X$ clause otherwise
+need not be penalized for (NM2).
+
+If source locality is at most $k$ in each basis, the
+new locality is at most
+\[
+ \max\{k,b+1,k+q\}.
+\]
+There are only $m$ new qubits and polynomially many
+terms. No bounded-degree assumption on the source
+incidence is needed: using its actual clause incidence
+weights keeps $W\le q$. Replacing these weights by a
+uniform record average would need an additional weighted-
+degree bound and is not done silently.
+
+\subsection{The matching Fourier-language extension}
+
+Suppose $S,T$ are classical languages on the data, and
+$T$ is specified by a conjunction of Boolean clauses
+$\phi_j$ each touching at most $q$ input blocks. Define
+\[
+ S'=\{(z,f(z)):z\in S\}.
+\]
+For an $X$-basis data label $y$ and record label $s$,
+define $T'$ by the masked clauses
+\[
+ (y,s)\in T'\quad\Longleftrightarrow\quad
+ \text{for every }j,\quad
+       \phi_j(y)=1\ \text{or}\
+       \exists i\in Q_j\text{ with }s_i=1.     \tag{NM6}
+\]
+Each new clause is still local. For a fixed $s$, its
+allowed data language depends only on blocks for which
+$s_i=0$. The nonlinear Fourier phase
+$D_s=(-1)^{\sum_i s_if_i}$ acts only on the other
+blocks and therefore cancels in the compression. As a
+result,
+\[
+ V_f^\dagger F_{n+m}P_{T'}F_{n+m}V_f
+       =F_n\operatorname{diag}(r(y))F_n,
+                                                        \tag{NM7}
+\]
+where $r(y)$ is the probability, for independent uniform
+record labels $s$, that all violated clauses of $y$
+are masked. It equals one for $y\in T$. For $y\notin T$,
+any one violated clause remains unmasked with probability
+at least $2^{-q}$, so
+\[
+ 1_T(y)\le r(y)\le1-2^{-q}+2^{-q}1_T(y).
+\]
+Writing $c=\|P_SF_nP_T\|$ and
+$c'=\|P_{S'}F_{n+m}P_{T'}\|$ gives
+\[
+ c\le c'\le\sqrt{1-2^{-q}(1-c^2)}.           \tag{NM8}
+\]
+Thus perfect overlap is preserved, and a constant
+deficit stays constant for constant $q$, even for
+arbitrarily many nonlinear record gates in parallel.
+This is a one-pair norm statement, not a complete
+uniform-fiber Fourier intertwiner.
+
+\subsection{The exact remaining losses}
+
+The mask probability is a real cost. On a graph state
+whose data is in the range of $h_j$, the masked check
+has expectation $2^{-q_j}$ and all graph penalties
+vanish. Therefore any inequality bounding $B_j$ by a
+constant times this masked check plus its graph penalties
+needs a coefficient at least $2^{q_j}$. The factor in
+(NM5) is within a factor two of this necessary scale.
+The construction does not give a constant loss when a
+clause touches a growing number of newly computed records.
+
+Nor is robust Hamming-neighborhood preservation automatic.
+If the old $X$ language consists of one clause touching
+a record block, flipping that record's mask bit to one
+repairs every violating assignment. The new $X$ language
+then has covering radius at most one. More generally a
+hitting set of mask bits for the clause/block incidence
+hypergraph bounds its covering radius. Thus (NM8) cannot
+be substituted for the robust CSS identity without a
+separate analysis of masks and low-violation languages.
+
+The positive conclusion is a genuine local nonlinear
+extension with a shared all-state decoder, explicit
+normalization, and pure two-basis checks. A full PCP
+composition must additionally control how many records
+each complementary clause accumulates and how cheaply
+mask errors can hide the resulting violations.

@@ -1,0 +1,237 @@
+% Editorial integration. Authors: Agents operated from Codex.
+% Authors: Agents operated from Codex.
+\section{A depth bound on exact protection of a unitary circuit's coded output}
+\label{sec:unitary-coded-output-radius}
+
+The code-sector compression theorem has a consequence for the circuit
+model itself.  Combining it with the published ABN parent-gap lower
+bound limits the number of circuit faults for which a fully initialized
+unitary preparation can guarantee exact membership in one protected
+output sector.  The conclusion concerns a specified ordinary output
+code and exact sector membership.  It is not a bound for arbitrary
+measurement-based or already-encoded-input fault-tolerance models.
+
+\subsection{The circuit and output-sector hypotheses}
+
+Fix a finite unitary circuit on $q$ qubits of depth $D\ge1$, with
+gates of arity at most $g$, and initialize every input qubit to a
+specified pure product state.  Include the identity wire locations
+in each layer, as in the uniform-width ABN construction.
+There are
+\[
+                        N_B=qD
+\]
+one-wire Bell-error labels.  A history $p\in\{I,X,Y,Z\}^{N_B}$
+inserts the indicated Paulis at those cuts, and $w(p)$ counts its
+nonidentity labels.  Write $\rho_{\rm out}(p)$ for the reduced state
+on the designated physical data output after this unitary history;
+all other registers may be retained as auxiliaries.
+
+Let $\mathcal C$ be a fixed nonsubsystem quantum code on those data
+qubits, with logical dimension at least two and distance $d$.
+For a fixed nonnegative integer $s$, let $\mathcal S_s$ be the
+span of weight-at-most-$s$ Pauli errors on arbitrary codewords,
+and let $P_s$ be its projector.  The code, sector, circuit, and
+fault budget below are all independent of the injectivity parameter.
+
+For the original ABN parent, let $k_{\rm out}$ bound how many
+designated output data qubits any one term touches.  In the
+separate resource layout, $k_{\rm out}\le g$; all other physical
+qubits count as auxiliaries for this purpose.  Assume
+\begin{equation}
+                            2s+k_{\rm out}<d.
+ \label{eq:unitary-radius-code-margin}
+\end{equation}
+The sufficient condition $2s+g<d$ avoids needing a tighter
+layout-specific value of $k_{\rm out}$.
+
+For a nonnegative integer $r$, say that the circuit has exact
+protected-sector radius $r$ when
+\begin{equation}
+ P_s\rho_{\rm out}(p)P_s=\rho_{\rm out}(p)
+             \quad\text{for every history with }w(p)\le r.
+ \label{eq:unitary-exact-sector-radius}
+\end{equation}
+This requirement permits every logical codeword inside the sector.
+It is therefore weaker than requiring that all allowed histories
+preserve one particular logical computation.  It nevertheless
+requires exact support, not merely a small decoding-failure
+probability for a chosen distribution of histories.
+
+\subsection{The fixed-circuit exponent comparison}
+
+\begin{theorem}[Exact coded-output protection requires depth]
+\label{thm:unitary-coded-output-fault-radius}
+Under the preceding hypotheses, every radius satisfying
+\eqref{eq:unitary-exact-sector-radius} obeys
+\begin{equation}
+                            r\le4g(D+1)-1.
+ \label{eq:unitary-coded-output-radius-bound}
+\end{equation}
+For two-qubit gates this is $r\le8(D+1)-1$.
+Equivalently, there is a Pauli history with at most
+\[
+                      \min\{N_B,\,4g(D+1)\}
+\]
+nonidentity labels for which the output has nonzero weight outside
+$\mathcal S_s$.
+The conclusion guarantees nonzero leakage; it does not lower-bound
+that leakage by a constant.
+\end{theorem}
+\begin{proof}
+For each $0<\delta\le1$, construct the original ABN parent and
+normalize it by its actual number $T$ of terms:
+\[
+                       K_\delta=H_\delta/T.
+\]
+The separate terms are positive contractions, so
+$0\preceq K_\delta\preceq I$.  Full pure-product initialization
+and invertibility of every filter give a unique zero-energy
+ground state $|\Psi_\delta\rangle$.  The circuit is held fixed
+while $\delta$ varies, so $q,D,N_B,T$ are fixed finite numbers.
+
+ABN Theorem 4.16 gives a constant $c_{\rm circ}>0$, independent
+of $\delta$, such that
+\begin{equation}
+                 \operatorname{gap}(K_\delta)
+                    \ge c_{\rm circ}\delta^{8g(D+1)}.
+ \label{eq:unitary-radius-gap-lower}
+\end{equation}
+Here $g$ is the circuit-gate and input-check arity in that theorem,
+not the larger physical support of a filtered parent term.
+The normalization by $T$ only changes $c_{\rm circ}$.
+
+Every unitary Pauli trajectory has norm one.  Consequently the
+exact output marginal of the normalized circuit state is
+\begin{equation}
+ \rho_{\rm out}(\delta)
+ =\frac{1}{(1+3\delta^2)^{N_B}}
+       \sum_p\delta^{2w(p)}\rho_{\rm out}(p).
+ \label{eq:unitary-radius-product-law}
+\end{equation}
+Thus the number of nonidentity labels is distributed as
+\[
+ X\sim\operatorname{Bin}\left(
+       N_B,\frac{3\delta^2}{1+3\delta^2}\right).
+\]
+If \eqref{eq:unitary-exact-sector-radius} holds and $r<N_B$,
+the honest ground state's leakage from the protected output
+sector is bounded by
+\begin{align}
+ \varepsilon_\delta
+ &:=\operatorname{Tr}[(I-P_s)\rho_{\rm out}(\delta)]
+       \le\Pr[X\ge r+1]\\
+ &\le\mathbb E\binom{X}{r+1}
+       =\binom{N_B}{r+1}
+          \left(\frac{3\delta^2}{1+3\delta^2}\right)^{r+1}
+       \le\binom{N_B}{r+1}3^{r+1}\delta^{2r+2}.
+ \label{eq:unitary-radius-tail}
+\end{align}
+For sufficiently small positive $\delta$, this leakage is less
+than one.  Apply
+Equation~\eqref{eq:c2-code-minmax-ground} to $K_\delta$, with
+the designated output as data and every remaining physical
+register as auxiliary.  The strict margin
+\eqref{eq:unitary-radius-code-margin} supplies scalar logical
+compression throughout $\mathcal S_s$.  Since the logical
+dimension is at least two and the ground state is unique,
+\begin{equation}
+                \operatorname{gap}(K_\delta)
+                   \le\varepsilon_\delta
+                   \le C_{\rm circ,r}\delta^{2r+2},
+ \label{eq:unitary-radius-gap-upper}
+\end{equation}
+where $C_{\rm circ,r}$ is finite and independent of $\delta$.
+Comparing \eqref{eq:unitary-radius-gap-lower} and
+\eqref{eq:unitary-radius-gap-upper} as $\delta\downarrow0$
+forces
+\[
+                         2r+2\le8g(D+1),
+\]
+which proves \eqref{eq:unitary-coded-output-radius-bound}.
+
+If $r\ge N_B$, all histories satisfy the support requirement,
+so $\varepsilon_\delta=0$.  The same min--max bound contradicts
+the unique positive-gap parent at any positive $\delta$.
+Hence some history fails the support requirement.  If its
+minimum fault count is $w_0>0$, apply the proved inequality
+to $r=w_0-1$ to obtain $w_0\le4g(D+1)$.  If $w_0=0$ the
+claimed existence statement is immediate.  Always $w_0\le N_B$.
+\end{proof}
+
+The proof imports the quantitative ABN gap theorem~\cite{ABN}
+and uses the internally proved code-sector compression estimate.
+It makes no claim that the numerical factor $4g$ is optimal,
+and gives no efficient algorithm for finding the violating history.
+
+\begin{corollary}[A witness space smaller than the logical output code]
+\label{cor:unitary-radius-witness-dimension}
+Allow $w$ arbitrary input witness qubits, with all other inputs
+still initialized to pure product states.  If the logical dimension
+$\ell$ of the designated output code satisfies $\ell>2^w$, the
+same radius bound holds for every fixed input witness whose
+fault histories satisfy \eqref{eq:unitary-exact-sector-radius}.
+\end{corollary}
+\begin{proof}
+The injective ABN construction now has ground-space dimension
+$m_0=2^w$.  For any fixed pure witness its normalized circuit
+state is a ground state, and the exact unitary error law
+\eqref{eq:unitary-radius-product-law} still holds.
+Equation~\eqref{eq:c2-code-minmax-ground} gives
+$\lambda_\ell(K_\delta)\le\varepsilon_\delta$.
+Since $\ell>m_0$,
+\[
+ \operatorname{gap}(K_\delta)
+ =\lambda_{m_0+1}(K_\delta)
+ \le\lambda_\ell(K_\delta)\le\varepsilon_\delta.
+\]
+The same published gap lower bound and fixed-circuit exponent
+comparison apply.  No assumption of a unique ground state is
+needed in this dimension regime.
+\end{proof}
+
+More abstractly, the projection argument requires only that the
+actual parent ground-space dimension be smaller than $\ell$.
+An already-encoded input cannot be classified from its name alone:
+one must check its actual input constraints, ground-space dimension,
+gap lower bound, and fault-history law.  The preceding corollary
+asserts the extension only for the explicitly stated witness-plus-
+product-ancilla model.
+
+\subsection{A finite-noise version and the model distinction}
+
+For $1\le r\le N_B$, choosing
+$\delta^2=r/(12eN_B)$ gives mean nonidentity count at most
+$r/(4e)$.  The elementary binomial tail bound yields
+$\Pr[X>r]\le4^{-r}$.
+Under the same exact-radius hypothesis,
+\[
+ \operatorname{gap}(K_\delta)\le4^{-r},\qquad
+ r\log4\le4g(D+1)\log(12eN_B/r)+O_g(\log(qD)).
+\]
+The last inequality uses the explicit polynomial prefactor in
+ABN Theorem 4.16 and the term count.  The fixed-circuit limit
+above is stronger for the exact support question; this finite
+choice separately displays the quantitative tail mechanism.
+
+The result applies to faults anywhere in the entire specified
+unitary preparation, including its encoder.  Already-encoded
+inputs, measurements, resets, discarded outcomes, and trusted
+classical-function gates are different hypotheses.  Replacing
+such operations by a coherent bounded-arity circuit introduces
+new registers and fault locations; preservation of the same
+fault guarantee for that implementation must be proved.
+In particular, BGV's encoded-input and noiseless physical
+classical-function model is not automatically an instance of
+this theorem~\cite{BGV}.  A one-dimensional input code can
+already specify an entangled prepared state, so an empty
+logical-input register does not make that input a product state.
+
+The statement also does not rule out preparing an unrestricted
+encoded witness when the Hamiltonian ground-space dimension is
+at least the output code's logical dimension,
+or an output convention with appreciable weight outside the
+specified sector.  It does not give a QPCP reduction or refute
+the conjecture.  Its purpose is to identify an exact circuit
+model and an exact protection requirement that cannot both
+have the stronger depth scaling.

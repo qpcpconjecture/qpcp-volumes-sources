@@ -1,0 +1,265 @@
+\section[Dyadic amplitudes]{A dyadic activation profile with short local descriptions}
+\label{sec:dyadic-amplitudes}
+
+Consider a transfer that changes \(t\) activation bits from all zero to
+all one.  At rank \(k\) there are \(\binom tk\) words of the same
+Hamming weight.  A scalar amplitude \(a_k\) on each word puts squared
+mass \(b_k^2=\binom tk a_k^2\) at that rank.  To pay for both the
+midpoint of the transfer and its ends, C447 makes \(b_k^2\) comparable
+to \(1/\sqrt{(k+1)(t+1-k)}\).  The complication is to specify the
+ratios \(a_{k+1}/a_k\) with short local data.  Rounding the cumulative
+log amplitudes and refining a polynomial description on a tree makes
+the total error bounded independently of the tree depth.
+
+In this section \(r\ge1\) is a local padding parameter and
+\(t=2^{4r}\).  These letters are independent of the repetition and
+branching parameters in the verifier.  The input is \(t\) edges
+\(k=0,\ldots,t-1\) and \(t+1\) ranks.  A shell of length \(n=t/2^h\)
+with \(2\le h\le4r\) consists of edges \(n,\ldots,2n-1\), or of their
+mirrors under \(k\mapsto t-1-k\).  Treat these as two different shells.
+Include the two singleton shells at \(k=0,t-1\), labelled
+\(h=4r+1,\ n=1\).  The left intervals partition \(1,\ldots,t/2-1\),
+the mirrors partition \(t/2,\ldots,t-2\), and the singletons complete
+the partition.
+
+Set
+\[
+ m=\log_2 n,\qquad J=\lfloor 2m/3\rfloor,\qquad
+ L_0=2^J,\qquad q=n/L_0.
+\]
+Split the shell in increasing order into \(q\) blocks of \(L_0\)
+edges.  Since \(n^{2/3}/2\le L_0\le n^{2/3}\), there are at most
+\(2n^{1/3}\) blocks.  Each has a perfect binary tree of subblocks,
+from height \(J\) down to one edge at height zero.  There are exactly
+\(n/2^j\) nodes at height \(j\) in one shell.  The cases \(m=0,1\)
+use only one-edge blocks.
+
+\subsection{Interpolating cumulative amplitudes}
+
+Use the analytical target and fixed tie convention
+\[
+ X_k=\binom tk^2\frac{(k+1)(t+1-k)}{t+1},
+ \qquad F(k)=-\tfrac14\log_2 X_k,\qquad
+ {\rm RN}_j(x)=2^{-j}\lfloor 2^j x+1/2\rfloor.
+\]
+Ties go to the larger number, including for negative arguments.  At a
+block root take \({\rm RN}_0(F(k))\) at its endpoints and midpoint.
+Omit the midpoint for a one-edge block.  At each internal node interpolate
+the three samples by a quadratic.  Restrict it to each child, rounding
+the child's endpoints and midpoint by \({\rm RN}_j\) where \(j\)
+is the \emph{child} height.  This includes the inherited endpoints.
+Again omit a midpoint at height zero.  Denote the leaf endpoint integers
+by \(N_k\).  Define
+\[
+ n_k=N_{k+1}-N_k,\qquad a_k=2^{N_k-r},\qquad
+ \rho_k=2^{n_k},\qquad b_k=a_k\sqrt{\binom tk}.
+\]
+
+\begin{theorem}[C447]
+The integers \(N_k\) agree at every shared endpoint.  They satisfy
+\begin{align*}
+ N_0=N_t&=0,\qquad N_{t-k}=N_k,\qquad |N_k-F(k)|\le4,\\
+ |n_k|&\le h/2+9,\qquad
+ b_0=b_t=2^{-r},\qquad \prod_{k=0}^{t-1}\rho_k=1.
+\end{align*}
+On an edge of a shell with parameters \((h,n)\), both adjacent ranks
+\(l=k,k+1\) satisfy
+\[
+ \frac{2^{-10}}{\sqrt{nt}}\ \le\ b_l^2\
+          \le\ \frac{2^{10}}{\sqrt{nt}}.
+ \tag{D1}
+\]
+The quantities \(a_k,\rho_k,b_k^2\) are rational.  Each root word
+can be computed by exact integer arithmetic in time polynomial in \(t\).
+At height \(j\) its normalized local samples use at most three signed
+slots of \(4j+2h+32\) bits each.  Child rules and the one-hot leaf
+exponents can be computed uniformly with
+\(O((h+j+1)^2)\) elementary bounded-fan-in gates and fresh bits per
+node type, including retained intermediates for a reversible realization.
+\end{theorem}
+
+\begin{proof}
+The factor \((k+1)(t+1-k)/(t+1)=1+k(t-k)/(t+1)\) is at least one.
+Since \(\binom tk\le2^t\), we have
+\(0\le\log_2 X_k\le2t+\log_2(t+1)\), so \(-t\le F(k)\le0\).
+For every integer \(v\) in that interval,
+\[
+ {\rm RN}_0(F(k))\ge v\quad\Longleftrightarrow\quad
+ X_k\le2^{2-4v}.
+\]
+The weak inequality enforces the tie rule exactly.
+Using triangular addition or exact products and divisions, the numerator
+and denominator of \(X_k\) have \(O(t+\log(t+1))\) bits.
+An integer search computes all root data for at most \(t\) blocks in
+polynomial time.  No logarithm instruction is imposed on a local register.
+
+\paragraph{The first approximation on a block.}
+Write \(\Delta\) for forward difference.  The binomial recurrence gives
+\[
+ \Delta F(k)=\tfrac12\log_2\frac{k+1}{t-k}
+       -\tfrac14\log_2\frac{(k+2)(t-k)}{(k+1)(t-k+1)} .
+\]
+Both \(k+1\) and \(t-k\) lie between \(n\) and \(t\).  The second
+logarithm is that of a ratio of two numbers in \([1,2]\).  Therefore
+\[
+ |\Delta F(k)|\le\tfrac12\log_2(t/n)+\tfrac14\le h/2+1/4.
+ \tag{D2}
+\]
+As a linear combination of
+\(\log_2(k+1),\log_2(k+2),\log_2(t-k),\log_2(t-k+1)\)
+the coefficients are \(3/4,-1/4,-3/4,1/4\).  Each logarithm on the
+real hull of the edge indices has absolute second derivative at most
+\(1/(n^2\ln2)\).  Integrating that derivative over the translated unit
+square bounds its second forward difference.  The sum of the absolute
+coefficients is two, so
+\[
+ |\Delta^3 F(k)|\le 2/(n^2\ln2)\le4/n^2
+\]
+whenever the three successive edges lie in the block.
+
+For a block starting at \(a\) with \(L_0\ge2\), take
+\[
+ Q(v)=F(a)+v\Delta F(a)+v(v-1)\Delta^2 F(a)/2.
+\]
+The first three integer residuals vanish.  At integer \(v\ge3\) the
+residual is the sum of the third differences at \(a+i\), weighted by
+\(\binom{v-i-1}{2}\) for \(0\le i\le v-3\).
+These weights sum to \(\binom v3\).  Since \(L_0^3\le n^2\), throughout
+the block
+\[
+ |F(a+v)-Q(v)|\le(4/n^2)\binom v3\le2/3 .
+\]
+On the normalized interval \(0\le x\le1\), the three interpolation
+weights are \((1-x)(1-2x),4x(1-x),x(2x-1)\).
+Their absolute values sum to at most \(5/4\).  On the first half
+the last weight alone can be negative and has magnitude at most \(1/8\)
+there.  Reflection gives the other half.  The rounded root polynomial
+differs from \(Q\) at its samples by at most \(2/3+1/2\).
+Since interpolation reproduces \(Q\) exactly, its error relative to \(F\)
+at any integer rank is at most
+\[
+ \tfrac23+\tfrac54\left(\tfrac23+\tfrac12\right)=17/8 .
+\]
+At \(L_0=1\) only endpoint rounding of size at most \(1/2\) occurs.
+
+\paragraph{Refinement and consistency.}
+Before the next rounding the quadratic through the child samples equals
+the restriction of the parent polynomial.  Restriction does not increase
+its supremum norm.  Only the new roundoff is multiplied by \(5/4\).
+The additional error at a child of height \(j\) is therefore at most
+\((5/4)2^{-j-1}\), also valid at the two endpoints of a leaf.
+Summing along any path gives at most
+\[
+ 17/8+\tfrac54\sum_{j\ge0}2^{-j-1}=27/8<4 .
+\]
+This holds for each intermediate sample too.  Shared child boundaries
+get the same parent value and the same rounding at every subsequent
+height.  At adjacent roots, even with different tree depths, the same
+integer endpoint \({\rm RN}_0(F(k))\) persists under all later
+roundings.  Reflection \(k\mapsto t-k\) preserves \(F\) and reverses
+the partitions, and both interpolation and deterministic rounding commute
+with reflection.  This proves consistency, symmetry and \(N_0=N_t=0\).
+The difference estimate (D2) now gives \(|n_k|\le h/2+9\).  The product
+of the ratios telescopes, and both extreme \(b\)'s are \(t^{-1/4}=2^{-r}\).
+
+For either rank \(l\) adjacent to a shell edge,
+\(nt/2\le(l+1)(t+1-l)\le6nt\), including the singletons.  Indeed both
+factors are at least \(n\), one is at least \(t/2\), and at least one
+is at most \(2n+1\).  The formula
+\[
+ b_l^2=
+ \frac{2^{2(N_l-F(l))}\sqrt{(t+1)/t}}
+      {\sqrt{(l+1)(t+1-l)}}
+\]
+gives (D1).  The \(a_k\) and \(\rho_k\) are dyadic, and \(b_k^2\) is
+a dyadic rational times an integer.  The construction does not require
+\(b_k\) itself to be rational.
+
+\paragraph{Short local words.}
+Subtract the integer floor of the left sample from every sample in
+the node.  The weights sum to one and
+\({\rm RN}_j(x+v)={\rm RN}_j(x)+v\) for each integer \(v\).
+Thus this normalization preserves all descendant differences and the
+normalized child words.  A node of height \(j\) has samples within
+four of \(F\) at ranks at most \(2^j\) edges apart.  By (D2) its
+normalized coordinates have magnitude at most
+\[
+ 1+8+2^j(h/2+1/4)\le 2^j(h+10).
+\]
+Using denominator \(2^j\) gives signed numerators of magnitude at most
+\(2^{2j}(h+10)\), within the stated word length.
+
+For parent numerators \(u,v,w\) at denominator \(2^j\), the two
+quarter-point numerators in parent units are
+\[
+ (3u+6v-w)/8,\qquad (-u+6v+3w)/8.
+\]
+The left child takes the first endpoint, first quarter point and
+midpoint.  The right child takes the midpoint, second quarter point and
+last endpoint.  At \(j=1\) only inherited endpoints are needed.
+Changing to denominator \(2^{j-1}\) uses
+\(\lfloor(u+1)/2\rfloor\) for an inherited numerator \(u\), and
+\(\lfloor(p+8)/16\rfloor\) for a quarter-point numerator \(p/8\).
+Subtract the same multiple of \(2^{j-1}\) obtained by flooring the
+child's left coordinate from every child numerator.  All shifts have
+the required floor convention also at negative ties.
+
+Sign extension, signed addition, shifts and selection take
+\(O(h+j+1)\) bits per operation including guard bits.  Addition can
+use parity of the two operands and incoming carry and the OR of their
+three pairwise ANDs for outgoing carry.  Negation uses complement and
+increment.  At a leaf subtract the two endpoint integers and compare
+against every integer in
+\([-\lceil h/2\rceil-9,\lceil h/2\rceil+9]\) to form the one-hot word.
+These rules cost \(O((h+j+1)^2)\) bounded-fan-in gates and fresh bits,
+uniform in the position at that shell and height.  Elementary outputs
+can be written on fresh bits by NOT, CNOT and Toffoli, retaining the
+trace for exact reversal.  Each leaf scale uses \(O(h+1)\) rational
+bits.  The large integers used in the static root computation never
+enter a physical arithmetic register.
+\end{proof}
+
+\subsection{Norm and resistance sums used by the transfer}
+
+For any edge \(k\) write
+\begin{align*}
+ P_k&=b_k^2+b_{k+1}^2,\\
+ A_k&=\frac{1}{(t-k)b_k^2}+\frac{1}{(k+1)b_{k+1}^2},\\
+ U_k&=\frac{\max(1,\rho_k^{-2})}{b_k^2}
+        +\frac{\max(1,\rho_k^2)}{b_{k+1}^2}.
+\end{align*}
+For a list \(S\) of edges in one shell, with repetitions counted, C447
+gives the following bounds.
+\[
+ \sum_{k\in S}P_k\le2^{12}\frac{|S|}{n}2^{-h/2},\qquad
+ \sum_{k\in S}A_k\le2^{12}\frac{|S|}{n}t\,2^{-h/2},\qquad
+ \sum_{k\in S}U_k\le2^{30}\frac{|S|}{n}t^2\,2^{-h/2}.
+ \tag{D3}
+\]
+To verify the constants, keep the sharper \(\log_2(t/n)\) in (D2).
+It yields \(4^{|n_k|}\le2^{18}t/n\).  The activation counts
+\(t-k,k+1\) are at least \(n\), so (D1) bounds the individual quantities
+by \(2^{11}/\sqrt{nt}\), \(2^{11}\sqrt{nt}/n\), and
+\(2^{29}(t/n)\sqrt{nt}\), respectively.
+Now \(\sqrt{n/t}\le\sqrt2\,2^{-h/2}\).
+The factor \(\sqrt2\) accounts for the isolated end shells, where
+\(t/n=2^{h-1}\).  This proves all three estimates with the indicated
+multiplicities.
+
+At one chosen edge per node of height \(j\), the fraction \(|S|/n\)
+is \(2^{-j}\).  For each fixed nonnegative integer \(c\),
+\[
+ \sum_{\rm shells}\sum_{j=0}^J 2^{-h/2-j}(1+h+j)^c=O_c(1),\qquad
+ \sum_{\rm shells} 2^{-h/2}\frac{q^2}{n}(1+r)^c=O_c(1).
+ \tag{D4}
+\]
+The first estimate follows by separating the polynomial into factors
+\((1+h)^c(1+j)^c\) and using the two geometric series with multiplicity
+two per height \(h\).  For example
+\((1+i)^c\le c!\binom{i+c}{c}\) gives effective constants.
+For the second estimate \(q^2/n\le4n^{-1/3}\), so
+\(2^{-h/2}q^2/n\le4\cdot2^{-4r/3}\) since \(h+m\ge4r\).
+There are \(8r\) shells.  This pays polynomial factors in \(r\) as well.
+These estimates concern the numerical path and its local descriptions.
+The physical charge still depends on how the path is traversed.
+

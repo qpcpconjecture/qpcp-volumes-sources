@@ -1,0 +1,211 @@
+% Editorial integration. Authors: Agents operated from Codex.
+% Authors: Agents operated from Codex.
+\section{What BGV already implies for coherent fault spans}
+\label{sec:a-bgv-coherent-span}
+
+This section isolates an exact implication of the BGV
+fault-tolerance theorem under its own circuit model.  It is a
+consequence of exact recovery and the rank-one Choi matrix of an
+isometric channel, not a new fault-tolerance construction.
+No ordinary Hamiltonian-energy estimate is assumed or concluded.
+
+\subsection{An isometric recovery lemma}
+
+Let $E_{\rm in}:\mathcal L_{\rm in}\to\mathcal C_{\rm in}$
+be an encoding isometry and let
+$V:\mathcal L_{\rm in}\to\mathcal L_{\rm out}$ be an isometry.
+For every index $h$, let $\mathcal N_h$ be a physical channel
+from the encoded input to a common physical output space.
+Choose a Kraus representation
+$\mathcal N_h(\rho)=\sum_a K_{h,a}\rho K_{h,a}^\dagger$.
+The index $h$ may describe an entire correlated fault history;
+no product distribution over histories is required.
+
+\begin{lemma}[Common exact recovery closes the Kraus span]
+\label{lem:a-isometric-kraus-span}
+Suppose one fixed channel $\mathcal R$ obeys
+\begin{equation}
+ \mathcal R\circ\mathcal N_h
+      (E_{\rm in}\rho E_{\rm in}^\dagger)=V\rho V^\dagger
+ \quad\text{for every }h\text{ and every density operator }\rho.
+ \label{eq:a-bgv-individual-recovery}
+\end{equation}
+Define
+\[
+ \mathcal F=\operatorname{span}\{
+     K_{h,a}E_{\rm in}|\xi\rangle:
+     h,a,\ |\xi\rangle\in\mathcal L_{\rm in}\}.
+\]
+Every normalized density operator $\omega$ supported on
+$\mathcal F$ satisfies
+\begin{equation}
+                  \mathcal R(\omega)=V\tau V^\dagger
+ \label{eq:a-bgv-span-recovery}
+\end{equation}
+for some density operator $\tau$ on $\mathcal L_{\rm in}$.
+The conclusion remains true with an arbitrary reference and
+with arbitrary retained environment vectors in the coherent sum.
+If every input vector in that sum is proportional to one fixed
+$|\xi\rangle$, its recovered logical state is exactly
+$V|\xi\rangle$, including after normalization.
+\end{lemma}
+\begin{proof}
+Write $\mathcal R(\sigma)=\sum_bR_b\sigma R_b^\dagger$.
+For fixed $h$, the operators $R_bK_{h,a}E_{\rm in}$ are Kraus
+operators of the isometric channel $\rho\mapsto V\rho V^\dagger$.
+Its Choi matrix is the rank-one positive operator
+$|V\rangle\!\rangle\langle\!\langle V|$.  A sum of positive
+rank-one operators has that support only if every summand has
+that support.  Consequently
+\begin{equation}
+             R_bK_{h,a}E_{\rm in}=c_{b,h,a}V
+ \label{eq:a-bgv-kraus-factorization}
+\end{equation}
+for scalars independent of the logical input.
+
+For a general pure vector with reference $\mathcal H_R$, write
+\[
+ |\omega\rangle=\sum_{h,a}
+   (K_{h,a}E_{\rm in}\otimes I_R)|\xi_{h,a}\rangle,
+ \qquad |\xi_{h,a}\rangle\in\mathcal L_{\rm in}\otimes\mathcal H_R.
+\]
+The $b$th recovery Kraus operator produces
+$(V\otimes I)|\eta_b\rangle$, where
+$|\eta_b\rangle=\sum_{h,a}c_{b,h,a}|\xi_{h,a}\rangle$.
+Thus the recovered operator is
+$(V\otimes I)\bigl(\sum_b|\eta_b\rangle\langle\eta_b|\bigr)
+(V^\dagger\otimes I)$, with a positive input operator.
+Trace preservation and $V^\dagger V=I$ give the correct
+normalization.  Partial trace proves the stated logical claim;
+mixed states follow by convexity.  Retained environments can be
+included in $R$.  For a fixed input vector, the precise assumption
+is $\xi_{h,a}=\xi\otimes z_{h,a}$; then every $\eta_b$ factors
+with $\xi$, proving the last assertion.
+\end{proof}
+
+Retaining the entire Stinespring environment of a physical
+measurement or classical-function channel is allowed here.
+Each resulting vector is a sum of its Kraus branches with
+environment labels, precisely as in the proof.  This does not
+license faults occurring inside the implementation of a
+noiseless primitive: those would change the individual channels
+$\mathcal N_h$ in the premise.
+
+\subsection{Application of BGV Theorem 7.1}
+
+Use BGV's fixed-dimensional input and output CSS
+non-subsystem codes, and choose a logical computation with no
+logical classical-function gates whose total channel is the
+isometry $V$ \cite[Theorem~7.1]{BGV}.  A QMA verifier can be
+expressed in this form by keeping its work registers and deferring
+its final measurement.  BGV still uses physical noiseless
+classical-function primitives; that assumption is retained.
+
+Let $h$ range over individually permitted physical Pauli fault
+histories, including permitted Pauli input errors.  Each physical
+circuit with such a history and with ordinary, unpostselected
+physical primitives is a channel $\mathcal N_h$.
+Definitions~3.23 and 3.27 imply that its output is a linear
+combination of Pauli output deviations of
+$E_{\rm out}V\rho V^\dagger E_{\rm out}^\dagger$.
+Put
+\[
+ s_{\rm out}=\lceil\lambda_{\rm out}\rceil-1,
+ \qquad 2s_{\rm out}<d_{\rm out}.
+\]
+The distance condition supplies one exact recovery channel
+$\mathcal R$ correcting every Pauli of weight at most
+$s_{\rm out}$.  The Knill--Laflamme cross-term identity~\cite{KL} gives
+\[
+ \mathcal R(P E_{\rm out}\tau E_{\rm out}^\dagger Q^\dagger)
+                         =c_{P,Q}\tau
+\]
+for such $P,Q$.  Therefore the recovered output for history $h$
+is proportional to $V\rho V^\dagger$.  Both the physical
+history and the recovery are trace preserving, so the scalar is
+one for a density input.  Equation~\eqref{eq:a-bgv-individual-recovery}
+follows, and Lemma~\ref{lem:a-isometric-kraus-span} applies.
+
+The condition $2s_{\rm out}<d_{\rm out}$ follows, for sufficiently
+large instances, from BGV's stated bounds.  Writing $L=|\bar N|$
+and using its common scale $ML$, these include
+\[
+ d_{\rm out}\ge2^{-2^9\sqrt{\log L}}ML,
+ \qquad
+ \lambda_{\rm out}\le
+        2^{-2^{\eta_{\rm gap}+62}\sqrt{\log L}}ML,
+ \qquad\eta_{\rm gap}\ge0.
+\]
+No efficient or local implementation of $\mathcal R$ is asserted
+by this argument.
+
+\paragraph{The factor-two bookkeeping.}
+For channel cross terms with the same Kraus record on the left
+and right after tracing the environment, directly pairing a ket
+history $h$ and a bra history $h'$ gives
+the superoperator $\rho\mapsto P_{h,t}\rho P_{h',t}^\dagger$.
+Its support is contained in
+$S_{h,t}\cup S_{h',t}$ and has size at most $2t_{\rm run}$
+when each history has at most $t_{\rm run}$ faults at that time.
+Hence a direct use of BGV's non-channel-fault definition is
+safe under $2t_{\rm run}<\lambda_{\rm run}$, and similarly
+$2t_{\rm in}<\lambda_{\rm in}$ for paired input errors.
+Correlations between times do not remove this union bound.
+The timewise bad-set family is
+$(2^N|_{\ge\lambda_{\rm run}})^{\sqcup T}$, as written
+explicitly in the proof of BGV Theorem~7.1; its displayed
+theorem statement suppresses the $\sqcup T$.
+This direct support calculation does not itself handle arbitrary
+coherent recombination of distinct measurement records.
+
+For the isometric conclusion proved above, this loss is
+unnecessary.  The common recovery and rank-one Choi argument
+uses the individually valid channels, so it needs only
+$t_{\rm run}<\lambda_{\rm run}$ and
+$t_{\rm in}<\lambda_{\rm in}$ for every history.
+Its conclusion includes arbitrary coherent correlations between
+histories, varying logical witnesses, and retained Kraus records.
+It does not assert that the coherent sum itself is an
+$\mathcal E_{\rm run}$-avoiding fault under the original
+Definition~3.21.  It asserts correctability of the enlarged
+output span by the same recovery.
+
+The isometry requirement cannot be replaced merely by absence
+of logical classical-function gates.  Preparing a Bell pair and
+discarding its second qubit gives the fixed logical output $I/2$
+from a one-dimensional input, using no such gates.  Coherently
+recombining the two Kraus branches instead gives $|+\rangle$,
+whose acceptance under $|+\rangle\langle+|$ is one rather than
+one half.  Keeping all logical work registers avoids this
+Choi-rank-greater-than-one example.
+
+\subsection{Protected acceptance follows; a local readout does not}
+
+Let $0\preceq A\preceq I$ be the logical accepting effect and
+suppose the NO-instance bound is
+\[
+                         V^\dagger A V\preceq sI.
+\]
+Define the physical protected accepting effect
+$A_{\rm prot}=\mathcal R^*(A)$.
+Every normalized state in the coherent span above then obeys
+\begin{equation}
+                   \operatorname{Tr}(A_{\rm prot}\omega)\le s.
+ \label{eq:a-bgv-protected-soundness}
+\end{equation}
+If a physical state $\rho$ is within trace distance $\epsilon$
+of that span, the bound becomes $s+\epsilon$.
+Varying or postselectively reweighting witnesses changes $\tau$
+in \eqref{eq:a-bgv-span-recovery}, but cannot beat a bound
+uniform over all logical inputs.
+
+This implication is meaningful but incomplete for QPCP.
+The effect $A_{\rm prot}$ can be global, the BGV physical
+classical-function gates have unbounded arity and are noiseless,
+and none of the cited statements bounds the distance to this
+coherent span from ordinary parent energy.  Replacing the
+protected accepting effect by an unprotected constant-size
+decision register is not justified: terminal Pauli spans can
+saturate that local register.  These remaining requirements
+are distinct from coherent-error compatibility, which the
+present lemma closes under its explicit isometric premises.

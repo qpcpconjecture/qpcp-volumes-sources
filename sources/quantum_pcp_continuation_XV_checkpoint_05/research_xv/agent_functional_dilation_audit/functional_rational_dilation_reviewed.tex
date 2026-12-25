@@ -1,0 +1,215 @@
+% Authors: Agents operated from Codex.
+\section{Rational dilation that preserves overlapping commutation}
+\label{sec:xv-functional-rational-dilation}
+
+The entrywise rational approximation in
+Section~\ref{sec:xv-rational-projector-closure} preserves disjoint
+supports, and therefore preserves the commutation of disjoint
+terms. For overlapping commuting effects, support preservation
+alone is insufficient. The following refinement rounds coefficients
+of local matrix polynomials, rather than individual matrix entries.
+It preserves the exact commuting algebra of the supplied effects.
+
+\subsection{Fixed-dimensional functional approximation}
+
+\begin{lemma}[Rational polynomial approximation on a local spectrum]
+\label{lem:xv-functional-square-roots}
+Fix a matrix dimension \(D\). Let \(E\) be a Gaussian-rational
+Hermitian effect, \(0\preceq E\preceq I\), whose rational
+components have at most \(B\) bits. Given an integer precision
+parameter \(t\ge2\), put \(\varepsilon=2^{-t}\). One can compute real rational
+polynomials \(p,q\) of degree at most \(D-1\) such that
+\[
+ \|p(E)-\sqrt E\|\le\varepsilon/2,\qquad
+ \|q(E)-\sqrt{I-E}\|\le\varepsilon/2.
+ \tag{XVFR1}
+\]
+Their coefficient descriptions have
+\(O_D(B+\log(1/\varepsilon))\) bits. The computation takes
+time polynomial in \(B+\log(1/\varepsilon)\), with constants
+depending on the fixed \(D\).
+\end{lemma}
+
+For any binary-encoded rational tolerance
+\(0<\varepsilon\le1/4\), choose
+\(t=\lceil\log_2(1/\varepsilon)\rceil\). The same conclusion
+holds, with the time to read and process that rational input also
+included in the runtime bound.
+
+\begin{proof}
+Let \(\lambda_1,\ldots,\lambda_s\) be the distinct eigenvalues,
+where \(s\le D\). Interpolate the real functions
+\(\sqrt x\) and \(\sqrt{1-x}\) on these \(s\) points.
+The resulting real polynomials \(p_*,q_*\), of degree at most
+\(s-1\), satisfy \(p_*(E)=\sqrt E\) and
+\(q_*(E)=\sqrt{I-E}\), including repeated eigenvalues and
+the endpoints zero and one.
+
+We spell out why coefficient approximation has controlled cost.
+Clearing denominators in the characteristic polynomial gives
+an integer polynomial of fixed degree with coefficient bit
+length \(O_D(B)\). Its primitive square-free part has leading
+coefficient \(a\le2^{O_D(B)}\). Its distinct roots are the
+\(\lambda_i\), all in \([0,1]\). For \(s\ge2\), its nonzero
+integer discriminant is
+\[
+ a^{2s-2}\prod_{i<j}(\lambda_i-\lambda_j)^2.
+\]
+Every root difference is at most one. Consequently its least
+root separation is at least \(a^{-(s-1)}\), and hence at least
+\(2^{-O_D(B)}\). The case \(s=1\) requires no separation.
+
+The Lagrange denominators in \(p_*,q_*\) are therefore bounded
+away from zero by \(2^{-O_D(B)}\). Their numerators have
+coefficients bounded in magnitude by a constant depending on
+\(D\), since all roots and interpolation values lie in
+\([0,1]\). Thus every coefficient of \(p_*,q_*\) has
+magnitude at most \(2^{O_D(B)}\).
+
+Rational square-free factorization and real-root isolation in
+fixed degree identify the distinct eigenvalues and their
+multiplicities. They can be performed with rational polynomial
+arithmetic and Sturm intervals. Refining these intervals and
+the scalar square roots, then evaluating the finitely many
+Lagrange operations with rational interval arithmetic, determines
+each coefficient to absolute error
+\(\varepsilon/(2D)\). The separation bound shows that only
+\(O_D(B+\log(1/\varepsilon))\) precision bits are needed.
+At an endpoint the square-root error is controlled by refining
+its argument to the square of the required tolerance; this
+only doubles the precision-bit requirement.
+
+Choose rational approximations with that absolute coefficient
+error. Since \(\|E^r\|\le1\), summing the at most \(D\)
+coefficient errors proves (XVFR1). The magnitude and precision
+bounds give the stated bit lengths. Fixed-degree root isolation
+and the fixed number of rational operations give the polynomial
+running time. No joint diagonalization of a global Hamiltonian
+is performed.
+\end{proof}
+
+\subsection{Exact projectors in the original commuting algebras}
+
+Define the local matrices
+\[
+ Y(E)=\begin{pmatrix}p(E)\\q(E)\end{pmatrix},\qquad
+ G(E)=p(E)^2+q(E)^2,\qquad
+ \Pi(E)=Y(E)G(E)^{-1}Y(E)^\dagger.
+ \tag{XVFR2}
+\]
+All are Gaussian-rational. The square-root isometry
+\(X(E)=(\sqrt E,\sqrt{I-E})^{\mathsf T}\) differs from
+\(Y(E)\) in norm by at most \(\varepsilon\), so \(G(E)\)
+is invertible and the rational-projector estimate gives
+\[
+ \Pi(E)^2=\Pi(E)=\Pi(E)^\dagger,
+ \qquad \operatorname{rank}\Pi(E)=D,
+ \qquad \|\Pi(E)-P(E)\|\le8\varepsilon.
+ \tag{XVFR3}
+\]
+The support consists of the original local support and one
+private ancilla. Its matrix description has
+\(O_D(B+\log(1/\varepsilon))\) bits.
+
+\begin{theorem}[Preserving actual overlapping commuting layers]
+\label{thm:xv-functional-commutation}
+Suppose the supplied local effects \(E_i\) commute within each
+specified layer, possibly on overlapping data supports. Give
+each listed occurrence a different private ancilla and apply
+(XVFR2). Then the resulting rational projections \(\Pi(E_i)\)
+commute exactly within those same layers.
+\end{theorem}
+
+\begin{proof}
+Each data block of \(\Pi(E_i)\) is a product of
+\(p_i(E_i),q_i(E_i)\), and \(G_i(E_i)^{-1}\).
+Polynomials in commuting matrices commute. An invertible matrix
+commuting with another matrix has an inverse commuting with it
+as well. Therefore every data block for term \(i\) commutes
+with every data block for term \(j\) in the same layer.
+The two private ancillas are distinct, so their matrix units
+commute too. Expanding the two block matrices proves the claim.
+No shared eigenbasis has to be computed.
+\end{proof}
+
+An arbitrary rational approximation of \(Y(E_i)\) would not
+have this property. For example, take two copies of the
+one-qubit effect \(E=|0\rangle\langle0|\), with two private
+ancillas. Their exact dilations are commuting parity-equality
+projectors. Conjugate only the first dilation by the data
+rotation
+\[
+ R_z=\frac1{1+z^2}
+ \begin{pmatrix}1-z^2&-2z\\2z&1-z^2\end{pmatrix},
+ \qquad z\in\mathbb Q\setminus\{0,1,-1\}.
+ \tag{XVFR4}
+\]
+The result remains exactly rational and projective and tends
+to the original projector as \(z\to0\). It no longer commutes
+with the second dilation, since its rotated data \(Z\) has
+a nonzero \(X\) component. Exact projectivity alone therefore
+does not preserve an overlapping commuting-layer promise.
+
+\subsection{The normalized error and the iteration qualification}
+
+Consider genuine uniform-within-layer effects
+\[
+ C=\sum_{\chi=1}^s w_\chi\frac1{m_\chi}
+       \sum_{j=1}^{m_\chi}E_{\chi j},\qquad
+ w_\chi\in\mathbb Q_{>0},\quad\sum_\chi w_\chi=1.
+ \tag{XVFR5}
+\]
+The private-pin closure, with \(\tau\in\mathbb Q_{>0}\), is
+\[
+ \mathcal L_\tau(C)=\frac1{1+\tau}
+ \sum_\chi\frac{w_\chi}{m_\chi}
+       \sum_j(P(E_{\chi j})+\tau Z_{\chi j}).
+ \tag{XVFR6}
+\]
+The already proved individual pin inequality gives
+\[
+ \mathcal L_\tau(C)\succeq
+       \frac{\tau}{(1+\tau)^2}(C\otimes I),
+ \qquad J_0^\dagger\mathcal L_\tau(C)J_0
+       =\frac C{1+\tau}.
+ \tag{XVFR7}
+\]
+Its projection layers have weights \(w_\chi/(1+\tau)\),
+and its pin layers have weights \(\tau w_\chi/(1+\tau)\).
+There are \(2s\) layers and \(2\sum_\chi m_\chi\) listed
+projectors. If the original layer imbalance is
+\(\omega=1/\min_\chi w_\chi\), the new imbalance is
+\((1+\tau)\omega/\min\{1,\tau\}\).
+If the original layer weights and \(\tau\) have at most
+\(W\) and \(T\) bits respectively, the new layer weights have
+\(O(W+T)\) bits. Individual occurrence coefficients additionally
+include \(O(\log m_\chi)\) bits. These input and output lengths
+are included in the full construction cost. The analytic identities
+and inequalities above remain valid for positive real weights and
+positive real \(\tau\); rationality is needed for the encoded
+coefficient claim.
+
+Replace every \(P(E_{\chi j})\) by (XVFR2), with individual
+projection error at most \(\delta\). The construction remains
+an exact rational projective-layer Hamiltonian, and
+\[
+ \|\widetilde{\mathcal L}_\tau(C)-\mathcal L_\tau(C)\|
+ \le\frac\delta{1+\tau}.
+ \tag{XVFR8}
+\]
+Thus each NO threshold loses at most this amount, and each YES
+threshold gains at most this amount. The accumulated-precision
+analysis applies with \(\varepsilon_j=\delta_j/(1+\tau)\).
+
+This proves arithmetic compatibility for supplied fixed-dimensional
+\emph{exactly commuting} rational effects. It does not round a
+nearly commuting layer into a commuting one. Unlike arbitrary
+entrywise rounding, its output bit bound retains the input
+coefficient length \(B\). Through logarithmically many rounds,
+the supplied localizer and amplifier must still have an explicitly
+proved polynomial cumulative description bound. Constant-factor
+growth of coefficient lengths plus the displayed logarithmic
+precision cost is sufficient for this closure component; an
+unspecified polynomial-time map per round is not.
+The useful hard-source localizer and its completeness budget
+remain separate requirements.

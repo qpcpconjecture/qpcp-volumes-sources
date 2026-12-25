@@ -1,0 +1,230 @@
+\section{Frustrated parents with protected output data}
+\label{sec:protected-output}
+
+\status{Accepted conditional theorem. The local positive-operator bound and
+the protected-output application have separate internal checks. The parent
+may be frustrated, but its exact ground vector and the output interface
+are substantive hypotheses.}
+
+The earlier output-domination argument used positivity term by term and a
+frustration-free parent.\cite{XIX} A nonzero parent baseline prevents that
+particular step. The following argument works with the positive total
+operator above the global baseline instead. Its cost is polynomial in the
+number of visible flags when their local support size and noise parameters
+are controlled. It does not require a positive decomposition after the
+baseline is subtracted.
+
+\subsection{A local positive-operator comparison}
+
+For \(N\) flag qubits, \(0<p_*\le1/2\), and an integer \(s\ge0\), define
+\begin{equation}
+ R_*=(1-p_*)/p_*,\qquad
+ \Gamma_s(N,p_*)=
+ \sum_{j=0}^{\min(s,N)}\binom NjR_*^j.
+ \label{eq:flag-gamma}
+\end{equation}
+
+\begin{theorem}[Positive local operator under product mixtures]
+\label{thm:local-positive-product-bound}
+
+Let \(F\succeq0\) be an operator that is a sum of operators acting on at
+most \(s\) flags. The individual summands need not be positive. Let
+\(\rho=\bigotimes_j\rho_j\), with \(\rho_j\succeq p_*I\), and let
+\(\tau=\bigotimes_j\tau_j\) be any product of density operators. Then
+\begin{equation}
+ \Tr(F\tau)\le\Gamma_s(N,p_*)\Tr(F\rho).
+ \label{eq:local-product-positive}
+\end{equation}
+The same conclusion holds for an arbitrary mixture of such full-rank
+product states \(\rho\).
+\end{theorem}
+
+\begin{proof}
+Put \(\Delta_j=\tau_j-\rho_j\) and truncate the product expansion at
+support size \(s\):
+\begin{equation}
+ D_s=\sum_{|A|\le s}
+ \bigotimes_{j\in A}\Delta_j\otimes
+ \bigotimes_{j\notin A}\rho_j.
+ \label{eq:truncated-product}
+\end{equation}
+Every omitted summand has a trace-zero factor outside the support of each
+local summand of \(F\). Thus \(\Tr(F\tau)=\Tr(FD_s)\).
+
+Let \(A_j=\rho_j^{-1/2}\tau_j\rho_j^{-1/2}-I\). Its spectrum lies in
+\([-1,p_*^{-1}-1]\), so \(\norm{A_j}\le R_*\). Consequently
+\[
+ \rho^{-1/2}D_s\rho^{-1/2}
+ =\sum_{|A|\le s}\bigotimes_{j\in A}A_j\otimes I_{A^c}
+ \preceq\Gamma_s(N,p_*)I.
+\]
+Congruence gives \(D_s\preceq\Gamma_s\rho\), and tracing against the
+positive total operator \(F\) proves the claim. Positivity of \(D_s\) is
+not needed. Apply the inequality to each product component and average
+to obtain the mixture statement.
+\end{proof}
+
+If the local support sets are known, the factor can be improved. Define
+\(\mathcal S=\{\varnothing\}\cup\bigcup_i2^{J_i}\), where \(J_i\) is the
+flag support of the \(i\)-th summand. Only these subsets are needed in
+\eqref{eq:truncated-product}, so one may use
+\begin{equation}
+ \Gamma_{\mathcal S}(p_*)=
+ \sum_{A\in\mathcal S}R_*^{|A|}
+ \le1+\sum_i\bigl[(1+R_*)^{|J_i|}-1\bigr].
+ \label{eq:actual-flag-support-factor}
+\end{equation}
+The exact expression counts duplicate subsets only once. For fixed \(s\),
+the simple bound \eqref{eq:flag-gamma} is polynomial in \(N\) and
+\(p_*^{-1}\); for growing \(s\), the full factor must be charged.
+
+\subsection{The classical version and limited independence}
+
+For a nonnegative Boolean function \(f\) of multilinear degree at most
+\(s\), the diagonal case gives
+\begin{equation}
+ f(x_0)\le\Gamma_s(N,p_*)\mathbb E_\nu f
+ \label{eq:nonnegative-boolean-point}
+\end{equation}
+under any mixture of product Bernoulli laws with coordinate probabilities
+in \([p_*,1-p_*]\). A separate short proof uses the biased orthonormal
+Fourier basis
+\[
+ \phi_A(x)=\prod_{j\in A}
+ \frac{x_j-p_j}{\sqrt{p_j(1-p_j)}}.
+\]
+Nonnegativity implies
+\(\abs{\widehat f_A}\le(\mathbb E f)\norm{\phi_A}_\infty\), while
+\(\norm{\phi_A}_\infty\le R_*^{|A|/2}\). Evaluating the expansion at
+\(x_0\) and summing proves \eqref{eq:nonnegative-boolean-point}.
+
+If a distribution agrees with the uniform cube on all moments of degree
+at most \(s\), its expectation of \(f\) is the uniform-cube expectation.
+One may then use \(p_*=1/2\), even if the full distribution is correlated.
+This observation applies to the earlier commuting XOR output family when
+its constraint-dependency distance exceeds the number of distinct
+constraints inspected locally. Repeated physical flags representing the
+same constraint count as one Boolean variable in this argument.
+
+\subsection{Exact output hypotheses and the frustrated baseline}
+
+Partition the physical registers into encoded data \(B\), visible flags
+\(F\), and history/workspace \(R\). Let \(J:\mathcal L\to\mathcal B\)
+be a code isometry. For each parent term's data support \(B_i\), require
+the completely constant erasure identity
+\begin{equation}
+ \Tr_{B\setminus B_i}(JXJ^\dagger)=\Tr(X)\tau_i.
+ \label{eq:protected-bulk-erasure}
+\end{equation}
+This identity also holds with an arbitrary reference. It is the exact
+decoupling condition used below; merely comparing a few code-state
+expectation values would be insufficient.
+
+Let the ideal comparison vector be
+\begin{equation}
+ \ket\Omega=\ket\chi_R\otimes
+ (J\otimes I_F)\ket\omega_{\mathcal LF}.
+ \label{eq:protected-output-vector}
+\end{equation}
+History may entangle different player regions, but it is independent of
+the encoded data and flags. The flag marginal \(\rho_F\) must be a mixture
+of product states with each one-flag density at least \(p_*I\). A diagonal
+mixture of noisy classical strings is an important sufficient case.
+
+Write the actual normalized parent as
+\[
+ K=\sum_iw_ih_i,\qquad
+ w_i\ge0,\quad\sum_iw_i=1,\quad0\preceq h_i\preceq I,
+\]
+where every term accesses at most \(s\) visible flags and satisfies the
+data-support condition \eqref{eq:protected-bulk-erasure}.
+
+\begin{theorem}[Readout lifting above a frustrated parent baseline]
+\label{thm:frustrated-output-domination}
+
+Suppose \(K\ket\Psi=e_0\ket\Psi\), where \(e_0=\Ezero(K)\), and
+\(\abs{\braket{\Psi}{\Omega}}^2\ge1-\beta\). For any product flag
+state \(\tau\), there is a physical trial state with those flags and
+parent energy at most
+\begin{equation}
+ e_0+\Gamma_s(N,p_*)(1-e_0)\beta
+ \le e_0+\Gamma_s(N,p_*)\beta.
+ \label{eq:frustrated-parent-trial}
+\end{equation}
+If a positive readout list \(B_{\rm out}\) acting only on flags, of coefficient mass one,
+vanishes on that flag state, then
+\begin{equation}
+ \frac{e_0}{2}\le
+ \Ezero\!\left(\frac{K+B_{\rm out}}2\right)
+ \le\frac{e_0}{2}+\frac12\Gamma_s(N,p_*)(1-e_0)\beta.
+ \label{eq:frustrated-readout-lift}
+\end{equation}
+No frustration-free assumption is made.
+\end{theorem}
+
+\begin{proof}
+Since \(0\preceq K\preceq I\),
+\[
+ 0\preceq K-e_0I\preceq
+ (1-e_0)(I-\ket\Psi\bra\Psi).
+\]
+It follows that
+\(\bra\Omega(K-e_0I)\ket\Omega\le(1-e_0)\beta\).
+
+Fix any logical code state and the history state \(\chi\). Taking their
+expectation in \(K\) defines an operator \(L_F\) on the flags. It is a
+sum of operators on at most \(s\) flags. Every flag density operator
+gives a valid physical trial state, so the variational definition of
+\(e_0\) implies \(L_F-e_0I\succeq0\). Complete erasure in
+\eqref{eq:protected-bulk-erasure} makes the choice of logical code state
+irrelevant to all local expectations, and yields
+\[
+ \Tr[(L_F-e_0I)\rho_F]
+ =\bra\Omega(K-e_0I)\ket\Omega.
+\]
+Theorem~\ref{thm:local-positive-product-bound} now bounds the excess
+energy of any product flag trial. Adding a readout that vanishes on it
+and dividing by the actual total coefficient mass two proves
+\eqref{eq:frustrated-readout-lift}. The lower bound follows from
+\(K\succeq e_0I\) and \(B_{\rm out}\succeq0\).
+\end{proof}
+
+For a diagonal repeated-constraint output with an \(s\)-wise-uniform
+logical outcome law on \(M\) bits, the classical argument gives instead
+\begin{equation}
+ \Ezero\!\left(\frac{K+B_{\rm out}}2\right)
+ \le\frac{e_0}{2}
+ +\frac12(1-e_0)\beta
+ \sum_{j=0}^{\min(s,M)}\binom Mj.
+ \label{eq:xor-frustrated-output}
+\end{equation}
+The trial uses all-zero visible flags. This case requires no additional
+readout noise, but it does require the stated moment matching and a
+diagonal joint flag law.
+
+\subsection{Necessary qualifications and a countercontrol}
+
+Full-rank diagonal probabilities are not a substitute for a full-rank
+quantum density or an actually diagonal flag state. With one coherent
+flag, take \(\ket\Psi=\ket\Omega=\ket+\) and
+\(K=\ket-\bra-\). The overlap is one, but both computational-basis
+flag states have energy \(1/2\). The same failure occurs for
+\(K=cI+(1-c)\ket-\bra-\), with \(0<c<1\). This is why either the
+diagonal classical interface or the full-rank quantum product-mixture
+interface is explicit. Individual one-flag marginals alone also do not
+certify a joint product-mixture decomposition.
+
+The conclusion is relative to the parent's own exact ground energy.
+It does not identify the baselines of two different instances, and it does
+not make a scalar shift free. It also does not apply to a parent that
+changes the specified ground space, to terms accessing a noncorrectable
+output region, or to history correlated with the retained logical output
+in a way that violates \eqref{eq:protected-output-vector}.
+
+For the communication construction below, exact error correction can make
+the good-history component factor as in
+\eqref{eq:protected-output-vector}. When its bad-component weight is
+negligible, the polynomial factor in the theorem remains negligible in
+the fixed-support, controlled-noise regime. Thus preserving that exact
+protected-output architecture while introducing a frustrated parent
+baseline does not by itself supply the missing ordinary readout gap.

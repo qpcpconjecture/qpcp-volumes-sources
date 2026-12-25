@@ -1,0 +1,72 @@
+\section{How scores from different parents combine}\label{sec:mixed}
+\record{C353, with the actual recursion of C355. The different-parent terms are estimated before conditioning on the new count.}
+
+\subsection{A positive recursion}
+
+At each switch $v$ with any full call event $B$, define the following scores for each $j$ forwarded to call $b$.
+\begin{align}
+ H_{jb}&=D\one_B(U_j+\bar V+P_b(U)),\nonumber\\
+ U'_j&=U_j+D(V_j+\bar V)+H_{jb},\qquad
+ V'_j=\varepsilon(V_j+\bar V)+H_{jb}.                              \label{eq:score}
+\end{align}
+These are linear in the incoming scores for fixed assignments. For $0\le V\le U$, the bounds $P_b(U)\le 3d\bar U$ and $P_b(U)\le 6\max U$ follow from its definition and Lemma~\ref{lem:valve}. Thus $\max U'\le K\max U$ for $K=2^{32}$ and $0\le V'\le U'$. We can dominate this recursion by replacing $H_{jb}$ with $32Dd\one_B(U_j+\bar U)$, independent of the chosen subset once counts are fixed. For the actual scores we start with $(1,1)$ at every root.
+
+For a single output tree with distance $l\le m$, allow arbitrary fixed starting supplies, with initial scores between zero and one. A second such pair, with tildes, may be present only at one marked starting switch, and uses the very same draws. We will prove
+\begin{align}
+ \E\sum (U+V)^2 &\le C^{20}s^2,\nonumber\\
+ \E\sum (\widetilde U+\widetilde V)&\le C^{20}s\,d^{-l},\nonumber\\
+ \E\sum (U+V)(\widetilde U+\widetilde V)&\le C^{20}s^2(l+1)d^{-l}.
+                                                            \label{eq:mixed}
+\end{align}
+The estimates hold for the dominating recursion and smaller positive updates on the same assignments. If needed one can dominate by initial scores both equal to one at each relevant label.
+
+\subsection{First moments as measures}
+
+Put $X=U+DV$, $Y=DV$, $P_1=\sum X$, $Q_1=\sum Y$, and $J(Z)_j=Z_j+\bar Z$. In this section $X,Y$ are individual scores. On $B^c$ the candidate arrays before retention satisfy
+\[
+          X'\le X+2J(Y),\qquad Y'\le\varepsilon J(Y).
+\]
+On $B$ both are bounded by $A_1 J(X)$ with $A_1=10+(1+D)32Dd$. At the current count $n$ write $[Z](n)=\E[Z\one_{\{\text{count}=n\}}]$. For an incoming parent $u$ of a switch $v$ let $\mathcal T_{vu}$ propagate a count measure by the assignment at $u$ with multiplier
+\[
+       (k/n)(1+L_1\one_B),\qquad L_1=2^{25} A_1^2 ,
+\]
+then add the independent ordinary counts of the other groups. Use multiplier zero at $n=0$. The mass norm for any path of $j$ steps is at most $Cd^{-j}$ by \eqref{eq:line}, since $(1+L_1)^2\le A$. Conditional on counts the subset forwarded is uniform. On $B^c$ the two candidate sums are bounded by $P_1+4Q_1,2\varepsilon Q_1$, and on $B$ by $2A_1P_1$ each. Hence
+\[
+      [P_1+8Q_1]_v\le\sum_{u\to v}\mathcal T_{vu}[P_1+8Q_1]_u .
+\]
+Sum over $d^i$ ancestors at distance $i$, or just one for a marked source. Initial mass is at most $(1+9D)ds$. Thus $\E P_1\le C^2s$, with the extra $d^{-i}$ for a mark. This also works after one last prescribed call without peers, by the same estimate.
+
+Let $Q_i^*$ be the supremum of $\E Q_1$ at distance $i$ over the allowed trees and supplies. If $e_i$ bounds the weighted final saturation probability from Section~\ref{sec:lineage}, then
+\[
+   Q_{i+1}^*\le2\varepsilon Q_i^* + 2d A_1 (1+9D)ds\, e_i .
+\]
+The first term uses $\E k/n\le1/d$ for each parent. In the second term drop the retention factor and use the path expansion for $P_1$ with the last mark compulsory. Since $\sum_i e_i\le C$, this gives $\sum_{i=0}^m Q_i^*\le C^6s$.
+
+\subsection{Two different arrays}
+
+Define $S(Z,W)=\sum_j Z_j W_j$, $T(Z,W)=(\sum Z)(\sum W)/n$, both zero if $n=0$. Write $S,T$ without arguments for the pair $X,\widetilde X$ and put
+\[
+ H_1=S(X,\widetilde Y)+S(Y,\widetilde X)
+          +T(X,\widetilde Y)+T(Y,\widetilde X).
+\]
+On $B^c$ the upper arrays have
+\[
+ S'\le S+32H_1,\qquad T'\le T+32H_1,\qquad H_1'\le64\varepsilon H_1 .
+\]
+Indeed $S(J(Z),J(W))=S(Z,W)+3T(Z,W)$ and $T(J(Z),J(W))=4T(Z,W)$. With a single $J$, the changes add $T$ to $S$ and double $T$. Expanding and using $Y\le X$ and its tilde version gives the bounds. On $B$, $S',T'$ are at most $A_1^2(S+4T)$, and $H_1'$ at most four times that.
+
+For a uniform retained group of size $k>0$, use denominator $k$ for its own $T$. The two expected forms on fixed candidate arrays are
+\[
+     (k/n) S',\qquad
+     (k/n)(\alpha S'+(1-\alpha)T'),\qquad
+     \alpha=\frac{n-k}{k(n-1)}.
+\]
+Use $\alpha=1$ at $n=k=1$. Count equal labels with probability $k/n$, distinct labels with probability $k(k-1)/(n(n-1))$. This is a convex combination even at $k=1$. The expected corresponding $H_1$ is at most $(2k/n)H_1'$.
+
+Take the measure $R_v^*=\max([S],[T])+2^{10}[H_1]$, with maximum separately for each count \emph{after} averaging. For the contribution from a single parent, replacing the output denominator by the smaller $k$ bounds its contribution from above. The convex mixture can be taken at fixed $n,k$ before applying the count measure, since subsequent counts depend only on $n$. The inequality $32+2^{10}\cdot128\varepsilon\le 2^{10}$ and the choice of $L_1$ now imply
+\[
+         R_v^*\le\sum_{u\to v}\mathcal T_{vu} R_u^*+\mathcal E_v ,
+\]
+where $\mathcal E_v$ pays the terms of $T$ and of the two mixed $T$ forms in $H_1$ from distinct parents. Their total masses can be bounded using denominator one and independence of different trees before conditioning on the output.
+
+When the arrays coincide, $T\le S$ pointwise, so omit $[T]$ in the maximum. Only products of a first sum $P_1$ and a first sum $Q_1$ remain across parents. At level $i$ these cost at most $2^{12}d^2 C^2 s Q_i^*$ in mass. Propagating the mass from any one level costs at most $C$ by the path count. This proves the equal-array bound in \eqref{eq:mixed}. With a mark, only one group contains the marked contribution. At level $i$ the products cost at most $2^{12}d^2 C^4s^2 d^{-i}$ on its unique path. Propagation from there costs at most $Cd^{-(l-i)}$. Adding the initial mass at most $As$ with its own attenuation and summing over the $l$ possible levels gives \eqref{eq:mixed}. The distinction between the equal and mixed cases avoids charging an unattenuated product of two large first moments at every level.

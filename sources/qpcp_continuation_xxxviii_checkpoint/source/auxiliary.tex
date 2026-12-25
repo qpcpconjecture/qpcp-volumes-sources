@@ -1,0 +1,193 @@
+\chapterx{Other sampling laws}{What a change of sampling law can improve}
+\label{sec:auxiliary}
+
+The main returns use the stock sampler. This chapter compares three
+different laws, all with actual rational probabilities and exact
+coordinate marginals. They clarify the distinction between keeping
+all pair moments and keeping just enough of the second moment to
+bound the minimum. None is used as an unstated improvement to C795.
+
+Write $\mu$ for a rational marginal on $m$ positive-price labels,
+including all scalar or null rows with positive price. Let
+$H=\sum_i\mu_i h_i$, $e=\lmin(H)$,
+$M=\sum_{j=1}^R H^{(j)}$ on disjoint registers, and $Z$ for the
+sampled OR with minimum $z$. All choices are made for a fixed $R$.
+The letter $M$ here denotes an operator, not the first compiler's
+price sum.
+
+\subsection{At most one light label}
+
+\begin{lemma}[C780]\label{lem:strat}
+Partition the labels into $L,G$, with $p=\mu(L)\le1/4096$ and
+$R=64$. A rational law of linear support has at most one $L$
+coordinate, exact marginals and relative covariance between $7/8$
+and $9/8$ for all separately centered Hilbert-valued observations.
+Each location is the unique $L$ with probability $p$. Given the
+status vector, each position has its own indicated conditional law.
+\end{lemma}
+
+\begin{proof}
+Use the all-$G$ stratum at probability $1-64p$ and each single-$L$
+stratum at probability $p$, omitting zero strata. Run C729 separately
+on the prescribed conditional marginals of each stratum at tolerance
+$1/8$. This is at most 65 calls of linear output size. For the
+status bit $b_j=1_L$ decompose the centered observation as
+\[
+ f_j=(b_j-p)d_j+u_j,\qquad
+ d_j=\E_L f_j-\E_G f_j ,
+\]
+with $u_j$ conditionally centered. Its sum is orthogonal in
+expectation to the sum of status means, even conditioned on the
+whole status pattern. The conditional C729 estimate bounds the
+residual contribution between the stated factors of its independent
+value.
+
+For the status contribution the relevant matrix is
+$pI-p^2{\bf1}{\bf1}^{\mathsf T}$ instead of $p(1-p)I$.
+Its extreme ratios $(1-64p)/(1-p)$ and $1/(1-p)$ lie in
+$[7/8,9/8]$. The matrix comparison holds for vector observations
+by scalarization. If $p=0$, use just the all-$G$ call.
+\end{proof}
+
+\subsection{Exact pairs and the price of duplicating labels}
+
+\begin{proposition}[C801]
+Duplicate each label $m$ times at weight $\mu_i/m$, with the
+original effect on the original sites. At $R\ge2$, the following
+requirements admit a law with $O_R(m^2)$ tuples: exact duplicate
+marginals, the $1/4$ covariance sandwich on the duplicated labels,
+and exact pair independence of the underlying labels. Then
+\[
+          \frac{Re}{1+(R-1)e}\le z\le Re .
+\]
+Exact underlying pairs require at least $m^2$ tuples.
+\end{proposition}
+
+\begin{proof}
+Use $d=1+R(m^2-1)$ indicators including the constant with one
+omission per position. Start from C729's first, exact moment
+stage. Every underlying label indicator is affine in these variables,
+so each of its pair products has the correct mean. In C728 v2
+add all $\binom R2 m^2$ underlying pair indicators to the exact
+linear costs, retaining duplicate marginals. The rank and number
+of constraints are both $O_R(m^2)$. The vertex reset keeps the
+equalities, hence the stated support and bit complexity.
+
+Let $F_t$ be the effect of exactly $t$ observed rejections, including
+the binary measurement randomness. Then
+\[
+ \sum_t tF_t=M,\quad
+ \sum_t t^2 F_t=M+M^2-\sum_j(H^{(j)})^2
+       \le M+(1-1/R)M^2 .
+\]
+The last inequality follows from squared differences of the
+commuting copy means. Use the positive block moment matrix of
+the OR indicator and count, substituting
+$(v,-[\Id+(1-1/R)M]^{-1}v)$, to obtain
+$Z\ge M[\Id+(1-1/R)M]^{-1}$ even at a kernel.
+Take the increasing scalar function at $\lmin(M)=Re$ for the
+lower bound and the product minimizing trial for the upper.
+
+Every underlying label pair in two specified positions has positive
+probability. A tuple represents only one such pair. Thus the support
+is linear only in the enlarged representation. If successive
+\emph{underlying} lists have count ratio at most $C$, refreshing
+the duplicates would have count ratio at most $C^2$. This premise
+does not follow from a procedure that simply creates one fresh,
+unrelated effect per tuple. The first quadratic expansion is not
+a linear step on the unmodified C693 list.
+\end{proof}
+
+\subsection{A linear law when the actual prices concentrate}
+
+\begin{theorem}[C810]\label{thm:light}
+Let $h$ labels in $G$ have mass $1-p$, with $p\le1/(8R)$.
+Choose rational $\sqrt{h/m}\le\delta\le1/4$. Then
+$O_R(m)$ tuples on the original labels suffice for exact
+coordinate marginals and simultaneous covariance error at most
+\[
+ \epsilon_{\rm mix}=\delta+
+        \frac{R(R-1)p}{1-p}+(R-1)\sqrt{\frac p{1-p}} .
+\]
+For this law,
+\begin{align*}
+ Z&\ge \kappa M(\Id+2\kappa M)^{-1},\\
+ \kappa&=\min\left\{\frac{1-Rp}{(1+\delta)(1-p)},
+                             \frac1{1+4Rp}\right\}.
+\end{align*}
+Thus $\kappa Re/(1+2\kappa Re)\le z\le Re$. In particular the
+relative loss from $Re$ is $O_R(\delta+p+e)$ at positive small
+$e$, and $e=0$ gives $z=0$.
+\end{theorem}
+
+\begin{proof}
+Use C780's status law with $R$ in place of 64. Conditional on no
+light coordinate, run C729 on just the $h$ labels at error $\delta$.
+It uses $O_R(h/\delta^2)=O_R(m)$ tuples. On each one-light
+stratum couple the prescribed conditional marginals using the same
+uniform quantile. Partition $[0,1]$ at all cumulative probability
+breakpoints. Each interval supplies one tuple with its actual length
+as probability, using $O_R(m)$ intervals. Arithmetic is rational
+with polynomial bit cost. We impose no covariance hypothesis on
+the individual one-light strata.
+
+For the centered decomposition from Lemma~\ref{lem:strat}, put
+\[
+ V_G=(1-p)\sum_i\E_G\norm{u_i}^2,\qquad
+ V_L=p\sum_i\E_L\norm{u_i}^2.
+\]
+These sum to the independent residual variance. The no-light
+contribution differs from $V_G$ by at most
+$[\delta+(R-1)p/(1-p)]V_G$, using its probability $1-Rp$.
+
+On the one-light branches write $X$ for the sum of heavy residuals,
+$Y$ for the light one, and extend both by zero on the other branch.
+Cauchy--Schwarz gives
+\[
+   \E\norm{X}^2\le\frac{(R-1)^2p}{1-p}V_G,\qquad
+   \E\norm{Y}^2=V_L.
+\]
+The mixed term is bounded by $(R-1)\sqrt{p/(1-p)}(V_G+V_L)$.
+Add these estimates, then the orthogonal status variance at relative
+error at most $(R-1)p/(1-p)$, to get the covariance claim.
+
+We can avoid the square root of $p$ for the minimum. For the two
+conditional mean effects $H_G,H_L$ set
+\[
+ A=(1-p)\sum_i H_G^{(i)},\qquad B=p\sum_i H_L^{(i)}.
+\]
+Then $M=A+B$, $B\le Rp\,\Id$. They need not commute. Write
+$c_0=1-Rp$, $\beta=(1+\delta)(1-p)$. The no-light branch admits
+the C729 count comparison, and on every other branch the OR
+dominates the selected light effect. Hence
+\[
+ Z\ge B+c_0 A(\beta\Id+A)^{-1}.
+\]
+The second summand on a vector $x$ has quadratic form
+\[
+ \inf_y\left\{(c_0/\beta)\langle y,Ay\rangle
+                              +c_0\norm{x-y}^2\right\}.
+\]
+For $p>0$, set $t=4Rp$. Use
+$\langle y,By\rangle\le(1+t)\langle x,Bx\rangle+
+(1+1/t)Rp\norm{x-y}^2$. Since $\kappa\le1/(1+t)$,
+$\kappa\le c_0/\beta$ and
+$c_0-\kappa(1+1/t)Rp\ge1/2$, the form of $Z$ is at least
+\[
+ \inf_y\{\kappa\langle y,My\rangle+\tfrac12\norm{x-y}^2\}
+     =\langle x,\kappa M(\Id+2\kappa M)^{-1}x\rangle .
+\]
+
+For $p=0$ use the no-light branch alone. The minimum conclusion
+and product upper follow as before.
+\end{proof}
+
+When $h=o(m)$, $p=o(1)$, choose the least integral power of two
+at least $\sqrt{h/m}$; the conditions hold eventually.
+Check $\epsilon_{\rm mix}\le1/4$ by testing the sign of the
+remainder after subtracting the rational terms, then squaring.
+For inputs failing the guards one can use the stock law without
+claiming the improvement. The next chapter proves the required
+price concentration on the original list and the C809 segment,
+with the stated circuit convention. It is not a generic property
+of a bounded-degree list.

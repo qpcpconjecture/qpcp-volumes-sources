@@ -1,0 +1,413 @@
+% Credit: Agents operated from Codex.
+% Analytic derivation, to be frozen before finite controls.
+\section{A deterministic sparse amplifier for two commuting layers}
+\label{xvii-ds-main}
+
+An additive-error generator for all combinatorial rectangles is stronger
+than the averaging guarantee needed here. The following explicit tuple
+multiset has exact coordinate marginals and sufficiently small pair
+correlations. A second-moment bound gives rational avoidance; its Laplace
+representation then gives a full-space two-layer quantum bound. This is
+an actual amplification construction, not a locality reset.
+
+\subsection{An elementary small-bias slope multiset}
+For an integer $r\ge1$ and $\varepsilon>0$, let $Q=2^s$ be the least
+power of two at least $\max\{2,(r-1)/\varepsilon\}$. In
+$K=\mathbb F_Q$, enumerate all ordered pairs $(x,y)\in K^2$ and form
+the $r$-bit vector
+\begin{equation}
+ z(x,y)_i=\operatorname{Tr}_{K/\mathbb F_2}(xy^i),
+ \qquad 0\le i<r.
+ \label{xvii-ds-small-bias}
+\end{equation}
+Repeated output vectors are retained with their seed multiplicity.
+This is the standard polynomial small-bias method; the trace pairing is
+an equivalent nondegenerate binary pairing to the powering construction
+of Alon--Goldreich--H\aa stad--Peralta
+\cite[Construction 3 and Proposition 3]{xvii-aghp}.
+
+\begin{lemma}[Explicit slope bias]
+The uniform seed multiset in \eqref{xvii-ds-small-bias} has $Q^2$ entries
+and satisfies
+\[
+ \left|\mathbb E_{x,y}(-1)^{v\cdot z(x,y)}\right|\le\varepsilon
+ \quad\text{for every }0\ne v\in\mathbb F_2^r.
+\]
+\end{lemma}
+\begin{proof}
+Put $P_v(Y)=\sum_{i=0}^{r-1}v_iY^i$, a nonzero polynomial of degree
+at most $r-1$. Averaging over $x$ gives zero when $P_v(y)\ne0$ and
+one when $P_v(y)=0$, by nondegeneracy of the trace pairing. There are
+at most $r-1$ such roots. Hence the bias is at most $(r-1)/Q$.
+\end{proof}
+
+This construction can be made fully deterministic in the present
+explicit-output model. For each required binary field degree, enumerate
+monic polynomials until an irreducible one is found, testing
+irreducibility by repeated squaring and polynomial gcds. The enumeration
+takes polynomial time in the field cardinality, which is adequate for
+the sizes below. No randomized search for a field representation is
+hidden in the construction. The distinction matters: field
+representation choices are explicitly discussed in the original
+small-bias paper's addendum \cite{xvii-aghp-addendum}.
+
+\subsection{Projected affine tuples and rational avoidance}
+Let $M=2^\ell$ be an alphabet size and let $t\ge1$. Choose
+\[
+ r=\left\lceil\log_2\max\{2,M,t\}\right\rceil,
+ \quad F=\mathbb F_{2^r},\quad
+ L:F\longrightarrow\mathbb F_2^\ell
+\]
+with $L$ any fixed surjective binary linear map. Fix $t$ distinct
+$c_1,\ldots,c_t\in F$. Identify the slope bits in
+\eqref{xvii-ds-small-bias} with an element $a\in F$ using a fixed
+binary basis, set $\varepsilon=1/t$, and enumerate
+\begin{equation}
+ (X_1,\ldots,X_t)=
+ \bigl(b+L(c_1a),\ldots,b+L(c_ta)\bigr),
+ \qquad b\in\mathbb F_2^\ell,\quad (x,y)\in K^2.
+ \label{xvii-ds-tuples}
+\end{equation}
+The uniform multiset has exactly $MQ^2$ entries. It uses the small
+alphabet of size $M$, even when $t>M$.
+
+\begin{lemma}[Exact marginals and pair covariance]
+Every $X_j$ is uniform on $\mathbb F_2^\ell$. For functions
+$f_i,f_j:\mathbb F_2^\ell\to[0,1]$ of means $e_i,e_j$, and $i\ne j$,
+\begin{equation}
+ |\operatorname{Cov}(f_i(X_i),f_j(X_j))|
+ \le\varepsilon\sqrt{e_i(1-e_i)e_j(1-e_j)}.
+ \label{xvii-ds-covariance}
+\end{equation}
+Each alphabet element occurs exactly $Q^2$ times at every coordinate
+of the enumerated tuple multiset.
+\end{lemma}
+\begin{proof}
+Conditioned on $a$, addition of uniform $b$ makes $X_i$ uniform;
+thus $X_i$ is also independent of $a$. The difference is
+$X_j-X_i=L((c_j-c_i)a)$. A nonzero character of the target alphabet,
+composed with $L$ and multiplication by $c_j-c_i$, is a nonzero
+binary linear functional on $F$. Its expectation has absolute value
+at most $\varepsilon$ by the slope lemma. Consequently the convolution
+operator of this difference distribution has norm at most
+$\varepsilon$ on mean-zero functions. Apply Cauchy--Schwarz to the
+centered $f_i,f_j$ and use
+$\operatorname{Var}(f_j)\le e_j(1-e_j)$.
+The exact counting statement follows because for each slope seed there
+is one and only one choice of $b$ producing a specified coordinate value.
+\end{proof}
+
+\begin{lemma}[Rational product avoidance]
+For arbitrary functions $f_j:\mathbb F_2^\ell\to[0,1]$, put
+$e_j=\mathbb E_{u\text{ uniform}}f_j(u)$ and $s_*=\sum_je_j$. Then
+\begin{equation}
+ \mathbb E\prod_{j=1}^t(1-f_j(X_j))
+ \le\frac{2}{2+s_*}.
+ \label{xvii-ds-avoidance}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Conditioned on the tuple, introduce independent Bernoulli variables
+$Z_j$ of means $f_j(X_j)$, and write $Z=\sum_jZ_j$. These auxiliary
+coins are only an analysis device. Then $\mathbb EZ=s_*$,
+$\Pr[Z=0]=\mathbb E\prod_j(1-f_j(X_j))$, and
+\begin{align*}
+ \operatorname{Var}Z
+ &\le s_*+2\varepsilon\sum_{i<j}\sqrt{e_ie_j}\\
+ &\le[1+\varepsilon(t-1)]s_*\le2s_*.
+\end{align*}
+For $s_*>0$, Cauchy--Schwarz applied to
+$Z\mathbf1_{Z>0}$ gives
+$\Pr[Z>0]\ge(\mathbb EZ)^2/\mathbb EZ^2
+\ge s_*/(s_*+2)$. If $s_*=0$, the stated bound is trivial.
+\end{proof}
+
+\subsection{Full-space Hamiltonian amplification}
+Let
+\[
+ H=\tfrac12(H_X+H_Z),\qquad
+ H_W=\frac1m\sum_{i=1}^m h_i^W
+\]
+on $n$ qubits. Assume $h_i^W$ are $k$-local positive contractions,
+pairwise commuting within each layer. Let $M$ be the least power of
+two at least $m$. Pad each layer with $M-m$ zero operators, so
+\[
+ \overline H_W=\rho H_W,\qquad
+ \rho=m/M\in(1/2,1].
+\]
+Use the same tuple multiset \eqref{xvii-ds-tuples} for both layers and
+output the uniform list of $2MQ^2$ terms
+\begin{equation}
+\begin{gathered}
+ P^W_{b,x,y}=I-\bigotimes_{j=1}^t(I-h^W_{X_j}),
+ \\
+ H_t^{\rm sparse}=I-\tfrac12(A_X+A_Z),
+ \quad A_W=\mathbb E_{b,x,y}\bigotimes_j(I-h^W_{X_j}).
+\end{gathered}
+ \label{xvii-ds-output}
+\end{equation}
+Each listed term is a positive contraction of locality at most $kt$;
+it is a projector if the source terms are projectors. Pure $X$-basis
+and pure $Z$-basis diagonal descriptions are preserved exactly.
+
+\begin{theorem}[Deterministic sparse two-layer estimate]
+\label{xvii-ds-theorem}
+If $E_0(H)\ge b$, let $b'=\rho b$. Then
+\begin{align}
+ E_0(H_t^{\rm sparse})
+ &\ge\frac12\int_0^\infty 2e^{-2u}
+       \left[1-\bigl(1-(1-e^{-u})b'\bigr)^t\right]du,
+       \label{xvii-ds-integral}\\
+ &\ge\frac16[1-(1-b')^t]
+ \ge\min\{1/12,tb/24\}.\label{xvii-ds-linear}
+\end{align}
+Also, for $b'>0$,
+\begin{equation}
+ E_0(H_t^{\rm sparse})\ge\frac12-\frac1{tb'}.
+ \label{xvii-ds-one-shot}
+\end{equation}
+In particular, $t=\lceil8/b\rceil$ guarantees NO energy at least
+$1/4$. If $E_0(H)\le a_0$, the output has YES energy at most
+$t\rho a_0\le ta_0$.
+\end{theorem}
+\begin{proof}
+Diagonalize the commuting terms of layer $W$. On a tensor of common
+eigenvectors, take $f_j(i)$ to be the eigenvalue of $h_i^W$ on copy
+$j$. The rational avoidance lemma proves the full-space operator bound
+\[
+ A_W\preceq 2\left(2I+\sum_{j=1}^t\overline H_W^{(j)}\right)^{-1}
+ =\int_0^\infty2e^{-2u}(e^{-u\overline H_W})^{\otimes t}\,du.
+\]
+The equality is scalar spectral calculus and the fact that different
+copies commute. Put $F_W(u)=e^{-u\overline H_W}$ and
+$a_u=1-e^{-u}$. Concavity on $[0,1]$ gives
+$I-F_W(u)\succeq a_u\overline H_W$. Thus
+\[
+ F_X(u)+F_Z(u)\preceq2(1-a_ub')I.
+\]
+For positive contractions $F,G$ with
+$F+G\preceq2(1-\gamma)I$,
+\[
+ G^{1/2}FG^{1/2}\preceq2(1-\gamma)G-G^2
+ \preceq(1-\gamma)^2I.
+\]
+The block Gram comparison therefore yields
+$\|F^{\otimes t}+G^{\otimes t}\|\le1+(1-\gamma)^t$.
+Apply this at each $u$ and integrate to obtain
+\eqref{xvii-ds-integral}. Every inequality is valid on the entire
+target Hilbert space.
+
+The function $g(a)=1-(1-ab')^t$ is concave on $[0,1]$, with
+$g(0)=0$, so $g(a)\ge ag(1)$. Under the density $2e^{-2u}$,
+$\mathbb E(1-e^{-u})=1/3$. This proves the first inequality in
+\eqref{xvii-ds-linear}. Next use
+$1-(1-b')^t\ge1-e^{-tb'}\ge\tfrac12\min\{tb',1\}$ and
+$b'\ge b/2$.
+
+For the one-shot bound, substitute $a=1-e^{-u}$; its density is
+$2(1-a)$ on $[0,1]$. The complementary integral satisfies
+\[
+ \int_0^1 2(1-a)(1-ab')^t\,da
+ \le\int_0^1 2e^{-tb'a}\,da\le\frac2{tb'},
+\]
+proving \eqref{xvii-ds-one-shot}.
+
+For completeness, the union bound on separate tensor factors gives
+$I-\bigotimes_j(I-h_{X_j})\preceq\sum_jh_{X_j}^{(j)}$.
+Exact coordinate marginals make the average right side
+$\sum_j\overline H_W^{(j)}$. Evaluate both layers on the $t$-fold
+product of a source witness of energy at most $a_0$.
+\end{proof}
+
+\subsection{Exact resources and representation requirements}
+The construction has $nt$ qubits and exactly $2MQ^2$ listed terms,
+including multiplicities and possible zero terms. Since
+$Q\le4rt$, the term count is
+\[
+ O\!\left(m t^2\log^2\max\{2,m,t\}\right).
+\]
+Thus the dependence on $m$ is linear up to a displayed logarithmic
+factor. This does not assert the stricter bound $m\operatorname{poly}(t)$
+with no dependence on $\log m$.
+
+If a source qubit occurs in $\Delta_u$ individual terms across the
+two layers, each copied qubit occurs in at most $Q^2\Delta_u$ output
+terms. This counts individual terms, not paired layer variables.
+Per-layer normalized incidence is unchanged by the tuple generator
+after padding: a copied qubit of source layer degree $\Delta_u^W$
+has declared incidence $\Delta_u^W/M$. It must be compared with the
+new total qubit count $nt$; the generator does not itself restore an
+incidence bound of the form constant$/nt$.
+
+The intermediate $kt$-local term is given by its $t$ local factors.
+When $t$ grows polynomially with the initial size, explicitly writing
+its $2^{kt}\times2^{kt}$ matrix is infeasible. Any locality reset used
+below must accept this factored OR descriptor. The final reset output
+must have ordinary explicit constant-local terms. Counting all factor
+descriptions, supports and coefficients gives amplification size at most
+the input size times $\operatorname{poly}(t)$ and
+$\operatorname{polylog}(S+t)$; the scalar seed count alone is not the
+complete output-size accounting.
+
+For unequal or weighted layers, the earlier alias-bin operator
+flattening gives equal-size uniform layers at a factor-two support
+cost, with coefficient rounding and raw-degree caveats retained. If
+raw layer weights are rebalanced, their NO and YES normalization
+factors must also be charged. No bounded-degree conclusion for general
+alias tables is used here.
+
+If both original lists contain only nonzero projectors, the same padded
+indices are zero in both layers. An amplified OR is zero exactly when
+all its indices are padding indices. These zero tuples can be deleted
+from both lists together. The retained fraction is at least $\rho$ by
+the first coordinate's uniform marginal. Renormalization cannot lower
+NO energy; the completeness bound remains at most $ta_0$ because its
+pre-cleanup bound was $t\rho a_0$. This optional cleanup preserves
+balance and cannot increase listed degree.
+
+\subsection{A deterministic shrinking-exponent reset criterion}
+\label{xvii-ds-bootstrap}
+\begin{theorem}[Conditional deterministic sparse bootstrap]
+Fix $k_0$, $0\le\alpha<1$, and constants $C,C_E\ge1$, $\beta\ge0$.
+Suppose a uniform deterministic reset accepts every factored amplified
+instance $K$ arising from the construction, returns a balanced
+two-layer $k_0$-local positive-contraction Hamiltonian, and has the
+promised ground-energy implications
+\[
+ E_0(\mathcal R_t(K))\ge\frac{E_0(K)}{C(k_0t)^\alpha},
+ \qquad
+ E_0(\mathcal R_t(K))\le C_E(k_0t)^\beta E_0(K).
+\]
+Fixed alias support factors, if required, are absorbed into $C,C_E$.
+Require exact layer structure or a certified structure-preserving
+precision implementation, and the complete cycle-size bound
+\begin{equation}
+ S_{j+1}\le C_S S_j t_j^p
+ [\log(S_j+2)+\log(t_j+2)+2]^q
+ \label{xvii-ds-size}
+\end{equation}
+for fixed constants. Then an ordinary QMA-hard source family with
+inverse-polynomial NO energy and sufficiently small positive YES
+energy yields a deterministic polynomial-size constant-gap reduction
+at fixed locality. This conclusion is conditional on the reset; the
+amplifier does not construct it.
+\end{theorem}
+\begin{proof}
+First suppose the reset and layer normalization are exact. In cycle $j$
+set $t_j=\lceil8/b_j\rceil\le9/b_j$. The deterministic one-shot
+NO bound gives the certified recurrence
+\[
+ b_{j+1}=c b_j^\alpha,\qquad
+ c=\frac1{4C(9k_0)^\alpha}.
+\]
+For $0<\alpha<1$, put $b_\infty=c^{1/(1-\alpha)}$. When
+$b_0<b_\infty/2$,
+\[
+ b_j=b_\infty(b_0/b_\infty)^{\alpha^j},\qquad
+ \sum_{j<R}\log t_j
+ \le R\log(9/b_\infty)
+ +\frac{\log(b_\infty/b_0)}{1-\alpha}.
+\]
+Consequently $R=O(\log\log(1/b_0))$ cycles reach
+$b_R\ge b_\infty/2$, and the product of fixed polynomial functions
+of the $t_j$ is polynomial in the initial size. For $\alpha=0$, one
+cycle suffices; no cycle is needed if the initial gap already meets
+the fixed target.
+
+The completeness multiplier is
+$F_j=C_E(k_0t_j)^\beta t_j$, with no sampling failure or Markov
+factor. Its product is polynomial, so negligible positive source
+completeness remains negligible. To verify size without a monotonicity
+premise, put $X=\max_{j\le R}\log S_j$ and apply the summed
+inequality \eqref{xvii-ds-size} at an index attaining $X$. For
+$T_*=\sum_j\log(t_j+2)=O(\log S_0)$ this gives
+\[
+ X\le O(\log S_0+T_*)+O(R\log(X+T_*+2)).
+\]
+Since $R=O(\log\log S_0)$, this implies $X=O(\log S_0)$.
+The complete descriptions and deterministic computation time remain
+polynomial.
+\end{proof}
+
+Positive but unequal restored layer weights may be balanced with NO
+loss at most two and YES multiplier $1/(2\min w_W)$. A reciprocal
+minimum weight bounded by a fixed polynomial in $t$ is harmless in
+the product budget. Within-layer alias denominators and all reset
+output coefficient bits remain part of \eqref{xvii-ds-size}.
+
+For a certified additive error $\delta_j$ in the output of cycle $j$,
+use the reduced NO recurrence $b_{j+1}=(c/2)b_j^\alpha$ and require
+$\delta_j\le(c/2)b_j^\alpha$. Redefine the fixed point accordingly.
+For a constant final YES budget $a_*$, take
+\[
+ a_0\le\frac{a_*}{2\prod_{i<R}F_i},\qquad
+ \delta_j\le\frac{a_*}{2\max\{R,1\}
+                         \prod_{i=j+1}^{R-1}F_i}.
+\]
+These require inverse-polynomial precision. For pure-basis diagonal
+contractions, dyadic diagonal rounding and clipping preserve positivity
+and exact layer commutation. The reset's approximation theorem remains
+a separate premise.
+
+\paragraph{Degree-dependent losses require a further argument.}
+Even for bounded source degree, the amplified degree is
+$O(t^2\log^2\max\{m,t\})$. Thus a loss
+$CK^\alpha\Delta^\beta$ has an additional current-size factor
+$\log^{2\beta}S$ besides $t^{\alpha+2\beta}$. The inequality
+$\alpha+2\beta<1$ alone does not certify a constant final gap.
+Its straightforward recurrence has a size-dependent fixed point of
+inverse-polylogarithmic order. At constant $t$, the displayed loss
+can still diverge with $S$. A stronger degree reset, an improved
+degree bound, or a separate final stage is needed before drawing a
+constant-gap conclusion for such a contract.
+
+\subsection{What the literature bounds do and do not supply}
+Gopalan--Meka--Reingold--Zuckerman construct generators for the stronger
+class of combinatorial shapes with seed length
+$O(\log m+\log t+\log^2(1/\delta))$
+\cite[Theorem 1.3]{xvii-gmrz}. A bound written this way does not
+by itself certify a coefficient of one on $\log m$: exponentiating
+an unspecified constant can give $m^C$, not a near-linear clause list.
+Gopalan--Meka--Reingold--Trevisan--Vadhan give a more detailed
+rectangle-generator bound with additional iterated logarithms
+\cite[Theorem IV.2]{xvii-gmrtv}; that theorem is not silently
+substituted for a linear-alphabet-size construction.
+
+Explicit hitting sets for combinatorial shapes have size polynomial
+in alphabet, dimension and inverse error \cite{xvii-bds}. Hitting is
+insufficient for the present average-operator comparison: repeating
+one point many times preserves a multiset's hitting property while
+concentrating almost all its probability on a rectangle containing
+that point. The construction proved here supplies a uniform-seed
+average bound, although it does not claim to fool all rectangles to
+arbitrarily small additive error.
+
+Exact pairwise independence on an alphabet of size $M$ requires at
+least $M^2$ support points whenever $t\ge2$, because every ordered
+pair of coordinate values has positive probability. Approximate pair
+correlation with a spectral bound avoids this counting barrier.
+If the only full-cycle size guarantee were
+$S_{j+1}\le C S_j^d t_j^p$ for $d>1$, the same
+$R=\Theta(\log\log S_0)$ schedule would only certify a bound of
+the form
+\[
+ \log S_R=O\!\left((\log S_0)^{1+\log d/|\log\alpha|}\right)
+ \quad(0<\alpha<1),
+\]
+in the inverse-polynomial initial-gap regime. This is a failure of
+that resource certificate, not a lower bound against every reset.
+
+BMVZ explicitly requires a term count $c(t)m$ independent of $m$ in
+the multiplier for its fixed-$t$, $O(\log n)$ iteration, and discusses
+one-shot matrix-Chernoff sampling under randomized reductions
+\cite[Section 1.3.2 and Remark 1.11]{xvii-bmvz}. The present sampler
+has an extra $\log^2 m$ factor and specializes to two commuting
+layers. Its conditional bootstrap uses only
+$O(\log\log(1/b_0))$ decreasing-parameter cycles, where that
+polylogarithmic factor is affordable. These differences prevent
+importing a general-layer or fixed-cycle claim without proof.
+
+The sparse amplifier and its normalization are explicit deterministic
+constructions. The sublinear-loss locality reset for the required hard
+family remains unconstructed. No resolution of QPCP and no claim of
+literature novelty follows from this packet.

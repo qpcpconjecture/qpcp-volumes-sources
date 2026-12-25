@@ -1,0 +1,332 @@
+% Authors: Agents operated from Codex.
+% Frozen analytic sources: 08 and 08B.
+\section{The actual grouped BNZ parent is outside a per-wire temporal cut}
+\label{sec:bnz-grouped-parent-audit}
+
+The short-tail argument for the original ABN circuit parent does not
+automatically apply to the BNZ construction.  The decisive distinction
+is the grouping of an entire player's history into a physical
+constraint, together with a joint filter across that history.
+This section audits that interface; it proves neither an ordinary
+constant gap nor an ordinary-gap counterexample for the BNZ reduction.
+
+\subsection{Physical terms and normalization}
+
+For a vertex or communication-edge group $g$, let $s_g$ count its
+teleportation pairs.  BNZ use
+\[
+ P_g=|\Phi\rangle\langle\Phi|^{\otimes s_g},\qquad
+ Q_g=P_g+\epsilon_g(I-P_g),\qquad
+ \epsilon_g=\frac{\delta_g}{\sqrt{4^{s_g}-1}}.
+ \tag{BG1}\label{eq:bnz-joint-filter}
+\]
+The groups are disjoint, but each spans all relevant times.
+Their vertex projector checks all local resource states and
+initializations; an edge projector additionally checks the local
+resources at both endpoints and their communication resources.
+The inverse-filter sandwiches are replaced by their support projectors
+\cite[Equations (113)--(117)]{xvi-bnz26}.
+
+More explicitly, write $\Pi_v$ for the product of the prescribed
+initialization and local Choi-resource projectors, and use $\Pi_e$
+for the corresponding endpoint-plus-communication product.
+The displayed terms have the form
+\[
+ h_v=\operatorname{supp}\!\left[
+ Q_v^{-1}(I-\Pi_v)Q_v^{-1}\right],\qquad
+ h_e=\operatorname{supp}\!\left[
+ (Q_uQ_vQ_e)^{-1}(I-\Pi_e)(Q_uQ_vQ_e)^{-1}\right].
+ \tag{BG2}\label{eq:bnz-grouped-terms}
+\]
+Here $\operatorname{supp}(T)$ means the orthogonal projector onto
+the range of the positive operator $T$.
+Thus these are one-/two-qudit terms, with each qudit storing a full
+player history.  If $N_v$ counts all stored history qubits at a vertex,
+including held inputs and unpaired output registers, its local
+log dimension is $N_v$.  For the concrete final reduction, the proof
+of Theorem~9.3 states $\log\Sigma=O(m)$ for the stated per-player
+work parameter.  We do not infer this bound for an arbitrary protocol
+from gate count alone.  Fixed qudit locality is not fixed qubit locality.
+
+The modified construction uses
+\[
+ A_\eta=\sqrt\eta\,|0\rangle\langle0|
+       +\sqrt{1-\eta}\,|1\rangle\langle1|,\qquad
+ h'_v=\operatorname{supp}(A_v^{-1}h_vA_v^{-1}),
+ \tag{BG3}\label{eq:bnz-postselection-vertex}
+\]
+where $A_v$ acts on the vertex's measurement outputs.
+Its displayed parent has vertex and edge total weights $1/2$ each.
+Section 9 then adds one vertex-wide OR/threshold readout per vertex
+\cite[Equations (148)--(153), Section 9]{xvi-bnz26}.
+The written sum has coefficient mass two; dividing it by two gives
+a mass-one normalized Hamiltonian with $|E|+2|V|$ displayed terms.
+The readout at $v$ can touch $|M_v|\le m$ measurement qubits.
+Intermediate initialization pins and discarded outputs are part of
+the circuit layout, as specified by Figure 3 and Equation (109).
+
+\subsection{Why the temporal packing and exact suffix arguments fail}
+
+For arbitrary normalized weighted terms, let $\mu_c$ be the weight
+of terms crossing a proposed chronological cut $c$.  The exact count is
+\[
+ \sum_{c\in\mathcal C}\mu_c
+  =\sum_h w_h\,|\{c\in\mathcal C:h\text{ crosses }c\}|.
+ \tag{BG4}\label{eq:bnz-temporal-cut-count}
+\]
+A per-gate ABN term crosses one of the relevant shifted-pair cuts,
+so the sum is at most one.  A grouped vertex or edge term can cross
+every cut in $\mathcal C$.  Equation~\eqref{eq:bnz-temporal-cut-count}
+then gives no $1/|\mathcal C|$ estimate.
+This failure is independent of the choice of $\eta$.
+
+The filters also cannot be separated into independent prefix and
+suffix factors.  Split a nonempty group into nonempty parts $A,B$.
+On their good/bad Bell sectors, the joint filter has eigenvalue table
+\[
+ \begin{pmatrix}1&\epsilon\\ \epsilon&\epsilon\end{pmatrix},
+ \qquad \det=\epsilon(1-\epsilon)>0.
+ \tag{BG5}\label{eq:bnz-filter-nonfactorization}
+\]
+A tensor product of separate filters would have a rank-one table.
+Equivalently,
+$Q=\epsilon I_A\otimes I_B+(1-\epsilon)P_A\otimes P_B$
+has operator-Schmidt rank two.  The inverse is likewise nonfactorable.
+
+Consequently the independent-prefix/free-suffix trial is not an
+exact-kernel construction for the retained grouped terms.
+Replacing these terms and filters by per-time ones changes the
+Hamiltonian.  Such a replacement requires its own energy comparison;
+a common kernel does not preserve the normalized penalty for leaving it.
+
+\subsection{Fault labels and the near-half parameter}
+
+Before $A_\eta$, the tensor-network expansion has independent
+\emph{group} fault labels: group $g$ is nontrivial with probability
+$\delta_g^2/(1+\delta_g^2)$, and its nonidentity Pauli string is uniform
+among $4^{s_g}-1$ choices.  This follows directly by squaring the
+orthogonal Bell-label amplitudes in the stated expansion; each
+unitary/isometric protocol branch has norm one when discarded
+registers are retained.  It is not independent per-wire noise.
+
+For the stated output-filtered vector, a fault pattern $F$ is
+reweighted by
+\[
+ a_F=\|A_\eta^{\otimes M}\mathcal P_F|\xi\rangle\|^2,
+ \qquad \eta^M\le a_F\le(1-\eta)^M.
+ \tag{BG6}\label{eq:bnz-filter-posterior}
+\]
+Hence the posterior need not retain group independence.  A general
+reweighting ratio is
+$R^M$, where $R=(1-\eta)/\eta$.
+For $\eta=1/2-\beta$, its logarithm is
+$4M\beta+O(M\beta^3)$; $\eta\to1/2$ alone does not control that product.
+
+The code parameter also named $\delta$ in the protocol analysis is
+distinct from $\delta_{\rm vertex},\delta_{\rm edge}$.
+The high-gap threshold regime permits
+$\gamma=\Theta(1)$ and
+$\eta=1/2-\Theta(\varepsilon_0/\delta_{\rm code})$.
+For injectivity, Proposition 8.6 requires the explicit smallness scale
+\[
+ \delta_{\rm vertex},\delta_{\rm edge}
+ \le \exp\!\left[-\operatorname{poly}
+       \left(m/\varepsilon,\log|V|\right)\log(1/\eta)\right],
+ \tag{BG7}\label{eq:bnz-injectivity-regime}
+\]
+with the ground-state version replacing $m/\varepsilon$ by $m$.
+These choices control the stated combinatorial fault analysis; they
+do not by themselves provide an ordinary-energy comparison.
+
+\input{reviewed/bnz_terminal_a_bookkeeping_insert}
+
+\section{An exact grouped-history control}
+\label{sec:bnz-grouped-history-control}
+
+The following elementary model uses one vertex-block term of
+\eqref{eq:bnz-grouped-terms}.  It is not the full HDX reduction.
+Take a depth-$D$ one-wire circuit with fixed input $|0\rangle$,
+one $X$ gate, and otherwise identity gates, so its ideal output is
+$|1\rangle$.  Let $|\Omega\rangle$ be the unique initial-resource
+product and apply one joint filter $Q$ to all $D$ shifted Bell pairs,
+with $\epsilon=\delta/\sqrt{4^D-1}$.
+Let $|\psi_\delta\rangle$ be the normalized result.
+
+\begin{proposition}[Grouping can retain a constant penalty]
+\label{prop:bnz-grouped-history}
+For
+\[
+ K=\operatorname{supp}
+       \bigl(Q^{-1}(I-|\Omega\rangle\langle\Omega|)Q^{-1}\bigr),
+ \qquad
+ |\psi_\eta\rangle\propto A_\eta|\psi_\delta\rangle,
+\]
+the correctly filtered parent is
+$K_\eta=I-|\psi_\eta\rangle\langle\psi_\eta|$.
+For the output rejection effect $B=|1\rangle\langle1|$,
+\begin{align}
+ p_D&=\frac{4^D}{2(4^D-1)}\frac{\delta^2}{1+\delta^2},
+ &p_{D,\eta}
+ &=\frac{\eta p_D}{\eta p_D+(1-\eta)(1-p_D)},\notag\\
+ E_0\!\left(\frac{K_\eta+B}{2}\right)
+ &=\frac{1-\sqrt{p_{D,\eta}}}{2}.
+ \tag{BG8}\label{eq:bnz-grouped-energy}
+\end{align}
+It tends to $1/2$ as $\delta\to0$ with $\eta$ near $1/2$,
+uniformly in $D$.  The all-good shifted Bell product tensored with
+the wrong accepting output $|0\rangle$ has parent energy exactly one.
+\end{proposition}
+
+\begin{proof}
+Invertibility and the unique initial-resource vector make the
+unfiltered parent kernel one dimensional, spanned by $Q|\Omega\rangle$.
+The support projector is therefore $I-|\psi_\delta\rangle\langle
+\psi_\delta|$, and inverse-$A$ conjugation gives the displayed
+$K_\eta$.
+
+The grouped Bell expansion has one identity pattern of weight one
+and $4^D-1$ equally weighted nonidentity patterns of squared amplitude
+$\delta^2/(4^D-1)$.  Exactly $4^D/2$ patterns flip the final
+computational bit; none is the identity.  This proves $p_D$.
+The diagonal output filter gives $p_{D,\eta}$.
+
+Write $P_0$ for the output-accepting projector.  The largest eigenvalue
+of $|\psi_\eta\rangle\langle\psi_\eta|+P_0$ is
+$1+\|P_0\psi_\eta\|=1+\sqrt{p_{D,\eta}}$, which gives the energy.
+The all-good Bell label has output $|1\rangle$, so its overlap with
+the all-good Bell product and output $|0\rangle$ is exactly zero,
+also after the diagonal filter.  Its $K_\eta$ expectation is one.
+\end{proof}
+
+This control identifies a precise missing premise in an attempted
+transfer of a local Bell-product construction: a grouped constraint
+can have zero overlap with a wrong terminal value.  It does not
+establish hardness or a fixed-dimensional local Hamiltonian family;
+the one grouped block grows with $D$.
+
+\section{Product postselection alone does not defeat a local short tail}
+\label{sec:postselected-short-tail}
+
+For comparison, a terminal product filter can be handled within the
+original per-wire ABN setting.  The proof below uses forward cones
+to control postselection and backward cones to control readout.
+It does not restore the missing grouping assumptions of the actual
+BNZ parent.
+
+\begin{theorem}[Conditional product-filtered short-tail bound]
+\label{thm:postselected-short-tail}
+Consider a fixed-width depth-$D$ unitary circuit with gate arity at
+most $k\ge2$, independent per-wire Bell filters
+$Q=\Phi+\delta(I-\Phi)$, and the original normalized local
+source/gate term families.  Assume the source constraints are jointly
+consistent and all lie before the permitted cuts, and that the suffix
+has no fresh initialization pins.  Apply $A_\eta$ to any subset of
+terminal qubits, with $0<\eta\le1/2$.
+Every overlapping parent term is transformed consistently by its
+inverse-$A$ sandwich and then made a support projector; retain the
+original normalized weights, and call the parent $K_A$.
+
+Let $B$ be a normalized sum of $q$-qubit terminal positive contractions
+with a common zero vector $|\omega\rangle$.  The readout effects may
+fail to commute with the terminal filter.
+Put
+\[
+ R=\frac{1-\eta}{\eta},\qquad
+ C_L=q\sum_{r=1}^{L}k^r,\qquad
+ b_L=\frac{3\delta^2R^{k^L}}{1+3\delta^2R^{k^L}}.
+\]
+Then, for $1\le L\le D-1$ and $0\le\theta\le1$,
+\[
+ E_0\bigl(\theta K_A+(1-\theta)B\bigr)
+ \le\frac{\theta}{L}+(1-\theta)C_Lb_L.
+ \tag{BG9}\label{eq:postselected-tail-bound}
+\]
+The bound is independent of the total number of filtered output qubits.
+\end{theorem}
+
+\begin{proof}
+Fix all suffix fault labels except one wire location $j$.
+Changing its label from identity to a Pauli changes the output by
+a unitary $V_j$ supported in the forward cone of that location,
+of size at most $k^L$.  This remains true with all other fixed
+Pauli faults present.  If $T_j$ is its intersection with the filtered
+outputs, the product structure gives
+\[
+ \|A V_jA^{-1}\|^2\le R^{|T_j|}\le R^{k^L}.
+ \tag{BG10}\label{eq:postselected-one-fault-likelihood}
+\]
+Thus the postselection likelihood of any nonidentity label is at most
+$R^{k^L}$ times that of the identity label, uniformly in the other
+faults, the input, and a reference system.  Since the unfiltered prior
+weights at a wire are proportional to
+$1,\delta^2,\delta^2,\delta^2$, its conditional posterior fault
+probability is at most $b_L$.  Averaging the other labels gives the
+same marginal bound.
+
+Choose the free suffix input to be
+\[
+ |\phi\rangle=\frac{U_{\rm suffix}^\dagger A^{-1}|\omega\rangle}
+                         {\|A^{-1}\omega\|}.
+\]
+The noiseless postselected output is $|\omega\rangle$.  If a fault
+pattern avoids the backward cone of a readout support $S_j$, its
+relative output unitary $V_F=U_FU_{\rm suffix}^\dagger$ is supported
+outside $S_j$.  Product conjugation $AV_FA^{-1}$ preserves that
+support.  Hence
+\[
+ B_j A U_F|\phi\rangle
+ \propto B_j(AV_FA^{-1})|\omega\rangle
+ =(AV_FA^{-1})B_j|\omega\rangle=0.
+\]
+There are at most $C_L$ relevant wire fault locations.  The posterior
+union bound therefore gives $C_Lb_L$, without requiring readout/filter
+commutation.
+
+The honest filtered suffix annihilates every retained suffix parent
+term.  A marginal of an honest global parent state annihilates every
+retained prefix term.  Among the last $L$ original gate-layer cut
+families, one has total weight at most $1/L$.  Tensor the chosen
+prefix marginal with the suffix state; each crossed projector costs
+at most its weight.  This gives \eqref{eq:postselected-tail-bound}.
+\end{proof}
+
+The independence used in this proof is the unfiltered \emph{per-wire}
+prior.  Its posterior is not presumed independent; the one-location
+conditional bound replaces that false assumption.
+
+Set
+\[
+ T=\frac{\log(1/\delta)}{1+\log R},\qquad
+ L=\min\{D-1,\lfloor\log_k T\rfloor\}.
+\]
+Whenever $L\ge1$, $R^{k^L}\le1/\delta$ and $b_L\le3\delta$.
+The readout term in \eqref{eq:postselected-tail-bound} is at most
+$O(q\delta\log(1/\delta))$.
+Thus the bound vanishes if $D,T\to\infty$ and
+$q\delta\log(1/\delta)\to0$.  This includes fixed $q$ and $\eta$
+bounded away from zero, in particular $\eta\to1/2$.
+The displayed BNZ grouped parent fails the temporal and factorization
+premises regardless of this useful product-filter estimate.
+
+The common-zero premise remains material: an outside nonunitary
+operation can steer a nonzero local expectation on an entangled state,
+so this argument does not transfer an arbitrary frustrated baseline.
+The separate terminal-filter bookkeeping audit gives the exact
+termwise kernel condition; the theorem here assumes consistent
+conjugation for every overlapping parent term.
+
+\paragraph{Frozen finite controls.}
+The grouping and product-filter derivations were frozen before the
+checker.  Twelve depth-one through depth-three grouped-block cases
+verified the exact support-projector kernel and energy formula,
+including unit parent cost for the wrong Bell-product output.
+Operator-Schmidt tests verified joint-filter nonfactorization.
+Six per-wire suffix controls enumerated 4,096 Pauli patterns each,
+with complex gates and reference-entangled inputs, and checked every
+one-location posterior likelihood bound and the readout cone union.
+After a separate analytic freeze, two reference-entangled controls
+with noncommuting readout/filter verified the inverse-filter input
+choice, all 4,096 fault patterns, and exact zero rejection in
+outside-cone branches.  The unadjusted input had the predicted
+positive noiseless rejection $(1-2\eta)^2/2$.  These are controls
+of the stated interfaces, not a numerical audit of the full BNZ reduction.

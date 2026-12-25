@@ -1,0 +1,255 @@
+\chapterx{A ten-layer successor}{Exact count selection by phases in ten commuting layers}
+
+\pin{C888}\quad
+The balanced adder in the preceding schedule makes the depth of a tester grow with its input size. A successor needs a particular terminal \emph{probability} and a compatible history. This leaves room to compute equality against many candidate counts at once. We give a version with ten ordered layers. Factors in one layer commute even on incorrect private data. We allow repeated use of a site in a layer and pay for the full width of that layer in its C449 transfer.
+
+\subsection{The operation on the preceding queries}
+
+Fix a successor index $\alpha$ and $B=2^b$, $b\ge1$. Take $B$ disjoint copies of the preceding space. Its answers $Y_l$, $1\le l\le B$, are commuting projections, each the conjunction of a last outer bit and an output bit. Set
+\[
+          N_\alpha=\sum_{l=1}^B Y_l,\qquad h=b+1,\qquad M=B+1,\qquad
+          R_h=2^h-1=2B-1.
+\]
+For the strict threshold $\Delta$ write
+\[
+ p_t=\frac{t}{B}\mathbf1_{\{t>B\Delta\}}\quad(0\le t\le B),\qquad
+ f_\alpha=\frac{N_\alpha}{B}\mathbf1_{\{N_\alpha>B\Delta\}}.
+\]
+The first triggering count is $\lfloor B\Delta\rfloor+1$. The construction works also when the threshold is vacuous. In this chapter $t$ within the tester is the candidate count. Each of its $M$ branches is present as a separate set of positions.
+
+\begin{theorem}
+With all its fresh bits initialized to zero, the circuit below leaves the old controls unchanged and realizes $f_\alpha$ as the compression of a single output-one projection. Its ten layers contain $O(B^2(1+b))$ factors of arity at most three. It retains $O(B^2)$ scratch positions including the output. The corresponding unscaled C478 system has price $O(\Lambda B^4(1+b)^2)$ before the output, and squared history norm $41\le Z\le51$. On its entire physical space the nonoutput sum has complementary floor $1/(2^{16}\cdot10^2)$. It can serve at every stage after the first in the comparison of C880, including immediately after the balanced tester.
+\end{theorem}
+
+Every named target is fresh on its first use. Write $H_2$ for the Hadamard, $D(\theta)=\operatorname{diag}(1,\exp(i\theta))$ and
+\[
+ R(p)=
+ \begin{pmatrix}
+       \sqrt{1-p}&-\sqrt p\\
+       \sqrt p&\sqrt{1-p}
+ \end{pmatrix}.
+\]
+Use a copy bit $c_l$ for each answer, probes $u_{t,j}$ for $1\le j\le h$, one parity bit $v_{t,S}$ for each nonempty $S\subseteq\{1,\ldots,h\}$, one bit $e_t$ per branch, and one common output $o$. Retain all bits and every indicated identity factor. The layer widths $d_i$ count the actual factors, including shared targets.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}r X r@{}}
+\toprule
+Layer & Operation on every indicated branch or position & $d_i$\\
+\midrule
+1 & Toggle $c_l$ controlled by the two sites of $Y_l$. & $B$\\
+2 & Apply $H_2$ to each $u_{t,j}$. & $Mh$\\
+3 & On $u_{t,j}$ apply $D(-2\pi t/2^j)$ and one $D(2\pi/2^j)$ controlled by each $c_l$. & $M^2h$\\
+4 & Apply $H_2$ to each $u_{t,j}$. & $Mh$\\
+5 & For each $j\in S$ toggle $v_{t,S}$ by $u_{t,j}$. & $MhB$\\
+6 & Apply $H_2$ to each $e_t$. & $M$\\
+7 & On $e_t$ apply $D(\pi/2^{h-1})$ controlled once by each $v_{t,S}$ of that branch. & $M R_h$\\
+8 & Apply $H_2$ to each $e_t$. & $M$\\
+9 & Apply $X$ to each $e_t$. & $M$\\
+10 & On $o$ apply $R(p_t)$ controlled by $e_t$. & $M$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Only the first layer needs three-site factors. Its controls commute and its targets are distinct. The toggles in layer five have no control used as a target, and on each target add modulo two. Layers three and seven are diagonal. The rotations on the shared output all belong to the span of $\Id$ and the same real skew matrix
+$\left(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\right)$.
+They commute on each joint control sector including those with many $e_t$ equal to one. The remaining layers act on disjoint sites within each layer. This verifies the commuting-unitary requirement independently of any scratch initialization.
+
+\notehead{Why one branch is selected}
+For $a\in\{0,1\}^B$ let $\Pi_a$ be the joint answer projection, possibly of large rank. On its range the copy word is $a$ and $x=|a|$. The third layer applies a relative phase to each separate probe. After layer four it is in the state
+\[
+ \frac{(1+\omega_j)\ket0+(1-\omega_j)\ket1}{2},
+ \qquad \omega_j=\exp\bigl(2\pi i(x-t)/2^j\bigr).
+\]
+For $t=x$ all the probes of that branch are zero. Otherwise $0<|x-t|\le2^b$. With $\nu_2$ denoting the exponent of two in a nonzero integer, choose $j=1+\nu_2(|x-t|)\le b+1$. This one probe has $\omega_j=-1$ and is one with certainty. In particular the last probe is needed when the difference is $B$ or $-B$. The other probes may be coherent.
+
+On a computational word $z$ of these $h$ probes the parities are $S\mapsto\sum_{j\in S}z_j\bmod 2$. If $z\ne0$, toggling membership of any fixed nonzero position pairs subsets with opposite parity. There are $2^{h-1}=B$ odd parities, all nonempty. If $z=0$ there are none. Thus layer seven changes $\ket+_{e_t}$ to $\ket-$ precisely for $z\ne0$. The final Hadamard on that bit followed by $X$ gives $e_t=1$ exactly at $z=0$. Every word supported in a wrong branch has $z\ne0$ by the previous paragraph. The calculation therefore sets $e_t$ deterministically for the whole supported superposition. Only $e_x$ is one and the last layer gives $o$ squared one-amplitude $p_x$.
+
+Let $V_{\rm end}$ be the complete work product on the old input with zero scratch. Then
+\[
+ V_{\rm end}\psi=\sum_a \Pi_a\psi\otimes v_a,\qquad
+ V_{\rm end}^*(\Id\otimes\ket1\bra1_o)V_{\rm end}
+                =\sum_a p_{|a|}\Pi_a=f_\alpha
+\]
+for unit private vectors $v_a$. Cross terms in this operator vanish by orthogonality of the unchanged old sectors. This is valid on an arbitrary superposition and tensored with an exterior reference. There is no intermediate projection onto a count, postselection, erasure or fresh supply of an unknown input. The conditional private data remain present. Tracing them away at an intermediate step need not preserve the old coherences.
+
+\subsection{Width, price and implementation of the numerical tables}
+
+Each probe belongs to $2^{h-1}$ subsets. Summing the incidences gives the fifth width. The total factor count and the distinct private work count are
+\[
+ \sum_i d_i=B+2Mh+M^2h+MhB+M R_h+4M,\qquad
+ q_A=B+M(h+R_h+1)+1 .
+\]
+The parity and probe bits are not recycled. With one entire C449 bank per layer the literal parameters before the one output at its own price are
+\[
+ \begin{aligned}
+ s_A&=q_A+60+\sum_{i=1}^{10}B_c(d_i),&
+ r_A&=q_A+59+\sum_{i=1}^{10}N_c(d_i),\\
+ t_A&=q_A+59+\sum_{i=1}^{10}W_c(d_i),&
+ Z&=11+\sum_{i=1}^{10}\kappa(d_i).
+ \end{aligned}
+\]
+The $59$ adjacent $01$ rejections and $q_A$ initial scratch pins are present. Each bank includes its shared program, both charts, endpoint and off conditions, even where the active work would be identity. The supplier has $3\le\kappa(d_i)\le4$. Recompute $\Lambda$ over all actual widths or check that a verified envelope contains them. From $W_c(d_i)\le\Lambda d_i^2$ we obtain
+\[
+ t_A=O(\Lambda B^4 h^2),\qquad
+ s_A=O(B^2h),\qquad r_A=O(B^2h^2).
+\]
+For the counts, the padded bank at width $d$ has $T=\Theta(d)$ activations, $T$ the first allowed power of $16$ at least $d$ with positive exponent. In the C448 v2 program there are $O(\log(2T))$ shells with $T$ data rows each. The root length and scratch are $O(T^{1/3}\poly(\log(2T)))$. Their product and the other root format contributions are $O(T^{2/3}\poly(\log(2T)))$. The shared nonroot programs contribute only polynomially many other rows in $\log(2T)$. Including both charts and the pins gives $B_c(d)=O(d)$ and $N_c(d)=O(d\log(2d))$, as used above. These are bounds on counts of weighted occurrences. The third layer alone has width of order $B^2h$ and must be priced at its actual width.
+
+\notehead{Algebraic parameters}
+Use exact rational threshold data in the generated list. Determine the first failing integer before any approximation. The phases are roots of unity of orders dividing $2^{b+1}$, and the other nonrational entries use square roots of explicit bounded nonnegative rationals. The ideal operations can be treated as exact unitaries in the comparisons. The width-dependent scalar prices and $\kappa$ in C449 are rational, independently of these work tables.
+
+For example, reduce the phase numerator modulo the order and approximate sine and cosine on a bounded interval by power series with rational enclosures. One can compute $\pi$ from $16\arctan(1/5)-4\arctan(1/239)$ using the geometric tail bound for the alternating series. The factorial series remainders on the reduced interval give polynomial work for any prescribed number of bits. Radical entries can be enclosed by rational bisection, with zero recognized exactly. These procedures also handle the rotation signs. Evaluate only the needed bounded-support local table entries in the C449 formulas. A data instruction uses the specified factor or its adjoint. The full layer never needs to be stored as a matrix. For a product of $d$ unit-norm factors with individual operator errors at most $\delta$, telescoping bounds its perturbation by $(1+\delta)^d-1\le e^{d\delta}-1$. Thus logarithmic guard bits in $d$, the local dimension and the sizes of explicit scalar coefficients suffice for such products. The fixed local dimension converts entrywise precision to operator precision. Generation costs a polynomial in the explicit width, the input bit lengths and the requested precision. No simultaneous expansion in the number field of all radicals is necessary. Rationality of the printed positive list comes from the final symmetric approximation and correction on the common rail.
+
+\subsection{The complete unary history}
+
+We spell out the physical comparison because the last output is probabilistic and the work gates need not be permutations. Use $60$ outer bits in order. In each consecutive six-bit window test the two neighboring bits when present, with left neighbor one and right neighbor zero. With the proper neighbors, the seven local prefixes in increasing order carry
+\[
+                z_0,\ w_0,\ y_0,\ z_1,\ y_2,\ w_2,\ z_2 .
+\]
+Other local patterns are off. A legal global prefix activates the indicated interval, with the shared endpoint active for both adjacent windows. Invalid unary words are charged by a $01$ rejection. The initial pins test scratch when the first outer bit is zero. In each window use the corresponding C449 system with endpoint contractions identity, work product $U_i$ of the actual commuting layer on chart $y_0$, identity work on $y_2$, and zero word for the off bank.
+
+Let $R_i$ be the compatible interior map of C449 from the end of the $i$th interval. At outer prefix $6i$ put the chronological work product $U_i\cdots U_1$ acting on the old state with all scratch zero. All banks are zero at this endpoint. At the preceding five positions use $R_i$ of this end value and set all other banks zero. At prefix zero use the untouched old input with all private positions zero. Each internal transfer and each pin vanishes on this extension. The endpoints are shared once, and $R_i^*R_i=\kappa(d_i)\Id$. The squared norm on a unit input is precisely $Z$. Denote the normalized map by $V$ and its image projection by $P=VV^*$.
+
+The only old actions are the first query controls. The compatible templates act conditionally on those controls even before finishing the first layer. In particular $V=\sum_a\Pi_a\otimes\ket{v_a^{\rm hist}}$ with private unit vectors independent of any degeneracy in $\Pi_a$. Let $G$ be first-outer-bit zero and let $Y$ test last-outer-bit one and $o=1$. On the clean image these guards select only prefixes zero and sixty, respectively. We have
+\[
+  GV\psi=Z^{-1/2}\psi\otimes\ket{0_{\rm priv}},\qquad
+  V^*YV=f_\alpha/Z .
+\]
+Thus for any old operator $D$, including one that changes the answers,
+$V^*(D\otimes G)V=D/Z$. This last identity uses the identical entrance component on different slices. For the output compression, unchanged old projections suffice. The compressed output can be a nonprojective effect.
+
+\notehead{All vectors}
+Let $T_A$ denote the unscaled nonoutput sum, and $E=\langle\chi,T_A\chi\rangle$ for an arbitrary vector $\chi$. At prefix $6i$ write $x_i$ for the work amplitude with all banks zero. For $1\le i\le10$ write $y_i$ for the entire interior of that interval with all \emph{other} banks zero, including every word of its own bank. Let $E_i$ be the energy of its C449 list restricted to the legal interval with those other banks zero. This restriction commutes with the corresponding list. In fact the two exterior guards and all other exterior bits are unchanged, and the seven active local words are closed under its comparisons. Outside a legal interval that window is off on legal words. By self-adjointness no extra term enters from the orthogonal complement. These are separate restrictions of different positive sums, so
+\[
+       E_{\rm pin}+\sum_{i=1}^{10}E_i\le E
+\]
+with $E_{\rm pin}$ the initial scratch-pin energy. Shared endpoints introduce no double counting of a row.
+
+C449 applies on arbitrary bank amplitudes, including wrong fine programs. Its two required inequalities read
+\[
+       \norm{x_i-U_i x_{i-1}}^2\le144 E_i,\qquad
+       \norm{y_i-R_i x_i}^2\le4096 E_i .
+\]
+Project $x_0$ onto zero scratch, obtaining $x'_0$, and propagate $x'_i=U_i x'_{i-1}$. The initial discrepancy squared is at most $E_{\rm pin}$. By unitary transport and Cauchy's inequality,
+\[
+ \begin{aligned}
+ \norm{x_i-x'_i}^2
+  &\le(i+1)\bigg(E_{\rm pin}+144\sum_{j=1}^iE_j\bigg),\\
+ \sum_{i=0}^{10}\norm{x_i-x'_i}^2&\le 11^2\cdot144 E,\\
+ \sum_{i=1}^{10}\norm{y_i-R_i x'_i}^2
+  &\le8192 E+8\sum_{i=1}^{10}\norm{x_i-x'_i}^2 .
+ \end{aligned}
+\]
+The coefficient eight uses $\kappa\le4$. The remaining squared norm is at most $E$. It consists of malformed unary words, dirty endpoint banks and dirty inactive banks in the interiors, all charged by the unary tests or the endpoint and off pins. The reconstructed vector with $x'_i$ and $R_i x'_i$ belongs to the image of $V$. Its squared distance from $\chi$ is bounded by
+\[
+       (1+8192+9\cdot11^2\cdot144) E\ \le\ 2^{16}\cdot10^2 E .
+\]
+Together with the annihilation on compatible histories this proves
+\[
+       T_A P=0,\qquad T_A\ge\frac{\Id-P}{2^{16}\cdot10^2}.
+\]
+No restriction was made on old labels, the competitor's answer coherences, or unused registers.
+
+\subsection{One changing link, including on malformed words}
+
+The output test is the \emph{product} of the two final bit predicates. Layer ten writes $o$ only on data comparisons in its $y_0$ chart. The last outer bit is zero on both sides of every such comparison. The only comparison with one side at $z_2$ of that last local window and the other outside $z_2$ is its price-two $z_2,w_2$ soft link. Its work action is identity. If the final window is off, its own list can only impose the appropriate pins. This inspection uses the local window and its guards, so it remains valid on a malformed exterior.
+
+An unrelated earlier window can be active and operate nondiagonally on a malformed global string whose last bit is one. It does not write the last bit and its work factors ignore the fresh $o$. Other reads of the last bit are diagonal. Thus exactly one link is capable of changing $Y$, at price $2\lambda$ after scaling the tester. The same property in the balanced tester immediately preceding the first such successor is the two-site statement of C482 v2. Old input guards and earlier equalities ignore these new sites. At a further step it is the \emph{new} tester's final link that receives a single guard, so a previously guarded link never gains another such guard.
+
+\subsection{The lower comparison and the two upper estimates}
+
+At one index, in $B$ complete copies remove the $B$ previous $Y_l$ rows of price $\beta_{\rm old}$ each. Let $D_l$ be the corresponding old last-link contractions of price $a'=2\lambda_{\rm old}$. Replace them by $X_l=D_l\otimes G$ and include $T_A$ and the new $Y$. For $0<e<1$ use
+\[
+      c=\frac{1}{1-e},\quad w=B\beta_{\rm old},\quad
+      \gamma=cZa',\quad \beta=cZw,\quad
+      \lambda=2^{16}\cdot10^2
+            \left[w+B a'+\frac{\beta+B\gamma}{e}\right].
+\]
+Each $X_l$ has price $\gamma$, $Y$ has price $\beta$ and $T_A$ has multiplier $\lambda$. The exact net increments over $B$ copies, per index, are
+\[
+ \begin{array}{ll}
+ \text{sites} & s_A,\\
+ \text{rows} & r_A+1-B,\\
+ \text{mass} & B(\gamma-a')+\lambda t_A+\beta-w.
+ \end{array}
+\]
+In particular there is one new link for each old one. On every such replacement the input observable has a fresh paired output and no previously charged private bank disappears.
+
+For any positive contraction $X$, splitting $\sqrt X\chi$ according to $P$ and $\Id-P$ and bounding the cross term gives
+\[
+ X\ge (1-e)PXP-\frac{\Id-P}{e}.
+\]
+Apply this to the $B$ guarded links and the output. The complementary floor of $T_A$ gives the lower
+\[
+ \gamma\sum_l X_l+\beta Y+\lambda T_A
+ \ \ge\ Za'\sum_l P X_l P+Zw P Y P+
+                         (w+B a')(\Id-P).
+\]
+The coefficient $(\beta+B\gamma)/e$ has paid for the off-diagonal terms. The two other contributions will pay for ideal terms omitted on a failed projection.
+
+Let $K$ contain all retained old terms after removing those treated at every index. Each term of $K$ commutes with every old query projection by the local check just given. A last link at one index commutes with the queries of every \emph{other} index. Since each new history projection is a conditional projection on the old controls with fresh private factors, all those projections commute. The lower comparison, after adding $K$, reduces their simultaneous good and failed sectors. This reduction is asserted for the displayed lower operator. The original guarded motion can change its own control outcome.
+
+On any pattern, invert the simultaneous isometries of the good indices, leaving the failed private registers arbitrary. On a good index the two compressed terms are exactly $a'\sum_l D_l$ and $w f_\alpha$, by the common entrance and the terminal value. $K$ is unchanged. At each failed index the missing ideal positive operator has norm at most $B a'+w$. The failed scalar therefore dominates it on the whole space, and also after restriction to the failed pattern. This proves a lower by the minimum of the ideal operator
+\[
+       K+\sum_\alpha\left(a'_\alpha\sum_lD_{\alpha,l}
+                                    +w_\alpha f_\alpha\right).
+\]
+In particular the original movement need not preserve the failed pattern. The norm inequality suffices before taking the minimum. Since
+\[
+    \frac{N_\alpha}{B}-\Delta\Id
+                \le f_\alpha\le \frac{N_\alpha}{B},
+\]
+restoring the preceding $Y$'s in the ideal comparison loses at most $B\Delta O_{\rm old}$, with $O_{\rm old}=\sum_\alpha\beta_{{\rm old},\alpha}$. The new minimum is at least $B$ times the old minimum minus this loss.
+
+On the joint clean image the new tester sums vanish, and the links and $w f_\alpha$ appear with the factor $c$. Every retained expectation is unchanged. For copies of a trial on which only the old output rows cost, the new cost is at most $cB$ times the old cost by the upper inequality for $f_\alpha$. More specifically, if the old trial has output marginal at most $e^{-X}$ at this index, the word calculation of C887 gives a new marginal at most
+\[
+      2^B\exp(-B\Delta X)\le \exp(-B\Delta X/2)
+                           \quad\text{when }\Delta X\ge2\ln 2.
+\]
+The trials of C887 meet the hypotheses with zero old links. The separate $y$ payment incurs only replication. These conclusions prove the claimed successor rule for arbitrary comparison parameter $e$ in the stated interval. A generated rational price list uses explicit rational $e,c$. The growth of the new prices and sufficiency of the tail for a long sequence of such steps require a separate calculation.
+
+\subsection{What can still be inferred from the outer history}
+
+\pin{C488 v2, C888}\quad
+For a last tester of this kind the depth parameter is $D_{\rm last}=10-1=9$. The first layer leaves an orthogonal copy of every answer word in the clean history at prefixes of weight at least six. Every later work product, including a partially completed layer, preserves these copy bits. The compatible C449 template has a scalar times unitary work on each fine label. Thus the prefix law is common to all answer words. These facts permit the following same-input use of C488 v2.
+
+With $q$ the Hamming weight of the sixty outer bits, put
+\[
+   x=\max(0,(q-6)/54),\qquad F_\sigma=1-x+\sigma x(1-x),
+                 \qquad 0\le\sigma\le64 .
+\]
+The multiplier lies in $[0,17]$, is one through six and zero at sixty. Its change per touched bit is at most $65/54\le12/9$. At $\sigma=0$ its second moment on the private history is less than one by the positive terminal mass. At $\sigma=64$ the four endpoints $q=6i$ for $i=4,5,6,7$ have $x\in[1/4,3/4]$ and $F_\sigma\ge12$. Their contribution is at least $576/Z$, exceeding the entire unfiltered mass above six, at most $45/Z$. Choose the second moment equal to one by continuity. On distinct old words all conditional private overlaps from prefix six onward vanish, while earlier prefixes are unchanged. Thus the full Gram matrix of the private vectors is preserved, including its diagonal. We can omit the multiplier of a tester when tracing out that tester \emph{entirely}. Observing even one scratch or bank position precludes this argument for that tester.
+
+Let $\Psi$ be the actual clean extension of the trial in question on this input. The product of all last multipliers gives a unit state $\Phi$ which kills the last $Y$'s. For any positive contraction $E$ let $a$ be the number of testers it touches in any private position and $k=\sum_C k_C$ the number of their touched outer bits. Remove the untouched factors from the expectation by the Gram identity. On the touched testers let $F=\prod_C F_C$ and take $G_C$ to be the minimum of $F_C$ over the $k_C$ observed outer bits at fixed other coordinates. Then $G=\prod_C G_C$ commutes with $\sqrt E$, has norm at most $17^a$, and pointwise
+\[
+       0\le F-G\le \sum_C\frac{12k_C}{9}
+                           \prod_{C'\ne C} F_{C'} .
+\]
+Each subproduct on the right has unit norm on $\Psi$. This proves
+\[
+       \sqrt{\langle E\rangle_\Phi}
+           \le17^a\sqrt{\langle E\rangle_\Psi}+\frac{12k}{9}.
+\]
+For a mean with both counts bounded by $K$ on the remaining effects, the triangle inequality on the price-weighted square roots gives $(17^K\sqrt{e_{\rm hon}}+12K/9)^2$, with $e_{\rm hon}$ their honest cost divided by the entire mass. The same bound applies sectorwise on the shared rail by conjugation, with actual correction errors added separately. It can still distinguish $k=0$. For $k\ge1$ the additive bound is already at least one. A depth estimate growing with the original adder is unavailable here. If the trial has a nonzero initialization price, that price remains in the honest calculation.
+
+\subsection{Finite checks of the count rule}
+
+The supplementary record uses integer phase residues and exact fractions. At each $(x,t)$, the probe $j$ can have bit zero in its support unless the residue of $x-t$ modulo $2^j$ is $2^{j-1}$, and can have bit one unless that residue is zero. Enumerating the products of these choices gives all supported words. A separate enumeration of every probe word computes each nonempty parity by its bit mask and checks the exponent sum. The indicator on every supported word must be $\mathbf1_{\{x=t\}}$. For each $x$ and every integral threshold $m_0=0,\ldots,B$, the selected numerator must be $x\mathbf1_{\{x>m_0\}}$. The counts below sum supported words over all $(x,t)$ cells. The number of $(x,m_0)$ threshold cases in each row is the same as the cell count.
+\begin{center}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$b$ & $B$ & Cells & Supported words & Copied words & $q_A$ & $d_3$\\
+\midrule
+1 & 2   & 9      & 13          & 4       & 21     & 18\\
+2 & 4   & 25     & 67          & 16      & 60     & 75\\
+3 & 8   & 81     & 431         & 256     & 189    & 324\\
+4 & 16  & 289    & 3\,079      & 65\,536 & 646    & 1\,445\\
+5 & 32  & 1\,089 & 23\,223     & ---     & 2\,343 & 6\,534\\
+6 & 64  & 4\,225 & 180\,247    & ---     & 8\,840 & 29\,575\\
+7 & 128 & 16\,641& 1\,419\,991 & ---     & 34\,185& 133\,128\\
+\bottomrule
+\end{tabular}
+\end{center}
+Through $b=4$ every binary copied input was separately enumerated, its phase checked at every modulus, and the counts by weight compared to the binomial coefficients. Later rows use the weight calculation alone. Dropping the largest phase modulus makes $0$ and $B$ collide. Omitting the first singleton parity gives exponent $B-1$ on the word with only that first position nonzero, strictly between zero and $B$. The partial phase would fail to give a deterministic indicator there.
+
+The same record checks rational coefficients and two stock margins used below for C889. These are finite arithmetic checks. They do not simulate a growing quantum state, establish the all-vector energy bound, or measure the precision of a floating-point implementation. The signs of the probes and the coherence of the conditional histories were proved separately.

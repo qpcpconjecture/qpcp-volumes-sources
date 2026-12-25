@@ -1,0 +1,226 @@
+\section{Actual energy ceilings for private implementations}
+
+The bounds in this section are variational \emph{upper} bounds on actual
+target ground energy. They are not obtained by reversing soundness
+inequalities. They explain why better proofs of the same private
+compiler's lower bound cannot, by themselves, yield the desired
+amplification.
+
+\subsection{The common circuit-cost mechanism}
+
+For a projector \(P\) with \(s\) actual data support sites, its exact
+controlled readout obeys
+\[
+C_P^\dagger Z_f C_P=(I-2P)Z_f.
+\]
+Every actual support site must lie in the target flag's backward causal
+cone. The cone starts with one output wire; each two-qubit gate can
+introduce at most one additional input wire. At least \(s\) two-qubit
+gates are therefore necessary, even with arbitrarily many restored
+dirty helpers.
+
+The statement applies separately to each private query circuit. It
+does not add those lower bounds if different queries share gates.
+For a pruned packed target, \(W_{\rm target}\ge2G_{\rm target}\).
+An honest source ground vector then supplies a physical trial state,
+and its energy divided by that literal mass gives the ceiling.
+
+\subsection{The entire boundary-packed generated image}
+
+Let the source be precisely the unbalanced \(T/C/R\) list:
+\(G\) black propagators, \(E\) packed clock edges, and \(F\) same-flag
+boundary ORs, without balancing pins. Its mass is
+\[
+W_s=G+E+F.
+\]
+Apply separate degree-\(r\) neighborhood samplers to the two commuting
+layers. Suppose each source column occurs in at least \(d_*\)
+\emph{distinct} output rows. The output still has \(W_s\) unit
+projectors. Implement each row's controlled OR privately and return
+through the same packed boundary format.
+
+The new ingredient is a support-persistence argument that works on
+every such source, rather than a specially chosen easy example.
+
+\paragraph{Black row support.}
+Each black source term has a private black clock \(c_v\), a nonzero
+product \(G_v\) of idle guards, and a fused work unitary \(U_v\).
+For an OR over a set \(S\) of distinct black terms, trace out all
+private black clocks except \(c_v\), using normalized partial trace.
+Its acceptance complement becomes
+\[
+(I-T_v)F_v,\qquad
+F_v=\prod_{w\in S\setminus\{v\}}(I-G_w/2),\qquad
+2^{-|S|+1}I\preceq F_v\preceq I.
+\]
+The off-diagonal \(c_v\) block is a nonzero multiple of
+\(G_vF_vU_v\). Every work site of \(U_v\) survives; every guard site
+survives because the block vanishes on its wrong guard value and is
+nonzero on the correct one. Thus the black OR's actual support is
+the full union of its source supports.
+
+All retired and fresh work sites of a fused gate are actual. If
+\(x\) is an old site and \(y\) its fresh destination, conjugation maps
+\(Z_y\) to \(Z_x\) and conversely under the inverse, regardless of
+the elementary unitary. Even a logically scalar identity event
+performs the fresh routing and cannot be erased from this support count.
+
+Black private clocks have incidence one within the black layer,
+and work/idle sites have incidence at most two. Hence the sum of
+actual black-row support sizes satisfies
+\[
+S_A\ge d_*\left(G+\sum_v a(v)+E\right)
+     \ge d_*(2G+E).
+\]
+
+\paragraph{White row support.}
+Compress all black clocks to zero. Each \(C_e\) becomes \(n_e\),
+and each \(R_i\) becomes its input-site \(n_{x_i}\).
+Compress all black clocks to one instead: \(C_e\) becomes \(I-n_e\)
+and \(R_i\) its output-site \(n_{y_i}\). The sites are private and
+distinct. An OR therefore retains every selected idle site and both
+boundary work sites. It follows that
+\[
+S_B\ge d_*(E+2F).
+\]
+No stronger claim about all white black-clock sites is needed.
+Combining the two estimates gives
+\[
+S_A+S_B\ge2d_*W_s.
+\]
+
+The private query lower bound, target mass, and honest OR union bound
+now imply
+\[
+W_{\rm next}\ge2G_{\rm next}\ge4d_*W_s,\qquad
+\E(K_{\rm next})\le r\,\E(H_s),
+\]
+and therefore
+\[
+\boxed{\quad
+\varepsilon_{\rm next}\le\frac{r}{4d_*}\varepsilon_s.
+\quad}
+\]
+
+The required distinct-neighbor count follows from the graph's singular
+certificate. If \(M_{\min}\) is the smaller source layer, then
+\[
+d_*\ge
+\left\lceil
+\frac{r^2}{4(r-1)+(r-2)^2/M_{\min}}
+\right\rceil.
+\]
+This is a supplied valid lower bound on the actual distinct count;
+an arbitrarily weakened lower certificate cannot be substituted and
+still claimed to satisfy this formula. For \(r=3,M_{\min}\ge2\),
+\(d_*\ge2\), so the actual density contracts by at least the ceiling
+\(3/8\).
+
+This theorem applies to every source emitted by the stated packed
+compiler, including any QMA-hard reduction image in that class.
+It does not apply to every Hamiltonian with numerical parameters
+\(9/5/8/4\), to another positive decomposition, to shared queries,
+or to arbitrary weights.
+\audit{notes/private_return_all_generated_image.md;
+reviews/generated_private_unbalanced_adversarial_review.md}
+
+\subsection{Tensor-walk private return}
+
+For a tensor walk with \(\ell\) physical positions and graph degree \(d\),
+write \(L_w=d^{\ell-1}\). Let \(M\) be the source term count and
+\(S=\sum_i s_i\) its actual support sum. Assume every source projector
+is proper and nonzero. On disjoint tensor registers the complement
+product is nonzero, so the OR's actual support is exactly the sum of
+its leaf supports.
+
+Uniform walk marginals give a total amplified support sum
+\[
+\ell L_w S.
+\]
+A private query return therefore has
+\(G_{\rm next}\ge\ell L_w S\) and
+\(W_{\rm next}\ge2\ell L_w S\). Its honest unnormalized energy is at
+most \(\ell L_w\,\E(H_{\rm raw})\), yielding
+\[
+\boxed{\quad
+\varepsilon_{\rm next}\le\frac{M}{2S}\varepsilon_{\rm source}.
+\quad}
+\]
+This is at most \(1/2\) for nonempty supports, and at most \(1/6\)
+on the pure boundary-packed class, where each atom has actual support
+at least three. No same-register non-Hermitian product or general
+positive effect is silently included in this projector proof.
+\audit{notes/tensor_private_return_ceiling.md;
+reviews/tensor_private_return_adversarial_review.md}
+
+\subsection{Disjoint pairing followed by the interior return}
+
+Assume every source projector is proper and nonzero, as in the pure
+generated boundary and interior families used below. For the
+support-matched amplifier, each directed edge then has actual support
+\(s_i+s_j\). The assumption is needed: an identity source projector
+would make its edge OR the identity and erase the other endpoint's
+support. Uniform in- and out-degree \(d\) makes the total amplified
+support \(2dS\). Its private compute and exact uncompute are separate
+literal halves, so
+\[
+G_{\rm next}\ge4dS,\qquad W_{\rm next}\ge8dS.
+\]
+The honest amplifier and return have unnormalized energy at most
+\(2d\,\E(H_{\rm raw})\). Thus
+\[
+\boxed{\quad
+\varepsilon_{\rm next}\le\frac{M}{4S}\varepsilon_{\rm source}.
+\quad}
+\]
+
+For a source produced by the pure interior compiler, with source mass
+\(W_s=G+E+M_0\), the exact support contributions obey
+\[
+S_{\rm black}\ge3G+2E,\qquad
+S_{\rm edge}=3E+M_0,\qquad S_{\rm initial}=2M_0.
+\]
+Consequently \(S\ge3W_s+2E\). Since
+\(E\ge M_0\) and \(G\le E+M_0\), one also has \(W_s\le4E\).
+It follows that
+\[
+S\ge\frac72W_s,\qquad
+\boxed{\ \varepsilon_{\rm next}\le\varepsilon_s/14\ }.
+\]
+The last sharpening was proposed by the independent reviewer and
+reconstructed separately by the coordinator. A pure boundary-packed
+source has \(S\ge3W_s\) and gives \(1/12\) for this same interior
+target. One-local balancing pins do not satisfy those stronger source
+support premises.
+
+These estimates remain true at zero source energy, since exact honest
+zeros remain exact. Ratios are only formed for positive source energy;
+zero-over-zero numerical examples are not treated as evidence.
+\audit{notes/packed_interior_return.md;
+reviews/packed_interior_return_adversarial_review.md}
+
+\subsection{Fixed source-independent weighted query skeletons}
+
+A separate result studies a fixed source-independent query skeleton,
+not the entire generated image. Let \(Q\) denote total charged weight
+on completed query events, \(S\) on other relevant charged operations,
+and \(D\) on remaining charged atoms. On an explicit complementary
+source adversary, a complete enabled legal-pair trial gives the
+unbiased nonnegative flag-query ceiling
+\[
+\frac{\varepsilon_{\rm target}}{\varepsilon_{\rm source}}
+\le\frac{Q/2+S}{Q+S+D}.
+\]
+The \(1/2\) uses the actual unbiased propagation projector and
+nonnegative conditional flag-flip structure. For arbitrary coherent
+query gates, only the stated weaker weight bound is available.
+The source and weights cannot be chosen adaptively after inspecting
+the adversarial instance and still be covered by this theorem.
+
+The precise source-independent skeleton, complete enabled pairs,
+zero-preserving suffix, allowed extra terms, and normalization are
+material hypotheses. This argument excludes a named architecture;
+it is not a lower bound on all locality reductions.
+\audit{notes/oblivious_query_clock_mass_ceiling.md;
+reviews/query_clock_mass_adversarial_review.md}
+

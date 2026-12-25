@@ -1,0 +1,261 @@
+\section[Resource audit]{From the circuit description to the denominator}
+\label{sec:bill}
+
+This section traces one complete choice, C482 v2, through all the costs.
+It is also a way of checking which of the improved estimates can be
+used together. Symbols for quantities in this section refer to this
+choice alone. In particular, the faster one-layer branch C481 is
+\emph{not} its first step. The numerical constants in
+Section~\ref{sec:thresholds} are common to several constructions.
+The padding, finite tests and prices need not agree.
+
+\subsection{A public recipe before examining a state}
+
+Fix the alphabet of gates, the integer $p\ge1$ and the C449
+implementation once. Use the addressed length convention of
+Section~\ref{sec:thresholds}. Put $n=N+2$, $\ell=\lceil\log_2 n\rceil$,
+$v=2p+1$, $R=n^p$ and $N_1=256n$. After pruning, let
+$g_0=\lceil\log_2 w_0\rceil$. Append $\lceil n/\ell\rceil$ identities
+at the measured wire. Thus $G_1\le 2n$ and
+$G_1g_0\le N+4n$ using the address charge,
+$w_0\le3G_0+1\le n^2$, $g_0\le2\ell$ and
+$\lceil n/\ell\rceil\le2n/\ell$.
+Use the fixed majority circuit on this padded description. The
+integer parameters of the transfer and the price scale are
+\begin{align*}
+ L&=r^m=\min\{r^i:r^i\ge8F(G_1+1)\},&
+ h&=1+\lceil\log_r(w+1)\rceil,\\
+ t&=d^{m-1},\quad u=t/(L^2h),&
+ S&=B_*(N_1+2),\\
+ W_0&=C^{200}\Lambda S,& Q&=S W_0 .
+\end{align*}
+Here $w$ is the actual width after amplification, and $\Lambda$ is
+the public maximum of the rounded-up ratios $W_{\rm swap}(D)/D^2$
+and one, for all integer $1\le D\le2F(3N_1+1)+2$.
+The maximum is used only to choose a budget. The generated list
+uses each actual rational price. In particular $W_0$ can be computed
+without knowing a bound hidden in the proof of $W_{\rm swap}(D)=O(D^2)$.
+The two inequalities $L<8rF(G_1+1)$ and $h\le4+f+g_0$ imply $Lh\le S$
+by charging the product $G_1g_0$ just once.
+Also $n\le\ell L$ and $L<32rFn$.
+
+If $m<\max\{m_0,(v+1)^8\}$ or $w_0\le\lceil\log_2 L\rceil$, use the
+initialized determinant test. It acts on the \emph{original} active
+circuit. In the first case the number of gates, hence also of active
+names, is bounded by a computable constant for this choice of $p$.
+In the second case the active Hilbert dimension is at most $2L$.
+To check the numerical resolution, norm error at most
+$1/[256(G_0+1)]$ per gate gives product error less than $1/200$
+and compressed effect error less than $1/24$. The promised endpoints
+therefore lie on opposite sides of $1/2$. Positive definiteness of half
+the identity minus the approximate effect is decidable by exact rational
+leading minors and excludes YES. The scalar qubit effect $\eta I/Q$ on
+this result, zero otherwise, at price $W_0$, meets all stated bounds.
+Its unit-price form is the effect itself. This treatment of a finite
+branch is an asymptotic resource argument. It is of no practical help
+in reaching the nontrivial branch at the constants here.
+
+Otherwise the construction uses
+\begin{align*}
+ B_1&=2^{\lfloor409m/2\rfloor-10000\lceil\log_2 m\rceil},\\
+ B_j&=2^{\lfloor409m/2\rfloor-10000v\lceil\log_2 m\rceil}
+                  \quad(2\le j\le v),&
+ P_j&=\prod_{i=1}^j B_i,\qquad T_j=P_j u .
+\end{align*}
+These are public integer powers, with $B_j\le n$ on this branch.
+There are $P_v$ separate original graphs, each with its own $t$
+initial roots. Neither the color count from the Walsh construction
+nor its repetition factor belongs in these formulas.
+
+\subsection{Counting the physical list exactly}
+
+For a list write $(W,l,s)$ for total price, number of occurrences,
+and number of distinct qubits. A price rescaling changes only the
+first coordinate. The arity of an occurrence is the cardinality of
+its declared physical support, including its controls. For exact
+incidence, give every allocated site a fresh identifier. Sum the
+support indicator vectors of the occurrences, taking the union
+\emph{within} a guarded occurrence. This convention handles repeated
+access to a control and also gives a simple uniform upper bound $l$
+on the maximum incidence. No constant bound on this parameter is used.
+
+\paragraph{Original graphs.}
+Generate the complete list in Section~\ref{sec:native}, before either
+tester family. Give the singles their new price $T_1$. There is one
+copy of every reserve, arm system, marker and predicate specified
+there, including every allowed assignment of syntactic indices.
+Remove the designated early and final charges and set aside the
+movements. Sum the remaining prices and counts over the $B_1$
+graphs to get $W_{\rm ret},l_{\rm ret}$. Denote by $s_{\rm old}$
+the total number of original sites, with all systems retained.
+Setting aside a term for later guarding removes no site.
+In particular each ordered transfer at width $D$ has exactly its
+C449 bank plus its three-bit marker. Each of its bank pins has
+a price even if the system is dormant on the chosen trial.
+
+\paragraph{Aggregate testers.}
+For each $\alpha$ use the widths of its actual C478 layers. The
+private triple before the output projection and price multiplier
+is $(t_\alpha,r_\alpha,s_\alpha)$ of
+\eqref{eq:parallel-private-count}. Its first two coordinates
+respectively contain the sums of the C449 \emph{prices} and
+\emph{counts}, and both contain $q_\alpha+6n_\alpha-1$.
+The corresponding private normalizer is
+$Z_\alpha=n_\alpha+1+\sum_i\kappa(d_i)\le6n_\alpha$.
+Let $a_j$ be the original movement prices, $S_j$ their affected sets
+and $w_\alpha$ the sum of the $B_1$ removed prices of type $\alpha$.
+Compute
+\begin{align*}
+ p_j&=\prod_{\alpha\in S_j} Z_\alpha^{-1},&
+ \gamma_j&=2a_j/p_j,&
+ \beta_\alpha&=2Z_\alpha w_\alpha,\\
+ \lambda_\alpha&=2^{16} n_\alpha^2
+ \left[w_\alpha+\beta_\alpha+
+             \sum_{j:\alpha\in S_j}(a_j+\gamma_j)\right].
+\end{align*}
+The factor $Z_\alpha$ pays for a specific outer position. The output
+term costs $\beta_\alpha$ in addition to the private test.
+
+\paragraph{Equality testers.}
+Take $D=D_{\rm eq}$ and the sets $S'_j$ and lengths from the
+C444 switch circuits. Now compute
+\begin{align*}
+ p'_j&=\prod_{C'\in S'_j}(1+n_{C'}D^{-6})^{-1},
+ &\gamma'_j&=\frac{D\gamma_j}{(D-1)p'_j},\\
+ \lambda'_{C'}&=32D^7T_1+8D^2(D-1)
+                   \sum_{j:C'\in S'_j}\gamma'_j(1-p'_j).
+\end{align*}
+The C444 count $2n_{C'}+q_{C'}$ already includes its output.
+The movements have both guards and the single price $\gamma'_j$.
+The initial three numbers are therefore
+\begin{align*}
+ W_1&=W_{\rm ret}+\sum_j\gamma'_j+
+   \sum_\alpha(\lambda_\alpha t_\alpha+\beta_\alpha)
+   +\sum_{C'}(2n_{C'}+q_{C'})\lambda'_{C'},\\
+ l_1&=l_{\rm ret}+\#\{j\}+
+   \sum_\alpha(r_\alpha+1)+\sum_{C'}(2n_{C'}+q_{C'}),\\
+ s_1&=s_{\rm old}+\sum_\alpha s_\alpha+\sum_{C'}(n_{C'}+q_{C'}).
+\end{align*}
+Only after this second test is the NO assertion used on the
+complete space. The first comparison on legal controls alone leaves
+untreated sectors. The second test pays for these sectors.
+
+\paragraph{Recursive layers.}
+At $j\ge2$ let $a_\alpha=2\lambda_{j-1,\alpha}$ be the price per
+affected link, $w_\alpha=B_j\beta_{j-1,\alpha}$, and use the $j$th
+private triple from \eqref{eq:parallel-private-count}, now including
+the coherent address, balanced multiplexer and last write. Write
+$c=1+1/(4v)$ and $\theta=1/(4v+1)$. Suppressing the layer index
+on the right for the new $Z$ and $n$, use
+\begin{align*}
+ \gamma_{j,\alpha}&=c Z_\alpha a_\alpha,\qquad
+ \beta_{j,\alpha}=c Z_\alpha w_\alpha,\\
+ \lambda_{j,\alpha}&=2^{16}n_\alpha^2
+ \big[w_\alpha+B_j a_\alpha+
+         \theta^{-1}(\beta_{j,\alpha}+B_j\gamma_{j,\alpha})\big].
+\end{align*}
+For each $\alpha$ all $B_j$ moving links remain, at changed prices.
+There is one new output in place of $B_j$ old ones. Thus
+\begin{align*}
+ W_j&=B_j W_{j-1}+
+ \sum_\alpha\big[B_j(\gamma_{j,\alpha}-a_\alpha)
+    +\lambda_{j,\alpha}t_{j,\alpha}+\beta_{j,\alpha}-w_\alpha\big],\\
+ l_j&=B_j l_{j-1}+\sum_\alpha(r_{j,\alpha}+1-B_j),\\
+ s_j&=B_j s_{j-1}+\sum_\alpha s_{j,\alpha}.
+\end{align*}
+The equality test is never appended a second time.
+The $-B_j$ in the middle equation is indispensable to the exact
+count. Each old output projection is used only as a query in
+forming the next layer.
+
+\subsection{Checking the envelopes together}
+
+In this calculation $W_{\rm aff}$ counts the prices before the
+first private guard on affected rows only. The base graph pays
+for its banks and motion under
+$W_{\rm soft}\le B_1m^{5000}u$ and
+$W_{\rm aff}\le B_1 t m^{6000}/L$. With $n_\alpha\le m^3$ and
+$Z_\alpha\le m^4$, at most $512$ simultaneous first guards cost
+at most $m^{2048}$ in reciprocal probability. For a private
+addition tree $t_\alpha\le\Lambda m^4B_1^2$. Apart from the twice
+original movement allowance, the excess cost divided by $B_1th$
+is at most
+\[
+ \frac{\Lambda m^{2100} B_1^2(W_{\rm soft}+W_{\rm aff})}{B_1th}
+ \ \le\ \Lambda\left(\frac{m^{-12900}}{L}+m^{-11900}\right).
+\]
+The two extra uniform charges, from raising the singles and the
+movement-independent part of the equality tests, each cost at most
+$B_1t$. The movement-dependent part costs a factor below $2^{25}$
+including the changed motion itself. Hence
+$W_1\le C^{120}\Lambda B_1th$.
+
+Put $A_j=\sum_\alpha(\lambda_{j,\alpha}+\beta_{j,\alpha})$.
+Section~\ref{sec:recursive} gives $A_1\le m^{8100}P_1 t/L$
+and $A_j\le m^{20}B_j A_{j-1}$. This is precisely where it matters
+that the entire circuitry of the preceding layer has only one
+charged moving link per index. The additional price beyond the
+$B_j$ old lists in units $P_jth$ is bounded by
+\[
+ \Lambda m^{8110+20v}B_j^2/L
+ \le\Lambda m^{8110+20v-20000v}\le\Lambda/m^2.
+\]
+Thus the recursion permits $W_v\le C^{130}\Lambda P_v th$.
+Although $v$ is fixed, the argument also uses the public branch
+guard $m\ge(v+1)^8$.
+
+The exponent, total floor and price have to hold at that same
+guard. The unconditioned product trials give the first tail
+exponent at least $\sqrt L/m^{20001}$ and the later multiplicative
+factors at least $\sqrt L/m^{30000v}$. Since $v/2=p+1/2$ and
+$n\le\ell L$, the exponent divided by $n^p$ is at least
+\[
+ \frac{\sqrt L}{m^{30000v^2+v}}\ge 2^{203m}.
+\]
+The NO loss, in units $T_v$, is at most $v m^{-1000}\le\eta/8$
+after the base. The all-input trial costs less than
+$(5/2)\exp(1/4)T_v<4T_v$. None of the NO inequalities uses a
+probability bound for arbitrary states.
+
+\subsection{Final precision and universal comparisons}
+
+Scale once by $\gamma=L^2h/(P_v tS)$. Then $\gamma T_v=1/S$ and
+$\gamma W_v\le C^{130}\Lambda S\le W_0$.
+Append exactly one new pin at price $W_0-\gamma W_v$, followed by
+one common realification rail. The weighted physical output on
+this branch has $l_v+1$ occurrences on $s_v+2$ qubits. Every
+entry of each real table can be computed at norm tolerance
+$\varepsilon=\eta 2^{-n^p}/(1024Q)$ by using entry tolerance
+$\varepsilon$ divided by the local matrix dimension and symmetric
+rounding. Correct the table as in Section~\ref{sec:calibration}.
+The normalized error is at most $2\varepsilon$, regardless of the
+number of tables. In units $1/Q$ the three resulting estimates are
+\begin{align*}
+ \YES &: \quad
+   \frac{\eta 2^{-n^p}}{1024}+\frac{2\eta 2^{-n^p}}{1024}
+        \le \frac{\eta 2^{-n^p}}{64},\\
+ \NO &: \quad \frac{5\eta}{8}-\frac{2\eta 2^{-n^p}}{1024}
+        \ge\frac{\eta}{2},\\
+ \text{all inputs} &: \quad 4+\frac{2\eta 2^{-n^p}}{1024}\le5.
+\end{align*}
+The all-input bound concerns a trial. The NO bound is an operator
+inequality. The separate unit representation has price sum $l_v+1$
+and unchanged site count. Each bucket combines at most two tables
+on the union of their supports. It represents exactly the already
+corrected mean.
+
+For explicit complexity, $t\le L^2$, the number of switches is below
+$2t$ per graph, and the description of each switch uses only polynomially
+many items. In particular $d$ is fixed and the enumeration of
+$d^j$ words for $j\le ds=O_d(1+\log\log(n+4))$ is polynomial, even
+though the constants are large. All layer widths are in the range
+used for $\Lambda$. The bank and stage procedures are polynomial in
+that range. Each aggregate computation uses polynomially many
+bounded-arity actions. At fixed $p$ there are $P_v\le n^v$ copies and
+only $v$ levels of rational arithmetic on polynomially many input
+values at each level. Products of denominators use the sum of the bit
+lengths of the factors. The table precision costs $O(n^p+\log(n+2))$
+bits plus fixed constants. The local matrix dimension, including
+the optional allocation, is a constant independent of $N$.
+These facts give polynomial time in original addressed length, with
+no right to substitute a length-dependent $p$.

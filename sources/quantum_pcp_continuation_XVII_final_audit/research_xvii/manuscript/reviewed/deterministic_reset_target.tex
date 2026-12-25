@@ -1,0 +1,110 @@
+\section{The improved deterministic reset target}
+Here $a_c=1-\exp[-(1-\mu^2)/2]$ is the constant in Theorem~\ref{xvii-review-linear-theorem}.
+\begin{theorem}[Fixed-parameter two-layer reset criterion]
+\label{xvii-rand-deterministic-reset}
+Fix a regular expander family with absolute spectral bound $\mu<1$,
+and fix the desired output locality $k_0$. Suppose that for every
+instance arising in an iteration, a uniform reset of the amplified
+instance returns a balanced two-layer Hamiltonian of $k_0$-local
+positive contractions. Its effective NO loss and YES multiplier are
+constants $L_t\ge1$ and $E_t>0$ for each fixed $t$:
+\[
+ E_0(\mathcal R_t(K))\ge E_0(K)/L_t,
+ \qquad E_0(\mathcal R_t(K))\le E_tE_0(K).
+\]
+Assume either that the complete explicit description grows by a fixed
+factor per cycle, or that the number of output objects grows by a
+fixed factor and all coefficient bit lengths are bounded by one
+globally chosen $O(\log N)$ precision budget, where $N$ is the initial
+description size. The reset must accept the actual amplified local
+term representation, restore the two commuting layers, and support
+the stated precision implementation. Require the expander graphs at
+every layer size to be deterministically constructible in polynomial
+time. Each reset must run in deterministic polynomial time in the
+complete amplified-instance bit description and requested precision
+bits, with a fixed exponent; the output uses a fixed local site
+dimension.
+
+If
+\begin{equation}
+ L_t< A_t^{(2)}:=\frac{a_ct}{4},
+ \label{xvii-rand-det-budget}
+\end{equation}
+then an ordinary QMA-hard starting family with exponentially small
+positive YES energy and inverse-polynomial NO energy yields a
+deterministic polynomial-time constant-gap reduction at fixed locality.
+The theorem is conditional on that reset; none is established here
+for the hard family.
+\end{theorem}
+\begin{proof}
+Alias flattening, if needed, changes locality from $k_0$ to at most
+$2k_0$ without changing energy. Its constant support factor must be
+included in the reset's promised input locality, at most $2tk_0$.
+Theorem~\ref{xvii-review-linear-theorem} and the reset give
+\[
+ b_{j+1}\ge\min\{C_t,G_tb_j\},\qquad
+ a_{j+1}\le F_ta_j,
+\]
+where $C_t=1/(4L_t)$, $G_t=A_t^{(2)}/L_t>1$, and $F_t=tE_t$.
+If $b_0<C_t$, take $R=\lceil\log(C_t/b_0)/\log G_t\rceil=O(\log N)$;
+otherwise take $R=0$. After these cycles,
+the certified NO threshold is at least $C_t$. The product $F_t^R$
+is polynomial, so the starting completeness can be chosen small
+enough to leave a constant final separation. Constant per-cycle
+object growth gives polynomially many terms and qubits; the global
+coefficient precision bound keeps the total bit size polynomial.
+Each graph and reset construction has a fixed polynomial runtime
+in that complete intermediate description. Summing these runtimes
+over $O(\log N)$ cycles gives polynomial total runtime.
+\end{proof}
+
+\paragraph{Algorithmic premise clarified in the final audit.}
+The earlier working formulation stated output-size and precision
+bounds but left polynomial runtime implicit in the word \emph{uniform}.
+Uniform computability and small output alone do not imply an
+efficient reduction. The theorem above includes deterministic
+polynomial graph construction and reset runtime as explicit
+hypotheses. No reset satisfying the complete contract is supplied.
+
+Layer balancing can be folded into $L_t,E_t$: a reset output
+$G=w_XG_X+w_ZG_Z$ changes to $(G_X+G_Z)/2$, losing at most a factor
+two in NO energy and at most $1/(2\min w_W)$ in the YES bound.
+For fixed $t$, a positive size-independent lower bound on the restored
+layer weights gives an admissible constant completeness multiplier.
+
+In particular, if a raw degree-independent reset has loss at most
+$C K^\alpha$, with $0\le\alpha<1$ and actual input locality
+$K\le2k_0t$, then, even allowing the factor-two balancing loss,
+\eqref{xvii-rand-det-budget} holds for sufficiently large fixed $t$:
+\[
+ 2C(2k_0t)^\alpha<a_ct/4.
+\]
+The former general-layer certificate required sub-square-root loss;
+this specialized two-layer certificate permits sublinear loss. The
+improvement does not supply the reset itself. If the loss also depends
+on raw degree, the walk's factor $d^{t-1}$ and any alias-induced
+incidence growth must still be charged.
+
+\paragraph{A sufficient precision budget.}
+Suppose the full cycle has additive threshold error at most $\delta$.
+Set $M_t=\max\{1,F_t,G_t\}$ and choose
+\[
+ a_0\le\frac{C_t}{16M_t^R},\qquad
+ \delta\le\frac{C_t}{16(R+1)M_t^R}.
+\]
+The accumulated error in either scalar recurrence is at most $C_t/16$.
+Thus the final YES energy is at most $C_t/8$ and the final NO bound
+is at least $15C_t/16$. Inverse-polynomial accuracy suffices. Alias
+weight rounding with a common dyadic denominator and basis-diagonal
+rounding of dual-basis contractions provide structure-preserving
+ways to realize such errors. The reset's own approximation guarantee
+is still a separate premise.
+
+The deterministic iteration has $O(\log N)$ cycles. An uncontrolled
+polylogarithmic multiplicative output-size factor in every cycle can
+therefore make the total superpolynomial; it is not automatically
+harmless. The global precision/object-count formulation above avoids
+charging the same coefficient-length factor as new combinatorial
+growth at every round. By contrast, the randomized shrinking-exponent
+bootstrap has only $O(\log\log N)$ cycles and tolerates the broader
+size bound stated in its separate theorem.

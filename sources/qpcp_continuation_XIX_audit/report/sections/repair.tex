@@ -1,0 +1,459 @@
+\section{From local repairs to ordinary spectral soundness}
+\label{sec:repair}
+
+\status{The abstract repair theorem, its matching-filter realization, the
+normalized promise bounds, and the Clifford specialization passed independent
+internal review. The application to the full grouped amplification construction
+remains separate work.}
+
+The central distinction is between an assertion about a decoded state and an
+inequality valid on every physical state. The latter must also control coherent
+superpositions of different fault patterns. This section gives such an
+inequality under explicit local repair hypotheses. It then specifies a genuine
+source-sensitive realization and records why that realization does not amplify
+the source promise.
+
+\subsection{Exact retractions and an all-state comparison}
+
+Let $q_1,\ldots,q_m$ be local orthogonal projectors with a nonzero common kernel
+$\mathcal Q$. Write $P_i=I-q_i$ and
+\[
+ K=\frac1m\sum_{i=1}^m q_i.
+\]
+A local channel $\mathcal R_i$ is an \emph{exact retraction} if it maps every
+state into $\im P_i$ and fixes every state already supported there. The fixing
+condition includes correlations with untouched registers. This is stronger
+than merely preparing the correct marginal on the support of $q_i$.
+
+\begin{lemma}[The projector Kraus operator is automatic]
+Every exact retraction has a Kraus representation
+\[
+ K_0=P_i,\qquad K_\alpha=P_iK_\alpha q_i\quad(\alpha>0).
+\]
+In particular,
+\[
+ \mathcal R_i(\rho)=P_i\rho P_i+\Lambda_i(q_i\rho q_i),
+\]
+where $\Lambda_i$ is completely positive and preserves trace on the rejected
+input subspace.
+\end{lemma}
+
+\begin{proof}
+For a Stinespring isometry $V$, purity of the unchanged output of an accepted
+vector forces $V\psi=\psi\otimes e_\psi$. Applying the same property to all
+superpositions of accepted vectors makes $e_\psi$ one common environment
+vector $e$. Isometry then puts the image of the orthogonal input subspace in
+$\im P_i\otimes e^\perp$. Taking matrix elements in an environment basis
+beginning with $e$ gives the stated Kraus operators. The same representation
+acts identically on arbitrary external references.
+\end{proof}
+
+Suppose a graph of maximum degree $D$ contains every pair of overlapping repair
+supports. Nonneighboring repairs leave $q_j$ fixed. On each directed neighboring
+pair assume the finite-patch operator inequality
+\begin{equation}
+ \mathcal R_i^*(q_j)-q_j\preceq\epsilon(q_i+q_j),
+ \qquad a=1-2D\epsilon>0.
+ \label{eq:repair-influence}
+\end{equation}
+Let the actual emitted readout be
+\[
+ B=\sum_b\pi_bB_b,\qquad 0\preceq B_b\preceq I,
+ \quad\pi_b\ge0,\quad\sum_b\pi_b=1.
+\]
+Its incident mass at repair $i$ is
+\[
+ \beta_i=\sum_{b:\,\supp B_b\cap\supp\mathcal R_i\ne\varnothing}\pi_b.
+\]
+Assume $\beta_i\le L/m$ and $P_{\mathcal Q}BP_{\mathcal Q}\succeq
+bP_{\mathcal Q}$. The incidence assumption concerns the physical effects,
+including their record controls, and their actual normalized masses.
+
+\begin{theorem}[Ordinary readout comparison]
+Under these hypotheses, for every physical density matrix, including states
+entangled with an untouched reference,
+\begin{equation}
+ \Tr(B\rho)\ge b-C\sqrt{\Tr(K\rho)},
+ \qquad C=\frac{2\sqrt2 L}{a}.
+ \label{eq:repair-comparison}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Set $\mathcal R=m^{-1}\sum_i\mathcal R_i$. Each own check is erased, each
+nonneighbor is unchanged, and every neighboring term is counted at most $D$
+times in each of the two contributions in \eqref{eq:repair-influence}. Thus
+\[
+ \mathcal R^*(K)\preceq(1-a/m)K.
+\]
+For $p_i=\Tr(q_i\rho)$, the Kraus operator $P_i$ contributes
+$(1-p_i)^2$ to entanglement fidelity. The half trace distance between $\rho$
+and $\mathcal R_i(\rho)$ is at most
+$\sqrt{2p_i-p_i^2}\le\sqrt{2p_i}$. Disjoint readout terms are unchanged, so
+with $x=\Tr(K\rho)$,
+\[
+ \abs{\Tr B(\mathcal R(\rho)-\rho)}
+ \le\frac1m\sum_i\beta_i\sqrt{2p_i}
+ \le\frac{\sqrt2L}{m}\sqrt{x}.
+\]
+Along $\rho_t=\mathcal R^t(\rho)$, the energy is at most
+$(1-a/m)^t x$. The total change of readout is therefore bounded by
+\[
+ \frac{\sqrt2L/m}{1-\sqrt{1-a/m}}\sqrt{x}
+ \le\frac{2\sqrt2L}{a}\sqrt{x}.
+\]
+The readout expectations converge absolutely. Finite-dimensional compactness
+provides a subsequential state limit; every such limit has zero $K$-energy and
+lies in $\mathcal Q$. Its readout is at least $b$, proving the claim. No
+size-independent spectral gap for $K$ and no convergence assertion for the full
+state sequence were used.
+\end{proof}
+
+\subsection{Actual normalized promises: a quadratic bound}
+
+Suppose a YES instance has an accepted state with readout at most $a_0$, while
+a NO instance has readout at least $b_0$ on all of $\mathcal Q$. Put
+$\delta=b_0-a_0>0$. For $C>0$, emit
+\begin{equation}
+ H=\theta K+(1-\theta)B,
+ \qquad\theta=\frac{C^2}{C^2+2\delta}.
+ \label{eq:repair-mix}
+\end{equation}
+The actual masses are $\theta/m$ for each parent check and
+$(1-\theta)\pi_b$ for each readout term. They sum to one.
+
+\begin{corollary}[Normalized promise transfer]
+The YES and NO thresholds can respectively be taken as
+\[
+ A=\frac{2\delta a_0}{C^2+2\delta},
+ \qquad B_{\mathrm{thr}}=\frac{\delta(a_0+b_0)}{C^2+2\delta}.
+\]
+Consequently the certified gap is
+\begin{equation}
+ B_{\mathrm{thr}}-A=\frac{\delta^2}{C^2+2\delta}.
+ \label{eq:repair-quadratic-gap}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+For a NO state, writing $x=\Tr(K\rho)$ and completing the square in
+$\sqrt{x}$ gives
+\[
+ \theta x+(1-\theta)\Tr(B\rho)
+ \ge(1-\theta)b_0-
+       \frac{(1-\theta)^2C^2}{4\theta}.
+\]
+Substitution proves the NO threshold. The accepted YES witness has $K$-energy
+zero. All statements are uniform over the full physical state space.
+\end{proof}
+
+This improves the cubic promise estimate in the initial repair packet. It is
+still a loss of a small source gap, not an amplification. A fixed on-kernel
+promise gives a fixed ordinary promise only when $C$ is also fixed. A single
+constant-mass output term can instead give $L=\Theta(m)$. If $C=0$, use $H=B$
+directly. Rational upper bounds for constants and rational approximations to
+the masses can be emitted with their total operator error subtracted from the
+promise. Optimizing only this square-completion estimate gives
+$t=(1-\theta)/\theta=\sqrt{1+4\delta/C^2}-1$ and gap $C^2t^2/4$; the rational
+form above is sufficient and simpler.
+
+\subsection{A readout-specific refinement}
+
+Set $\alpha_i=\norm{P_iBq_i}$. The projector Kraus form gives the exact cross
+blocks of $\mathcal R_i^*(B)-B$ as $-P_iBq_i$ and its adjoint. The incident
+readout and its repaired version both lie between $0$ and $\beta_iI$ on the
+rejected input block. Hence
+\[
+ \abs{\Tr B(\mathcal R_i(\rho)-\rho)}
+ \le2\alpha_i\sqrt{p_i(1-p_i)}+\beta_ip_i.
+\]
+If $\alpha_i\le L_0/m$ and $\beta_i\le L_1/m$, the same geometric sum yields
+\begin{equation}
+ \Tr(B\rho)\ge b-\frac{4L_0}{a}\sqrt{x}-\frac{L_1}{a}x.
+ \label{eq:repair-observable}
+\end{equation}
+In particular, if the full physical observable $B$ commutes with every $P_i$,
+then $L_0=0$. With $D_B=L_1/a$, the normalized choice
+\[
+ H=\frac{D_BK+B}{D_B+1}
+\]
+has thresholds $a_0/(D_B+1)$ and $b_0/(D_B+1)$ and preserves the source gap
+up to a constant factor when $D_B$ is constant. On-code commutation alone is
+insufficient. Local indistinguishability can also make every local readout
+scalar on the code, leaving no source promise to transfer.
+
+\subsection{A finite-patch realization with matching filters}
+
+Partition the raw registers into disjoint checked blocks, each with a pure
+resource projector $C_i=\ket{c_i}\bra{c_i}$, and optional free inputs. Join pins
+by a matching of positive filters
+\[
+ Q_e=\Phi_e+z(I-\Phi_e),\qquad0<z\le1.
+\]
+Here $\Phi_e$ is the appropriate maximally entangled rank-one projector; in the
+concrete qubit circuit realization it is a Bell projector. Let $T=\prod_eQ_e$.
+For block $i$, let $T_i$ contain its incident filters and define
+\[
+ P_i=\Pi_{T_i\im C_i}=\Pi_{T\im C_i},\qquad q_i=I-P_i.
+\]
+Suppose each block meets at most $r$ filters and at most $D$ other checked
+blocks. The common acceptance space is exactly
+\begin{equation}
+ \bigcap_i\im P_i=T\left(\bigcap_i\im C_i\right).
+ \label{eq:common-filter-image}
+\end{equation}
+The same invertible $T$ for every block is essential here.
+
+A positive filter with spectrum in $[\lambda_-,\lambda_+]$ displaces a
+subspace projector by at most $(\lambda_+-\lambda_-)/(\lambda_++\lambda_-)$.
+Thus
+\[
+ \norm{P_i-C_i}\le s=\frac{1-z^r}{1+z^r}.
+\]
+The canonical direct-rotation unitary $W_i$ maps $C_i$ to $P_i$, acts on the
+completed physical support of that block, and satisfies
+\[
+ \norm{W_i-I}\le u=\sqrt{2-2\sqrt{1-s^2}}\le\sqrt2s.
+\]
+Conjugate the raw reset to $\ket{c_i}$ by $W_i$ to obtain $\mathcal R_i$.
+It is an exact retraction. Matching is what makes completed supports of
+nonneighboring checked blocks disjoint, even if they touch different pins of
+the same third block.
+
+The conjugated channel differs from the raw channel in induced operator norm
+by at most $4u$. Since the raw reset fixes all other raw projectors,
+\[
+ \norm{\mathcal R_i^*(q_j)-q_j}\le4u+2s.
+\]
+This difference annihilates the pair's exact common kernel: accepted vectors
+are fixed, and positivity makes zero expectation imply annihilation. The raw
+pair sum has spectrum in $\{0,1,2\}$. Its perturbation has norm at most $2s$;
+\eqref{eq:common-filter-image} preserves the zero-eigenvalue multiplicity.
+Ordered-eigenvalue perturbation therefore gives, for $2s<1$,
+\[
+ q_i+q_j\succeq(1-2s)(I-P_{ij}).
+\]
+Combining these facts proves \eqref{eq:repair-influence} with
+\begin{equation}
+ \epsilon=\frac{4u+2s}{1-2s}.
+ \label{eq:weak-filter-epsilon}
+\end{equation}
+A simple sufficient condition for positive drift is
+\[
+ s<\frac1{2+2D(4\sqrt2+2)}.
+\]
+This is a dimension-independent finite-patch estimate. Constant qubit locality
+still requires constant raw block size and a constant number of incident pins.
+A growing grouped register cannot be treated as one constant-size qubit site.
+
+\subsection{Specified inverse-filter effects}
+
+The comparison also covers the explicitly normalized congruence effects
+\[
+ \Lambda_i=z^{r_i}T_i^{-1},\qquad
+ h_i=\Lambda_i(I-C_i)\Lambda_i,\qquad r_i\le r.
+\]
+They are positive contractions with kernel $\im P_i$. Their nonzero eigenvalues
+are those of $(I-C_i)\Lambda_i^2(I-C_i)$ on the raw rejected space, and lie in
+$[z^{2r_i},1]$. Hence
+\[
+ z^{2r}q_i\preceq h_i\preceq q_i.
+\]
+For the actual parent $K_h=m^{-1}\sum_ih_i$, replace $C$ in
+\eqref{eq:repair-comparison}--\eqref{eq:repair-quadratic-gap} by $C/z^r$.
+The mass of every parent effect remains $1/m$. Other inverse-filter conventions
+require their own eigenvalue and mass calculation.
+
+\subsection{An actual source-sensitive readout}
+
+Start with a normalized bounded-degree source Hamiltonian
+$H_{\mathrm{src}}=M^{-1}\sum_jh_j$ on $n$ active witness qubits, with
+$0\preceq h_j\preceq I$, fixed locality, and $M=\Theta(n)$. Choose a fixed-depth
+bounded-arity circuit $U$, using disjoint gate Choi resources, free input pins,
+and matching Bell filters. Retain all Bell outcomes as quantum record
+registers. The number of raw checks and physical qubits is $\Theta(n)$.
+
+In Bell-record coordinates, the normalized honest isometry is exactly
+\begin{equation}
+ J_z\ket\psi=
+ \sum_f\frac{z^{|f|}}{(1+3z^2)^{L_s/2}}\ket f\,U_f\ket\psi.
+ \label{eq:retained-isometry}
+\end{equation}
+Here $L_s$ is the number of single-qubit splices, $|f|$ counts their nonidentity
+Bell labels, and $U_f$ is the ordered branch circuit including the associated
+Pauli insertions and their actual phases. Every unfiltered branch has
+amplitude $2^{-L_s}$ times a unitary. Orthogonal records therefore make the
+pre-normalization squared norm the input-independent number
+$4^{-L_s}(1+3z^2)^{L_s}$. This proves \eqref{eq:retained-isometry} for arbitrary
+input-reference states without branchwise postselection.
+
+Define
+\[
+ V_{\mathrm{dec}}=\sum_f\ket f\bra f\otimes U_f^\dagger,
+ \qquad V_{\mathrm{phys}}=V_{\mathrm{dec}}W_{\mathrm{Bell}},
+\]
+where $W_{\mathrm{Bell}}$ changes the original physical record pairs into their
+Bell-coordinate basis. Reversing gate layers and their recorded Pauli layers
+implements $V_{\mathrm{dec}}$ in bounded depth when the source circuit depth is
+fixed. The physical readout effects are
+\begin{equation}
+ B_j=V_{\mathrm{phys}}^\dagger(I_{\mathrm{rec}}\otimes h_j)
+          V_{\mathrm{phys}},\qquad B=\frac1M\sum_jB_j.
+ \label{eq:physical-readout}
+\end{equation}
+They are positive contractions and have exactly the displayed mass. Their
+compression to the honest space is $H_{\mathrm{src}}$. The Bell-coordinate
+change must be included when bounding physical support.
+
+Constant-depth lightcones give constant readout locality and bounded
+incidence. For example, if a repair support has $q_P$ pins, each decoder cone
+reaches at most $\ell_0$ source qubits, and source degree is $d_{\mathrm{src}}$,
+then
+\[
+ \beta_i\le\frac{q_P\ell_0d_{\mathrm{src}}}{M},\qquad
+ L=\frac mM q_P\ell_0d_{\mathrm{src}}
+\]
+is valid. The hypotheses $m=\Theta(n)$ and $M=\Theta(n)$ keep $L$ bounded.
+This gives a genuine ordinary-energy embedding in the weak-filter regime. It
+retains an inverse-polynomial source promise with the quadratic loss above.
+Increasing the circuit depth can increase the physical readout support; calling
+record correction classical postprocessing does not make its quantum pullback
+local.
+
+\subsection{Exact separation for Clifford circuits}
+
+There is a stronger, fully algebraic result when the chosen circuit consists
+of Clifford gates. It applies for every positive filter strength, even when the
+weak-filter repair inequality is unavailable.
+
+\begin{theorem}[Clifford record--source separation]
+For the retained-record construction above with Clifford gate resources,
+either the projector parent or the specified congruence parent obeys
+\begin{equation}
+ V_{\mathrm{phys}}HV_{\mathrm{phys}}^\dagger
+ =\theta K_{\mathrm{rec}}\otimes I
+    +(1-\theta)I\otimes H_{\mathrm{src}}.
+ \label{eq:clifford-factorization}
+\end{equation}
+Consequently
+\begin{equation}
+ E_0(H)=(1-\theta)E_0(H_{\mathrm{src}}).
+ \label{eq:clifford-source-energy}
+\end{equation}
+The algebraic identity holds at arbitrary depth. Constant physical locality
+of \eqref{eq:physical-readout} still requires a separately bounded lightcone,
+as supplied here by fixed depth.
+\end{theorem}
+
+\begin{proof}
+The Bell-coordinate change, inverse Clifford layers, and record-controlled
+Paulis make $V_{\mathrm{phys}}$ a Clifford unitary. At $z=1$, it maps the entire
+raw accepted space to
+$\ket+^{\otimes 2L_s}\otimes\mathcal H_{\mathrm{free}}$. Every raw Choi
+stabilizer, after conjugation, stabilizes this space for every free logical
+input. Such a Pauli has identity on the logical factor and only $X$ or identity
+on the record factor, with its positive stabilizer sign. Thus every conjugated
+raw acceptance projector acts on records alone.
+
+Every physical filter becomes diagonal in the Bell records. The subsequent
+controlled inverse is block diagonal in those same records and commutes with
+their diagonal filters. Every $T_i$ therefore also acts on records alone after
+conjugation. Taking image projectors, or forming the specified inverse-filter
+congruences, preserves this property. The readout in
+\eqref{eq:physical-readout} acts on the logical factor alone. This proves
+\eqref{eq:clifford-factorization}. The record parent is positive and has a
+nonzero zero-energy space, so its tensor-sum ground energy is
+\eqref{eq:clifford-source-energy}.
+\end{proof}
+
+This is exact promise preservation by a physical decoration of the source.
+It does not amplify its promise. An independent exact five-qubit calculation
+with Clifford $H,S$ gates and $z=2/3$ verifies the factorization. A corresponding
+non-Clifford $T,H$ control has a nonzero record--logical commutator entry $i/4$;
+the theorem is not extended to arbitrary gate resources.
+
+\subsection{A precise limit of single-check repair estimates}
+
+On a nontrivial two-projector Jordan block, write
+\[
+ q_i=\ket1\bra1,\qquad q_j=\ket v\bra v,
+ \qquad v=c\ket1+\sqrt{1-c^2}\ket0,\quad0<c<1.
+\]
+For every exact retraction, the automatic projector Kraus operator implies
+$\mathcal R_i^*(q_j)\succeq P_iq_jP_i$. If a pairwise bound
+\[
+ \mathcal R_i^*(q_j)-q_j\preceq\alpha q_i+\beta q_j
+\]
+holds, positivity after compression to this block requires
+\[
+ \begin{pmatrix}
+ \alpha+(\beta+1)c^2&(\beta+1)c\sqrt{1-c^2}\\
+ (\beta+1)c\sqrt{1-c^2}&\beta(1-c^2)
+ \end{pmatrix}\succeq0.
+\]
+Its determinant gives
+\begin{equation}
+ \alpha\beta\ge c^2(\beta+1),\qquad
+ \alpha+\beta\ge c^2+2c.
+ \label{eq:jordan-repair-limit}
+\end{equation}
+This necessary condition remains valid if other Kraus operators move the input
+out of the Jordan block.
+
+On a degree-two wire, this pairwise drift argument requires
+$\alpha+\beta<1/2$, so necessarily $c<\sqrt{3/2}-1$. The symmetric bound
+$\alpha=\beta=\epsilon<1/4$ requires $c<1/\sqrt{20}$. For the baseline identity
+wire, the exact bulk overlap is
+\[
+ c_{\mathrm{bulk}}(z)=
+ \frac{(1-z^2)(1+3z^2)}{2(1+z^2)(1+3z^4)}.
+\]
+For $0<z\le1/\sqrt3$, it is at least $3/8$: after clearing the positive
+denominator, the relevant numerator factors as
+$(1-3t)(3t^2+8t+1)$ with $t=z^2$. Both necessary thresholds are violated.
+Thus this exact single-check, pairwise positive-drift method cannot reach that
+strong-filter regime. The conclusion is about the method. It does not prove
+absence of a spectral gap, rule out overlapping block repairs, or rule out
+cancellations when neighbor influences are summed globally.
+
+\subsection{A free-input boundary of the weak-filter realization}
+
+Fix a raw free input qubit $a$. Matching gives it at most one incident positive
+filter $Q_a$. Absorb all other filters into a subspace $S_{\mathrm{rest}}$ on
+the remaining registers. The exact accepted space has the form
+\[
+ S=Q_a(\mathcal H_a\otimes S_{\mathrm{rest}}).
+\]
+Set $P_0=I_a\otimes P_{\mathrm{rest}}$ and $P=\Pi_S$. The positive-filter
+angle bound gives
+\[
+ \norm{P-P_0}\le s_a=\frac{1-z}{1+z},\qquad
+ \norm{W-I}\le u_a=\sqrt{2-2\sqrt{1-s_a^2}}
+\]
+for a direct rotation $W$. This auxiliary rotation need not be local. Apply it
+to $\ket0_a\otimes\ket\xi$ and $\ket1_a\otimes\ket\xi$ for the same normalized
+$\xi\in S_{\mathrm{rest}}$. The resulting accepted vectors have physical
+$Z_a$ expectations differing by at least $2-4u_a$.
+
+If $u_a<1/2$, equivalently
+\[
+ z>\frac{8-\sqrt{15}}{8+\sqrt{15}},
+\]
+then $PZ_aP$ is nonscalar. The accepted space has quantum error-detection
+distance one, regardless of the size of the rest of the network. This condition
+holds in the sufficiently weak interacting-filter realization above; it must
+be retained separately when the overlap graph has degree zero. The conclusion
+explains why logical information can remain locally accessible in this
+particular construction. It does not establish classical simulability or
+exclude a different resource architecture.
+
+\subsection{What this route still requires}
+
+The accepted results give an ordinary all-state comparison, explicit finite
+repair inequalities, a local source-sensitive example, and correct normalized
+promise accounting. They do not supply a constant-locality readout for an
+arbitrarily deep amplified computation. The actual grouped code filters and
+overlapping gate/history checks in the recent combinatorial construction
+require their own analysis; substituting independent single-wire filters
+changes that problem. The continuing grouped-patch work is recorded separately
+in the final synthesis and evidence ledger.

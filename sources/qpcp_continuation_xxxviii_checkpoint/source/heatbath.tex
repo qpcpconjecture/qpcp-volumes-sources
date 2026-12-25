@@ -1,0 +1,407 @@
+\chapterx{Coherent schedule repair}{A coherent reset on part of the schedule}
+\label{sec:heatbath}
+
+The price calculation needs to repair some programs while leaving
+others available to an arbitrary input state. Two neighboring programs
+can compete for the same datum. An update at one of them must respect
+the possible clock positions at the other. The useful quantitative
+fact is that the conditional schedule projections of adjacent programs
+have small overlap \emph{after} their common range is removed. This
+controls the error accumulated over a sequence of local updates.
+
+\boxnote{\textbf{Domain of C803.}
+Both native clocks of each home in a specified set $U$ have already
+been put in their C656 tick spaces. Within that compression all
+schedules, including those violating conflict cuts, and all work
+inputs are allowed. The passage from arbitrary physical clocks to
+this domain has a cost. C805 pays it on the actual list.}
+
+\subsection{The local coordinates}
+
+We use the promoted-input application of XXXV, C662, \S\S1--3.
+A \emph{home} is a program with its own two clocks. Every originally
+initialized input has become a provisional data bit, with a separate
+program to test its initial value. The work map also retains the
+unrestricted private wires of C661, \S2. Count these dirty work
+locations among the provisional data throughout, including when
+computing the support of an arbitrary observable.
+
+Join homes that share a declared datum. Write $N[T]$ for a closed
+neighborhood, and choose any set $S$ of homes to repair and any
+$U\supseteq N[S]$. Unless specified otherwise take neighborhoods below
+in the graph induced on $U$. Retain all original tick positions,
+including every crossing assigned to a neighbor outside $U$. Edges
+leaving $U$ are omitted only in defining the local coordinates and
+their conditional projections. Any physical tests at the exterior
+remain to be accounted for.
+
+Let $D$ bound closed neighborhood sizes and $B\ge2$ bound the active
+squared history norms $B_f$ and the size parameters in C657. Write
+$R$ here for the padding length in C654, \S1. It is unrelated to the
+number of replicas in the OR sampler. Put
+\[
+ R=16D(2D+B)(B+D)^3,\qquad
+ r=\frac{2D+B}{2R}=\frac1{32D(B+D)^3},\qquad n_s=R+D+2 .
+\]
+Home $f$ has $R$ unrestricted padding positions, $d_f$ further
+inactive positions reached across its assigned cuts, and one active
+status containing all first-clock ticks of the computation. Here
+$d_f$ is its original open degree. An incident cut is reached at its
+assigned crossing and remains reached at all later positions. A
+pair is violated if both homes have reached the two corresponding
+cuts. A home is \emph{clear} if it belongs to no violated pair
+of the induced graph.
+
+As in C650, \S2, resolve the compressed clocks at $f$ as a direct sum
+of spaces $\mathcal H_{f,x}$ indexed by this first-clock status $x$.
+Each summand contains the entire second clock. The active summand
+also contains the quantum coordinate within the active first-clock
+interval. We refer to the remaining coordinates within a summand as
+the local auxiliary register. Its dimension can depend on $x$.
+
+At every inactive status change the auxiliary basis so that the
+uniform pair of second-clock positions $1,2$ is a distinguished vector
+$\ket{0_{f,x}}$. When a home is active and clear, undo its normalized
+work history by a fixed unitary completion. This sends the history on
+any input $v$ to $\ket{0_{f,x}}v$. The work history, its unchanged
+initial pair and its endpoint multiplier are given by C642, \S4
+and C657, \S\S1--2. The completion acts on the entire summand, including
+the complement of the history. Use the identity on an active home
+that is not clear.
+
+Let $W$ be this decoding unitary. It preserves the status sectors.
+All its controlled home operations commute. Indeed two adjacent homes
+cannot both be active and clear, and two nonneighbors have disjoint
+work operands. A shared control then reads only a status sector that
+both operations preserve. Discarding the status and auxiliary registers
+after $W$ gives the corresponding schedule decoder. Here we retain
+these registers coherently.
+
+\notehead{Support after decoding}
+For a physical effect $X$, compress the native clocks of $U$ and
+conjugate by $W$. Let $T_0$ be its originally touched clock homes in
+$U$, and $T_1$ the homes of $U$ sharing a provisional datum with its
+support. Only the controlled gates meeting the original effect need
+be retained, by commutation. Their centers lie in $N[T_0]\cup T_1$.
+Thus the status and auxiliary part of the decoded support is contained in
+\[
+                         T_X=N\big[N[T_0]\cup T_1\big].
+\]
+An exterior row using a shared datum is included by this rule.
+For the printed physical rows on the fixed final graph of C664,
+\S4, the resulting supports have bounded size and bounded incidence. The latter uses both the graph
+degree and the fixed counts of physical accesses per home.
+
+\subsection{Conditional projections and the reset theorem}
+
+At fixed other statuses $z$, write $\mathcal I_f(z)$ for the statuses
+at $f$ that violate none of its incident cuts. It is an initial segment
+containing all padding. Define
+\[
+ t_f(x)=
+ \begin{cases}
+  \sqrt2 & x\text{ inactive},\\
+  \sqrt{B_f} & x\text{ active},
+ \end{cases}
+ \qquad
+ Z_f(z)=\sum_{x\in\mathcal I_f(z)}t_f(x)^2,\qquad
+ \chi_f(z)=\frac{\sum_{x\in\mathcal I_f(z)}t_f(x)\ket{0_{f,x}}}
+                  {\sqrt{Z_f(z)}} .
+\]
+In decoded coordinates $P_f$ projects onto $\chi_f(z)$ in each such
+fiber, with identity on the other auxiliary registers and on all
+provisional data. Put $Q_f=\Id-P_f$ and
+$q_f(\rho)=\sqrt{\tr(Q_f\rho)}$. This definition includes fibers in
+which other pairs are violated. Incompatible values at $f$ have zero
+component in $\chi_f(z)$.
+
+\begin{theorem}[C803]
+\label{thm:heatbath}
+For any $S,U$ as above there is a channel $\mathcal E_S$ into the
+simultaneous kernels of the $Q_f$ for $f\in S$. It fixes states
+already there and preserves the full reduced state of the decoded
+provisional data together with arbitrary untouched reference systems.
+
+Let $A_S$ be the adjacency matrix on $S$, and set
+\[
+ \gamma=3\sqrt r,\qquad K_S=(\Id-\gamma A_S)^{-1}.
+\]
+For any positive contraction $X$, including an exterior test, set
+$\rho'=\mathcal E_S(\rho)$ and evaluate both states in the same decoded
+coordinates. Then
+\begin{equation}
+ \left|\sqrt{\tr(X\rho')}-\sqrt{\tr(X\rho)}\right|
+ \le \sqrt2\sum_{f\in S\cap N[T_X]}(K_S q_S(\rho))_f .
+ \label{eq:heatlocal}
+\end{equation}
+Here $T_X$ may be any superset of the status and auxiliary support.
+Every row and column sum of $K_S$ is at most $1/(1-\gamma D)$.
+Restricting to entries at graph distance at least $a$ bounds those
+sums by $(\gamma D)^a/(1-\gamma D)$.
+\end{theorem}
+
+The matrix $K_S$ controls square roots of local errors. It differs
+from the influence inverse in the pricing rule of C653, which uses
+$r$ on each neighbor and a different graph domain. The next estimate
+connects the initial defects to the physical rows before we prove the
+channel statement.
+
+\subsection{Charging a conditional defect}
+
+For $f\in S$ let $I_f$ be the sum of unit-price internal energies,
+excluding the terminal, and $L_f$ the prefix, crossing and entry
+energies at the same prices. Let $C_{fg}$ denote the unit-price
+forbidden rectangle energy of a pair. These are expectations on the
+incoming state after native compression, in the coordinates appropriate
+to each row. Let $\sigma\le1$ be the internal work gap of C657.
+Set $L_0=\max(1,1/(8\lambda(1)))$ with the even-link coefficient
+of C656. Then
+\begin{equation}
+ q_f^2\le C_0(I_f+L_f)+4\sum_{g\sim f}C_{fg},
+ \qquad C_0=\frac{1024 L_0 n_s^3 B^2}{\sigma}.
+ \label{eq:heatcost}
+\end{equation}
+
+To prove this, purify the input, retain the reference, and fix all
+statuses except $f$. Write $u_x$ for the unnormalized amplitude
+obtained by taking the component along $\ket{0_{f,x}}$ for each
+permitted $x$, and $\delta_x$ for the squared norm of the remaining
+part of that slice. The gap bound gives
+$\sum_{z,x\in\mathcal I_f(z)}\delta_x\le I_f/\sigma$.
+Every nonclear $f$ belongs to an actual violated pair since
+$N[S]\subseteq U$. Its probability is at most $4\sum_{g\sim f}C_{fg}$,
+using the two half weights of the range indicators.
+
+Changing $x$ within the permitted segment never changes any other
+clear flag. When activation is permitted every neighbor is below
+its cut, and when both compared positions are inactive the local
+embedding acts trivially on shared data. The same outside work inverse
+therefore identifies the two amplitude spaces at an allowed link.
+For adjacent $x,y$ with unit link cost $\ell_{xy}$, C650, \S3 and
+the C657 change of scale give
+\[
+ \norm{\frac{u_x}{t_f(x)}-\frac{u_y}{t_f(y)}}^2
+             \le 16L_0(\ell_{xy}+\delta_x+\delta_y).
+\]
+Indeed the compressed link on the two projected amplitudes has
+coefficient at least $1/(8L_0)$. An enabled opposing guard weighs
+at least one half, and entry uses both initial positions. Apply the
+squared triangle inequality to the square root of the physical
+contraction, allowing the error of the two discarded components.
+
+Inside the good part of this fiber the squared defect is the variance
+\[
+ \sum_x\norm{u_x}^2-\frac{\norm{\sum_x t_f(x)u_x}^2}{Z_f}
+ =\frac1{2Z_f}\sum_{x,y}t_f(x)^2t_f(y)^2
+          \norm{\frac{u_x}{t_f(x)}-\frac{u_y}{t_f(y)}}^2.
+\]
+Telescope along at most $n_s$ adjacent links for each of at most
+$n_s^2$ ordered pairs. Each $\delta_x$ enters a telescope at most
+twice. With $t_f^2\le B$ and $Z_f\ge1$, the total variance is at most
+$8 L_0 n_s^3 B^2(L_f+2I_f/\sigma)$ after summing the fibers. The
+physical link cost in each contributing fiber has been used with
+its actual guard. Adding the two discarded costs proves
+\eqref{eq:heatcost}. Each unsplit unit energy here equals the sum of
+the energies of its orthogonal rank-one pieces.
+
+\subsection{Why a neighboring update has a small effect}
+
+\begin{lemma}
+If $f\sim j$ and $P_{fj}$ projects onto the intersection of the two
+conditional ranges, then $\norm{P_fP_j-P_{fj}}\le r$. In addition
+$\norm{P_f-P_f^0}\le\sqrt r$ for the projection $P_f^0$ onto the
+uniform zero-auxiliary padding vector, independent of all controls.
+\end{lemma}
+
+\begin{proof}
+The maximum ratio of nonpadding to padding mass in any conditional
+vector is $(2d_f+B_f)/(2R)\le r$. Its squared overlap with the
+uniform padding vector is therefore at least $1-r$. The norm formula
+for the difference of rank-one projections proves the second estimate
+fiber by fiber.
+
+Fix all statuses other than $f,j$. Apply their exterior restrictions
+first, leaving two initial segments. Within each segment split at
+the cut toward the other home. Let $a,b$ denote the fractions at or
+above the cuts, so $a,b\le r$. Write $f_0,f_1$ and $j_0,j_1$ for the
+normalized zero-auxiliary amplitude vectors below and above the
+respective cuts. The low parts are nonempty. Supposing first that
+both high parts are present, the two whole segment vectors are
+\[
+ F=\sqrt{1-a}\,f_0+\sqrt a\,f_1,\qquad
+ J=\sqrt{1-b}\,j_0+\sqrt b\,j_1 .
+\]
+In the range of $P_f$ the relevant pair is $Fj_0,f_0j_1$.
+Indeed the low part of the $j$ factor may be arbitrary, but its
+component perpendicular to $j_0$ has zero overlap with the range of
+$P_j$. The same holds above the cut with $j_1$. This accounts for
+noncanonical auxiliary states and statuses blocked by exterior
+neighbors. Interchanging $f,j$ gives the relevant pair $f_0J,f_1j_0$
+in the other range. Their cross Gram matrix is
+\[
+ \begin{pmatrix}
+ \sqrt{(1-a)(1-b)}&\sqrt a\\
+ \sqrt b&0
+ \end{pmatrix}.
+\]
+The normalized product amplitude with the high--high rectangle
+removed belongs to both ranges. One singular value is thus one.
+The determinant gives the other as $\sqrt{ab}\le r$. If a high part
+is missing, drop its row or column and there is no other positive
+singular value. This proves the first inequality on every fiber,
+irrespective of any violations wholly among exterior homes.
+\end{proof}
+
+\subsection{One update and arbitrarily many sweeps}
+
+\begin{proof}[Proof of Theorem~\ref{thm:heatbath}]
+At $f$, let $V_f$ store the whole current local factor in an
+environment and insert $\chi_f(z)$ under coherent control of the
+neighbor statuses. This is an isometry. Use a fresh flag and define
+\[
+ E_f\psi=(P_f\psi)\ket{0,\mathrm{blank}}+(V_f Q_f\psi)\ket1.
+\]
+The flag separates the two branches. Both have canonical $f$ output,
+and the update fixes every $P_f$ vector with the same blank environment.
+The channel obtained by discarding this environment preserves all
+decoded provisional data. For a purification,
+\begin{equation}
+ \norm{E_f\psi-\psi\ket{0,\mathrm{blank}}}=\sqrt2\,\norm{Q_f\psi}.
+ \label{eq:heatsingle}
+\end{equation}
+
+If $j\ne f$ is a nonneighbor, $Q_j$ intertwines the update exactly.
+For a neighbor, $V_f$ intertwines $P_j^0$ because the cut of $j$ seen
+at $f$ has the same value everywhere in the padding. Hence
+\[
+                 \norm{Q_j V_f y}\le\norm{Q_j y}+2\sqrt r\,\norm y.
+\]
+This estimate alone misses a possible loss of cancellation when the
+two branches receive different flags. To control it write
+\[
+ x=P_f\psi,\quad y=Q_f\psi,\quad u=\norm{Q_j x},\quad
+ v=\norm{Q_j y},\quad w=\norm{Q_j\psi},\quad t=\norm y.
+\]
+Subtract the common-range component from $x$, obtaining
+$x_\perp=(\Id-P_{fj})x$. By the lemma,
+$\norm{P_jx_\perp}\le r\norm{x_\perp}$ and
+$u^2\ge(1-r^2)\norm{x_\perp}^2$. Orthogonality of $y$ to the range
+of $P_f$ gives
+\[
+ |\langle Q_jx,Q_jy\rangle|
+       =|\langle P_jx_\perp,y\rangle|
+       \le c u t,\qquad c=r/\sqrt{1-r^2}.
+\]
+Thus $z=\sqrt{u^2+v^2}$ satisfies $z^2\le w^2+2czt$, which implies
+$z\le w+2ct$. Combining the two orthogonal flags in Euclidean norm gives
+\[
+ \norm{Q_j E_f\psi}\le z+2\sqrt r\,t
+                    \le w+3\sqrt r\,t .
+\]
+The last inequality uses $2r/\sqrt{1-r^2}\le\sqrt r$ for
+$r\le1/864$. The square roots of the defect probabilities therefore obey the following
+bounds after one update.
+\[
+ q'_f=0,\qquad q'_j\le q_j+\gamma\,\mathbf 1_{\{j\sim f\}}q_f
+ \quad(j\ne f).
+\]
+Since the calculation keeps any purifying register, this holds for
+arbitrary input density matrices.
+
+Now update the homes of $S$ in any fixed cyclic order, using the
+identity for empty $S$. In a finite prefix of the sweeps, let $s_f$
+be the sum of the values of $q_f$ just before all updates at $f$.
+Each such value is erased. The total subsequent increases can be
+charged only to neighbors. Keeping the final value nonnegative gives
+\[
+ s_f\le q_f(\rho)+\gamma\sum_{\substack{j\sim f\\ j\in S}}s_j.
+\]
+Here $\gamma^2D^2=9D/[32(B+D)^3]<1$. The nonnegative series
+$K_S=\sum_{a\ge0}(\gamma A_S)^a$ therefore bounds $s$ componentwise
+by $K_S q_S(\rho)$. The geometric series gives the row and column
+bounds. Reaching a vertex at distance at least $a$ requires at least
+$a$ steps, yielding the tail bound.
+
+The sum of all update costs is finite on this finite graph. After
+a late update at $f$, every subsequent increase of its defect is
+bounded in total by the remaining neighbor tails. Thus $q_f$ tends
+to zero for every selected $f$. By \eqref{eq:heatsingle} the trace
+norm of each consecutive state difference is at most $2\sqrt2$ times
+the erased defect, so the density matrices converge. The same argument
+on the normalized maximally entangled input with a reference shows
+that the matrices representing the channels under the state--channel
+correspondence converge. Complete positivity and trace preservation
+are closed in finite dimension. This gives a single limiting channel
+on all inputs. Positivity places the output in the simultaneous kernel,
+which is fixed pointwise by every update.
+
+Finally, apply $\sqrt X$ to the two vectors of \eqref{eq:heatsingle}.
+The norm triangle inequality bounds the change in square-root
+expectation by $\sqrt2$ times the erased defect. When $N[f]$ misses
+the status and auxiliary support of $X$, the change is exactly zero
+by trace preservation on the factors acted upon. Summing the remaining
+estimates and passing to the limit proves \eqref{eq:heatlocal}.
+\end{proof}
+
+\subsection{What the repaired state enforces}
+
+Fix an exterior status assignment in $U\setminus S$ and consider its
+diagonal block in the output. On a purification, every selected local
+auxiliary register is in its distinguished state, each pair meeting
+$S$ is compatible, and the residual amplitude divided by $t_f(x)$
+is unchanged when a single selected status moves between permitted
+values. All allowed assignments of $S$ are connected by such changes.
+First send each home to padding and then reverse the same procedure
+for the target assignment. The padding positions violate no cuts.
+
+It follows that, in this block, the selected status state factors from
+the other systems as the pure vector with amplitudes proportional to
+$\prod_{f\in S}t_f(x_f)$ on compatible configurations. This remains true
+in blocks with violations wholly in the exterior. Describing each
+diagonal block does not require dephasing the exterior. Crossing and
+entry terms owned by selected homes vanish because the projected
+amplitudes agree after division by the local $t_f$. At a crossing
+whose next position is forbidden, the opposing range guard is zero.
+The internal terms vanish by the work-history equations. The incident
+forbidden rectangles also vanish. Positivity gives the same zeros for
+every orthogonal rank-one piece. A crossing owned by an exterior
+neighbor still needs its own comparison.
+
+Let $A_e$ denote the active-status indicator at $e\in S$ and
+$h_e$ its unpinned program effect on provisional data. Conditional
+on all other statuses, the active probability is zero or $B_e/Z_e$,
+hence at most $p_{0,e}=B_e/(2R)$. The factorization in each exterior
+block and exact preservation of the decoded data yield
+\[
+ \tr(A_e h_e\rho')\le p_{0,e}\tr(h_e\rho')
+                   =p_{0,e}\tr(h_e\rho).
+\]
+Under $W^*$ the physical terminal vanishes on inactive statuses.
+On a selected active home it has the C657 history compression
+$c_e^2 h_e/(4B_e)$, including both half weights and the true final
+multiplier $c_e$. The other clear active homes use disjoint data.
+Consequently the output energy of that unsplit unit-price terminal
+is at most
+\begin{equation}
+                 \frac{c_e^2}{4B_e}\,p_{0,e}\tr(h_e\rho).
+                 \label{eq:heatterminal}
+\end{equation}
+A further channel acting only on decoded data preserves all the
+conditional projections. After such a change, the right side must
+use the changed data expectation.
+
+\notehead{Limits of the comparison}
+A normalized conditional history depends on the neighboring statuses.
+Inserting one without controlling the boundary can change crossing
+amplitudes. Projecting out incompatible words and renormalizing would
+also change the relative weights of exterior branches. The flags and
+the small pair overlap control these problems while preserving trace.
+The summability estimate is unweighted. It does not give a uniform
+bound for arbitrary ratios of the prices of adjacent programs.
+C804 and C805 use the actual incidence and price comparisons to handle
+that issue.
+
+The limiting channel is a variational tool. The classical generator
+does not prepare this state, evaluate a conditional partition function
+or use a witness. C803 alone provides neither a minimum comparison
+on uncompressed physical inputs nor a count of successful returns.

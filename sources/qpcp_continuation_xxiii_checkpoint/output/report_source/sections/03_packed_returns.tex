@@ -1,0 +1,331 @@
+\section{Packed fixed-locality returns and exact circuit closure}
+\label{sec:returns}
+
+\subsection{Packing an entire dependency into one projector}
+
+For a subdivided dependency \(u\to e\to v\), let \(c_u,c_e,c_v\)
+be its clocks. The inherited white propagation and two invalid-edge
+projectors are
+\[
+T_e=P_1(c_u)P_0(c_v)\frac{I-X_e}{2},\quad
+J_{ue}=P_0(c_u)P_1(c_e),\quad
+J_{ev}=P_0(c_e)P_1(c_v).
+\]
+They are pairwise orthogonal: the two invalid terms have opposite
+\(c_e\) values, and the propagation term has an endpoint value opposite
+to each invalid term. Therefore
+\[
+\boxed{\ C_e=T_e+J_{ue}+J_{ev}\ }
+\]
+is a nonzero three-local norm-one projector. This replacement preserves
+the entire Hamiltonian operator exactly while replacing three listed
+atoms by one. Parallel dependencies keep distinct idle clocks and
+remain separately counted.
+
+All \(C_e\) commute with one another on the full physical Hilbert space.
+They share only diagonal black-clock factors; their idle clocks are
+private. Their invalidity components commute with all old terms, and
+the propagation component can fail to commute only with its two black
+endpoints.
+
+\subsection{Packing a boundary pair without changing honest energy}
+
+On one logical flag wire, let the initial and final physical pins be
+\[
+P=P_0(c_f)n_x,\qquad Q=P_1(c_\ell)n_y.
+\]
+Fresh routing makes \(x,y\) distinct, even when \(f=\ell\), so the two
+projectors commute. Replace them by their support OR
+\[
+R=P+Q-PQ=I-(I-P)(I-Q).
+\]
+Then \(P,Q\preceq R\preceq P+Q\), and \(R\) is at most four-local.
+Every legal ideal satisfies \(c_f\ge c_\ell\), so \(PQ=0\) on legal
+clocks. Consequently the honest legal-history expectation is unchanged,
+not merely bounded above.
+
+The original per-pin soundness comparisons may replace a pin by its
+paired \(R\). Summing charges each \(R\) twice, propagation at most
+\(4L\) times, and each invalid edge at most \(\kappa\) times.
+Since \(\kappa\ge2,4L\), the same full-space coefficient \(A_L\kappa\)
+works after packing. The three mutually orthogonal edge pieces can
+each be charged by at most \(\kappa\), giving at most \(\kappa C_e\).
+There is no need to pay an extra factor two by bounding \(P+Q\) crudely
+against \(R\).
+
+\begin{theorem}[Boundary-packed return]
+For the inherited exact fused/subdivided circuit, with \(G\) black
+events, \(E\) dependencies, and \(F\) same-wire boundary pairs, the
+packed list has two full-space commuting layers and format \(9/5/8/4\).
+Its unbalanced mass is
+\[
+W_0=G+E+F.
+\]
+If the boundary source is \(S\), then
+\[
+\E(K_{\rm packed})\ge\frac{\E(S)}{A_L\kappa},\qquad
+E_{\rm honest}(K_{\rm packed})\le\langle\psi,S\psi\rangle.
+\]
+These are statements about the same literal list.
+\end{theorem}
+
+\begin{proof}
+The only changed terms are the exact edge sums and the paired ORs just
+analyzed. For incidence, write \(d(v)\) for dependency ends and \(b(v)\)
+for conceptual boundary pins at an event. Every predecessor/successor
+slot is occupied by a dependency or a boundary pin, so
+\(d(v)+b(v)\le4\).
+A black clock occurs in its own propagator, at most \(d(v)\) edge
+atoms, and at most \(b(v)\) boundary atoms, giving occurrence five.
+Other physical work or idle clocks have no greater occurrence.
+A black term meets at most \(2d(v)+b(v)\le8\) neighbors; the analogous
+endpoint sum gives eight for an edge or paired boundary atom. Its
+cross-layer noncommutation degree is at most \(d(v)+b(v)\le4\).
+White terms have at most two noncommuting black endpoints. Black
+commutation still follows from opposite shared idle guards, and all
+white terms commute directly. The preceding summed cone comparison
+establishes the all-state lower bound.
+\end{proof}
+
+After deleting gate components with no pinned flag, each remaining
+component contains a pin pair. Thus
+\[
+E\ge G-F.
+\]
+Summed incidence gives \(E+F\le2G\), so
+\[
+G\le E+F\le2G,\qquad 2G\le W_0\le3G.
+\]
+The layer count ratio is at most two. Leaving the layers unequal avoids
+an unnecessary mass increase. If equal layers are required, their mass
+is \(W_{\rm bal}=2\max\{G,E+F\}\le4G\), with real independent
+satisfiable padding pins.
+
+If \(n_{\rm circuit}\) includes the original data, flags, and borrowed
+helpers, then the unbalanced qubit count satisfies
+\[
+n_{\rm out}\le n_{\rm circuit}+3G+E
+             \le n_{\rm circuit}+5G-F.
+\]
+The balanced count is at most \(n_{\rm circuit}+6G-F\). The initial
+recovery's coarser estimates are not mixed with these sharper new
+normalizations.
+\audit{notes/packed_guarded_return.md;
+reviews/packed_guarded_return_adversarial_review.md;
+notes/unbalanced_packed_iteration.md;
+reviews/generated_private_unbalanced_adversarial_review.md}
+
+\subsection{An arbitrary-projector source through midpoint pins}
+
+The boundary source identity requires two layers. The new global
+projector amplifier does not preserve that organization. A compatible
+return therefore uses the independently reviewed XXII interior-pin
+identity, without importing a boundary-only hypothesis.
+
+For an arbitrary projector list \(H=\sum_{i=1}^M P_i\), set
+\[
+C_i=(I-P_i)\otimes I+P_i\otimes X_{f_i}.
+\]
+Compute \(C_i\) and then its exact inverse. Pin flag \(i\) initially
+and at the midpoint of its own pair. Earlier complete pairs cancel,
+and disjoint pairs may run simultaneously. The pulled-back pin sum is
+\[
+S_{\rm mid}=\sum_i[n_i+C_i^\dagger n_iC_i]
+=H\otimes I+2\sum_i(I-P_i)n_i.
+\]
+It follows that
+\[
+S_{\rm mid}\succeq H\otimes I,\qquad
+\E(S_{\rm mid})=\E(H),\qquad
+V_0^\dagger S_{\rm mid}V_0=H,
+\]
+where \(V_0\) gives the flags their clean state. The lower statement
+allows arbitrary flags; it is not based on an honest initialization
+promise.
+
+Append a charged one-qubit identity on the flag at the end of the
+compute circuit; its inverse half starts with its own charged identity.
+If an exact query uses at most \(q\) gates, then
+\[
+2M\le G\le2(q+1)M,\qquad D\le2(q+1)(g+1).
+\]
+The two spacers make the midpoint a genuine distinct physical work
+edge. Each source flag has one such edge, hence \(E\ge M\).
+
+On a midpoint edge \(u\to e\to v\), the old pin is
+\[
+B_i=P_1(c_u)P_0(c_v)n_{w_i}.
+\]
+It commutes with \(C_e\), including illegal sectors. Replace the pair
+by
+\[
+\boxed{\ D_e=C_e+B_i-C_eB_i\ },\qquad
+C_eB_i=P_1(c_u)P_0(c_v)\frac{I-X_e}{2}n_{w_i}.
+\]
+This is a four-local projector. Its pin support is on a work wire already
+incident to the same two black endpoints, so it does not introduce a
+new clock incidence.
+
+\begin{theorem}[Packed interior return]
+The literal midpoint compiler has format \(9/5/8/4\) in two full-space
+commuting layers and satisfies
+\[
+\E(K_{\rm mid})\ge\frac{\E(H)}{A_L\kappa},\qquad
+E_{\rm honest}(K_{\rm mid})\le\langle\psi,H\psi\rangle.
+\]
+After pruning flagless components its exact mass and qubit bounds are
+\[
+W=G+E+M,\qquad
+4M\le W\le6(q+1)M,\qquad
+n_{\rm out}\le n_{\rm circuit}+5G-M.
+\]
+\end{theorem}
+
+\begin{proof}
+The inherited interior-pin cone proof charges propagation at most
+\(6L\) times and invalid edges at most \(\kappa\) times. On a midpoint
+edge, the two invalidity pieces are orthogonal to both \(T_e\) and
+\(B_i\). In their complementary active sector,
+\[
+6LT_e+B_i\preceq(6L+1)(T_e+B_i-T_eB_i)
+             \preceq\kappa(T_e+B_i-T_eB_i).
+\]
+Thus the entire old weighted edge charge is at most \(\kappa D_e\).
+The old all-clock proof applies with unchanged coefficient. On the
+honest history every \(C_e\) vanishes, and \([C_e,B_i]=0\), so \(D_e\)
+has exactly the old midpoint expectation.
+
+The white-layer commutators remain zero. A midpoint work site occurs
+in its creator, consumer, and one \(D_e\), at most three terms. A black
+clock sees its own term, its incident edge atoms, and initial pins.
+The unchanged \(d+b\le4\) budget gives the same occurrence, overlap,
+and cross bounds as above.
+
+Every surviving component has an initial flag, so \(E+M\ge G\).
+Writing \(A=\sum_v a(v)\) for the elementary arity sum and
+\(n_{\rm active}\) for touched logical wires gives
+\(E=A-n_{\rm active}\le2G-M\).
+Consequently \(2G\le W\le3G\). Combining \(G\ge2M,E\ge M\) gives
+\(W\ge4M\), and \(G\le2(q+1)M\) gives the upper bound.
+\end{proof}
+
+All midpoint spacers remain charged. The theorem does not delete them
+while retaining their sharper incidence premises. Exact reverse
+uncomputation also remains essential if an initial approximate query
+were used; independently rounding a second copy would not cancel
+previous pairs exactly.
+\audit{notes/packed_interior_return.md;
+reviews/packed_interior_return_adversarial_review.md}
+
+\subsection{Dirty-helper synthesis and actual generated templates}
+
+The standard borrowed-bit ladder for \(k\) ordinary controls uses
+\(4k-8\) Toffolis for \(k\ge3\), restoring every borrowed bit on the
+whole Hilbert space. With the inherited five-gate exact Toffoli,
+\[
+x_1=1,\qquad x_2=5,\qquad x_k=20(k-2)\quad(k\ge3).
+\]
+The underlying ladder is due to Barenco and collaborators
+\cite{barenco}; the new item is its charged composition with the
+generated projector queries.
+
+For a projector oracle \(C_P\), borrowing a bit \(d\) and applying
+\[
+C_P(d),\quad CCX(b,d;t),\quad C_P(d),\quad CCX(b,d;t)
+\]
+adds an ordinary control \(b\) at cost \(2q+10\). The identity follows
+from \(b(d\mathbin{\mathrm{xor}}p)\mathbin{\mathrm{xor}}bd=bp\)
+in each \(P\)-eigenspace. For two commuting predicates, visiting the
+four dirty corners and applying the doubly controlled target flip
+gives their product at cost \(2q_P+2q_Q+20\).
+
+Substitution into the ladder yields, for \(r\ge3\),
+\[
+q_{\rm OR}(r)\le1+(8r-12)(q+6),
+\]
+with \(r+h\) dirty helpers if the source oracle uses \(h\).
+A short cyclic Gray-code construction instead gives
+\[
+q_{\rm OR}(r)\le1+2^r(q+1+x_r),\qquad
+h_{\rm OR}\le r+\max\{h,r-2\}.
+\]
+It is useful at small fixed \(r\). These joint-eigenspace proofs require
+full-space commuting predicates and retain repeated labels. Every
+helper is restored as an identity, not only when initialized.
+
+The exact generated-template costs are:
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Controlled test&Gate bound&Dirty helpers\\ \midrule
+Black propagator&402&5\\
+Packed boundary OR&336&5\\
+Packed clock edge&406&5\\
+Packed midpoint edge&472&5\\
+OR of three boundary templates&3417&8\\
+OR of two interior templates&1913&7\\
+Six-qubit Boolean seed predicate&5900&4\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For example, the midpoint test consists of the controlled \(C_e\),
+controlled \(B_i\), and controlled \(C_eB_i\). Their joint spectral
+bits XOR to the OR. The latter two costs are \(x_3+2=22\) and
+\(x_4+4=44\), giving \(406+22+44=472\).
+The idle \(X\) basis is conjugated by the Gaussian-rational
+\(J=e^{i\pi/4}H\), not by inserting an untracked irrational elementary
+coefficient. The two-predicate Gray word then costs
+\(1+4(472+1+5)=1913\).
+
+All elementary gates remain in the accepted finite alphabet; the
+returned local projector entries have Gaussian-dyadic denominator
+at most four. This is a closed generated class. It is not a synthesis
+theorem for arbitrary rational matrices of the same locality.
+\audit{notes/linear_dirty_or_synthesis.md;
+reviews/linear_dirty_or_synthesis_adversarial_review.md;
+experiments/linear_dirty_or}
+
+\subsection{Two compatible resource recurrences}
+
+For the within-layer degree-three block, the unequal-layer amplifier
+proved in Section~\ref{sec:amplifiers} returns through boundary pins.
+Its compatible format sequence is
+\[
+(9,5,8,4)\longrightarrow(27,15,80,36)
+\longrightarrow(9,5,8,4).
+\]
+Using 3417 query gates and 81 overlap colors in each of two layers,
+\[
+D\le553554,\qquad
+2N\le N_{\rm next}\le10251N,\qquad
+n_{\rm next}\le n+17093N.
+\]
+The smaller mass and qubit bounds here use the unbalanced list.
+Its public NO gain before return is \(18/17\), on the stated
+unequal-layer range, and its honest multiplier is three.
+
+For the degree-six global disjoint-pair block, the source layer
+organization is lost, so the midpoint theorem is used. The source
+condition \(N\ge108\) ensures the required support-avoiding matching.
+The amplified list has \(M=6N\) terms, overlap at most 215, and
+pair-query length 1913. Compute/uncompute plus the two spacers gives
+\[
+G\le3828M,\quad D\le3828\cdot216=826848,
+\]
+\[
+24N\le N_{\rm next}\le68904N,\qquad
+n_{\rm next}\le n+114882N.
+\]
+If the initial list is too small, a constant number of disjoint copies
+is charged once. Subsequent returned lists already satisfy the same
+matching condition. The fourfold copying needed when iterating the
+amplifier \emph{without} a fixed-format return is not imported here.
+
+For either fixed block, constant-factor list/qubit recurrences repeated
+\(O(\log n)\) times give cumulative polynomial size. The finite alphabet
+keeps coefficient precision constant after each exact return. These
+size facts do not imply amplification: the carried NO certificate
+still contracts, and an initially smaller YES certificate cannot change
+that absolute density loss.
+

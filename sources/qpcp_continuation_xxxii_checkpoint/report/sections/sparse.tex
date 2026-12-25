@@ -1,0 +1,43 @@
+\section{Selecting a bounded number of uses}\label{sec:sparse}
+\record{C381. The two constructions approximate the entire operator in norm. In each one the final count can be fixed as a public integer multiple of $n$.}
+
+Suppose the list $J$ has $n\ge1$ qubits, mass one, arity at most $k$ and total incident price at most $C/n$ per qubit. Put $F=3^k$. On each full word $z$ of six-outcome records from Section~\ref{sec:balance} set
+\[
+     f_i(z)=\Tr\left(h_i\bigotimes_{x\in\supp h_i} F_{z_x}\right),
+                      \qquad |f_i(z)|\le F .
+\]
+These are real. For \emph{every} state the mathematical product measurement gives one joint distribution whose expectations of $f_i$ are exactly the corresponding quantum expectations. Hence a uniform additive comparison over all $6^n$ words implies the same operator norm comparison. No product-state approximation is made here.
+
+\subsection{Unrestricted randomized selection}
+Take $0<\epsilon\le1/4$ rational and define
+\[
+   L=\lceil2^{14}F^2/\epsilon^2\rceil,\quad M=Ln,\qquad
+   D=\lceil2^{12}k(1+LC)/\epsilon\rceil .
+\]
+Draw $M$ terms independently according to their prices $p_i$. For a fixed word the chance of error above $\epsilon/2$ in the mean is at most $2\exp(-M\epsilon^2/(8F^2))$. Indeed the centered log moment generating function has second derivative the tilted variance, at most $F^2$ by the range. Integrate twice and optimize the exponential bound. A union bound gives failure below $1/100$ over all words.
+
+Mark any site with more than $D$ incidences and replace every sampled term meeting one by a zero scalar. Given a sampled term, at each of its sites the expected number of other incidences is at most $LC$. Hence the expected replaced fraction is at most $kLC/D$ by Markov and a union bound. The probability of replacing price over $\epsilon/2$ is below $1/100$. Here the cost is the operator cost of the actual contractions.
+
+For $m$ original entries, round down cumulative probabilities at denominator $2^b\ge100mM$, retaining the final endpoint exactly. One independent uniform $b$-bit integer per draw incurs total variation error at most $m/2^b$. A coupling loses at most $1/100$ over all draws. The output has a degree bound for \emph{every} tape. With probability at least $9/10$ on each input the normalized operator error is at most $\epsilon$. The proof does not recognize which samples succeed.
+
+\subsection{Deterministic selection with two parts}
+Suppose every addressed support comes partitioned into two disjoint ordered parts, empty allowed, with at most $Bn$ different parts in all. For every term approximate $f_i$ uniformly within $\epsilon/64$ by a rational table $g_i$, $|g_i|\le2F$. There are only constantly many local words. Let
+\[
+                 \eta=\frac{\epsilon}{2^{12}6^{2k}F}.
+\]
+Use distinct left and right coordinates indexed by the part and a possible outcome on that part. For the two parts of term $i$, sum over all word pairs $u,v$ the following two positive matrices, on separate blocks.
+\[
+ \begin{split}
+      &p_i(2F+g_i(u,v))(e_u+e_v)(e_u+e_v)^t,\\
+      &p_i\,2F(e_u+e_v)(e_u+e_v)^t .
+ \end{split}
+\]
+Here the left and right coordinates include the part addresses. Include a single scalar block $p_i$ and diagonal entries $p_i$ for every site in the term. Call the resulting matrix $B_i$. Total dimension is at most $bn$ with $b=4\cdot6^k B+3$. The next section constructs nonnegative multipliers $t_i$ preserving $\sum B_i$ within relative $\eta$ with at most $q_0 n$ nonzeros, $q_0=\lceil b/(\eta/16)^2\rceil+1$.
+
+Write $w_i=t_i p_i$. The new sum $s$ of weights is in $[1-\eta,1+\eta]$ and their incident sums are at most $(1+\eta)C/n$. For a global word choose vectors $l,r$ with a single one per respective part at its word. On either matrix block with sum $A$ and change $E$ we have
+\[
+       |l^t E r|\le\eta\sqrt{(l^t A l)(r^t A r)}.
+\]
+This follows by conjugating on the range of $A$ and observing that $E$ vanishes on its kernel. Each quadratic form is at most $4F6^{2k}$ by summing the word pairs at their original prices. Subtracting the two off-diagonal bilinear forms gives precisely the sum of the $g_i$ at this word. Thus the change is at most $8F6^{2k}\eta$. Normalizing $w_i$ by $s$ adds at most $2F\eta$, and undoing both table approximations at most $\epsilon/32$. This proves operator error below $\epsilon/2$ and normalized incidence at most $2C/n$.
+
+Set $M=n\lceil4q_0/\epsilon\rceil$. Round each normalized price down in multiples of $1/M$ and use zero scalars to fill to $M$ entries. This costs at most $q_0 n/M\le\epsilon/4$ in operator norm. Each site is used at most $2CM/n$ times. The normalized price is exactly one over the count. All surviving nonfillers use their original tables, an important detail when products of commuting selected terms are used later. The optional finite-grid conversion is a separate step. A scalar can always be given its own private bit.

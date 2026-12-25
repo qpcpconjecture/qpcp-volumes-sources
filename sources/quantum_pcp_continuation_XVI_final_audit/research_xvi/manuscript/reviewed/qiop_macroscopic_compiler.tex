@@ -1,0 +1,289 @@
+\section{A constant-clock compiler and its precise localization defect}
+\label{sec:xvi-qiop-compiler}
+
+\subsection{Committing the final classical table}
+
+Suppose the final challenge has $J=\operatorname{poly}(n)$ possible
+predicates. After extraction, the prover may commit a PCPP for every $j$
+before the verifier privately samples one. Every such table strategy is a
+legal strategy in the original protocol, so soundness cannot worsen.
+The honest prover has private copies of the classical outcomes and can
+generate the table in polynomial time. This keeps the earlier quantum
+interaction and leaves only the two public basis branches.
+
+The polynomial-$J$ premise follows by using the layer-preserving
+amplification of Bergamaschi--Metger--Vidick--Zhang: see Definitions~1.6
+and~1.9 and Theorem~7.3 of arXiv:2510.01333v1~\cite{xvi-bmvz25}.
+Amplifying the two $X/Z$ layers separately retains their bases.
+This is also the logarithmic-final-challenge modification identified in
+Sun--Vidick Section~1.2.1~\cite{xvi-sv26}. We import the stated theorem;
+we do not independently prove the amplification construction.
+The imported source must already have designated $X$- and $Z$-diagonal
+layers, each with constant total weight, negligible YES energy and an
+inverse-polynomial NO bound. The amplifier preserves these bases; it does
+not construct them from arbitrary commuting layers or remove the
+amplified terms' growing locality.
+
+\subsection{The macroscopic propagation Hamiltonian}
+
+Let $G$ be the tree with a common root and one path for each basis,
+including $r$ extraction stages and one final table stage. It has
+$T=2r+3=O(1)$ vertices. Fix polynomial-size circuits for all honest prover
+rounds, and write $U_v$ for the prefix unitary at vertex $v$, with $U_0=I$.
+All data registers are present from the start. Besides the initial
+quantum message, they initially belong to the prover's private memory;
+once sent to the verifier they are never acted on by a later prover round.
+
+No blank-memory penalty is needed for soundness. The honest witness
+chooses blank memory, whereas arbitrary initial memory, even entangled
+with the initial message, remains an allowed prover strategy. Verifier
+randomness is represented directly by the rejection effects and is not
+made arbitrary prover memory.
+
+For an edge $(u,v)$ let $V_{uv}=U_vU_u^\dagger$ and define
+\begin{equation}
+ h_{uv}=\frac12\left(
+ |u\rangle\langle u|\otimes I+|v\rangle\langle v|\otimes I
+ -|v\rangle\langle u|\otimes V_{uv}
+ -|u\rangle\langle v|\otimes V_{uv}^\dagger\right).
+ \label{eq:xvi-qiop-macro-propagator}
+\end{equation}
+Each $h_{uv}$ is a projector. With $H_{\rm prop}=\mathbb E_{uv}h_{uv}$,
+controlled conjugation by the $U_v$ gives
+\begin{equation}
+ H_{\rm prop}\simeq\frac{L_G}{2|E(G)|}\otimes I,
+ \qquad
+ \gamma=\frac{\lambda_2(L_G)}{2|E(G)|}>0.
+ \label{eq:xvi-qiop-macro-gap}
+\end{equation}
+Its kernel is the image of the isometry
+\[
+ V_{\rm hist}|\psi\rangle
+   =\frac1{\sqrt T}\sum_{v\in V(G)}|v\rangle U_v|\psi\rangle.
+\]
+
+Let $p_v$ be the protocol probability of the corresponding stage test,
+and let $R_v$ be its rejection effect. At the root combine the two basis
+versions of the initial code test. The $p_v$ sum to one. Define
+\begin{equation}
+ H_{\rm test}=\sum_vp_v|v\rangle\langle v|\otimes R_v,
+ \qquad
+ H_{\rm macro}=\frac12(H_{\rm prop}+H_{\rm test}).
+ \label{eq:xvi-qiop-macro-hamiltonian}
+\end{equation}
+This is an ordinary convex combination of positive norm-at-most-one
+terms. On the history subspace, its test part is the protocol rejection
+divided by $T$. Proposition~\ref{prop:xvi-qiop-decoder-free} therefore gives
+\begin{equation}
+ V_{\rm hist}^\dagger H_{\rm test}V_{\rm hist}\succeq sI,
+ \qquad s=E_*/T
+ \label{eq:xvi-qiop-macro-compression}
+\end{equation}
+for NO instances. All branches in this equation originate from one
+common initial state.
+
+\begin{proposition}[All-state macroscopic soundness]
+\label{prop:xvi-qiop-macro-soundness}
+The YES ground-energy bound is $a/(4T)$. For every NO instance,
+\begin{equation}
+ \lambda_{\min}(H_{\rm macro})
+ \geq\min\{s/4,\gamma s^2/128\}>0.
+ \label{eq:xvi-qiop-macro-soundness}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For any state vector let $t$ be its squared norm outside the history
+subspace. Propagation contributes at least $\gamma t$. Since
+$0\preceq H_{\rm test}\preceq I$, its expectation is at least
+$s(1-t)-2\sqrt t$. If $t\leq s^2/64$, this is at least $s/2$.
+Otherwise propagation is at least $\gamma s^2/64$. Dividing by two proves
+\eqref{eq:xvi-qiop-macro-soundness}. The honest history has no propagation
+energy and test energy at most $a/(2T)$.
+\end{proof}
+
+\paragraph{Binary-clock correction from the independent review.}
+A native $T$-dimensional clock has no unused states. If instead it is
+embedded into $\lceil\log_2T\rceil$ qubits and all listed operators are
+extended by zero, every unused clock state has exactly zero energy,
+including in a NO instance. Let $P_{\rm bad}$ be the projector onto those
+unused strings. The corrected normalized Hamiltonian is
+\[
+ H_{\rm qubit}=\frac12
+       (H_{\rm macro}+P_{\rm bad}\otimes I).
+\]
+Its NO bound is
+$\min\{s/8,\gamma s^2/256,1/2\}$ and its YES bound is $a/(8T)$.
+The added term has constant locality and only a constant normalization
+cost. The independent review exhibited the illegal-clock zero sector
+and verified its removal in eight actual macro histories.
+
+\paragraph{The exact defect.}
+The clock dimension is constant and every test effect has constant
+locality, including its clock control. There are polynomially many test
+effects and constantly many propagation projectors. However
+\eqref{eq:xvi-qiop-macro-propagator} acts on an entire prover round:
+a linear-size quantum block and potentially polynomial-size PCPP
+workspace. Its matrix is circuit-specified, not a constant-size matrix.
+Thus the construction is not a bounded-locality Hamiltonian reduction.
+
+\subsection{An actual low-energy state for direct local gate histories}
+
+Flattening a round into elementary gates is a concrete local fallback.
+For a standard history of $L$ gates, let $F_t$ denote the prefix circuit
+and put all acceptance testing at the final time. For any correctly
+initialized input and $0\leq K<L$, the normalized state
+\[
+ |\Omega_K\rangle
+   =S_K^{-1/2}\sum_{t=0}^K(K+1-t)|t\rangle F_t|\psi\rangle,
+ \qquad
+ S_K=\frac{(K+1)(K+2)(2K+3)}6
+\]
+has zero final-test, initialization, and clock-legality energy. Its energy
+under the propagation average is exactly
+\begin{equation}
+ \langle\Omega_K|H_{\rm prop,local}|\Omega_K\rangle
+   =\frac{K+1}{2LS_K}
+   =\frac3{L(K+2)(2K+3)}.
+ \label{eq:xvi-qiop-path-trial}
+\end{equation}
+Taking $K=\lfloor L/2\rfloor$ gives $O(L^{-3})$ even for a NO instance.
+Giving the final test constant total interaction weight does not alter
+this trial state's zero final-test contribution. Intermediate qIOP tests
+can be deferred to the circuit's final accept bit. This is a counterexample
+to the direct gate-history localization, not to every spatial or
+fault-tolerant construction.
+
+\subsection{A Choi-state alternative and a protocol-specific filter}
+
+For a normalized Choi state on input dimension $D$, causality requires
+the entire input marginal to be $I/D$. Testing small input marginals is
+insufficient. Let $D=2^m$, let $P$ be a nonidentity Pauli of weight $w$, and
+set
+\begin{equation}
+ K=\sqrt2\,\frac{I+P}{2},\qquad
+ |J_K\rangle=(I\otimes K)|\Phi_D\rangle,
+ \qquad
+ \mu_K=\operatorname{Tr}_{\rm out}|J_K\rangle\langle J_K|
+       =\frac{I+P^{\mathsf T}}D.
+ \label{eq:xvi-qiop-choi-filter}
+\end{equation}
+The Choi vector is normalized and every input marginal on fewer than $w$
+qubits is maximally mixed. Nevertheless $K^\dagger K=I+P\neq I$, and
+$\frac12\|\mu_K-I/D\|_1=1/2$. The corresponding actual operation
+$(I+P)/2$ postselects one parity.
+
+This defect applies to the extraction protocol itself. Consider the
+logical source
+\begin{equation}
+ H_{\rm toy}=\frac12\left(\frac{I-Z_L}{2}+\frac{I-X_L}{2}\right),
+ \qquad
+ \lambda_{\min}(H_{\rm toy})=\frac{1-1/\sqrt2}{2}.
+ \label{eq:xvi-qiop-toy-no}
+\end{equation}
+Start from one encoded logical state with nonzero overlap with both
+positive eigenstates. Partition each logical Pauli into partial Paulis
+$P_{W,i}$ supported on returned blocks smaller than the code distance.
+For large linear-distance codes, a constant-size balanced partition can
+make each nonempty partial support exceed a fixed test locality $k$.
+Filter by $(I+P_{W,i})/2$ in basis branch $W$, followed by the honest
+measurement and proof generation.
+
+Every filter commutes with the $W$-type stabilizers. Conditional on all
+filter successes, every outcome string remains in $C_W$, every
+intermediate validity and bit-PCPP check passes, and the product of the
+partial parities forces $W_L=+1$. Final PCPPs pass in both branches,
+although the initial quantum state was common and
+\eqref{eq:xvi-qiop-toy-no} has positive minimum energy. The successful
+conditioning has nonzero probability. Each filter's normalized Choi
+input passes all $k$-local marginal checks.
+
+The omitted condition is probability conservation. Even if $Q$ commutes
+with every filter,
+\[
+ \frac{\operatorname{Tr}(QK\rho K^\dagger)}
+      {\operatorname{Tr}(K\rho K^\dagger)}
+\]
+can differ from $\operatorname{Tr}(Q\rho)$. Sector preservation does not
+prevent normalization from reweighting the sectors. This is the precise
+failed substitution of $K$ for $U$ in
+\eqref{eq:xvi-qiop-unitary-step}. It refutes the local-marginal Choi
+relaxation specified here, not a construction that enforces full
+causality by other means.
+
+\subsection{Symmetric copies do not repair this normalization test}
+
+The invalid Choi state has a product symmetric extension
+$J_K^{\otimes q}$ for every $q$. Exchangeability or a symmetric extension
+alone cannot impose the absent global trace-preservation identity.
+Even if one grants the full global input-swap measurement, the quadratic
+penalty is
+\begin{equation}
+ \operatorname{Tr}(\mu_K^2)-\operatorname{Tr}((I/D)^2)=1/D=2^{-m}.
+ \label{eq:xvi-qiop-purity-defect}
+\end{equation}
+More generally, for fixed $p\geq2$,
+\[
+ \operatorname{Tr}(\mu_K^p)-D^{1-p}
+       =(2^{p-1}-1)D^{1-p}.
+\]
+The whole-input swap is $2m$-local, while small-support moments see no
+difference at all. An exponential coefficient would be needed to turn
+\eqref{eq:xvi-qiop-purity-defect} into a constant signal; normalization
+removes that apparent gain. This defeats this particular purity-based
+repair, without excluding stronger penalties that exploit channel
+structure.
+Moreover, the moment expression is not itself a positive Hamiltonian
+penalty on arbitrary symmetric two-copy states. For two-dimensional
+inputs, an input singlet tensor an output singlet is invariant under
+swapping the whole copies, but its input swap has expectation $-1$.
+Subtracting the mixed-input baseline $1/2$ gives $-3/2$.
+Whole-copy symmetry therefore does not justify this positive-energy
+interpretation.
+
+\subsection{Finite checks and the surviving question}
+
+The original frozen checker passed on its first run, and a separate
+independent audit subsequently reconstructed the analytic argument and
+ran new physical-matrix, syndrome, and causal-strategy checks before
+accessing that checker. On the $[[25,1,5]]$ Shor CSS
+code it checked 832 radius-one $Z$-neighborhood words and 4,800 sampled
+$X$-completion cases. A full $[[7,1,3]]$ syndrome-frame calculation checked
+both logical bases against the same recovery map, with operator error
+below $9\times10^{-15}$. These are algebra checks, not tests of an
+asymptotic good-code construction.
+
+For an explicit Shor-code version of
+\eqref{eq:xvi-qiop-toy-no}, the initial logical $X$ and $Z$ expectations
+are both $1/\sqrt2$. Partial filters of weights two and three leave all
+relevant stabilizers satisfied and produce final logical expectation one
+in each basis branch. Each branch's conditioning probability is
+$0.4267766953$. The common initial source energy is $0.1464466094$.
+The constant-tree spectrum, \eqref{eq:xvi-qiop-path-trial}, and the Choi
+moment identities also agree with their analytical expressions.
+
+\begin{center}
+\begin{tabular}{p{0.29\textwidth}p{0.29\textwidth}p{0.32\textwidth}}
+\toprule
+Construction & Established property & Remaining defect\\
+\midrule
+Decoder-free qIOP & Constant interactive gap from the stated code package
+ & Quantum interaction remains\\
+Corrected constant clock & Constant all-state normalized energy gap
+ & Round propagation has macroscopic support\\
+Direct local gate history & Bounded locality and polynomial description
+ & Explicit $O(L^{-3})$ NO trial energy\\
+Local-marginal Choi record & Constant-local marginal checks
+ & Exact postselection attack\\
+Purity and symmetric copies & A global normalization moment
+ & Exponentially weak signal and growing locality\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+No actual hard-family bounded-locality ordinary-energy bottleneck is
+removed by this packet. The next constructive target is a joint quantum
+parent for the classical proof computation that preserves the causal
+normalization in \eqref{eq:xvi-qiop-unitary-step} at constant normalized
+strength. The existence of separate classical PCPPs, or of separate
+branch ground states, does not supply that parent.

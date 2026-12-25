@@ -1,0 +1,130 @@
+\section{Arbitrary projector entry through interior pins}
+\label{sec:interiorentry}
+
+An arbitrary projector source need not first pay the marking loss or
+increase locality by its overlap degree. A compute/uncompute circuit
+can expose each test at an interior time while returning every earlier
+flag to its original state. The source identity is exact on all flags.
+The sharper output counts below depend on two deliberately charged
+one-qubit spacers at every midpoint.
+
+\begin{theorem}[Interior entry into the fixed format]
+\label{thm:interior}
+Let $H=\sum_{i=1}^M P_i$ be any nonzero projector list of locality
+$k$ and support-overlap degree $g$, without commutation assumptions.
+The construction below enters two balanced commuting projector
+layers with locality $9$, occurrence $9$, overlap $16$, and cross
+noncommutation degree $4$. With $q=q_s+1$,
+\[
+ D\le2q(g+1),\quad
+ L=2^{D+1}-3,\quad
+ A_L=2^{L+1}(L+1),\quad \kappa_L=4(L+L^2),
+\]
+its mass obeys
+$7M\le W\le(14q+3)M$.
+For a boundary approximation budget $\xi$,
+\[
+ \E(K)\ge\frac{\E(H)-M\xi}{A_L\kappa_L},
+ \qquad
+ a_{\rm out}\le\frac{a+\xi}{7}.
+\]
+In particular, $\xi\le\epsilon/2$ gives
+$\epsilon_{\rm out}\ge
+\epsilon/[2(14q+3)A_L\kappa_L]$.
+\end{theorem}
+
+\subsection{Exact source identity and the midpoint selector}
+
+For each source atom, use a private flag and
+$C_i=I-P_i+P_iX_i$. Schedule nonoverlapping source supports by
+$g+1$ colors. For each color compute its $C_i$ gates and immediately
+uncompute them. All earlier pairs cancel on arbitrary flags,
+including dirty and entangled flags. The sum of the initial and
+midpoint flag tests is therefore exactly
+\[
+ S_{\rm mid}
+ =\sum_i(n_i+C_i^\dagger n_i C_i)
+ =H\otimes I+2\sum_i(I-P_i)n_i.
+\]
+Thus $S_{\rm mid}\succeq H\otimes I$, $\E(S_{\rm mid})=\E(H)$,
+and clean flags give honest compression $H$.
+
+Synthesize each compute block using at most $q_s$ small gates.
+Append a one-qubit identity on its flag as the final compute gate,
+and use its distinct adjoint identity as the first uncompute gate.
+These two gates are separate charged events. After fresh-wire
+routing, the midpoint flag location $w$ has creator $u$ and
+consumer $v$. Its pin is
+\[
+ P^1_{c_u}P^0_{c_v}n_w.
+\]
+It is three-local and has no selector on the intervening idle clock.
+There is one initial and one midpoint pin per source term, on
+distinct physical work locations. The two-layer commutation proof
+continues to apply because all such pins are diagonal on black
+clocks and act on separate boundary work sites.
+
+\subsection{Interior cones and the full-space comparison}
+
+For this midpoint use the update set
+$C=\Anc(u)\cup\Desc(v)$ and protection set
+$P=\Desc(\Anc(u))$. The two components of $C$ are disjoint, and
+$P$ contains the descendants needed to control every affected
+work dependency. Project onto legality of all edges incident on
+$P$, including edges crossing its boundary. On that sector the
+same controlled untwisting identity as in the foundational proof
+identifies the active pin with the logical midpoint pullback.
+
+With the exterior clocks fixed, first remove $\Desc(v)$ in reverse
+topological order, then fill $\Anc(u)$ in topological order. These
+are valid guarded transitions; no exterior idle clock is silently
+changed. If the creator and consumer are in layers $a<b$, the
+update set has size at most $2^D-2\le L$. The per-pin path comparison
+therefore has the same $A_L$. Summing the comparisons increases
+the propagation congestion to at most $6L$, while illegal-edge
+congestion is still bounded by $4(L+L^2)\ge6L$. This gives the
+theorem's all-state energy lower bound, not merely a bound within
+the valid-clock sector.
+
+\subsection{Why the two spacers sharpen the resource counts}
+
+For arbitrary interior pins, the same argument would only give
+the safe format $9/13/24/8$. The actual emitted spacers improve it.
+Let $d$ count incident dependencies, $b$ ordinary boundary pins,
+and $m$ midpoint pins at a black event. Every event has
+$d+b\le4$, $m\le d$, and, if $m>0$, it is a one-qubit spacer
+with $m=1$ and $d+b\le2$. Hence
+\[
+ F=2d+b+m\le8,\qquad d+b+m\le4,\qquad4d+b+m\le16.
+\]
+The black-clock occurrence is $1+F\le9$, work occurrence is at
+most three, and idle occurrence is five. Black overlap is at most
+sixteen; a white idle has overlap at most $F(u)+F(v)\le16$.
+Illegal edges have at most ten neighbors, initial pins eight,
+and midpoint pins at most $F(u)+F(v)-1\le9$.
+The noncommutation bound remains four. Deleting or merging the
+two spacers removes the premise for these sharpened counts.
+
+There are $2M\le G\le2qM$ black events and $M\le E\le2G$
+dependencies, the lower bound on $E$ coming from the distinct
+midpoint wires. Before balancing,
+$W_0=G+3E+2M$. The exact balanced mass is
+$W=2\max\{G,E+2M,\lceil W_0/2\rceil\}$, which gives the bounds
+in the theorem. Qubits are at most $n+6G+2M$, where $n$ already
+includes the $M$ logical flags.
+
+Finally, approximate each $C_i$ by one exactly rational unitary
+$V_i$, and uncompute by its \emph{exact} adjoint $V_i^\dagger$.
+Earlier pairs still cancel exactly. If each small-gate error is
+at most $\eta\le\xi/(2q_s)$, the entire midpoint source changes
+by at most $M\xi$, with no additional full-circuit factor.
+All output propagation terms remain exact projectors.
+This entry can be used once; later two-layer rounds use the
+lighter boundary identity of Section~\ref{sec:twolayerreturn}.
+
+\status{The source identity, interior-cone comparison and general
+interior-pin bounds passed independent review. A subsequent
+reviewer/coordinator reconstruction verified the sharpened
+$9/9/16/4$ counts for the actual two-spacer list.}
+
+\audit{notes/interior_pin_return.md; reviews/interior_pin_return_adversarial_review.md; reviews/interior_spacer_coordinator_review.md}

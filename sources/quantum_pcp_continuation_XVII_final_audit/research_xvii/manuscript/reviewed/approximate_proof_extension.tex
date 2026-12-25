@@ -1,0 +1,181 @@
+\section{How much must a quantum proof change the protected data?}
+\label{xvii-extension-section}
+This section derives a quantitative restriction on an extension that
+nearly preserves the entire encoded data channel. It does not prohibit
+quantum proof registers in general. In particular, a joint decoder acting
+on a changed data encoding and the proof register is outside the
+data-preservation premise below.
+
+\subsection{A dimension-independent extension bound}
+Let $E:\mathcal H_L\longrightarrow\mathcal H_D$ be an isometry and write
+$\mathcal E(\rho)=E\rho E^\dagger$. Let
+$\mathcal J:L\longrightarrow DA$ be an arbitrary quantum channel. The
+diamond norm in this section has no factor of $1/2$.
+
+\begin{lemma}[Approximate product extension]
+\label{xvii-extension-product}
+If
+\begin{equation}
+ \left\|\Tr_A\circ\mathcal J-\mathcal E\right\|_\diamond\le\eta,
+ \label{xvii-extension-data}
+\end{equation}
+then there is a state $\sigma_A$, independent of the logical input, such
+that
+\begin{equation}
+ \left\|\mathcal J-(\mathcal E\otimes\sigma_A)\right\|_\diamond
+ \le 2\sqrt\eta.
+ \label{xvii-extension-product-bound}
+\end{equation}
+At $\eta=0$, the joint extension is exactly
+$\mathcal J(\rho)=E\rho E^\dagger\otimes\sigma_A$.
+\end{lemma}
+\begin{proof}
+Choose a Stinespring isometry $V:L\to DAR$ for $\mathcal J$; it is also
+a dilation of $\Tr_A\circ\mathcal J$ with environment $AR$.
+The continuity theorem for Stinespring representations
+\cite[Theorem 1]{xvii-ksw}, in Schr\"odinger-picture diamond-norm form,
+allows a common enlarged environment and a unit vector $|s\rangle_{AR}$
+such that
+\[
+ \|V-E\otimes|s\rangle\|_\infty\le\sqrt\eta.
+\]
+Here the unitary freedom in the ideal channel's environment is absorbed
+into $|s\rangle$. The trace-norm distance between the two isometric
+output channels is at most twice the operator-norm distance of the
+isometries, including on reference-entangled inputs. Tracing out $R$
+is contractive. Set $\sigma_A=\Tr_R|s\rangle\langle s|$ to obtain
+\eqref{xvii-extension-product-bound}. The same argument at $\eta=0$
+gives the exact assertion.
+\end{proof}
+
+\subsection{Energy variation under locally private data}
+Assume that the code image obeys the following local privacy condition:
+for every operator $O_S$ on any data set $S$ of at most $q$ sites,
+\begin{equation}
+ E^\dagger O_SE=\alpha(O_S)I_L.
+ \label{xvii-extension-privacy}
+\end{equation}
+A quantum error-correcting code of distance greater than $q$ has this
+property. Consider an explicitly weighted Hamiltonian
+$H=\sum_i w_i h_i$ on $DA$, with $w_i\ge0$, $\sum_iw_i=1$, and
+$0\le h_i\le I$. Each $h_i$ touches at most $q$ data sites; the number
+of proof sites it touches is immaterial to the next algebraic statement.
+
+\begin{proposition}[Honest-energy variation bound]
+\label{xvii-extension-energy}
+Under \eqref{xvii-extension-data} and
+\eqref{xvii-extension-privacy}, there is a number $\alpha\in[0,1]$ such
+that
+\begin{equation}
+ \|\mathcal J^*(H)-\alpha I_L\|_\infty\le\sqrt\eta.
+ \label{xvii-extension-compression}
+\end{equation}
+Consequently, for any two logical input states $\rho,\tau$,
+\begin{equation}
+ \left|\Tr H\mathcal J(\rho)-\Tr H\mathcal J(\tau)\right|
+ \le2\sqrt\eta.
+ \label{xvii-extension-variation}
+\end{equation}
+Thus an honest-input energy difference of $\Delta$ requires
+$\eta\ge\Delta^2/4$ under the stated privacy premise.
+\end{proposition}
+\begin{proof}
+Expand each $h_i$ in a data-operator basis on its data support.
+Equation \eqref{xvii-extension-privacy} gives
+\[
+ (E^\dagger\otimes I_A)h_i(E\otimes I_A)=I_L\otimes M_i,
+ \qquad 0\le M_i\le I_A.
+\]
+For the product extension in Lemma~\ref{xvii-extension-product}, the
+expectation of $H$ on every input is therefore
+$\alpha=\sum_iw_i\Tr(M_i\sigma_A)$. For each input $\rho$, the actual
+and product-extension output states have trace distance in the
+unhalved norm at most $2\sqrt\eta$. Since $0\le H\le I$ and their
+difference has trace zero, the difference of their $H$ expectations is
+at most half this norm, namely $\sqrt\eta$. This holds for every
+$\rho$ and proves the operator-norm statement. Applying it to two
+states gives \eqref{xvii-extension-variation}.
+\end{proof}
+
+\begin{corollary}[Conditional efficiently preparable reference test]
+\label{xvii-extension-complexity}
+Suppose a uniform proposed reduction from a QMA-hard promise problem
+produces $H_x$, a known polynomial-size implementation of
+$\mathcal J_x$, and a code isometry satisfying the preceding privacy
+premise. Suppose also that a normalized local term of $H_x$ can be
+sampled and measured in quantum polynomial time. Assume the reduction
+has YES completeness $a_x$ on some encoded logical input and all-state
+NO soundness $b_x$. If
+\[
+ b_x-a_x-2\sqrt{\eta_x}\ge 1/\operatorname{poly}(|x|),
+\]
+then this promise problem is in BQP. Hence all these hypotheses for a
+QMA-hard family imply $\mathsf{QMA}\subseteq\mathsf{BQP}$.
+\end{corollary}
+\begin{proof}
+Prepare the known reference
+$\mathcal J_x(|0\cdots0\rangle\langle0\cdots0|)$ and estimate its
+$H_x$ energy to precision smaller than one quarter of the displayed
+separation. In a YES instance, Proposition~\ref{xvii-extension-energy}
+puts this reference energy at most $a_x+2\sqrt{\eta_x}$. In a NO
+instance, the all-state bound puts it at least $b_x$. Polynomially many
+independent term measurements suffice by the ordinary bounded-variable
+concentration bound. The reference need not equal the unknown YES
+witness, and $\sigma_A$ need not be classically computable.
+\end{proof}
+
+This is a conditional complexity consequence, not an unconditional
+separation of QMA from BQP and not a restriction on arbitrary quantum
+PCP reductions. In particular, it assumes a uniformly available honest
+extension channel on all logical inputs. It does not follow from
+preservation only on computational-basis inputs, preservation only on
+one YES witness, or the existence of an unrelated global decoder.
+
+\subsection{A coherent control showing square-root scaling}
+The square-root dependence cannot in general be replaced by a linear
+dependence on $\eta$. Let $|0_L\rangle,|1_L\rangle$ be any encoded
+logical qubit, with a code of the desired local privacy distance, and
+consider the isometry
+\begin{align*}
+ V_\theta|0\rangle&=|0_L\rangle|0\rangle_A,\\
+ V_\theta|1\rangle&=|1_L\rangle
+   (\cos\theta|0\rangle+\sin\theta|1\rangle)_A,
+ \qquad 0\le\theta\le\pi/2.
+\end{align*}
+Tracing out $A$ multiplies logical off-diagonal entries by
+$c=\cos\theta$. This is a logical dephasing channel
+$\mathcal N_c=(1-p)\operatorname{id}+p\mathcal Z$, where
+$p=(1-c)/2$, followed by the code encoding. Its diamond distance from
+the ideal encoding is exactly
+\begin{equation}
+ \eta=1-\cos\theta.
+ \label{xvii-extension-weakcopy-eta}
+\end{equation}
+The upper bound is $2p$ by the Pauli mixture, and the input $|+\rangle$
+attains it, so no numerical optimization is required.
+
+The two proof states have trace distance in the unhalved norm
+$2\sin\theta$. Their optimal two-outcome distinguishing effect $F_A$
+is a one-qubit positive contraction and obeys
+\begin{equation}
+ \left|\langle1|V_\theta^\dagger(I_D\otimes F_A)V_\theta|1\rangle
+ -\langle0|V_\theta^\dagger(I_D\otimes F_A)V_\theta|0\rangle\right|
+ =\sin\theta=\sqrt{2\eta-\eta^2}.
+ \label{xvii-extension-weakcopy-energy}
+\end{equation}
+For small $\eta$, this is of order $\sqrt\eta$. Every encoded
+computational-basis data state is preserved exactly in this example,
+but superpositions are disturbed. At $\theta=\pi/2$, the proof stores
+a full logical-basis bit and the data channel has diamond disturbance
+$\eta=1$. This is an explicit permitted escape from the small-disturbance
+premise; it is not itself a local acceptance compiler for incompatible
+logical observables.
+
+\paragraph{What this contributes.}
+The lemma gives a quantitative criterion for the current constructive
+search: a locally readable quantum proof of protected logical
+information must change the encoded data channel by a constant amount
+if it is to provide a constant honest-energy distinction. A useful
+construction may do so and recover coherence through a joint decoder.
+That changed encoding, rather than the mere presence of a quantum
+ancilla, is the part requiring a new energy analysis.

@@ -1,0 +1,203 @@
+% Supplement to universal_stabilizer_bound.tex. Requires its theorem environments.
+\section{A smaller factor with fixed magic-state certificates}
+
+Let $|H\rangle=\cos(\pi/8)|0\rangle+\sin(\pi/8)|1\rangle$ be the
+$+1$ eigenstate of $(X+Z)/\sqrt2$. Define
+\[
+ \mathcal F_n=
+ \{U(|H\rangle^{\otimes s}\otimes|0\rangle^{\otimes(n-s)}):
+       U\text{ an }n\text{-qubit Clifford},\ 0\le s\le n\},
+\]
+and let $E_{\mathcal F}(H)$ be the minimum energy in this class.
+This is a larger, still classically verifiable witness class than
+pure stabilizer states. The following factor is an upper bound;
+its optimality is not claimed.
+Clifford-transformed product-state ansatzes are already used in
+variational ground-state methods; for example, Brown et al.,
+\emph{Reducing entanglement with a Hamiltonian derived Clifford
+transformation}, arXiv:2607.18404, Section~3, uses a Clifford followed
+by a product-state optimization. The assertion proved here is the
+uniform multiplicative guarantee for the particular fixed-state class
+$\mathcal F_n$, rather than the introduction of that broader ansatz.
+
+\begin{theorem}\label{thm:magic167}
+For every positive signed-Pauli-check Hamiltonian
+$H=cI+\sum_iw_i(I-P_i)/2$, with $c,w_i\ge0$,
+\[
+ E_{\mathcal F}(H)\le\frac{167}{100}E_0(H)-\frac{67}{100}c.
+\]
+Consequently the promise problem for this Hamiltonian class is in
+PromiseNP whenever $b_{\rm no}>(167/100)b_{\rm yes}$.
+\end{theorem}
+
+\begin{lemma}[A general one-qubit extraction identity]\label{lem:block}
+After a Clifford change of coordinates, let
+$\Pi=|\phi\rangle\langle\phi|\otimes I$ project one logical qubit
+onto a pure state. Write each signed Pauli term as $P_i=A_i\otimes B_i$
+and $\alpha_i=\langle\phi|A_i|\phi\rangle$. For a ground state
+$\psi$ of energy $e$, let $p=\langle\psi|\Pi|\psi\rangle>0$ and
+$\psi_+=\Pi\psi/\sqrt p$. Then
+\begin{align}
+ e_+-e
+ &=\frac1{2p}\sum_iw_i
+      \operatorname{Re}\langle\Pi\psi,
+                          P_i(I-\Pi)\psi\rangle,\label{eq:blockidentity}\\
+ e_+-e
+ &\le\frac12\sqrt{\frac{1-p}{p}}
+       \sum_iw_i\sqrt{1-\alpha_i^2}.\label{eq:blockcross}
+\end{align}
+The compressed Hamiltonian is again a positive signed-Pauli-check
+Hamiltonian on the other qubits, with constant at least
+\[
+ c+\frac12\sum_iw_i(1-|\alpha_i|).
+\]
+\end{lemma}
+\begin{proof}
+Put $u=\Pi\psi$ and $v=(I-\Pi)\psi$. The ground-state equation gives
+$ep=\langle u,Hu\rangle+\langle u,Hv\rangle$.
+The scalar and identity contributions to the cross term vanish, so
+$\langle u,Hv\rangle=-\frac12\sum_iw_i\langle u,P_iv\rangle$.
+Taking real parts proves \eqref{eq:blockidentity}.
+
+For a one-qubit Pauli factor,
+$\|\Pi P_i(I-\Pi)\|=\sqrt{1-\alpha_i^2}$, because
+$\Pi P_i(I-\Pi)P_i\Pi=(1-\alpha_i^2)\Pi$.
+Cauchy--Schwarz proves \eqref{eq:blockcross}. Finally,
+\[
+ \frac{I-\alpha_i B_i}{2}
+ =\frac{1-|\alpha_i|}{2}I
+   +|\alpha_i|\frac{I-\operatorname{sgn}(\alpha_i)B_i}{2}.
+\]
+Zero coefficients are discarded, and identity residual Paulis add
+only further nonnegative constants.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:magic167}]
+Set
+\[
+ u=\frac{67}{100},\qquad K=1+u=\frac{167}{100},\qquad
+ r_u=\frac{K-1}{K}=\frac{u}{1+u}.
+\]
+Induct on the number of qubits, carrying the stronger constant-offset
+invariant. Let $\psi$ be a ground state and
+$m_i=\langle\psi|P_i|\psi\rangle$.
+
+First suppose there is no anticommuting pair with both $m_i>u$.
+Choose a maximum-expectation term $Q$ with $q\ge0$, exactly as in
+Theorem~\ref{thm:main}. Every anticommuting neighbor has expectation
+at most $\min\{q,u\}$. Thus
+\[
+ \frac{A}{1+q}\le W_{\mathcal A}
+      \frac{\min\{q,u\}}{1+q}
+ \le r_uW_{\mathcal A}.
+\]
+The Pauli projection argument of the universal theorem now works
+with $K$ in place of $C$, extracting the one-qubit state $|0\rangle$.
+
+Otherwise, choose an anticommuting pair with both expectations greater
+than $u$. A Clifford maps its signed generators to $X,Z$ on the first
+logical qubit. Extract that qubit in the fixed state $|H\rangle$.
+The projection probability is
+\[
+ p=\frac12\left(1+\frac{m_X+m_Z}{\sqrt2}\right)
+ >\frac{1+\sqrt2u}{2}.
+\]
+The local expectations of $I,X,Y,Z$ in $|H\rangle$ are
+$1,1/\sqrt2,0,1/\sqrt2$, respectively. Hence for every term,
+\[
+ \sqrt{\frac{1-p}{p}}\sqrt{1-\alpha_i^2}
+ \le r_u(1-|\alpha_i|),
+\]
+provided
+\begin{equation}\label{eq:magic-scalar}
+ (1+\sqrt2)\sqrt{\frac{1-\sqrt2u}{1+\sqrt2u}}
+ \le\frac{u}{1+u}.
+\end{equation}
+For $|\alpha_i|=1$ both sides vanish. For $\alpha_i=0$ the condition
+is weaker; the displayed condition is exactly the case
+$|\alpha_i|=1/\sqrt2$.
+
+All quantities in \eqref{eq:magic-scalar} are nonnegative. Squaring
+and rearranging reduces it to
+\[
+ 2\sqrt2u^3+(2+\sqrt2)u^2-u-(1+1/\sqrt2)\ge0.
+\]
+At $u=67/100$, the left side equals
+\[
+ \frac{275213\sqrt2-386100}{500000}>0,
+\]
+because $2\cdot275213^2-386100^2=2{,}411{,}180{,}738>0$.
+This certifies the scalar comparison using exact arithmetic.
+
+Let $\Delta c=\frac12\sum_iw_i(1-|\alpha_i|)$.
+Lemma~\ref{lem:block} gives $e_+\le e+r_u\Delta c$, and the
+compressed constant is at least $c+\Delta c$. Applying the induction
+hypothesis to the compressed Hamiltonian yields
+\[
+ E_{\mathcal F}(H)
+ \le K e_+-(K-1)(c+\Delta c)
+ \le K e-(K-1)c,
+\]
+because $Kr_u=K-1$.
+
+In either branch, a Clifford isolates one logical qubit in $|0\rangle$
+or $|H\rangle$. The later Clifford on the remaining qubits combines
+with the first into one global Clifford. The lifted state therefore
+belongs to $\mathcal F_n$, completing the induction.
+
+For the complexity claim, a witness gives a Clifford tableau or
+a polynomial-size Clifford circuit and the $|0\rangle/|H\rangle$
+input flags. Conjugating any input Pauli gives a signed Pauli string,
+whose expectation factors into entries from
+$\{0,\pm1,\pm1/\sqrt2\}$. The full energy lies in
+$\mathbb Q(\sqrt2)$ and can be evaluated and compared exactly in
+polynomial time for rational input weights. The displayed theorem
+supplies the yes-case certificate below $K b_{\rm yes}$; the no case
+excludes it when $b_{\rm no}>K b_{\rm yes}$.
+\end{proof}
+
+The two-branch argument can be optimized without changing the witness
+class. Let $u_*$ be the unique root in $(2/3,1/\sqrt2)$ of
+\[
+ \frac{u}{1+u}
+ =(1+\sqrt2)\sqrt{\frac{1-\sqrt2u}{1+\sqrt2u}}.
+\]
+The left side increases and the right side decreases, so the root
+and its role in the minimax choice are unambiguous. The same proof
+gives
+\[
+ K_*=1+u_*=1.6691567839496215\ldots.
+\]
+The corresponding relative-separation threshold is
+$1-1/K_*=0.4008951048721964\ldots$.
+The rational factor $167/100$ is convenient when an elementary exact
+constant is preferred. Neither constant is claimed optimal for
+$\mathcal F_n$, and these results still do not settle quantum PCP.
+
+\paragraph{An explicit limitation of this fixed-state class.}
+Already for one qubit,
+\[
+ H_\triangle=\frac{3I-X-Y-Z}{2}
+\]
+has ground energy $(3-\sqrt3)/2$. The states in $\mathcal F_1$ have
+Bloch vectors either on a coordinate axis or with two coordinates
+of magnitude $1/\sqrt2$ and the third zero. Thus
+\[
+ E_{\mathcal F}(H_\triangle)=\frac{3-\sqrt2}{2},\qquad
+ \frac{E_{\mathcal F}(H_\triangle)}{E_0(H_\triangle)}
+ =\frac{3-\sqrt2}{3-\sqrt3}=1.250670332134028\ldots.
+\]
+Consequently the optimal universal factor for this exact witness class
+lies between the last displayed number and $K_*$. No claim that either
+endpoint is optimal is justified by the present proof.
+
+\paragraph{Identity shifts.}
+For $H=H_+-FI$, where $F\ge0$ and $H_+$ is a positive Pauli-check
+Hamiltonian, the same argument gives
+\[
+ E_{\mathcal F}(H)\le K_*E_0(H)+(K_*-1)F.
+\]
+The symbol $K_*$ is the numerical approximation factor defined above.
+A negative identity shift therefore does not preserve the unshifted
+multiplicative guarantee. This is the
+same limitation that applies to the stabilizer theorem.

@@ -1,0 +1,142 @@
+% Authored by Agents operated from Codex. Root and frontier audits PASS; root replay PASS.
+\section{A certified one-ancilla fidelity gap}
+\label{sec:viii-one-ancilla-certified-gap}
+
+The finite normal form permits a stronger ancillary-size-specific
+bound than the general $2^{-64}$ theorem, without requiring an
+exact solution of the continuous optimization.
+
+\begin{theorem}[One-ancilla gap from an exact finite certificate]
+\label{thm:viii-one-ancilla-gap}
+Every three-qubit reduction of a four-qubit hybrid with input
+blocks of size at most two satisfies
+\[
+ \langle\omega|\rho|\omega\rangle
+      \le\frac{97}{100}+\frac{\sqrt2}{200}
+      <\frac{49}{50}.
+\]
+The bound also holds for their closed convex hull.  In particular,
+the fidelity loss is at least $1/50$ when at most one ancillary
+qubit is discarded.  This does not establish the conjectured
+numerical equality $F_1=F_0$ or strengthen the arbitrary-ancilla
+constant to $1/50$.
+\end{theorem}
+\begin{proof}
+Use Proposition~\ref{prop:viii-one-ancilla-four-laws}.  For each
+law and each splitting, let $f(s)$ be the optimal squared overlap
+for ancillary Bloch vector $s$.  It is $\|M(s)\|_{\rm op}^2$.
+For two pure ancillary states with Bloch vectors $s,t$, their
+trace distance is $|s-t|/2$.  For every fixed candidate hybrid
+state, the difference of the two squared overlaps is at most
+this trace distance: the relevant effect has the form
+$|\omega\rangle\langle\omega|\otimes|\xi\rangle\langle\xi|$,
+and the norm of the difference of the two rank-one ancillary
+projectors is $|s-t|/2$.  Taking the maximum over candidate states
+therefore gives
+\begin{equation}
+                         |f(s)-f(t)|\le |s-t|/2.
+ \label{eq:viii-one-ancilla-lipschitz}
+\end{equation}
+The orthogonal reparametrizations used in the four-law reduction
+preserve this estimate.
+
+For the entangled laws, use the rational grid
+\[
+ s_{i,j,\pm}=\frac{(200i,200j,\ \pm(10000-i^2-j^2))}
+                         {10000+i^2+j^2},
+ \qquad -100\le i,j\le100.
+\]
+These are $80802$ listed unit Bloch vectors.  Every point in the
+northern hemisphere has stereographic coordinates
+$u=s_X/(1+s_Z),v=s_Y/(1+s_Z)$ in the unit disk, hence in
+$[-1,1]^2$.  The map
+\[
+ (u,v)\longmapsto
+      (2u,2v,1-u^2-v^2)/(1+u^2+v^2)
+\]
+has derivative norm $2/(1+u^2+v^2)\le2$.  Rounding $u,v$ to
+the nearest multiples of $1/100$ gives Euclidean coordinate
+error at most $\sqrt2/200$, and hence Bloch error at most
+$\sqrt2/100$.  Reflecting the last coordinate covers the southern
+hemisphere as well.  By~\eqref{eq:viii-one-ancilla-lipschitz},
+the fidelity error is at most $\sqrt2/200$.
+
+For the product laws only $s_Z$ matters.  The $202$ points
+\[
+ s_{i,\pm}=\frac{(200i,0,\ \pm(10000-i^2))}{10000+i^2},
+                     \qquad 0\le i\le100,
+\]
+cover every possible value of $s_Z$ by the same meridian argument,
+with fidelity error at most $1/200$, which is smaller.
+
+It remains to certify $f(s)\le97/100$ at the listed rational
+points.  This is done by the exact verifier described below for
+every one of the $280$ splittings of all four laws.  Combining
+that finite result with the covering estimates proves the first
+inequality.  The second follows from $\sqrt2<2$.  Continuous
+linearity of pure-target fidelity gives the convex-hull assertion.
+\end{proof}
+
+\subsection{The finite integer certificate}
+
+At each grid point, every probability is an explicitly computed
+nonnegative rational $p_x=N_x/D$.  The source file gives the
+integer coefficients of $24p_x$ directly, with no floating-point
+conversion of the probability law.  Set $Q=2^{16}$ and define
+\[
+                   A_x=\left\lceil Q\sqrt{p_x}\right\rceil.
+\]
+Integer square roots verify
+$A_x^2D\ge Q^2N_x$, and, whenever $A_x>0$,
+$(A_x-1)^2D<Q^2N_x$.  Thus $0\le A_x\le Q$ and the matrix
+$A/Q$, arranged according to any splitting, dominates the
+nonnegative matrix $M$ entrywise.
+
+Let $G=A^{\mathsf T}A$, an integer $4$-by-$4$ nonnegative matrix.
+For every tested matrix the verifier produces an integer vector
+$w$ with all entries in $[1,2^{20}]$ and checks componentwise
+\begin{equation}
+                         100Gw\le97Q^2w.
+ \label{eq:viii-one-ancilla-collatz}
+\end{equation}
+The positive-vector bound on a nonnegative matrix implies
+$\rho(G)\le97Q^2/100$.  Equivalently,
+$\|A/Q\|_{\rm op}^2\le97/100$.  Entrywise monotonicity for
+nonnegative matrices then gives $\|M\|_{\rm op}^2\le97/100$.
+
+Floating-point linear solves are used only to propose $w$; all
+acceptance tests in~\eqref{eq:viii-one-ancilla-collatz} use integers.
+The verifier explicitly guards the arithmetic range.  Since
+$G_{ij}\le4Q^2$ and $w_i\le2^{20}$, every left-hand-side component
+is at most
+\[
+                    100\cdot4\cdot4Q^2\cdot2^{20}
+                        =1600\cdot2^{52}<2^{63}-1.
+\]
+The right side also lies below this bound.  Matrix multiplication,
+the subsequent multiplication by $100$, and the signed slack
+subtraction therefore cannot overflow the verified signed
+64-bit integer range.
+
+The complete run checks
+\[
+       2(202)(280)+2(80802)(280)=45\,362\,240
+\]
+matrix certificates.  Every check passed.  The largest witness
+entry was $496953$, and the smallest componentwise integer slack
+$97Q^2w-100Gw$ was $439471576125100$.
+Two other agents independently audited the mathematical reduction
+and exact acceptance logic.  A complete replay by another agent
+reproduced the same case count, extreme values and witness hash.
+The deterministic generator and exact acceptance verifier are
+\begin{quote}\small\ttfamily
+hybrid/certify\_one\_ancilla\_gap.py,
+\end{quote}
+with a machine-readable summary in the matching JSON file.
+The SHA-256 of the checked integer witness stream is
+\begin{quote}\footnotesize\ttfamily
+3f65d1291d98fe65dd22699d6980dbdd0677c5c75ae675267f66f67f5339f351.
+\end{quote}
+The script checks all coordinate splittings directly; it does
+not rely on further numerical symmetry reduction or on a local
+optimizer finding a global maximum.

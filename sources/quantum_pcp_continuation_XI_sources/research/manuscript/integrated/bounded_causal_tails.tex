@@ -1,0 +1,171 @@
+% Editorial integration. Authors: Agents operated from Codex.
+% Authors: Agents operated from Codex.
+\section{Tails with uniformly bounded causal cones}
+\label{sec:e-bounded-causal-tail}
+
+\noindent\textbf{Review status.} This extension has passed
+independent internal analytic review. It uses a structural causal-cone
+hypothesis at every tail time cut. A small algebraic support for the
+net ideal unitary alone is not the hypothesis.
+
+\subsection{The precise cone condition and physical pullback}
+
+Let the tail have $t$ layers $U_1,\ldots,U_t$ on $Q$ fixed wires,
+each layer a product of disjoint bounded-arity gates. Let
+$F_\ell=U_\ell\cdots U_1$ and $W=F_t$. Define structural input
+sets $C_{\ell,i}$ for wire $i$ just before layer $\ell$ by
+\[
+ C_{1,i}=\{i\},\qquad
+ C_{\ell+1,i}=\bigcup_{j\in G}C_{\ell,j}
+ \quad\text{if the layer-$\ell$ gate has wire set }G\ni i.
+\]
+Identity and one-wire gates have singleton wire sets. The cut
+$\ell=t+1$ is the final output. Assume an integer $B\ge1$ such that
+\begin{equation}
+                  |C_{\ell,i}|\le B
+             \quad(1\le\ell\le t+1,\ 1\le i\le Q).
+ \label{eq:e-structural-tail-cone-bound}
+\end{equation}
+This definition follows the actual specified gate network and
+does not use cancellations between successive unitaries.
+
+The normalized physical tail map is an isometry with Bell
+history expansion
+\[
+ J_{\rm tail}|\psi\rangle
+ =Z^{-Qt/2}\sum_p\delta^{|p|}|\Phi_p\rangle\otimes
+             U_tP_t\cdots U_1P_1|\psi\rangle,
+ \qquad Z=1+3\delta^2.
+\]
+It also has an exact local isometric implementation: at layer
+$\ell$, apply independent one-wire identity append maps $J_1$,
+retaining their two Bell qubits, and then apply $U_\ell$ to the
+new current output wires. This is precisely the normalized
+filtered Choi-resource construction for that layer.
+
+\begin{lemma}[Physical history observables have controlled input support]
+\label{lem:e-causal-tail-local-pullback}
+Under \eqref{eq:e-structural-tail-cone-bound}, a physical effect
+supported on $k$ tail and unchanged-prefix qubits pulls back to
+a positive contraction supported on at most $Bk$ prefix qubits.
+\end{lemma}
+\begin{proof}
+A Bell-record qubit created on wire $i$ at layer $\ell$ can
+depend only on the current input of that one wire, hence on
+the old inputs in $C_{\ell,i}$. A final output wire has cone
+$C_{t+1,i}$. This can be verified for an arbitrary joint
+observable, not only for diagonal Bell observables: remove
+the last unitary layer by Heisenberg conjugation, expanding
+support only within gates that it touches. Next remove each
+one-wire append isometry. Any support on its record or output
+compresses to its one input site; if it is untouched,
+$J_1^\dagger I J_1=I$. Repeat backward through all layers.
+The resulting support is contained in the union of the
+assigned cones of the originally touched physical sites.
+Each unchanged prefix Bell site contributes itself. The union
+has size at most $Bk$. Positivity and norm at most one follow
+from the full map being an isometry.
+\end{proof}
+
+This is an operator identity valid also on inputs entangled
+with an untouched reference. To compare joint observables
+involving that reference, one must use the corresponding joint
+prefix marginal bound; a physical-only marginal hypothesis is
+not silently strengthened to a reference-conditioned one.
+In the protected/verifier tensor construction, that joint bound
+is already supplied by the identical verifier/reference factor.
+
+\subsection{Fault-space inclusions at all locations}
+
+Let $\mathcal V_m^{\rm pre}$ and $\mathcal V_m^{\rm full}$ be
+the coherent output spaces for at most $m$ one-wire Pauli
+faults, with terminal locations included. Then
+\begin{equation}
+ W\mathcal V_m^{\rm pre}\ \subseteq\
+ \mathcal V_m^{\rm full}\ \subseteq\
+ W\mathcal V_{Bm}^{\rm pre}.
+ \label{eq:e-causal-tail-fault-space}
+\end{equation}
+For the second inclusion, move a tail fault at cut $(\ell,i)$
+back to the prefix output. Its relative operator is
+$F_{\ell-1}^\dagger P_iF_{\ell-1}$, supported inside
+$C_{\ell,i}$. A pattern with $j$ prefix faults and $v$ tail
+faults has relative tail operator supported on at most $Bv$
+old sites. Its Pauli expansion therefore adds at most $Bv$
+terminal faults to each prefix pattern. The resulting total
+is at most $j+Bv\le Bm$. The first inclusion uses no tail
+faults. The proof is pointwise in an arbitrary initial witness
+and continues to hold after taking coherent spans over
+witnesses or adjoining an untouched reference.
+
+The bound must hold at intermediate locations. For example,
+an entangling fanout circuit followed by its inverse has net
+unitary $I$, but a Pauli inserted between them can pull back
+to many prefix wires. The net unitary's algebraic support
+alone would not give \eqref{eq:e-causal-tail-fault-space}.
+
+\subsection{Protected-output consequence}
+
+Apply the tail to $R$ protected prefix copies, so $Q=2nR$.
+It may couple different copies provided
+\eqref{eq:e-structural-tail-cone-bound} holds. Use the main
+parameters $D=n^4$, prefix depth $L=8n$, and
+\[
+                      0<\delta^2\le c/D,\qquad
+                              c\le2^{-16}/B.
+\]
+The prefix hard trial has fault-metric support at distances
+greater than $R(n/16-H)$ and has replicated local error
+at most $s\varepsilon_H$ on $s$ prefix sites. The pullback
+lemma therefore gives full local error at most
+$Bk\varepsilon_H$ when $Bk\le K_{\max}$.
+
+Count every nonzero tail Bell label, rather than marking wire
+groups. The history expansion gives independent label
+probabilities $3\delta^2/Z$, independently of the entangled
+input, because every conditional branch is unitary. Thus
+\[
+ K\sim\operatorname{Bin}(Qt,3\delta^2/Z),\qquad
+                  \mathbb E K\le3Qc=6cnR.
+\]
+Each conditional relative tail operator has a Pauli expansion
+of weight at most $BK$. On $BK\le nR/64$ and $H\le n/64$,
+every conditional output is orthogonal to
+$W\mathcal V_{Q/64}^{\rm pre}$. The exponential-moment bound
+at the real threshold $nR/(64B)$ gives
+\[
+ \Pr[BK>nR/64]\le
+       (384eBc)^{nR/(64B)}\le4^{-nR/(64B)}.
+\]
+For the full fault fraction $\alpha_B=1/(64B)$, the second
+inclusion in \eqref{eq:e-causal-tail-fault-space} places the
+actual allowed full output space inside
+$W\mathcal V_{Q/64}^{\rm pre}$. Hence the trial's actual
+output is at trace distance at least
+$1-4^{-nR/(64B)}$ from that full coherent fault class.
+
+The honest output is also close to the allowed class. Its
+complete Bell-label count, including prefix and tail, has
+mean at most $3QD\delta^2\le3Qc$. A branch with at most
+$Q/(64B)$ nonzero labels is itself an allowed full faulty
+execution, without a pullback or a Clifford assumption.
+Conditioning the positive record mixture and applying the
+same moment bound gives distance at most
+\[
+            (192eBc)^{Q/(64B)}\le4^{-nR/(32B)}.
+\]
+Thus the target class is nonvacuous in this parameter range.
+
+For fixed $B$, these give a fixed positive fault fraction and
+superpolynomially small local errors. The condition is broader
+than a fixed disjoint-block partition: two shifted layers of
+nearest-neighbor pair gates can have a connected interaction
+graph on arbitrarily many wires while every structural cone
+has size at most four. The result nevertheless makes no
+claim for unrestricted cones, growing-$B$ constant fault
+fractions, minimal compiled depth, or a QMA false-acceptance
+construction. It concerns the specified history encoding.
+
+Entangling tail gates may change the number of separate resource
+checks. The identity-tail formula for $T_{\rm full}$ is not reused
+here; the conclusions above follow from the local-marginal comparison.

@@ -1,0 +1,243 @@
+% Authors: Agents operated from Codex.
+\section{Independent audit of the functional rational dilation}
+\label{sec:xv-functional-dilation-independent-audit}
+
+\paragraph{Verdict.}
+The fixed-dimensional functional-calculus construction is mathematically
+valid. In particular, it preserves exact commutation of effects with
+overlapping supports, its discriminant argument has the correct direction,
+and its rational-rotation example demonstrates the failure of arbitrary
+entrywise approximation to preserve that promise. Two representation
+qualifications are needed to make its arithmetic statement stand alone:
+the accuracy should be supplied as a dyadic precision parameter, or the
+length of an arbitrary rational accuracy input should be charged; and
+the layer weights and pin parameter must be rational when the complete
+Hamiltonian is asserted to have rational coefficients. The separate
+reviewed source makes exactly these qualifications. No change to the
+original frozen source was made.
+
+\subsection{Separation, coefficient size, and effective approximation}
+
+Let the local dimension \(D\) be a fixed constant. Clearing entry
+denominators in a Gaussian-rational Hermitian matrix gives a positive
+integer \(L\) and a Gaussian-integer matrix \(M=LE\), with
+\(O_D(B)\)-bit entries. The coefficients of
+\(\det(LxI-M)\) are real Gaussian integers, hence integers, and have
+\(O_D(B)\) bits. Take its primitive square-free part with positive
+leading coefficient \(a\). This square-free part is a primitive
+integer divisor of the primitive characteristic polynomial, so Gauss's
+lemma gives
+\[
+ 1\le a\le 2^{O_D(B)}.
+\]
+This also justifies the leading-coefficient bound used in the source;
+no unproved preservation of height under an arbitrary symbolic operation
+is needed.
+
+For \(s\ge2\) distinct roots, let
+\(\rho=\min_{i<j}|\lambda_i-\lambda_j|\). Since all roots lie in
+\([0,1]\), the nonzero integer discriminant satisfies
+\[
+ 1\le a^{2s-2}\prod_{i<j}(\lambda_i-\lambda_j)^2
+ \le a^{2s-2}\rho^2.
+\]
+Consequently
+\(\rho\ge a^{-(s-1)}\ge2^{-O_D(B)}\), exactly as claimed.
+The second inequality uses the fact that every other squared
+difference is at most one. Repeated roots are removed before applying
+this argument. When \(s=1\), interpolation is constant and requires
+no separation estimate.
+
+Each coefficient of a Lagrange numerator
+\(\prod_{j\ne i}(x-\lambda_j)\) has magnitude at most
+\(2^{s-1}\). Hence each coefficient of either exact interpolant
+has magnitude at most
+\[
+ s\,2^{s-1}\rho^{-(s-1)}=2^{O_D(B)}.
+\]
+The interpolation values \(\sqrt{\lambda_i}\) and
+\(\sqrt{1-\lambda_i}\) both lie in \([0,1]\).
+
+The precision claim can be made quantitative. Suppose isolated root
+approximations have error at most \(h\le\rho/4\), and scalar square
+roots are additionally approximated with absolute error at most \(r\).
+All perturbed Lagrange denominators are bounded below by
+\((\rho/2)^{s-1}\). The elementary product and reciprocal bounds,
+together with
+\[
+ |\sqrt{x}-\sqrt{y}|\le\sqrt{|x-y|}\qquad(0\le x,y\le1),
+\]
+bound each resulting coefficient error by
+\[
+ C_D\left((r+\sqrt h)\rho^{-(s-1)}
+              +h\rho^{-2(s-1)}\right),
+ \tag{XVRA1}
+\]
+where \(C_D\) depends only on \(D\). Set the target coefficient
+error to \(\eta=\varepsilon/(2D)\). It suffices to take
+\(r\) of order \(\eta\rho^{s-1}\), and \(h\) of order
+\(\eta^2\rho^{2(s-1)}\), with smaller fixed constants and the
+additional restriction \(h\le\rho/4\). The known lower bound
+\(a^{-(s-1)}\) may replace the unknown actual separation in these
+choices. This requires only
+\(O_D(B+\log(1/\varepsilon))\) precision bits, including at zero
+and one. Summing the at most \(D\) coefficient errors and using
+\(\|E^r\|\le1\) gives both requested operator-norm bounds.
+
+There is a direct polynomial-time implementation at fixed degree.
+Square-free decomposition uses rational polynomial gcd computations.
+After testing the endpoints exactly, Sturm variation counts permit
+dyadic bisection of only intervals containing roots. At any depth there
+are at most \(s\) such intervals. The depth required for separation
+and the above precision is \(O_D(B+\log(1/\varepsilon))\), and
+all rational operands have polynomially bounded bit length. Scalar
+square roots can likewise be bracketed by rational bisection. Finally,
+only a fixed number of Lagrange operations and output coefficient
+roundings is needed. This proves the algorithmic claim; the finite
+checks reported below do not prove it.
+
+For complete precision in the input model, the reviewed statement uses
+an integer \(t\ge2\) and \(\varepsilon=2^{-t}\), with runtime
+polynomial in \(B+t\). For a general binary-encoded rational
+\(\varepsilon\), first choose
+\(t=\lceil\log_2(1/\varepsilon)\rceil\); the work to read and
+process that rational input must also be counted. Its numerator and
+denominator can be arbitrarily long even when
+\(\log(1/\varepsilon)\) is bounded.
+
+\subsection{Projectivity, commutation, and the rounding counterexample}
+
+Write \(A=p(E)\), \(B'=q(E)\), and \(Y=(A,B')^{\mathsf T}\).
+Because the polynomial coefficients are real,
+\(G=Y^\dagger Y=A^2+(B')^2\). The source's square-root isometry
+\(X\) satisfies \(X^\dagger X=I\), and
+\(\|Y-X\|\le\varepsilon\). Thus
+\(G\succeq(1-\varepsilon)^2 I\). The formula
+\(\Pi=YG^{-1}Y^\dagger\) is exactly Hermitian, idempotent, and
+of rank \(D\). All operations are over Gaussian rationals.
+
+The constant in the projector estimate is safe. With
+\(\Delta=Y-X\), expand \(\Pi-XX^\dagger\) using
+\(Y=X+\Delta\), and use
+\(\|G-I\|\le2\varepsilon+\varepsilon^2\). This gives
+\[
+ \|\Pi-XX^\dagger\|
+ \le \frac{4\varepsilon+2\varepsilon^2}{(1-\varepsilon)^2}
+ \le8\varepsilon \qquad(0<\varepsilon\le1/4).
+\]
+At fixed \(D\), polynomial evaluation and exact matrix inversion
+preserve \(O_D(B+t)\)-bit descriptions: determinant and adjugate
+formulas contain only a fixed number of rational operations.
+
+For two commuting input effects, every polynomial in one commutes
+with every polynomial in the other. Inversion preserves commutation
+with an invertible matrix. Hence all four data blocks of one output
+projector commute with all four data blocks of the other. The distinct
+ancilla matrix units also commute, proving the full overlapping-support
+claim. This argument does not require computing a common eigenbasis
+and does not apply to merely approximately commuting effects.
+
+The generic-rounding counterexample is also valid at the level of
+approximating \(Y\). For \(E=|0\rangle\langle0|\), take
+\[
+ Y_z=\begin{pmatrix}R_zE\\R_z(I-E)\end{pmatrix}.
+\]
+This is rational, satisfies \(Y_z^\dagger Y_z=I\), and tends to
+the original isometry as rational \(z\to0\). Put
+\(c=(1-z^2)/(1+z^2)\) and \(u=2z/(1+z^2)\). For the first
+rotated parity projector and a second unrotated parity projector on
+a different private ancilla, direct Pauli multiplication yields
+\[
+ \|P_z-P_0\|=|u|,
+ \qquad
+ \|[P_z,P_2]\|=|cu|.
+ \tag{XVRA2}
+\]
+The commutator is nonzero exactly for the stated finite rational
+parameters \(z\notin\{0,1,-1\}\). Thus arbitrarily accurate
+rational isometry or projector approximation alone does not preserve
+overlapping commutation.
+
+\subsection{Normalized closure and its scope}
+
+The projection and pin layer weights are respectively
+\(w_\chi/(1+\tau)\) and \(\tau w_\chi/(1+\tau)\).
+They sum to one and preserve uniform occurrence weights inside each
+layer. There are \(2s\) layers, and their minimum weight is
+\(\min\{1,\tau\}\min_\chi w_\chi/(1+\tau)\), proving the
+displayed imbalance formula. The total weight of all approximated
+projections is \(1/(1+\tau)\), so individual errors at most
+\(\delta\) give total error at most
+\(\delta/(1+\tau)\), independently of the number of terms.
+
+The analytic comparison holds for positive real weights and positive
+real \(\tau\). The claim that the entire encoded Hamiltonian has
+rational coefficients requires rational weights and rational \(\tau\).
+If their maximum bit lengths are \(W\) and \(T\), the new layer
+weights have \(O(W+T)\) bits; occurrence coefficients additionally
+include \(O(\log m_\chi)\) bits. Their input and output lengths
+must be included in the full construction cost. The reviewed source
+makes these assumptions explicit.
+
+The layer count is a one-step assertion. Repeating this closure alone
+would give \(2^r s\) layers after \(r\) rounds. A claim of a
+uniform constant number of layers throughout iteration needs a
+separately proved reset or recomposition step. Likewise, the local
+dimension must remain bounded by one fixed constant, and cumulative
+coefficient growth must be controlled. These qualifications are
+consistent with the source's final paragraph; this audit supplies no
+hard-source localizer or completeness budget.
+
+\subsection{Independent exact checks and freeze record}
+
+The independent program and results were frozen on
+2026-12-05 at 14:15:50 UTC, before the author checker or its result
+file was read. The frozen source SHA-256 is
+\begin{quote}\ttfamily\small
+7cb8a7bc38ae4bcc1484b2ca7d3a71dbda9f3aec6a5cfa745d2e88439b448a10.
+\end{quote}
+All 196 semantic assertions passed, including 4,360 scalar matrix
+equalities. The calculations used exact Gaussian-rational arithmetic.
+The cases include:
+\begin{center}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.43\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}@{}}
+\hline
+Case & Local dimension & Property tested\\
+\hline
+Two partially overlapping complex effects & 4 each & Irrational, repeated spectra\\
+Repeated endpoint spectrum & 4 & Eigenvalues zero and one\\
+One distinct eigenvalue & 3 & Degree-zero interpolation\\
+Dense complex rational conjugate & 3 & Three eigenvalues, both endpoints\\
+Closely spaced rational spectrum & 4 & Minimum gap \(2^{-60}\)\\
+Rational data rotations & 2 & Exact error and commutator norms\\
+\hline
+\end{tabular}
+\end{center}
+For the overlapping example, the local effects are
+\[
+ E_{01}=\frac I2+\frac1{12}Z_0\otimes(X+Y+Z)_1,
+ \qquad
+ F_{12}=\frac I2+\frac1{10}(X+Y+Z)_1\otimes X_2.
+\]
+Their dilations were embedded into a full five-qubit system with
+two distinct private ancillas. Both the sixteen data-block
+commutators and the full \(32\times32\) commutator vanished exactly.
+For all six local spectral cases, the program certified positivity
+of the approximate square roots and the exact inequalities
+\[
+ -\eta^2 I\preceq p(E)^2-E\preceq\eta^2 I,
+ \qquad \eta=2^{-21},
+\]
+and their complementary versions, by the principal-minor criterion.
+On the common eigenbasis these imply the claimed square-root errors
+at tolerance \(\varepsilon=2^{-20}\). This certification does
+not rely on floating-point eigenvalues.
+
+After the independent freeze, a byte-identical copy of the author
+checker was replayed in the audit directory. Its 259 assertions
+passed, and all mathematical result fields matched the frozen author
+results. The two programs use different spectral cases and construction
+routes. Neither program is evidence by itself for the asymptotic
+bit-complexity theorem, the general root-isolation algorithm, or
+unrestricted iterative closure; those conclusions depend on the
+analytic arguments and qualifications above.

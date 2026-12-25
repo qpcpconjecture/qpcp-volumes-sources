@@ -1,0 +1,1019 @@
+\clearpage
+\section[Localizing the overlap]{Localizing a color and transforming the pass angle}
+\label{sec:angles}
+
+The two whole-color rejections can have a large joint minimum
+even when their local implementation has small density.  We test
+two ways to exploit that fact.  One changes coordinates to make a
+whole rejection visible to a field of local measurements.  The
+other changes the principal angles by conjugating actual local
+terms.  The first approach faces compatibility conditions between
+the two bases.  In the second approach it is the physical support
+of the conjugates that grows.
+
+\subsection{One color on a field of individual qubits}
+
+Consider a computational pass projection $P$ on $n\ge1$ qubits,
+with a polynomial-time membership test and a known passing
+string $x_0$.  Take $t=4n$ further qubits.  The only printed
+terms in the following experiment are the $t$ unit-price tests
+$\ket1\bra1$ on these tags.  The normalized sum $K$ is their
+mean on $5n$ qubits.
+
+\begin{proposition}[C430]\label{prop:angles-tag}
+There is a polynomial-time permutation $U$ of the full basis,
+extended linearly to a unitary, for which
+\[
+     U^*K U\succeq\tfrac1{16}(I-P)\otimes I_{\rm tag},
+ \qquad
+     \ip{U(\psi\otimes\ket{0^t})}{K U(\psi\otimes\ket{0^t})}
+          \le \ip{\psi}{(I-P)\psi}
+\]
+for every source unit vector $\psi$.
+\end{proposition}
+
+\begin{proof}
+Let $\mathcal B$ consist of tags of weight $<t/16$.  Then
+\[
+        |\mathcal B|\,2^{-n}
+            \le \sum_{y\in\mathcal B}16^{-\wt(y)}
+            \le (17/16)^{4n}<2^n .
+\]
+Rank them by weight and then lexicographically, starting at zero.
+The rank $r(y)$ fits in $2n$ bits.  For each failing $x$ and
+$y\in\mathcal B$ exchange
+\[
+       (x,y)\quad\longleftrightarrow\quad
+               (x_0,1^n\,\Vert\,x\,\Vert\,r(y)),
+\]
+where $\Vert$ denotes concatenation.  All other labels are fixed.
+The destinations are distinct, have passing data and have at least
+$n$ tag ones.  Thus these are disjoint swaps.  Binomial counts
+give the rank offsets and the number of completions of each prefix
+in polynomial time using $O(n)$-bit integers, in either direction.
+
+Failing data with a small tag now pay at least $1/4$, while
+failing data with any other tag remain fixed and pay at least
+$1/16$.  This diagonal lower comparison includes all input tags
+and coherent superpositions.  A passing label with zero tag is
+fixed, and the field is a contraction on all other labels.
+This proves the upper comparison on the same zero tag for every
+component of $\psi$.
+\end{proof}
+
+This permutation is a change of coordinates for the comparison.
+The only local Hamiltonian supplied above is the field.  For
+example, its physical kernel contains every zero-tag label,
+including ones whose physical data fail.  The inverse permutation
+moves those latter labels to passing source data with other tags.
+
+\paragraph{An exact long-range matrix element.}
+In the prescribed C260 matching take $n=MD$, $D=151392$.
+Choose $x_0$ with unrestricted data descriptors, all pins zero
+and all conditional strings zero.  In a Walsh cell $j$ choose
+one of the $26$ unused selector coordinates $\nu$ and one bit
+$b$ of the string corresponding to the intended value of that
+selector.  It is matched to an unconditional computational pin
+$i$.  For the fixed cell relation $\mathcal C$ the Walsh pass
+matrix entry at a single flip of $b$ is
+\begin{equation}\label{eq:angles-entry}
+    2^{-D}\sum_{u\in\mathcal C}(-1)^{u_b}\ \ge\ 2^{-D}.
+\end{equation}
+At the intended selector value the free-bit pairs cancel.  At
+the other value this bit must be zero, and at least one such
+pass exists by using the unrestricted data tag.  This sums the
+full truth table.  It follows that $x_1=x_0+e_i$ fails the
+computational pass and that the Walsh cell rejection has a
+nonzero matrix element between $x_0,x_1$.  The entire Walsh
+rejection does too, since the other cells contribute positive
+pass diagonal entries $|\mathcal C|/2^D$.
+
+The two vectors $U\ket{x_0,0^t},U\ket{x_1,0^t}$ differ in at
+least $n$ tag positions.  Any term supported on fewer than $n$
+qubits has zero matrix element there, even with arbitrary complex
+coefficients in a linear sum.  Thus this exact frame cannot
+retain even one opposite cell with smaller support, including
+when agreement is asked only on the transformed zero-tag vectors.
+The small matrix entry in \eqref{eq:angles-entry} gives no
+constant-error statement about minima.
+
+\paragraph{Separated syndromes.}
+There is also a restriction independent of this permutation.
+Suppose exact simultaneous outcome sectors $Q_{x,y}$ resolve
+the full physical identity, where every $x\in\F_2^m$ has a
+nonzero sector and $y$ can encode arbitrary ancillary labels.
+Suppose commuting binary checks on at most $k$ sites of dimension
+at most $d$ have definite outcomes on every sector.  If for every
+two sectors with distinct $x$ the disagreeing outcomes have
+normalized price at least $\delta>0$, then
+\[
+                \delta\le k\log_2(d)/m .
+\]
+Indeed let $\ell_j$ be the fraction of total price incident to
+site $j$.  At most $k/\delta$ sites have $\ell_j\ge\delta$.
+For any other site and two different syndromes there is a
+distinguishing check disjoint from that site.  Every single-site
+matrix commutes with this check, so has zero matrix block between
+those two sectors.  Thus every $Q_x=\sum_y Q_{x,y}$ commutes
+with the full matrix algebras of all the low-price sites.  By
+commuting with matrix units, $Q_x$ is a projection on the
+remaining sites tensored with identity.  There is room for the
+$2^m$ nonzero orthogonal projections only if
+$2^m\le d^{k/\delta}$.
+
+In a full product of binary syndrome and ancillary labels,
+homogeneous linear outcomes with rejection at least $\delta$
+for every nonzero syndrome and every ancillary label have the
+required separation by taking label differences.  The same is
+true for affine outcomes after translating a common passing
+label $(0,y_0)$ to the origin.  The disjoint proper nonzero cell
+tests in either C260 color realize all syndrome patterns.
+Proposition~\ref{prop:angles-tag} distinguishes passage from
+failure and makes no pairwise separation guarantee between
+different failure patterns.
+
+\subsection{Keeping the opposite reflections exactly local}
+
+The next test allows arbitrary new field terms and encodings.
+It requires the original opposite checks to admit exact
+commuting extensions on the entire output.
+
+\begin{proposition}[C432]\label{prop:angles-sunflower}
+Let $K=\sum_i w_i h_i/W$ be a mean of positive contractions
+of arity at most $a$, $W=\sum_i w_i>0$, $w_i\ge0$.  Let
+$K\succeq\delta Q$ for a projection $Q$ on the full space and
+$0<\delta\le1$.  Consider commuting Hermitian unitaries
+$F_1,\ldots,F_m$ of arity at most $k$ on sites of dimension
+at most $d$, with $a,k\ge1$ and $d\ge2$.  Put $q=d^k$.
+Suppose a single unit $\psi$ and integer $p\ge1$ obey
+\[
+  \norm{(I-Q)F_S\psi}\le1/(8q)
+       \quad(|S|\ge p),\qquad F_S=\prod_{j\in S}F_j .
+\]
+Set
+\begin{align*}
+ b&=4q,\qquad r=bp,\qquad
+ L=q^2+\lceil64q^2 ar/\delta\rceil,\\
+ N(0,L)&=L,\qquad
+ N(j,L)=(L-1)+j(L-1)N(j-1,L).
+\end{align*}
+If $m\ge N(k,L)$, then $\ip{\psi}{K\psi}\ge3\delta/(8q^2)$.
+\end{proposition}
+
+\begin{proof}
+Any indexed family of $N(j,L)$ supports of size at most $j$
+has $L$ members forming a sunflower, that is, a common core
+$C$ and otherwise disjoint petals $T_i$.  For $j=0$ all
+supports are empty.  At positive $j$ take a maximal disjoint
+subfamily.  If it has fewer than $L$ members, the remaining
+sets all meet its union of at most $j(L-1)$ sites.  Some site
+occurs at least $N(j-1,L)$ times among them.  Remove that
+site, apply induction, then put it into the common core.
+This covers repeated supports and empty petals as well.
+
+Apply this to the $F_i$.  Expand each selected $F_i$ in a
+Hermitian petal basis, with Hermitian coefficients on the
+core.  The coefficients of different members commute, since
+the petal matrix basis products are linearly independent and
+the $F_i$ commute.  Let $\mathcal A_i$ be the unital star
+algebra generated by member $i$'s core coefficients.  Different
+algebras commute element by element.  For each internally
+noncommutative algebra choose $X_i,Y_i$ with
+$[X_i,Y_i]\ne0$.  These $X_i$ are linearly independent, as
+commuting a putative linear relation with $Y_j$ isolates
+its $j$th coefficient.  There are at most $q^2$ such indices
+by the core matrix dimension.  Drop them.  Diagonalize all
+remaining coefficients simultaneously on the core to write
+\[
+       F_i=\sum_c\ket c\bra c\otimes V_i^c ,
+\]
+where each $V_i^c$ is a Hermitian unitary on its own petal.
+
+Use the normalized incident prices $\ell_z$ of the actual list
+$K$.  Their sum is at most $a$.  Since the petals are disjoint,
+the $r$ lightest remaining petals together have incident price at
+most $ra/(L-q^2)\le\eta=\delta/(64q^2)$.  Relabel them
+$1,\ldots,r$.  Any unitary $O$ on their union leaves the other
+terms unchanged and increases the expected cost by at most
+$\eta$.  With $\epsilon=\ip{\psi}{K\psi}$,
+\[
+       \norm{QO\psi}\le\sqrt{(\epsilon+\eta)/\delta}.
+\]
+This uses the full-space inequality, since the perturbed vector
+could leave an encoded subspace.
+
+Expand $\psi=\sum_c\ket c\otimes\psi_c$ and choose $c_0$ with
+$p_{c_0}=\norm{\psi_{c_0}}^2\ge1/q$.  For $0\le s<t\le b$
+take the interval $S=(sp,tp]$ of selected indices and
+$O_S=\prod_{i\in S}V_i^{c_0}$ on petals alone.  Define
+\[
+      U_j^c=\prod_{i=1}^{jp}(V_i^{c_0})^*V_i^c,\qquad
+      0\le j\le b .
+\]
+Factors for different $i$ act on disjoint petals, so
+$\ip{O_S\psi}{F_S\psi}=\sum_c\ip{U_s^c\psi_c}{U_t^c\psi_c}$.
+The $c_0$ contribution is always $p_{c_0}$.  In any other
+branch the mean real part over pairs $s<t$ is at least
+$-\norm{\psi_c}^2/b$, by expanding
+$\norm{\sum_{j=0}^b U_j^c\psi_c}^2\ge0$.  At least one interval
+therefore gives modulus at least
+$p_{c_0}-(1-p_{c_0})/b\ge3/(4q)$.  Its length is at least $p$.
+Resolving its overlap by $Q$ and $I-Q$ gives
+\[
+      3/(4q)\le\sqrt{(\epsilon+\eta)/\delta}+1/(8q).
+\]
+Rearrangement yields the stated bound.
+\end{proof}
+
+For the actual aligned C260 list, write $P_Z$ for the
+computational pass and $R_j=2P_j^X-I$ for the Walsh cell
+reflections.  Let $V$ be any isometry from the source tensored
+with auxiliary space $\mathcal A$ to the physical output.
+Suppose the comparison and intertwining hold as
+\[
+   Q=V((I-P_Z)\otimes I_{\mathcal A})V^*,\qquad
+   K\succeq\delta Q,\qquad
+   F_j V=V(R_j\otimes I_{\mathcal A}).
+\]
+Take any computational passing label $x$ and normalized $u$ in
+$\mathcal A$, and use $\psi=V(\ket x\otimes u)$.  In each Walsh
+cell the selected bit in \eqref{eq:angles-entry} is an unconditional
+computational zero.  The reflection flips it with probability at
+least $\alpha=2^{2-2D}$, using the displayed off-diagonal entry.
+The initial basis label is a product across the disjoint Walsh
+supports.  The selected zero events for the transformed cells
+are therefore independent, and
+\[
+       \norm{(I-Q)F_S\psi}^2
+           =\norm{P_Z R_S\ket x}^2\le(1-\alpha)^{|S|}.
+\]
+Take $p=64q^2\,2^{2D-2}$.  For $|S|\ge p$ the last quantity
+is at most $1/(1+p\alpha)<1/(64q^2)$.  Thus
+Proposition~\ref{prop:angles-sunflower} forces a positive cost
+even on this passing input once $M\ge N(k,L)$.  The bound is
+enormous in the fixed parameters.  It needs exact global
+commutation of the extensions and the stated intertwining.
+A cheap coherent witness alone does not imply cheapness on any
+such basis label.
+
+\subsection{Redesigning the tests on an affine encoding}
+
+There is a different obstruction which permits arbitrary new
+local effects.  It applies to particular encodings and uses one
+distribution of defects for the entire priced sum.
+
+\begin{proposition}[C435]\label{prop:angles-cosets}
+Suppose a binary $D$-bit cell has three distinct passing labels
+$a,b,c$ with failing sum $d=a+b+c$ over $\F_2$.  Take $M$
+independent cells, $n=MD$.  Let $E$ be an isometry to $N$
+qubits of the form
+\[
+    E\ket x=\frac{e^{i\theta_x}}{\sqrt{|S|}}
+              \sum_{s\in S}(-1)^{v\cdot s}\ket{u+Ax+s}
+\]
+for a subspace $S\le\F_2^N$, fixed $u,v$ and $A$ injective
+modulo $S$.  Fixed spectator factors are allowed.  Take $X$
+with independent labels uniform on $\{a,b,c\}$ and change one
+uniformly chosen cell to $d$, obtaining $X'$.  If $\epsilon$
+is the mean encoded cost on $X$ of any normalized positive
+list $K$ of arity at most $k$, with contraction terms and
+nonnegative prices, then
+\begin{equation}\label{eq:angles-defect}
+  \E\ip{E\ket{X'}}{K E\ket{X'}}
+   \le\min\left\{1,\ \frac{k}{M}+3^k\epsilon,\
+                 \left(\sqrt{\epsilon}
+                        +3\sqrt{\frac{k\ln2}{M}}\right)^2\right\}.
+\end{equation}
+In particular one single defective label has total cost at
+most that bound.
+\end{proposition}
+
+\begin{proof}
+Fix an effect and let $T$ be its support on embedding bits.
+All additional spectator sites it touches also count in its
+arity.  If $L=S|_T$ and $L_0$ is the restriction to $T$ of
+those $s\in S$ supported entirely on $T$, the reduced density
+on $T$ is, with $y=(u+Ax)|_T$,
+\[
+       \frac1{|L|}\sum_{l\in L,\ h\in L_0}
+           (-1)^{v_T\cdot h}\ket{y+l}\bra{y+l+h}.
+\]
+Tracing the complement retains precisely the pairs differing
+by such an $h$, and each projected $l$ has the same number
+of preimages.  The fixed spectator reduction is independent
+of $x$.  The expectation is therefore a function $f(Y)\in[0,1]$
+of the affine quotient label $Y=y+L$ in
+$G=\F_2^T/L$, whose dimension is at most $k$.  This holds
+even for a nondiagonal effect.
+
+\paragraph{A support estimate.}
+Absorb the cellwise images of $a$ into a constant $y_0$.
+The possible summands of $Y-y_0$ are sets
+$D_i=\{0,p_i,q_i\}\subseteq G$ with bad value $p_i+q_i$.
+Distinct values have probability at least $1/3$, including
+when labels collide in the quotient.  Let $U=\sum_i D_i$
+and take a minimal subfamily $I$ with the same sumset.
+
+We verify $|I|\le\dim G$.  A family of vector sets has
+linearly independent representatives if every subfamily
+of $r$ sets spans dimension at least $r$.  For a short proof
+by induction, if a proper nonempty subfamily attains equality,
+choose representatives for it and pass to the quotient by
+their span.  The condition persists on the rest by applying
+it to a union with that subfamily.  If there is no such
+equality, select any nonzero representative of one set and
+quotient by it.  Every remaining nonempty subfamily had a
+unit of slack.  This proves the assertion with the singleton
+case immediate.  If the condition failed on $I$, choose a
+smallest failing subfamily $J$.  Omitting one of its sets
+leaves independent representatives spanning its whole union
+span of dimension $|J|-1$.  All subsets of these representatives
+can be summed since every set contains zero.  Thus the
+omitted set cannot enlarge the sumset, contradicting
+minimality.  This also handles a failing singleton.
+
+For $j\notin I$, $U+D_j=U$ since $I$ already generates $U$.
+Each element of $D_j$ stabilizes $U$ by translation, by
+finiteness, and so does $p_j+q_j$.  A defect outside $I$
+therefore stays within the good support.  Conditional on all
+summands outside $I$, any supported target is still reachable
+using the $I$ summands with probability at least
+$3^{-|I|}\ge3^{-k}$.  Thus $f$ on this support is bounded by
+$3^k\E f(Y)$.  The probability of a defect within $I$ is at
+most $k/M$.  Averaging with the same normalized prices proves
+the second bound in \eqref{eq:angles-defect}.
+
+\paragraph{A bound without the exponential in $k$.}
+Let $\mu$ be the law of $Y$, $\mu_i^t$ its law conditioned
+on $X_i=t$, and $\nu_i$ its law with a defect at $i$.
+Use $D(\mu,\nu)=\norm{\sqrt\mu-\sqrt\nu}_2$ on distributions.
+The common residual summands and the additive identity give
+\[
+        D(\nu_i,\mu_i^a)=D(\mu_i^b,\mu_i^c).
+\]
+The triangle inequality then bounds $D(\nu_i,\mu)$ by the
+sum of the three $D(\mu_i^t,\mu)$.  With natural logarithms
+$D(\pi,\mu)^2\le {\rm KL}(\pi\Vert\mu)$ by applying
+$-\ln z\ge1-z$ to $\sqrt{\mu/\pi}$ on the support of $\pi$.
+Cauchy--Schwarz gives
+\[
+    D(\nu_i,\mu)^2\le 3\sum_{t\in\{a,b,c\}}
+        {\rm KL}(\mu_i^t\Vert\mu)=9\,I(X_i;Y).
+\]
+The squared distance is convex in the first argument by
+concavity of square root.  Independence and conditional
+entropy subadditivity give
+$\sum_i I(X_i;Y)\le I(X;Y)\le H(Y)\le k\ln 2$.
+For $\nu=M^{-1}\sum_i\nu_i$, this yields
+\[
+      \sqrt{\E_\nu f}
+        \le\sqrt{\E_\mu f}+D(\nu,\mu)
+        \le\sqrt{\E_\mu f}+3\sqrt{k\ln2/M}.
+\]
+The first inequality uses the triangle inequality on
+$\sqrt f\sqrt\nu$.  Take the weighted Euclidean norm over
+all effects with weights $w_i/W$ to get the third bound.
+The mean is at most one by contraction.  Both arguments
+use the same distribution of complete faulty labels, so
+one label has total cost at most their minimum.  For $k=0$
+the good and bad means coincide.
+\end{proof}
+
+In C260 take the unrestricted tag with zero pins and a spare
+selector.  On this selector and one coordinate of its string
+number one, take $(0,0),(1,0),(1,1)$ respectively.  Keep all
+other fields identical, with all other conditional bits zero.
+The sum has $(0,1)$ and violates the unselected-string rule.
+Consequently even a compressed comparison
+$E^*KE\succeq\delta(I-P_Z)$ forces $\delta$ no larger than
+\eqref{eq:angles-defect}.  At zero mean passing cost this is
+at most $k/M$.  The average condition concerns the specified
+passing labels.  The conclusion cannot be inferred from an
+unspecified coherent passing trial alone.
+
+\subsection{When small support in both bases forces the affine form}
+
+C438 provides an exact criterion bringing a common encoding
+under Proposition~\ref{prop:angles-cosets}.  Let $E$ be any
+complex isometry from $n$ to $N$ qubits, $n\le N$.  For the
+Walsh transforms $H_r=\mathsf H^{\otimes r}$ put
+\[
+      C_x=\supp(E\ket x),\qquad D_y=\supp(H_N E H_n\ket y).
+\]
+Here support means the nonzero computational coordinates.
+Write $c_x=|C_x|,d_y=|D_y|$ and use uniform averages over the
+two complete source bases.
+
+\begin{proposition}[C438]\label{prop:angles-support}
+If $\bar c\,\bar d\le 2^{N-n}$, equality holds and there
+exist binary subspaces $S,T$, matrices $A,B$, offsets $u,v$
+and one phase $\omega$ of modulus one such that
+\begin{gather*}
+  \dim S+\dim T=N-n,\qquad S\perp T,\qquad
+  \operatorname{im}A\perp T,\quad\operatorname{im}B\perp S,
+  \quad A^{\mathsf T}B=I_n,\\
+  C_x=u+Ax+S,\qquad D_y=v+By+T,\\
+  E\ket x=\frac{\omega}{\sqrt{|S|}}\sum_{z\in C_x}
+                          (-1)^{z\cdot v}\ket z,\qquad
+  H_N E H_n\ket y=\frac{\omega}{\sqrt{|T|}}\sum_{w\in D_y}
+                          (-1)^{u\cdot(w+v)}\ket w .
+\end{gather*}
+Conversely these data and the computational formula give just
+such an isometry with the displayed Walsh formula.
+\end{proposition}
+
+\begin{proof}
+Write $e_z(x)$ and $f_w(y)$ for the two sets of coordinates.
+Isometry gives
+\[
+  2^{-n/2}(-1)^{x\cdot y}=
+      2^{-N/2}\sum_{z,w}\overline{e_z(x)}(-1)^{z\cdot w} f_w(y).
+\]
+Triangle inequality and Cauchy--Schwarz yield
+$c_x d_y\ge 2^{N-n}$ for every pair.  The product average
+forces equality throughout.  Thus $c_x$ and $d_y$ are each
+constant, both vectors have constant modulus on their supports,
+and their respective unit phases $\alpha_z(x),\beta_w(y)$ obey
+\[
+ \overline{\alpha_z(x)}(-1)^{z\cdot w}\beta_w(y)=(-1)^{x\cdot y}.
+\]
+Choose $u\in C_0,v\in D_0$ and let $\omega=\beta_v(0)$.
+First set $y=0,w=v$, then $x=0,z=u$.  This gives the displayed
+phases and the identity
+\[
+              (z+u)\cdot(w+v)=x\cdot y .
+\]
+A common $z$ for two labels forces them equal by varying $y$.
+The same argument gives disjointness in the conjugate basis.
+
+Let $L,R$ be the spans of all $C_x+u,D_y+v$, respectively.
+Choose columns of $A,B$ from the translated supports at the
+corresponding unit labels.  The cross identity gives
+$A^{\mathsf T}B=I$.  Put $S=L\cap R^\perp$, $T=R\cap L^\perp$.
+For $z\in C_x$, $z+u+Ax$ belongs to $L$ and annihilates
+every $w+v$, hence lies in $S$.  The other containment follows
+by interchange.  Thus $L=\operatorname{im} A\oplus S$ and
+$R=\operatorname{im} B\oplus T$, with directness from the
+column pairing.  Since $S\subseteq R^\perp$,
+$\dim S+\dim T\le N-n$.  But $c_x\le|S|$, $d_y\le|T|$
+and $c_xd_y=2^{N-n}$.  Equality holds in the dimension
+bound and both containments.
+
+Conversely the computational cosets are disjoint by multiplying
+their differences by $B^{\mathsf T}$.  Their normalized vectors
+give an isometry.  In the Walsh summation the sum over $s\in S$
+forces $w+v\in S^\perp$ and the sum over $x$ forces
+$A^{\mathsf T}(w+v)=y$.  The restriction of $A^{\mathsf T}$
+to $S^\perp$ is onto by $B$.  Its kernel contains $T$ and
+has dimension $N-\dim S-n=\dim T$, so the solutions form
+$v+By+T$.  The surviving amplitude is
+$\omega(-1)^{u\cdot(w+v)}2^{(n-N)/2}\sqrt{|S|}$ as claimed.
+\end{proof}
+
+Writing $z=u+Ax+s$ splits the computational phase into a
+label-dependent phase and a fixed character of $s$.  The Walsh
+expression has the analogous decomposition.  Apply
+\eqref{eq:angles-defect} in either basis with its own passing
+mean.  Physical Hadamards and permutations preserve arity and
+prices.  This conclusion requires the exact average support
+budget on a single isometry defined on both complete bases.
+It supplies neither stability at larger supports nor a general
+restriction on transformations of the minimum alone.
+
+\subsection{A reflected sum attaining a two-seed energy}
+
+We turn to constructive changes of the local Hamiltonian.  Use
+the C427 paired clock of length $P=2l+1$ with $a$ work
+positions, pass overlap $s$ and raw minimum $h=1-s$.
+On every input $h\le3/[P(P+1)]$.  The promise bounds are
+\[
+    \NO\qquad h\ge\gamma=\frac1{512(P+1)^2},\qquad
+    \YES\qquad h\le\delta_s=\frac{3076u^{-32}}{P+1}.
+\]
+In particular $h$ is the minimum obtained after pairing the pins
+with their preceding even edges.  The three regroupings preserving
+the unpaired minimum $E_*$ have a different invariant.
+
+\paragraph{C431.}
+Use one actual sparse, balanced paired seed with $m'$ unit terms
+per basis, or its one-copy matching.  Denote its rejection sums
+by $A=\sum_i a_i$ and $B=\sum_j b_j$ in $Z$ and $X$ respectively.
+Take $d=3888$ in the sparse case and $d=151392$ for the matching.
+The number of sites remains the seed's original number.  For
+$P\ge11$, print
+\begin{equation}\label{eq:angles-reflection}
+ V=\prod_j(I-2b_j),\qquad
+ H_{\rm ref}=A+B+\sum_i V a_i V,\qquad
+ W_{\rm ref}=3m'.
+\end{equation}
+Here $V$ specifies a calculation of the individual conjugates.
+The disjoint $b_j$ supports imply all factors missing $a_i$
+commute through and cancel.  Thus one conjugated projector uses
+at most $d+d^2$ sites, the union with the at most $d$ touching
+blocks.  A site can be included directly via its $a_i$ or through
+its $b_j$ meeting at most $d$ such terms.  Including the old
+terms gives incidence at most $d+3$.  The tables are exact real
+dyadic projections, with deterministic polynomial generation at
+these fixed widths.  No additional phase operation or helper
+is emitted.
+
+All original effects reduce the intended legal block.  In a
+matched implementation one first resolves selectors.  Any wrong
+bit forces a $15/16$ opposite-pin cost.  For the intended
+selectors every required auxiliary label faces only an unrestricted
+or idle counterpart.  The label pass projections reduce all
+cells, and a violation forces an entire unit-price cell rejection.
+After these passes one has the sparse list with any dormant
+factors free.  The common balance pass has complementary cost
+one.  The two code layers have complementary cost at least
+$1/10$, checking the second-stage invalid sectors before using
+any first-stage interpretation.  The original malformed
+clock complement costs at least $1/4$.  Each successive restriction
+is by individual reducing projections, so every new conjugate
+also preserves the resulting good block.  On its orthogonal
+complement the old sum already gives a floor $1/10$.
+
+On this good block write $Z,X$ for the whole computational
+and Walsh passes, $Y=I-X$.  The odd edges act on disjoint time
+pairs, so $B=Y$ and $V=2X-I$ there.  We use only $A\succeq I-Z$
+for the other layer.  Expanding \eqref{eq:angles-reflection}
+gives
+\[
+          H_{\rm ref}=2XAX+Y+2YAY .
+\]
+The $Y$ block costs at least one and $XAX\succeq
+X-XZX\succeq(1-s^2)X$.  Take the C427 principal pair
+$Zv=v$, $Xw=w$, $Xv=sw$, $Zw=sv$.  The positive excess
+$A-(I-Z)$ annihilates $v$ and the common minimum vector
+proportional to $v+w$ by that pairing proof.  It therefore
+annihilates $w$ as well, giving $XAXw=(1-s^2)w$.
+Lifting this same $w$ through the encodings with all required
+labels passed attains the lower bound.  The proposed value is
+at most $4h\le12/[P(P+1)]\le1/10$, so the other blocks cannot
+improve it.  We have proved
+\[
+   \lambda_{\min}(H_{\rm ref})=2(1-s^2)=4h-2h^2,\qquad
+   e_{\rm ref}=\frac43(1+s)\frac{h}{2m'} .
+\]
+The density is at most $4\delta_s/(3m')$ in YES and at least
+$(4\gamma-2\gamma^2)/(3m')$ in NO.  These identities include
+$h=0$.  Scaling by one half gives raw minimum $1-s^2$, the
+minimum of the two global rejections for two seeds, at mass
+$3m'/2$.  The operators themselves need not agree.  For disjoint
+copy-respecting repetitions every other copy's factors cancel
+in a given conjugation.  The exact minima and prices add even
+against entangled competitors.  The resulting three families
+do not have the two-layer structure needed to repeat the argument.
+
+\subsection{An exact modification of the staggered initialization}
+
+For a recursive angle transformation we need disjoint legal
+time supports in both active layers.  C434 provides this by
+changing only the truth tables of the paired initialization
+checks.  Use the unsplit native clock, $P\ge5$, $a\ge1$ and
+the $2a+1$ initial identities.  Let $O_j^b$ read odd clock
+bit $j$ in the stored computational basis, $v_{j-1}$ be even
+bit $j-1$ stored in the Walsh basis, and $F_j$ reject work
+bit $j$ equal to one.  For $2\le j\le a$ set
+\[
+ G_j=O_{j-1}^1O_j^0,\qquad D_j=(I-Z_{v_{j-1}})/2.
+\]
+This $Z_{v_{j-1}}$ is a Pauli flip of the stored Walsh label.
+Replace the old OR of $G_jD_j$ and $O_j^0 F_j$ by the
+unit-price projection
+\[
+                 T_j=G_j[I-(I-D_j)(I-F_j)] .
+\]
+Its declared support still has at most four sites.  The first
+pin at $O_1^0$ and the final output at $O_{l+1}^1$ remain.
+For the moment keep both same-parity format families and the
+zero unaries.  On the legal space $\mathcal L$ the guard $G_j$
+selects precisely times $2j-3,2j-2$.  All the $Z$ edges
+and the two singleton endpoints now occupy disjoint legal
+time blocks.  The $X$ edges already partition the times into
+pairs.  Each term reduces $\mathcal L$.  Thus each color sum
+restricted to $\mathcal L$ is a projection $C$, and the product
+of its individual reflections restricts to $I-2C$.
+
+\paragraph{Checking that the minimum survives.}
+Use the chronological data frame.  For each $j\ge2$ put
+\[
+ Q_j=F_j\prod_{k>j}(I-F_k),\qquad
+ \mathcal D_j=\operatorname{span}\{\ket r:0\le r\le2j-3\}
+                              \otimes\Ran Q_j .
+\]
+These are the prefixes corresponding to the last violated work
+pin $j$.  The only edge leaving such a prefix is the even edge
+at times $2j-3,2j-2$.  On this whole pair in $\Ran Q_j$,
+the pin failure makes both the old and the new rejection the
+identity.  The edge no longer couples its two ends.  Other
+propagations in the frame are scalar on data, the relevant pin
+labels commute, and the output at $P$ misses this prefix.
+Each $\mathcal D_j$ therefore reduces every term of both lists
+on $\mathcal L$.  No claim about commutation of the pulled-back
+output with $Q_j$ is needed.
+
+The old list costs at least one on each $\mathcal D_j$, since
+its $j$th paired term there is the identity.  Off the direct sum
+of these prefixes in $\mathcal L$ the two lists agree term by
+term.  Indeed a difference for pin $i$ can occur only when
+it fails earlier than its predecessor pair.  The last failing
+pin is then some $j\ge i$ and that time belongs to the indicated
+prefix.  The old legal minimum $h<1$ is thus attained on the
+unchanged block.
+
+For $N$ time sites the path form
+\[
+      \tfrac12\sum_{r=1}^{N-1}\norm{x_r-x_{r-1}}^2
+                               +\norm{x_{N-1}}^2
+\]
+has floor $d(N)=1-\cos(\pi/(2N))$.  Substitution of
+$\cos((r+1/2)\theta)$ gives $x_{-1}=x_0$ and
+$x_N=-x_{N-1}$ at the two ends, with
+$\theta=(2i+1)\pi/(2N)$, $0\le i<N$.  These give all
+eigenvalues, also with vector data by tensoring identity.
+On $\mathcal D_j$ the internal edges remain or are dominated
+by their ORs, and the cut edge pays one on the last prefix site.
+Its price is counted once.  The new floor is thus at least
+$d(2j-2)$.  On the original clock, take initialized data
+with an arbitrary fixed dirty input, propagated with the lowest
+cosine amplitudes on $P+1$ sites.  The pin branches vanish and
+the terminal check costs at most the squared terminal amplitude.
+This gives
+\[
+ h\le d(P+1)\le3/[P(P+1)],\qquad
+ d(2j-2)>d(P+1).
+\]
+It is the cosine comparison that separates every short prefix.
+
+For the two modified whole-color rejections the malformed floor
+is still $1/4$.  The $Z$ rejection retains the odd-format
+failure.  The unchanged $X$ rejection gives one on unformatted
+even words and the selected odd propagation at each formatted
+even prefix.  As in the original clock, toggling the selected
+odd bit of a formatted nonsynchronized word pairs it injectively
+with an odd-format failure.  The edge and that failure have
+two-end floor $1-1/\sqrt2>1/4$, with unpaired failures already
+paid.  The local sum dominates this comparison.  Both full
+minima are therefore $h$, and the legal pass overlap remains $s$.
+
+\paragraph{Physical versions.}
+If one uses the two actual sparse splits and balancing, the
+declared supports are unchanged from the C427 paired seed.
+There are $36\sum_i z'_i x'_i+|M'_Z-M'_X|$ sites and $2m'$
+unit terms of arity at most $3888$, where
+$M'_Z=M_Z-(a-1)$, $M'_X=M_X$ and $m'=\max(M'_Z,M'_X)$.
+For the one-copy matching rewrite the descriptor truth bits.
+It uses $151392m'$ sites at the same mass.  The earlier
+complement comparisons apply separately to the local sum and
+the two global rejections.  The global version uses the OR
+form of the single-block gap on one invalid block and the
+opposite pin conflict on a wrong selector.  Both have
+complementary floor $1/10$ and the same attaining legal vector
+with common auxiliary passes.  Each independent repetition
+adds mass $2m'$ and raw local-sum minimum $h$, and multiplies
+the overlap by $s$. The pair of global rejections on $R$ independent
+copies has raw minimum $1-s^R$.  The parity formula for the reflections is used only
+on a single seed's reducing legal block.
+
+\subsection{Exact phase recursions with all clock checks paid}
+
+We now switch to the \emph{native} physical qubits of C434.
+The following output has neither sparse expansions nor matched
+descriptors.  Remove the two same-parity format families and
+the zero padding.  Print $P-1$ unit rejection tests for $01$
+at each consecutive pair of recorded bits in the mixed clock
+basis, with sum $G$.  Their common kernel is the legal space
+$\mathcal L$, with arbitrary data, and $G\succeq I$ on its
+complement.  Write $A=\sum_i a_i$ for the $l+2$ active
+computational terms including both endpoints, and
+$B_0=\sum_b b_{b,0}$ for the $l+1$ odd edges.
+Both sums restrict to projections on $\mathcal L$.  Write
+$E=I_{\mathcal L}-A|_{\mathcal L}$,
+$F_0=I_{\mathcal L}-B_0|_{\mathcal L}$.  They have overlap $s$.
+All initialized data, scratch and dirty destinations stay on
+the original $n$ native sites.
+
+For a sequence of unit phases $z_j$ define
+\begin{align*}
+ U_j&=\prod_i[I+(z_j-1)a_i],&
+ V_j&=\prod_b[I+(\overline z_j-1)b_{b,j}],&
+ W_j&=V_jU_j,\\
+ b_{b,j+1}&=W_j b_{b,j}W_j^*,&
+ B_j&=\sum_b b_{b,j},&
+ H_j&=G+A+B_j .
+\end{align*}
+The list has precisely $2P+1$ unit terms at every stage.
+It contains individual projections.  The phase products
+specify their tables.  Each layer commutes internally since
+each update conjugates the entire $B$ layer simultaneously.
+All terms and phases reduce $\mathcal L$, and
+$F_j=I_{\mathcal L}-B_j|_{\mathcal L}$ is a projection.
+The full-space lower bound off $\mathcal L$ always comes
+from the unchanged paid $G$.
+
+\paragraph{Singular values and the order of phases.}
+On $\mathcal L$ abbreviate $F=F_j$, $z=z_j$ and
+$\eta=|z-1|^2$.  Since a layer's restricted rejections are
+orthogonal, removing the cancelling scalar phase factors gives
+\[
+ W_j|_{\mathcal L}=[I+(z-1)F][I+(\overline z-1)E].
+\]
+For $X=EF$,
+\begin{equation}\label{eq:angles-cubic}
+       EW_jF=(1-\eta)EF+\eta EFEF=(1-\eta)X+\eta XX^*X .
+\end{equation}
+Right multiplication by $W_j^*$ does not change singular
+values.  An SVD thus sends each singular value $x$ of $EF_j$
+to $|(1-\eta)x+\eta x^3|$, including intersections and zero
+singular values.  Both pass projections remain nonzero.  The
+new minimum is one minus the largest resulting singular value,
+attained by a legal principal-vector combination, or by a
+vector passing one color at overlap zero.  Since this legal
+minimum is at most one, the full minimum agrees.
+
+\paragraph{C436, fixed phase.}
+The choice $z=(1+i\sqrt3)/2$ uses the fixed-point phase of
+Grover, \emph{Fixed-Point Quantum Search},
+\href{https://arxiv.org/abs/quant-ph/0503205}{arXiv:quant-ph/0503205}.
+Here $\eta=1$.  For $t=3^j$,
+\[
+       \norm{EF_j}=s^t,\qquad
+       \lambda_{\min}(H_j)=1-s^t .
+\]
+For $th\le1/2$ the raw minimum lies between $3th/4$ and
+$th$, by $1-(1-h)^t\ge1-\exp(-th)$ and the union bound.
+The actual density promises are
+\[
+   \YES\quad e_j\le\frac{t\delta_s}{2P+1},\qquad
+   \NO\quad H_j/(2P+1)\succeq
+              \frac{1-(1-\gamma)^t}{2P+1}\,I.
+\]
+For the first $t$ with $t\gamma\ge1$ the raw NO floor reaches
+$1-\exp(-1)$.  Every input still has a trial at density at
+most $1/(2P+1)$.
+
+\paragraph{C437, phases tuned to a public bound.}
+The fixed-point Chebyshev principle is due to Yoder, Low and
+Chuang, \emph{Fixed-Point Quantum Search with an Optimal
+Number of Queries},
+\href{https://arxiv.org/abs/1409.3305}{arXiv:1409.3305}.
+The following cubic specialization needs only
+\eqref{eq:angles-cubic}.  Start at rational $0<c_0<1$ and set
+\[
+     c_{j+1}=\frac{c_j^3}{4-3c_j^2},\qquad
+     \eta_j=\frac4{4-3c_j^2},\qquad
+     z_j=1-\eta_j/2+\frac{i}2\sqrt{\eta_j(4-\eta_j)} .
+\]
+Then $|z_j|=1$, $|z_j-1|^2=\eta_j\in(1,4)$.  Write
+$T_t(\cos v)=\cos(tv)$ for the Chebyshev polynomial.  The
+one-step polynomial before taking absolute values is
+\[
+   p_c(x)=\frac{4x^3-3c^2x}{4-3c^2}
+          =\frac{T_3(x/c)}{T_3(1/c)} .
+\]
+Since $T_3$ is odd, $|T_3(|y|)|=|T_3(y)|$.  Composition
+$T_r(T_t(x))=T_{rt}(x)$ gives
+\[
+     c_j=\frac1{T_t(1/c_0)},\qquad
+     \lambda_{\min}(H_j)=
+       1-\max_x \frac{|T_t(x/c_0)|}{T_t(1/c_0)},\qquad t=3^j ,
+\]
+where $x$ runs over \emph{all} singular values of $EF_0$.
+The oscillatory part need not be monotone.
+
+When $s\le c_0$, every such $x$ is in $[0,c_0]$, so the
+full raw floor is at least $1-c_j$.  For $y=\cosh v\ge1$,
+$T_t(y)-1=2\sinh^2(tv/2)\ge t^2(y-1)$ by convexity.
+Thus $c_j\le[1+t^2(1-c_0)]^{-1}$.  Conversely follow the
+branch beginning at $s$.  For $0\le x\le1$,
+\[
+  1-|p_c(x)|\le 1-p_c(x)
+       =(1-x)[1+\eta x(1+x)]\le9(1-x).
+\]
+Hence the raw minimum on any input is at most $\min(1,t^2 h)$.
+Among real degree-at-most-$t$ polynomials with $p(1)=1$ the
+best supremum on $[-c_0,c_0]$ is $c_j$.  Indeed the displayed
+normalized polynomial alternates between $\pm c_j$ at the
+$t+1$ points $c_0\cos(i\pi/t)$.  A strictly better polynomial
+forces $t$ distinct zeros of the difference between successive
+extrema and one more at $1$.  This optimization concerns the
+specified scalar polynomials only.
+
+For $c_0=1-\gamma$ choose the first $t=3^j$ with
+$t^2\gamma\ge1$.  Then $t^2\gamma<9$ and $t=O(P)$.  The
+NO operator density is at least $I/[2(2P+1)]$.  The YES
+density is at most $t^2\delta_s/(2P+1)$, where
+\[
+ t^2\delta_s<9\cdot512\cdot3076(P+1)u^{-32}
+                  <2^{53}u^{-30}.
+\]
+This uses the source guard $P+1\le2^{28}u^2$.  The all-input
+density ceiling $1/(2P+1)$ persists.
+
+\subsection{Actual support of a phase word}
+
+Write $b_{b,j}=R_j b_{b,0}R_j^*$ with $R_0=I$.  Denote by
+$V_{0,j}$ the phase of round $j$ applied to the original odd
+layer.  Then
+\[
+             R_{j+1}=R_j V_{0,j}R_j^* U_j R_j .
+\]
+Counting original layer symbols, including inverses and their
+phase marks, gives $p_{j+1}=3p_j+2$ with $p_0=0$, so the
+unshortened word has $p_j=t-1$ layers.  When conjugating an
+operator of support $S$ by one original commuting layer,
+every factor missing $S$ cancels.  The remaining at most
+$9|S|$ factors each have at most twelve sites.  This gives
+the general upper bound
+\[
+     k_j=\min(n,12\cdot109^{t-1}),\qquad
+     \text{incidence}\le 11+9\cdot109^{t-1}.
+\]
+For incidence follow the same symmetric support relation
+backwards from one output site and add at most nine original
+$A$ and two $G$ occurrences.  This estimates the exact
+conjugates on the whole space.
+
+\paragraph{C439, reducing the union on a protected clock.}
+A stronger estimate is possible when only the restriction to
+$\mathcal L$ needs to be preserved and $G$ is paid separately.
+Each original active check $C$ has on $\mathcal L$ a block
+$J_C$ of two consecutive times or one endpoint.  Each of the
+two active layers partitions all times by its blocks.  Take a
+positive contraction $X$ on $k$ sites reducing $\mathcal L$,
+whose restriction is supported in a consecutive interval $I$
+of $w$ times, with all data allowed.  For a word of $p$
+original phase layers, work from inside the conjugation
+outwards.  At step $d$ keep only factors whose $J_C$ meets the
+current interval $I_{d-1}$, starting with $I_0=I$.  Extend it
+by one time at each end, clipped to the path, giving $I_d$.
+
+At each step the omitted factors commute through the retained
+ones of that layer and act as identity on the current interval
+inside $\mathcal L$.  The retained blocks move time by at most
+one.  Induction shows that the shortened physical conjugate
+agrees with the full one on $\mathcal L$ and its restriction
+is supported on $I_p$.  Each retained factor is used as an
+actual unitary on its full declared sites.  The result reduces
+$\mathcal L$ and is a projection whenever $X$ is.  This proof
+also handles inverse layers and different phases on different
+original factors.
+
+The number of factors on one side of the conjugation is at most
+$\sum_{d=1}^p(w+2d-2)=pw+p(p-1)$.  Every distinct original
+factor used has its block contained in $I_p$.  An interval of
+$s'$ time sites contains at most $s'-1$ path edges and two
+endpoints.  Repeated factors with different marks have the
+same support.  Therefore this construction uses at most
+\[
+     \min\bigl(n,\ k+12[\min(P+1,w+2p)+1]\bigr)
+\]
+physical qubits per term.  Omit the additive $k$ when $X$'s
+support is already in the union of original catalogue supports
+whose blocks lie in $I$.
+
+For a family with initial incidence $\Delta_0$ and intervals
+$I_\alpha$, define $\Lambda_p$ as the largest number of those
+intervals meeting one consecutive window of at most $2p+2$
+times.  Each physical site belongs to at most $18$ original
+active occurrences.  A term using that site via an occurrence
+$C$ must start with an interval meeting $J_C$ enlarged by $p$
+in each direction.  This counts even a data site used at widely
+separated times.  The new incidence is at most
+$\Delta_0+18\Lambda_p$, omitting $\Delta_0$ under the preceding
+catalogue condition.  If each time lies in at most $\lambda$
+intervals, then $\Lambda_p\le\lambda(2p+2)$.  For disjoint
+intervals of length at least $w$, a window meeting $m\ge2$
+of them contains at least $(m-2)w+2$ times.  Thus
+$\Lambda_p\le2+\lfloor2p/w\rfloor$.
+
+In particular each original odd edge starts on a two-time block.
+At $p=t-1$ the resulting list still costs $2P+1$ and has
+\[
+   K_j=\min(n,12(2t+1)),\qquad
+   \text{incidence}\le11+18(t+1)
+\]
+as width and incidence bounds.  The complete minima remain
+exactly the respective cubing and Chebyshev minima above.
+The shortened terms agree with the intended ones on the same
+legal subspace, and the unchanged $G$ pays at least one on
+the complement.  More generally, a price $g'$ on every such
+guard suffices for a legal minimum at most $g'$, by the same
+direct-sum argument with all other terms positive.  The
+separately shortened conjugates may cease to commute on the
+complement.  For a later round the generator expands the
+original marked word afresh.  Using the shortened terms as
+a new commuting input would require an additional proof.
+
+\paragraph{Exact arithmetic.}
+The original local entries are dyadic with fixed denominators.
+For C436 the conjugates have entries in $\mathbb Q(i\sqrt3)$.
+For the varying phases of C437,
+\[
+ (4-3x)^2-x^3=(1-x)(4-x)^2,\qquad
+ \sqrt{1-c_{j+1}^2}=
+      \frac{4-c_j^2}{4-3c_j^2}\sqrt{1-c_j^2}.
+\]
+Since $\Im z_j=2\sqrt{3(1-c_j^2)}/(4-3c_j^2)$,
+the single presentation $\mathbb Q(i\sqrt{3(1-c_0^2)})$
+suffices.  Real and imaginary components use the real radical
+of degree at most two.  It can be rational, for instance
+when $c_0=1/2$.  If $c_j=a/b$, unreduced numerator and
+denominator at the next step can be $a^3$ and
+$b(4b^2-3a^2)$.  Their bit lengths grow by at most a factor
+three plus a constant, hence are $O(t(1+\operatorname{bits}(c_0)))$.
+The extra rational factors for the radical satisfy the same
+bound by summing the geometric progression.
+
+Use a common denominator per factor and clear the fixed
+rational square relation when multiplying coordinates.
+A matrix multiplication by an original extended factor sums
+at most $2^{12}$ products per entry.  Thus the integer bit
+lengths grow additively by the factor sizes and a bounded
+carry cost, with only $O(Pt)$ elementary phase factors in the
+full word.  This proves polynomial bit lengths and generation
+time polynomial in the original description, $t$, the
+rational parameter length and $2^{k_j}$, or $2^{K_j}$ for
+the shortened construction.  For fixed $j$ the C436 catalogue
+is finite.  For C437 the phases may depend on the input.
+An explicit table of growing width is included in the cost.
+
+\subsection{Reducing the price by grouping consecutive times}
+
+C440 changes the printed list itself.  Use the tuned recursion
+with $c_0=1-\gamma$ and any $t=3^j$ satisfying $1\le t\le P$.
+Use the same $n$ native qubits.  In each of $G,A,B_0$ separately,
+form consecutive groups of $t$ occurrences in chronological
+order, with the last group possibly shorter.  Print one unit
+OR per group of $G$ and of $A$.  Form each $B_0$ group's
+OR, then conjugate that group by the $t-1$ marked layers
+shortened separately from its own initial time interval by
+the preceding rule.  Call this sum $H[t]$.
+
+\begin{theorem}[C440]\label{thm:angles-group}
+The complete minimum of $H[t]$ is the same tuned Chebyshev
+minimum as at round $j$.  Its width is at most $60t$, its
+declared incidence at most $101$, and its literal unit mass
+is
+\[
+     W[t]=\left\lceil\frac{P-1}{t}\right\rceil+
+          \left\lceil\frac{l+2}{t}\right\rceil+
+          \left\lceil\frac{l+1}{t}\right\rceil,\qquad
+          2P/t\le W[t]\le6P/t .
+\]
+On the same list one has
+\begin{align*}
+ \YES&\qquad\lambda_{\min}(H[t])/W[t]\le t^2\delta_s/W[t],\\
+ \NO&\qquad H[t]/W[t]\succeq (t/P)^3 I/24576,\\
+ \text{every input}&\qquad
+          \lambda_{\min}(H[t])/W[t]\le\tfrac32(t/P)^3 .
+\end{align*}
+\end{theorem}
+
+\begin{proof}
+The grouped format checks still reject every malformed clock
+word at least once.  On $\mathcal L$ each active group's OR
+equals its constituent sum by disjointness of the original
+time blocks.  The initial $B_0$ intervals consist of at most
+$2t$ times each.  The shortened conjugates reduce $\mathcal L$
+and agree there with the same full conjugation on every
+group.  Consequently the complete legal sum agrees with the
+tuned one, including one common legal minimizing vector.
+Every term is positive and the grouped $G$ alone pays at
+least one on the complementary space.  This proves equality
+of the full minima even if the legal one is one.
+
+The three ceiling counts give the stated mass by adding their
+arguments for the lower bound and at most three for rounding.
+The $G$ and $A$ groups use at most $t+1$ and $12t$ sites.
+Each final $B$ interval has at most $4t-2$ time sites and
+hence at most $4t-1$ original blocks wholly inside it.  The
+corresponding physical union has size at most $12(4t-1)\le60t$.
+Starts of the original $B_0$ groups are spaced by $2t$.
+A vertex lies in at most two of the nominal enlarged intervals
+of $4t-2$ consecutive times, so certainly in at most four.
+Each physical site belongs to at most $18$ original active
+occurrences.  It thus appears through these in at most $72$
+changed groups.  Add at most nine $A$ groups and two $G$
+groups, giving the advertised conservative bound.
+
+In NO the raw floor $t^2\gamma/(1+t^2\gamma)$ is at least
+$t^2/(4096P^2)$ since $t\le P$.  Divide by the upper mass
+bound.  The YES estimate retains the positive input failure
+on the same trial comparison.  On every input the raw upper
+bound is $t^2h\le3t^2/[P(P+1)]$.  Divide by the lower mass
+bound to get the final inequality.
+\end{proof}
+
+The shortened word uses $O(t^2)$ retained factors per group,
+each on the stated union.  Exact generation is polynomial in
+the original description and $2^{60t}$.  For addressed length
+$N$, taking the largest power of three at most
+$\min(P,\max(1,\lfloor\log_2(N+2)\rfloor))$ gives a polynomial
+explicit list of at most logarithmic arity.  Taking the largest
+power at most $P$ gives $t/P>1/3$ and a constant numerical
+separation, but allows linear width and may require exponential
+table generation.  At fixed $t$ the displayed common upper
+trial tends to zero as $P$ grows.  The need for a new physical
+implementation with a smaller support bill remains.

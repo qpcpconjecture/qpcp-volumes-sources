@@ -1,0 +1,712 @@
+% Credit: Agents operated from Codex.
+\section{Grouped MPC: completeness and exact local compression}
+\label{sec:actual-mpc}
+\status{Reviewed local compression, protected-channel completeness,
+private-gadget causality, and a scoped corrected-history application;
+no ordinary-soundness theorem for the full grouped MPC construction}
+
+The preceding fault controls distinguish independent Bell-leg filters from
+one filter on a whole vertex or edge group. This section studies the latter
+structure directly. It gives three useful conclusions. First, a specified
+terminal-complete realization of the literal vertex checks has an all-state
+readout floor at constant vertex injectivity. Second, literal disjoint vertex
+checks allow an exact reduction to an effective edge/readout model without
+requiring a large global parent gap. Third, protected parallel communication
+can preserve negligible honest-state completeness at constant edge
+injectivity. A private-gadget compilation controls the additional
+normalization from friendly postselection. The same exactly corrected
+histories also extend a protected-output obstruction at constant edge
+injectivity. These conclusions concern different parameters and different
+spaces; they cannot be merged into a full ordinary-soundness claim.
+
+The source's constant readout-noise option in Remark 9.5 uses threshold
+concentration. It does not set the tensor injectivity amplitudes to constants.
+The source still uses very small injectivity to compare the tensor output
+with a fault-free protocol.\cite{BNZ} We keep the readout-noise parameter
+$\gamma$, friendly-postselection parameter $\eta$, whole-group injectivity
+$\delta$, and microscopic nonidentity Bell amplitude $z$ separate.
+
+\subsection{An exact terminal-readout floor for literal vertex checks}
+
+Let $C_v$ be the product of a player's raw local Choi and initialization
+projectors, with other physical registers unrestricted. On $s_v\ge1$
+disjoint Bell pairs, define
+\begin{equation}
+ Q_v=P_{0,v}+z_v(I-P_{0,v}),\qquad
+ D_v=4^{s_v},\qquad z_v=\frac{\delta_v}{\sqrt{D_v-1}}.
+ \label{eq:mpc-group-filter}
+\end{equation}
+Here $P_{0,v}$ is the all-good Bell projector. The literal vertex check in
+the source's equation (116) has accepted space
+\begin{equation}
+ h_v=\supp\bigl(Q_v^{-1}(I-C_v)Q_v^{-1}\bigr),\qquad
+ \ker h_v=Q_v\im C_v.
+ \label{eq:mpc-literal-vertex}
+\end{equation}
+This kernel identity follows from positivity and invertibility; it does not
+invoke a global frustration-free claim.\cite{BNZ}
+
+We impose the following register-level conditions on the local realization.
+Every selected Bell contraction must be evaluable in topological order as
+an input-to-local-Choi-input teleportation, with its output retained. No
+selected contraction may join two arbitrary boundary inputs or consume a
+propagated output against a free outgoing boundary half. Every edge-owned
+cut remains uncontracted in this local analysis. All discarded registers
+are retained. Acyclicity alone is insufficient for these conditions.
+
+Each measured output must also have a final local identity teleportation
+whose Bell connector is vertex-owned, with no later operation on its output
+before friendly postselection. One identity suffices after a local resource;
+two identities after a transmission separate its edge-owned connector from
+the final vertex-owned connector. This adds $O(M_v)$ work for $M_v$ flags
+and preserves the player graph. It specifies one admissible compiled
+realization, not an ownership-independent interpretation of every source
+schedule. Two final identities do not by themselves certify the other
+directional conditions.
+
+Under these hypotheses, the accepted space in
+\eqref{eq:mpc-literal-vertex} is the image of an isometry
+\begin{equation}
+ V_v\ket\xi=
+ \frac{\ket0U_0\ket\xi+z_v\sum_{F\ne0}\ket F U_F\ket\xi}
+ {\sqrt{1+\delta_v^2}},\qquad U_F^\dagger U_F=I.
+ \label{eq:mpc-local-isometry}
+\end{equation}
+The common teleportation amplitude cancels in normalization. All free
+boundary inputs and arbitrary reference systems are included.
+
+Let $B_v$ act only on the $M_v$ terminal flags, with $0\le B_v\le I$, and
+write $\tau_v=2^{-M_v}\Tr B_v$. Uniformly averaging the final Bell labels
+Pauli-twirls every measured output, so
+\[
+ \frac1{D_v}\sum_F U_F^\dagger B_vU_F=\tau_v I.
+\]
+Bell-record orthogonality then gives the exact identity
+\begin{equation}
+ V_v^\dagger B_vV_v
+ =\frac{1-z_v^2}{1+\delta_v^2}U_0^\dagger B_vU_0
+ +\lambda_v\tau_v I,
+ \qquad
+ \lambda_v=\frac{D_v\delta_v^2}{(D_v-1)(1+\delta_v^2)}.
+ \label{eq:mpc-twirl-compression}
+\end{equation}
+For $0<z_v\le1$, the accepted projector $P_v=V_vV_v^\dagger$ therefore
+satisfies $P_vB_vP_v\ge b_vP_v$, where $b_v=\lambda_v\tau_v$.
+For OR readout, $\tau_v=1-2^{-M_v}\ge1/2$. For an inclusive threshold
+$\abs{x}\ge k$, retain the exact rank fraction
+$\tau_v=2^{-M_v}\sum_{j=k}^{M_v}\binom{M_v}{j}$; the threshold convention
+must not be suppressed.
+
+\paragraph{Friendly postselection.}
+Let
+\[
+ A_v=\bigotimes_{j=1}^{M_v}
+ \left(\sqrt\eta\ket0\bra0+\sqrt{1-\eta}\ket1\bra1\right),
+ \qquad0<\eta\le\tfrac12.
+\]
+The literal equation (150) gives
+$\ker h'_v=A_v\ker h_v$.\cite{BNZ}
+For OR or a nondecreasing Hamming-weight threshold, write $B_v=f(W)$.
+The squared filter weight $a(w)=\eta^{M_v-w}(1-\eta)^w$ is also
+nondecreasing. For any state, with weight distribution $p_w$,
+\begin{align}
+ &\Tr(B_vA_v\rho A_v)-\Tr(B_v\rho)\Tr(A_v^2\rho)\nonumber\\
+ &\quad=\frac12\sum_{r,s}p_rp_s
+ [f(r)-f(s)][a(r)-a(s)]\ge0.
+ \label{eq:mpc-monotone-filter}
+\end{align}
+Thus the same compression floor holds on $\ker h'_v$. This local argument
+has no global postselection condition-number loss.
+
+\begin{proposition}[Terminal-complete literal-parent floor]
+\label{prop:mpc-terminal-floor}
+Use the literal emitted weights
+\[
+ K=\frac1{2N}\sum_vh'_v+\frac1{2M}\sum_eh_e,
+ \qquad B=\frac1N\sum_vB_v,
+ \qquad N=|V|,\quad M=|E|\ge1.
+\]
+If every local realization satisfies the preceding conditions, then
+\begin{equation}
+ \Ezero\!\left(\frac{K+B}{2}\right)
+ \ge\frac1{6N}\sum_v
+ \frac{D_v\delta_v^2\tau_v}{(D_v-1)(1+\delta_v^2)}.
+ \label{eq:mpc-terminal-floor}
+\end{equation}
+For uniform $\delta_v=\delta$ and a nonempty OR readout at every vertex,
+\begin{equation}
+ \Ezero\!\left(\frac{K+B}{2}\right)
+ \ge\frac{\delta^2}{12(1+\delta^2)}.
+ \label{eq:mpc-uniform-terminal-floor}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Lemma~\ref{lem:cor-code-comparison} gives, for a projection $h=I-P$ and
+$PBP\ge bP$,
+\[
+ ah+B\ge
+ \frac{a+1-\sqrt{(a+1)^2-4ab}}2 I
+ \ge\frac{ab}{a+1}I.
+\]
+Apply this to each $h'_v,B_v$ with $a=1/2$, sum at coefficient $1/N$,
+keep the edge terms positive, and divide by the total listed mass two.
+No global common-kernel hypothesis is needed.
+\end{proof}
+
+This is an all-state floor, not merely a failure of one honest trial vector.
+At constant vertex injectivity and an average threshold rank fraction
+bounded below, increasing blocklength cannot make the completeness energy
+negligible. The result does not contradict the source's vanishing-injectivity
+choice. It also does not apply automatically after support completion:
+including neighboring edge filters can change the local accepted space and
+make the vertex term act on several players.
+
+\subsection{Literal product-vertex compression avoids a global-gap demand}
+
+For any literal one-player checks $h'_v$, their accepted spaces form a
+product code. Choose local isometries $V_v$ onto them and put
+$V=\bigotimes_vV_v$. Define the actual positive effective Hamiltonian
+\begin{equation}
+ T=\frac1{2M}\sum_{e=uv}h_e+\frac1N\sum_vB_v,
+ \qquad H_{\mathrm{eff}}=V^\dagger TV,
+ \qquad d_v=\frac{\deg(v)}{2M}+\frac1N.
+ \label{eq:mpc-effective}
+\end{equation}
+The effective list has mass $3/2$ and $\sum_vd_v=2$. No baseline is removed.
+Theorem~\ref{thm:positive-compression}, with local parent gap one and
+$\eta=1$, gives
+\begin{equation}
+ \frac12\Ezero(H_{\mathrm{eff}})
+ \le\Ezero\!\left(T+\sum_v\frac32d_vh'_v\right)
+ \le\Ezero(H_{\mathrm{eff}}).
+ \label{eq:mpc-effective-transfer}
+\end{equation}
+The new vertex-parent mass is three and the full mass is $9/2$.
+Consequently its normalized energy is at least
+$\Ezero(H_{\mathrm{eff}})/9$, a factor-six loss relative to the effective
+list's own normalized energy. This bound is independent of graph degree.
+
+For the original vertex weights, put
+\[
+ C=\max_v\left(1+\frac{N\deg(v)}{2M}\right).
+\]
+Choosing the reset parameter $\eta=4C$ works because
+\[
+ \frac{2+\eta^{-1}}{1+\eta}d_v
+ \le\frac{8C+1}{4(4C+1)N}\le\frac1{2N}.
+\]
+Hence
+\begin{equation}
+ \frac{\Ezero(H_{\mathrm{eff}})}{2(1+4C)}
+ \le\Ezero\!\left(\frac{K+B}{2}\right)
+ \le\frac{\Ezero(H_{\mathrm{eff}})}2.
+ \label{eq:mpc-original-transfer}
+\end{equation}
+On a regular multigraph, $C=2$, giving a factor-twelve density loss.
+Matching the relevant regularity and actual multigraph weights is part of
+an application.
+
+Equations~\eqref{eq:mpc-effective-transfer}--\eqref{eq:mpc-original-transfer}
+are positive conditional transfers. They remain algebraically true if the
+effective edges have an unwanted positive baseline or no compatible kernel.
+They do not identify the effective model with the intended protocol-fault
+model. A covariantly completed vertex check can also cease to be one-player,
+in which case this product-code reduction has to be replaced.
+
+\subsection{Projectorizing a compressed edge: what is preserved}
+
+For an unweighted edge check define
+\[
+ E_e=V_{uv}^\dagger h_eV_{uv},\qquad \Pi_e=\supp(E_e).
+\]
+Positivity gives the exact kernel identity
+\begin{equation}
+ \ker E_e=V_{uv}^{-1}\bigl(\im V_{uv}\cap\ker h_e\bigr).
+ \label{eq:mpc-edge-kernel}
+\end{equation}
+The lift $\widehat h_e=V_{uv}\Pi_eV_{uv}^\dagger$ is a two-player
+projector, commutes with the local code projectors, and adds no coefficient
+mass when emitted at the old weight. It preserves exact zero edge energy.
+For merely small energy, however, only
+\begin{equation}
+ E_e\le\Pi_e\le\frac{E_e}{\lambda_{\min}^+(E_e)}
+ \label{eq:mpc-projectorization}
+\end{equation}
+is available generically. A small positive eigenvalue can therefore destroy
+near-zero completeness after projectorization. If the intersection in
+\eqref{eq:mpc-edge-kernel} is trivial, $\Pi_e=I$.
+
+Before terminal postselection, the literal source equations make this
+intersection explicit. Write
+\[
+ C=C_uC_v=RR^\dagger,\qquad W=Q_uQ_v,\qquad
+ G=R^\dagger W^2R>0,\qquad V_{uv}=WRG^{-1/2},
+\]
+where $R=R_u\otimes R_v$ is an isometry onto the raw local resource space.
+The raw transmission projector $C_e$ commutes with $C$. Literal equation
+(115) has $\ker h_e=WQ_e\im(CC_e)$, so
+\begin{equation}
+ \ker E_e=G^{1/2}R^\dagger
+ \left[\im C\cap Q_e\im(CC_e)\right].
+ \label{eq:mpc-polar-kernel}
+\end{equation}
+Both the compatibility intersection and the local Gram factors remain.
+
+In the special globally consistent variant with all filters vertex-local
+and $Q_e=I$, put $C_e^{\mathrm{raw}}=R^\dagger C_eR$. Then
+\begin{equation}
+ E_e=\Pi_e=\supp\left(
+ G^{-1/2}(I-C_e^{\mathrm{raw}})G^{-1/2}\right).
+ \label{eq:mpc-filtered-edge}
+\end{equation}
+Indeed, $\ker h_e\subseteq\im V_{uv}$, so the compressed edge is already
+a projector. Projectorization changes nothing in this variant. Scalar
+$G_v=g_vI$ removes the polar factors and returns the raw transmission
+checks; general local Gram matrices need not be scalar. In particular,
+moving outgoing connectors into a vertex can introduce boundary
+contractions that violate the local-isometry condition used earlier.
+
+Efficient emission is another requirement. An isometry onto a local kernel
+or the support projector of its compression exists algebraically, but dense
+diagonalization on two growing qudits is not automatically polynomial in the
+source size. The source's log alphabet is $O(m)$ with growing local work
+$m$.\cite{BNZ} A representation or spectral-separation argument for the
+new projector is needed.
+
+\subsection{Two exact controls for the compressed-edge risks}
+
+\paragraph{A verified kernel with a weak angle.}
+Take registers $A,L,R,C$ held by three players $A$, $LR$, and $C$.
+The raw edge acceptances are Bell projectors on $AL$ and $RC$.
+Filter the middle player by
+\[
+ S=\Phi_{LR}+z(I-\Phi_{LR}),\qquad0<z\le1,
+ \qquad \Phi=\ket{\Phi_I}\bra{\Phi_I}.
+\]
+Let $P_L,P_R$ project onto the filtered raw accepted spaces and set
+$q_L=I-P_L$, $q_R=I-P_R$. Each edge term already has norm one and is
+a projector. Both local Gram matrices equal $(1+3z^2)I_4/4$, and the
+normalized overlap matrix is
+\begin{equation}
+ M_z=\frac{(1-z^2)I_4+4z^2\Phi}{1+3z^2}.
+ \label{eq:mpc-angle-overlap}
+\end{equation}
+Its singular values are one and $(1-z^2)/(1+3z^2)$ with multiplicity
+three. The two-projector decomposition gives
+\begin{equation}
+ \operatorname{gap}(q_L+q_R)=\frac{4z^2}{1+3z^2}.
+ \label{eq:mpc-angle-gap}
+\end{equation}
+The normalized two-term gap is half this value. The common kernel has
+dimension one at every $z>0$, but the limiting accepted spaces at $z=0$
+both equal $\ket{\Phi_I}_{LR}\otimes\mathcal H_{AC}$ and have dimension
+four. This real kernel jump cannot be replaced by the one-dimensional
+limit of the honest tensor vector. Projectorization cannot alter the weak
+angle because these terms are already projectors. This is an explicit
+filtered-Bell control, not the complete MPC construction.
+
+\paragraph{A full-rank compression and a lost near-zero trial.}
+A separate three-qubit local isometry is
+\begin{equation}
+ V_z\ket\psi=
+ \frac{2z\ket\psi_a\ket{\Phi_I}_{bc}
+ +(1-z)\ket{\Phi_I}_{ab}\ket\psi_c}{\sqrt{1+3z^2}}.
+ \label{eq:mpc-teleport-channel}
+\end{equation}
+Its reduced channels to $a$ and $c$ are depolarizing with coefficients
+\[
+ s(z)=\frac{2z(1+z)}{1+3z^2},\qquad
+ t(z)=\frac{1-z^2}{1+3z^2}.
+\]
+A naive Bell acceptance between $c_v$ and $a_w$ in two independent
+blocks compresses to
+\begin{equation}
+ t(z_v)s(z_w)\Phi+\frac{1-t(z_v)s(z_w)}4I_4.
+ \label{eq:mpc-naive-bell}
+\end{equation}
+This naive check is not identified with the source's edge parent.
+For matched parameters $z_v=z_w=z$, the rejection compression obeys
+$E\ge5I/12$, since $s(z)t(z)\le4/9$. The latter inequality is exactly
+\[
+ 4(1+3z^2)^2-18z(1-z)(1+z)^2
+ =(3z-1)^2(6z^2+6z+4)\ge0.
+\]
+For unequal parameters $z_v=z>0$, $z_w=1$, the same logical Bell vector
+instead has
+\begin{equation}
+ \bra{\Phi_I}E\ket{\Phi_I}
+ =\frac{3z^2}{1+3z^2}\longrightarrow0,
+ \qquad\supp(E)=I.
+ \label{eq:mpc-projectorization-loss}
+\end{equation}
+Projectorization assigns energy one to that near-zero trial. This exhibits
+the risk in \eqref{eq:mpc-projectorization} without conflating it with the
+verified-kernel weak-angle example.
+
+\subsection{A positive constant-edge-injectivity completeness subcase}
+
+The source's unweighting construction protects each transmitted qubit
+across parallel channels.\cite{BNZ} Let bundle $b$ have $L_b$ physical
+channels and an exact quantum decoder correcting arbitrary errors on at
+least $\tau L_b$ channels, for fixed $\tau>0$. Retain syndrome registers.
+Each edge Bell group must be confined to one physical channel across all
+uses, with its faults after encoding and before decoding. All vertex
+groups must be fault-free on the good event, including local encoding and
+decoding gates. These ownership conditions are substantive.
+
+For the honest globally filtered tensor vector before friendly
+postselection,
+\begin{equation}
+ \ket\Psi=\sum_F\sqrt{\pi(F)}\ket F U_F\ket\xi,
+ \qquad U_F^\dagger U_F=I,
+ \label{eq:mpc-honest-fault-law}
+\end{equation}
+different Bell groups have independent nontrivial-label probabilities
+$p_g=\delta_g^2/(1+\delta_g^2)$. This is a statement about this vector,
+not arbitrary accepted or low-energy states.
+
+Fix an edge probability $0<p<\tau$, hence constant
+$\delta_{\mathrm{edge}}=\sqrt{p/(1-p)}$. A bundle is bad if more than
+its correction radius of physical channels have nonzero group labels.
+The bad probability satisfies
+\begin{equation}
+ q_b\le e^{-L_bD(\tau\Vert p)},\qquad
+ D(\tau\Vert p)=\tau\log\frac\tau p+
+ (1-\tau)\log\frac{1-\tau}{1-p}>0.
+ \label{eq:mpc-bundle-tail}
+\end{equation}
+Let $p_v$ denote a vertex-group fault probability. On every branch with
+no vertex faults and no bad bundle, each transmitted logical register is
+decoded exactly, including its entanglement with references. A fixed bad
+channel set below threshold remains correctable on repeated uses even
+when the Pauli errors at those uses differ.
+
+\begin{proposition}[Protected-channel completeness]
+\label{prop:mpc-edge-completeness}
+Suppose the fault-free expected readout energy is $\varepsilon_0$, with
+$0\le B\le I$. Then the honest vector in
+\eqref{eq:mpc-honest-fault-law} satisfies
+\begin{equation}
+ \bra\Psi B\ket\Psi\le\varepsilon_0+\sum_vp_v+
+ \sum_b e^{-L_bD(\tau\Vert p)}.
+ \label{eq:mpc-edge-completeness}
+\end{equation}
+If a verified parent $K$ of listed mass one annihilates this vector,
+\begin{equation}
+ \Ezero\!\left(\frac{K+B}{2}\right)
+ \le\frac12\left(\varepsilon_0+\sum_vp_v+
+ \sum_b e^{-L_bD(\tau\Vert p)}\right).
+ \label{eq:mpc-edge-completeness-normalized}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Every good branch has exactly the honest readout marginal; on other
+branches the readout is at most one. Bell-record orthogonality makes the
+output expectation a mixture over branches. Apply a union bound to bad
+bundles and vertex faults, then use the zero parent-energy trial and the
+actual combined mass two.
+\end{proof}
+
+For polynomially many vertices and bundles, $L_{\min}=\Theta(\log^2n)$
+and positive $\delta_v\le e^{-c\log^2n}$ give negligible error while
+edge injectivity stays constant. The commuting YES protocol has
+$\varepsilon_0=0$. Constant readout noise with $\eta=1/2$ also permits
+threshold completeness, but that choice does not automatically retain
+the noncommuting soundness proof.
+
+Increasing all parallel multiplicities by a common polylogarithmic factor,
+using longer codes or concatenation, preserves the player set and the broad
+$\operatorname{polylog} n$ or $2^{\operatorname{polyloglog} n}$ work growth classes. Degree, local
+work, and log alphabet do increase and must be charged. At the new edge
+list size, averaging still gives edge-parent mass $1/2$. The trial statement
+applies to a verified annihilating parent, including an explicitly
+covariantly completed construction with its stated support costs; it must
+not be asserted for an unchecked literal common-kernel claim.
+
+Constant total edge-fault probability also does not give constant filter
+conditioning:
+\begin{equation}
+ z_e=\frac{\delta_{\mathrm{edge}}}{\sqrt{4^{s_e}-1}}
+ \label{eq:mpc-edge-conditioning}
+\end{equation}
+remains exponentially small in group size. No ordinary gap or rapid local
+recovery follows from Proposition~\ref{prop:mpc-edge-completeness} alone.
+
+\subsection{Friendly filtering through private gadget cones}
+\label{subsec:mpc-private-cones}
+
+The source's general soundness decompositions may replace a given input by
+different logical inputs in different summands. They do not establish that
+the same honest input retains its joint flag marginal away from faults.
+For the honest tensor vector, a direct physical-channel argument supplies
+that premise under an explicit modular compilation.
+
+Start with a logical measurement circuit of constant arity $k$ and constant
+depth $\ell$, whose measured wires are terminal. A computation/readout box
+acts on at most $k$ continuing encoded data blocks and emits at most $d$
+visible flags. A routing-path box carries one encoded packet from one
+clique to another, with one input and one output port. Distinct packets use
+distinct registers even when their paths meet. Every box has fresh private
+verification, syndrome, measurement, and work registers. Only its specified
+data ports pass to later boxes; its flags and retained garbage are never
+reused as controls. Protocol 9's state replacement after a rejected
+verification permits local continuation without conditioning on a successful
+outcome. Protocols 12 and 14 and the per-path routing analysis in
+Proposition 5.6 supply the corresponding call structure.\cite{BNZ}
+The compiled calls must preserve the nominal honest isometry, with zero
+abort amplitude on its honest encoded domain; a modification failing this
+condition needs a new output-interface proof.
+
+The outer encoding and decoding of a transmission belong to the same box
+as that transmission. Under the explicit both-adjacent ownership convention,
+the encoder-output/transmission-input and
+transmission-output/decoder-input connectors are edge-owned; remaining
+local connectors are vertex-owned. Local identities separate successive
+transmissions when needed. Every edge-group fault consequently acts after
+its channel encoding and before its decoding. A circuit sharing work or
+abort controls across unrelated boxes must enlarge its port graph; the
+following count cannot be transferred to it unchanged.
+
+Let $X_b$ indicate a bad bundle and $X_v$ a nontrivial vertex group. Mark
+every box using such a bundle or performing local work at such a vertex.
+Let $u_b,u_v$ count the relevant boxes in the circuit \emph{before} channel
+replication. They are bounded by $O(m_0)$, where $m_0$ is the original local
+work. These counts are independent of the new channel lengths $L_b$.
+
+An unmarked box has fault-free local gates and correctable outer
+communications. Correcting those communications restores its exact nominal
+channel on its entire physical input space, including arbitrary references.
+Its input need not be a valid MPC codeword. Each marked fixed-Pauli branch
+is still a completely positive trace-preserving map before the terminal
+friendly filters. Thus, after discarding private syndrome systems, the two
+coarse circuits differ only at marked boxes.
+
+\begin{proposition}[Joint marginal outside the marked-box cone]
+\label{prop:mpc-private-cones}
+Under this compilation, the joint reduced flag/reference state outside the
+forward cone $S(F)$ of the marked boxes equals its nominal value on the
+same initial input. Moreover, with
+\begin{equation}
+ C_{k,\ell}=\sum_{j=0}^{\ell-1}k^j,\qquad
+ \ell_b=dC_{k,\ell}u_b,\qquad
+ \ell_v=dC_{k,\ell}u_v,
+ \label{eq:mpc-cone-constants}
+\end{equation}
+one has
+\begin{equation}
+ |S(F)|\le\sum_b\ell_bX_b(F)+\sum_v\ell_vX_v(F).
+ \label{eq:mpc-cone-size}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The backwards port cone of a joint observable on all flags outside $S(F)$,
+together with any untouched reference, avoids every marked box. Its
+Heisenberg pullback is therefore identical in the actual and nominal
+circuits. Fresh private work rules out hidden paths. This proves equality
+of the entire joint marginal, rather than just its one-flag marginals.
+Routing boxes do not branch; a computation box has at most $k$ continuing
+ports. The geometric count in \eqref{eq:mpc-cone-constants} bounds the
+number of reached computation/readout boxes, each contributing at most
+$d$ flags. Sum over boxes marked by each independent fault indicator.
+\end{proof}
+
+Physical routing depth can grow with $n$ while a routing path remains a
+one-input, one-output box. No assumption that few bundles are globally bad
+is needed in this causal statement. For fixed $k,\ell$, the safe affected
+flag counts are $O(dm_0)$.
+
+The nominal noisy-readout law, conditional on its logical measurement
+word, is a product distribution with one-bit biases $\gamma$ or
+$1-\gamma$. Retaining its encoded purification also makes the visible
+flag marginal diagonal.\cite{BNZ} For $0<\gamma<1/2$ and
+$0<\eta\le1/2$, put
+\[
+ a_0=\eta(1-\gamma)+(1-\eta)\gamma,\qquad
+ r=\frac{1-\eta}{a_0}\ge1.
+\]
+Let $Z_{\mathrm{nom}}$ be the nominal success probability of all friendly
+filters. For any flag set $S$, the conditional product law gives
+\[
+ Z_{\mathrm{nom}}\ge
+ a_0^{|S|}\langle A_{S^c}^2\rangle_{\mathrm{nom}}.
+\]
+Proposition~\ref{prop:mpc-private-cones} and
+$A_S^2\le(1-\eta)^{|S|}I$ therefore imply, for every branch,
+\begin{equation}
+ Z_F\le r^{|S(F)|}Z_{\mathrm{nom}}.
+ \label{eq:mpc-branch-tilt}
+\end{equation}
+This holds for arbitrary source inputs, including NO inputs; it does not
+require deterministic logical outcomes.
+
+The all-good branches have exactly success norm $Z_{\mathrm{nom}}$.
+Orthogonal Bell records and independence give
+\begin{equation}
+ \begin{split}
+ w_{\mathrm{bad}}
+ &\le1-\prod_j\left(1+\frac{q_jr^{\ell_j}}{1-q_j}\right)^{-1}\\
+ &\le\sum_b\frac{q_br^{\ell_b}}{1-q_b}
+       +\sum_v\frac{p_vr^{\ell_v}}{1-p_v},
+ \end{split}
+ \label{eq:mpc-conditional-postselection}
+\end{equation}
+where the first product combines bundle and vertex events. Dividing the
+upper bound on bad unnormalized weight by the exact good weight gives a
+ratio at most $R$; the normalized bad weight is then at most $R/(1+R)$.
+This denominator is essential.
+
+Write $N_b=|\mathcal B|$, $N_v=|V|$, and $D_*=D(\tau\Vert p)>0$.
+For a target $0<\varepsilon\le1$, the explicit sufficient budget is
+\begin{equation}
+ \begin{split}
+ L_bD_*&\ge\ell_b\log r+\log(4N_b/\varepsilon)+\log2,\\
+ p_v&\le\min\left\{\tfrac12,
+             \frac{\varepsilon}{4N_vr^{\ell_v}}\right\}.
+ \end{split}
+ \label{eq:mpc-postselection-budget}
+\end{equation}
+The bundle and vertex contributions are at most $\varepsilon/4$ and
+$\varepsilon/2$, respectively. A common replication factor and a uniform
+vertex probability can satisfy all these inequalities. The counts were
+taken before padding, so this is not a circular requirement involving a
+cone bound that itself grows with $L_b$.
+
+At constant $\gamma,\eta$, these lengths and coefficient exponent lengths
+are polynomial in $m_0$ and $\log n$ when
+$\varepsilon=e^{-\Theta(\log^2n)}$. The growing local-work classes remain
+of the same broad form, with changed exponents; the alphabet remains
+nonconstant. If the nominal postselected readout energy is
+$\varepsilon_\eta$, the honest filtered vector has readout energy at most
+$\varepsilon_\eta+\varepsilon$. An annihilating mass-one parent gives the
+half-weight completeness trial bound. This is a proved causal application
+for the explicit private compilation, and a conditional interface for an
+implementation with different work sharing or connector ownership.
+
+\subsection{Corrected histories also preserve a scoped ordinary-energy
+obstruction}
+\label{subsec:mpc-corrected-history}
+
+Protected communication gives a useful component stronger than a state
+with residual correctable MPC-code errors. For an outer encoder $E$ and
+reversible decoder $D$, every correctable fixed Pauli satisfies
+\begin{equation}
+ DPE\ket\psi=\ket\psi\otimes\ket{s_P}
+ \label{eq:mpc-exact-correction}
+\end{equation}
+on the full input/reference space, with syndrome independent of the input.
+On the event $G$ of no vertex fault and no bad bundle, every original
+physical transmission is restored exactly. Repeated use of
+\eqref{eq:mpc-exact-correction} gives
+\[
+ U_F\mathrm{Enc}_{\mathrm{in}}\ket\xi
+ =\mathcal P\mathrm{Enc}_{\mathrm{in}}\ket\xi
+   \otimes\ket{\sigma_F},\qquad F\in G,
+\]
+where $\mathcal P$ is the original fault-free protocol. It follows that
+the normalized good component of the tensor vector is
+\begin{equation}
+ \ket{\Omega_G}=\ket{\chi_G}\otimes
+     \mathcal P\mathrm{Enc}_{\mathrm{in}}\ket\xi,
+ \qquad
+ \ket{\chi_G}=\frac1{\sqrt{p_G}}
+ \sum_{F\in G}\sqrt{\pi(F)}\ket F\ket{\sigma_F}.
+ \label{eq:mpc-corrected-history-factor}
+\end{equation}
+The Bell records give normalization even if syndrome vectors overlap.
+The good component has squared overlap $p_G$ with the full tensor vector.
+It may contain many faulty channel labels at constant edge injectivity.
+Friendly filtering on terminal flags preserves the factorization and
+replaces $p_G$ by its postselected value $1-w_{\mathrm{bad}}$.
+
+To use the protected-output comparison in Section~\ref{sec:protected-output},
+one must additionally retain the specified protected quantum bulk and its
+flag purification. The ideal output must factor as a fixed remaining-work
+state times that bulk/flag state. Each parent term must erase a correctable
+portion of the bulk, and its actual local flag state $\sigma_a$ must obey
+the operator comparison
+\[
+ \ket{0\cdots0}\bra{0\cdots0}\le c_a\sigma_a.
+\]
+These are support and output-interface hypotheses. Mere agreement of
+measurement probabilities cannot replace them.
+
+For an annihilating parent $K=\sum_aw_ah_a$ of mass one, the single global
+trial with the corrected history, any encoded bulk state, and zero visible
+flags consequently gives
+\begin{equation}
+ \Ezero\!\left(\frac{K+B}{2}\right)
+ \le\frac{1-p_G}{2}\sum_aw_ac_a,
+ \label{eq:mpc-corrected-history-obstruction}
+\end{equation}
+or the same bound with $1-p_G$ replaced by $w_{\mathrm{bad}}$ after
+friendly filtering. Thus the corrected-history tail, rather than the
+probability of any nonzero Bell label, controls this obstruction.
+
+For the previously reviewed commuting XOR source, a uniform computational
+input produces an affine violation word whose small sets of distinct
+constraint indices are uniform. Encoded terminal data purify the repeated
+flags. A term seeing a set $J_a$ of distinct original constraint indices
+has $c_a=2^{|J_a|}$; repeated copies count once. In the noisy construction,
+retaining the encoded outcomes and noise strings gives a diagonal mixture
+of product flag laws, with postselected one-bit biases bounded away from
+zero and one at fixed $\gamma,\eta$. Then
+$c_a\le p_*^{-|F_a|}$ for the actual terminal flag support $F_a$.
+
+A covariantly completed primitive parent adds only history to the raw
+bounded-arity terminal support. If its bulk share support is correctable,
+the preceding factors are constant. Equations
+\eqref{eq:mpc-bundle-tail} and \eqref{eq:mpc-postselection-budget} then
+give negligible ordinary energy on the specified constant-NO source even
+at constant edge injectivity. This conclusion concerns the explicitly
+completed primitive construction and its charged constant player locality,
+growing alphabet, and changed combinatorial accounting. It is not an
+identification with an unchecked printed two-local parent and does not
+contradict the source's combinatorial theorem.
+
+For a frustrated parent, the analogous application requires the \emph{same}
+full tensor vector to be an exact ground state of energy $e_0$.
+Theorem~\ref{thm:frustrated-output-domination} and
+equation~\eqref{eq:frustrated-readout-lift} then bound the readout lift above
+$e_0/2$ by a local-degree factor times the corrected-history failure weight.
+The XOR version uses its small-set uniformity; the noisy version uses the
+diagonal product-mixture law. For fixed terminal support, the factor is
+polynomial and is beaten by the displayed negligible tails. An arbitrary
+frustrated Hamiltonian need not have the requisite tensor vector as its
+ground state, and an input-dependent parent baseline is not removed for
+free. The more general quantum product-state comparison in
+Theorem~\ref{thm:local-positive-product-bound} is available when its local
+full-rank product-mixture premise is verified.
+
+\subsection{Review and finite verification}
+
+Independent review accepted the terminal floor after the directional
+connector condition was made explicit, the product-vertex transfer
+constants and emitted masses, the exact compressed-edge kernel identities,
+and both small controls. Three literal ten-qubit Choi/Bell constructions
+and 72 parameter/readout controls verified the terminal identities.
+Eight weak-angle parameters and nine channel/compression parameters verified
+the second packet. Maximum reported residuals were below
+$2.5\times10^{-15}$. These finite checks do not certify the source's full
+resource ownership or its all-state soundness.
+
+Independent review also accepted the protected-channel completeness
+calculation and the private-gadget causal theorem under their explicit
+ownership and fresh-work conditions. An additional exact five-qubit code
+control checked 76 good fault branches across two protected transmissions,
+with different errors on repeated uses and a non-Clifford gate between them.
+The largest operator-factorization residual was below
+$4.5\times10^{-16}$; normalized good-history isometry residuals were below
+$3.8\times10^{-15}$. This tests the correction mechanism, not a full MPC
+parent. Independent review accepted the corrected-history factorization,
+the protected-output comparison, and the XOR frustrated-parent
+specialization while retaining the separate output, erasure, diagonal-law,
+and exact-ground-state hypotheses stated above.
+
+The main unresolved task is still a valid all-state
+ordinary-energy certificate for a globally compatible grouped MPC parent
+and readout, with efficient emission, charged normalization, and a suitable
+alphabet. None of the honest grouped-fault probabilities is substituted
+for that missing certificate.

@@ -1,0 +1,564 @@
+\chapterx{Four jobs at a cut}{Keeping a live memory during displacement}
+
+\pin{C900 v1a and C903 \quad A finite physical list and a complete two-step test}
+
+Suppose a job has already sent its memory down to another register.
+A new arrival wants the job's upper slot. The resident can move while
+its memory stays in place, provided that both ways of addressing the
+memory change consistently. There is a second requirement. The work
+operations on the two sides of any change of order must agree on an
+entangled input, including the qubits at vacant sites.
+
+We give a finite example with two distinct ways of reaching each live
+memory. The job order in the second queue can change while the bus is
+busy. Time advances at a later visit only when the required job reaches
+the head. This distinction between choosing an address and executing
+a gate is essential when the gates on the bus fail to commute.
+
+\begin{theorem}[C900 v1a, finite cut]
+For the four jobs and eight gates below there is a list of unit-price
+projections on \(72\) qubits, of support at most \(56\) per occurrence.
+It has \(843\,264\) legal control words and
+\(W=22\,944\,385+|I|\) rows, where \(I\) is a chosen set of input
+qubits required to start in zero. Write \(H\) for the sum, and \(P\)
+for the range projection of the history isometry constructed below.
+Then
+\[
+     HP=0,\qquad
+     \frac{H}{W}\ \ge\ \frac{\Id-P}{60 D W},
+     \qquad D=54\,549\,504 .
+\]
+Every route between two fixed legal words has the same work unitary
+on all \(25\) work qubits and the same product of amplitude ratios.
+The history keeps each memory at one lower site between its uses.
+The list has no output rejection.
+\end{theorem}
+
+\subsection{The registers and their meaning}
+
+The nine logical qubits are a common bus \(B\), companions \(x_i\)
+and memories \(m_i\), for \(1\le i\le4\). The chronological word
+read from left to right is
+\[
+             U_1,\ U_2,\ U_3,\ U_4,\ V_4,\ V_3,\ V_2,\ V_1 .
+\]
+Each \(U_i,V_i\) is an arbitrary unitary on \(B,m_i\), optionally
+also on \(x_i\). A two-qubit gate extends by the identity on the third.
+Algebraic input tables give an algebraic list. The logical input
+can share an arbitrary reference. We can prescribe any subset \(I\)
+of the nine qubits for initialization.
+
+Retain nine physical sites with those same labels, even when the
+data have moved away. Add four upper triples \((X_j,H_j,T_j)\)
+and four lower sites \(D_f\), where \(j,f\in\{1,2,3,4\}\). An
+active job has its companion at an upper site and its memory at a
+lower site. The intermediate site \(H_j\) participates in a swap
+sequence. The bit \(T_j\) records the side of the later visit.
+Every empty work position, called a hole, is still a qubit.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l r X@{}}
+\toprule
+Control & Bits & Interpretation\\
+\midrule
+\(t\) & 4 & Number of gates already applied, from 0 through 8\\
+\(A\) & 4 & Active jobs, one bit per job\\
+\(\sigma,\pi,\tau\) & 15 & Three permutations, each stored by a
+five-bit lexicographic rank starting at zero\\
+\(\ell[1..4],r[1..4]\) & 24 & Lower addresses at the upper slots
+and at the later queue entries, three bits per address\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Use ordinary binary integers. The maps \(\sigma,\pi\) carry jobs to
+upper and lower sites respectively. The map \(\tau\) sends queue
+positions to jobs. For \(v=(t,A,\sigma,\pi,\tau,\ell,r)\) define
+\[
+    M_t=\{i:i\le t<9-i\},\qquad s_i(t)=\one_{\{t\ge 9-i\}}.
+\]
+A control is legal exactly when its time and ranks are in range,
+\(M_t\subseteq A\), and for every \(i\)
+\[
+   \ell[\sigma(i)]=r[\tau^{-1}(i)]
+      =\begin{cases}
+         \pi(i)& i\in A,\\
+         0& i\notin A .
+       \end{cases}                                                   \tag{F1}
+\]
+Thus active lower assignments are injective. Even an inactive job
+has an assigned vacant upper and lower position, permitting arbitrary
+holes in the occupied set. The last slot can be vacant. Formula (F1)
+fully determines the pointers. Every update below includes their
+recomputation.
+
+For \(j=\sigma(i), f=\pi(i)\), impose four separate conditional pins
+per job at each legal word.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Status & Required work values & Sites carrying \(x_i,m_i\)\\
+\midrule
+\(i\notin A\) & \(X_j=H_j=T_j=D_f=0\) & \(x_i,m_i\)\\
+\(i\in A\) & \(x_i=m_i=H_j=0,\quad T_j=s_i(t)\) & \(X_j,D_f\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+At the origin \(o\) take \(t=0\), \(A=\varnothing\), all three
+permutations identity and all pointers zero. Add a zero pin there
+for each element of \(I\). Each pin rejects the wrong value at its
+specified complete word. A single further projection rejects the
+entire complement of the legal controls, acting as the identity on
+work in that complement.
+
+\subsection{Which comparisons are printed}
+
+Choose an orientation \(u\to v\) once per undirected edge. Put
+\(r_v=2^{|A(v)|}\) and \(a=r_v/r_u\), distinct from the array
+\(r[\cdot]\). For work slices \(\xi,\zeta\) at \(u,v\) respectively,
+the row has quadratic form
+\[
+           \frac{\norm{\zeta-a F\xi}^2}{1+a^2}                      \tag{F2}
+\]
+and is zero elsewhere. Here \(F\) is the actual forward work
+unitary. The map \((\xi,\zeta)\mapsto(\zeta-aF\xi)/\sqrt{1+a^2}\)
+multiplied by its adjoint is the identity, so (F2) is a projection.
+Its reverse uses \(F^*\) and \(1/a\) in the same row.
+
+\notehead{Exchanges}
+At fixed time perform any one of the following, using increasing
+lexicographic rank for the changed permutation to orient the edge.
+\begin{itemize}[label=\(\bullet\)]
+\item Transpose two upper addresses in \(\sigma\). Exchange all three
+physical qubits of the corresponding triples.
+\item Transpose two queue entries in \(\tau\). The work action is the
+identity.
+\item Exchange the \(\pi\) assignments of two inactive jobs. Swap the
+actual two lower qubits, including any contents in the holes.
+\end{itemize}
+Each exchange has ratio one. The third rule prevents a change of the
+lower site carrying a live memory.
+
+\notehead{Insertion and release}
+For an inactive job \(i\), set \(k=\sigma(i)\), \(f=\pi(i)\). It
+may enter at \(j=k\) or at any occupied upper slot \(j\). In the latter
+case transpose the upper labels \(j,k\) and first swap the entire
+physical triples there. Set \(i\) active. With the resulting upper
+slot \(j\), perform, in order,
+\[
+       x_i\leftrightarrow X_j,\qquad
+       m_i\leftrightarrow H_j,\qquad
+       H_j\leftrightarrow D_f,\qquad
+       T_j\longmapsto T_j\oplus s_i(t).                              \tag{F3}
+\]
+The ratio is two. The old vacancy at \(k\) supplies the temporary
+bit. In the reverse direction an active \(i\) can leave precisely when
+\(i\notin M_t\). Take \(j=\sigma(i)\) in this direction and choose
+\(k=j\) or another currently occupied upper position. Undo the flip
+first, reverse the three swaps, and undo the exchange with \(k\)
+when distinct. The ratio is \(1/2\). The other occupant used in the
+reverse move is the one present on this actual edge.
+
+\notehead{Gates}
+Keep all assignments and advance \(t\) to \(t+1\) with ratio one.
+For \(t<4\) require \(i=t+1\) active and apply \(U_i\) at
+\((B,D_{\ell[\sigma(i)]},X_{\sigma(i)})\). For \(4\le t<8\)
+require \(i=8-t\) active and \(\tau(1)=i\). Apply \(V_i\) at
+\((B,D_{r[1]},X_{\sigma(i)})\) and flip \(T_{\sigma(i)}\).
+Use the adjoints in reverse. The gate guard cannot advance the bus
+through an out-of-order request.
+
+\subsection{One work frame on the entire space}
+
+\begin{proof}[Proof of the transport assertion]
+Use reference coordinates for the \(25\) work qubits. The sixteen
+extra positions in those coordinates are indexed by job, even at an
+inactive job. Let \(C_t\) be the logical prefix after \(t\) gates,
+extended by the identity. Let \(S_i\) perform the three swaps in
+(F3) with \(j=f=i\), and \(R_i\) flip the reference site \(T_i\).
+Let \(P_{\sigma,\pi}\) place the triple for \(i\) at \(\sigma(i)\)
+and its lower site at \(\pi(i)\), fixing the original nine sites.
+The full frame is
+\[
+    G_v=P_{\sigma,\pi}
+            \left(\prod_{i\in A}R_i^{s_i(t)} S_i\right) C_t .          \tag{F4}
+\]
+The factors inside the product are disjoint. A queue change has no
+work term in (F4). On zero extra qubits each of the sixteen fixed
+values in the table comes from a distinct one of those qubits.
+The logical data at the other sites are the prescribed current data.
+
+For every printed \(u\to v\) we have
+\[
+                         F G_u=G_v .                                 \tag{F5}
+\]
+For the upper and lower exchanges this is composition of placement
+permutations. In a displaced insertion the preliminary exchange
+first realizes the change of upper placement alone. It carries the
+resident's companion and holes to \(k\), leaving the already delegated
+lower memory where it was. Applying (F3) now implements \(R_i^{s_i}S_i\)
+in the new placement. In particular the last two swaps on
+\((m_i,H_j,D_f)\) send their contents \((m,H,D')\) to \((H,D',m)\).
+The old \(H_k\) goes to \(m_i\), the old \(D_f\) goes to \(H_j\),
+and the old \(X_k\) goes to \(x_i\). The old \(T_k\) arrives at \(T_j\)
+with exactly the stated flip. This accounts for arbitrary contents
+of every site. When \(j=k\) the same calculation omits the preliminary
+exchange. Taking adjoints proves the reverse identity.
+
+At a gate the job is active. Conjugating its logical action by the
+placement and load in (F4) puts its arguments at the printed sites
+by (F1), using the head guard on a later visit. Precisely one \(s_i\)
+changes on a later gate and the associated flip commutes with the
+gate. This proves (F5) with phases intact. Tensoring (F5) with an
+arbitrary reference leaves the identity true.
+
+The product along any route from \(u\) to \(v\) is \(G_v G_u^*\)
+and the product of the ratios is \(r_v/r_u\). Hence a coherent sum of
+routes reaching the same word uses the same work action on every
+route. Two insertions with distinct vacancies and disjoint targets
+can be made in either order, with unchanged eligibility of the second.
+An insertion and a queue exchange likewise have the same endpoint
+in either order. A queue exchange changing a requested head can
+disable a time move. Equality of routes only compares actual paths.
+\end{proof}
+
+\subsection{Two occupied jobs, two vacancies and a live reference}
+
+Use permutation lists in argument order. At \(t=2\), set \(A=\{1,2\}\)
+and \(\sigma=\pi=\tau=1234\). Insert job \(3\) from \(k=3\) into
+\(j=1\), and job \(4\) from \(k=4\) into \(j=2\). The intermediate
+and final words have \(\pi=\tau=1234\).
+\begin{center}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Arrivals made & \(\sigma\) & \(\ell[1..4]\) & \(r[1..4]\)\\
+\midrule
+Neither & \(1234\) & \((1,2,0,0)\) & \((1,2,0,0)\)\\
+\(3\) only & \(3214\) & \((3,2,1,0)\) & \((1,2,3,0)\)\\
+\(4\) only & \(1432\) & \((1,4,0,2)\) & \((1,2,0,4)\)\\
+Both & \(3412\) & \((3,4,1,2)\) & \((1,2,3,4)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+After job \(3\) arrives, job \(1\)'s companion has moved from \(X_1\)
+to \(X_3\). Its live data at \(D_1\) have stayed there. The two
+orders have product ratio four and disjoint work swaps. They also
+agree with queue updates to \(\tau=4321\), giving \(r=(4,3,2,1)\)
+when all four are active. At \(t=4\) the bus waits for head \(4\).
+After each later gate move the next requested job to the head.
+
+At \(t=6\), after jobs \(3,4\) have completed their visits and left,
+the same initial assignments and the same table are legal. The two
+insertions now flip their incoming temporary bits. Both inverses
+must undo the flips. At either \(t=2\) or \(t=6\) the alternative
+\(\sigma=1243,\ A=\{1,2\}\) allows \(3\) to use \(j=k=4\), with no
+preliminary exchange. In the displaced example a clean \(T_1\)
+cannot compensate for a dirty \(T_3\). A one at the old vacancy
+violates its pin there and gives the wrong temporary value at the
+destination after transport, on either side.
+
+For an explicit phase test take
+\[
+       \frac{\ket{000}+\ket{111}}{\sqrt2}
+          \quad\text{on }m_1,m_2,\text{ and a reference},\qquad
+       B=m_3=m_4=0 .
+\]
+The companions are arbitrary and unused in this test. At both visits
+to \(1,3,4\) add the memory bit into \(B\) modulo two. At the first
+visit to \(2\) multiply by \(-1\) on \(B=m_2=1\), and at the later
+visit multiply by \(\omega=\exp(i\pi/4)\) on that same condition.
+After two gates the \(D_1,D_2\), reference and bus branches are
+\(0000\) and \(1111\) with relative sign \(-1\). Both displacement
+orders preserve it. The reversed visits return the bus to zero
+and leave relative phase \(-\omega\) on the memories and reference.
+The later phase gate is non-Clifford. Conjugating a bus bit flip
+gives transition phases differing by a factor \(\omega\) at the
+two memory values. A product of single-bit spin matrices would
+give a ratio of \(1\) or \(-1\). The inverse evolution conjugates
+the phases and restores the initial state.
+
+\subsection{Price, connectivity and the full-space estimate}
+
+\begin{proof}[Proof of the count and the operator bound]
+Write \(d=|M_t|=\min(t,8-t)\). At a fixed time the number of
+admissible active sets is \(2^{4-d}\) and their sum of \(r_v^2\)
+is \(4^d 5^{4-d}\). Each \(d=0,1,2,3\) occurs twice and \(d=4\)
+once. All permutation triples are available. Consequently the
+number of legal controls \(V\) and the normalization \(D\) are
+\[
+           V=61\cdot24^3=843\,264,\qquad
+           D=3946\cdot24^3=54\,549\,504 .
+\]
+For the next counts divide by \(24^3\). Each word admits six upper
+and six queue exchanges. Each family contributes \(6\cdot61/2\)
+undirected edges. For a lower exchange choose two inactive positions
+among \(4-d\), and choose the other optional occupations freely.
+For \(d=0,1,2\) this gives \(\binom{4-d}{2}2^{2-d}=24,6,1\)
+respectively. The two halves and the division by two for reversal
+give \(31\).
+
+For an insertion at \(d<4\), choose one of the \(4-d\) optional
+entrants. If \(b\) of the other \(3-d\) optional jobs are present,
+there are \(1+d+b\) possible targets including the entrant's own
+slot. The subtotals for \(d=0,1,2,3\) are
+\[
+   (4-d)\sum_{b=0}^{3-d}\binom{3-d}{b}(1+d+b)
+       \quad\text{with values}\quad 80,\ 36,\ 14,\ 4 .
+\]
+These edges have a unique load-increasing orientation. Doubling
+their sum gives \(268\). The first four gates allow \(8+4+2+1\)
+active sets. The four later gates allow \(1+2+4+8\) sets but only
+one quarter of the queue permutations have the required head.
+Thus the gate contribution is \(75/4\).
+
+The endpoints determine the family and the choice within it.
+Counting the same comparison again in reverse would double its price.
+The numbers of edges and rows are therefore
+\[
+ \begin{aligned}
+   E&=(6\cdot61+31+268+75/4)\,24^3=9\,452\,160,\\
+   W&=1+16V+|I|+E=22\,944\,385+|I|.
+ \end{aligned}
+\]
+Every price is one. The \(47\) control sites suffice for the
+forbidden-word table. Each pin adds one work site. A displaced
+insertion uses at most six upper sites and \(x_i,m_i,D_f\).
+A gate with a flip touches at most four work qubits. Thus the
+largest support is at most \(47+9=56\), on \(47+25=72\) sites.
+We use each full projection as one occurrence without splitting
+its rank.
+
+To connect any word to \(o\), back up through at most eight gates.
+Before reversing a later use, reinsert the required job at its own
+vacancy if necessary and put it at the head by at most one
+transposition. This takes at most four insertions and four head
+changes. When reversing a first gate its job is already mandatory.
+At time zero release the remaining jobs without displacement in at
+most four moves. With all jobs inactive the three permutations
+can be restored in at most three transpositions each. The route
+length is at most \(8+4+4+4+9=29\). Remove loops to obtain simple
+paths of at most that length.
+
+Let \(J_0\) be the projection in reference coordinates onto the
+sixteen extra bits at zero and the required zeros of \(I\).
+On this input space the map
+\[
+             \psi\ \longmapsto\
+             D^{-1/2}\sum_{v\ {\rm legal}}r_v\ket v G_v\psi         \tag{F6}
+\]
+is isometric, by orthogonality of control words. Equations (F1)--(F5)
+and the pins give energy zero on its range, whose projection is \(P\).
+
+Write the legal work slices of an arbitrary competing vector as
+\(y_v=r_v G_v\xi_v\). The edge energy on \(u,v\) is exactly
+\[
+      \frac{r_u^2 r_v^2}{r_u^2+r_v^2}\norm{\xi_v-\xi_u}^2
+          \ \ge\ \tfrac12\norm{\xi_v-\xi_u}^2 .
+\]
+At \(o\) the commuting pins dominate
+\(\norm{(\Id-J_0)\xi_o}^2\), since \(r_o=1,\ G_o=\Id\)
+and any failing computational word violates at least one pin.
+Compare the legal part to the vector with slices \(r_v G_v J_0\xi_o\)
+in the image of (F6). The path from \(o\) to \(v\) and the one
+origin residual give at most thirty summands. The squared norm
+of their sum is at most thirty times the sum of squared norms,
+so
+\[
+    \norm{\xi_v-J_0\xi_o}^2\le
+       30\left(\sum_{\{u,w\}\ {\rm edge}}\norm{\xi_w-\xi_u}^2
+                        +\norm{(\Id-J_0)\xi_o}^2\right).
+\]
+Multiplying by \(r_v^2\) and summing bounds the squared distance of
+the legal part from the range by \(60D\) times its energy. Every
+illegal slice pays its entire squared norm and no edge joins it to
+a legal slice. This proves the stated operator inequality, with
+arbitrary references and hence also for mixed states.
+\end{proof}
+
+\notehead{What is detected}
+Stale or inconsistent addresses, a missing mandatory job and a
+multiply claimed lower position fail the word test. A simultaneous
+permutation with correctly updated pointers can be legal. Its data
+must still agree across the actual edges. Incorrect data relative
+to other slices cost the corresponding mismatch energy. A coherent
+history for a different permitted logical input is allowed. Vacant
+sites have actual bit pins even away from the origin. A required
+logical initialization has to be listed in \(I\). No test of a
+chosen classical value is applied to an arbitrary live qubit.
+
+\subsection{All two-step routes at physical addresses}
+
+\pin{C903 \quad Formal gates, signed wire maps and exact multiplicities}
+
+The following finite check compares every pair of two-step routes
+with the same source and destination. It includes intersecting
+changes, orderings of disjoint changes and immediate returns. Take
+\(I=\varnothing\) for the main counts. The operator proof above
+covers arbitrary lengths. The separate enumeration tests the
+address rules, the adjoints, the hole permutations and the counts.
+
+\capproof{Counting from job labels}
+
+There are \(244\) source types \((t,A,h)\), with \(h=\tau(1)\).
+Each has \(24^2\cdot6=3456\) completions. Relabel the upper and lower
+sites and permute the last three queue positions. These are
+bijections preserving the underlying undirected incidences. Thus
+one may predict the count for a type from the representative with
+\(\sigma=\pi=\mathrm{id}\) and sorted queue tail. Physical comparisons
+below still visit every completion.
+
+A short prediction uses the following job-indexed incidence list.
+Transpose any two arguments of \(\sigma\), any two queue positions
+or any two inactive arguments of \(\pi\), one change at a time.
+For \(i\notin M_t\), toggle \(i\) in \(A\) while transposing its
+upper assignment with that of any \(j\in\{i\}\cup(A\setminus\{i\})\),
+including the identity choice \(j=i\). Add the valid time neighbors
+under the gate guards in either direction. If \(a_0=|A|\) and \(g\)
+is the number of enabled time neighbors, the degree is
+\[
+    12+\binom{4-a_0}{2}+(4-a_0)(1+a_0)+(a_0-d)a_0+g .             \tag{F7}
+\]
+The last load term counts the \(a_0\) possible reverse choices
+for each of the \(a_0-d\) removable jobs.
+
+Start at a representative \(v\) and apply the list twice. Write
+\(c_w\) for the number of middle words leading to \(w\). The
+predictions per source for paths, returns, distinct endpoint groups,
+pairs of returns and pairs ending away from \(v\) are
+\[
+    \sum_w c_w,\qquad c_v,\qquad
+    |\{w:c_w>0\}|,\qquad
+    \binom{c_v}{2},\qquad \sum_{w\ne v}\binom{c_w}{2}.
+\]
+Multiply each type's contribution by \(3456\) and sum. Independently
+the number of paths is the sum of squared degrees in (F7) over all
+words, by grouping on the middle word. Each return from \(v\) uses
+an edge and its inverse, so \(c_v\) is its degree.
+
+\capproof{Enumerating the physical operations}
+
+Build each control in the \(47\)-bit layout and parse its fields,
+including both pointer arrays. Generate moves by actual physical
+site and vacancy, with forward insertions and reverse releases formed
+separately. To compare the work maps, attach distinct ordered formal
+gate symbols to the eight times. An individual argument list is
+\((B,D_f,X_j)\). Store the source wire for each of the \(25\)
+outputs and a bit indicating whether it is complemented. A signed
+wire here denotes that bit flip. Keep any scalar phase in a separate
+field. For each word verify the complete permutation and that the
+sixteen pinned coordinates are exactly the images of the extra
+input wires with the prescribed flips.
+
+Compare each single step to the direct placement. For a two-step
+path, pull the second gate's ordered arguments back through the first
+wire operation. The three arguments must all have positive wire
+signs, since temporary flips do not enter a gate. Cancel a gate and
+its inverse only for identical ordered wires and opposite occurrences
+of the same time symbol. Compare the remaining chronological list
+through the initial placement, and compose the wire maps on every
+position. A return must have empty gate list, identity map, zero
+logarithmic ratio and zero phase. For any endpoint retain the first
+result and compare all later paths with it. A matching path with
+\(n\) previous occurrences contributes \(n\) equal pairs. Equality
+uses the full destination index, gate list, map, scalar phase and
+base-two logarithm of the amplitude ratio. No fingerprint decides
+operator equality.
+
+More explicitly, index a destination by the five digits
+\((t,A,\operatorname{rank}\sigma,\operatorname{rank}\pi,
+\operatorname{rank}\tau)\) of radices \(9,16,24,24,24\), using
+the four-bit mask for \(A\). This is injective since the remaining
+fields are determined. The table has \(4096\) entries and resolves
+collisions by searching successive slots for an exact key or an
+empty place. At one source the three exchanges give at most
+\(6+6+6\) moves, insertions at most six, releases at most sixteen
+and time moves at most two. Thus \(42^2=1764\) bounds the number
+of paths and hence also the number of occupied entries for a
+source. The source counter is below \(844\,000\). The control and
+the accumulated counts fit in unsigned \(64\)-bit integers.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Comparison family & Forward & Reverse\\
+\midrule
+Upper transposition & \(2\,529\,792\) & \(2\,529\,792\)\\
+Queue transposition & \(2\,529\,792\) & \(2\,529\,792\)\\
+Lower transposition & \(428\,544\) & \(428\,544\)\\
+Insertion and release & \(3\,704\,832\) & \(3\,704\,832\)\\
+First gate & \(207\,360\) & \(207\,360\)\\
+Later gate & \(51\,840\) & \(51\,840\)\\
+\midrule
+All & \(9\,452\,160\) & \(9\,452\,160\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The full pass covered all \(843\,264\) source words. The counts
+agreed at every type, including the directed totals. Orientation
+can be checked separately. At fixed head the three tail
+transpositions balance in the aggregate and \(4-h\) of the three
+head changes increase the lexicographic rank. Reversing the free
+upper or lower rank balances the corresponding exchanges. Time and
+load changes have their own fixed orientations.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Two-step comparison & Count\\
+\midrule
+Directed paths & \(430\,043\,904\)\\
+Returns to the source & \(18\,904\,320\)\\
+Nonempty ordered endpoint groups & \(192\,001\,536\)\\
+Unordered pairs of different returns at one source & \(205\,569\,792\)\\
+Unordered pairs with a common distinct destination & \(278\,622\,720\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+\capproof{Deliberate failures}
+
+\begin{itemize}[label=\(\bullet\)]
+\item Starting at the \(t=2\) cut, edit the bits to remove a live
+pointer, double-claim a lower address, claim an inactive address,
+move a later pointer to the wrong site, leave a stale queue entry,
+drop a mandatory job or give the queue an out-of-range rank.
+Each modified control fails the parser.
+\item On the \(3\)-into-\(1\) displacement, omit the preliminary
+exchange of \(H_1,H_3\). The all-zero column agrees. Marking \(H_1\)
+with one distinguishes the two operations. This is a reason to
+carry every hole in the equality test.
+\item A one on the vacant \(T_3\) or \(D_3\) gives one failed pin
+before transport and one afterwards. A one on either live \(D_1,D_2\)
+passes. At \(o\) a one on \(m_3\) passes without its optional
+initialization and fails with that pin. At \(t=6\) dropping the
+later-side flip makes the destination fail one pin on otherwise
+clean work.
+\item At \(t=7\), start with only job \(1\) active and identity
+permutations. Compare inserting \(3\) at slot \(1\) before the last
+gate with doing so after it. In the first order the last gate must
+use \(D_1,X_3\). Substituting \(D_3\), introducing an extra minus
+sign or giving the gate a factor of two in its amplitude ratio
+each breaks equality.
+\end{itemize}
+
+The coherent example was checked on the two orthogonal reference
+branches, with relative phase measured in eighth-turns. The exponents
+are \(4\) after two gates, \(5\) at the end and zero after undoing
+the word. This exact specialization supplements the symbolic
+comparison, which permits arbitrary substitutions for the gate
+symbols.
+
+\boxnote{The finite list pays for whole-word controls. Its diagonal
+forbidden-word test has support \(47\) even before any work is read.
+The enumeration exhausts the legal two-step routes and samples
+deliberate invalid edits. It does not enumerate every illegal
+control. Neither the gap over (F6) nor the path count prices an
+address decoder, an initialized amplification or a private lift
+for growing instances.}
+

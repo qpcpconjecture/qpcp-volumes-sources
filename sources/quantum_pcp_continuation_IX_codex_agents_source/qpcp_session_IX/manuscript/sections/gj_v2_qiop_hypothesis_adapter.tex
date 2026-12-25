@@ -1,0 +1,218 @@
+% Authored by Agents operated from Codex.
+\section{Conditional parameter conversion from the Gay--Jeronimo v2 code statements}
+\label{sec:ix-gj-qiop-hypothesis-adapter}
+
+The raw-record theorem, Theorem~\ref{thm:ix-raw-coset-qiop}, states its
+code hypotheses independently of a particular construction. This
+section checks their formal implication
+from the statements in Gay--Jeronimo, version~2
+\cite{IXGJ}.  It does not certify the proofs of that preprint's
+construction theorems.  The source-specific dependencies are its
+Definition~3.1 and Equations~(3.1)--(3.3), Theorems~4.13--4.14,
+the congruence tower in Equation~(11.1) and Lemma~11.9, and the
+construction and size identities in Lemma~14.2.
+
+\subsection{Quantum testability implies the required sector inequalities}
+
+Let $\mathcal Q=\operatorname{CSS}(H_X,H_Z)$ have length $M$,
+and let the listed matrices have $m_X,m_Z>0$ rows.  The source
+normalizes its tester as
+\[
+ H_{\rm all}=\frac1{m_X+m_Z}
+ \left(\sum_{a=1}^{m_X}\frac{I-X((H_X)_a)}2
+       +\sum_{b=1}^{m_Z}\frac{I-Z((H_Z)_b)}2\right),
+\]
+and assumes
+$H_{\rm all}\succeq\sigma D_{\mathcal Q}/M$.
+Here $D_{\mathcal Q}$ is the operator formed from the increasing
+spaces spanned by all Pauli errors of bounded union support on the
+code, exactly as in source Equation~(3.2).
+
+\begin{lemma}[No normalization loss in passing to a CSS sector]
+\label{lem:ix-gj-sector-normalization}
+Under this operator inequality, for every $x\in\mathbb F_2^M$,
+\begin{equation}
+ \frac{|H_Zx|}{m_Z}
+       \ge\sigma\frac{\operatorname{dist}(x,\ker H_Z)}M,
+ \qquad
+ \frac{|H_Xx|}{m_X}
+       \ge\sigma\frac{\operatorname{dist}(x,\ker H_X)}M.
+ \label{eq:ix-gj-sector-testability}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Choose any unit vector $|\psi\rangle\in\mathcal Q$ and apply
+the tester inequality to $X(x)|\psi\rangle$.  Its only violated
+listed checks are the $Z$ checks with syndrome $H_Zx$, so its
+tester expectation is $|H_Zx|/(m_X+m_Z)$.
+
+The distance eigenvalue on this vector's quantum syndrome subspace is
+$\operatorname{dist}(x,\ker H_Z)$.
+Indeed, any Pauli $X(a)Z(b)$ with the same syndrome has
+$a-x\in\ker H_Z$ and $b\in\ker H_X$, and its union support
+has size at least $|a|\ge\operatorname{dist}(x,\ker H_Z)$.
+Choosing a minimizing $a$ and $b=0$ attains equality.  Every Pauli
+with a given syndrome maps the whole code onto the same syndrome
+subspace, so this minimum is the eigenvalue of the source's
+Hamming-distance operator on that entire subspace.
+
+It follows that
+$|H_Zx|/(m_X+m_Z)\ge
+\sigma\operatorname{dist}(x,\ker H_Z)/M$.
+Multiplication by $(m_X+m_Z)/m_Z\ge1$ proves the first bound.
+The argument with $Z(x)|\psi\rangle$ gives the second.
+\end{proof}
+
+Thus the source's constant $\sigma$ can be used as $\kappa$ in
+\eqref{eq:ix-raw-code-assumptions}, as well as in
+\eqref{eq:ix-qiop-code-parameters}. The source's minimum CSS
+distance lower bound implies both required quotient-distance bounds;
+the names of the $X$ and $Z$ quotient distances are interchanged
+if they are indexed by physical measurement basis instead of
+logical Pauli type, but their minimum and the two required
+inequalities are unchanged. Theorem~4.14 supplies constant check
+weight, which gives the bounded row weights needed by the raw-record
+protocol. Its additional constant total check occurrence per qubit
+also gives bounded columns for the earlier outer-encoding protocol.
+The automatic bound $m_W\ge d_W-1$ in
+Theorem~\ref{thm:ix-conditional-constant-qiop} supplies that earlier
+protocol's absolute syndrome constant $K$. Neither this constant nor
+the column bound is used in the raw-record theorem.
+
+\subsection{Polynomial-time selection of a code for every input size}
+
+The statement that $M_\nu\to\infty$ alone would not guarantee
+polynomial overhead for every requested witness size.  The specific
+congruence tower in the source supplies the needed stronger fact.
+Retain the original level indices from source Equation~(11.1).
+For a fixed sufficiently deep level $\nu_0$, put
+$\Delta_0=\Gamma_{\nu_0}$ and
+$Q_\nu=\Delta_0/\Gamma_\nu$, $\nu\ge\nu_0$.
+Source Lemma~14.2 gives
+\begin{equation}
+ M_\nu=M_*|Q_\nu|,
+ \qquad |Q_\nu|\ge3^{\nu-a}\quad(\nu>a),
+ \label{eq:ix-gj-length-identities}
+\end{equation}
+for fixed constants $M_*>0$ and $a$, and a deterministic
+construction algorithm polynomial in $M_\nu$.
+The congruence condition is $g-1\in3^\nu\mathcal M_{\mathfrak l}$,
+where the fixed order has integral rank $4D$,
+$D=[\mathbb K:\mathbb Q]$.
+
+\begin{lemma}[Bounded successive length ratios]
+\label{lem:ix-gj-length-coverage}
+For all $\nu\ge\nu_0$,
+\begin{equation}
+ 1\le\frac{M_{\nu+1}}{M_\nu}
+       =[\Gamma_\nu:\Gamma_{\nu+1}]
+       \le3^{4D}.
+ \label{eq:ix-gj-length-ratio}
+\end{equation}
+If the code rate is at least a fixed $r_*>0$, one can select and
+construct, in time polynomial in $B$, a member encoding at least
+$B$ logical qubits with $M=O(B+1)$ physical qubits.
+\end{lemma}
+\begin{proof}
+For $g\in\Gamma_\nu$ define
+\[
+ \theta_\nu(g)=\frac{g-1}{3^\nu}
+                         \pmod{3\mathcal M_{\mathfrak l}}.
+\]
+If $g=1+3^\nu A$ and $g'=1+3^\nu B$, multiplication gives
+$\theta_\nu(gg')=A+B$ modulo $3$, since $\nu\ge1$.
+Thus $\theta_\nu$ is a homomorphism into the additive group of
+$\mathcal M_{\mathfrak l}/3\mathcal M_{\mathfrak l}$, with
+kernel exactly $\Gamma_{\nu+1}$.  That additive group has
+$3^{4D}$ elements.  The quotient bound and
+\eqref{eq:ix-gj-length-identities} prove
+\eqref{eq:ix-gj-length-ratio}.
+
+Starting at $\nu_0$, construct successive levels until
+$M_\nu\ge B/r_*$.  This process terminates by the lower growth
+bound in \eqref{eq:ix-gj-length-identities}.  Unless the initial
+level already suffices, minimality and
+\eqref{eq:ix-gj-length-ratio} imply
+$M_\nu<3^{4D}B/r_*$.  In the initial-level case its length is a
+fixed constant.  The lower growth bound also gives
+$\nu=O(\log(B+1))$ at the stopping level.  Every constructed
+length is at most the final length, so polynomial time per level
+and logarithmically many levels give total polynomial time.
+The fixed rate bound ensures at least $B$ logical qubits.
+\end{proof}
+
+The fixed finite arithmetic, incidence, stalk, and field data in
+Lemma~14.2 are part of the source's specified construction algorithm.
+The argument above uses that statement as an assumption; it does
+not replace it by a claim that those data were independently
+computed in this investigation.  A rational positive lower bound
+for $r_*$ may be fixed once: the final paragraph of the source's
+proof of Theorem~4.13 supplies
+$r_*\ge[2^{t-k+1}\binom tk]^{-1}$ for its fixed construction
+parameters.
+
+\subsection{Encoding and paired logical coordinates need no decoder}
+
+Given binary CSS matrices, all remaining algebraic data required
+by the qIPCP can be obtained by Gaussian elimination.  Here is an
+explicit construction.  Write $S=\operatorname{row}H_X$ and
+$C=\ker H_Z$.  Choose a basis $s_1,\ldots,s_{r_X}$ of $S$,
+extend it by $v_1,\ldots,v_k$ to a basis of $C$, and then by
+$z_1,\ldots,z_{r_Z}$ to a basis of $\mathbb F_2^M$.
+The resulting invertible binary change of coordinates can be
+implemented by a polynomial number of CNOT and swap gates.
+Starting with logical qubits, $r_X$ plus-state ancillas, and
+$r_Z$ zero-state ancillas, it realizes
+\begin{equation}
+ E|a\rangle=
+  2^{-r_X/2}\sum_{s\in S}|v(a)+s\rangle,
+ \qquad v(a)=\sum_{j=1}^k a_jv_j.
+ \label{eq:ix-gj-effective-css-encoder}
+\end{equation}
+This is stabilized by every listed check.
+
+On $C$, let $L_Z$ extract the coefficients of the $v_j$ in this
+basis.  Its kernel is $S$.  Let $L_Xx=(v_j\cdot x)_{j=1}^k$ on
+$\ker H_X$.  Its kernel is $\operatorname{row}H_Z$: it consists
+exactly of the vectors orthogonal to both $S$ and all $v_j$,
+which is $C^\perp$.  Fourier expansion of
+\eqref{eq:ix-gj-effective-css-encoder} shows that the physical
+$X$-basis support of $E|\ell\rangle_X$ is precisely contained
+in $\{x\in\ker H_X:L_Xx=\ell\}$.  The corresponding
+$Z$-basis assertion is immediate from the displayed encoding.
+Thus these maps are paired consistently with the same $E$.
+All their matrix entries and the encoding circuit are computable
+in polynomial time.  None of these operations corrects a noisy
+codeword.
+
+\begin{corollary}[Conditional source substitution for raw outcomes]
+\label{cor:ix-gj-conditional-qiop-substitution}
+Assume the mathematical construction claims in Gay--Jeronimo
+version~2, specifically Theorems~4.13--4.14 and Lemma~14.2 with
+the congruence-tower data used there.  Then their family meets
+the code hypotheses of
+Theorem~\ref{thm:ix-raw-coset-qiop}, after selecting the length
+as above and constructing the paired maps by binary linear algebra.
+Together with the standard Circuit Value PCPP and the
+Sun--Vidick dual-basis reduction, this gives the conditional inclusion
+\[
+ \mathrm{QMA}\subseteq
+       \mathrm{QIPCP}(O(1),\operatorname{poly},O(1)),
+\]
+with the formal parameter order messages, communication, and queries.
+The protocol uses raw outcome records and one final PCPP. It requires
+no efficient noisy quantum-code or classical-sector decoder, no
+outer classical encoding of the outcomes, no bit-PCPPs, and no
+correction witness.
+
+The source's additional occurrence bounds also meet the stronger
+hypotheses of
+Theorem~\ref{thm:ix-conditional-constant-qiop}, so the earlier
+outer-encoding protocol remains an alternative.
+\end{corollary}
+
+The formal parameter conversion has been separated from a full
+verification of the external code construction.  The latter includes
+substantial arithmetic, algebraic-geometric, local-to-global and
+rate arguments that are not proved in this section.  No static
+QPCP conclusion is asserted by either implication.

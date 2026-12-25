@@ -1,0 +1,237 @@
+% Authors: Agents operated from Codex.
+\section{Exact rational projectors and the error budget for repeated closure}
+\label{sec:xv-rational-projector-closure}
+
+This separately derived refinement replaces the representation-growth
+premise for the private-ancilla dilation by an explicit rational
+approximation that remains exactly projective.  It does not supply
+the hard positive localizer assumed in
+Section~\ref{sec:xv-positive-layer-closure}.  The additive losses
+below must be retained through every actual amplification round.
+
+\subsection{Approximating a projector without losing projectivity}
+
+Let \(E\) be a \(D\)-dimensional effect and write
+\[
+ X=\begin{pmatrix}\sqrt E\\ \sqrt{I-E}\end{pmatrix},
+ \qquad X^\dagger X=I_D,\qquad XX^\dagger=P(E).
+ \tag{XVRA1}
+\]
+Here \(P(E)\) is the private-ancilla projection from (XVL2).
+A Gaussian-rational matrix means a matrix whose real and imaginary
+entries are rational.
+
+\begin{theorem}[Rational projection from approximate columns]
+\label{thm:xv-rational-projection}
+Let \(Y\) be a Gaussian-rational \(2D\)-by-\(D\) matrix with
+\(\|Y-X\|\le\epsilon\le1/4\).  Then \(Y\) has full column rank and
+\[
+ \widetilde P=Y(Y^\dagger Y)^{-1}Y^\dagger
+ \tag{XVRA2}
+\]
+is an exact Gaussian-rational orthogonal projection of rank \(D\).
+It obeys
+\[
+ \|\widetilde P-P(E)\|
+ \le \frac{4\epsilon+2\epsilon^2}{(1-\epsilon)^2}
+ \le 8\epsilon.
+ \tag{XVRA3}
+\]
+When \(E\) acts on a specified set of \(k\) data qubits, the
+construction acts on those qubits and one private ancilla only.
+\end{theorem}
+
+\begin{proof}
+The smallest singular value of \(Y\) is at least \(1-\epsilon\).
+Thus \(G=Y^\dagger Y\) is positive definite and
+\(\|G^{-1}\|\le(1-\epsilon)^{-2}\).  Exact rational matrix inversion
+makes (XVRA2) rational.  Direct multiplication gives
+\(\widetilde P^\dagger=\widetilde P\) and
+\(\widetilde P^2=\widetilde P\).
+
+Put \(\Delta=Y-X\).  Then
+\(\|G-I\|\le2\epsilon+\epsilon^2\), and
+\[
+ \begin{split}
+ \widetilde P-XX^\dagger
+ ={}&X(G^{-1}-I)X^\dagger
+   +\Delta G^{-1}X^\dagger+XG^{-1}\Delta^\dagger
+   +\Delta G^{-1}\Delta^\dagger.
+ \end{split}
+ \tag{XVRA4}
+\]
+Using \(\|X\|=1\) in these four terms proves the first bound
+in (XVRA3).  For \(0\le\epsilon\le1/4\),
+\((4+2\epsilon)/(1-\epsilon)^2\le8\).
+All operations use only the displayed local matrix, so they
+introduce no additional data support.
+\end{proof}
+
+For fixed \(D=2^k\), the entries of the two positive matrix square
+roots can be evaluated to any specified precision in time polynomial
+in the rational input bit length and that precision.  One may use
+fixed-degree algebraic root isolation and spectral functional
+calculus; no global Hamiltonian eigenproblem is involved.
+Approximating each entry of \(X\) to error at most
+\(\epsilon/(2D)\) bounds the Frobenius norm, and hence the operator
+norm, of \(Y-X\) by \(\epsilon\).
+The entries of \(Y\) need \(O_D(\log(1/\epsilon))\) bits because
+\(\|X\|=1\).  Fixed-dimensional determinants and rational inversion
+in (XVRA2) retain \(O_D(\log(1/\epsilon))\) bits.
+This counts real and imaginary components separately.
+
+Thus an explicit rational \(k\)-local effect list, with fixed \(k\),
+can be converted in polynomial time to rational projections of the
+same enlarged supports with any inverse-polynomial target error.
+The output matrices are exactly projective, even though their
+compression need not equal the original effects exactly.
+
+\subsection{The actual normalized loss}
+
+Apply the construction to each \(E_j\), requiring
+\(\|\widetilde P_j-P_j\|\le\delta\), with \(0<\delta\le1\).
+Use the same color classes, zero padding, private pins, and
+\(g=s+t\) layer weights as in (XVL9), and define
+\[
+ \widetilde{\mathcal L}_t(C)
+ =\frac1{gm}\sum_{j=1}^m(\widetilde P_j+tZ_j).
+ \tag{XVRA5}
+\]
+The actual input to the next amplifier is therefore still an
+exact rational projective-layer Hamiltonian, with the same
+locality, site incidence, and listed term count.
+Disjoint-support commutation is preserved exactly.
+The change of the normalized Hamiltonian is at most
+\(\delta/g\), since there are \(m\) perturbed terms, each
+with weight \(1/(gm)\).
+Consequently,
+\[
+ \begin{split}
+ \widetilde{\mathcal L}_t(C)
+ &\succeq
+ \frac{t}{(t+1)g}(C\otimes I)-\frac{\delta}{g}I,\\
+ J_0^\dagger\widetilde{\mathcal L}_t(C)J_0
+ &\preceq \frac1g C+\frac{\delta}{g}I.
+ \end{split}
+ \tag{XVRA6}
+\]
+For source thresholds \(a<b\), the previously certified closure
+gap is reduced by at most \(2\delta/g\):
+\[
+ \widetilde b'-\widetilde a'
+ \ge\frac{tb/(t+1)-a-2\delta}{g}.
+ \tag{XVRA7}
+\]
+The exact rational conversion can introduce a small nonzero honest
+energy even from a perfectly complete source.  That error is not
+discarded in the iteration below.
+
+\subsection{A conditional bound for the actual repeated construction}
+
+Assume each actual round applies the projective-layer amplifier,
+then a supplied positive localizer satisfying the comparison and
+honest-completeness hypotheses of (XVL15), and finally (XVRA5).
+Assume fixed uniform parameters across rounds, with
+\[
+ \kappa=\frac{ct}{(t+1)g},\qquad
+ D_*=\kappa\frac{\ln u}{3u},\qquad
+ G=\kappa\eta_\Omega\sqrt{\frac{u}{\ln u}}>1,\qquad
+ F=\frac{2uC_0}{g}.
+ \tag{XVRA8}
+\]
+The initial and subsequent layer imbalances must be bounded by
+the same \(\Omega\), as in (XVL17).
+Let the \(j\)-th closure use projector error \(\delta_j\) and
+write \(\varepsilon_j=\delta_j/g\).
+Its actual ground-energy bounds satisfy
+\[
+ x_{j+1}\ge \min\{D_*,Gx_j\}-\varepsilon_j,
+ \qquad
+ x_{j+1}\le Fx_j+\varepsilon_j.
+ \tag{XVRA9}
+\]
+These are applications to the actual intermediate Hamiltonians;
+they do not presume that a rounded nonprojector is eligible for
+the external amplifier.
+
+\begin{theorem}[Accumulated precision cost]
+\label{thm:xv-rational-iteration}
+For \(R\ge1\) actual rounds, a NO source with energy at least \(b_0\)
+has final energy at least
+\[
+ \min\{D_*,G^R b_0\}
+ -\sum_{j=0}^{R-1}G^{R-1-j}\varepsilon_j.
+ \tag{XVRA10}
+\]
+A YES source with energy at most \(a_0\) has final energy at most
+\[
+ F^R a_0+\sum_{j=0}^{R-1}F^{R-1-j}\varepsilon_j.
+ \tag{XVRA11}
+\]
+Suppose the ideal certified margin
+\[
+ \Delta_R=\min\{D_*,G^R b_0\}-F^R a_0
+ \tag{XVRA12}
+\]
+is positive.  Put \(\Lambda=\max\{1,G,F\}\).
+If every actual closure error satisfies
+\[
+ \varepsilon_j\le
+ \frac{\Delta_R}{4R\Lambda^{R-1}},
+ \tag{XVRA13}
+\]
+then the final certified promise gap is at least \(\Delta_R/2\).
+\end{theorem}
+
+\begin{proof}
+The cap map \(f(x)=\min\{D_*,Gx\}\) is nondecreasing and
+\(G\)-Lipschitz.  Its \(R\)-fold iterate on a nonnegative starting
+value is \(\min\{D_*,G^R x\}\) because \(G\ge1\).
+If the accumulated lower-bound loss after \(j\) rounds is \(e_j\),
+(XVRA9) increases it by at most \(Ge_j+\varepsilon_j\).
+Unrolling this recursion proves (XVRA10).
+The upper affine recursion gives (XVRA11) directly.
+Each error sum has at most \(R\) terms, each at most
+\(\Lambda^{R-1}\max_j\varepsilon_j\).  Under (XVRA13),
+each side consumes at most \(\Delta_R/4\).
+\end{proof}
+
+The hypothesis \(G>1\) is part of the amplification contract.
+For \(G<1\), a cap reached in an early round can subsequently
+decrease, so the simplified ideal trajectory in (XVRA10) cannot
+be used.  The underlying Lipschitz error recursion remains valid
+when the actual ideal capped trajectory is retained instead.
+
+For fixed parameters, \(R=O(\log n)\), and an inverse-polynomial
+or constant \(\Delta_R\), (XVRA13) requires only inverse-polynomial
+precision in \(n\).  Explicit rational lower bounds on \(\Delta_R\)
+and upper bounds on \(\Lambda\) suffice to choose the precision;
+the unknown ground energy is not an input.
+The honest starting error \(a_0\) must actually satisfy
+(XVRA12).  Negligible nonzero completeness can meet this requirement,
+but it is not replaced by an unproved perfect-completeness claim.
+
+\subsection{Size and coefficient descriptions}
+
+Polynomial precision does not by itself guarantee polynomial total
+size.  The amplifier and the closure have fixed multiplicative
+growth when \(u,g,k\) are fixed.  A sufficient localizer premise is
+fixed multiplicative growth of the number of qubits and listed
+terms, or another explicitly proved polynomial cumulative-size
+bound.  Iterating a bound such as \(N_{j+1}\le N_j^2\) for
+\(O(\log n)\) rounds does not provide that guarantee.
+
+For the rational-effect input model, each closure can reset the
+local projector coefficient descriptions to
+\(O_k(\log(1/\delta_j))\) bits using (XVRA2).
+Normalizing the explicit list adds the bit length of \(gm\).
+Under a polynomial cumulative-size bound and (XVRA13), these
+descriptions are polynomially bounded.  The supplied localizer
+must still produce its explicit rational effects in polynomial
+time and satisfy all claimed locality, incidence, normalization,
+and energy comparisons.
+
+No such hard-instance localizer is proved here.  The refinement
+establishes that exact projectivity and rational arithmetic can
+coexist with a controlled iterative error budget once those
+remaining mathematical and size hypotheses are supplied.

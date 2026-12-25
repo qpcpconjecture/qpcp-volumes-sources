@@ -1,0 +1,238 @@
+% Credit: Agents operated from Codex.
+\section{A central-relation Pauli simulator with nearly preserved energy}
+\label{sec:central-reset}
+\status{Independently reviewed conditional construction}
+The construction represents a supplied Pauli algebra on bounded-support
+generators, completes each source atom to be positive in every relation
+sector, and inserts relation tests inside the positive atoms. Under its
+structural hypotheses it retains nearly all ordinary energy density,
+with zero baseline and a linear output list. Uniform structural closure
+on an amplified QMA-hard family remains unproved.
+
+\subsection{Input structure and the repair metric}
+Let $H=\sum_{e=1}^M h_e$, $0\preceq h_e\preceq I$, and
+$\epsilon=E_0(H)/M$. Each atom is an explicitly evaluable polynomial
+$h_e=f_e(R_i:i\in S_e)$ in Hermitian Pauli generators, with $|S_e|\le s$.
+The linear case is $h_e=c_{e,0}I+\sum_{i\in S_e}c_{e,i}R_i$.
+Identity generators are absorbed into scalar parts; unused generators
+are omitted. The number $m$ of generators then satisfies $m\le sM$.
+
+Let $B\in\mathbb F_2^{2n\times m}$ contain their binary labels, and let
+$J$ be the symplectic form. Put
+\[
+ A=B^TJB,\qquad \mathcal C=\im B^T=(\ker B)^\perp.
+\]
+The maximum off-diagonal row weight of $A$ is $\Delta_0$; set
+$\Delta=\max\{1,\Delta_0\}$. The input supplies relation rows
+$r_1,\ldots,r_R$ spanning $\ker B$, each of weight at most $\ell$.
+For a representative $y\in\mathbb F_2^m$, define
+\[
+ v(y)=R^{-1}|\{t:r_t\cdot y=1\}|,
+ \qquad d_{\rm aff}(y)=\min_{a\in y+\mathcal C}
+ M^{-1}|\{e:a|_{S_e}\ne0\}|.
+\]
+The key assumption is a repair bound in the affected-source metric:
+\begin{equation}
+ d_{\rm aff}(y)\le Lv(y)\quad\text{for all }y,
+ \qquad R\le C_RM.
+ \label{eq:xxi-central-repair}
+\end{equation}
+Repairs may be existential in soundness, but the listed relations and
+local matrices must be efficiently available. Bounded $s$ alone does
+not bound affected source weight. The relation-free case is handled
+without this notation.
+
+\subsection{A faithful edge-qubit representation}
+Make one qubit for each anticommutation edge $\{i,j\}$, putting $X$ in
+$\widetilde R_i$ and $Z$ in $\widetilde R_j$ when $i<j$. Each isolated
+generator gets a private $Z$ qubit. Then
+\[
+ \widetilde R_i\widetilde R_j=(-1)^{A_{ij}}
+ \widetilde R_j\widetilde R_i,
+ \qquad |\supp\widetilde R_i|\le\Delta,
+ \qquad n'=O(s\Delta M).
+\]
+Their binary labels are independent: the two endpoint selection bits
+occupy distinct $X$ and $Z$ coordinates on each edge; private coordinates
+detect isolated vertices.
+
+For $r\in\ker B$, the ordered source product is
+$\prod_iR_i^{r_i}=\lambda(r)I$, with
+$\lambda(r)\in\{1,-1,i,-i\}$. Define
+\[
+ S_r=\lambda(r)^{-1}\prod_i\widetilde R_i^{r_i}.
+\]
+The original and new generators have identical squares and commutation
+signs, hence identical ordered-product cocycles. Thus $S_r$ is a central
+Hermitian involution and $S_rS_{r'}=S_{r+r'}$. The phase correction is
+essential: a Pauli relation need not have product $+I$. Independence of
+the new labels makes all relation syndromes occur. On sector
+$y+\mathcal C$, $S_r$ has eigenvalue $(-1)^{r\cdot y}$.
+
+The valid-sector projector is
+$P_0=2^{-\dim\ker B}\sum_{r\in\ker B}S_r$. Its normalized trace on an
+ordered Pauli word with selection $t$ vanishes unless $t\in\ker B$,
+in which case it equals $\lambda(t)$. The original representation has
+the same trace values. These faithful trace states therefore agree on
+the generated finite-dimensional star algebra, giving identical spectra
+for every Hermitian element, with possibly different multiplicities.
+In particular the valid-sector source has ground energy $E_0(H)$.
+
+For every $a\in\mathbb F_2^m$, nondegeneracy of the physical symplectic
+form and independence of the labels give a Pauli $Q_a$ such that
+\[
+ Q_a\widetilde R_iQ_a^\dagger=(-1)^{a_i}\widetilde R_i.
+\]
+When $a\in y+\mathcal C$, this sends sector $y$ to the valid sector.
+Its support need not be small: it is only a soundness comparison.
+
+\subsection{Positive completion and explicit gated terms}
+Substitute shortened generators into $f_e$ to get $g_e$. It can fail
+positivity in an incorrect sector. Let $P_e$ be the product of
+$(I+S_r)/2$ over a basis of $\ker B_{S_e}$, the relations supported in
+$S_e$. The preceding trace argument on this sublist gives
+$0\preceq g_e\preceq I$ on $\operatorname{ran}P_e$. Consequently
+\[
+ A_e=I-P_e+P_eg_e
+\]
+is a positive contraction on at most $s\Delta$ qubits, agrees with the
+source in the valid sector, and is unchanged by a repair vanishing on
+$S_e$. For other repairs, the possible expectation change is at most one.
+This proof covers polynomial expressions on bounded generator sets;
+expanding every Pauli monomial is unnecessary.
+
+Set $r_0=\max\{1,\lceil R/M\rceil\}$ and $N=r_0M$. Label the
+vertices by $r_0$ complete source copies and cyclically by the $R$
+relation checks. A violated-check fraction $v(y)$ then corresponds to
+violated-vertex density $\delta_y\ge v(y)/2$. Choose an explicit
+symmetric $d$-regular index multigraph with
+$\|T-J/N\|\le\mu<1$, and put $\gamma=1-\mu$. An available-size
+padding construction, with its density loss charged, is given later.
+
+For $C_t=(I+S_{r_t})/2$ and every oriented edge-labeled walk of $q$
+visited vertices, emit
+\[
+ P_w=\prod_{j=0}^{q-1}C_{\tau(v_j)},\qquad
+ K_w=I-P_w+P_wA_{e(v_0)},\qquad
+ \overline K=\frac1{Nd^{q-1}}\sum_wK_w.
+\]
+All factors are central, so every $K_w$ is a positive contraction.
+There are $r_0d^{q-1}M$ terms and their locality is at most
+$\Delta(s+q\ell)$. Giving each weight $1/(r_0d^{q-1})$ preserves
+the declared mass $M$ exactly. The unweighted list has the same normalized
+operator. On the valid sector all masks are identity and the source
+average is faithful, proving $E_0(\overline K)\le\epsilon$.
+
+\subsection{An uncapped ordinary-energy lower bound}
+Fix one repair in sector $y$ and its affected source set $F_y$.
+Transport the entire valid source family back using this same repair,
+obtaining $B_{e,y}$ with
+\[
+ M^{-1}\sum_eB_{e,y}\succeq\epsilon I_y,
+ \qquad A_e|_y=B_{e,y}\quad(e\notin F_y).
+\]
+Let $p_y$ be the probability the walk hits a failed check, and let
+$\beta_y$ be the probability its source is affected while every check
+passes. For every state in sector $y$, output energy $E$ satisfies
+\begin{equation}
+ E\ge p_y,\qquad \epsilon\le E+\beta_y.
+ \label{eq:xxi-central-two-bounds}
+\end{equation}
+A failing walk outputs identity, which dominates its ideal atom. An
+unaffected passing walk agrees with the ideal atom. An affected passing
+walk loses at most one. These facts prove both bounds.
+
+Let $G$ be the passing vertices and $u=N^{-1/2}\mathbf1$. The killed
+transition has absolute norm
+\[
+ \|P_GTP_G\|\le1-\gamma\delta_y.
+\]
+The upper quadratic bound follows from
+$T\preceq\mu I+\gamma uu^*$; the lower bound follows from
+$T\succeq-\mu I$ and $1-\gamma\delta_y\ge\mu$. Thus the passing
+probability is at most
+\[
+ (1-\delta_y)(1-\gamma\delta_y)^{q-1}
+ \le(1-\gamma\delta_y)^q\le e^{-q\gamma v(y)/2}.
+\]
+Together with stationarity and the affected-source bound,
+\[
+ \beta_y\le\min\{Lv,e^{-q\gamma v/2}\},\qquad
+ p_y\ge\min\{q\gamma v/4,1/2\}.
+\]
+The second inequality uses $1-e^{-x}\ge\min\{x/2,1/2\}$.
+
+For $0<\kappa<1$, choose integer
+\begin{equation}
+ q\ge\max\left\{1,\frac{4L}{\gamma\kappa}
+                         \max\{1,\log(2/\kappa)\}\right\}.
+ \label{eq:xxi-central-q}
+\end{equation}
+For exact rational parameter selection, replace the logarithm by an
+integer $h\ge1$ with $2^h\ge2/\kappa$. Split at
+$v_* =\kappa/(2L)$. Below this cutoff, the two possible branches for
+$p_y$ give $\beta_y/p_y\le\max\{4L/(q\gamma),2Lv\}\le\kappa$.
+Above it, $p_y\ge1/2$ and $\beta_y\le\kappa/2$. The zero syndrome
+has no affected source. Hence $\beta_y\le\kappa p_y$ throughout,
+and \eqref{eq:xxi-central-two-bounds} proves
+\begin{equation}
+ \boxed{\frac{\epsilon}{1+\kappa}\le
+ E_0(\overline K)\le\epsilon.}
+ \label{eq:xxi-central-uncapped}
+\end{equation}
+All terms preserve the central sectors, so taking their minimum is an
+all-state argument. There is no cap on $\epsilon\in[0,1]$. If $L=0$,
+each sector has an unaffected repair and the energy is exact. If $R=0$,
+the independent representation is faithful without any checks or walk.
+
+\subsection{Loads, cumulative resources and the missing closure}
+For fixed structural parameters, binary elimination and local matrix
+evaluation are efficient, with
+\[
+ n'=O(s\Delta M),\qquad M'=r_0d^{q-1}M,
+ \qquad k'\le\Delta(s+q\ell).
+\]
+The constant-factor output growth would remain polynomial over
+logarithmically many rounds if the same constants and effective
+descriptions remained available. Listing all $MR^q$ independent tuples
+would not give this cumulative guarantee.
+
+For weighted clauses define
+$\lambda_i=W^{-1}\sum_{e:i\in S_e}w_e$. A repair affects source weight
+at most $\sum_{i:a_i=1}\lambda_i$. A Hamming testability bound
+$v(y)\ge\sigma\operatorname{dist}(y,\mathcal C)/m$ implies only
+$L\le m\max_i\lambda_i/\sigma$. If each generator occurs in at most
+$D_s$ unweighted clauses, this gives $L\le D_ss/\sigma$. Any
+weighted-to-uniform conversion is separately charged and its loads
+recomputed.
+
+If physical incidence is required, suppose each generator appears in
+at most $D_s$ source atoms and $D_r$ relation rows and $R=\Theta(M)$.
+Then each edge qubit appears in at most
+\[
+ 2d^{q-1}\bigl(r_0D_s+qD_r\lceil N/R\rceil\bigr)
+\]
+emitted atoms. Without the lower bound on $R/M$, cyclic check duplication
+can concentrate, so bounded incidence does not follow.
+
+There is also a compatibility restriction:
+$\im A\subseteq\im B^T=\mathcal C$. Every nonzero anticommutation
+column is therefore a codeword whose weight equals that generator's
+degree. Large minimum distance of the relation code forces large
+nonzero degree in this edge representation. This excludes a naive
+substitution of a high-distance classical LTC with constant $\Delta$;
+it does not exclude low-distance testable codes or other representations.
+
+Composed with the tuned palindrome, the conditional recurrence is
+\[
+ b_{j+1}\ge\frac1{1+\kappa}
+ \frac{2b_j}{1+\mu_{\rm amp}+(1-\mu_{\rm amp})b_j},
+ \qquad a_{j+1}\le3a_j,
+\]
+before any separately charged normalization. Its small-energy gain
+exceeds one when
+$\kappa<(1-\mu_{\rm amp})/(1+\mu_{\rm amp})$.
+The remaining obstruction is structural: keeping old generators can
+double each atom's generator set, while adding word generators can grow
+the commutation degree or relation weights. A short program for an atom
+does not by itself restore fixed physical support.

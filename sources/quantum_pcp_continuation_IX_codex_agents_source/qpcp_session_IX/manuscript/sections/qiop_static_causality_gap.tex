@@ -1,0 +1,130 @@
+% Authored by Agents operated from Codex.
+\section{A concrete missing consistency condition in a static qIOP conversion}
+\label{sec:ix-qiop-static-causality}
+
+Sun and Vidick's protocol begins with an encoded witness and then
+returns successive blocks to the prover for certified measurement.
+Their Lemmas~8.10--8.11 compare consecutive states connected by the
+actual round operations; independently valid snapshots are not the
+hypothesis~\cite[Section~8]{IXSV}. The distinction survives even if
+constant code parameters and every required efficient decoder are
+granted. A static snapshot conversion invoking these round-by-round
+extraction lemmas must supply an appropriate common-state and causal
+consistency argument. Exact legal snapshots obey the protected-register
+identity below; a different soundness proof may need only suitable
+acceptance-relevant relations.
+
+\subsection{The exact condition at a release boundary}
+
+Consider a moment immediately after the verifier releases a block and
+before it processes the next returned message. Write $A$ for everything
+then available to the prover, including private memory, and $R$ for
+everything still held by the verifier. The latter includes both future
+witness blocks and previously returned records. If the joint state
+before the prover acts is $\omega_{RA}$, a legal response has the form
+\[
+           \omega'_{RA'}=(\operatorname{Id}_R\otimes\mathcal C)
+                                      (\omega_{RA})
+\]
+for a trace-preserving quantum channel $\mathcal C:A\to A'$.
+Here $A'$ includes the new message and the prover's retained memory.
+Necessarily
+\begin{equation}
+                    \operatorname{Tr}_{A'}\omega'
+                              =\operatorname{Tr}_A\omega.
+ \label{eq:ix-qiop-protected-marginal}
+\end{equation}
+This is an equality of density matrices on the whole register $R$.
+It holds before conditioning on a newly reported outcome; such
+conditioning may steer $R$, so tracing over the new message is essential.
+Known verifier actions can subsequently be applied to this state.
+
+For the first response the protected register contains all unreleased
+code blocks. At every later response it contains the remaining blocks
+and old messages. Both measurement-basis branches must also begin from
+one common initial witness, chosen before the verifier's basis coin.
+These relations are enforced physically by interaction. A collection
+of separately code-valid static registers does not by itself enforce
+them or furnish a substitute extraction argument.
+
+\subsection{A maximal violation invisible to all small marginals}
+
+Let $E$ encode at least one logical qubit into a code of distance $d$.
+Choose two orthogonal logical inputs $|0_L\rangle,|1_L\rangle$, and put
+\[
+       \rho_x=E|x_L\rangle\langle x_L|E^\dagger,
+                         \qquad x\in\{0,1\}.
+\]
+Let $A$ be any correctable subset with $|A|<d$ and
+$R=[N]\setminus A$. Then
+\begin{equation}
+ \operatorname{Tr}_{\overline S}\rho_0
+       =\operatorname{Tr}_{\overline S}\rho_1
+       \quad\text{for every }|S|<d,
+ \qquad
+ \left\|\operatorname{Tr}_A\rho_0-
+              \operatorname{Tr}_A\rho_1\right\|_1=2.
+ \label{eq:ix-local-versus-causal-consistency}
+\end{equation}
+The first assertion is the correctable-region condition. For the second,
+erasure correction supplies a channel on $R$ recovering the logical
+input. Trace-norm contraction under that channel gives a lower bound
+of two, the trace-norm distance of the orthogonal logical states; two
+is also the maximum possible value. Thus replacing $\rho_0$ by
+$\rho_1$ would violate \eqref{eq:ix-qiop-protected-marginal} by the
+maximum amount, even though all their small local marginals agree.
+No operation on the released block, with any private prover memory,
+can perform that deterministic replacement while leaving the rest
+untouched.
+
+If the code is locally testable, both states nevertheless have exactly
+zero testing energy. Consequently code-membership energies and
+agreement of all bounded-size single-snapshot marginals cannot alone
+bound the left side of \eqref{eq:ix-local-versus-causal-consistency}
+by an error tending to zero with those tests. A static compiler that
+uses separate registers for successive cuts needs additional tests
+of their quantum correlations, with an all-state analysis connecting
+those tests to legal operations on the released blocks. This example
+does not rule out such additional tests.
+
+\paragraph{Why separate basis records are insufficient.}
+The same missing common-state requirement is visible already on one
+logical qubit. The Hamiltonian
+\[
+           K=\frac12\frac{I-Z}{2}+\frac12\frac{I-X}{2}
+\]
+has ground energy $(1-1/\sqrt2)/2>0$. A hypothetical static verifier
+that checks the two basis transcripts independently may instead use
+the $Z$ outcome of $|0\rangle$ and the $X$ outcome of $|+\rangle$,
+making both individual rejection values zero. Each record can be a
+valid classical measurement string and can satisfy every subsequent
+classical computation about that string. What fails is the requirement
+that both records describe alternative measurements of one committed
+quantum state. This is a counterexample to that naive independent-record
+conversion, not an attack on the interactive protocol.
+
+\subsection{What remains after improving the code parameters}
+
+The published qIOP discussion predicts constant query and round counts
+from stronger code parameters, while its implementation also uses an
+efficient basis decoder with controlled displacement
+\cite[Section~1.1 and Fact~2.22]{IXSV}. The main theorem of
+Gay--Jeronimo v2 gives constant rate, relative distance, testability and
+check locality, and efficient check-matrix construction
+\cite[Theorem~4.14]{IXGJ}; a required decoder interface should be
+checked separately before claiming a particular instantiation.
+Section~\ref{sec:ix-relational-decoder} gives a checked-correction
+alternative for the logical-invariance and final-output interfaces,
+so the absence of a stated efficient canonical decoder should not
+itself be treated as an intrinsic barrier.
+
+Even granting that interface, constant interaction rounds release
+blocks of growing size when the relative distance is constant. The
+protected marginal in \eqref{eq:ix-qiop-protected-marginal} is therefore
+still a global quantum condition. Local testability controls distance
+to a code; it does not select the same logical state at successive
+cuts or in both basis branches. The concrete missing step is a
+polynomial-size, fixed-locality static consistency construction whose
+small energy certifies those causal quantum marginal relations strongly
+enough to invoke the protocol's measurement-extraction argument.
+No such construction is established here.

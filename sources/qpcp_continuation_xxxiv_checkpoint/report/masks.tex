@@ -1,0 +1,153 @@
+\clearpage
+\section[Masked OR tests]{A paid test of masked ORs in both bases}\label{sec:masks}
+
+\subsection{What a shared coordinate does}
+
+Take $n$ raw qubits and $h$ helpers. Suppose the two printed costs have the respective forms $A(z,Uy)$ and $B(x,Vw)$ on all basis words. Here $y,w$ are full helper words and the matrices are binary. Arbitrary repetitions, dependencies and nonlinear decoding after the matrix application are allowed. The following is an analysis of an existing list. It does not implement a long parity for free.
+
+\begin{lemma}[C502]
+Write $a=\rank U$, $b'=\rank V$, $r=\rank(UV^{\mathsf T})$ over $\F_2$. There are injective coefficient maps $L,M$ and independent sectors $p\in\F_2^{a-r},q\in\F_2^{b'-r}$. In each sector the costs become
+\[
+ A(z,L(p,i)),\qquad B(x,M(q,j))
+\]
+on $n+r$ qubits in the indicated complementary bases. Each sector has an unused identity factor of dimension $2^{h-a-b'+r}$. The joint minimum is the least sector minimum. The full overlap is the maximum over all sectors of the matrix norms on the retained words, with entries
+\[
+ 2^{-(n+r)/2}(-1)^{z\cdot x+i\cdot j}.
+\]
+\end{lemma}
+\begin{proof}
+Choose row bases $e_1,\ldots,e_a$ and $f_1,\ldots,f_{b'}$ so that their pairing consists of $r$ initial diagonal ones and zeros elsewhere. This uses independent row and column elimination. The two original lists of rows have full-column-rank coefficient matrices $L,M$ with the arguments reordered as stated. Complete the $e$ rows by rows dual to $f_j$ for $j>r$, pairing zero with the remaining $f$ rows. Extend $e_{r+1},\ldots,e_a$ to a basis of the annihilator of the $f$ span. These additions give an invertible row matrix $T$. Its dual $T^{-\mathsf T}$ has exactly the required $f$ rows on the paired and added positions.
+
+Relabeling computational words by $T$ relabels Walsh words by its inverse transpose. The $Z$-only and $X$-only observations can be diagonalized on their disjoint positions. The other unobserved positions give an identity. Every sector is a reducing subspace of both costs, including their inclusive low projections. Insert the two retained-word isometries in each block to get the displayed matrix. Taking a direct sum gives a maximum with no probability weights. In particular the linear dependencies of each row list and $UV^{\mathsf T}$ determine the description up to this change of coordinates.
+\end{proof}
+
+If the retained helper labels are single-valued functions $i(z),j(x)$, the phase is the original Walsh sign multiplied by $(-1)^{i(z)\cdot j(x)}$. With at most $f,g$ choices per raw word, the Frobenius bound is $2^{(n-r)/2}\sqrt{fg}$. In the full, unique case with $n=r$, the squared Frobenius norm is one. Overlap one then requires rank one. Removing row and column signs gives
+\[
+ (i(z)+i(0))\cdot(j(x)+j(0))=z\cdot x.
+\]
+The images of the standard basis under the translated maps are dual bases. Evaluating against them forces inverse-transpose linear parts and hence affine permutations. These observations apply separately in each sector.
+
+\subsection{One batch with two shares and a redundant check}
+
+Take $b$ slots. In each basis let $d_i$ be its local Boolean rejection and $f_i$ a chosen response including a carrier bit $c_i$. There are five helper qubits per slot, numbered zero through four. Use ordered roles $(m,s,t)=(0,1,2)$ in $Z$, and any ordered triple of distinct positions in $X$. In each color use the following list. Addition of bits is over $\F_2$.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Rejection condition & Ordered support after raw arguments & Price\\\midrule
+$s_i+m_i\ne f_i$ & $m_i,s_i$ & $3/(8b)$\\
+$t_i+m_i\ne f_i+d_i$ & $m_i,t_i$ & $1/(16b)$\\
+$s_i+t_i\ne d_i$ & $s_i,t_i$ & $1/(16b)$\\
+$\bigvee_{i\in J}(s_i+t_i)$ & $(s_i,t_i)$ for $i\in J$ & $|J|/(2b)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Use increasing original wire order for the distinct arguments of the relevant functions, then any added carrier. The last row has no raw arguments. Its groups $J$ are successive pairs with a final singleton when needed. The OR of two bits can use their sum plus product. Print each entire truth table in little-endian order. Walsh conjugation on that support gives rational matrices with denominator dividing two to the support size. Every site absent from a row is acted on by identity.
+
+There are $3b+\lceil b/2\rceil$ rows per color. The first three rows together cost $1/2$ over all slots, and the last rows cost $1/2$. Use half weight per color. Arity is at most $\max(k+2,4)$ if the raw argument unions have arity $k$. Actual supports of any responses coupling slots must be charged. In the small controls $d_i$ uses three raw positions $u_i,v_i,c_i$ or a subset of them. The total site count is $8b$.
+
+For $b=2,3$ every first and terminal test costs more than $1/16$. Their passage forces $s+m=t+m=f$. The two remaining tests together charge exactly $1/(8b)$ for each failure of $d$. Thus $1/1024$ allows no failure. At $1/16$ we must include one failure, even for two slots at equality. Each retained raw word has $2^{3b}$ helper extensions. Larger batches need a fresh analysis of the cutoffs.
+
+With $X$ roles $(0,3,4)$ the two syndrome rows $m+s,m+t$ on each side pair by the all-ones two-by-two matrix. Use $m+s$ as the active row, $s+t$ as the unpaired one pinned to zero on the retained words. The factor of unused dimension is $2^{2b}$. C502 gives the complete norm of
+\[
+  2^{-(n+b)/2}(-1)^{z\cdot x+\sum_i f_i(z)g_i(x)}
+\]
+on the indicated raw sets, using $g$ for the second response. If both responses equal the unused carrier, its mixed phase cancels and the carrier factor has norm one. For two slots with $d=u$ on both sides, exact passage on the old bits gives overlap $1/2$. Allowing one failure gives overlap one, since two three-dimensional spaces in dimension four intersect. With $d=u$ in $Z$ and $d=v$ in $X$ the separate pins can all pass.
+
+\subsection{What the response can improve on the control}
+
+For the conflict control write $f=c+R(u,v,c)$, $g=c'+T(u',v',c')$ with $R,T$ zero at zero error. Take any allowed error sets containing zero, with unrestricted $v,c$. Only the small cutoffs above automatically have this form. The sign exponent is
+\[
+ u\cdot u'+v\cdot v'+c\cdot T+R\cdot c'+R\cdot T .
+\]
+Keeping only $u'=0$ columns gives characters of $(v',c')$ indexed by $(v,R)$ of squared row length $2^{-2b}$. Thus, for $N_R(v,y)$ the number of allowed $(u,c)$ with this response at $v$,
+\[
+ s^2\ge 2^{-2b}\max_{v,y}N_R(v,y).
+\]
+The same bound holds on transposing. The group at zero already contains $2^b$ rows for each $v$. An additional zero response strictly increases the bound above $2^{-b}$.
+
+For responses depending only on the errors, factor out the $v$ Walsh matrix and transform the two carrier indices by Walsh matrices. The block at errors $u,u'$ now has its only carrier entry at $(T(u'),R(u))$, of magnitude $2^{-b/2}$. This gives a direct sum over response pairs. The block at a given pair is the unnormalized Walsh rectangle on the two error fibers times $2^{-b/2}$ and an overall sign. Thus the minimum possible norm is $2^{-b/2}$, attained for $R=u,T=u'$. Within this error-only class equality requires both maps injective since any repeated fiber gives at least a $\sqrt2$ factor. In particular the response $c+d$ repairs the two-slot relaxed conflict control and still allows overlap one on the strict disjoint pins. This is C504.
+
+The role enumeration uses all $60$ ordered triples for $X$ in both slots with the same placement per slot. For each of the three controls it checks the three responses $c,c+d,c(1-d)$, giving $540$ systems. The third control has $d=uv$ in $Z$ and $d=vc$ in $X$. It is a Boolean product test, outside the initialized promise. Each case admits $65536$ words in each full basis before filtering. The two comparisons use $255/256$ and $3/4$ respectively. For disjoint pins only two placements exceed the strict threshold for each response. With conflicting pins, two exceed the relaxed threshold for $c$ and $c(1-d)$, and none for $c+d$. The nine templates and all 540 placements with ranks, table hashes and comparisons at both cutoffs are in \file{evidence/roles.json}.
+
+\subsection{Exact test of a nonlinear family}
+
+For $b=3$ let
+\[
+ R_i=u_i h(v_i,c_i,v_{i+1},c_{i+1}),\qquad
+ T_i=u_i' j(v_i',c_i',v_{i+d}',c_{i+d}'),\qquad d=\pm1 ,
+\]
+with cyclic indices. The little-endian input address is $a+2b'+4c'+8d'$ on arguments $(a,b',c',d')$. First require each table to have two ones among the four carrier pairs for every fixed pair of $v$ arguments. There are $6^4=1296$ tables. Only $24$ are affine, since an affine form must have a nonzero coefficient among the two carrier bits.
+
+At the relaxed cutoff the graph has $256$ words per side on twelve bits, namely $(u,v,c,c+R)$ and their counterparts for $T$, with $\lvert u\rvert\le1$. For the unnormalized sign matrix $L$, put $M=2304 I-LL^{\mathsf T}$. This is the exact test at $3/4$ since the normalization is $1/64$. Compute a Gram entry as the sum of column-set characters at the XOR of its two row words. Four translations of each table's input by $0,5,10,15$ preserve the singular values, since a translation of all $v$ bits and of all $c$ bits translates the graph itself and contributes only opposite-word signs. Exchanging sides transposes the rectangle, with a simultaneous reversal of slot order for $d=-1$. The $346$ classes therefore require $120062$ unordered comparisons including the two orientations.
+
+For a strict upper bound, an integer matrix $R_0$ is accepted only if $2^{48}M-R_0R_0^{\mathsf T}$ has positive diagonal strictly dominating all off-diagonal absolute row sums. Then $M$ is positive definite. For a violation an integer vector $x$ must give $x^{\mathsf T}Mx<0$. Numerical factorizations only suggest candidates. The implemented bounds are $|(R_0)_{ij}|<2^{30}$ with running row squared norms below $2^{60}$ after every block of eight entries. Block sums are below $2^{63}$ and unsigned accumulations fit. Cauchy--Schwarz bounds all intermediate dot products by $2^{60}$. The residual entries are checked below $2^{54}$ in magnitude before row sums. Negative witnesses have coordinates bounded by $2^{24}$ and use an arbitrary-precision final dot product. Failure to find either certificate stops the run.
+
+The resulting integer comparison C548 is as follows. Multiplicity uses the product of the two class sizes and an extra factor two for distinct classes.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+& $d=-1$ above & $d=-1$ below\\\midrule
+$d=+1$ above & 4496 & 368\\
+$d=+1$ below & 13676 & 1661076\\
+\bottomrule
+\end{tabular}
+\end{center}
+There are no equalities. Thus $14044$ ordered pairs change sides. The pair of integers $(1278,31521)$ is below for $+1$ and above for $-1$. The $24^2$ affine pairs in this family are below for both. The more general affine family with both nonconstant four-bit affine tables gives $576$ below and $324$ above in each direction, with no changes, as checked by integer elimination. A preliminary C548 sample outside the specified slice family failed its membership check. It was replaced before the successful run. Both versions are retained.
+
+\subsection{Wider numerical checks and exact spot tests}
+
+We also removed the per-slice restriction. In separate searches we used all weight-eight tables and all tables of weights $6,7,9,10,11$, respectively, with both sides in the indicated family. There is no claim about pairs crossing the two searches. The simultaneous rotation of the three slots is a symmetry. There are four fixed words and $84$ three-element orbits on each graph. A Fourier transform on these orbits gives one block of size $88$ and two conjugate blocks of size $84$. The search used the maximum of the real and complex block norms. Dropping the complex block would change the results. A dense check compares these blocks with uncompressed rectangles.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+& Weight eight & Five other weights\\\midrule
+Reduced norm evaluations & $10\,696\,170$ & $118\,820\,900$\\
+Ordered cases with both orientations & $331\,273\,800$ & $3\,743\,547\,392$\\
+Secondary block larger by $>10^{-10}$ & $49\,380\,373$ & $413\,716\,068$\\
+Closest reported distance from $3/4$ & $2.34\cdot10^{-9}$ or less & $2.79\cdot10^{-10}$ or less\\
+\bottomrule
+\end{tabular}
+\end{center}
+These aggregate results are numerical. The nearest reported examples $(11107,15529,+1)$ and $(2927,26109,+1)$ were checked strictly below by separate full-integer Gram comparisons. The broad search suggests that the two truth-table weights alone do not determine success. For instance at weights $(11,11)$ in direction $+1$, the pairs $(16358,16358)$ and $(22367,22367)$ give opposite strict decisions. The evidence includes the selected minima, maxima, near-cutoff cases and further challenges grouped by algebraic degree among the row summaries. These finite computations concern a synthetic conflict. No physical source claim uses a numerical singular-value sign.
+
+\subsection{Applying the batch to genuine initialized NO inputs}
+
+Take actual pairs of selected tuples of Section~\ref{sec:wide}. For each of the $J$ pairs give each slot one private carrier and five helper qubits, with the specified $Z$ roles and $X$ roles $(0,3,4)$. The two predicates at slot $i$ are the actual chosen cell rejections on the $i$th copy in the two bases. Average the separate lists over the tuples, then halve. This uses
+\[
+ bMD+6bJ\ \text{qubits},\quad
+ 2J(3b+\lceil b/2\rceil)\ \text{rows},\qquad
+ \text{arity at most }D+3 .
+\]
+The first three prices have the additional factor $1/(2J)$, as do the terminal prices. All arguments and truth tables cost polynomial bit time under the fixed-cell convention. This list meets the locality specification.
+
+For an upper trial use C500 with the passing prescription on every old copy. At each carrier and common mask prepare $(\ket{00}+\ket{11})/\sqrt2$. The outcomes match in either basis. Set both private $s,t$ positions of each color to zero in their own basis. They are idle in the other. Thus the first and terminal tests for $f=c$ always pass. The two other rows see only the old failures, giving
+\[
+ e_{\rm batch}\le d_P/8 .
+\]
+For either $f=c+d$ or $f=c(1-d)$ each failed row still requires an old failure, and the terminal tests still pass. Consequently $e_{\rm batch}\le d_P/2$ in both cases. No independence among different occurrences is needed. The very same upper bounds hold on genuine initialized NO instances of growing $P$. By \eqref{eq:rectangle} the relaxed overlap tends to one. This falsifies this paid construction for the proposed replacement.
+
+\subsection{Necessary singleton sensitivity}
+
+C527 gives a separate test for attempts to recover a relative gain. Consider a price-one list of positive contractions. Each term $C_i$ is dominated by
+$\sum_y \Pi_i(y)\otimes T_i(y)$, where $\Pi_i(y)$ is the joint projection of $r_i$ compatible old flags on a word $y$ and $T_i(y)$ is a helper effect. Require distinct whole-copy and seed pairs for these flags within one term. This condition alone does not assert commutation. Whole copies can be Walsh swapped with the types relabeled. Use one helper state $\sigma$ and let $t_i(y)=\tr(\sigma T_i(y))$. Let $s_{ij}$ denote the balanced seed type including its color. Put
+\begin{align*}
+ f_0&=\sum_iw_i t_i(0),&
+ b_s&=\sum_iw_i\sum_{j:s_{ij}=s}(t_i(u_j)-t_i(0)),\\
+ \kappa&=2m\max_s b_s,&
+ D_2&=\sum_i w_i(1+t_i(0))\binom{r_i}{2},
+\end{align*}
+where $u_j$ has only bit $j$ set. Write $E_*=2me_0$ for the balanced seed minimum. The new minimum $z$ satisfies
+\[
+ z\le f_0+d_P\sum_{s\ {\rm propagation}}b_s+d_P^2D_2,\qquad
+ z\le f_0+(\kappa+117D_2/P)e_0 .
+\]
+
+Indeed in the intended selector embedding all old flag projections act as their own seed projections with auxiliary checks passed. Tensor the initialized ramp across seeds for the first trial and the same balanced seed minimizer across seeds for the second. In each term the flags on these trials are independent. No independence between terms is used. For $L=|y|$,
+\[
+ t_i(y)\le t_i(0)+\sum_j y_j(t_i(u_j)-t_i(0))+
+                       (1+t_i(0))\binom L2.
+\]
+This is exact for $L\le1$ and follows from the unit bounds otherwise. The first trial has probabilities $d_P$ on propagation and zero elsewhere. On the second, the probabilities sum over types to $E_*$ and each is at most $E_*$. Its quadratic charge is at most $D_2 E_*^2$. Since $E_*\le P d_P$ and $m\le39P$, we have $E_*^2=2mE_*e_0\le117e_0/P$.
+
+Thus $f_0=o(e_0)$ and $D_2=o(P)$ require $\kappa\ge g-o(1)$ for gain $g$ on growing NOs. If the subsequent return is at most $49z/64$ in its low regime, the required coefficient there is at least $64g/49-o(1)$. Uniform all-tuples ORs on $r$ fixed copies attain $\kappa=r$ and $z/e_0\to r$ by Lemma~\ref{lem:product} and the union bound. Their widths increase. If rejection is zero at all weights below $h\ge2$, the ramp gives $z\le d_P^h\sum_i w_i\binom{r_i}{h}$. In particular $d_P^2/e_0\le89856/(\lambda_sP^3)$ on NO, so a fixed positive lower coefficient at $h=2$ would require root mean square length $\Omega(P^{3/2})$. These are tests under a specified upper comparison. They impose no restriction on general preprocessing or on different physical observables.

@@ -1,0 +1,38 @@
+\clearpage
+\section[Checking a global classical relation]{A global classical relation on local expectations}\label{sec:condition}
+
+The price of the wide union suggests asking which global checks can be performed cheaply with an unrestricted physical minimum. Here the classical computation may use all the reported expectations together. The actual quantum observations must each have bounded arity.
+
+\begin{theorem}[C556]\label{th:condition}
+Fix a qubit arity $k$ and rational $0<\gamma\le1$. Let $h_i$ be explicitly given rational effects on at most $k$ sites, $1\le i\le m$, and let $w_i\ge0$ be rational prices of sum one. A Boolean circuit with optional existential classical bits specifies acceptable reports $r$ of $m$ numbers in $[0,1]$, each in an explicit polynomial-length binary fixed-point word. Fix any partition $\cP$ of the sites. Define
+\[
+ D=\min_{\substack{\rho=\bigotimes_{D'\in\cP}\rho_{D'}\\
+                    r\ {\rm accepted}}}
+          \sum_i w_i\big(\tr(h_i\rho)-r_i\big)^2
+\]
+with value one for the empty relation. Factors are density matrices. For $0\le a<b\le1$, $b-a\ge\gamma$, distinguishing $D\le a$ from $D\ge b$ reduces deterministically in polynomial time to the graph problem of Theorem~\ref{th:main} at fixed positive gap. The reverse reduction holds for fixed-gap local Hamiltonians with an appropriate change of constants.
+\end{theorem}
+
+One should keep the product in this definition. Minimizing a nonlinear objective on the convex hull could change its value. The comparison below first produces a linear objective on enlarged parts.
+
+\begin{proof}
+Let $\lambda=\lceil\log_2(64/\gamma)\rceil$, $T=\lceil64/\gamma\rceil$, $d=\gamma/(128\lambda)$. Truncate each report to $\lambda$ fractional bits, saturating the top at $1-2^{-\lambda}$. Use $c_i=\lceil mw_i\rceil$ copies of the truncated label. The word of length $\lambda C$ for $C=\sum_i c_i\le2m$ must consist of repeated labels and admit an accepted full report whose saturated truncations equal the labels, including at the endpoint one. This is a nondeterministic classical circuit value test. Discarded digits and zero-weight reports remain in this existential check.
+
+Use the classical proof of proximity of \cite[Theorem 3.3 and Proposition 2.5]{BGHSV}. Choose a sufficiently large \emph{fixed} parameter in Theorem 3.3 so its deterministic circuit proximity is strictly below $d/2$. The theorem gives a parameter of order $1/t$ for fixed large $t$, logarithmic randomness, perfect completeness and error at most $1/2$ with $O(t)$ queries. Proposition 2.5 at most doubles the proximity, with complexities evaluated at a constant circuit enlargement. This upper bound matters since the summary of the nondeterministic application in their Section 3.2 gives only a lower asymptotic estimate. Equivalently, repeat the tested word until its length dominates the other inputs, check the repetitions inside the circuit, and query each copy at the original address. Fractional disagreement on the full input is at least half the disagreement on the tested word. Pad circuits to the fixed lower size guard. Only the polynomial bound is needed.
+
+Enumerate the padded random tapes. Print the rejection predicate in the computational basis on the queried word and proof bits at its uniform share of mass $3/4$. A constant-query decision tree can equivalently be tabulated on the union of its addressed bits. All classical bits are one more part. For each original part keep $T$ registers in a single enlarged part. For $A_i$ average $h_i$ over all choices of one register in each \emph{distinct touched part}, with the same choice for all sites of that part. A scalar stays unchanged. For every label appearance $y$ of row $i$ print
+\[
+       (A_i-y I)^2\quad\text{at price}\quad w_i/(4c_i).
+\]
+There is no appearance at $c_i=0$. The expression is controlled on the $\lambda$ label bits. Because $0\preceq A_i\preceq I$ and $0\le y\le1$, it is a positive contraction. It is the square of the mean, with support at most $kT+\lambda$. All table entries are rational and their construction uses at most $T^k$ placements per mean. The complete list has mass one. Counts, tape enumeration, table generation and address costs are polynomial at fixed parameters.
+
+Dephase the classical register and fix a sector. On any allowed product, average the reduced states of the $T$ registers within each part, and take the product of these averages to get one $\rho$. Even with entanglement within enlarged parts, $\langle A_i\rangle=\tr(h_i\rho)$ for every $i$ by multilinearity. The comparison cost is at least $(\tr(h_i\rho)-y)^2$. If the word has relative distance at least $d$ from all valid words the first list costs at least $3/8$. This includes the empty relation. Otherwise some accepted report differs in fewer than $d\lambda C$ truncated bits. Changing affected labels to the correct truncations changes the scalar objective, before its factor $1/4$, by at most $d\lambda C/m\le\gamma/64$ since $w_i/c_i\le1/m$. Restoring exact digits costs at most $2\cdot2^{-\lambda}\le\gamma/32$. On NO the whole cost is therefore at least $(b-3\gamma/64)/4$. This survives averaging over all sectors.
+
+For YES choose one product and one accepted report, a perfect classical proof and independent copies within each enlarged part. On this trial the variance of every $A_i$ is at most $1/(4T)$. To see this, group choices into classes of fixed cyclic offsets relative to the first touched part. In a class the common shift runs over $T$ disjoint placements on independent registers. Their mean has variance at most $1/(4T)$. Variance at a fixed state is the squared norm of the centered action on a purification, hence convex in the observable. This proves the same bound for the average, including noncommuting classes. With truncation the cost is at most $(a+\gamma/32+\gamma/256)/4$.
+
+We can thus take thresholds $(a+\gamma/8)/4,(b-\gamma/8)/4$, separated by at least $3\gamma/16$. Apply Theorem~\ref{th:main} to these enlarged parts. This last step is what gives unrestricted soundness. If the original partition has a single part, dephasing the classical bits already permits arbitrary joint states by conditioning.
+
+Conversely take any normalized local Hamiltonian with fixed gap $\beta$. Use one part and allow reports of multiples of $2^{-s}\le\beta/4$ with weighted mean at most the old YES threshold. On YES, downward rounding gives $D\le\beta^2/16$. On NO every accepted report differs in weighted mean by at least $\beta$, giving $D\ge\beta^2$ by Cauchy--Schwarz. Site expansion and rational corrections can precede this step.
+\end{proof}
+
+The theorem makes robust separation of all feasible expectation vectors from an efficiently described classical relation a sufficient target. A small violation in one coordinate, even when detected by an arbitrarily sensitive circuit on the claimed values, need not have a detectable price. The next section tests this issue on the original cells and on two-qubit targets.

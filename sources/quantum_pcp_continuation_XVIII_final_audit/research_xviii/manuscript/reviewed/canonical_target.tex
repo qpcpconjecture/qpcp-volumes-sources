@@ -1,0 +1,308 @@
+% Credit: Agents operated from Codex.
+\section{Classical witnesses for the canonical two-state target}
+\label{xviii-canonical-classicalization}
+
+\paragraph{Scope and status.}
+The extremal-overlap compiler reviewed in Continuation XVII replaces a
+common block pair by canonical qubit acceptance states.  This packet
+studies the resulting target itself.  It proves an exact kernel
+identity, quantifies the loss of its nonunitary coordinate change, and
+identifies two positive-completeness regimes with classical witnesses.
+It does not supply a QMA-hard source satisfying the compiler contract,
+a constant-gap compiler, or a resolution of quantum PCP.  In particular,
+zero-energy satisfiability and ordinary QMA promises with positive YES
+energy are treated separately.
+
+\subsection{Canonical format and exact zero space}
+For $j\in[n]$, let
+\[
+ u_j^0=|0\rangle,\qquad
+ u_j^1=\gamma_j|0\rangle+\sqrt{1-\gamma_j^2}|1\rangle,
+ \qquad 0\le\gamma_j<1,
+ \qquad r_j^a=I-|u_j^a\rangle\langle u_j^a|.
+\]
+Consider the normalized positive Hamiltonian
+\[
+ T=\sum_{\alpha=1}^m w_\alpha h_\alpha,
+ \qquad
+ h_\alpha=f_\alpha((r_j^{a_\alpha})_{j\in S_\alpha}),
+ \qquad w_\alpha>0,\quad \sum_\alpha w_\alpha=1,
+\]
+where each $f_\alpha:\{0,1\}^{S_\alpha}\to\{0,1\}$ is
+coordinatewise nondecreasing and $a_\alpha\in\{0,1\}$.  All
+projectors within one clause act on distinct blocks.  Zero-weight
+clauses are omitted.  Let $K_j$ be the matrix whose columns are
+$u_j^0,u_j^1$, and let $K=\bigotimes_jK_j$.  These matrices are
+invertible because $\gamma_j<1$.
+
+Define classical clauses and their diagonal Hamiltonian by
+\[
+ d_\alpha(x)=f_\alpha((\mathbf 1[x_j\ne a_\alpha])_{j\in S_\alpha}),
+ \qquad
+ C=\sum_\alpha w_\alpha D_\alpha,
+ \qquad D_\alpha=\operatorname{diag}(d_\alpha).
+\]
+The diagonal projectors are extended by identity outside their
+clause supports.
+
+\begin{theorem}[Kernel identity]
+For every clause and for their positive weighted sum,
+\[
+ \ker h_\alpha=K\ker D_\alpha,
+ \qquad
+ \ker T=K\ker C.
+\]
+Consequently, $T$ has zero ground energy if and only if some classical
+assignment $x$ satisfies every $d_\alpha$.  In that case
+$\bigotimes_j u_j^{x_j}$ is a normalized product state of zero energy.
+The theorem asserts the existence of a product witness, not that all
+zero-energy states are product states.
+\end{theorem}
+\begin{proof}
+It suffices first to work on $S=S_\alpha$.  Fix the family label $a$.
+On each qubit, use the orthonormal eigenbasis of $r_j^a$, with
+acceptance labeled zero and rejection labeled one.  The vector
+$u_j^{x_j}$ equals the acceptance eigenvector when $x_j=a$; otherwise
+it is a linear combination of acceptance and rejection eigenvectors.
+Thus $K_S|x_S\rangle$ has support only on rejection strings
+$y\le z$, where $z_j=\mathbf 1[x_j\ne a]$.  If $f_\alpha(z)=0$,
+monotonicity implies $f_\alpha(y)=0$ for every $y\le z$.
+Hence $K_S\ker D_\alpha\subseteq\ker h_\alpha$.
+Both spaces have dimension equal to the number of zero inputs of
+$f_\alpha$: $K_S$ is invertible, and $h_\alpha$ is diagonal with
+eigenvalues $f_\alpha(y)$ in the product rejection eigenbasis.
+The inclusion is therefore equality.  Tensoring with the invertible
+map on the complement proves the clause identity globally.  A
+positive weighted sum of positive operators has kernel equal to the
+intersection of their kernels.  A common invertible linear map
+commutes with taking that intersection, giving the second identity.
+\end{proof}
+
+For explicitly evaluable predicates, the classical assignment is a
+polynomial-time checkable certificate of exact zero energy.  It does
+not require physically implementing $K$, evaluating a quantum
+amplitude, or determining the ground state.  This gives an NP upper
+bound for the exact-zero versus positive-energy promise restricted
+to this supplied target format.  It does not give an efficient
+algorithm to find that assignment.
+
+The endpoint $\gamma_j=1$ is treated before this theorem: both
+rejections coincide, and resetting that block to their common
+acceptance state decreases every monotone clause.  Substituting zero
+for those rejection coordinates preserves the minimum energy.
+Scalar branches caused by zero source acceptance spaces must also
+be handled using the compiler's separate constant labels.  A
+canonical $\gamma_j=0$ pair represents orthogonal nonzero acceptance
+spaces; it is not a substitute for a zero acceptance space.
+
+\subsection{The exact conditioning cost}
+Write
+\[
+ g_- =\prod_{j=1}^n(1-\gamma_j),\qquad
+ g_+ =\prod_{j=1}^n(1+\gamma_j),\qquad
+ \kappa_* =g_-/g_+.
+\]
+\begin{theorem}[Full-space energy comparison]
+For the canonical format above,
+\[
+ \kappa_*\,\lambda_{\min}(C)
+ \le \lambda_{\min}(T)
+ \le \lambda_{\min}(C).
+\]
+The lower bound applies to all quantum states, including entangled
+states outside the span of any proposed individual product witness.
+\end{theorem}
+\begin{proof}
+The Gram matrix $G_j=K_j^\dagger K_j$ has eigenvalues
+$1-\gamma_j$ and $1+\gamma_j$.  For a single clause on $S$, the
+kernel identity and the fact that $h_\alpha$ is an orthogonal
+projector imply, for every vector $v$,
+\begin{align*}
+ \|h_\alpha K_Sv\|
+ &=\operatorname{dist}(K_Sv,K_S\ker D_\alpha)\\
+ &\ge \sigma_{\min}(K_S)\operatorname{dist}(v,\ker D_\alpha)
+ =\sigma_{\min}(K_S)\|D_\alpha v\|.
+\end{align*}
+Consequently
+\[
+ K_S^\dagger h_\alpha K_S
+ \succeq\Bigl(\prod_{j\in S}(1-\gamma_j)\Bigr)D_\alpha.
+\]
+On the complementary tensor factors,
+$G_{\bar S}\succeq\prod_{j\notin S}(1-\gamma_j)I$.
+Tensoring these positive inequalities and summing proves
+$K^\dagger TK\succeq g_-C$.  Also $K^\dagger K\preceq g_+I$.
+The generalized Rayleigh quotient therefore gives the lower bound
+for every nonzero $v$, and invertibility of $K$ covers the full
+physical Hilbert space.
+
+For the upper bound, choose a classical minimizing assignment $x$.
+The product state $K|x\rangle$ has norm one.  Every classically
+satisfied clause annihilates it by the kernel theorem, and every
+other clause contributes at most one.  Its total energy is at most
+$\sum_\alpha w_\alpha d_\alpha(x)=\lambda_{\min}(C)$.
+\end{proof}
+
+This comparison separates a local bound from a global bound.  The
+congruence on a clause of arity at most $q$ loses only
+$\prod_{j\in S}(1-\gamma_j)$, but the complementary Gram matrix
+appears when the same global coordinate change is used for all
+clauses.  Dropping that complementary matrix is invalid.  The
+resulting ratio $\kappa_*$ can be exponential in $n$ even when
+$q$ and every $\gamma_j$ are fixed constants.
+
+Let $w_{\min}=\min_\alpha w_\alpha$.  An unsatisfiable classical
+instance has $\lambda_{\min}(C)\ge w_{\min}$.  Therefore the
+positive-completeness promise
+\[
+ \lambda_{\min}(T)\le a\quad\hbox{or}\quad
+ \lambda_{\min}(T)\ge b>0,
+ \qquad a<\kappa_*w_{\min},
+\]
+is also in NP: every promised YES instance must actually have zero
+energy, and the classical assignment is a sound certificate.
+The strict inequality and a certified lower bound for $\kappa_*$
+are part of this criterion.  A sufficient polynomial conditioning
+regime is
+\[
+ \sum_j\log\frac{1+\gamma_j}{1-\gamma_j}=O(\log L),
+\]
+where $L$ is the encoded instance length.  No such bound follows
+from constant clause arity alone.  Applying ordinary QMA error
+reduction does not automatically overcome an exponential loss:
+the source and target sizes themselves grow with the requested
+completeness precision.  One must prove the inequality above for
+the resulting size and parameters, rather than choosing an error
+exponent independently of the output size.
+
+\paragraph{An explicit wide-clause warning.}
+Take $\gamma_j=\gamma\in(0,1)$, $n$ family-zero unary clauses
+$r_j^0$, and one family-one conjunction $\prod_jr_j^1$, all with
+weight $1/(n+1)$.  The associated classical instance has minimum
+$1/(n+1)$: all-zero violates the conjunction, and any nonzero
+assignment violates a unary clause.  But the quantum trial state
+$|0^n\rangle$ has energy
+\[
+ \frac{(1-\gamma^2)^n}{n+1}.
+\]
+Hence no size-independent reverse comparison holds for arbitrary
+clause arity.  The conjunction has arity $n$; this example does
+not establish such a separation for constant-locality targets.
+
+\subsection{Positive-completeness targets near commuting endpoints}
+A different argument avoids global conditioning.  For
+$\gamma,\Gamma\in[0,1]$, set
+\[
+ d(\gamma,\Gamma)=
+ \left|\gamma\sqrt{1-\Gamma^2}-\Gamma\sqrt{1-\gamma^2}\right|.
+\]
+The reviewed angle-precision lemma gives
+\[
+ \|T_\gamma-T_\Gamma\|\le\sum_jL_jd(\gamma_j,\Gamma_j),
+ \qquad
+ L_j=\sum_{\alpha:a_\alpha=1,\ j\in S_\alpha}w_\alpha.
+\]
+It applies even without monotonicity.  Choose an endpoint
+$e_j\in\{0,1\}$ minimizing this distance and define
+\[
+ \delta_j=\min\{\gamma_j,\sqrt{1-\gamma_j^2}\},
+ \qquad \varepsilon_{\rm end}=\sum_jL_j\delta_j.
+\]
+At either endpoint the two rejections are diagonal in the same
+computational basis.  The rounded Hamiltonian $T_e$ is therefore a
+classical diagonal CSP, and
+$|\lambda_{\min}(T)-\lambda_{\min}(T_e)|\le\varepsilon_{\rm end}$.
+If a promise gap obeys $b-a>2\varepsilon_{\rm end}$, classical
+assignments give an NP verification procedure: a YES instance has
+an assignment of rounded energy at most $a+\varepsilon_{\rm end}$,
+whereas a NO instance has every rounded assignment of energy at
+least $b-\varepsilon_{\rm end}$.  Finite coefficient precision is
+included by leaving an additional inverse-polynomial margin.
+This is a certificate result, not a polynomial-time CSP algorithm.
+
+\begin{theorem}[A logarithmic number of retained quantum blocks]
+Let $J\subseteq[n]$ have $|J|=O(\log L)$ and retain its original
+angles.  Round every block outside $J$ to a nearest endpoint and
+write
+\[
+ \varepsilon_J=\sum_{j\notin J}L_j\delta_j.
+\]
+For fixed clause arity and polynomial-bit efficiently supplied
+coefficients, a promise with
+$b-a>2\varepsilon_J+1/\operatorname{poly}(L)$ has an NP verifier, under the following uniform input contract. Fix constants $c,d>0$ for the promise family. The set $J$ is supplied or guessed in the certificate, with $|J|\le c\log_2 L$. The verifier certifies $\varepsilon_J\le\widehat\varepsilon_J$ and $(b-a)/2-\widehat\varepsilon_J\ge L^{-d}$. Weights, angles and thresholds admit certified polynomial-time approximation to any requested polynomial number of bits. Guesses failing the rounding-budget check are rejected.
+\end{theorem}
+\begin{proof}
+The rounded Hamiltonian $T'$ commutes with computational-basis
+measurements on every block outside $J$, and its minimum is the
+minimum over those classical assignments $y$ of a residual
+Hamiltonian $T'_y$ acting on $|J|$ qubits.  The certificate is $y$, together with $J$ when it is not supplied.
+The verifier explicitly assembles $T'_y$, whose dimension is
+$2^{|J|}=\operatorname{poly}(L)$, and computes its minimum eigenvalue
+to inverse-polynomial precision.  The norm bound gives completeness
+at $a+\varepsilon_J$ and soundness at $b-\varepsilon_J$.  The
+additional margin absorbs coefficient and eigensolver precision.
+No quantum witness or physical implementation of the nonunitary
+coordinate change is required.
+\end{proof}
+
+This theorem gives a usable test for a proposed explicit compiler.
+A family claimed QMA-hard while obeying this rounded-tail condition
+would imply $\mathrm{QMA}\subseteq\mathrm{NP}$.  No separation of
+these classes is assumed or proved here.  The theorem leaves open
+families with many substantially weighted intermediate angles.
+
+For the reviewed rank-one mutually unbiased block construction,
+$\gamma_j=2^{-|B_j|/2}$, so choosing endpoint zero costs
+$\sum_jL_j2^{-|B_j|/2}$.  With arity at most $q$ and
+$|B_j|\ge R$, this is at most $q2^{-R/2}$.  Similarly, the reviewed
+stabilizer formula gives nonzero overlap $2^{-s_j/2}$ for a
+cross-commutation rank $s_j$; rounding all positive ranks at least
+$R$ costs at most $q2^{-R/2}$.  Rank-zero overlap one is already a
+commuting endpoint, while zero-overlap conflict branches are
+handled explicitly.  If only $O(\log L)$ intermediate-rank blocks
+remain, the theorem applies.  These statements are consequences
+for supplied block data, not an algorithm for computing hidden
+principal angles of arbitrary succinct source projectors.
+
+\subsection{The precise stoquastic subfamily}
+For the specific disjunction of rejection events,
+\[
+ h_\alpha
+ =I-\prod_{j\in S_\alpha}(I-r_j^{a_\alpha})
+ =I-\bigotimes_{j\in S_\alpha}
+       |u_j^{a_\alpha}\rangle\langle u_j^{a_\alpha}|,
+\]
+all accepting vectors have entrywise nonnegative real coordinates.
+Every off-diagonal entry of $h_\alpha$ is therefore nonpositive,
+and the positive weighted sum is stoquastic in an explicit product
+basis.  For the usual constant-locality, polynomial-input-precision
+Hamiltonian promise with inverse-polynomial gap, the AM upper bound
+of Bravyi, DiVincenzo, Oliveira, and Terhal applies~\cite{xviii-stoq}.  A polynomial
+reduction from an ordinary QMA-hard promise into this subfamily
+would consequently imply $\mathrm{QMA}\subseteq\mathrm{AM}$.
+This is an implication, not an unconditional obstruction.
+
+The orientation matters.  A conjunction of rejection projectors
+need not be stoquastic in the same basis.  For two blocks with
+$\gamma=1/\sqrt2$,
+\[
+ \langle00|\,r_1^1r_2^1\,|11\rangle=+\frac14.
+\]
+Thus the stoquastic statement does not extend to arbitrary
+monotone outer predicates merely because their one-block
+rejection matrices have nonpositive off-diagonal entries.
+
+\subsection{Consequence for the missing hard-family link}
+The target format is more restricted than an arbitrary two-basis
+local Hamiltonian.  Exact common-zero spaces already have
+classical certificates.  Positive-completeness hardness remains
+possible only outside the quantitative regimes proved here;
+exponentially poor global conditioning prevents an automatic
+extension of the exact-zero argument.  Large mutually unbiased
+or stabilizer block ranks make the target close to commuting,
+which is helpful for compilation but can also place the resulting
+constant-gap promise in the classical-witness regime.  These facts
+sharpen the source-selection requirement without furnishing the
+missing hard source or changing the normalized gap of any source.
+
+\paragraph{Verification.} The frozen source and its predeclared controls are preserved in the audit archive. Independent review accepted the arguments with the uniform input contract now stated beside the retained-block theorem. Two independent necessity examples test monotonicity and certification of the rounding budget.

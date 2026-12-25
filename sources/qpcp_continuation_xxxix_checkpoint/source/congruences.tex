@@ -1,0 +1,243 @@
+\chapterx{Counts by congruences}{Sharing residue tests across candidate counts}
+
+\pin{C893}\quad
+Layer three of C888 uses a controlled phase from each copy to each probe for every candidate count. Its width is quadratic in the number of copies, up to a logarithm. We can test residues first. A given residue is used by many candidates and its probe bits can serve all of them as controls. The two issues are how to separate residues exactly even at a composite modulus, and how to preserve the simultaneous answers when the shared probes are in superposition.
+
+\begin{theorem}
+Let $B=2^b$, $b\ge1$, and use the paired query projections of a C888 successor. Put $N_\alpha=\sum_{l=1}^B Y_l$ at a fixed index $\alpha$. On the old space the compression of the new work output is exactly
+\[
+             f_\alpha=\frac{N_\alpha}{B}\mathbf1_{\{N_\alpha>B\Delta\}} .
+\]
+There is a ten-layer implementation with commuting factors of arity at most three in each layer and with the same first layer and terminal test as in C888. The factor and scratch counts are each $O(B(1+b)^3)$. With the actual C449 supplier the unscaled nonoutput price is $O(\Lambda B^2(1+b)^6)$, the sites are $O(B(1+b)^3)$ and the nonoutput rows are $O(B(1+b)^4)$. The history normalization, complementary floor and replacement formulas of C888 apply with the new actual layer widths. These estimates give the proposed fifth-power work and tenth-power price bounds with room to spare.
+\end{theorem}
+
+This is a statement for one substitution. The old private data, all comparisons at the preceding step, and the new guards on the previous last links are part of its domain. The number and sizes of successive substitutions will require separate price and tail estimates.
+
+\subsection{How many moduli are sufficient?}
+
+Take $D=2b+4$ and use all integers $q=2,\ldots,D$. If $M$ is the least common multiple of $1,\ldots,D$, then
+\[
+                     M\ge \frac{2^D}{D+1}>2^b=B .
+\]
+To see this, each binomial coefficient $\binom D i$ divides $M$. At a prime $p$ its valuation is the sum over $j\ge1$ of
+\[
+       \left\lfloor\frac D{p^j}\right\rfloor
+        -\left\lfloor\frac i{p^j}\right\rfloor
+        -\left\lfloor\frac{D-i}{p^j}\right\rfloor .
+\]
+Each summand is zero or one and vanishes for $p^j>D$. There are at most $\lfloor\log_p D\rfloor$ possible ones, which is the valuation of $M$. The largest coefficient in the row is at least its average. The strict inequality follows from $2^{b+4}>2b+5$ for $b\ge1$. Thus two different counts $x,t$ between zero and $B$ have different residues at some tested modulus, since otherwise $M$ divides their nonzero difference of magnitude at most $B$. This proof requires no search for primes and no reconstruction by a coprime family.
+
+\subsection{A paired probe for a specified nonzero difference}
+
+For each $q$, each $a=0,\ldots,q-1$ and each $r=1,\ldots,q-1$, place a distinct pair of bits initialized to zero. We want the pair to return to $00$ if $x\equiv a\pmod q$, and to have no $00$ component if $x-a\equiv r\pmod q$. No condition on its state at other differences is needed.
+
+Put $d=\gcd(q,r)$ and $h=q/d$. Then $h\ge2$ and $r/d$ is invertible modulo $h$. Solve for $0\le k<h$ by
+\[
+                 k(r/d)\equiv\lfloor h/2\rfloor\pmod h.
+\]
+For $\theta=2\pi k/q$ define
+\[
+     c=-\cos(\theta r)=-\cos\!\left(2\pi\frac{\lfloor h/2\rfloor}{h}\right).
+\]
+For even $h$ we have $c=1$. For odd $h\ge3$ we have $c=\cos(\pi/h)\ge1/2$. Thus the required sign is available even when the original $r$ had a common divisor with $q$. The new $k$ need not be a unit modulo $q$.
+
+Choose the probabilities and the state
+\[
+ u=\frac{c}{1+c},\qquad v=\frac1{2(1+c)},\qquad
+ \ket w=\sqrt u\,\ket{00}+\sqrt v\,(\ket{10}+\ket{01}).
+\]
+Their normalization is $u+2v=1$. Use a single two-site unitary
+\[
+     U_{q,r}=\Id-
+       \frac{(\ket{00}-\ket w)(\bra{00}-\bra w)}{1-\sqrt u}.
+\]
+This is a reflection since $\norm{\ket{00}-\ket w}^2=2(1-\sqrt u)$, and it sends $\ket{00}$ to $\ket w$. The denominator is at least $1-1/\sqrt2$. With $D_1(\phi)=\operatorname{diag}(1,\exp(i\phi))$, the sequence on this pair is the preparation, the product
+\[
+           D_1\big(\theta(x-a)\big)\otimes
+                           D_1\big(-\theta(x-a)\big),
+\]
+and then $U_{q,r}^*$. Implement the first phase by one fixed offset $-\theta a$ and one phase $\theta$ controlled by each copied answer bit. Use the opposite signs on the second site. Keep the specified unary gates even for zero offsets. The product is diagonal on all these positions.
+
+If $x\equiv a$ the middle product is identity and the pair returns to $00$. In general its amplitude at $00$ after the inverse is
+\[
+        u+v\exp(i\theta(x-a))+v\exp(-i\theta(x-a))
+              =\frac{c+\cos(\theta(x-a))}{1+c}.
+\]
+It vanishes exactly as required at the designated difference $r$. For instance, $q=6,r=4$ gives $d=2,h=3,k=2$ and $u=v=1/3$. Here the two conjugate phases with the unchanged component sum to zero, although $4k\equiv3\pmod6$ has no integer solution and hence no single phase $\exp(2\pi i k r/q)$ can equal $-1$ at this difference.
+
+\subsection{Reading all the tests on one coherent state}
+
+The total number $P$ of pairs and the number $K$ of selected \emph{bits} for each candidate are
+\[
+ P=\sum_{q=2}^D q(q-1)=\frac{D(D+1)(D-1)}{3},\qquad
+ K=2\sum_{q=2}^D(q-1)=D(D-1).
+\]
+For candidate $t=0,\ldots,B$ let $\mathcal U_t$ consist of both sites of every pair with $a=t\bmod q$ for all $q,r$ above. Thus $|\mathcal U_t|=K$. Distinct $\mathcal U_t$ can overlap. The fixed incidences can be listed in advance from these integer parameters.
+
+Fix the old count $x$. On each computational word of all $2P$ bits with nonzero amplitude after the inverse preparations, write $z_t$ for the number of ones on $\mathcal U_t$. Then, simultaneously,
+\[
+                    z_x=0,\qquad 1\le z_t\le K\quad(t\ne x).
+\]
+Indeed all tested pairs in $\mathcal U_x$ are in agreement. For a wrong $t$ there is a modulus of disagreement. At that modulus take $r=(x-t)\bmod q$ in the nonzero range. That particular selected pair has no double-zero component. These statements hold on the support of one joint word for every $t$. They do not rely on independence between different candidate tests. We will only read these bits as controls from now on.
+
+\subsection{The literal ten layers}
+
+In this circuit write $m=B+1$ for the number of candidates, $h'=\lceil\log_2(K+1)\rceil$ and $R=2^{h'}-1$. These are local parameters of the tester. Use $B$ copied bits $c_l$, the $2P$ pair sites, and for each $t$ the following separate registers. There are $h'$ binary probes $u_{tj}$, one parity site $v_{tS}$ for each of the $R$ nonempty subsets $S$ of $\{1,\ldots,h'\}$, and a flag $e_t$. The output $o$ is one fresh common bit. Every new position is pinned to zero at the entrance and retained throughout. The work column below counts private sites first acted upon in a layer. All listed gates are printed, including identity rotations.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}r X r r@{}}
+\toprule
+ & Operation & Factors $d_i$ & New work \\
+\midrule
+1 & Toggle $c_l$ controlled by the two sites of $Y_l$ in copy $l$. & $B$ & $B$\\
+2 & Apply the pair preparations $U_{q,r}$. & $P$ & $2P$\\
+3 & Apply both offsets and the phases from all $c_l$ to both sites of every pair. & $2P(B+1)$ & $0$\\
+4 & Apply each inverse preparation and the Hadamards on all $u_{tj}$. & $P+mh'$ & $mh'$\\
+5 & Give $u_{tj}$ phase $2\pi/2^j$ controlled once by each site of $\mathcal U_t$. & $mKh'$ & $0$\\
+6 & Apply Hadamards to all $u_{tj}$. & $mh'$ & $0$\\
+7 & Apply CNOT from $u_{tj}$ to $v_{tS}$ for $j\in S$, and a Hadamard on each $e_t$. & $m(h'2^{h'-1}+1)$ & $m(R+1)$\\
+8 & Give $e_t$ phase $\pi/2^{h'-1}$ controlled once by every $v_{tS}$. & $mR$ & $0$\\
+9 & Apply the single unary $XH_2$ to each $e_t$, with Hadamard $H_2$ first. & $m$ & $0$\\
+10 & Apply $\mathcal R(p_t)$ on $o$ controlled by $e_t$ for every $t$. & $m$ & $1$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Here $p_t=(t/B)\mathbf1_{\{t>B\Delta\}}$ and
+\[
+           \mathcal R(p)=
+             \begin{pmatrix}
+               \sqrt{1-p}&-\sqrt p\\
+               \sqrt p&\sqrt{1-p}
+             \end{pmatrix}.
+\]
+The fixed choice of Hadamard placements in the table matters for the bank prices. In layer four the new Hadamards are disjoint from all inverse preparations. In layer seven the flag Hadamards are disjoint from the parity computation. That computation has no target used as a control in the layer. Additions into any one target commute. Layers three, five and eight are diagonal on the entire joint space even with repeated controls. Layer ten is a family of rotations about one real skew axis, commuting on every simultaneous flag sector including any pattern of erroneous flags. The remaining layers are disjoint within each layer. Thus the width calculation is valid even on dirty private inputs and with malformed older histories. Only the first layer uses arity three.
+
+\notehead{From the selected bits to the output}
+On a fixed supported pair word, after layers five and six the state of $u_{tj}$ is
+\[
+       \frac{(1+\omega_j)\ket0+(1-\omega_j)\ket1}{2},
+            \qquad\omega_j=\exp(2\pi i z_t/2^j).
+\]
+When $z_t=0$ this register is all zero. For $z_t>0$ the position $j=1+\nu_2(z_t)$ is at most $h'$ since $z_t\le K<2^{h'}$. Here $\omega_j=-1$, so the all-zero probe word has no support. For any nonzero word of $h'$ bits, toggling the membership of a nonzero position pairs subsets of opposite parity. Thus exactly $2^{h'-1}$ of the nonempty subset parities are odd. For a zero word the number is zero. The joint phase of layer eight on the one component of $e_t$ is consequently $-1$ in the former case and $1$ in the latter. The gate $XH_2$ maps $\ket-$ to $\ket0$ and $\ket+$ to $\ket1$. It follows that $e_t=1$ exactly for $t=x$ on the entire support. Hence precisely one rotation is selected and its squared one-amplitude is $p_x$. This includes both extreme counts and a vacuous strict threshold.
+
+For an arbitrary old input let $\Pi_a$ denote the joint projection of the old answer word $a$, now a vector of $B$ bits. Every answer sector is unchanged by the copy controls. On zero scratch the complete circuit thus has the form
+\[
+                  \psi\longmapsto\sum_a\Pi_a\psi\otimes v_a
+\]
+for unit vectors $v_a$. Compression of output one gives $\sum_a p_{|a|}\Pi_a=f_\alpha$ by orthogonality on the old space. The calculation includes degeneracies of the answer projectors and any references. No measurement, postselection or discard has occurred inside the computation.
+
+\subsection{Gate, bank and precision costs}
+
+The counts from the table sum to
+\[
+ \begin{aligned}
+ \sum_i d_i&=B+(2B+4)P+mh'(2+K+2^{h'-1})+m(R+3),\\
+ q_A&=B+2P+m(h'+R+1)+1.
+ \end{aligned}
+\]
+There are $h'2^{h'-1}$ parity incidences per branch since a given position appears in half the subsets. The use of $h'$ depends on the number of selected bits in a branch. It need not grow linearly with $b$. In fact
+\[
+ P=O((1+b)^3),\qquad K=O((1+b)^2),\qquad
+ h'=O(\log_2(2+b)),\qquad R\le2K+1.
+\]
+Thus the sum of the widths and the total scratch each fit $O(B(1+b)^3)$. The single largest width is charged for every factor it contains.
+
+Use one full C449 bank for each $d_i$. For clarity, for a bank of actual activation width $T$ after padding and a program with row and price counts $n_{\rm clock},W_{\rm clock}$, the two charts and the outer terms give
+\[
+ \begin{aligned}
+ N_c(d_i)&=B_c(d_i)+2+2(n_{\rm clock}+2T+2),\\
+ W_c(d_i)&=B_c(d_i)+4+2G_c(W_{\rm clock}+2T^2+2T).
+ \end{aligned}
+\]
+Here $B_c$ includes every activation and program position, and $G_c$ is the actual bank multiplier. Recompute the supplier maximum $\Lambda$ over all new and old widths or verify that they lie in its envelope. Use the C478 sixty outer sites, $59$ price-one adjacent $01$ checks and $q_A$ first-bit-zero scratch rejections. Before the single output row the literal site, row, price and norm parameters are
+\[
+ \begin{aligned}
+ s_A&=q_A+60+\sum_i B_c(d_i),&
+ r_A&=q_A+59+\sum_i N_c(d_i),\\
+ t_A&=q_A+59+\sum_i W_c(d_i),&
+ Z&=11+\sum_i\kappa(d_i).
+ \end{aligned}
+\]
+In particular $41\le Z\le51$. From $W_c(d_i)\le\Lambda d_i^2$ and $\sum_i d_i^2\le(\sum_i d_i)^2$ we get $t_A=O(\Lambda B^2(1+b)^6)$. The C448 v2 and C449 count estimates used for C888, $B_c(d_i)=O(d_i)$ and $N_c(d_i)=O(d_i\log_2(2d_i))$, give
+\[
+                    s_A=O(B(1+b)^3),\qquad r_A=O(B(1+b)^4).
+\]
+All these bounds count the program when inactive as well as when active. Each physical layer uses at most eight unary and exterior sites in addition to the old $\max(24,3+7)$ bound per local bank effect.
+
+\notehead{Effective gates}
+Use integer arithmetic for the gcd, reduced modular inverse, subsets, residues and the first triggering integer $\lfloor B\Delta\rfloor+1$ at the supplied rational threshold. Every phase is a root of unity. The probabilities in the pair reflection are algebraic reals and the square roots are taken with the specified nonnegative signs. The reflection denominator stays uniformly separated from zero. For instance, reduce each phase argument to a bounded interval using its integer numerator and denominator, use rational enclosures for $\pi$ and the bounded-angle series of C888, and evaluate the radicals by bisection. The probabilities $u,v$ in the reflection are bounded away from zero, so computing the corresponding square roots costs only a bounded loss of guard bits at fixed accuracy. For the last rotations use absolute accuracy with the exact rational endpoints tested separately.
+
+Each physical table uses fixed support, the specified data operation or its adjoint, and rational scalar parameters of polynomial bit length. Operator error in a product of $d$ unitaries with individual errors at most $\delta$ is bounded by $(1+\delta)^d-1$ by telescoping. These estimates give polynomial time in the explicit $B$, input bit lengths and requested precision without computing a combined number field or storing complete layers as matrices. The history comparison uses the ideal unitaries. The generated positive rational list must later pay the symmetric approximation and positive correction on its shared rail with its own true $Q$.
+
+\subsection{Physical history with shared residues}
+
+To verify the full history comparison, use the six sites per layer with the two adjacent guards as present, and the seven legal local prefixes $z_0,w_0,y_0,z_1,y_2,w_2,z_2$ in order. Put identity contractions at the two ends. Use the indicated commuting product $U_i$ as the work in the $y_0$ chart and identity work on $y_2$. Require the bank zero at the specified off labels. For any input place its propagated work vector, starting at zero scratch, at each global endpoint $6i$ with all banks zero. In the preceding interior use C449's compatible linear map $R_i$ of the end value with every other bank zero. This works for the two-site reflections and for the shared control phases, since each partial product is unitary on the whole work space. It passes all nonoutput terms and has squared norm $Z$ on a unit input by $R_i^*R_i=\kappa(d_i)\Id$, counting each shared endpoint once.
+
+Let $V$ be the normalized extension and $\mathcal P=VV^*$ the clean projection. The old control sectors are unchanged throughout, including at every partial copy. Write $G$ for first outer bit zero and $Y$ for the conjunction of last outer bit one and $o=1$. Since $G$ selects only the initial prefix on the clean history, its private component there is always the same all-zero vector. The two compressions are
+\[
+   V^*(D_0\otimes G)V=D_0/Z \quad\text{for every old }D_0,
+        \qquad V^*YV=f_\alpha/Z .
+\]
+The first statement covers movements between different answer strings. The second uses the terminal work calculation and the unique terminal prefix sixty. In particular no projection property of the function $f_\alpha$ is assumed.
+
+For an arbitrary competitor let $E$ be its unscaled nonoutput energy. Take endpoint amplitudes $x_i$ at prefix $6i$ with all banks zero and interior amplitudes $y_i$ with every other bank zero and the entire local bank allowed. Restriction to an interval of legal prefixes and zero other banks commutes with that layer's list, because its exterior is fixed, its local comparisons preserve the seven active labels, and all other banks are untouched. The corresponding restricted costs $E_i$ and the initial scratch charge $E_{\rm pin}$ obey $E_{\rm pin}+\sum_i E_i\le E$. The all-bank estimates are
+\[
+ \norm{x_i-U_i x_{i-1}}^2\le144 E_i,\qquad
+ \norm{y_i-R_i x_i}^2\le4096 E_i .
+\]
+Project $x_0$ to zero scratch at squared error at most $E_{\rm pin}$ and propagate the result as $x'_i$. By unitarity and Cauchy's inequality,
+\[
+ \begin{aligned}
+ \sum_{i=0}^{10}\norm{x_i-x'_i}^2 &\le 11^2\cdot144E,\\
+ \sum_{i=1}^{10}\norm{y_i-R_i x'_i}^2
+        &\le8192E+8\sum_{i=1}^{10}\norm{x_i-x'_i}^2 .
+ \end{aligned}
+\]
+Every excluded coordinate carries a unit charge from a unary rejection or an endpoint or off pin. These include all dirty banks outside the indicated interiors. The squared distance to this particular compatible vector is at most $(1+8192+9\cdot11^2\cdot144)E$. Thus for the entire tester sum $T_A$ before output,
+\[
+        T_A\mathcal P=0,\qquad
+        T_A\ge\frac{\Id-\mathcal P}{2^{16}\cdot10^2}.
+\]
+
+Only layer ten writes $o$, in rows with last outer bit zero on both sides. The only comparison from the final local $z_2$ to a different last-bit value is the price-two $z_2,w_2$ link, with identity work. Off assignments in that window have only the indicated pins. An earlier window can be active even on a malformed global word with the last bit one. It ignores $o$ and leaves that bit unchanged. Hence the same sole changing link applies to $Y$ on every outer assignment, at price $2\lambda$ after scaling.
+
+The $B$ original answer copies are untouched from prefix six onward. In particular the C488 v2 conditional Gram proof of C888 applies with $D_{\rm last}=9$ at a last level consisting of these testers. The bound on square roots has multiplier $17^a$ on the honest square root and additive $12k/9$ for $a$ touched testers and $k$ observed outer positions. Include even scratch-only contacts in $a$. This gives no suppression from increasing the number of residues at fixed outer depth.
+
+\subsection{Successor comparison and removal of the preceding outputs}
+
+Take $B$ complete copies of the previous list with its actual paired queries and unique moving links. These hypotheses are those of C482 v2 at a balanced first tester and the directly verified property for C888 or the present circuit. At each $\alpha$ delete the $B$ old output rows of price $\beta_{\rm old}$, and let $D_l$ be the corresponding last links of price $a'=2\lambda_{\rm old}$. Replace them once by $D_l\otimes G$. For $0<e<1$ choose
+\[
+ \begin{gathered}
+ c=\frac1{1-e},\quad w=B\beta_{\rm old},\quad
+ \gamma=cZa',\quad\beta=cZw,\qquad
+ \lambda=2^{16}\cdot10^2\left[w+B a'+\frac{\beta+B\gamma}{e}\right].
+ \end{gathered}
+\]
+The comparison below holds for real $e$ in the stated interval. For a generated rational list use an explicit rational choice. The guarded links have price $\gamma$, the new tester multiplier $\lambda$, and the new paired projection price $\beta$. Per index, above the $B$ copies, the exact increments are
+\[
+ \begin{array}{ll}
+ \text{mass} & B(\gamma-a')+\lambda t_A+\beta-w,\\
+ \text{rows} & r_A+1-B,\\
+ \text{sites} & s_A .
+ \end{array}
+\]
+Only the freshly eligible final link can acquire a further guard at the next step. No prior link accumulates guards.
+
+For a positive contraction $X$, the square of $\sqrt X$ applied to the sum of the two projected components gives
+\[
+    X\ge(1-e)\mathcal P X\mathcal P-e^{-1}(\Id-\mathcal P).
+\]
+Apply this to the guarded links and $Y$, and use the complementary floor on the private terms. The resulting lower at this index is
+\[
+ Z a'\sum_l\mathcal P(D_l\otimes G)\mathcal P+
+         Z w\mathcal P Y\mathcal P+(w+B a')(\Id-\mathcal P).
+\]
+The old retained sum commutes with all queried controls on the full space. Each changed link preserves every other index's controls. The conditional projections at distinct indices commute and the lower comparison reduces their joint good and failed patterns. Invert the simultaneous clean histories on the good indices, leaving all failed private factors arbitrary. The good terms compress to $a'\sum_l D_l+w f_\alpha$. At a failed index the missing ideal terms have norm at most $w+B a'$, paid by that scalar. This proves the comparison with the ideal minimum even if the original old movement could leave the failed sector. Using $f_\alpha\ge N_\alpha/B-\Delta\Id$ restores the old output penalties with loss at most $B\Delta\sum_\alpha\beta_{{\rm old},\alpha}$ over indices. This is a lower on arbitrary competitors.
+
+On a joint clean extension the affected terms carry factor $c$ and the other retained terms keep their actual expectations. With only outputs charged on an old trial the new cost is at most $cB$ times the old by $f_\alpha\le N_\alpha/B$. In the C887 trial the entrance pins keep their replicated cost separately. For $B$ independent complete copies of a trial of marginal at most $\exp(-X)$ at this index, the probability of a trigger is bounded by
+\[
+              2^B\exp(-B\Delta X)\le\exp(-B\Delta X/2)
+                              \quad(\Delta X\ge2\ln2).
+\]
+Indeed each triggering word has more than $B\Delta$ positive answers and the new compression is at most the trigger indicator. Other indices need not be independent. This completes the single-step estimate. A schedule has to pay the new $t_A$, the actual output sums and all losses at its own widths.

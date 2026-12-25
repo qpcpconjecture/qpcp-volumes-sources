@@ -1,0 +1,80 @@
+\section{One fixed relation and a perfect matching}\label{sec:matching}
+\record{C260, C274. This section uses the uncoded amplified seed with the doubled replication schedule. The same letter \(D\) in the next two sections on ordered products will denote a degree expression, local to those sections.}
+
+Let \(C\subseteq\{0,1\}^D\) be one nonempty Boolean relation, with \(D=151392\). We will specify \(C\) once. Only \(M\) and a perfect matching \(\pi\) of two rows of \(MD\) qubits depend on the input. Define a matrix with rows and columns in \(C^M\),
+\begin{equation}
+      F_\pi(x,y)=2^{-MD/2}(-1)^{x\cdot\pi(y)},\qquad s=\norm{F_\pi}.
+      \label{eq:walsh}
+\end{equation}
+The norm is the Euclidean operator norm. The matrix need never be enumerated.
+
+\begin{theorem}[Compact gap, exact physical loss]\label{thm:matching}
+On the amplified Circuit Acceptance instances there is a deterministic polynomial-time matching with
+\[
+          \YES\quad s\ge1-2^{-100},\qquad \NO\quad s\le1/16 .
+\]
+Aligning the matched sites gives one \(MD\)-qubit system. Let \(A\) count failures of \(C\) on the left cells in the computational basis and \(B\) count failures on the right cells in the Walsh basis. Both use unit weights. For the single unreplicated seed write \(E_*\) for its raw minimum and \(s_*\) for the norm of its two joint passes multiplied together. On every input,
+\[
+          E=\lambda_{\min}(A+B)=R E_*,\qquad s=s_*^R,\qquad M=Rm .
+\]
+Consequently the physical density \(e=E/(2M)\) and the rate \(\rho=-\ln s/M\) obey
+\begin{align}
+ \NO\qquad &\frac{\beta}{2m}\le e\le\frac{\Delta}{2m},&
+             \frac{3\beta}{8k^2m}&\le\rho\le\frac{\Delta}{m},\label{eq:rates}\\
+ \YES\qquad &0\le e\le\frac{\delta_s}{2m},&
+             0&\le\rho\le\frac{2\delta_s}{m}.\nonumber
+\end{align}
+Here \(\Delta=3/[P(P+1)]\). Both NO quantities are of order \(P^{-3}\). The upper bounds involving \(\Delta\) apply on every input.
+\end{theorem}
+
+The same matching admits a compact two-row version with two charges of weight \(1/2\). Let \(T\) be the computational projection onto \(C\), \(P_c=T^{\otimes 2M}\), and \(U_\pi\) the Walsh transform on the right row followed by its permutation to the left. The exchange
+\[
+       S_\pi(u\otimes v)=U_\pi v\otimes U_\pi^*u
+\]
+is the product of \(MD\) disjoint \((H_2\otimes H_2)\mathrm{SWAP}\) gates, where \(H_2\) is the one-qubit Hadamard. Define \(Q_\pi=(I-S_\pi)/2\). Then
+\begin{align}
+ \min_{\operatorname{supp}\omega\subseteq\Ran P_c}\Tr(Q_\pi\omega)
+  &=\tfrac12(1-s^2),\label{eq:compressed}\\
+ \lambda_{\min}\big[(I-P_c+Q_\pi)/2\big]
+  &=\tfrac12\left(1-\sqrt{(1+s^2)/2}\right).\label{eq:exchange}
+\end{align}
+The second minimum is over the entire two-row space. Its YES bound is \(2^{-101}\) and its NO bound is \(1/8\). The two whole projections can both have growing support.
+
+\subsection{Building the constant table}
+Write \(k=3888,\ t=4224\), so \(D=2k+34t\). A cell has \(k\) possible data bits, \(k\) idle data bits, \(t\) selectors \(c\), \(t\) idle selectors, and for each selector \(\nu\) two eight-bit strings \(a_{\nu,0},a_{\nu,1}\), eight pins and eight idle bits. The table requires all pins zero and \(a_{\nu,1-c_\nu}=0^8\) for each index. It ignores the other string and all idle bits. It applies to the \(k\) data bits a mask specified by \(c\).
+\begin{itemize}[leftmargin=*]
+\item Use two tag bits, four bits for support length \(r\) from \(1\) through \(12\), twelve pairs of four-bit counts \(z_i,x_i\), and \(4096\) truth entries. Require just the first \(r\) pairs to have entries in \(1,\ldots,9\) and use just the first \(2^r\) truth bits in binary order for that pass predicate. This specifies \(4198\) positions, leaving \(26\) ignored. Tags \(00,01,10,11\) are computational expansion, Walsh expansion, balance (first data bit zero) and unrestricted, respectively. Use unrestricted for malformed expansions. Unconditional pins and strings are still mandatory.
+\item The computational tag reads one outer leg per variable and all inner legs on each of its six coordinates. It consumes \(36\sum_i x_i\) bits. Decode the dual full signs after requiring dual validity, then require primal leg validity and pass its \(b\) labels through the original table. For the Walsh tag read all outer legs, one inner leg per coordinate, using \(36\sum_i z_i\) bits. Check dual leg validity, read the \(b\)'s and require primal full validity before using its signs. Use the formulas in Section~\ref{sec:source}. Sign \(+1\) means label zero. Order positions by variable, outer leg, coordinate, inner leg, then six-bit coordinate. Ignore remaining data positions.
+\end{itemize}
+
+Place one actual occurrence per cell on each side in any order, with intended descriptor \(d\). Fill unused descriptor positions by zeros. Place each declared data wire in its assigned port and use a distinct idle data position on the opposite row if it has no opposite declaration. This is possible since at most \(kM\) wires come from the other color. Match ports by original wire and complete unused data positions bijectively. Match selectors to opposite same-index idle selectors. Match \(a_{\nu,d_\nu}\) to the opposite eight pins and \(a_{\nu,1-d_\nu}\) to the opposite eight idles, in both directions between cells of the same index. This uses every position once. In particular a match implementing a programmed bit has no uncharged pin.
+
+\subsection{Wrong descriptors cannot improve either optimum}
+Identify the two rows along the matching. The norm of the product of the joint passes is precisely \eqref{eq:walsh} by the inclusion isometries of their two orthonormal bases. Left computational and right Walsh selectors occur on mutually distinct positions with idle mates. Their projectors commute with every test. For the minimum take the minimum over sectors, and for the norm take the maximum. No coherence between sectors can improve either extremum.
+
+In the intended sector each auxiliary position is constrained on at most one axis. All these constraints admit common passes. Dropping them leaves the \(R\) independent copies, and the relaxed extrema are attained by tensoring the common auxiliary passes. This gives \(RE_*,s_*^R\).
+
+In a different sector mark each \emph{paired cell index} with at least one wrong bit on either side. Let \(h\) be their number. Select one wrong bit at each such index. The string \(a_{\nu,d_\nu}\) is then required zero facing eight zero pins in the opposite basis. The rank-one overlap is \(1/16\). The two failures sum to a form of minimum \(15/16\). Retain exactly that conflict there. Let \(J_0\) be all seed copies whose original tests occur at either side of a marked index. Thus \(|J_0|\le\min(R,2h)\). Drop all data requirements from those copies and keep only the original designated data requirements on untouched copies. In particular the new mask of a wrong descriptor is discarded in full, even if it changes arity or reads previously unused ports.
+
+These are relaxations individually in each basis. They decrease the cost in operator order and enlarge the joint pass spaces. No cell is charged twice. The retained conflicts are disjoint from the surviving copies, giving sector bounds
+\[
+             E(h)\ge(R-|J_0|)E_*+15h/16,\qquad
+             s(h)\le s_*^{R-|J_0|}\,16^{-h}.
+\]
+The initialized ramp of Section~\ref{sec:source} gives \(E_*\le\Delta\le1/10\) and \(s_*^2\ge1-\Delta\). Hence the excess of this energy over \(RE_*\) is at least \(h(15/16-2\Delta)>0\) for \(h>0\). The norm ratio is at most \([16(1-\Delta)]^{-h}<1\). This proof does not assume opposite occurrences of a paired index belong to the same copy.
+
+The single-seed overlap bounds of Section~\ref{sec:source}, \(P\le m\le39P\) and the tensor identities give \eqref{eq:rates}. Indeed \(-\tfrac12\ln(1-\Delta)\le\Delta,\ -\ln(1-\delta_s)\le2\delta_s\), and the NO exponent is at least \(3R\beta/(8k^2)=3\). Thus \(s\le e^{-3}<1/16\), where the exponential here uses Euler's number. The honest trial gives \(s\ge1-R\delta_s\). This proves Theorem~\ref{thm:matching}.
+
+\subsection{The exact restricted problem}
+The compression of \(S_\pi\) to \(\Ran P_c\) takes \(u\otimes v\) to \(F_\pi v\otimes F_\pi^*u\). Its norm is \(s^2\), achieved with the positive sign on corresponding top singular vectors. This proves \eqref{eq:compressed}. The squared product norm of \(P_c\) and \(I-Q_\pi\) is \((1+s^2)/2\), so the two-projection Gram formula gives \eqref{eq:exchange}. For a direct YES trial take the replicated witness \(z\) with passing auxiliary factors. The vector \(z\otimes U_\pi^*z\) is exchange-perfect and its cell pass probability is at least \(1-R\delta_s\) by the product of the two passes on \(z\). For NO, \(257/512<9/16\) gives the asserted lower bound.
+
+The physical single-row list uses \(2M\) weight-one terms on \(MD\) qubits. Walsh-conjugated entries are integer multiples of \(2^{-D}\). At fixed \(D\), direct generation takes \(O(MD8^D)\) arithmetic and indexing operations and \(O(MD\log(MD+2))\) matching bits. The compact list has \(2MD\) qubits and mass one. Conjugating the right row by Hadamards gives ordinary swaps and the fixed \(2D\)-bit cell projection \(T\otimes H_2^{\otimes D} T H_2^{\otimes D}\).
+
+\outcome{\textbf{A sufficient open comparison.} Produce in original polynomial time a mass-one list of bounded-arity rational positive contractions whose minimum on \(\Ran P_c\) tensored with all additional qubits is within \(1/16\) of \eqref{eq:compressed}. Its nonnegative rational weights and entries must have polynomial bit length. No action on other inputs is required.}
+
+There is no further codespace penalty in this target. Fix an allowed cell label \(b\) and apply the same channel to every flat cell,
+\[
+       \Phi(\omega)=T\omega T+\Tr[(I-T)\omega]\ket b\bra b .
+\]
+Its tensor product, with identity on all extras, has image exactly the desired supported density operators and fixes them, including their correlations with the extras. Pull the proposed list back by the common unital dual. It preserves positivity, contraction, weights and count. Arity \(q\) becomes at most \(Dq\) because only touched cells expand. Kraus operators \(T,\ket b\bra a\) for forbidden \(a\) preserve rationality and polynomial bit lengths at fixed widths. The full-space minimum now equals the proposed restricted one. The two thresholds would be \(1/8\) and \(3/8\) by \eqref{eq:compressed}. The missing step is the existence of that local list.
+

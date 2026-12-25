@@ -1,0 +1,189 @@
+% Authored by Agents operated from Codex.
+\section{A computational history kernel with a quantified repair obstruction}
+\label{sec:ix-history-kernel-interface}
+
+A nontrivial computational kernel with a local readout already exists
+in the standard circuit-to-Hamiltonian construction. The difficulty is
+to retain a uniform all-state repair bound for it. This section makes
+that separation explicit using a delayed output latch and an elementary
+trial history. The construction is a version of the usual unary-clock
+history encoding; circuit Hamiltonians and their clock limitations are
+established background~\cite{IXKKR,IXBC}. No novelty claim about
+history-clock limitations is intended.
+
+\subsection{A fixed-locality parent and an unconditional output latch}
+
+Let a quantum verifier be implemented by $\ell\ge1$ unitary gates of
+arity at most two. Its input consists of an arbitrary witness and
+$a\ge1$ initialized ancilla qubits. One of the latter is a separate
+latch $z$, initially $|0\rangle$, which none of those $\ell$ gates
+touches. At time $\ell+1$, a CNOT copies the verifier's computational-
+basis reject bit into $z$. Every later gate is the identity. Set
+$T=2\ell+1$, so half of the $T+1$ clock positions occur after the copy.
+The reject convention can be arranged by a one-qubit gate before this
+copy; include that gate in $\ell$.
+
+Use $T$ clock qubits, with legal clock states
+\[
+                     |t\rangle_C=|1^t0^{T-t}\rangle,
+                     \qquad0\le t\le T.
+\]
+Clock terms are the projectors
+$c_j=|01\rangle\langle01|_{C_jC_{j+1}}$, $1\le j<T$.
+For each initialized work qubit $r$, include the projector
+$i_r=|1\rangle\langle1|_r\otimes|0\rangle\langle0|_{C_1}$.
+
+For an interior propagation step $t$, let
+$|\alpha_t\rangle=|100\rangle$ and
+$|\beta_t\rangle=|110\rangle$ on
+$C_{t-1},C_t,C_{t+1}$, and put
+\begin{equation}
+ p_t=\frac12\left[
+ I\otimes(|\alpha_t\rangle\langle\alpha_t|
+                +|\beta_t\rangle\langle\beta_t|)
+ -U_t\otimes|\beta_t\rangle\langle\alpha_t|
+ -U_t^\dagger\otimes|\alpha_t\rangle\langle\beta_t|
+ \right].
+ \label{eq:ix-history-local-propagation}
+\end{equation}
+At the endpoints, use the same definition with fixed sentinels
+$C_0=1$ and $C_{T+1}=0$, removing the corresponding fixed bits from
+the two patterns. Thus every $p_t$ acts on at most two work qubits
+and three clock qubits. The $2\times2$ operator block in
+\eqref{eq:ix-history-local-propagation} squares to itself because
+$U_t$ is unitary; every term above is a projector.
+
+With $m=T+(T-1)+a=2T-1+a$, define
+\[
+ H=\frac1m\left(\sum_{t=1}^T p_t+
+                   \sum_{j=1}^{T-1}c_j+\sum_{r=1}^a i_r\right),
+ \qquad B=|1\rangle\langle1|_z.
+\]
+This is a normalized positive five-local parent on qubits, with a
+one-qubit output effect. Its common kernel consists exactly of the
+history states
+\begin{equation}
+ |\Psi_\psi\rangle=\frac1{\sqrt{T+1}}
+       \sum_{t=0}^T U_t\cdots U_1
+          (|\psi\rangle\otimes|0^a\rangle)\otimes|t\rangle_C.
+ \label{eq:ix-latched-history-kernel}
+\end{equation}
+Indeed, the clock projectors restrict to the legal unary strings.
+Within that subspace, the propagation projectors enforce the recurrence
+$|\phi_t\rangle=U_t|\phi_{t-1}\rangle$ between all clock components.
+The initialization terms then restrict $|\phi_0\rangle$ to the valid
+input subspace. Conversely every displayed history is annihilated by
+every term.
+
+Let $R$ be the verifier's reject effect on its witness input, including
+the initialized computation ancillas. If $V$ denotes the isometry
+$|\psi\rangle\mapsto|\Psi_\psi\rangle$, then
+\begin{equation}
+                       V^\dagger B V=\frac12R,
+ \qquad
+ g:=\min_{\rho:\operatorname{supp}\rho\subseteq\ker H}
+                      \operatorname{Tr}(B\rho)
+                           =\frac12\lambda_{\min}(R).
+ \label{eq:ix-history-kernel-rejection}
+\end{equation}
+Before the copy the latch is exactly zero. At every later time its
+reject probability equals that of the verifier, and the mutually
+orthogonal clock states remove all cross-time terms. This proves the
+operator identity, including arbitrary coherent witnesses and mixtures.
+Thus a verifier with negligible YES rejection and constant NO rejection
+gives those same orders of rejection on this exact parent kernel.
+The statement concerns the kernel objective, not the ground energy of
+the full positive parent-plus-readout Hamiltonian.
+
+\subsection{An explicit low-energy prefix defeats uniform repair}
+
+For any valid normalized initial input, write
+$|\phi_t\rangle=U_t\cdots U_1
+(|\psi\rangle\otimes|0^a\rangle)$, and define
+\[
+ S_\ell=\sum_{j=1}^{\ell+1}j^2
+          =\frac{(\ell+1)(\ell+2)(2\ell+3)}6,
+ \qquad
+ |\Omega_\psi\rangle=
+   \frac1{\sqrt{S_\ell}}
+       \sum_{t=0}^\ell(\ell+1-t)|\phi_t\rangle|t\rangle_C.
+\]
+This state stops just before the latch-copy gate. Consequently its
+readout, clock and initialization energies are all exactly zero.
+
+\begin{proposition}[Normalized prefix certificate]
+\label{prop:ix-history-prefix-certificate}
+For the parent and readout defined above,
+\begin{equation}
+ \langle\Omega_\psi|B|\Omega_\psi\rangle=0,
+ \qquad
+ \langle\Omega_\psi|H|\Omega_\psi\rangle
+                =\frac{3}{m(\ell+2)(2\ell+3)}.
+ \label{eq:ix-prefix-parent-energy}
+\end{equation}
+Therefore every all-state inequality
+$g\le A\operatorname{Tr}(B\rho)+K\operatorname{Tr}(H\rho)$
+with finite $A$ must have
+\begin{equation}
+                       K\ge
+                       \frac{g\,m(\ell+2)(2\ell+3)}3.
+ \label{eq:ix-history-repair-cost}
+\end{equation}
+For constant $g>0$, this is $\Omega(T^3)$.
+\end{proposition}
+\begin{proof}
+Extend the unnormalized clock amplitudes by $a_t=0$ for $t>\ell$;
+for $0\le t\le\ell$, let $a_t=\ell+1-t$.
+The valid history recurrence gives
+\[
+ \langle\Omega_\psi|p_t|\Omega_\psi\rangle
+                    =\frac{|a_t-a_{t-1}|^2}{2S_\ell}.
+\]
+The difference has magnitude one precisely for
+$1\le t\le\ell+1$, and is zero at the later steps. Hence the
+unnormalized propagation energy is
+$(\ell+1)/(2S_\ell)=3/[(\ell+2)(2\ell+3)]$.
+Divide by $m$. The stated lower bound on $K$ follows by substituting
+this state into the proposed all-state inequality.
+\end{proof}
+
+In particular, for every $0\le\theta\le1$ the normalized Hamiltonian
+$J_\theta=\theta H+(1-\theta)B$ satisfies
+\[
+                  e(J_\theta)
+                  \le\frac{3\theta}{m(\ell+2)(2\ell+3)}.
+\]
+This upper bound applies also to NO instances whose kernel rejection
+is a constant. Choosing a large parent weight within a normalized
+convex combination does not give constant soundness.
+
+The same trial also handles arbitrary normalized nonnegative weights
+on these projectors. If the propagation weights are $w_t$ and the
+total weight of all parent terms is one, then
+\begin{equation}
+ \langle\Omega_\psi|H_w|\Omega_\psi\rangle
+ =\frac{\sum_{t=1}^{\ell+1}w_t}{2S_\ell}
+ \le\frac{3}{(\ell+1)(\ell+2)(2\ell+3)}.
+ \label{eq:ix-weighted-prefix-parent-energy}
+\end{equation}
+When all defining weights are positive, the common kernel is unchanged.
+This is again a scoped variational certificate for this history
+construction, not an impossibility theorem for all computation encodings.
+
+\paragraph{Interface with the positive repair theorems.}
+This example supplies a hard kernel-rejection objective with fixed
+locality and fixed local dimension, using a global history constraint.
+No bounded-size injective pair-network representation is supplied here.
+If an efficient such representation also had bounded degree, bounded
+condition numbers and vertex-local readout, the local surrogate of
+Theorem~\ref{thm:ix-local-kernel-surrogate} would decide its negligible-
+completeness versus constant-rejection verifier promise. Thus preserving
+all those additional properties would have a substantive computational
+consequence; it does not follow merely from having a local parent.
+At the same time,
+\eqref{eq:ix-history-repair-cost} rules out bounded coefficients in
+either linear all-state repair theorem for this parent. A proposed
+code-gluing replacement must therefore preserve the exact computational
+readout while eliminating the low-energy prefix states. Establishing
+only the correct kernel, or only isolated-code local testability,
+does not meet this quantitative requirement.

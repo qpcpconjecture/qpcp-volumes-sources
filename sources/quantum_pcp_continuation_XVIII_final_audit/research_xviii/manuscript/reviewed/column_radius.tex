@@ -1,0 +1,344 @@
+% Credit: Agents operated from Codex.
+\section{Positive-density comparison from canonical column radii}
+\label{xviii-column-radius}
+
+\paragraph{Outcome and scope.}
+For the canonical target consisting of disjunctions of rejection
+events, a fixed overlap bound $\gamma_j\le g<1$ gives the
+size-independent comparison
+\[
+ (1-g)\lambda_{\min}(C)\le\lambda_{\min}(T)
+ \le\lambda_{\min}(C).
+\]
+This holds for arbitrary nonnegative clause weights, variable
+arity, and arbitrary incidence.  In the original single-family
+format the classical objective has an explicit minimum-cut
+representation, giving a polynomial-time algorithm for quantum
+promises satisfying $b>a/(1-g)$ with a sufficient precision margin.
+For arbitrary monotone predicates of arity at most $k$, a separate
+column calculation proves a comparison whenever
+$((1+2g)^k-1)/2<1$.  No general conclusion is obtained for
+intermediate-angle monotone predicates outside these regimes.
+These are energy inequalities, not exact quantum/classical energy
+equalities or a resolution of quantum PCP.
+
+\subsection{Input format and a common similarity}
+For each block $j$, the accepting states and rejection projectors
+are explicitly given in the canonical real, nonnegative phase
+convention:
+\[
+ u_j^0=|0\rangle,\qquad
+ u_j^1=\gamma_j|0\rangle+s_j|1\rangle,
+ \qquad s_j=\sqrt{1-\gamma_j^2},\quad 0\le\gamma_j<1,
+ \qquad r_j^a=I-|u_j^a\rangle\langle u_j^a|.
+\]
+The original target has one label $a_\alpha\in\{0,1\}$ per clause,
+\[
+ T=\sum_\alpha w_\alpha
+ f_\alpha((r_j^{a_\alpha})_{j\in S_\alpha}),
+ \qquad w_\alpha\ge0,\quad\sum_\alpha w_\alpha=1.
+\]
+Every $f_\alpha$ is a Boolean coordinatewise monotone function.
+Its associated classical diagonal Hamiltonian is
+\[
+ C(x)=\sum_\alpha w_\alpha
+ f_\alpha((\mathbf1[x_j\ne a_\alpha])_{j\in S_\alpha}).
+\]
+Zero-weight clauses are discarded.  Constant predicates cause no
+difficulty.  Zero source acceptance spaces require their separate
+scalar labels; merely setting $\gamma_j=0$ does not represent those
+branches.  Any $\gamma_j=1$ block is removed first by the existing
+monotone-reset convention.  The comparisons below use a certified
+bound strictly below one on every remaining overlap.
+
+Let $K_j$ have columns $u_j^0,u_j^1$, and put
+$K=\bigotimes_jK_j$.  Direct calculation yields
+\begin{equation}
+ K_j^{-1}r_j^0K_j=
+ \begin{pmatrix}0&-\gamma_j\\0&1\end{pmatrix},\qquad
+ K_j^{-1}r_j^1K_j=
+ \begin{pmatrix}1&0\\-\gamma_j&0\end{pmatrix}.
+ \label{eq:xviii-column-1}
+\end{equation}
+The matrix $B=K^{-1}TK$ has the same real eigenvalues as $T$.
+The map is used only in the proof; the algorithm below never forms
+this exponentially large or potentially ill-conditioned matrix.
+
+\begin{lemma}[Column-radius comparison]
+Suppose a similarity $B$ of a Hermitian matrix $T$ has diagonal
+entries $C(x)\ge0$ and obeys
+\[
+ \sum_{y\ne x}|B_{yx}|\le\beta C(x)\quad\hbox{for every }x,
+ \qquad 0\le\beta<1.
+\]
+Then $\lambda_{\min}(T)\ge(1-\beta)\min_xC(x)$.
+\end{lemma}
+\begin{proof}
+For any eigenvalue $\lambda$ of $B$, choose an eigenvector of
+$B^{\mathsf T}$ and a coordinate $x$ of maximum modulus.  Its
+coordinate equation gives
+$|\lambda-C(x)|\le\sum_{y\ne x}|B_{yx}|$.
+The eigenvalue is real because $B$ is similar to $T$, so
+$\lambda\ge(1-\beta)C(x)\ge(1-\beta)\min_zC(z)$.
+This is the column form of the Gershgorin argument.
+\end{proof}
+
+For every monotone clause, a classically satisfying column is
+annihilated by $K^{-1}h_\alpha K$, as follows either from the
+kernel identity or from the explicit finite-difference formula
+below.  For a classical assignment $x$, the normalized product
+state $K|x\rangle$ thus has zero contribution from satisfied
+clauses and at most one from violated clauses.  Consequently
+\begin{equation}
+ \lambda_{\min}(T)\le\lambda_{\min}(C).
+ \label{eq:xviii-column-2}
+\end{equation}
+The lower comparisons proved using the lemma are full-space
+statements, including arbitrary entangled quantum states.
+
+\subsection{Disjunctions of rejection events}
+Here the precise operator is
+\begin{equation}
+ h_\alpha=I-\prod_{j\in S_\alpha}(I-r_j^{a_\alpha}).
+ \label{eq:xviii-column-3}
+\end{equation}
+It is not a conjunction $\prod_jr_j^{a_\alpha}$.
+For a fixed column $x$, let
+$R_\alpha(x)=\{j\in S_\alpha:x_j\ne a_\alpha\}$.
+If this set is empty, the column of $K^{-1}h_\alpha K$ is zero.
+Otherwise \eqref{eq:xviii-column-1} gives exactly
+\begin{equation}
+ K^{-1}h_\alpha K|x\rangle
+ =|x\rangle-
+   \Bigl(\prod_{j\in R_\alpha(x)}\gamma_j\Bigr)
+   |x_{\bar S_\alpha},a_\alpha^{S_\alpha}\rangle.
+ \label{eq:xviii-column-4}
+\end{equation}
+The second basis vector differs from $x$, and the product in \eqref{eq:xviii-column-4}
+is at most $g=\max_j\gamma_j<1$, because $R_\alpha(x)$ is nonempty.
+Each violated clause therefore contributes its weight to the
+diagonal and at most $g$ times its weight to the off-diagonal
+column sum.  The triangle inequality remains valid when different
+clauses contribute to the same matrix entry.  The column-radius
+lemma and \eqref{eq:xviii-column-2} establish the following.
+
+\begin{theorem}[Disjunction comparison]
+For any normalized positive weighted sum of operators \eqref{eq:xviii-column-3},
+\begin{equation}
+ (1-g)\lambda_{\min}(C)
+ \le\lambda_{\min}(T)
+ \le\lambda_{\min}(C).
+ \label{eq:xviii-column-5}
+\end{equation}
+In particular, classical density at least $\delta$ implies quantum
+energy at least $(1-g)\delta$, independent of size, arity, degree,
+and the relative sizes of the weights.
+\end{theorem}
+
+The coefficient is sharp for this general class.  For one qubit,
+$T=(r^0+r^1)/2$ has quantum minimum $(1-\gamma)/2$, whereas its
+classical minimum is $1/2$.  The example also shows why \eqref{eq:xviii-column-5} must
+not be described as an equality between the two minima.
+
+\subsection{An explicit classical minimum-cut representation}
+For the original single-family clause format, the classical
+objective in \eqref{eq:xviii-column-3} is
+\begin{equation}
+ C(x)=\sum_{\alpha:a_\alpha=0}w_\alpha\max_{j\in S_\alpha}x_j
+ +\sum_{\alpha:a_\alpha=1}w_\alpha
+             (1-\min_{j\in S_\alpha}x_j).
+ \label{eq:xviii-column-6}
+\end{equation}
+Empty disjunctions have value zero and are omitted. Constant-true predicates,
+if present in a larger input, contribute a known constant offset; they may
+equivalently be represented by direct source-to-sink arcs of their weights. Introduce a
+network with source $s$, sink $t$, one vertex for each variable,
+and one auxiliary vertex $z_\alpha$ for each clause.  A vertex on
+the source side represents bit one.  Use any capacity $M>1$ for
+constraint arcs, for example $M=2$ since the weights sum to one.
+For a family-zero clause, add arcs
+\[
+ j\longrightarrow z_\alpha\quad(j\in S_\alpha),
+ \qquad z_\alpha\longrightarrow t,
+\]
+with capacities $M$ and $w_\alpha$, respectively.  A cut avoiding
+capacity-$M$ arcs must have $z_\alpha\ge x_j$ for every $j$;
+minimizing its contribution chooses $z_\alpha=\max_jx_j$ and
+costs the first term of \eqref{eq:xviii-column-6}.
+For a family-one clause, add
+\[
+ s\longrightarrow z_\alpha,
+ \qquad z_\alpha\longrightarrow j\quad(j\in S_\alpha),
+\]
+with capacities $w_\alpha$ and $M$.  These enforce
+$z_\alpha\le x_j$ for every $j$, and the minimum auxiliary cost
+is $w_\alpha(1-\min_jx_j)$.  There is always a cut of capacity at
+most one, so an optimal cut never crosses a capacity-$M$ arc.
+Thus the minimum cut equals $\lambda_{\min}(C)$ exactly.  The
+network has $O(n+m)$ vertices and
+$O(m+\sum_\alpha|S_\alpha|)$ arcs.
+
+Polynomial-time minimum-cut algorithms apply to polynomial-bit
+rational capacities~\cite{xviii-edmonds-karp}.  The number of bit operations is polynomial
+in the explicit input length; no physical preparation, quantum
+amplitude evaluation, or global similarity calculation is involved.
+With rational thresholds and a certified rational upper bound
+$g<1$, \eqref{eq:xviii-column-5} gives a polynomial-time decision procedure for a promise
+\begin{equation}
+ \lambda_{\min}(T)\le a\quad\hbox{or}\quad
+ \lambda_{\min}(T)\ge b,
+ \qquad \frac{a}{1-g}<b.
+ \label{eq:xviii-column-7}
+\end{equation}
+Indeed YES gives $\lambda_{\min}(C)\le a/(1-g)$ and NO gives
+$\lambda_{\min}(C)\ge b$.  Exact rational input permits exact
+comparison in the classical optimization.  If coefficients or
+thresholds are supplied approximately, the separation
+$b-a/(1-g)$ must have a certified inverse-polynomial margin that
+also absorbs the supplied coefficient errors and overlap-bound
+uncertainty.  A polynomial-time reduction from an ordinary
+QMA-hard promise to this regime would imply
+$\mathrm{QMA}\subseteq\mathrm P$; no class separation is assumed.
+
+\paragraph{An explicit approximate-data margin.}
+For a comparison $cE_C\le E_Q\le E_C$, let the implemented quantum
+operator differ from the ideal one by at most $\epsilon_T$, and let
+the evaluated classical objective differ uniformly by at most
+$\epsilon_C$. The classical thresholds to separate are
+\[
+ \frac{a+\epsilon_T}{c}+\epsilon_C
+ \quad\hbox{and}\quad b-\epsilon_T-\epsilon_C.
+\]
+A certified inverse-polynomial gap between these quantities suffices.
+An overlap bound used to define $c$ must itself be certified.
+
+\paragraph{Clause-specific local labels.}
+The energy proof \eqref{eq:xviii-column-4}--\eqref{eq:xviii-column-5} continues to hold if each coordinate has
+its own preferred label $a_{\alpha j}$, with the all-accepting word
+in \eqref{eq:xviii-column-4} replaced by $(a_{\alpha j})_{j\in S_\alpha}$.  The minimum-cut
+construction above requires the supplied single-family format, or
+fixed variable flips that make every clause uniform.  Arbitrary
+mixed preferred words do not in general give the objective \eqref{eq:xviii-column-6}.
+For that larger label format, the comparison alone supplies an NP
+certificate regime, not the polynomial-time optimizer asserted
+for \eqref{eq:xviii-column-6}.  All bounds allow nonuniform overlaps $\gamma_j$ in the
+fixed canonical phase convention.
+
+\subsection{Arbitrary monotone predicates: an explicit small-angle regime}
+Fix one clause and relabel its classical coordinates so zero means
+acceptance and one means rejection for that clause.  After this
+relabeling, each local matrix in \eqref{eq:xviii-column-1} is
+\[
+ Q_j=\begin{pmatrix}0&-\gamma_j\\0&1\end{pmatrix}
+ =A_j\begin{pmatrix}0&0\\0&1\end{pmatrix}A_j^{-1},
+ \qquad A_j=\begin{pmatrix}1&-\gamma_j\\0&1\end{pmatrix}.
+\]
+For rejection strings $y,x\in\{0,1\}^{S_\alpha}$, functional
+calculus gives
+\begin{equation}
+ [f_\alpha(Q)]_{y,x}=
+ \begin{cases}
+ \displaystyle
+ \Bigl(\prod_{j:x_j=1,y_j=0}\gamma_j\Bigr)
+ \sum_{z:y\le z\le x}(-1)^{|z-y|}f_\alpha(z),&y\le x,\\
+ 0,&\text{otherwise}.
+ \end{cases}
+ \label{eq:xviii-column-8}
+\end{equation}
+The diagonal entry is $f_\alpha(x)$.  If it is zero, monotonicity
+makes every $f_\alpha(z)$ in \eqref{eq:xviii-column-8} zero, proving that the entire
+column vanishes.
+
+For an off-diagonal entry let
+$J=\{j:x_j=1,y_j=0\}$ and $d=|J|\ge1$.
+There are $2^{d-1}$ terms of each parity in the alternating sum
+in \eqref{eq:xviii-column-8}; each value is zero or one.  Hence its magnitude is at
+most $2^{d-1}$.  Summing over the subsets $J$ of the rejection
+coordinates gives, for every violating column,
+\begin{equation}
+ \sum_{y\ne x}|[f_\alpha(Q)]_{y,x}|
+ \le\frac{\prod_{j\in S_\alpha}(1+2\gamma_j)-1}{2}
+ =:\beta_\alpha.
+ \label{eq:xviii-column-9}
+\end{equation}
+Let $\beta=\max_\alpha\beta_\alpha$.  The same weighted column
+argument as before proves the following.
+
+\begin{theorem}[Monotone comparison in the column-radius regime]
+If $\beta<1$, then
+\begin{equation}
+ (1-\beta)\lambda_{\min}(C)
+ \le\lambda_{\min}(T)
+ \le\lambda_{\min}(C).
+ \label{eq:xviii-column-10}
+\end{equation}
+A sufficient uniform condition at arity at most $k$ is
+\begin{equation}
+ g<\frac{3^{1/k}-1}{2},\qquad
+ \lambda_{\min}(T)\ge
+ \frac{3-(1+2g)^k}{2}\,\lambda_{\min}(C).
+ \label{eq:xviii-column-11}
+\end{equation}
+No bound on incidence or ratio between positive weights is needed.
+\end{theorem}
+
+The estimate on the alternating sum is deliberately elementary;
+no unproved extremal assertion about monotone finite differences
+is used.  For a conjunction of rejection events, the column
+calculation is simpler: only the all-rejected column is nonzero,
+and its off-diagonal sum is exactly
+$\prod_{j\in S_\alpha}(1+\gamma_j)-1$.
+Thus the conjunction-only analogue of \eqref{eq:xviii-column-10} holds whenever
+$\max_\alpha\prod_{j\in S_\alpha}(1+\gamma_j)<2$, in particular
+when $g<2^{1/k}-1$.
+
+For the general monotone case, the classical minimum need not be
+polynomial-time computable.  Nevertheless \eqref{eq:xviii-column-10} gives an NP
+verification regime for thresholds satisfying
+$a/(1-\beta)<b$: a classical assignment of cost at most
+$a/(1-\beta)$ exists in YES instances, while every assignment in
+NO instances costs at least $b$.  Use explicitly evaluable
+predicates and polynomial-bit rational weights and thresholds,
+with an inverse-polynomial margin when approximation is present.
+This conclusion concerns ordinary positive completeness, not only
+exact-zero satisfiability.
+
+\subsection{Implication for compiler design and the remaining question}
+A disjunction-only canonical target with its angles uniformly
+bounded away from one cannot establish ordinary QMA-hardness of
+negligible-YES versus constant-NO energy through the supplied
+single-family format without implying $\mathrm{QMA}\subseteq
+\mathrm P$.  This statement concerns an explicit target with
+computable data; it does not make arbitrary source principal
+angles efficiently computable.  Whenever the explicitly supplied overlaps satisfy
+\eqref{eq:xviii-column-9} with a certified $\beta<1$, the general
+monotone target has the stated classical NP witnesses for its
+nearly-zero versus constant-energy promise. Block rank by itself
+does not certify this overlap condition.
+
+The accepted percolation counterfamily uses conjunctions at
+$\gamma=12/13$ and has classical density $1/(N+1)$; it violates
+none of the conditions proved here.  For arbitrary monotone
+predicates at fixed intermediate angles outside \eqref{eq:xviii-column-9}, we have not
+proved or disproved a size-independent positive modulus
+$f(\delta,k,g)$ when $\lambda_{\min}(C)\ge\delta>0$.  In that
+regime the column radius can exceed its diagonal, so this argument
+provides no lower bound.  A failure of this method is not evidence
+that such a modulus is false.
+
+\paragraph{Predeclared finite controls.}
+The analytic claims were frozen at 10:35:27 UTC. The completed controls
+checked \eqref{eq:xviii-column-4} and column radii on a small nonuniform-overlap,
+nonuniform-weight disjunction instance; compare its classical
+minimum with the exact cut construction; verify the one-qubit
+sharp example; compare \eqref{eq:xviii-column-8} against direct matrix similarity for
+threshold and other monotone predicates, including a finite
+difference of magnitude greater than one; check a global
+small-angle example against \eqref{eq:xviii-column-10}; and use a nonmonotone XOR
+predicate as a negative control for the zero-column step.  These
+controls target algebra and label conventions, not complexity
+separations or the unrestricted positive-density question.
+
+All declared controls passed at 10:36:39 UTC. The independent analytic
+audit was frozen at 10:42:27 UTC; its separate exact mixed-label
+control passed at 10:42:52 UTC. The frozen source remains unchanged.

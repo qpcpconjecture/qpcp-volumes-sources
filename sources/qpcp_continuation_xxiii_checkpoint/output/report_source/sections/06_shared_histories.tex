@@ -1,0 +1,546 @@
+\section{Shared queries: an actual-state ceiling beyond private returns}
+\label{sec:shared}
+
+\subsection{What the architecture permits}
+
+The private-query ceilings leave a natural alternative: compute each
+source predicate once, retain its flag, and share a classical network
+that combines many flags. This section studies that larger, explicitly
+specified architecture. The suffix can have arbitrary sharing and
+depth, but it acts only on flags and auxiliary wires, preserves the
+all-zero classical string, and never accesses source data again.
+The source queries are full-space exact circuits for listed projectors.
+The two source layers commute internally. The later coherent-suffix
+subsection proves an explicit extension beyond classical processing.
+
+Each query's elementary events form an ordered block. Any two query
+blocks with overlapping source-data support, including two blocks in
+the same layer, are causally ordered as whole blocks. Simultaneously
+partial blocks have disjoint data, flag, and helper supports. For an
+overlapping pair from different layers, the first-layer query completes
+before the second-layer query starts. These are orders in the actual
+circuit dependency graph, not merely a chosen schedule.
+Every conceptual output pin that directly tests a query flag activates
+only after that query's designated completion projection. A final
+charged flag identity can enforce the latter condition. Input pins
+retain every source query under the stated component-pruning rule.
+These conditions are substantive: the independent control with an
+early flag pin has nonzero pin energy on the proposed trial.
+
+The suffix may use restored helper wires after their true last
+source-query use, with no later query reuse after handoff.
+This does not require an extra blanket prohibition on reuse. If the
+remaining ordered query gates omit a helper and the completed query
+acts identically on it, the prefix already has the required factorization
+at that last use. Private helpers provide a simpler sufficient choice.
+
+\subsection{A filtered physical trial}
+
+Write the unnormalized source Hamiltonian as \(H=A+B\), and let
+\(\psi\) be a unit ground vector with \(h=\E(H)\). At a legal clock
+ideal \(I\), let \(Q_A(I)\) and \(Q_B(I)\) be the complement products
+of completed source tests in the two layers. Internal commutativity
+makes each product an orthogonal projector. Define
+\[
+ F_I=Q_B(I)Q_A(I).
+\]
+Apply the appropriate partial query unitaries and suffix gates to
+\(F_I\psi\), with flags and helpers initialized as required. Call the
+resulting work vector \(v_I\). The literal physical trial is
+\[
+ \Psi=\sum_{I\text{ legal}}\ket{I}v_I.
+\]
+This is a variational vector for the complete Hamiltonian, including
+work, flags, routing spectators, and clocks. It is not an assertion
+that postselection is an allowed algorithmic operation. A variational
+state need not be efficiently prepared.
+
+All noncompletion propagation edges have zero energy: their two work
+vectors differ by exactly the gate in that edge's propagation
+projector. All invalid-clock penalties vanish. The completion-pin
+condition and the zero-preserving suffix make every active conceptual
+boundary pin vanish. Packed pins and packed idle penalties preserve
+these zero-energy statements.
+
+At a query completion edge the accepted branch is projected onto the
+test's complement. The exact energy contributed by the missing
+rejected branch is
+\[
+ \frac12\|P_iF_I\psi\|^2.
+\]
+The factor \(1/2\) comes from the normalized two-branch propagation
+projector. It cannot be carried over unchanged to a different clock
+normalization.
+
+\subsection{Two separately proved improvements}
+
+The first improvement concerns the norm of the trial. Put
+\[
+ a=\bra{\psi}(I-Q_A)\ket{\psi},\qquad
+ b=\bra{\psi}(I-Q_B)\ket{\psi}.
+\]
+The union bound within each commuting layer gives \(a+b\le h\).
+Sequential orthogonal projection gives the exact identity
+\[
+ 1-\|Q_BQ_A\psi\|^2
+ =a+\|(I-Q_B)(I-(I-Q_A))\psi\|^2.
+\]
+By the triangle inequality and a two-dimensional quadratic-form bound,
+\[
+ 1-\|Q_BQ_A\psi\|^2
+ \le 2a+b+2\sqrt{ab}
+ \le c_2(a+b),\qquad c_2=\frac{3+\sqrt5}{2}.
+\]
+Partial unitaries preserve norm. If \(Z\) is the number of legal ideals,
+\[
+ \|\Psi\|^2\ge Z(1-c_2h).
+ \tag{S1}\label{eq:sharednorm}
+\]
+The sufficient hypothesis is on total energy, \(h<1/c_2\).
+An inverse-polynomial energy density with a large term count need
+not satisfy it.
+
+The second improvement uses the fact that available first-layer queries
+and completed first-layer queries are disjoint sets of listed atoms.
+At a fixed ideal let their original source energies be \(x\) and \(y\),
+and let \(z=\bra{\psi}B\ket{\psi}\). Then \(x+y+z\le h\).
+If a first-layer test has at most \(q_A\) noncommuting second-layer
+neighbors, the completion-loss calculation gives, for \(t>0\),
+\[
+ \sum_{\text{available }i}\|P_iF_I\psi\|^2
+ \le x+(1+t)z+(1+1/t)q_Ay.
+\]
+Choose \(t=q_A\) when \(q_A>0\). All coefficients are at most
+\(q_A+1\). When \(q_A=0\), all relevant projections commute and the
+bound follows directly. Consequently
+\[
+ \sum_{\text{available }i}\|P_iF_I\psi\|^2\le(q_A+1)h.
+ \tag{S2}\label{eq:available}
+\]
+Literal multiplicities count toward \(q_A\). No duplicate removal
+or classical independence is assumed.
+
+Combining the edge energies, \eqref{eq:sharednorm}, and
+\eqref{eq:available} proves
+\begin{equation}
+ \boxed{\E(K_{\rm shared})\le
+ \frac{(q_A+1)h}{2(1-c_2h)}.}
+ \label{eq:sharedenergy}
+\end{equation}
+The older coefficient
+\(1+(q_A+\sqrt{q_A^2+4q_A})/2\), with denominator \(1-4h\),
+remains valid but is weaker. The improvements have distinct proofs
+and a separate independent review. A rational near-parallel
+two-projector family approaches coefficient two in
+\eqref{eq:available} at \(q_A=1\); this proves sharpness of that
+intermediate estimate only.
+
+\subsection{A real causal barrier compiler}
+
+The required whole-query order can be compiled without replacing
+the circuit DAG by a convenient schedule. Surround each of the \(q\)
+elementary gates of a query with a pre-identity and post-identity
+touching its flag and a gate wire, or the flag alone if already
+appropriate. This costs \(3q\) elementary events. Properly color the
+source overlap graph, order the two layers and their colors, and place
+an identity on the two query flags for every overlapping query pair,
+after the earlier query and before the later one. For overlap degree
+at most \(g\),
+\[
+ G_{\rm prefix}\le(3q+g/2)M,\qquad
+ D_{\rm prefix}\le
+ 2(g+1)\bigl[3q+\max(0,2g-1)\bigr].
+\]
+Every barrier is an actual one- or two-wire gate. Any subsequent
+suffix is charged separately.
+
+A two-wire barrier may be both the first and last gate on two
+paired-pinned flags. Thus the generally tempting inequality \(G\ge F\)
+is false in this extended setting: \(G=1,F=2,W=3\) is possible.
+The proof instead uses incidence and connected-component counts.
+Fresh-wire routing is an identity on the whole work space, including
+arbitrary spectator states, at every legal ideal.
+
+\subsection{Canonical mixed boundaries and literal support}
+
+Let \(F\) be the number of same-wire paired boundary atoms and \(U\)
+the number of unpaired conceptual pins. Add a charged identity route
+to any pinned untouched wire. Then
+\[
+ W=G+E+F+U,\qquad 2E+2F+U\le4G.
+\]
+After pruning only pinless components, the number of remaining
+components is at most \(F+U\), so \(E\ge G-F-U\) and
+\[
+ W\ge2G.
+ \tag{S3}\label{eq:mixedmass}
+\]
+If every wire with both endpoint pins is paired, each unpaired pin
+belongs to a distinct singly pinned wire. With
+\(E=A_{\rm arity}-n_{\rm active}\), this gives
+\[
+ F+U\le n_{\rm active},\qquad W\le G+A_{\rm arity}\le3G.
+\]
+Without maximal pairing the safe upper bound is \(3G+U/2\);
+a two-wire gate with four unpaired pins has \(W=5>3G\).
+
+The actual sum of support sizes \(S\), including clocks, satisfies
+\[
+ S\ge G+5E+2A_{\rm arity}+3F+2U\ge\frac52W
+ \tag{S4}\label{eq:mixedsupport}
+\]
+for the canonical mixed format. A one-qubit route with one endpoint
+pin attains the average \(5/2\). This differs from the average at least
+three for pure boundary packing and at least \(7/2\) for the separately
+proved pure interior format. These are literal support statements,
+not labels assigned to a nominal locality parameter.
+
+Every separate source query must contain the actual source support
+in the backward causal cone of its output flag. A two-qubit gate
+adds at most one previously absent data wire to that cone. If the
+source support sizes are \(s_i\), all retained queries therefore give
+\[
+ G\ge\sum_i s_i.
+ \tag{S5}\label{eq:querysupport}
+\]
+Sharing the later suffix does not remove this prefix cost.
+
+\subsection{Normalized consequences and precise limits}
+
+Divide \eqref{eq:sharedenergy} by the actual target mass, use
+\eqref{eq:mixedmass}--\eqref{eq:querysupport}, and divide by the
+source density \(h/M\) when \(h>0\):
+\[
+ \frac{\epsilon_{\rm target}}{\epsilon_{\rm source}}
+ \le
+ \frac{(q_A+1)M}{4(\sum_i s_i)(1-c_2h)}.
+ \tag{S6}\label{eq:sharedratio}
+\]
+For generated sources, query the white layer first so that \(q_A\le2\).
+At total source energy \(h\le1/16\), \(c_2<8/3\) gives:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Actual source class & \(S/M\) lower bound & Density-ratio ceiling\\
+\midrule
+Pure paired boundary & \(3\) & \(<3/10\)\\
+Pure packed interior & \(7/2\) & \(<9/35\)\\
+Canonical mixed boundary & \(5/2\) & \(<9/25\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+For \(h=0\), use the undivided energy statement. The result is an
+actual-state upper bound, not merely a limitation of the current
+lower-bound certificate. It extends the private-query obstruction
+to the specified compute-once prefix with a shared classical suffix.
+
+\scope{The result does not cover an arbitrary shared quantum computation,
+repeated data queries, a source-dependent alternative encoding, or an
+unlimited iteration after the total-energy hypothesis fails. It does
+not establish that every input in the QMA-hard image has
+\(h\le1/16\). It also does not assume a global clock-parent spectral gap.}
+
+\subsection{Positive clock bias and a symmetric improvement}
+
+For positive finite event biases \(\zeta_e\), replace each enabled
+propagator by the norm-one projector
+\[
+ T_e(\zeta_e)=\frac1{1+\zeta_e^2}
+ \begin{pmatrix}
+ \zeta_e^2 I&-\zeta_e U_e^*\\
+ -\zeta_e U_e&I
+ \end{pmatrix}.
+\]
+Its coherent legal amplitudes are \(a_I=\prod_{e\in I}\zeta_e\).
+The corresponding trial \(\sum_Ia_I\ket I v_I\) has squared norm at least
+\((1-c_2h)\sum_Ia_I^2\). At a completion edge \(I\to J=I+e\), its
+exact energy is
+\[
+ \frac{a_I^2a_J^2}{a_I^2+a_J^2}\|P_eF_I\psi\|^2
+ =a_I^2\frac{\zeta_e^2}{1+\zeta_e^2}\|P_eF_I\psi\|^2.
+\]
+Thus, with \(\beta=\max_{\rm completion}
+\zeta_e^2/(1+\zeta_e^2)<1\),
+\[
+ \E(K_{\rm biased})\le
+ \frac{\beta(q_A+1)h}{1-c_2h}.
+ \tag{S7}\label{eq:biasedshared}
+\]
+All outer coefficients remain one. The packed idle and invalid-edge
+pieces are still mutually orthogonal, and the same support and
+component counts apply. Equation \eqref{eq:biasedshared} is the first,
+outgoing-only bound; it remains valid. A new incoming-edge estimate
+now improves the uniform worst-case bias ceiling.
+
+Fix an ideal \(J\) and consider only source completions \(e\) whose
+removal leaves an ideal \(J\setminus\{e\}\). Every such A completion
+commutes with every completed B query. Otherwise a completed B block
+would be an executed successor of that A completion, making removal
+illegal. Let \(x\) be the source energy of removable A queries,
+\(y\) that of the other completed A queries, and
+\(z=\bra\psi B\ket\psi\). Then \(x+y+z\le h\).
+The incoming A loss is at most \(x\). The incoming B loss is at most
+\((1+t)z+(1+1/t)q_Ay\), because none of its disturbing A neighbors
+belongs to the removable set. Taking \(t=q_A\), or using direct
+commutation when \(q_A=0\), proves
+\[
+ \sum_{I\to J\text{ completion}}
+       \|P_eF_I\psi\|^2\le(q_A+1)h.
+\]
+Nonremovable completed queries cannot be included in this sum.
+
+The scalar off-diagonal magnitude of an actual clock edge is
+\(t_{IJ}=\zeta_e/(1+\zeta_e^2)\le1/2\). Its completion energy is
+\(t_{IJ}a_Ia_J\|P_eF_I\psi\|^2\). Combining the incoming and outgoing
+bounds with \(2a_Ia_J\le a_I^2+a_J^2\) gives
+\[
+ \sum_{I\to J\text{ completion}}t_{IJ}a_Ia_J
+       \|P_eF_I\psi\|^2
+ \le\frac{(q_A+1)h}{2}\sum_Ia_I^2.
+\]
+Consequently, for every strictly positive finite event bias,
+\[
+ \boxed{\quad
+ \E(K_{\rm biased})\le
+ \frac{(q_A+1)h}{2(1-c_2h)}.
+ \quad}\tag{S8}\label{eq:biasindependent}
+\]
+The best of (S7) and (S8) has coefficient
+\(\min\{\beta,1/2\}\); when \(\beta<1/2\), the original bound is
+pointwise tighter. Uniformly over all positive biases, the density
+ceilings \(<3/10\), \(<9/35\), and
+\(<9/25\) in the source-class table apply uniformly to these biases.
+The actual source support averages also remain valid for the separately
+checked positive-bias versions of the same literal templates.
+
+This statement is about clock amplitude ratios and the displayed
+local projectors. It does not import a shrinking noise budget,
+anisotropic endpoint corrections, or a fault-filtration regime.
+Input-dependent biases also require a separately charged precision
+description if used constructively; a variational bound alone makes
+no finite-alphabet synthesis claim. The incoming-edge improvement
+received a separate independent reconstruction and exact controls.
+
+\audit{notes/shared_query_postselected_history.md;
+reviews/shared_query_postselected_history_adversarial_review.md;
+notes/query_block_barrier_compiler.md;
+notes/shared_history_available_completion_refinement.md;
+notes/two_layer_trial_norm_sharpening.md;
+notes/mixed_boundary_packed_format.md;
+reviews/query_block_barrier_and_refinements_independent_review.md;
+notes/biased_shared_history_ceiling.md;
+reviews/biased_shared_history_adversarial_review.md;
+notes/positive_bias_generated_support.md;
+reviews/positive_bias_support_coordinator_review.md;
+notes/incoming_completion_and_clock_ground_transform.md;
+reviews/incoming_clock_ground_transform_independent_review.md}
+
+\subsection{A globally zero-accepting quantum suffix is also covered}
+
+The suffix may be an arbitrary finite unitary circuit \(S\) on flags
+and auxiliary wires, with arbitrary intermediate coherence. It still
+accesses no source data and no unfinished query flag. Helpers pass to
+it only after their last query use, exact restoration, and retirement
+from further queries. On formal zero flag and auxiliary inputs, require
+only
+\[
+ n_wS\ket{0_{\rm flags}0_{\rm aux}}=0
+ \quad\text{for every tested output wire }w.
+ \tag{S9}
+\]
+Untested outputs may retain garbage. Individual gates need not fix the
+vacuum. Every output pin activates after its true last circuit use;
+this includes a completed query flag touched later by the suffix.
+
+For an executed suffix ideal \(J\), write
+\(S=S_{\rm remaining}S_J\) in an extending topological order.
+If wire \(w\)'s last event is in \(J\), the remaining gates omit
+\(w\), so they commute with \(n_w\). Unitarity and (S9) therefore
+imply \(n_wS_J\ket0=0\). This is a vector identity even when the
+other suffix registers are entangled.
+
+Executed suffix gates act trivially on every unfinished query flag.
+Their formal zero inputs on those flags can be replaced by the actual
+partial-query state without changing an executed operation. The
+suffix state factors from the source and partial queries, while its
+own registers may be entangled. Hence the work-vector norm, all
+noncompletion branch relations, active pin annihilation and the
+completion mismatch \(P_eF_I\psi\) remain exactly those already
+proved. Equations \eqref{eq:sharedratio} and
+\eqref{eq:biasindependent} therefore apply to this coherent suffix
+under the same total-energy and resource premises.
+
+The independent exact control includes noncommuting source projectors,
+a coherent circuit with rotations, CNOTs, controlled-S gates and
+uncomputation, an unfinished
+query, a completed flag rotated and restored, and untested garbage.
+It checks all 52 legal ideals, 104 edges and 118 active pins. Early
+pins, premature flag access and failure of zero acceptance give
+explicit negative controls. This establishes the larger suffix
+architecture; it does not provide new all-state lower soundness.
+\audit{notes/quantum_suffix_shared_history_extension.md;
+reviews/quantum_suffix_shared_history_independent_review.md}
+
+\subsection{Quantum access to source data after its last query gate}
+
+The data-free condition can be weakened further. A suffix gate may
+touch a data wire after that wire's last \emph{microscopic} source-query
+event, even if the query's completion marker has not occurred. It may
+touch a query flag only after completion, and a helper only after exact
+restoration and retirement from every future query. These orders must
+hold in the actual wire DAG, including the charged marker gates.
+
+Let \(D\) contain every initially arbitrary data wire, including any
+additional arbitrary input processed by the suffix. Let \(C\) contain
+initially clean flags, helpers, and suffix auxiliaries. Define
+\(V_0\phi=\phi_D\otimes\ket{0}_C\). The necessary zero-output premise
+is now the \emph{uniform operator identity}
+\[
+ n_w S V_0=0\qquad\text{for every tested suffix output }w.
+ \tag{S11}\label{eq:retired-uniform}
+\]
+It permits data-dependent untested garbage, and even a tested data
+output if the arbitrary input information is stored elsewhere.
+Passing only the original source ground vector is insufficient.
+Direct flag tests still wait for designated query completion, as well
+as the true last full-circuit use. Every initially clean wire used
+in the following incidence count has a charged initial pin.
+
+For an ideal \(I\), let \(J\) be its executed suffix events. Moving
+each such gate past \emph{later} query gates is valid by retirement;
+moving it past later completion projections is valid because it does
+not touch unfinished flags. This gives
+\[
+ v_I=S_JU_{\rm partial}(I)
+        \bigl(F_I\psi\otimes\ket0_C\bigr).
+ \tag{S12}
+\]
+No commutation with \(F_I\), a source projector, an already executed
+query prefix, or the whole unfinished query is used. The suffix can
+entangle retired data with registers already entangled with unfinished
+flags, so the earlier independent tensor-factor argument is unavailable.
+
+If \(T_I\subseteq C\) is the clean register set touched by \(S_J\),
+all those registers are zero in the query-only vector before applying
+\(S_J\). The other clean registers may have arbitrary joint states
+with the data. The suffix prefix acts identically on them. Once a
+tested suffix output \(w\in D\cup T_I\) has had its last event,
+the unexecuted suffix commutes
+with its pin. Equation \eqref{eq:retired-uniform} then implies
+\[
+ n_wS_J\bigl(\mathcal H_D\otimes\ket0_{T_I}
+                      \otimes\mathcal H_{C\setminus T_I}\bigr)=0.
+\]
+This follows by removing an unused fixed zero tensor factor from the
+zero operator and tensoring with the identity. It covers entangled
+unfinished-query registers, not only classical data values.
+An untouched directly tested query flag uses its completed zero-flag
+projection instead. Restored helpers and unused clean wires use their
+separate actual zero-state arguments; the displayed operator identity
+is not asserted on an arbitrary state of those untouched registers.
+
+Unitarity preserves \(\|v_I\|=\|F_I\psi\|\). At a completion edge
+the same left unitary \(S_J\) occurs on both endpoints and cancels
+from the squared mismatch. Noncompletion edges still have zero energy.
+Thus the outgoing and incoming estimates, including
+\eqref{eq:biasindependent}, extend with the same constants.
+
+The mass statement must also be retained. In the simple convention
+where \(D\) is exactly the source-support union, the separate queries
+give \(G_2\ge\sum_i s_i\ge |D|\), where \(G_2\) counts two-wire
+events. With \(n_C\) used clean wires, the dependency count is
+\(E=G+G_2-|D|-n_C\), and their charged initial pins supply at least
+\(n_C\) boundary atoms. Hence \(W\ge2G\). If additional arbitrary
+data wires are retained, the same conclusion requires the actual
+interaction-graph count: after pruning untested data-only components,
+each remaining component contains an initially clean wire, so
+\(G_2\ge n_D\). A data-only unitary component cannot have a tested
+output fixed to zero on its entire input space. All retained gates,
+wires, pins, and queries remain charged.
+
+The separate reviewer fixture has an actual tested data-output SWAP,
+entanglement with an unfinished query, and a suffix that finishes before
+that query's completion marker. Exact controls verify 15 ideals,
+18 edges, 44 pins and 64 full-basis query identities. Countercontrols
+show the failures of premature data access, premature pins, and a
+suffix accepted on one witness but not uniformly on data.
+
+\scope{This proves the zero-pin-energy extension, with the same
+small-total-energy premise and literal normalization. A nonzero
+affine baseline does not automatically extend: its boundary expectation
+may now depend on the data, so the scalar factorization in the next
+subsection needs a separate proof. No arbitrary channel, renewed query
+on a retired wire, or new all-state lower bound is inferred.}
+\audit{notes/retired_data_quantum_suffix_extension.md;
+reviews/retired_data_suffix_independent_review.md}
+
+\subsection{An affine baseline when the zero-input suffix has pin energy}
+
+A further conditional diagnostic allows a nonzero boundary potential.
+Let the actual legal restriction be the scalar biased clock edges
+plus clock-diagonal boundary atoms, and suppose their exact branch
+expectation factors as
+\[
+ \bra{v_I}B_{\rm boundary}(I)\ket{v_I}
+       =V(I)\|F_I\psi\|^2,\qquad V(I)\ge0.
+\]
+For the data-free coherent suffix this follows from the just-proved
+factorization, taking the expectation of the actual boundary atoms on
+its formal zero-input prefix. All actual pin packing must be included.
+A target atom \(C\operatorname{OR}B\) with an unannihilated interior
+pin can change the off-diagonal action and is not automatically covered.
+The ``pure interior'' row above is an \emph{input source} class, not
+an exemption from this target condition.
+
+Let \(L\) be the scalar legal-clock edge operator and put
+\(e_*=\E(L+\diag V)\). Connectedness and strictly negative
+off-diagonal entries give a positive real ground vector \(a_I\).
+For \(\Psi_a=\sum_Ia_I\ket I v_I\), the scalar eigenvector equation
+gives the exact ground-state-transform identity
+\[
+ \bra{\Psi_a}K\ket{\Psi_a}-e_*\|\Psi_a\|^2
+ =\sum_{I\to J}t_{IJ}a_Ia_J
+                   \|v_J-U_{IJ}v_I\|^2.
+\]
+Only completion edges survive. The same incoming/outgoing argument
+therefore yields
+\[
+ \boxed{\begin{aligned}
+ \E(K)&\le e_*+\frac{(q_A+1)h}{2(1-c_2h)},\\
+ \epsilon(K)-\frac{e_*}{W}
+ &\le\frac{(q_A+1)h}{2W(1-c_2h)}.
+ \end{aligned}}\tag{S10}
+\]
+
+The baseline is variational. A zero-energy source witness has an
+explicit history attaining \(e_*\), but other physical states might
+have lower energy. An exact two-time control makes this distinction
+concrete. Take
+\[
+ R=\frac15\begin{pmatrix}3&-4\\4&3\end{pmatrix},\qquad
+ T=\frac12\begin{pmatrix}I&-R^*\\-R&I\end{pmatrix},
+\]
+with input and output \(\ket1\)-pins at the corresponding clock
+vertices. The clean-input scalar boundary potential is \((0,16/25)\),
+so its scalar baseline is
+\[
+ e_*=\frac{41-\sqrt{881}}{50}>\frac15.
+\]
+The legal unitary history starting from
+\(x=(-2,1)/\sqrt5\), with \(Rx=(-2,-1)/\sqrt5\), has zero
+propagation energy and total pin energy \(1/5\). Hence the actual
+ground energy is at most \(1/5<e_*\). This control was contributed
+by the reviewer and independently reconstructed by the coordinator.
+
+A positive-completeness QMA witness is not assumed
+to have zero energy. If an application uses an honest upper threshold
+at least \(e_*/W\), the second inequality also bounds target energy
+above that threshold. A different honest encoding needs its own
+comparison. Computing \(e_*\) as a public reduction threshold may be
+intractable because the legal-ideal graph can be exponentially large.
+The perfectly zero-accepting case has \(V=0\) and \(e_*=0\), avoiding
+that extra computational obligation.
+\audit{notes/incoming_completion_and_clock_ground_transform.md;
+reviews/incoming_clock_ground_transform_independent_review.md;
+reviews/report_delta_shared_history_independent_review.md;
+reviews/affine_baseline_control_coordinator_reconstruction.md}

@@ -1,0 +1,262 @@
+\section{A fixed-width arbitrary-gate parent-gap bound}
+\label{sec:fixed-width-parent-gap}
+This section gives an elementary blocked-projector argument. The
+block width is fixed, but the circuit gates and the number of time
+slices need not be. The bound has a poor dependence on width and
+injectivity; it does not supply a QMA-hard constant-gap family.
+
+\begin{lemma}[Uniform mixing gives a well-conditioned block map]
+\label{lem:mps-block-gram}
+Let $d=2^b$ and let the Kraus matrices of slice $t$ be
+\[
+ A_t^p=\sqrt{\pi(p)}\,U_tP_p,
+ \qquad p\in\{I,X,Z,XZ\}^{b},
+\]
+where $U_t$ is any $d$-dimensional unitary and
+\[
+ \pi(p)=\prod_{j=1}^b\pi_1(p_j),\qquad
+ \pi_1(I)=\frac1{1+3\delta^2},\qquad
+ \pi_1(X)=\pi_1(Z)=\pi_1(XZ)=\frac{\delta^2}{1+3\delta^2},
+ \quad 0<\delta\le1.
+\]
+Define $\eta=(1-\delta^2)/(1+3\delta^2)$.
+For a block $[a,c]$ of $L$ consecutive slices, define its MPS
+boundary-to-physical map by
+\[
+ \Gamma_{[a,c]}\ket{\alpha,\beta}
+ =\sqrt d\sum_{p_a,\ldots,p_c}
+ (A_c^{p_c}\cdots A_a^{p_a})_{\beta,\alpha}
+ \ket{p_a,\ldots,p_c}.
+\]
+Its Gram operator is $d$ times the transpose of the Choi matrix of
+the block transfer channel, using input/output index ordering.
+Then
+\begin{equation}
+ \norm{\Gamma^\dagger\Gamma-I}\le d^2\eta^L.
+ \label{eq:uniform-block-gram}
+\end{equation}
+This estimate is uniform over all choices of the gates $U_t$.
+\end{lemma}
+\begin{proof}
+The transfer channel is
+$\mathcal E_t=\operatorname{Ad}_{U_t}\circ
+\mathcal D_\delta^{\otimes b}$, where the one-qubit Pauli channel
+fixes $I$ and multiplies $X,Y,Z$ by $\eta$.
+It preserves trace and the identity, and contracts every traceless
+operator in Hilbert--Schmidt norm by at most $\eta$.
+The product transfer channel therefore differs from
+$\mathcal D(X)=\Tr(X)I/d$ by at most $\eta^L$ in the
+Hilbert--Schmidt induced norm. Its superoperator matrix has
+Frobenius norm difference at most $d\eta^L$.
+Reshuffling into a Choi matrix preserves Frobenius norm, and operator
+norm is at most Frobenius norm. Since the Choi matrix of
+$\mathcal D$ is $I/d$, multiplying by $d$ proves
+\eqref{eq:uniform-block-gram}.
+\end{proof}
+
+\begin{lemma}[Blocked parent gap from near-isometric block maps]
+\label{lem:near-isometric-parent}
+Consider an MPS on consecutive blocks with injective block maps
+$\Gamma_j:\mathbb C^d\otimes\mathbb C^d\to\mathcal H_j$.
+Assume
+\[
+ \norm{\Gamma_j^\dagger\Gamma_j-I}\le\varepsilon<1/5
+ \quad\hbox{for every block }j.
+\]
+Include, optionally, a terminal physical register $\mathbb C^d$
+connected to the right virtual endpoint by a maximally entangled
+bond. Let $\Pi_j$ be the orthogonal projector onto the complement
+of the exact two-block MPS ground space, and include the analogous
+last-block/output projector when that boundary is present.
+Every physical block must meet at least one of these constraints.
+Then
+\begin{equation}
+ \operatorname{gap}\left(\sum_j\Pi_j\right)
+ \ge1-\frac{4\varepsilon}{1-\varepsilon}.
+ \label{eq:blocked-parent-gap}
+\end{equation}
+Here and below ``gap'' means the first positive eigenvalue, with
+the complete ground-space degeneracy retained.
+\end{lemma}
+\begin{proof}
+Write the polar decomposition
+$\Gamma_j=V_jF_j$, where $V_j$ is an isometry and
+$F_j=(\Gamma_j^\dagger\Gamma_j)^{1/2}$ has spectrum in
+$[\sqrt{1-\varepsilon},\sqrt{1+\varepsilon}]$.
+First restrict to the image of every $V_j$. In the virtual endpoint
+coordinates, the ideal ground constraint fixes the bond between
+the right endpoint of block $j$ and the left endpoint of block
+$j+1$ to a maximally entangled state. The corresponding ideal
+violation projectors $\Pi_j^0$ commute: distinct bonds act on
+disjoint virtual endpoint registers.
+
+The actual two-block allowed subspace is the image of the ideal
+allowed subspace under $F_j\otimes F_{j+1}$. This positive filter
+has spectrum in $[1-\varepsilon,1+\varepsilon]$. If $P^0$
+projects onto a subspace and $P^F$ projects onto its image under
+such a filter $F$, then
+\[
+ \norm{(I-P^0)P^F}\le
+ \frac{\norm{F-I}}{s_{\min}(F)}
+ \le\frac{\varepsilon}{1-\varepsilon}=:z.
+\]
+The two projectors have the same rank, so their operator-norm
+difference equals the largest subspace sine and obeys the same
+bound. Thus $\norm{\Pi_j-\Pi_j^0}\le z$.
+At a terminal output register the filter is $F_j\otimes I$,
+whose spectrum lies in the same enclosing interval; the same
+estimate applies.
+
+For two adjacent constraints, the ideal sum has first positive
+eigenvalue one. The actual sum differs from it in operator norm
+by at most $2z$. Its kernel has exactly the same dimension as the
+ideal kernel. To see this last point, apply the invertible product
+filter over the three participating blocks (or the two blocks and
+the output): it maps each ideal local kernel to the actual local
+kernel and therefore maps their intersection bijectively.
+Weyl's eigenvalue inequality now gives positive gap at least
+$1-2z$ for the adjacent pair. Consequently
+\[
+ \{\Pi_j,\Pi_{j+1}\}\ge
+ -2z(\Pi_j+\Pi_{j+1}).
+\]
+Nonadjacent constraints commute and have nonnegative product.
+For $H_B=\sum_j\Pi_j$, each summand occurs in at most two
+adjacent pairs, so
+\[
+ H_B^2\ge H_B-4zH_B=(1-4z)H_B.
+\]
+This proves the asserted positive-gap bound within the block images.
+
+Finally, each exact two-block allowed space lies inside both
+individual block images. Its projector therefore commutes with
+every block-image projector. Decompose the full physical Hilbert
+space into valid/invalid block-image sectors. A sector with an
+invalid block has an incident constraint equal to the identity,
+and hence energy at least one. Thus invalid-image sectors cannot
+lower the bound, and the full kernel has the intended MPS
+degeneracy.
+\end{proof}
+
+\begin{lemma}[A finite-window comparison for Bell-filter parents]
+\label{lem:finite-window-filter}
+Let a finite window contain $N$ filtered Bell pairs, with
+$\Phi=\bigotimes_{a=1}^N\Phi_{\delta,a}$ and
+$\delta I\le\Phi_{\delta,a}\le I$.
+Before filtering, suppose the gate penalties $Q_g$ are commuting
+orthogonal projectors and $H_0=\sum_gQ_g$ has positive gap at least
+one. For a gate incident on flag set $S_g$, use the ABN-normalized
+parent term
+\[
+ h_g=\delta^{2|S_g|}
+       \Phi_{S_g}^{-1}Q_g\Phi_{S_g}^{-1}.
+\]
+Then $H_W=\sum_gh_g$ has the same kernel as
+$\Phi^{-1}H_0\Phi^{-1}$ and
+\begin{equation}
+ H_W\ge\delta^{2N}(I-G_W),
+ \label{eq:finite-window-filter-gap}
+\end{equation}
+where $G_W$ is its full ground-space projector.
+In the circuit resource construction, the unfiltered gate cells
+are disjoint, so the hypothesis on $H_0$ holds. Unconstrained
+boundary halves account for the ground-space degeneracy.
+\end{lemma}
+\begin{proof}
+For each term,
+\[
+ \Phi h_g\Phi
+ =\delta^{2|S_g|}Q_g\otimes\Phi_{\overline S_g}^{2}
+ \ge\delta^{2N}Q_g.
+\]
+Thus
+$H_W\ge\delta^{2N}\Phi^{-1}H_0\Phi^{-1}$.
+The nonzero spectra of this congruence and
+$H_0^{1/2}\Phi^{-2}H_0^{1/2}$ agree. Since
+$\Phi^{-2}\ge I$, the latter is at least $H_0$ and has the same
+kernel, giving positive gap at least one. Both sides of the
+congruence comparison have kernel $\Phi\ker H_0$.
+This proves \eqref{eq:finite-window-filter-gap}.
+\end{proof}
+
+\begin{proposition}[Explicit fixed-width arbitrary-gate gap]
+\label{prop:fixed-width-arbitrary-gate}
+Consider the propagation-only Bell-filter parent of a width-$b$
+depth-$D$ unitary circuit, with unrestricted logical input and a
+physical final output. Pad time slices by identity gates so every
+wire has a flag in each slice, and use the local normalization in
+Lemma~\ref{lem:finite-window-filter}. Put $d=2^b$ and choose
+\[
+ \ell=\max\left\{1,
+ \left\lceil\frac{\log(10d^2)}{-\log\eta}\right\rceil
+ \right\},\qquad
+ \eta=\frac{1-\delta^2}{1+3\delta^2},
+\]
+with $\ell=1$ when $\eta=0$.
+Then
+\begin{equation}
+ \operatorname{gap}(H_{\rm prop})
+ \ge\frac5{18}\delta^{8b\ell}.
+ \label{eq:fixed-width-gap}
+\end{equation}
+The bound is independent of the circuit depth and of the choice of
+the unitary gates. It is uniform over the entire degenerate
+propagation ground space.
+\end{proposition}
+\begin{proof}
+The exact propagation ground isometry is
+\[
+ \ket\psi\longmapsto
+ \sum_{p_1,\ldots,p_D}\sqrt{\pi(p_1)\cdots\pi(p_D)}
+ \ket{p_1,\ldots,p_D}\otimes
+ U_DP_{p_D}\cdots U_1P_{p_1}\ket\psi.
+\]
+It has precisely the block maps of
+Lemma~\ref{lem:mps-block-gram}. Adjacent blocks concatenate through
+a normalized maximally entangled bond:
+\[
+ \Gamma_{[a,c]}=
+ (\Gamma_{[a,r]}\otimes\Gamma_{[r+1,c]})
+ (I\otimes\ket{\Phi_d}\otimes I).
+\]
+Contracting the final right endpoint with the physical output by
+the same normalized bond gives the displayed ground isometry.
+These block images satisfy every internal resource constraint.
+Invertible Bell filters preserve the dimension $d^2$ of each
+open-window kernel, and the block map is injective, so the images
+equal the exact window kernels. For the last block and output,
+the corresponding dimension is $d$.
+
+If $D<\ell$, apply the finite-window bound to the whole system;
+it is stronger than \eqref{eq:fixed-width-gap}.
+Otherwise partition the flags into consecutive blocks of lengths
+between $\ell$ and $2\ell-1$. Every block Gram operator has
+relative error at most $1/10$. The blocked parent, including its
+terminal output bond, therefore has positive gap at least $5/9$.
+
+The projector for two consecutive blocks is bounded by the
+original parent sum on their union, multiplied by
+$\delta^{-8b\ell}$, because that window contains at most
+$b(4\ell-2)$ filtered pairs. The last-block/output projector
+satisfies the same conservative bound. Every original gate term
+belongs to at most two such windows. Therefore
+\[
+ H_B\le2\delta^{-8b\ell}H_{\rm prop}.
+\]
+The blocked and original parents have the same exact global
+kernel: every window kernel equals the kernel of its original
+resource constraints, and the windows cover every original gate
+constraint. The invertible filter representation identifies the
+complete kernel with the unfiltered circuit resource space.
+Combining the blocked gap with this operator comparison proves
+\eqref{eq:fixed-width-gap}.
+\end{proof}
+
+The argument establishes a genuine positive gap at fixed width and
+fixed nonzero injectivity, including arbitrary entangling gates.
+It does not show that the final output retains a useful dependence
+on the input: the same transfer contraction can erase that
+information. Moreover, the explicit constant deteriorates rapidly
+with $b$. The construction therefore does not remove the need for
+a growing-width fault-tolerant computation, nor supply a
+width-independent all-state defect comparison for that regime.

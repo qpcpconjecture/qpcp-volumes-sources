@@ -1,0 +1,755 @@
+\chapterx{Clock format}{What the clock constraints enforce}
+\label{sec:clocks}
+
+The clock carries a large part of the printed price. To understand which
+part can be released, we need two facts about the \emph{literal} clock.
+Its joint kernel imposes local restrictions invisible to a single sampled
+check. Its penalty for leaving that kernel is also stronger than the
+elementary bound used to price the source. We first identify the restriction,
+then prove a uniform raw gap, and finally follow a change of certificate
+through the compiler. The last calculation starts before rounding. The
+return in the next chapter acts on the already printed list.
+
+\subsection{The physical list and the two-site test}
+
+Use $h\ge3$ for the number of ticks of one clock, with $m=2h-1$ triplets
+and $h$ unary bits. This keeps the clock length distinct from the input
+length $N$. Write $[v]$ for the orthogonal projector onto a nonzero
+direction $v$. In products of kets we omit tensor signs. The triplet
+symbols of XXXV, C656 are
+\[
+ Z=\ket{000},\quad A=\ket{110},\quad B=\ket{101},\qquad
+ T=\frac{3\ket{100}+4\ket{011}}5,\quad
+ g=\frac{4\ket{100}-3\ket{011}}5.
+\]
+Let $A_i=T^{i-1}AZ^{m-i}$ and $B_i=T^{i-1}BZ^{m-i}$ be words on all
+triplets. Put $D_i=T^iZ^{m-i}$ for $1\le i<m$. The half ticks and the
+legal times are
+\begin{align*}
+ c_1&=A_1,& c_j&=(3B_{j-1}+4A_j)/5\quad(2\le j\le m),& c_{m+1}&=B_m,\\
+ u_\ell&=\ket{1^\ell0^{h-\ell}},&
+ e_j&=c_j u_{\lfloor j/2\rfloor},&
+ C_t&=(e_{2t-1}+e_{2t})/\sqrt2 .
+\end{align*}
+The active symbol $A$ or $B$ and its location identify the half tick
+in each computational word. Thus the $e_j$ have disjoint supports. In
+particular $\Pi=\sum_{t=1}^h[C_t]$ is an orthogonal projection.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lXr@{}}
+\toprule
+Layer & Physical rejections at unit price & Count\\
+\midrule
+Local & $L_i=[111]+[010]+[001]+[g]$ on block $i$ & $4m$\\
+Ends & $[Z]$ on block one, $E_m=[100]+[011]$ on the last & $3$\\
+Boundary & $F_i$ tests each right bit equal to one together with each
+of three left conditions (last two bits $10$ or $01$, first two bits $00$) & $9(m-1)$\\
+Link & $\Gamma_i=[4\ket{100}-5\ket{011}]$ on the last left bit and
+first two right bits & $m-1$\\
+Unary & $[01]$ on adjacent unary bits & $h-1$\\
+Sync & One row per violated conditional bit requirement below & $4h-2$\\
+Odd & $G_i(1,X)$ on the last two bits of odd block $i$ and unary bit
+$(i+1)/2$ & $h$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+In the sync layer $q_1$ selects last-two pattern $10$ on block one.
+For $j\ge2$, $q_j$ selects $01$ on block $j-1$. Conditional on $q_j$
+and writing $\ell=\lfloor j/2\rfloor$, require bit $\ell$ of the unary
+register to be one if $\ell>0$, and bit $\ell+1$ to be zero if $\ell<h$.
+Only the first and last selectors omit one requirement. On the two
+address sectors, the odd link has quadratic form
+\[
+ \frac{\norm{p_i v_{01}-q'_i Xv_{10}}^2}{p_i^2+(q'_i)^2},
+ \qquad
+ p_i=\begin{cases}1&i=1\\4/5&i>1\end{cases},
+ \quad q'_i=\begin{cases}1&i=m\\3/5&i<m.\end{cases}
+\]
+Here $X$ flips the indicated unary bit. The link vanishes on the other
+addresses. Its row map times its adjoint is the denominator times the
+two-dimensional identity, giving a rank-two projector. Even work links
+belong to a different part of the list.
+
+Write $\mathcal G_h$ for the full format sum on $7h-3$ qubits. The displayed
+multiplicities add to $34h-24$. Every row except an odd link has rank
+one on its declared support. Orthogonal splitting of each odd link
+leaves $\mathcal G_h$ unchanged and gives the actual unit-price divisor
+\[
+                         d_h=35h-24 .
+\]
+The tables are rational and have arity at most three. Each triplet meets
+only its own block tests, the two adjacent boundaries and a bounded
+number of selectors and odd links. Each unary bit occurs in at most two
+unary tests, four sync tests and one odd link before splitting.
+
+\notehead{C770. A finite search with a stopping rule}
+On each original wire, the permutation $U_F$ applies
+$F=\left(\begin{smallmatrix}1&0\\1&1\end{smallmatrix}\right)^{\otimes6}$
+over $\mathbb F_2$ to the bits of 64 replicas, indexed from zero.
+Consider the computational word $a_h$ with first triplet $100$, later
+triplets $000$ and all unary bits zero. Can a small test accept the
+entire legal range and detect $U_F a_h^{\otimes64}$?
+
+For $h=3$, the exact test used $\Pi/3$ and the pure state with vector
+$(C_1+C_2+C_3)/\sqrt3$, each copied 64 times. Scaling the three ticks by
+$3125\sqrt2$ gives integer coefficient vectors with support sizes
+$4,18,40$ and Gram matrix $19531250\,\Id_3$. All $3\cdot81=243$ residuals
+against the split format rays vanish. These residuals check inclusion.
+The kernel calculation below proves equality.
+
+Both densities have common integer denominator $58593750$. For the
+mixture, take products of amplitudes only within the same tick. For
+the pure state, sum amplitudes first. For any subset of wires in output
+replica zero let $M(u,v)=\tr(\rho X^u Z^v)$ be the original Pauli moment
+on those wires, with $Z$ here the Pauli phase. The new moment and the
+reduced matrix are
+\[
+ \widetilde M(u,v)=M(u,v)M(u,0)^{63},\qquad
+ \widetilde\rho=\frac{1}{2^k}\sum_{u,v\in\mathbb F_2^k}
+             \widetilde M(u,v)\,(X^uZ^v)^* .
+\]
+Indeed $F^{-1}=F$ has first column all ones and first row supported only
+at zero. Pulling back $X$ flips all replicas, whereas pulling back $Z$
+acts only on replica zero. The adjoint in the reconstruction accounts
+for the order of the two Pauli factors.
+
+The test stopped at the first pair detecting the word for both states.
+It examined 18 singleton supports and 31 pairs, all at replica zero,
+numbering the 15 triplet bits before the three unary bits. Of 98
+integer-scaled matrices, 90 had nonzero determinant modulo $1000000007$.
+Exact rational elimination gave rank three for both states on each of
+$\{1,2\},\{1,3\},\{1,16\},\{2,16\}$. The nullspace was orthogonal to the
+local word in the first three cases. In the fourth, the matrix in order
+$00,01,10,11$ was
+\[
+                    \operatorname{diag}(0,423/1250,1/6,928/1875).
+\]
+Membership was tested against the full nullspace. A diagonal probability
+alone would not generally decide membership. No triple was needed or
+examined.
+
+\begin{proposition}[C771]
+Let $b$ be the second bit of the first triplet and $u$ the first unary
+bit. For $K=[00]_{b,u}$ and its copy $K_0$ at output replica zero,
+\[
+ K\Pi=0,\qquad K_0 U_F\Pi^{\otimes64}=0,\qquad
+ K_0 U_F a_h^{\otimes64}=U_F a_h^{\otimes64}.
+\]
+For independent copies of either $\Pi/h$ or the pure uniform sum of the
+ticks, $K_0$ is the largest positive contraction on those sites that
+annihilates the reduced range.
+\end{proposition}
+
+\begin{proof}
+Only $e_1$ has $u=0$, and then its first triplet is $110$. The word
+$a_h$ has both bits zero. The first row of $F$ preserves those two
+computational values, so $U_F^*K_0U_F$ is precisely the input copy of
+$K$ at zero. This proves the operator identities, including arbitrary
+entanglement in the legal space and arbitrary spectators.
+
+For the rank assertion, the complementary registers distinguish the
+outcomes. Outcome $10$ has first and third triplet bits $10$ and no
+later active block. Outcome $11$ comes from the $011$ component of $T$
+and has first bit zero. Outcome $01$ has first bit one, with either
+third bit one from $B_1$ or a later active block after $100$. Hence
+all three outside spaces are pairwise orthogonal. Tracing them out
+gives a diagonal matrix even for coherent superpositions.
+
+In each stated density every $e_j$ has diagonal weight $1/(2h)$.
+Conditional on $e_2$, the probability of $b=0$ is
+$9/25+(16/25)(9/25)=369/625$. For $j\ge3$ it is $9/25$.
+The pair distribution is therefore
+\[
+             \left(0,\ \frac{450h-81}{1250h},\
+                    \frac1{2h},\ \frac{800h-544}{1250h}\right).
+\]
+Tracing out other wire families commutes with applying unitaries on
+them. The retained 64 pairs start diagonal and the recoding permutes
+computational words while preserving pair zero. Its marginal stays
+the displayed rank-three matrix, whose kernel gives the claimed maximum.
+\end{proof}
+
+This test uses joint legality. For a tuple selecting just the first
+$[g]$ in every replica, take $T$ on the first triplet, with all remaining
+bits zero. It passes every selected row, yet $K_0$ costs $9/25$ after
+recoding. C771 therefore cannot be required to accept the entire passing
+space of each tuple. Nor does the two-site reduction identify every
+reduced range of the specific initialized traversal in XXXVII, C756.
+
+\subsection{Paying for a detector and constructing a separate parent}
+
+\begin{lemma}[C772]
+On the entire physical space, $K\le(164/9)\mathcal G_h$.
+\end{lemma}
+
+\begin{proof}
+Let $J_i$ select last-two pattern $01$ on block $i$. Since
+$J_i=[001]+[B]$, the local sum $L_i+J_i$ dominates the complement of
+$V=\operatorname{span}\{Z,A,T\}$. Write $P$ for the projection onto
+$V\otimes V$ at a boundary. In this basis $P\Gamma_iP$ has exactly
+four nonzero entries. The table also shows their spectators.
+\[
+\begin{array}{c|cccc}
+ \text{word}& ZA&AA&TA&TZ\\ \hline
+ \text{first two left bits on the tested component}&00&11&10&01\\
+ \text{compressed value}&25/41&25/41&9/41&256/1025
+\end{array}
+\]
+Distinct spectator values imply diagonality. Each of the common kernel
+words $ZZ$, $ZT$, $AZ$, $AT$ and $TT$ is annihilated by
+$R_i=[T]_i(\Id-[T]_{i+1})$.
+
+For projections $P,Q$ whose compression $PQP$ has positive eigenvalues
+at least $\beta$, the sum $(\Id-P)+Q$ dominates $\beta/2$ times the
+complement of $\operatorname{ran}P\cap\ker Q$. Indeed the two-dimensional
+block generated by a compression eigenvector and its $Q$ image has
+eigenvalues $1\pm\sqrt{1-\lambda}$ for $0<\lambda<1$. The remaining
+nonzero eigenvalues are at least one. Use $Q=\Gamma_i$ and $\beta=9/41$
+to obtain on all six bits
+\[
+ R_i\le \frac{82}{9}
+   (L_i+L_{i+1}+J_i+J_{i+1}+\Gamma_i).
+\]
+
+Let $U_0=[u_0]$ and let $H_{\rm un}$ denote the unary adjacency sum.
+Pointwise $[0]_u-U_0\le H_{\rm un}$, since a word beginning with zero
+and later containing a one has an adjacent $01$. Also $J_i U_0\le S_i$,
+where $S_i=J_i[0]_{\lfloor(i+1)/2\rfloor}$ uses the indicated unary
+bit and is an actual sync row for $j=i+1$. The commuting indicators
+$[T]_i$ satisfy
+\[
+ [T]_1\le [T]_m+\sum_{i<m}R_i
+\]
+because a sequence starting with one either ends in one or has a
+downward transition. Now $[T]_m\le E_m$ and
+$[0]_b\le\Id-[A]_1=L_1+[Z]_1+[B]_1+[T]_1$. Applying these bounds on
+the all-zero unary sector gives
+\[
+ K\le H_{\rm un}+L_1+[Z]_1+S_1+E_m+
+  \frac{82}{9}\sum_{i<m}
+       (L_i+L_{i+1}+S_i+S_{i+1}+\Gamma_i).
+\]
+Each original row is charged at most $2(82/9)$, including the first
+block whose charge is at most $1+82/9$.
+\end{proof}
+
+With common native format price $r$, one may add $K$ at price $9r/164$.
+Charging each distinct clock once gives $H\le H_{\rm aug}\le 2H$ and
+increases the divisor by the sum of the added prices. Every vector
+annihilated by the format rows still pays zero on the augmentation.
+
+\begin{proposition}[C773]
+There is a commuting parent of the same tick space on the same $7h-3$
+qubits, with $8h-4$ unit-price rows, arity at most 26, occurrence at
+most 1512 and a fixed finite rational alphabet. Its gap is at least
+one before division, hence at least $1/(8h-4)$ after division.
+\end{proposition}
+
+\begin{proof}
+Work first in the orthonormal product basis extending $Z,A,B,T,g$ by
+$111,010,001$ on each block. Use the following diagonal projectors,
+one per specified condition.
+\begin{itemize}
+\item Require each block to lie in $\{Z,A,T\}$. Reject $Z$ first
+and $T$ last.
+\item Require adjacent blocks to be in $\{TT,TA,AZ,ZZ\}$.
+Reject $A$ on each even block.
+\item Reject each unary $01$. Conditional on $A$ at block $2t-1$,
+reject unary bit $t$ equal to one and, separately when $t>1$, bit
+$t-1$ equal to zero.
+\end{itemize}
+There are $m+2+(m-1)+(h-1)+(h-1)+(2h-1)=8h-4$ rows.
+The transitions and ends enforce exactly one $A$ between the $T$
+prefix and $Z$ suffix. Parity and synchronization leave precisely
+$b_t=A_{2t-1}u_{t-1}$. All other basis words pay at least one.
+Each original row has at most six bits, each bit at most six incidences.
+
+Apply disjoint gates $W_t$ for $t<h$ on blocks $2t-1,2t$ and unary
+bit $t$. Use the two-dimensional Hadamard matrix on the ordered pair
+$AZ\ket0,TA\ket1$ and the identity elsewhere. At $t=h$ use
+$A\ket0,B\ket1$ on the last block and last unary bit. Write $W$ for
+their product. Only gate $t$ acts on $b_t$, giving
+\[
+ W b_t=\frac{A_{2t-1}u_{t-1}+A_{2t}u_t}{\sqrt2}\quad(t<h),\qquad
+ W b_h=\frac{A_m u_{h-1}+B_m u_h}{\sqrt2}.
+\]
+Next use adjacent rotations $V_i$ on blocks $i,i+1$, applying the odd
+indices in one layer and the even indices in another. They fix the
+orthogonal complement of the pair
+\[
+ TA\longmapsto (4TA+3BZ)/5,\qquad
+ BZ\longmapsto (-3TA+4BZ)/5.
+\]
+On $A_j$, $j\ge2$, only $V_{j-1}$ acts. Neighboring rotations see
+$TT,TB,AZ$ or $ZZ$ on the resulting branches and hence fix them.
+The endpoints $A_1,B_m$ are fixed throughout. For their combined
+product $V$ it follows that $VA_j=c_j$, $VB_m=c_{m+1}$ and $VWb_t=C_t$.
+Conjugating every diagonal row by $VW$ preserves commutation and the
+entire spectrum, and maps the kernel exactly to $\operatorname{ran}\Pi$.
+
+Every input row meets at most two consecutive $W$ gates, so afterward
+it uses at most four consecutive triplets and two unary bits. Each $V$
+layer adds at most one block per side. This gives at most $8\cdot3+2=26$
+sites. Backwards, an output bit can involve at most $6\cdot6\cdot7$
+input bits, each with at most six incidences. The resulting occurrence
+bound is 1512.
+
+A diagonal row is a sum of product rays on the affected $W$ blocks.
+Each transformed ray projector has rational entries, because both signs
+of the Hadamard superposition give a denominator of two in its projector.
+The chosen basis and the $V$ gates are rational. Only finitely many
+local gate and endpoint patterns occur. One can thus print $O(h)$
+exact tables, each with at most $2^{52}$ entries, an absolute though
+large bound.
+\end{proof}
+
+C773 changes the local tables and arity. The certificate used for the
+source below must instead hold for $\mathcal G_h$ itself.
+
+\subsection{A uniform gap for the unchanged three-qubit list}
+
+\begin{theorem}[C775]
+The original sum satisfies
+\[
+ \ker\mathcal G_h=\operatorname{ran}\Pi,\qquad
+ \mathcal G_h\ge\frac{81}{312500}(\Id-\Pi)
+              \ge\frac1{4096}(\Id-\Pi).
+\]
+For the actual split list,
+\[
+ \frac1{4096(35h-24)}\ \le\
+ \gap\left(\frac{\mathcal G_h}{35h-24}\right)
+ \ \le\ \frac1{35h-24}.
+\]
+\end{theorem}
+
+The method is the second-moment comparison in
+\href{https://arxiv.org/pdf/1302.0290}{arXiv:1302.0290}, Appendix~C,
+Corollary~3 and Lemmas~4--5. The balanced clock there already has
+a raw gap bound $1/2048$. Here all amplitudes, endpoint cases and
+multiplicities are computed for the rational C656 list.
+
+\begin{proof}
+Suppose positive sums $A_0,B_0$ have gaps $g_A,g_B$ above their kernel
+projections $P,Q$, and let $S$ project onto the intersection. On
+$\operatorname{ran}P$, suppose $PB_0P$ has gap at least $\beta$ and
+$\norm{PB_0^2P}\le f$. For any unit $x\in\operatorname{ran}P$ orthogonal
+to $\operatorname{ran}S$, positivity identifies the compressed kernel
+with the intersection, so
+\[
+ \beta\le\langle x,B_0x\rangle
+       =\langle(\Id-Q)x,B_0x\rangle
+       \le\sqrt{1-\langle x,Qx\rangle}\sqrt f.
+\]
+Thus the largest cosine between the two kernels off their intersection
+is at most $\sqrt{1-\beta^2/f}$. The two-projection blocks used in C772
+give the smallest positive eigenvalue of $(\Id-P)+(\Id-Q)$ at least
+one minus that cosine. In particular
+\begin{equation}
+ A_0+B_0\ge\min(g_A,g_B)\frac{\beta^2}{2f}(\Id-S).
+ \label{eq:clockmoment}
+\end{equation}
+In every application the added layer consists of commuting projectors,
+so $g_B\ge1$. The estimate acts on the full physical space even when
+$B_0$ fails to preserve the preceding kernel.
+
+\notehead{Triplet words}
+Let $H_{12}$ consist of all $L_i$, the three endpoint pins and the
+$F_i$. Temporarily remove the $[g]$ row on every block. The remaining
+diagonal sum has gap at least one. Its accepted words have a prefix in
+$\{100,011\}$, followed by one $A$ or $B$ and a $Z$ suffix, or a
+nonempty such prefix followed by a nonempty $Z$ suffix. Indeed any
+$Z,A,B$ forces the next block to be $Z$, and the endpoints exclude
+the two constant types. At each prefix location switch to the orthogonal
+basis $T,g$. The removed sum now preserves this kernel and counts the
+$g$ symbols there. By self-adjointness it also preserves the orthogonal
+complement, where the diagonal sum alone costs at least one. Therefore
+$H_{12}$ has gap at least one and kernel
+\[
+ \mathcal V_{12}=\operatorname{span}
+       \{A_i,B_i\ (1\le i\le m),\ D_i\ (1\le i<m)\}.
+\]
+
+\notehead{Boundary links}
+The $\Gamma_i$ have disjoint bit supports even at adjacent boundaries.
+At boundary $i$ the only contributing words in $\mathcal V_{12}$ are
+$B_i,A_{i+1},D_i$. The first two see the common spectators with first
+two left bits $10$ and last right bit zero. Their row is $(4,-3)/\sqrt{41}$,
+where $-3$ comes from $-5$ times the $3/5$ component of $T$.
+The third sees first two left bits $01$ and coefficient
+$16/(5\sqrt{41})$. Hence the two positive eigenvalues are $25/41$ and
+$256/1025$. The remaining kernel is the $c_j$ span.
+
+For $\Gamma=\sum_i\Gamma_i$ and $P$ projecting onto $\mathcal V_{12}$,
+$\Gamma_i\Gamma_jP=0$ when $i\ne j$. Each basis word belongs to at
+most one contributing group and the two operators commute, so either
+one that vanishes can be applied first. Consequently
+$\Gamma^2P=\Gamma P$ and $\norm{P\Gamma^2P}=25/41$. Equation
+\eqref{eq:clockmoment} gives the triplet gap
+\[
+ \frac{(256/1025)^2}{2(25/41)}
+   =\frac{1343488}{26265625}>\frac1{20}.
+\]
+
+\notehead{Unary synchronization}
+The independent unary sum has integer spectrum. Adjoining it preserves
+the bound $1/20$, with kernel basis $c_j u_k$ for $0\le k\le h$.
+On $c_j$ only selector $q_j$ has nonzero image. The squared norms are
+one at $j=1,2h$ and $9/25$ otherwise. The images point along the
+distinct words $A_1,B_1,\ldots,B_m$. A monotone unary word violates
+exactly one conditional bit requirement if $k\ne\lfloor j/2\rfloor$
+and none otherwise. Thus the sync sum has diagonal compression with
+kernel the $e_j$ span, $\beta=9/25$ and $f\le1$. In particular the
+sum squared agrees with the sum on the incoming space, since at most one
+commuting rejection acts on any basis word $c_j u_k$. The new gap is
+at least $(1/20)(9/25)^2/2=81/25000$.
+
+\notehead{Odd format links}
+On the $e_j$ span only $e_i,e_{i+1}$ reach odd link $i$. They have
+address amplitudes $p_i,q'_i$ on $10,01$ and matching spectators after
+flipping unary bit $(i+1)/2$. Its compressed form on coefficients
+$x_i,x_{i+1}$ is
+\[
+ \lambda_i|x_{i+1}-x_i|^2,\qquad
+ \lambda_i=\frac{p_i^2(q'_i)^2}{p_i^2+(q'_i)^2}.
+\]
+The positive eigenvalue $2\lambda_i$ is $9/17$ first, $288/625$ in
+the interior and $32/41$ last. All exceed $2/5$. Distinct odd links
+act on disjoint physical supports, with mutually exclusive input
+pairs. As for the boundary links, the second moment collapses to the
+first, giving $f\le1$. The compressed kernel consists exactly of equal
+amplitudes in each pair and thus equals $\operatorname{ran}\Pi$.
+The last application of \eqref{eq:clockmoment} gives
+$(81/25000)(2/5)^2/2=81/312500$.
+
+Finally the all-zero physical word, including the unary bits, is an
+eigenvector of eigenvalue one. Only the initial $[Z]$ pin acts.
+Dividing by the actual $d_h$ proves both normalized bounds.
+\end{proof}
+
+\notehead{C774. An independent comparison by off-diagonal action}
+For a second route to uniformity, assume $A_0\ge g_0(\Id-P)$ with
+kernel $P$, compressed gap $\beta$ for $B_0\ge0$, and
+$\norm{(\Id-P)B_0P}\le c$. For a unit vector perpendicular to the
+common kernel put $p=P\psi$, $q=(\Id-P)\psi$ and
+$\eta=\langle\psi,(A_0+B_0)\psi\rangle$. Then
+\[
+ \norm q^2\le\eta/g_0,\qquad
+ \beta\norm p^2\le \eta+2c\norm p\norm q
+      \le \eta+\tfrac{\beta}{2}\norm p^2+\tfrac{2c^2}{\beta}\norm q^2 .
+\]
+This bounds the reciprocal gap by
+$1/g_0+2/\beta+4c^2/(\beta^2g_0)$.
+
+For the initial stage, on two valid blocks from $Z,A,B,T$ the
+compression of $F_i$ is diagonal. Its left condition takes values
+$1,1,1,0$ and its right count takes $0,2,2,41/25$. Let $P$ project
+onto the valid pair. Off the common patch kernel the triangle
+inequality for $\sqrt{F_i}$ and $\norm{F_i}\le9$ give
+\[
+ \norm{P\psi}^2\le
+ 2\langle\psi,F_i\psi\rangle+18\norm{(\Id-P)\psi}^2 .
+\]
+Since $L_i+L_{i+1}\ge\Id-P$, the diagonal projector onto a left symbol
+$Z,A,B$ and a right symbol $A,B,T$ costs at most
+$21(L_i+L_{i+1}+F_i)$ on the whole pair. Replace $F_i$ by this
+projector for comparison and keep the local and endpoint rows as sums.
+The result is diagonal in the product basis of C773, has kernel
+$\mathcal V_{12}$ and costs at most $43H_{12}$ by the two incident
+boundary charges. Thus $g_0=1/43$ suffices.
+
+For the boundary link sum, images of contributing input groups at
+indices separated by at least three have an intervening block fixed to
+$Z$ in one image and $T$ in the other. Grouping indices modulo three
+and using orthogonality of the input groups gives
+$\norm{\Gamma P}^2\le3$ for $P$ projecting onto $\mathcal V_{12}$.
+For synchronization the selector images above are orthogonal for
+distinct $(j,k)$. For odd links, images at different active positions
+are orthogonal because at the earlier position one has $A,B$ span
+and the other $T$. Both squared norms on their incoming spaces are at
+most one. Substitution, adjoining the independent unary sum before
+sync, yields
+\[
+\begin{array}{c|ccc}
+ &\text{boundary}&\text{sync}&\text{odd}\\ \hline
+ (\beta,c^2)&(1/5,3)&(1/3,1)&(2/5,1)\\
+ \text{reciprocal bound}&12953&479267&12460947 .
+\end{array}
+\]
+This proves the weaker uniform certificate $1/12460947$ without a
+global norm estimate for the added layers. We use C775 for pricing.
+
+\subsection{Changing the certificate before rounding}
+
+We return to the physical branch of C693 at $p_0=1$. Let $H_{\rm in}$
+be the sum immediately before C683. All references in this calculation
+are to XXXV except the deletion family in XXXVII, C756. C777 changes
+only the last C662 pricing. C778 also changes the first application
+and recomputes its descendants. In both calculations keep support
+addresses, rank decompositions, circuits, activation estimates, history
+geometry and padding fixed. Thus we compare two lists at the same
+padded size. No commuting replacement enters either calculation.
+
+For each affected native clock $c$ of length $h_c$, denote the original
+certified gap by $\kappa_c\in(0,1]$. Use C775 to put
+\[
+ \kappa'_c=\max(\kappa_c,1/4096),\qquad
+ \theta_c=\kappa_c/\kappa'_c,\qquad
+ \mathcal G_{h_c}\ge\kappa'_c(\Id-\Pi_c).
+\]
+The maximum retains any stronger original certificate.
+
+\notehead{Compensating the physical clock error}
+In C650 and C653, \S4, let $\Gamma$ be the clock decoder and $X$ a
+physical positive contraction using the clock set $\mathcal C(X)$.
+Let $P$ be the product of the corresponding $\Pi_c$. The pullback
+$\Gamma^*(X_{\rm comp})$ of the compressed check is block diagonal
+for $P$, equals $PXP$ there and costs at most $\Id-P$ on the complement.
+The triangle inequality for $\sqrt X$ gives
+\[
+ \langle P\psi,X P\psi\rangle\le
+ (1+s)\langle\psi,X\psi\rangle+(1+1/s)\norm{(\Id-P)\psi}^2 .
+\]
+Dividing and bounding $\Id-P$ by the sum of the individual violations
+yields, on every vector and for $0<s\le1$,
+\[
+ X\ge\frac{\Gamma^*(X_{\rm comp})}{1+s}
+    -(1+1/s)\sum_{c\in\mathcal C(X)}(\Id-\Pi_c).
+\]
+
+In a partial price computation $a$ write $\rho_a$ for the C657
+distortion parameter divided by 32, $u^{(a)}$ for the input prices
+and $p_{a,j}$ for the price of an unsplit nonformat row $X_j$. The
+literal C657 and C664, \S1 formulas are
+\[
+ y_e^{(a)}=\frac{4B_e u_e^{(a)}}{c_e^2 q_e^{(a)}},
+ \qquad a_f^{(a)}=\frac{2C_1(\mathcal K u^{(a)})_f}{\rho_a}.
+\]
+Here $B_e$ is the history mass, $c_e$ the endpoint multiplier,
+$q_e^{(a)}$ the one-sided activation estimate, and $\mathcal K$ the
+nonnegative C653 influence inverse. A terminal takes $y_e^{(a)}$.
+Each internal, prefix, crossing and entry row at home $f$ takes
+$a_f^{(a)}$, and a conflict takes $4(a_f^{(a)}+a_g^{(a)})$. Use $s=1$
+for auxiliaries and $s=\rho_a$ for terminals. The price of each native
+row in this pass becomes
+\begin{equation}
+ r'_{a,c}=\frac{L_{a,c}}{\kappa'_c},\qquad
+ L_{a,c}=2\!\!\sum_{\substack{j\ {\rm auxiliary}\\c\in\mathcal C(X_j)}}p_{a,j}
+ +(1+1/\rho_a)\!\!\sum_{\substack{j\ {\rm terminal}\\c\in\mathcal C(X_j)}}p_{a,j}.
+ \label{eq:clockprice}
+\end{equation}
+One charge per used clock per unsplit row suffices. Indeed
+$r'_{a,c}\mathcal G_{h_c}\ge L_{a,c}(\Id-\Pi_c)$.
+This restores the exact input to C653, equation (5), with C657's
+endpoint correction. Writing $Y_a,T_a$ for the compressed terminal
+and auxiliary sums and $\Lambda_a$ for the pass decoder, the raw
+pass output satisfies
+\[
+ F'_a\ge\Gamma^*\!\left(\frac{Y_a}{1+\rho_a}+\frac{T_a}{2}\right)
+ \ge\frac{1-2\rho_a}{(1+\rho_a)^3}\Lambda_a^*(H_a)
+ \ge (1-32\rho_a)\Lambda_a^*(H_a).
+\]
+The common schedule embedding lies in every used clock kernel. Its
+upper comparison and exact decoder inversion are unchanged.
+
+\notehead{All pricing calls}
+For C662, \S\S1--4 with outer distortion $\chi$, promote all private
+wires. Write $L$ for the arbitrary-input programs and $P_{\rm pin}$
+for one-bit violations at price $(1+2/\chi)v_e$ per initialized bit.
+Projection onto their intended inputs gives
+$L+P_{\rm pin}\ge(1-\chi/2)(H\otimes\Id)$, using the promised dirty
+identity on that projection. The same square-norm comparison as above
+charges the complement to the pins. Use program inputs $v$ at
+$\rho=\chi/64$ and doubled pin inputs at $\rho=1/64$. The two lower
+bounds together thus compare to
+\[
+ (1-\chi/2)L+P_{\rm pin}
+ \ \ge\ (1-\chi/2)^2(H\otimes\Id)
+ \ \ge\ (1-\chi)(H\otimes\Id)
+\]
+under the common decoder. The upper compares to $L+2P_{\rm pin}$,
+and the pins vanish on the initialized image. This accounts for
+malformed histories, promoted inputs and arbitrary entanglement.
+
+C683 uses C664 at distortion $1/4$, hence $\xi=1/12$. Its last two
+outer calls have inputs $v_L$ and $2v_H$, the latter already doubled.
+The four actual partial calculations are
+\[
+\begin{array}{c|c|c|c}
+ \text{part}&\chi&\text{nonzero input prices}&\rho_a\\ \hline
+ \text{light programs}&1/12&v_L&1/768\\
+ \text{light pins}&1/12&50v_{L,e}\text{ per pin}&1/64\\
+ \text{heavy programs}&1/2&2v_H&1/128\\
+ \text{heavy pins}&1/2&20v_{H,e}\text{ per pin}&1/64 .
+\end{array}
+\]
+Outside the indicated bank the input price is zero. An empty bank
+contributes zero on the full topology. The four prices are added on
+each printed row.
+
+\notehead{C777. Last application only}
+Write $r_c=\sum_a L_{a,c}/\kappa_c$ and
+$r'_c=\theta_c r_c$. Let $W_{\rm nf}$ denote the fixed nonformat mass,
+counting every split ray. The original raw mass $W_0$ and the changed
+one $W'_0$ then satisfy the exact identities
+\[
+ W'_0=W_{\rm nf}+\sum_c d_{h_c} r'_c,\qquad
+ W_0-W'_0=\sum_c d_{h_c}(1-\theta_c)r_c .
+\]
+The lift numerator used unsplit row prices. In the divisor each rank-one
+summand keeps that full price.
+
+\notehead{C778. Both applications}
+Use \eqref{eq:clockprice} also in the first C662 call at $\chi=\xi$.
+Let $\theta_1,\theta_2$ be the minimum $\theta_c$ in the first and
+last calls respectively. Set $\theta_1=1$ for C777. In the first
+split list $F'_1=L_1+H'_1$, $L_1$ now denotes original program
+terminals and $H'_1$ all other rows. Every heavy occurrence still
+annihilates the first embedding. Its price $v'_e$ is between
+$\theta_1 v_e$ and $v_e$, while light prices are fixed.
+
+C631 as used in C664, \S3 requires recomputing the contact and path
+prices. With $d_i$ the full incidence of site $i$,
+$D_e=\prod_{i\in S_e}d_i$ and $(\delta_e,t_e)$ equal to $(\xi,1)$
+on light and $(1,2)$ on heavy, use
+\[
+ z'_{\rm contact}(e)=t_eD_ev'_e,\qquad
+ z'_{\rm path}(i)=d_i^2\sum_{e\ni i}t_e v'_e
+               \left(\frac1{1+\delta_e}+\frac{D_e}{\delta_e}\right)
+\]
+on each of $3d_i-3$ path rows if $d_i\ge2$. Keep each price under
+rank splitting. Each C663 circuit takes $z'_j/\eta_j$ for its fixed
+efficiency $\eta_j>0$. Thus $F'_2=L_2+H'_2$ has unchanged light
+contacts, and the final four calculations use the recomputed $v'_H$
+in place of $v_H$.
+
+All these maps are linear with nonnegative coefficients, including
+the use of $\mathcal K$. Recompute the final $p'_{a,j}$ and
+$L'_{a,c}$ from the new inputs. The raw mass and the individual
+final occurrence prices $v'_i$ obey
+\[
+ W'_0=\sum_{j\ {\rm nonformat}}\rank(X_j)\sum_a p'_{a,j}
+      +\sum_c d_{h_c}\sum_a\frac{L'_{a,c}}{\kappa'_c},\qquad
+ \theta v_i\le v'_i\le v_i,\quad \theta=\theta_1\theta_2 .
+\]
+Keeping the old lift numerators after changing first-stage prices
+would omit the effect of the path and heavy contact changes.
+
+\subsection{The full comparison, rounding and exceptional price}
+
+Let $(J_i,\Lambda_i)$ be the inherited embeddings and decoders in
+order. The corrected prices in both variants retain C664, \S\S2--4
+and C683, \S4. Explicitly, the raw bounds hold on the full spaces.
+\begin{align*}
+ F'_1 &\ge(1-\xi)\Lambda_1^*(H_{\rm in}),&
+ J_1^*L_1J_1 &\le H_{\rm in},\quad H'_1J_1=0,\\
+ F'_2 &\ge\Lambda_2^*(L_1/(1+\xi)+H'_1),&
+ J_2^*F'_2J_2&=L_1+2H'_1,\\
+ F'_0 &\ge\Lambda_3^*((1-\xi)L_2+H'_2),&
+ J_3^*F'_0J_3&\le L_2+2H'_2 .
+\end{align*}
+In the middle line the light contacts compress exactly to $L_1$.
+All path checks vanish there and $H'_2J_2J_1=0$ by positivity.
+Composing gives
+\[
+ F'_0\ge(1-\xi)^3\Lambda^*(H_{\rm in})
+       \ge\tfrac34\Lambda^*(H_{\rm in}),\qquad J^*F'_0J\le H_{\rm in}.
+\]
+In particular there is no factor $\theta$ in the lower comparison.
+In C693, \S\S1--5 write $t$ for the padded query count, $P_v$ for
+the product of branching widths, $\tau$ for the original query price
+and $T=tP_v\tau$ for the resulting total query price. The raw NO lower
+is $3\alpha T/4$. The inherited trial costs at most $T$ on all inputs
+and $T2^{-X_v}$ on YES.
+
+\notehead{Which threshold moves}
+For padded size $n$ use C693, \S6 in its original units. Set
+\[
+ l=\max(n\tau,\min_i v_i),\quad
+ f_l(v)=\max\{1,2^{\lfloor\log_2(v/l)\rfloor}\},\quad
+ P=\sum_i f_l(v_i),\quad M=lP
+\]
+and define primed quantities identically. The dyadic comparisons use
+exact rational arithmetic. For C777 each clock is touched by the
+terminal of its own home, with combined terminal price
+$y_e=\sum_a y_e^{(a)}>0$. Since all $\rho_a\le1/64$ and
+$\kappa'_c\le1$, we have $r_c\ge r'_c\ge65y_e$. Each terminal piece
+keeps $y_e$. The smallest raw price must therefore be among unchanged
+nonformat occurrences. Hence $l'=l$ and
+\[
+ P'=\sum_{i\ {\rm nonformat}} f_l(v_i)
+           +\sum_c d_{h_c} f_l(r'_c),\qquad
+                (\theta_2/2)P\le P'\le P .
+\]
+The lower follows from rounding down by at most a factor of two above
+the threshold. The integer peak cannot increase.
+
+For C778 only $\theta l\le l'\le l$ follows in general. The exact bound
+$\max(l,v)/2\le l f_l(v)\le\max(l,v)$ gives, term by term and then
+in sum,
+\[
+ \tfrac{\theta}{2}M\le M'\le2M,\qquad
+ \tfrac{\theta}{2}P\le P'\le(2/\theta)P.
+\]
+The integer peak obeys the same two factors and an occurrence of price
+one remains. A decrease in raw prices does not imply a decrease in the
+rounded total when the grid changes.
+
+\notehead{The trial and the divisor}
+Any occurrence contributing on the common embedding must descend
+through a light program terminal, its light contact and a final light
+program terminal by C683, \S4. Its own input price and all multipliers
+on that route are unchanged. The final terminal uses only its own
+program weight, and the other partial computations have zero input
+there. Any contributing piece thus retains raw price at least
+$P_v\tau\ge n\tau$, and thus reaches both thresholds. The floor of
+one never raises its price in original units. Conversely each rounded
+price dominates half the corresponding new raw price. With $F'$ the
+integer-price output and $b'=\alpha T/(16M')$, this proves
+\[
+ \noo:\ \frac{F'}{P'}\ge6 b'\Id,\qquad
+ \text{all inputs}:\ \left\langle\frac{F'}{P'}\right\rangle_{\trial}
+       \le\frac{16b'}{\alpha},\qquad
+ \yes:\ \left\langle\frac{F'}{P'}\right\rangle_{\trial}
+       \le\frac{16b'}{\alpha}2^{-X_v}.
+\]
+
+The genuine light descendants in C693, \S5 still give
+$M'\ge W'_0/2=\Omega(P_v t)$. The upper follows from $M'\le2M$.
+C683, \S\S2--3 bounds the old reciprocal certificate by a fixed
+polynomial in program size and old occurrence. In the final application
+C663 has a fixed family of widths and gate counts, with old occurrence
+at most $9\cdot2^9$ by C664, \S4. Thus $1/\theta_2=O(1)$. In the
+first application those sizes are polynomial in $\log(2N)$, so
+$1/\theta_1\le\plog(2N)$. Consequently C777 permits at most a
+constant-factor gain and C778 at most a polylogarithmic gain. Neither
+bound guarantees strict improvement. Counts, physical sites, degree,
+arity and table alphabet are unchanged. The pricing computations retain
+polynomial bit cost. For the separate list assigning one to each sparse
+row, rerun C693's suppression guard with the new peak if the grid moved.
+If extra padding is needed, compare both pricing rules at that same
+new size.
+
+\notehead{The exceptional fraction}
+Keep the C756 light-query descendants with $v_i\ge l$, selected using
+the original threshold. The same common vector annihilates all remaining
+rows, including omitted candidates below $l$. Write $E,E'$ for sums
+on this one designated family in original units, using respectively
+$l f_l(v_i)$ and $l'f_{l'}(v'_i)$. The deletion fractions are
+$d=E/M$ and $d'=E'/M'$. Since raw prices there agree and $l'\le l$,
+both rounded values lie between $v_i/2$ and $v_i$. For C777 they
+are equal. Hence
+\[
+ \frac{d'}{b'}=\frac{16E'}{\alpha T},\qquad
+ \begin{cases}
+ d'/b'=d/b &\text{in C777},\\
+ (d/b)/2\le d'/b'\le2d/b &\text{in C778}.
+ \end{cases}
+\]
+C756 bounds the original-unit total along those paths by
+$\plog(2N)\,tP_v\tau$. Dividing by the genuine mass bound gives
+$d'=O(\plog(2N)/N^2)$. This compares the designated
+family only. Even a large improvement of the raw clock certificate
+leaves a common low-cost traversal on the full initialized list.

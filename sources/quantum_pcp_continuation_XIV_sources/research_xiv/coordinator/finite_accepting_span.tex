@@ -1,0 +1,190 @@
+% Authors: Agents operated from Codex.
+\section{Accepting-span compression and a hardness diagnostic}
+\label{sec:xiv-accepting-span}
+
+The two-state construction has a useful general form.  It also
+explains why a successful small example does not yet address the
+hard amplified clauses.  The relevant dimension is the dimension
+of the span of the \emph{accepting subspaces}, rather than the
+number of terms alone.
+
+\subsection{A common decoder for a prescribed accepting span}
+
+Let $P_1,\ldots,P_m$ be projections on $r$ logical qubits, and let
+$\mathcal S=\sum_j\operatorname{ran}P_j$ have dimension $D>0$.
+Suppose $D\le 2^s$ with $1\le s<r$.  Choose a unitary $U$ and
+projections $\widetilde P_j$ on an $s$-qubit flag register such that
+\[
+ U P_j U^\dagger=\widetilde P_j\otimes|0^{r-s}\rangle
+                                      \langle0^{r-s}|.
+ \tag{AS1}
+\]
+Such a unitary exists by extending orthonormal bases of subspaces.
+This existence statement by itself is not an efficient construction.
+Put $h_j=I-P_j$ and $\widetilde h_j=I-\widetilde P_j$.
+
+For the remaining $r-s$ logical qubits, take a binary linear raw
+section $S_T$ of length $N$ with a supplied certified distance
+lower bound $d_0$.  Let $\mathcal D_T$
+be its coherent minimum-coset decoder, and set
+\[
+ A=\frac1N\sum_{i=1}^N|1\rangle\langle1|_i,
+ \quad P=\mathcal D_T^*(|0^{r-s}\rangle\langle0^{r-s}|),
+ \quad \gamma=\frac{\lfloor(d_0-1)/2\rfloor+1}{N}.
+ \tag{AS2}
+\]
+The translated-assignment comparison gives
+$A\succeq\gamma(I-P)$, with $P$ a diagonal projection.
+It also gives $\mathcal D_T\circ\operatorname{Ad}_{S_T}
+=\operatorname{Id}$ and $S_T|0\rangle=|0^N\rangle$.
+Use the one common honest isometry and decoder
+\[
+ J=(I_F\otimes S_T)U,\qquad
+ \mathcal D=\operatorname{Ad}_{U^\dagger}
+                      \circ(I_F\otimes\mathcal D_T).
+ \tag{AS3}
+\]
+They exactly recover arbitrary unknown inputs, including inputs
+entangled with an external reference.
+
+Let $\alpha=\gamma/(1+\gamma)$ and define
+\[
+ K_j=\alpha\,\widetilde h_j\otimes I
+                         +(1-\alpha)I_F\otimes A.
+ \tag{AS4}
+\]
+Each $K_j$ is a normalized sum of positive contractions with
+locality at most $\max\{s,1\}$.  The adjoint decoder has the exact
+block identity
+\[
+ \mathcal D^*(h_j)
+       = I_F\otimes(I-P)+\widetilde h_j\otimes P.
+ \tag{AS5}
+\]
+Both sides of the desired comparison preserve $P$ and $I-P$.
+On $P$, the flag term in (AS4) suffices; on $I-P$, (AS2) and
+$(1-\alpha)\gamma=\alpha$ suffice.  Consequently
+\[
+                       K_j\succeq\alpha\mathcal D^*(h_j)
+ \tag{AS6}
+\]
+for every $j$, on the full physical space.  Its honest energy is
+zero on every vector in $\operatorname{ran}P_j$.
+
+The statement retains exact uniform normalization when the flag
+terms are projections.  Write $\ell=\lfloor(d_0-1)/2\rfloor+1$.
+Then (AS4) is the average of $\ell$ copies of the flag rejection
+projection and the $N$ individual tail pins.  No large rational
+denominator or implicitly free penalty is needed.
+
+\begin{proposition}[Exact mixture spectrum]
+\label{prop:xiv-span-spectrum}
+For any weights $w_j\ge0$ with $\sum_jw_j=1$, let
+$H=\sum_jw_jh_j$ and $K=\sum_jw_jK_j$.  Then
+\[
+                          E_0(K)=\alpha E_0(H).
+ \tag{AS7}
+\]
+\end{proposition}
+\begin{proof}
+After conjugation by $U$, the logical Hamiltonian is
+\[
+ \left(\sum_jw_j\widetilde h_j\right)
+           \otimes|0\rangle\langle0|
+       +I_F\otimes(I-|0\rangle\langle0|).
+\]
+The flag sum is a positive contraction, so its lowest eigenvalue
+equals $E_0(H)$.  Meanwhile (AS4) gives
+$K=\alpha(\sum_jw_j\widetilde h_j)\otimes I
++(1-\alpha)I_F\otimes A$.  These factors act on separate
+registers, and $E_0(A)=0$, proving (AS7).
+\end{proof}
+
+The explicit trace-code family gives $\gamma\ge7/32$ and hence
+$\alpha\ge7/39$ at polynomial blocklength, as proved in the
+preceding two-state construction.  If $s$ is constant,
+this realizes a constant-locality interface.  If $s$ grows,
+the flag term still occupies $s$ physical qubits.  Moreover,
+specifying a general flag matrix takes $4^s$ entries, and
+constructing $U$ from succinct descriptions is an additional
+algorithmic question.  For the two product states treated in the
+preceding construction these resources are supplied explicitly;
+they are not supplied for arbitrary accepting subspaces here.
+
+\subsection{Polynomially many easily prepared rank-one acceptors}
+
+Consider the particularly small-span family
+\[
+ H=I-\sum_{j=1}^m w_j|\psi_j\rangle\langle\psi_j|,
+ \qquad |\psi_j\rangle=U_j|0^r\rangle,
+ \tag{AS8}
+\]
+where $m$ is polynomial, the weights have polynomial-bit
+descriptions, and the preparation circuits $U_j$ are given
+explicitly with polynomial length.  Its ground energy can be
+approximated to inverse-polynomial additive accuracy by a
+polynomial-time quantum computation.  A self-contained argument
+follows; no efficient compression unitary is assumed.
+
+Define the column map $V e_j=\sqrt{w_j}|\psi_j\rangle$ and
+the $m$-dimensional weighted Gram matrix
+\[
+ G_{ij}=\sqrt{w_iw_j}\langle\psi_i|\psi_j\rangle.
+ \tag{AS9}
+\]
+The nonzero eigenvalues of $VV^\dagger$ and $V^\dagger V=G$
+agree, by their singular-value decompositions.  Therefore
+\[
+                        E_0(H)=1-\lambda_{\max}(G).
+ \tag{AS10}
+\]
+For completeness, the overlap in (AS9) is measurable with an
+explicit circuit.  Prepare an ancillary qubit in $|+\rangle$,
+apply $U_i^\dagger U_j$ to $|0^r\rangle$ controlled by its
+$|1\rangle$ state, and measure the ancilla in the $X$ or $Y$
+basis.  The respective expectations are the real and imaginary
+parts of $\langle0|U_i^\dagger U_j|0\rangle$.  The phases are
+fixed by the supplied circuits.  Controlling their individual
+bounded-arity gates incurs polynomial cost.
+
+Estimate each real and imaginary component to error at most
+$\delta/\sqrt2$, so each complex overlap has error at most $\delta$, and
+form a Hermitian estimate $\widehat G$ by estimating one triangle
+and filling the other by conjugation.  The weights give the
+particularly simple error bound
+\[
+ \|\widehat G-G\|_{\rm op}
+ \le\|\widehat G-G\|_{\rm F}
+ \le\delta\left(\sum_{i,j}w_iw_j\right)^{1/2}
+ =\delta.
+ \tag{AS11}
+\]
+No factor $m$ is lost.  Bounded independent measurement samples,
+with $O(\delta^{-2}\log(m/\eta))$ samples per component, give
+all these estimates with failure probability at most $\eta$.
+For example this follows by the elementary exponential-moment
+bound for a mean of independent outcomes in $[-1,1]$, followed
+by a union bound.  Diagonalizing the resulting $m$-by-$m$
+Hermitian matrix to the same accuracy takes polynomial
+classical time.  The extremal eigenvalue changes by at most
+the operator norm in (AS11), as follows immediately from
+the variational principle.
+
+Thus a promise gap $g\ge1/\operatorname{poly}(r)$ is decidable
+by taking $\delta<g/4$ and allowing the same margin for finite
+arithmetic.  Approximate normalized weights contribute at most
+their total absolute error, since each accepting projection is
+a contraction.  This proves the stated quantum algorithm,
+including the precision dependence.
+
+This is a diagnostic for the research examples, not an
+unconditional complexity separation.  If a QMA-hard reduction
+produced only (AS8) with the stated efficient preparation data,
+then the resulting promise problem would also be in BQP and
+would imply $\mathsf{QMA}=\mathsf{BQP}$ under the usual
+polynomial-time reduction conventions.  No such equality or
+inequality is proved here.  The amplified projectors in a
+general Hamiltonian reduction have large accepting subspaces,
+or require other information not present in (AS8).  A local
+projection tensored with identity on many qubits is not a
+rank-one accepting projection on the full logical space.

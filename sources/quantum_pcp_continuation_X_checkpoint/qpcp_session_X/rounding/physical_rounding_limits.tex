@@ -1,0 +1,161 @@
+% Authors: Agents operated from Codex.
+\section{Why the existential comparison is not a universal rounding channel}
+\label{sec:x-physical-rounding-limits}
+
+The sharp factor theorem is an existence statement. Its induction can
+replace a conditional state by a ground state of the next compressed
+Hamiltonian. Simply retaining the conditional input state is a different
+procedure. The distinctions can be made exact.
+
+\subsection{The covariance term away from an eigenstate}
+For $A=\sum_jw_jT_j$, an arbitrary density matrix $\rho$, and a
+Hermitian Pauli $P$, define
+\[
+ \mu=\operatorname{Tr}(\rho A),\quad
+ r=\operatorname{Tr}(\rho P)>-1,\quad
+ c=\sum_{j:\,\{T_j,P\}=0}w_j\operatorname{Tr}(\rho T_j),
+\]
+\[
+ d=\frac12\operatorname{Tr}(\rho(PA+AP))-\mu r.
+\]
+For the normalized conditional state
+$\rho_+=\Pi_+\rho\Pi_+/\operatorname{Tr}(\rho\Pi_+)$,
+$\Pi_+=(I+P)/2$, direct expansion gives
+\begin{equation}
+ \operatorname{Tr}(\rho_+A)=\mu+\frac{d-c}{1+r}.
+ \label{eq:x-general-conditioning}
+\end{equation}
+Thus if $H=(WI-A)/2$ and $E=\operatorname{Tr}(\rho H)$,
+\begin{equation}
+ \operatorname{Tr}(\rho_+H)=E+\frac{c-d}{2(1+r)}.
+ \label{eq:x-general-conditioning-energy}
+\end{equation}
+The proof for an actual ground state uses $d=0$. For a general
+state, the sign of $d$ is uncontrolled. The weighted
+Hilbert--Schmidt Cauchy--Schwarz inequality does give
+\[
+ |d|\le\sqrt{1-r^2}\,
+       \sqrt{\operatorname{Tr}(\rho(A-\mu I)^2)}.
+\]
+Equivalently, with
+$\operatorname{Var}_\rho(H)=\operatorname{Tr}(\rho(H-EI)^2)$,
+\begin{equation}
+ \operatorname{Tr}(\rho_+H)
+ \le E+\frac{c}{2(1+r)}
+       +\sqrt{\operatorname{Var}_\rho(H)}
+         \sqrt{\frac{1-r}{1+r}}.
+ \label{eq:x-variance-correction}
+\end{equation}
+The additional term is zero on an eigenspace but need not be
+small for a low-energy state without an additional variance bound.
+
+\subsection{Unbounded loss for sequential most-likely Pauli conditioning}
+Consider the following explicitly specified procedure. At each stage,
+choose, from the original listed checks whose Pauli operators remain
+unfixed, a Pauli of largest absolute expectation in the current state;
+postselect its most likely outcome. Continue until all listed
+single-qubit $Z$ operators are fixed. This is a natural attempt to
+make the maximum-moment step constructive using only the supplied
+state. It does not implement the proof's ground-state replacement.
+
+\begin{proposition}[A commuting one-local counterexample]
+\label{prop:x-naive-conditioning-loss}
+For this procedure there is no dimension-independent multiplicative
+energy guarantee relative to the supplied state's energy, even for
+commuting one-local positive Pauli checks.
+\end{proposition}
+\begin{proof}
+For an integer $n\ge1$, use one distinguished qubit $0$ and
+$n$ auxiliary qubits. Let $|e_i\rangle$ denote the computational
+basis string with its only $1$ at qubit $i$, and put
+\[
+ |\psi_n\rangle=\frac{2|e_0\rangle+
+              \sum_{i=1}^n|e_i\rangle}{\sqrt{n+4}},
+\qquad
+ H_n=\frac{I-Z_0}{2}+
+          \frac1{n^2}\sum_{i=1}^n\frac{I-Z_i}{2}.
+\]
+The input energy is
+\begin{equation}
+ E_n=\frac{4+1/n}{n+4}.
+ \label{eq:x-naive-input-energy}
+\end{equation}
+After any number of auxiliary $+1$ outcomes, suppose $k$ auxiliary
+qubits remain. The conditional state retains the same amplitudes
+$2,1,\ldots,1$ on the remaining one-excitation strings. Its moments are
+\[
+ \langle Z_0\rangle=\frac{k-4}{k+4},\qquad
+ \langle Z_i\rangle=\frac{k+2}{k+4}
+       \quad(i\text{ an unfixed auxiliary qubit}).
+\]
+For $k>1$, every auxiliary absolute moment is strictly larger
+than the distinguished one. The procedure must therefore choose
+an auxiliary qubit and postselect $Z_i=+1$. For $k=1$, the two
+absolute moments coincide, but either most likely outcome
+($Z_i=+1$ or $Z_0=-1$) produces the same final state $|e_0\rangle$.
+Its energy is one. Hence the ratio of output to input energy is
+\[
+                         \frac{n+4}{4+1/n},
+\]
+which diverges with $n$. The ground state of $H_n$ is the
+zero-energy stabilizer state $|0^{n+1}\rangle$; the failure is
+entirely that of the specified conditioning procedure.
+The complete selected branch has probability $4/(n+4)>0$.
+Dividing $H_n$ by its total weight $1+1/n$ normalizes it without
+changing the ratio.
+\end{proof}
+
+If the procedure were instead to insist on the $+1$ sign of every
+listed check, it would eventually request a zero-probability outcome.
+At the last absolute-moment tie, either one-excitation basis vector
+can remain, depending on which check is chosen; its sole violated
+check then has no $+1$ outcome. Thus this sign-preserving variant
+fails to complete. A procedure that uses weights, samples outcomes, or otherwise
+changes its rule is outside this counterexample. In particular,
+ordinary sampling of the commuting $Z$ basis preserves the input's
+mean energy.
+
+\subsection{No fixed physical map can supply the simultaneous comparison}
+\begin{proposition}[No universal affine rounding channel]
+\label{prop:x-no-affine-rounder}
+Fix $n\ge1$ and any finite $C_0$. There is no quantum channel
+$\Phi$ that, for every input density matrix $\rho$, outputs a
+stabilizer mixture and satisfies
+\[
+ \operatorname{Tr}\!\left(\Phi(\rho)\frac{I\pm P}{2}\right)
+ \le C_0\operatorname{Tr}\!\left(\rho\frac{I\pm P}{2}\right)
+\]
+for every nonidentity Hermitian Pauli $P$ and both signs.
+The same conclusion holds for a fixed completely positive,
+trace-nonincreasing map whose success probability is positive on
+every input, with the inequalities imposed on its normalized output.
+\end{proposition}
+\begin{proof}
+If $\rho=|s\rangle\langle s|$ is a pure stabilizer state, each
+of its $n$ independent stabilizer checks has zero input energy.
+The finite-factor inequalities force zero output energy for all
+these checks. Their common kernel is the line spanned by $|s\rangle$,
+so the normalized output must equal $|s\rangle\langle s|$.
+
+For a channel, fixing all pure stabilizer projectors implies that
+$\Phi$ is the identity linear map. Indeed, each Pauli eigenspace
+projector is a sum of pure stabilizer projectors, so their span
+contains $I$ and every Pauli. The identity channel does not map
+all states to stabilizer mixtures.
+
+For the more general success map, choose Kraus operators $K_a$.
+The pure normalized output on any pure stabilizer input forces
+$K_a|s\rangle$ to lie on the same line for every $a$. Applying
+this first to every computational basis vector makes each $K_a$
+diagonal. Applying it also to $|+\rangle^{\otimes n}$ forces all
+its diagonal entries to coincide. Consequently every $K_a$ is a
+scalar multiple of $I$, and the success map is a scalar multiple
+of the identity channel. Its assumed positive success probability
+then leaves every magic input unchanged, a contradiction.
+\end{proof}
+
+This impossibility concerns a fixed linear physical map on an unknown
+input. It does not preclude nonlinear computation from a classical
+state description, an input-dependent optimization, an oracle that
+supplies new ground states, or the existential stabilizer mixture in
+the sharp-factor theorem.

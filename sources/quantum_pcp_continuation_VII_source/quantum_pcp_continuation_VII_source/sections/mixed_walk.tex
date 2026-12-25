@@ -1,0 +1,101 @@
+\section{Separate-copy amplification by an expander walk}
+\label{sec:mixed-color-walk}
+
+This section records an elementary positive-operator expander-walk estimate and its precise Hamiltonian consequences. It does not give fixed-locality quantum PCP composition. Operator-valued expander-walk amplification has established antecedents, notably Jeronimo--Mittal--Roy--Wigderson~\cite{JMRW}; the point here is the particularly simple bound available for positive accepting operators on separate witness copies. No priority claim is made.
+
+\begin{theorem}[Positive-operator walk estimate]
+\label{thm:positive-walk}
+Let $T$ be the transition matrix of an undirected regular multigraph on $[m]$, with uniform stationary vector $u=m^{-1/2}(1,\ldots,1)$ and
+\[\|T-|u\rangle\langle u|\|\le\lambda<1.\]
+For $j=1,\ldots,t$, let $A_i^{(j)}$ be positive contractions on a common Hilbert space $\mathcal H$, satisfying
+\[m^{-1}\sum_{i=1}^m A_i^{(j)}\le(1-b_j)I,\qquad 0\le b_j\le1.\]
+The ordered walk average need not be Hermitian. Nevertheless,
+\begin{equation}
+ \left\|\mathbb E_{(i_1,\ldots,i_t)\sim T}
+ A_{i_t}^{(t)}\cdots A_{i_1}^{(1)}\right\|
+ \le \sqrt{(1-b_1)(1-b_t)}\,
+ \sqrt{s_1s_t}\prod_{j=2}^{t-1}s_j,
+ \quad s_j=1-(1-\lambda)b_j,
+ \label{eq:inhomogeneous-walk}
+\end{equation}
+for $t\ge2$. In particular, if every $b_j=b$, the right side is
+\begin{equation}
+ (1-b)\bigl[1-(1-\lambda)b\bigr]^{t-1}.
+ \label{eq:homogeneous-walk}
+\end{equation}
+For $t=1$ the bound is $1-b_1$.
+\end{theorem}
+\begin{proof}
+Work on $\mathbb C^m\otimes\mathcal H$ and set
+\[J=|u\rangle\langle u|\otimes I,
+ \qquad M_j=\sum_i|i\rangle\langle i|\otimes A_i^{(j)}.
+\]
+Then $0\le M_j\le I$ and $JM_jJ\le(1-b_j)J$. The assumed absolute spectral bound, including possible negative eigenvalues of $T$, gives
+\[|T|\otimes I\le\lambda I+(1-\lambda)J.\]
+Consequently
+\begin{align*}
+ \bigl\|(|T|^{1/2}\otimes I)M_j^{1/2}\bigr\|^2
+ &\le\lambda+(1-\lambda)
+       \|M_j^{1/2}JM_j^{1/2}\|\\
+ &=\lambda+(1-\lambda)\|JM_jJ\|
+ \le s_j.
+\end{align*}
+Writing $T=|T|^{1/2}\operatorname{sgn}(T)|T|^{1/2}$, with the sign operator of norm at most one, proves
+\[\|M_{j+1}^{1/2}(T\otimes I)M_j^{1/2}\|
+ \le\sqrt{s_{j+1}s_j}.
+\]
+The exterior factors satisfy $\|JM_j^{1/2}\|\le\sqrt{1-b_j}$. Expanding matrix entries of $T$ identifies the ordered walk average with the uniform-index compression of
+\[M_t(T\otimes I)M_{t-1}\cdots(T\otimes I)M_1.
+\]
+Factor each $M_j$ into two square roots and apply the preceding bridge and endpoint bounds. Multiplying the $t-1$ bridge factors gives \eqref{eq:inhomogeneous-walk}.
+\end{proof}
+
+\begin{corollary}[Mixed-check tensor amplification]
+\label{cor:mixed-tensor}
+Let $H=m^{-1}\sum_i h_i$ act on $n$ qudits, where each $h_i$ is a positive contraction on at most $k$ sites. Put $a=e(H)=\lambda_{\min}(H)$, and let $T$ be as in Theorem~\ref{thm:positive-walk}, with regular degree $d$. Define, on $t$ separate copies of the system,
+\begin{equation}
+ H_T^{[t]}=\mathbb E_{(i_1,\ldots,i_t)\sim T}
+ \left[I-\bigotimes_{j=1}^t(I-h_{i_j})\right].
+ \label{eq:mixed-tensor-construction}
+\end{equation}
+Then
+\begin{equation}
+ 1-(1-a)\bigl[1-(1-\lambda)a\bigr]^{t-1}
+ \le e(H_T^{[t]})\le ta.
+ \label{eq:mixed-tensor-gap}
+\end{equation}
+The upper bound may be replaced by $\min(1,ta)$.
+Every output term is a positive contraction of locality at most $kt$, and is a projector if all $h_i$ are projectors. The number of qudits is $nt$, and the number of multiset terms is exactly $md^{t-1}$ when a walk is represented by its initial vertex and $t-1$ labeled outgoing edges. If every original site belongs to at most $\Delta$ terms, each copied site belongs to at most $\Delta d^{t-1}$ output terms. These counts allow loops and parallel edges.
+\end{corollary}
+\begin{proof}
+For each position $j$, take $A_i^{(j)}=(I-h_i)$ on copy $j$ and identity on all other copies. Their uniform average has norm $1-a$. Operators at different positions commute, so the ordered walk average in Theorem~\ref{thm:positive-walk} is exactly the positive acceptance operator $I-H_T^{[t]}$. This proves the lower bound for arbitrary, possibly entangled witnesses on the $t$ copies.
+
+For completeness, use a ground state $\psi$ of $H$ on every copy. For any fixed walk, its acceptance probability is the product of the individual accepting probabilities. The scalar union bound and the stationary uniform marginal at each walk position give rejection at most $ta$. Projectivity, locality, and the term count follow directly from \eqref{eq:mixed-tensor-construction}. For a fixed position and a fixed vertex, regularity supplies exactly $d^{t-1}$ labeled walks through that vertex. Summing over the at most $\Delta$ original terms containing a site proves the degree bound.
+\end{proof}
+
+\paragraph{Promise parameters and iteration.}
+For a YES/NO input promise $e(H)\le a_0$ or $e(H)\ge b_0$, the output thresholds are
+\[a_1=\min(1,ta_0),\qquad
+ b_1=f_t(b_0),\qquad
+ f_t(b)=1-(1-b)[1-(1-\lambda)b]^{t-1}.
+\]
+The function is increasing, has $f_t'(0)=1+(1-\lambda)(t-1)$, and obeys
+\[f_t(b)\ge1-e^{-q_tb},\qquad q_t=1+(1-\lambda)(t-1).
+\]
+In particular, for $q_tb\le1$, it gives multiplicative soundness gain at least $(1-e^{-1})q_t$. Choosing fixed $t$ with this factor greater than one allows amplification of inverse-polynomial soundness to a constant in $L=O(\log n)$ iterations, provided the original completeness error is small enough to absorb the factor $t^L$. Perfect completeness is preserved; no perfect-completeness assumption is needed for the stated recurrence.
+
+The construction itself requires no commuting-color promise and can be reapplied to its own output. With fixed $t,d,\lambda$, its exact upper-bound recurrences are
+\[n_L=nt^L,\quad k_L\le kt^L,\quad
+ m_L=md^{(t-1)L},\quad \Delta_L\le\Delta d^{(t-1)L}.
+\]
+These quantities are polynomial for $L=O(\log n)$, but the locality is then polynomial rather than constant. Moreover, a dense matrix for a term acting on $k_L$ fixed-dimensional sites has exponential size in $k_L$. Each iterated accepting term does have a succinct description as a tensor product of original accepting terms, because $I-h'_{\rm walk}=\bigotimes_j(I-h_{i_j})$. The polynomial combinatorial description is therefore a tensor-description statement, not a polynomial-size explicit-matrix reduction at growing locality. For one fixed amplification step all local matrices have constant size when the initial locality is constant.
+
+\paragraph{Comparison with the primary literature.}
+Jeronimo--Mittal--Roy--Wigderson~\cite{JMRW}, Theorem~3.6, bounds the norm of a length-$(t-1)$ walk average of products of arbitrary contractions with mean norm at most $1-b$ by
+\[[1-(1-\lambda)^2b]^{\lfloor(t-1)/2\rfloor}.
+\]
+It already implies mixed-check tensor amplification: on $t$ registers take $f(i)=C[(I-h_i)\otimes I^{\otimes(t-1)}]$, where $C$ cyclically shifts the registers. The mean of $f(i)$ has norm $1-b$, and a product of $t$ such operators is precisely the tensor acceptance with a fixed ordering of its registers, since $C^t=I$. Thus the existence of linear-in-$t$ small-gap gain in this mixed-check construction is an immediate specialization of established operator amplification. Theorem~\ref{thm:positive-walk} records a sharper direct estimate using positivity and position-dependent operators.
+
+Bergamaschi--Metger--Vidick--Zhang~\cite{BMVZ}, Definitions~1.8--1.9, chooses one commuting color for an entire walk and preserves that layered structure. The mixed-check construction above instead expands over all checks. Their Definition~3.1 explicitly uses $2t$ separate $n$-qubit registers for the $2t$-fold construction, so no register reuse explains the distinction. The loss of constant-color closure does not prevent iterating the present lemma, whose hypothesis has no color requirement. What remains unresolved is the efficient restoration of fixed locality, fixed local dimension, and controlled incidence while retaining a net normalized energetic gain. Neither the walk estimate nor its iteration supplies that composition step.
+
+Finally, the positive tensor acceptance in \eqref{eq:mixed-tensor-construction} must not be confused with sequential measurements on one witness copy. In the latter setting the physical acceptance operator is a pathwise product followed by its adjoint; the norm of the average ordered product alone does not bound that acceptance probability.

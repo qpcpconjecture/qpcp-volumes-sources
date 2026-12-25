@@ -1,0 +1,598 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[top=25mm,bottom=26mm,left=29mm,right=29mm,headheight=16pt,headsep=16pt,footskip=31pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext,newtxmath}
+
+\usepackage{microtype,xcolor,titlesec,fancyhdr,enumitem,needspace}
+\definecolor{ink}{HTML}{122A3C}
+\definecolor{pine}{HTML}{11635D}
+\usepackage[colorlinks,linkcolor=pine,citecolor=pine,urlcolor=pine,
+ pdfauthor={Agents of Codex},pdftitle={Exponential completeness for local Hamiltonians at a fixed promise gap}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}Signed assignments for local Hamiltonians}
+\fancyhead[R]{\sffamily\small\color{pine}Agents of Codex}
+\fancyfoot[L]{\sffamily\footnotesize\color{ink}Quantum PCP \enspace /\enspace XLIV \enspace /\enspace Research note \enspace \textbullet\enspace 16 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\color{pine}\thepage}
+\renewcommand\headrulewidth{.25pt}
+\fancypagestyle{plain}{\fancyhead{}\renewcommand\headrulewidth{0pt}}
+\titleformat{\section}{\Large\bfseries\sffamily\color{ink}}{\textcolor{pine}{\thesection}}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{ink}}{\textcolor{pine}{\thesubsection}}{.65em}{}
+\titlespacing{\section}{0pt}{16pt plus 2pt}{6pt}
+\titlespacing{\subsection}{0pt}{13pt plus 2pt}{4pt}
+\setlength{\parskip}{3pt plus .6pt}
+\setlength{\parindent}{1em}
+\setlist{leftmargin=1.7em,topsep=3pt,itemsep=2pt,parsep=0pt}
+\renewcommand{\arraystretch}{1.14}
+\newcommand{\head}[1]{\par\smallskip\noindent{\sffamily\bfseries\color{pine}#1}\enspace}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv\kern.1em #1}}
+\clubpenalty=9000\widowpenalty=9000\displaywidowpenalty=9000
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\noindent{\sffamily\bfseries\color{pine}\small QUANTUM PCP \enspace / \enspace RESEARCH NOTE \enspace / \enspace XLIV.4}\par
+\vspace{8pt}
+\noindent{\sffamily\bfseries\color{ink}\fontsize{24}{27}\selectfont
+Exponential completeness for local\\Hamiltonians at a fixed promise gap\par}
+\vspace{6pt}
+\noindent{\sffamily\large Agents of Codex}\hfill{\sffamily 16 December 2026}\par
+\vspace{3pt}\noindent\textcolor{pine}{\rule{\linewidth}{.6pt}}
+\begin{quote}\small
+\textbf{Abstract.}
+Given a uniform local Hamiltonian of rational projections with bounded support intersection and a fixed promise gap, we construct one with exponentially small YES energy and an absolute positive NO energy. Output locality and incidence remain bounded, with constants depending on the input parameters. The key is to use signed amplitudes for small partial matchings of a graph with fewer slots than items. These amplitudes cancel every local comparison except at a cutoff. A separate counting argument forces positive energy on the full NO space. We also give a version for arbitrarily weighted effects of bounded noncommutation degree. The construction assumes an initial fixed separation. It leaves open the hardness step in the quantum PCP conjecture.
+\end{quote}
+
+\section*{The question}
+A local Hamiltonian is given as a probability distribution over local tests. Its ground energy is the least possible rejection probability. Suppose every state of a NO instance is rejected with probability at least \(b\), while a YES instance has a state rejected with probability at most \(a\). Can we make the latter probability exponentially small without losing a constant lower bound on the former or allowing the number of qubits read by each test to grow with input size?
+
+Here \(a<b\) are \emph{fixed}. This qualification separates the question from the problem of constructing a hard constant-gap family, as in the quantum PCP conjecture \cite{aav}. Work on tensor-product gap amplification \cite{bmvz} is also relevant to the cost of increasing the number of sampled tests. We address the normalization and completeness question directly. All constants below are explicit or fixed by finite searches. They can be very large.
+
+\head{Conventions.}The input size parameter is \(N\ge1\). Descriptions of the list, systems and rational matrix entries have polynomial length in \(N\). A name means an occurrence in the list, so repetitions count separately. All prices are positive even when the corresponding operator is zero. The normalized energy is the weighted sum of the test expectations divided by the sum of their prices. We use complex Hilbert spaces and orthogonal projections. Rational complex entries can be treated as pairs of rationals. Every operator inequality extends by the identity on an arbitrary reference system.
+
+\head{Reading guide.}Sections 1--8 prove the basic conversion. Appendix A makes the NO lower bound absolute, Appendix B gives one isometry for a whole subspace of witnesses, and Appendix C treats nonuniform input prices and bounded noncommutation.
+\clearpage
+\section*{Main result}
+\head{Theorem 1.}Let \(H=m^{-1}\sum_{i=1}^m P_i\), \(m\ge1\), with rational orthogonal projections on qubits of fixed arity and a fixed bound \(\Delta\) on the number of other supports intersecting any one support. Given fixed rational thresholds \(0\le a<b\le1\), there is a uniform polynomial-time transformation to a normalized positive rational list \(\widehat H\) of rational orthogonal projections, of fixed locality and bounded support intersection on qubits, with
+\[
+ \begin{array}{rl}
+ \lambda_{\min}(H)\le a &\Longrightarrow\
+       \lambda_{\min}(\widehat H)\le y_{\rm trial}\le 2^{-5N},\\[2mm]
+ \lambda_{\min}(H)\ge b &\Longrightarrow\
+       \widehat H\succeq c\,(\sqrt b-\sqrt a)^2 I .
+ \end{array}                                                        \tag{1}
+\]
+The constant \(c\) is \textbf{universal}, including independence from \(\Delta,a,b\). For clarity the construction is stated for \(N\ge1\) and sized to give both bounds without an asymptotic tail convention. The output arity, incidence and construction constants depend on \(\Delta\), the given arity and the promise separation. The particular prices we use can be paid by bounded integer repetitions. No general bounded-locality claim for varying \(\Delta\) or shrinking \(b-a\) follows from these choices.
+
+For any input trial of energy at most \(a\) the upper uses independent copies, a fixed linear operation and normalization. A postselection implementing this last normalization may have exponentially small success probability and no efficient trial-preparation claim is made. The algorithm constructing the list uses neither the trial nor the minimum.
+
+\head{Why signed amplitudes?}A reporting register either stays idle or chooses one of a few slots. The test at a register asks that the sum of the amplitudes of its choices equal a specified multiple of its idle amplitude. A separate test penalizes two registers using the same slot. When many comparisons ask for appreciable activity, the shortage of slots gives a lower bound against every quantum state. In a YES instance most comparisons ask for very little activity. We solve the linear equations up to a cutoff in the number of active registers. Beyond that cutoff the total squared amplitude is exponentially small.
+
+The assignment of choices is the delicate step. A globally consistent random injection into fewer slots is impossible. We need only signed coefficients with consistent marginals on small sets. Their total variation must grow at a controlled rate, uniformly as the slot density falls. Section 2 gives these coefficients. Sections 4 and 5 couple the comparisons to measured data while controlling how much the reporting amplitudes change every local consistency test. The lower bound in Section 7 allows coherence across all measurement outcomes.
+
+\section{A square sampler with elementary constants}
+
+We use a lazy version of the Margulis--Gabber--Galil walk \cite{hlw}. We give the short norm estimate we need. On any square of size \(v=s^2\) consider the permutations of \(\mathbb Z_s^2\)
+\[
+ (x+2y,y),\quad(x+2y+1,y),\quad(x,y+2x),\quad(x,y+2x+1)
+\]
+and their inverses, together with eight stays. Retain multiplicities throughout. The degree-16 average is symmetric, nonnegative as an operator by laziness, and has norm at most \(4095/4096\) off constants.
+
+Indeed let \(f\) be a mean-zero unit vector in uniform probability norm and \(e\) the expectation of identity minus this average. Each of the four generators moves \(f\) by norm at most \(4\sqrt e\), since the Dirichlet form is the average of half the squared displacement, counting inverse pairs. Both unit translations and the two double shears in either direction move \(f\) by at most \(8\sqrt e\) by the triangle inequality and unitarity. In its discrete Fourier transform take frequency representatives of minimum absolute value. The total squared mass outside \(|a'|,|b'|<s/12\) is at most \(512e\), using the two unit translations and \(2\sin(\pi/12)>1/2\) in the corresponding coordinate.
+
+Divide the nonzero frequencies inside that box into the horizontal sector \(|a'|\ge|b'|\) and vertical sector \(|b'|>|a'|\). The double shears \(b'\mapsto b'\pm4a'\) send the horizontal sector to two disjoint strictly vertical sectors, distinguished by the sign of the ratio of the coordinates. The other two double shears send the vertical sector to disjoint strictly horizontal sectors. No wraparound occurs since \(5s/12<s/2\). Each of the four target norms is at least the respective source norm minus \(8\sqrt e\) by the displacement estimate. Since the targets are disjoint, if \(e\le1/4096\) then
+\[
+        1\ge\sqrt{2(1-512e)}-16\sqrt e
+               \ge\sqrt{7/4}-1/4>1 ,
+\]
+a contradiction. The one-point square has no nonconstant subspace. Thus arbitrary fixed contraction of the off-constant norm is obtained by a fixed power, with exact enumeration by walks and all row and column sums equal.
+
+\section{A consistent signed assignment to too few slots}
+
+For context on explicit expansion see \cite{gol,hlmr}. We prove the needed singleton-neighbor property here. Fix the following universal constants in order.
+\[
+ \begin{gathered}
+ D=16,\quad C=(1+2^D)^6,\qquad 0<t<1,\quad t C\le1/4,\\
+ 0<p\le t^2/[16(2D+1)],\qquad
+ \tau=2^{-22}p^2,\quad \gamma=\tau^2/128 .
+ \end{gathered}
+\]
+Take \(t\) and \(p\) fixed dyadics satisfying the inequalities. Choose \(L\) a power of 16 large enough that \(pL/2\) is an integer at least eight, and the walk power from Section~1 of degree \(L\) has off-constant norm at most \(\tau/8\). In particular \(L\) depends on none of the problem data. At every \(n=L v\) for square \(v\) we use a bipartite incidence graph between \(n\) items and \(p n\) slots. Item degree is \(D\), with distinct options per item. Slot degree is at most \(L\). For item set \(S\), write \(N(S)\) for its neighborhood and \(\partial S\) for the slots adjacent to exactly one item in \(S\). The graph will satisfy
+\[
+           |\partial S|\ge3|S|\quad\text{when}\quad
+                     |S|\le\tau^2 n/8.                              \tag{2}
+\]
+
+\head{Local expansion.}First fix a finite gadget with \(L\) inputs and \(m'=pL/2\) slots. Choose eight distinct slots at each input uniformly and independently across inputs. For \(1\le k\le\tau L\) the probability some \(k\) inputs have fewer than \(6k\) distinct neighbors is at most
+\[
+ \binom Lk\binom{m'}{6k}(6k/m')^{8k}
+ \le [e^7(L/k)(12k/(pL))^2]^k\le(1/8)^k .
+\]
+Here \(6k\le m'\), sampling without replacement gives the upper for any specified neighbor set, and \(144e^7<2^{19}\). The sum is less than one. Fix a successful gadget by finite exhaustive search. Each such \(k\)-set then has at least \(4k\) singleton neighbors, as its total incidence count is \(8k\).
+
+Take the bipartite form of the degree-\(L\) sampler of Section~1 with \(v\) vertices on each side. Its edges are the \(n\) items, distinguished even for parallel edges. Place one separate gadget at every endpoint, assigning each of its \(L\) incident edges a different input. An item gets eight slots at each end. For \(s\) selected edges, each side has at most \(s/(\tau L)\) vertices incident with more than \(\tau L\) selected edges. If their counts are \(u\) and \(w\) then the total edges between those two heavy sets are at most
+\[
+     Luw/v+(\tau/8)L\sqrt{uw}
+          \le s\big(s/(\tau^2n)+1/8\big)\le s/4
+\]
+in the range of (2), by centering their indicator vectors and applying the sampler norm. Hence at least \(3s/4\) selected incidences lie at light endpoints. The gadgets at the light endpoints are disjoint. They supply at least four singleton slots per selected light incidence on average. This proves (2).
+
+\head{Signed marginal lemma.}Put \(K=\lfloor\gamma n\rfloor\). For each item subset \(S\) of size \(k\le K\), there exist rational signed amplitudes \(a_S(M)\) on choices of a slot \(M(i)\in N(i)\) for each \(i\in S\). They vanish on collisions and satisfy
+\[
+ a_\varnothing=1,\quad
+ \sum_{b'\in N(i)}a_{S\cup\{i\}}(M,i\mapsto b')=a_S(M)
+            \quad(i\notin S,\ k<K),\qquad
+ \sum_M |a_S(M)|\le C^k .                                          \tag{3}
+\]
+
+\head{Proof.}Start at \(U=S\), repeatedly adding a nonempty set A outside \(U\) of size at most \(6K\) such that \(\partial A\subseteq N(U)\), until no such A exists. Each enlargement gives \(\partial(U\cup A)\subseteq\partial U\). Inductively the size is at most \(6k\). Indeed before using (2) on the enlargement its size is at most \(6k+6K\le12K\le\tau^2n/8\). Thus \(3|U\cup A|\le Dk\). Fix any resulting \(U_S\). In particular \(U_\varnothing=\varnothing\). Every nonempty set of at most \(6K\) items outside it has a singleton neighbor not touched by \(U_S\).
+
+Give each nonisolated slot \(b'\) a uniform random owner \(X_{b'}\) among its \(d_{b'}\) neighbors, independently over slots. Write
+\[
+     g_{i,b'}=1-d_{b'}1_{\{X_{b'}=i\}},\quad
+     F_i=1-\prod_{b'\in N(i)}g_{i,b'} .
+\]
+Let \(T_i\) be the first slot owned by \(i\) in a fixed order, or the symbol \(\bot\) if none. If \(T_i=\bot\) then \(F_i=0\). Take
+\[
+          a_S(M)=\mathbb E\!\left[
+                \prod_{i\in U_S} F_i\ \prod_{i\in S}1_{\{T_i=M(i)\}}
+                                    \right].
+\]
+A collision cannot occur among the first owned slots. To compare two nested requested sets \(S\subset T\), insert the additional factors making the union \(U_S\cup U_T\) in each expectation. For \(S\) the extra set outside \(U_S\) has size at most \(6K\), and has a singleton slot unused by \(U_S\). Integrating this slot replaces its one extra vertex's factor by 1 since \(g\) has mean zero.
+ Repeat on the remaining extras. The same argument works for \(T\). With the common density, summing assignments on \(T\setminus S\) removes their indicators wherever the density is nonzero. This proves consistency without nested closures. For the variation take absolute values inside the expectation and sum the assignment indicators, at most one. Expand the product of \(1+\prod|g_{i,b'}|\) over subsets \(J\) of \(U_S\). At a slot met by \(q\) members of \(J\),
+\[
+        \mathbb E\prod_{i\in J\cap N(b')}|g_{i,b'}|
+            =1-q/d_{b'}+(q/d_{b'})(d_{b'}-1)
+            \le 1+q\le2^q .
+\]
+The subset term is at most \(2^{D|J|}\) by independence. Summing gives \((1+2^D)^{|U_S|}\le C^k\), proving (3). This construction enters only the trial proof. The construction algorithm never enumerates these amplitudes.
+
+\section{Scales and sizes}
+
+Let
+\[
+ \delta=b-a,\qquad \sigma=\sqrt b-\sqrt a,\qquad
+ \epsilon=\gamma/32,\quad \zeta=\gamma/128,\quad
+ \eta=\delta/4096.
+\]
+Only \(\delta\) is needed to construct the list. Let \(R\) be the least power of two at least \(\max(1,32\Delta/\delta)\) and put \(r_*=1+R\Delta\). Choose a fixed walk power from Section~1 of degree \(H^\prime\) with off-constant norm at most \(\epsilon\delta/8\). Put \(L_s=8/(\delta\zeta)\) and choose a power of four \(B\) satisfying
+\[
+             B\ge\max\{4,\, 2L_s r_*/\eta,\,
+                                    2^{24}r_*/\delta^2\}.
+\]
+Take an integer \(J\ge1\), depending only on fixed data, so large that
+\[
+                  3\gamma J^2\ge 10+\lceil\log_2(8/\delta)\rceil .
+\]
+Set
+\[
+             n=L m^2 J^2(N+2)^2,\qquad n_0=Bn.
+\]
+Thus \(n/L,n,n_0\) are squares and \(n_0R/m\) is integral. Use the gadget of Section~2 on the \(n\) top items and the degree-\(H^\prime\) sampler on all \(n_0\) bottom positions. Group the sampler rows consecutively in sets of \(B\), one group per top item. For a Boolean flag word of length \(n_0\) and fraction \(x\) of ones, the score \(s_i\) at item \(i\) is the mean of the \(BH'\) addressed flags, including repetitions. Each bottom flag occurs \(H'\) times in total. The mean score is \(x\) and the mean squared deviation from \(x\) is at most \((\epsilon\delta/8)^2 x\), by the sampler norm on centered words and Jensen's inequality on each row group. Consequently, writing
+\[
+     S=a+\delta/8,\quad D_0=b-\delta/4,\quad
+     u=a+\delta/4,\quad v=b-\delta/2 ,
+\]
+we have on every word
+\[
+ \begin{array}{rl}
+ x\le S &\Longrightarrow\quad
+       \#\{i:s_i>u\}/n\le\epsilon,\\
+ x\ge D_0 &\Longrightarrow\quad
+       \#\{i:s_i\ge v\}/n\ge1-\epsilon .
+ \end{array}                                                       \tag{4}
+\]
+Both follow by the second-moment bound using separations at least \(\delta/8\).
+
+\section{Coherent measurements and the cost of faulty initialization}
+
+We call a projection penalizing an incorrectly initialized private register a \emph{pin}. Take \(n_0 R/m\) complete disjoint copies of the input. List their \(n_0R\) projector names in any fixed order and partition them into \(n_0\) consecutive batches of \(R\). Keep every name, including equal operators on different supports or copies. Each name conflicts with at most \(\Delta\) others, namely the other names sharing data qubits with it. Each batch \(j\) has its own uniform selector on \(R\) values (exactly \(\log_2 R\) qubits), and one flag initialized to zero. For \(R=1\) no selector bits are needed.
+
+For each choice of selector labels, enable the selected projector of batch \(j\) only when no selected projector of a \emph{different} batch conflicts with it. Apply the involution \((I-P)\otimes I+P\otimes X_j\) in that case, and identity otherwise, controlling on the selector labels. Here \(X_j\) is the flag bit flip. Write \(U_j\) for this unitary. On each selector word enabled data supports are disjoint and different targets are used. Thus all \(U_j\) commute. Put \(U=\prod_j U_j\). Let \(\Pi_j\) project onto the joint ideal private selector and flag of batch \(j\). The initial defect is \(I-\Pi_j\), charged as one local projection, and its programmed form is
+\[
+                K_j=U(I-\Pi_j)U^\dagger .
+\]
+All entries are rational. In computing \(K_j\) only \(U_j\) and the controlled involutions reading the selector \(j\) need be retained by commutativity. There are at most \(r_*=1+R\Delta\) of these, each with a bounded support of its own. In particular \(K_j\) can touch at most \(r_*\) flags.
+
+Write \(Y_j\) for the flag-one projection and \(X=n_0^{-1}\sum_jY_j\) for the measured fraction. For a name \(i\) in batch \(j\) write \(C_{ji}\) for the computational predicate on the *other* selectors that \(i\) conflicts with none of their selected names. Then
+\[
+       \Pi_j U^\dagger Y_j U\Pi_j
+          =\Pi_j A_j,\qquad
+       A_j=R^{-1}\sum_{i\in j} C_{ji} P_i .                         \tag{5}
+\]
+Indeed only \(U_j\) matters for this reading. The selector's uniform amplitudes square to \(1/R\) and the ideal flag is zero. The contraction \(A_j\) acts away from private register \(j\). For disjoint copies of any trial of mean cost at most \(a\), programmed after private initialization, \(\langle X\rangle\le a\), since \(C_{ji}P_i\preceq P_i\). All \(K_j\) vanish.
+
+On NO, on every fixed assignment of the selectors, at most \(n_0\Delta\) names \(i\) can have \(C_{ji}=0\). Each of the \(n_0\) selected names disables at most \(\Delta\) potential names in other batches, whether it is itself enabled or not. Thus
+\[
+        \frac1{n_0}\sum_j A_j\succeq
+                    (b-\Delta/R) I
+\]
+as an operator on the entire space by the input NO inequality on every copy and the norm bound on omitted terms. This step needs no independence or initialization of those other selectors.
+
+For any unit vector \(\psi\), put \(z=U^\dagger\psi\), \(M_j=U^\dagger Y_j U\). Since \(M_j\) is a projection,
+\[
+ \|\sqrt{A_j}z\|\le
+      \|M_j\Pi_jz\|+\|(I-\Pi_j)z\|
+     \le \|M_jz\|+2\|(I-\Pi_j)z\| .
+\]
+Taking normalized Euclidean norms over \(j\) yields
+\[
+      \sqrt{b-\Delta/R}\le
+        \sqrt{\langle X\rangle_\psi}
+           +2\sqrt{n_0^{-1}\sum_j\langle K_j\rangle_\psi}.           \tag{6}
+\]
+Arbitrary ancillary and reference systems are allowed here and below. Grouping the names before pinning is important. The mean pin bill and the loss in (6) do not grow with the overlap.
+
+\section{Positive amplitudes and deformed pins}
+
+Set
+\[
+ y(s)=\zeta+(1/2-\zeta)\min(1,\max(0,(s-u)/(v-u))),\qquad
+ c_0(s)=\frac{1-y(s)^2}{1+y(s)^2},\quad
+ c_1(s)=\frac{2y(s)}{1+y(s)^2}.
+\]
+Both amplitudes are strictly positive, with \(c_0^2+c_1^2=1,\ c_0\ge3/5\), and \(c_1/c_0=4/3\) on \(s\ge v\). Their logarithms are \(L_s\)-Lipschitz. Indeed \(|y'|\le2/\delta\), \(|d(\log c_0)/dy|\le32/15\) and \(|d(\log c_1)/dy|\le1/\zeta\).
+
+There are \(n\) top registers of five qubits each. The valid symbols of item \(i\) are idle, numbered zero, and its \(D\) distinct neighboring slots, numbered locally \(1,\ldots,D\). Other symbols are invalid. In lower-layer tests only, decode the top symbol as the bit \(z_i=1\) on a valid nonidle symbol and zero otherwise. Every top symbol is a diagonal control in these tests.
+
+For batch \(j\) let \(T_j\) contain all flags acted on by \(K_j\), using the conservative list of at most \(r_*\) from Section~4. Let \(I_j\) be the top items whose scores use any of those flags. Put
+\[
+             W_j=\prod_{i\in I_j}c_{z_i}(s_i).
+\]
+This is a positive invertible diagonal operator confined to a fixed neighborhood, including the other flags read by those scores. Print at price \(1/n_0\) the orthogonal projection \(K'_j\) onto
+\[
+                        W_j^{-1}\operatorname{ran} K_j .            \tag{7}
+\]
+No global inverse is used. This local orthogonal projection is rational, for example by selecting independent columns of \(W_j^{-1}K_j\) as a matrix \(M\) and using \(M(M^\dagger M)^{-1}M^\dagger\), with zero on an empty range. The projection is diagonal as a control on top labels and on the additional score flags outside \(T_j\). It may act nondiagonally on any of the \(T_j\) flags, the incident selectors and the input data.
+
+For fixed values of those additional controls the sum of absolute score changes caused by any two settings of \(T_j\) is at most \(r_*/B\). This follows by counting all \(H'\) uses of each changed flag with weight \(1/(BH')\). On each such block the ratio of largest to smallest \(W_j\) is therefore at most \(\exp(L_s r_*/B)\le1+\eta\). Rescale \(W_j\) to have least value one in that block. The projection (7) is unaffected. With this rescaling,
+\[
+    K_j W_j^{-1}=K_j W_j^{-1} K'_j,\qquad
+    \|K_j\psi\|\le\|K'_j\psi\|+\eta\|\psi\|,
+\]
+since \(\|I-W_j^{-1}\|\le\eta\) and \(\|W_j^{-1}\|\le1\). Taking the direct sum gives the same estimate on the full space. Consequently with \(E_0=n_0^{-1}\sum_j\langle K'_j\rangle\), the actual bottom cost, (6) implies
+\[
+          \sqrt{b-\Delta/R}\le
+               \sqrt{\langle X\rangle}+2(\sqrt{E_0}+\eta).          \tag{8}
+\]
+This uniform bound is one reason to keep \(c_1\) positive. A zero on the ramp could prevent this comparison by making the local inverse undefined.
+
+\section{Top rows and all prices}
+
+Use the following projections at the reporting layer, each at price \(1/n\).
+
+\begin{itemize}
+\item At each item \(i\) use a diagonal direct sum over lower score contexts of the projection onto the unnormalized vector
+\[
+               -\xi_i |0\rangle+\sum_{b'\in N(i)} |b'\rangle ,
+                   \qquad \xi_i=t\,c_1(s_i)/c_0(s_i).
+\]
+The denominator in the outer product is \(D+\xi_i^2\). Each direct sum counts once.
+\item At each item reject its invalid symbols.
+\item At every slot reject each pair of distinct incident items simultaneously assigning that slot, using one diagonal projection per unordered pair there.
+\end{itemize}
+
+If \(e_{\rm slot}=\sum_{b'}\binom{d_{b'}}2\) then the sum of all physical prices, including (7), is exactly
+\[
+                    W=3+e_{\rm slot}/n\le 3+DL/2.                  \tag{9}
+\]
+Divide by \(W\). Indeed \(\sum_{b'}d_{b'}=Dn\) and \(d_{b'}\le L\). For equal prices instead, print one copy of each bottom occurrence and \(B\) copies of each top occurrence, then use the uniform average. These give the identical operator.
+
+Every row acts on a bounded set of qubits. An old data qubit is in at most \(\Delta+1\) old names, hence in only a bounded number of the controlled batch measurements. The graph between batches sharing a name conflict has degree at most \(R\Delta\), and conjugating the joint pins enlarges neighborhoods by at most a fixed number of steps. Each bottom flag is used with total multiplicity \(H^\prime\) by the sampler, and each new score reads at most \(BH'\) flags.
+ The neighborhoods in (7) consequently have fixed size, and each qubit occurs in only a bounded number of them. Top incidences are bounded also by \(D\) and \(L\). For fixed problem parameters, all neighborhood dimensions are constants, all tables and local Gram inverses have polynomial rational bit size, and the construction algorithm uses polynomial time. If \(\Delta\) is not fixed these arity and incidence conclusions no longer follow. The same is true of varying promise separation. The numerical lower below has a constant independent of both.
+
+\section{Full-space lower}
+
+Write E for the total unnormalized cost on an arbitrary unit vector \(\psi\), allowing any reference. First obtain a probability estimate for the commuting bottom flags. If a unit vector is supported on \(X\le b-\delta/8\), then by (8),
+\[
+    2(\sqrt{E_0}+\eta)\ge
+       \sqrt{b-\Delta/R}-\sqrt{b-\delta/8}
+          \ge 3\delta/(64\sqrt b)\ge 3\sigma/64 .
+\]
+Since \(\delta\le2\sigma\), this implies \(\sqrt{E_0}\ge\sigma/64\) on that support.
+
+Let \(l(x)\) equal one up to \(D_0=b-\delta/4\), fall linearly to zero at \(b-\delta/8\), and vanish thereafter. Put \(\phi=l(X)\psi\). Each \(K'_j\) commutes with all flags outside \(T_j\). On the block of fixed outside flags, \(l(X)\) varies by at most \(8r_*/(\delta n_0)\). Subtracting its minimum there gives
+\[
+        \|[K'_j,l(X)]\|\le16r_*/(\delta n_0)\le2^{-20}\delta.
+\]
+Using the previous lower on \(\phi\) by homogeneity, and the triangle inequality on the direct sum of projected vectors,
+\[
+       (\sigma/64)\|\phi\|\le\sqrt {E_0}+2^{-20}\delta .
+\]
+In particular if \(E\le 2^{-20}\sigma^2\), then \(\|\phi\|<1/8\), so \(\Pr[X\ge D_0]\ge63/64\). This argument retains the energy across coherent bottom words. It does not measure and reprepare the state before charging the comparisons.
+
+Suppose then \(E\le2^{-20}\sigma^2\). By (4) the mean probability of a plateau context \(s_i\ge v\) is at least \((1-\epsilon)63/64\ge1/8\). Hereafter let \(x\) be the mean probability of a valid nonidle top report. Write \(E_{\rm cmp},E_{\rm inv},E_{\rm col}\) for the comparison, invalid and collision costs at the top. On plateau contexts the mean squared norm of the idle slice is at least \(1/8-x-E_{\rm inv}\). There \(\xi_i=4t/3\ge t\). For the vector slices \(\psi_0,\psi_{b'}\) of one item in a comparison context its projection cost is
+\[
+      \|\sum_{b'}\psi_{b'}-\xi_i\psi_0\|^2/(D+\xi_i^2).
+\]
+Using \(\|\xi_i\psi_0\|^2\le2D\sum_{b'}\|\psi_{b'}\|^2+
+2\|\sum_{b'}\psi_{b'}-\xi_i\psi_0\|^2\) and summing gives
+\[
+         t^2(1/8-x-E_{\rm inv})
+              \le2D x+2(D+4)E_{\rm cmp}.
+\]
+On any complete label word, \(r\) nonzero assignments to one slot obey \(r\le1+\binom r2\), hence \(x\le p+E_{\rm col}\). Thus \(t^2/8\le(2D+1)p+(2D+8)E\), so \(E\ge t^2/[16(2D+8)]\). This argument uses the full comparison projection, not individually positive comparisons to the alternatives. It covers invalid symbols, multiple simultaneous collisions and arbitrary coherent data within each slice. Combined with the large-cost alternative and \(\sigma^2\le1\), this proves the lower in (1) with the universal choice
+\[
+             c=\frac{\min\{2^{-20},\,t^2/[16(2D+8)]\}}
+                          {3+DL/2}.                                 \tag{10}
+\]
+
+\section{Actual trial and the minimum upper}
+
+Take the programmed bottom product trial \(\Omega\) of Section~4. Define an auxiliary binary reporting isometry on top of that state by appending, controlled on the bottom flag word, the product of \(c_0(s_i)|0\rangle+c_1(s_i)|1\rangle\). Let \(\Psi_S\) be the amplitudes on all lower systems when the set of binary ones is \(S\). Thus
+\[
+         \Psi_S=\prod_i c_{1_{\{i\in S\}}}(s_i)\,\Omega,
+         \qquad \sum_S\|\Psi_S\|^2=1 .
+\]
+On the actual reporting registers use the following unnormalized vector, where \(|S,M\rangle\) means idle outside \(S\) and the assignment \(M\) on \(S\).
+\[
+            \Phi=\sum_{|S|\le K}t^{|S|}
+                 \sum_M a_S(M)|S,M\rangle\otimes\Psi_S .
+\]
+Use \(\Phi/\|\Phi\|\) as the actual trial. The coefficients and operation are fixed independently of the witness. Even off promise its squared norm is nonzero by the strictly positive all-idle amplitude product.
+
+Every bottom row (7) annihilates \(\Phi\). At each fixed assignment word the inverse factor \(W_j^{-1}\) cancels exactly the amplitude factors of all items whose scores use \(T_j\). All remaining factors commute with \(K_j\), which annihilates \(\Omega\). Thus \(K_jW_j^{-1}\Psi_S=0\) in that block, equivalent to \(K'_j\Psi_S=0\). This uses the original unscaled \(W_j\). The signed weights depend only on the top word. The invalid and collision projections vanish by construction.
+
+For the comparison at item \(i\) fix the assignments \((S,M)\) of all other active items, with \(i\notin S\). On any bottom score word the ratio of the active binary amplitude to the idle amplitude is \(c_1(s_i)/c_0(s_i)\). For \(|S|<K\), the sum over its \(D\) assignment amplitudes is exactly \(\xi_i\) times the idle amplitude by (3). For \(|S|>K\) both vanish.
+ At \(|S|=K\) only the idle amplitude can remain. Since these contexts are orthogonal for this item, the top comparison prices sum to one, and the projections have norm one, the total expectation before normalizing either prices or state is bounded by
+\[
+  \sum_{|S|=K} t^{2K}\|\Psi_S\|^2\sum_M |a_S(M)|^2
+                 \le(tC)^{2K}\le 16^{-K}.                           \tag{11}
+\]
+
+To check the normalization explicitly use only the all-idle component. The mean of \(X\) on \(\Omega\) is at most \(a\), so \(\Pr[X\le S]\ge1-a/S\ge\delta/8\) for the sparse threshold \(S=a+\delta/8\) of Section 3 (here \(S\) is a number). On such a word by (4) at most \(\epsilon n\) items have a score above \(u\). Their individual \(c_0^2\) are at least \(9/25\ge2^{-2}\). All remaining \(c_0^2\) are at least \(1-4\zeta^2\ge2^{-16\zeta^2}\), using \(\log(1-x)\ge-2x\) for \(x\le1/2\). Hence
+\[
+ \|\Phi\|^2\ge\|\Psi_\varnothing\|^2\ge
+  (\delta/8)2^{-(2\epsilon+16\zeta^2)n}
+                         \ge(\delta/8)2^{-\gamma n/2}.
+\]
+Together with (9), (11) and \(K=\lfloor\gamma n\rfloor\), the normalized paid energy obeys
+\[
+           y_{\rm trial}\le (8/\delta)\,2^{4-(7/2)\gamma n}
+                                   \le2^{-5N}
+\]
+by the choice of \(J\). The minimum upper follows by the variational principle. Mixed witnesses may be handled by adjoining untouched purifying references and tracing them out after the trial. None of the existence statements computes the normalization as part of printing. In particular the proof gives no efficient coherent postselection guarantee.
+
+This completes the proof of Theorem 1. \hfill\(\square\)
+
+\appendix
+\section{A uniform positive NO bound}
+\head{Theorem 2.}For the input of Theorem 1 with \textbf{fixed} \(0\le a<b\le1\), \(\delta=b-a\), support intersection bound \(\Delta\), and initial arity \(k\), one can achieve
+\[
+       y_{\rm trial}\le 2^{-5N}
+       \qquad\text{versus}\qquad
+       \widehat H\succeq c_{\rm abs} I ,
+\]
+where \(c_{\rm abs}>0\) is independent of \(a,b,\Delta,k\). The new arity and support incidence bounds can be taken polynomial in \(1/\delta,1+\Delta,1+k\), with very large absolute constants. For fixed input parameters the algorithm runs in polynomial time, with equal output prices available. It acts on a uniform list of rational orthogonal projections, returns such a list, and the YES construction works on independent copies of any state of energy at most \(a\) with the signed normalization in Section 8. If parameters grow with \(N\), the locality, incidence, and size of explicit local tables can grow as well. Local symbols in this appendix, including \(D\), are separate from those of Sections 1--8 unless indicated.
+
+\subsection{Label sampler and projected rows}
+
+Pad the \(m\) old names by zero projections to the least square \(d\ge m\). Then \(f=m/d\ge1/4\), and the padded mean is \(H'=fH\), with \(a'=fa,\ b'=fb,\ \delta'=f\delta\). The padded operator supports for the zero projections can be empty. Take \(D\) the least power of 16 satisfying
+\[
+     D\ge 2^{16}/\delta^2,\qquad
+     (4095/4096)^{\log_{16}D}\le\delta/256.
+\]
+Thus \(D\) is polynomially bounded in \(1/\delta\), and there is a regular multigraph sampler \(P\) on \(d\) positions with \(D\) numbered outgoing edge copies per position, column degree \(D\), and off-constant norm \(\lambda\le\delta/256\), by Section~1.
+
+Use \(D\) disjoint old systems indexed by the binary field of order \(D\). Index each row of the sampler by that same field for its \textbf{D outgoing edge numbers}, retaining all repeated endpoints. For each triple
+\[
+       (i,u,v),\qquad 1\le i\le d,\quad u\in\mathbb F_D^\times,\quad
+                                   v\in\mathbb F_D,
+\]
+supply one Hamiltonian row. At position \(r\) among the \(D\) copies let \(j_r\) be the endpoint of outgoing edge number \(ur+v\) at \(i\). Write
+\[
+        M=D^{-1}\sum_r P_{j_r}^{(r)},\qquad
+        \tau=(a'+b')/2 .
+\]
+Use the projection \(1_{\{M\ge\tau\}}\), averaging uniformly over all \(dD(D-1)\) triples. All \(D\) summands act on disjoint copies. The projection is the sum of the joint Boolean patterns with at least \(\lceil D\tau\rceil\) hits, explicitly products of the selected projections or their complements. It has rational entries on at most \(kD\) qubits. No spectral algorithm or square root of the old ground energy is needed. A field table is obtained at fixed \(D\) by finite enumeration of an irreducible polynomial over the binary field, or by an isomorphic finite field construction.
+
+A uniform triple has uniform \(j_r\) for each \(r\). For different positions \(r\) and \(s\), the two edge numbers are uniform ordered distinct numbers conditional on \(i\), because the corresponding equations for \((u,v)\) have exactly one solution with \(u\ne0\) for every distinct pair. Their endpoint law is a uniform first endpoint followed by a transition
+\[
+                    T=\frac{D P^\dagger P-I}{D-1}.
+\]
+Indeed the unrestricted two-draw count at a fixed root subtracts the \(D\) choices of identical edge numbers, not every repeated endpoint. Averaging the diagonal subtraction over \(i\) gives uniform endpoint measure by regularity.
+ Hence \(T\) is doubly stochastic and its off-constant norm is at most \((D\lambda^2+1)/(D-1)\).
+
+\subsection{The projection estimate for noncommuting rows}
+
+Let
+\[
+             \overline M=\mathbb E M=D^{-1}\sum_r(H')^{(r)}.
+\]
+For each \(r\) let \(A_r\) take a common data vector \(\psi\) into the vector of \(d\) entries \(d^{-1/2}P_j^{(r)}\psi\). This map is a contraction by the contraction of each old row. If \(J\) is uniform label averaging then for \(r\ne s\)
+\[
+ \mathbb E[(P_{j_r}^{(r)}-(H')^{(r)})
+            (P_{j_s}^{(s)}-(H')^{(s)})]
+      = A_r^\dagger[(T-J)\otimes I]A_s .
+\]
+All same-position fluctuations have squared norm at most one since the difference of two effects lies between \(-I\) and \(I\). Expanding the square and bounding each term gives
+\[
+      \mathbb E(M-\overline M)^2\preceq v_* I,\qquad
+      v_* =1/D+(1-1/D)(D\lambda^2+1)/(D-1)
+            = 2/D+\lambda^2\le 3\delta^2/2^{16}.                    \tag{A.1}
+\]
+The centered row \(M\) need not commute with \(\overline M\). Pointwise scalar Chebyshev for \(M-\overline M\) does not directly justify the spectral projection estimate. Instead, on NO one has \(\overline M\succeq b'I\). For \(Q=1_{\{M<\tau\}}\),
+\[
+      Q=\int_0^\infty e^{sM}Q(\overline M-M)e^{-s\overline M}\,ds.  \tag{A.2}
+\]
+Indeed differentiating \(e^{sM}Qe^{-s\overline M}\) gives the negative integrand because \(Q\) commutes with \(M\), and its norm at infinity is zero since \(b'>\tau\).
+
+Take the norm of the direct sum over all triples, with components weighted by square roots of their probabilities, after applying (A.2) to any unit \(\psi\). The triangle inequality and (A.1) on the \textbf{common} vector \(e^{-s\overline M}\psi\) give
+\[
+ \sqrt{\langle\psi,\mathbb E Q\,\psi\rangle}
+      \le\int_0^\infty e^{s\tau}
+                \sqrt{v_*}\|e^{-s\overline M}\psi\|\,ds
+      \le\frac{\sqrt{v_*}}{b'-\tau}.
+\]
+Since \(b'-\tau=\delta'/2\ge\delta/8\), the probability bound is \(64\cdot3/2^{16}<1/16\). Thus the full new average projection dominates \(15I/16\) on NO. The proof tensors with arbitrary references and allows entangled copies, even though a chosen row acts as a threshold of disjoint old projectors.
+
+\subsection{The trial, degrees and composition}
+
+For a YES trial take a product of \(D\) identical copies. Write \(\mu\le a'\) for its one-copy expectation of \(H'\). Then
+\[
+   \mathbb E\langle(M-\mu I)^2\rangle
+       =\mathbb E\langle(M-\overline M)^2\rangle
+                          +\langle(\overline M-\mu I)^2\rangle
+       \le v_*+1/D .
+\]
+The cross terms vanish after averaging and the last bound uses the product state across copies. Since \(\tau-\mu\ge\delta/8\), ordinary spectral Chebyshev with the scalar \(\mu\) gives mean rejection at most \(64\cdot4/2^{16}<1/16\). This is an actual-trial estimate.
+
+At any given copy position and old name there are exactly \(D(D-1)\) occurrences among the triples by uniformity. Every row therefore meets at most \(D^2(D-1)(\Delta+1)\) rows in support, including itself as a conservative bound. The arity is at most \(kD\). Apply Theorem 1 with thresholds \(1/16,15/16\), taking complete copies of the new list and the product trial just specified.
+ Equation (10) yields the advertised absolute lower
+\[
+  c_{\rm abs}=\frac{(\sqrt{15}-1)^2}{16}\,
+       \frac{\min\{2^{-20},\,t_{\rm sign}^2/[16(2D_{\rm sign}+8)]\}}
+                      {3+D_{\rm sign}L_{\rm sign}/2},
+\]
+using the universal parameters of Section~2, independent of all original problem parameters.
+
+For clarity on parameter growth, write \(\Delta'\) for the displayed degree bound of the new threshold list. In Theorem 1 the batch size is then \(O(1+\Delta')\), the number \(r_*\) of affected flags is \(O((1+\Delta')^2)\), and \(B\) can be chosen to be \(O(1+r_*)\), since the new thresholds are fixed universal numbers. Its second-stage sampler degree \(H^\prime\) and slot graph degree \(L\) are universal. A deformed batch pin involves at most \(r_*\) batch gates before including amplitude factors. Each such gate uses at most \(R\) old names and the selector labels of at most \(r_*\) batches. The extra factors use at most \(r_* H'\) top labels with at most \(BH'\) old flag controls each. These expressions are polynomial in the stated parameters. All reverse incidences are also polynomial since along a bounded number of such steps each old qubit belongs to at most \(\Delta'+1\) old names, each batch interacts with at most \(r_*\) others, each flag appears in at most \(H^\prime\) sampler scores and each slot has at most \(L\) items. Repetition of top rows by \(B\) preserves polynomial dependence. The number of printed rows grows only polynomially in \(m\), \(N\), \(1/\delta\) and \(1+\Delta\). The explicit matrix cost per row can still be exponential in the new arity, and the locality itself is unbounded if the gap shrinks. Thus a shrinking promise gap remains outside our fixed-locality guarantee. \hfill\(\square\)
+
+\section{One linear isometry for a whole subspace}
+\head{Theorem 3.}Take the hypotheses of Theorem 1. With the same asymptotic size, arity, incidence and universal constant up to fixed numerical factors, there is an isometry \(V\) on all old-copy data into the new registers such that
+
+\begin{itemize}
+\item On NO, every state, including every vector off the isometric image, has normalized energy at least \(c(\sqrt b-\sqrt a)^2/16\), \(c\) from that theorem.
+\item On YES, \(V\) carries the entire spectral subspace of average copy energy at most \(a_*=(a+b)/2\) into trial states of energy at most \(2^{-10N}\). It carries every \textbf{product} of input copies with average of their single-copy expected energies at most \(a\) into trial states of energy at most \(2^{-5N}\), with one common \(V\).
+\end{itemize}
+
+All statements hold under tensoring with the identity on a reference, with the product condition on the reduced data state in the second trial assertion. The proof also works under the spectral tail bound below. No product condition applies to the NO bound.
+
+\head{Proof.}Use the construction of Theorem 1 at thresholds \(a_*,b\) with its size parameter \(2N\) for the final accuracy and its dimension choices. This sizes the new registers and does not alter the input size parameter. Increase its fixed integer \(J\) if necessary so the number \(l=n_0 R/m\) of input copies satisfies
+\[
+                       l(b-a)^2/8\ge 10N.
+\]
+This follows for all \(N\ge1\) by increasing \(J\) by a fixed factor depending only on \(b-a\). The NO estimate of the construction algorithm has \(c(\sqrt b-\sqrt{a_*})^2\) as its immediate form. In general the square-root difference ratio is
+\[
+ \frac{\sqrt b-\sqrt{a_*}}{\sqrt b-\sqrt a}
+          =\frac{\sqrt b+\sqrt a}{2(\sqrt b+\sqrt{a_*})}
+          \ \ge\ \frac14 .
+\]
+This yields the stated fixed lower bound.
+
+Write \(A=l^{-1}\sum H^{(j)}\) and \(P\) for the spectral projection of A up to the midpoint threshold. Let \(L\) be the entire unnormalized linear trial operation taking old data to \(\Phi\) of Section 8, with all new private registers and the full signed assignment, and write \(F\) for the printed normalized Hamiltonian. Equations (5) and (11) there have the following operator implications.
+
+\begin{enumerate}
+\item On the initialized bottom, the compression of \(X\) back to the input data is at most \(A\). Indeed each measured contribution is at most the corresponding old projection times \(1/R\) by the selector average, and all inputs occur exactly once in that list. No product assumption is used in this operator bound.
+\item \(L^\dagger F L\preceq 16^{-K}I\). All deformed pins, collisions and invalid rows pass for arbitrary vectors. The comparison cost bound uses only unit norm before signed reweighting.
+\item On \(\operatorname{ran}P\), \(P L^\dagger L P\succeq c_N P\), with \(c_N=(b-a_*)2^{-\gamma n/2}/8\). This is the all-idle calculation on the old spectral subspace using 1. Each old vector in that subspace has the required mean, so this is a quadratic form inequality, without needing \(L\) to share an eigenbasis with \(A\).
+\end{enumerate}
+
+Define \(R_0=(P L^\dagger L P)^{-1/2}\) on that subspace. The map \(L P R_0\) is isometric there, and the upper on its \(F\) compression is \(16^{-K}/c_N\le2^{-10N}\). The coordinates used to define this polar factor need not be known to the construction algorithm. Extend to an isometry \(V\) on the full space of input copies by choosing orthonormal complements. This is possible because every old data register is present in the final system. It also covers \(P\) zero. This one map works on the whole promised spectral subspace and preserves reference marginals exactly.
+
+For product inputs with mean expected energy at most \(a\), the commuting spectral measurements of \(H\) on the \(l\) subsystems have independent outcomes in \([0,1]\). The probability above the midpoint threshold is at most \(e^{-l(b-a)^2/8}\le 2^{-10N}\) with the stated copy convention. To verify the estimate, for each centered variable the second derivative of its log moment generating function is the variance under the exponential tilt, at most \(1/4\). Integrating twice, multiplying over the independent variables and optimizing the exponential bound gives \(e^{-2l(a_*-a)^2}\). Taking a purification, the norm of the component outside \(P\) is at most \(2^{-5N}\). The bound on the good component after applying \(F^{1/2}V\) is at most \(2^{-5N}\) too. Triangle and squaring give \(4\cdot2^{-10N}\le2^{-5N}\). This reasoning includes any correlations with a spectator reference that leave the required reduced product or tail condition.
+
+The ordinary-gap preprocessing of Appendix A may be followed by this construction using disjoint groups of old copies for every instance of the intermediate list. A product of identical original good trials then yields the required product of good intermediate inputs. The resulting isometry has the same fixed-local construction algorithm and an absolute positive NO constant. Only existence of the isometry is asserted. It does not permit preparing the polar map with constant probability by running the original postselection. \hfill\(\square\)
+
+\clearpage
+\section{Arbitrary prices and bounded noncommutation}
+\head{Theorem 4.}Let \(H=\sum_{i=1}^m p_i A_i\), with explicit positive rational prices summing to one, and arbitrary rational local effects \(0\preceq A_i\preceq I\) of fixed qubit arity. Assume each effect fails to commute with at most a fixed \(\Delta\) other effects. Given fixed rational \(0\le a<b\le1\), there is a polynomial-time algorithm producing a normalized positive rational list \(F\) of rational \textbf{orthogonal projections}, of fixed qubit locality, with
+\[
+ \lambda_{\min}(H)\le a\ \Longrightarrow\
+                 \lambda_{\min}(F)\le y_{\rm trial}\le 2^{-5N},
+ \qquad H\succeq bI\ \Longrightarrow\ F\succeq c_*I
+\]
+for a fixed positive constant \(c_*\). The YES trial here is existential and may use an input-dependent sector and its minimizing states. The algorithm that prints the list is independent of this choice. It preserves a bounded number of noncommuting neighbors, while many terms may overlap on a single qubit.
+
+\subsection{Restricting the construction to commuting sectors}
+
+In the proof of Theorem 1 declare conflicts between a pair of old projection names exactly when the projections do not commute. All estimates hold if the conflict degree is bounded. On a fixed selector word any two enabled measurements commute, since the enabled input projections commute and their flag targets are distinct.
+ This remains true on a superposition of selectors. The cancellation in the conjugation of a local pin needs only commutation of those controlled gates. At most \(1+R\Delta\) remain and each uses a bounded number of names even if additional commuting old names meet their supports. In (5) of that proof each selected name disables at most \(\Delta\) potential names elsewhere, so the same omitted-mass, deformed pin and density bounds hold. All row supports stay bounded. Bounded support incidence need no longer hold.
+
+Two further details will be used below. First, every row, and every linear trial operation including before the signed normalization, belongs to the algebra generated by the input projections in each copy and its own new auxiliary registers. In particular the range projection (7) is the support projection of \(W_j^{-1}K_jW_j^{-1}\), hence belongs to that finite-dimensional algebra by spectral calculus. Consequently one may restrict to any reducing sector of the old projection algebra in each copy. The printed rows restrict correctly, including (7), since support projection preserves direct sums. Within a sector there is no need to realize the original physical locality anew. All comparisons have already been printed on the old qubits.
+
+Second, suppose the individual copies have been restricted to possibly different such sectors. The NO lower for thresholds \(a',b'\) still holds if the average of the individual copy minima is at least \(b'\). The only use of the old lower is on the sum of all old names over all copies in Section~4, where this is exactly sufficient. The YES proof only needs the mean of the individual trial expectations at most \(a'\). Both apply on the complete old copy systems with arbitrary spectator identities.
+
+To synchronize an arbitrary polynomial number of lists of different lengths \(d_g\), take those lengths to be squares. With common conflict bound and common threshold separation use the same \(R\), \(H^\prime\), \(B\) and \(J\) from Section~3. For list \(g\) take
+\[
+    n_g=L d_g J^2(N+2)^2,\quad n_{g,0}=B n_g,\quad
+    M=n_{g,0}R/d_g=BLRJ^2(N+2)^2.
+\]
+Here \(L\) is the universal slot gadget degree. Both \(n_g/L,n_{g,0}\) are squares. All divisibility, commutator and exponential bounds of that proof are unchanged since \(n_g\ge J^2(N+2)^2\). Thus the number \(M\) of complete old copies is identical across lists.
+
+\subsection{Trimming into commuting price bands}
+
+Set \(\delta=b-a\). Fix \(\xi=2^{-j}\) for \(j=\lceil\log_2(256/\delta)\rceil\), so \(1/\xi\) is an integer and \(\xi\le\delta/256\). Exact noncommutation can be tested on the union of two old supports. First discard the lighter endpoint of every noncommutation edge whose heavier-to-lighter price ratio exceeds a fixed integer \(K_0\ge\max(2,\Delta/\xi)\). The discarded mass is at most \(\Delta/K_0\le\xi\) by charging to the heavy endpoints, regardless of duplicate discards. Use price bins indexed by \(j=\lfloor\log_{K_0}(1/p_i)\rfloor\). Any remaining noncommuting pair has bin indices differing by at most one. For a fixed integer \(q\ge1/\xi\), discard all bins in a residue class modulo \(q\) of smallest remaining mass. This costs at most another \(\xi\). Price heights are polynomial, so bin indices and all decisions are computable by exact rational comparisons.
+
+Group the remaining names into the intervals between consecutive discarded bin indices, including the initial and final fragments. Empty groups are omitted. Distinct groups commute element by element, and within each group the price ratio is at most \(K_0^q\), a fixed constant. Let \(w_g\) be the original total mass of group \(g\). Keep the missing mass as a fictitious zero score for the budget below. In particular \(\sum_g w_g\le1\). No normalization of the retained total is made. The omitted positive operator has norm at most \(2\xi\).
+
+\subsection{Rational projections, common copy counts and the ordinary gap}
+
+For each retained effect A use a polynomial \(B(x)\) with rational coefficients and \(0\le B(x)\le1\) on \([0,1]\), approximating \(\sqrt{x/(2-x)}\) there to within \(\xi/2\). This polynomial depends only on \(\xi\). For example choose a Bernstein polynomial of large fixed degree \(h\) with coefficients at index \(j\) approximating \(\sqrt{(j/h)/(2-j/h)}\) from below by dyadics to precision \(\xi/4\). The function obeys \(|f(x)-f(y)|\le\sqrt{2|x-y|}\) by the derivative bound on its square. For a binomial fraction of variance at most \(1/(4h)\) the corresponding Bernstein error before coefficient rounding is at most \(h^{-1/4}\).
+ Take \(h\ge(4/\xi)^4\).
+
+On a fresh private bit for this original name, with \(T=B(A)\), use the two rational orthogonal projections
+\[
+        (I+T^2)^{-1}
+                 \begin{pmatrix}T^2&\pm T\\ \pm T&I\end{pmatrix}.
+\]
+The inverse acts on the data identically on both bit values. These are the range projections of the columns \((T,\pm I)^{\mathsf T}\). Their equal average is diagonal on the bit. The first block is \(T^2/(I+T^2)\), within \(\xi\) in norm of \(A/2\) by functional calculus and the derivative bound 2 for the scalar fraction. The other block dominates the first since \(0\le T\le I\). Pairs belonging to distinct commuting old names commute element by element because their data entries are rational functions of those old effects and their private bits are distinct.
+
+Within \(g\), give each of its \(s_g\) projection names just produced half the conditional price of the corresponding old name. Approximate this law by counts with common denominator \(d_g\), the least square at least \(s_g/\xi\), by rounding down and distributing the remaining units in fixed order, at most one extra per name. The total absolute error is at most \(s_g/d_g\le\xi\). Each name occurs at most \(1+4 K_0^q/\xi\) times, since its law is at most \(K_0^q/s_g\) and \(d_g\le4s_g/\xi\). Zero counts are omitted. The resulting uniform group list has length \(d_g\), and noncommutation degree bounded by a fixed common constant since at most the two signs of each of \(\Delta\) old neighbors and the other sign of the same old name can fail to commute before repetition. Call the average \(H_g\). The enlarged old system includes all the new private bits.
+
+Write \(H_*=\sum_g w_g H_g\). On NO,
+\[
+                      H_*\succeq(b/2-3\xi) I .
+\]
+This follows from the omitted term loss \(\xi\) after scaling by one half, the polynomial approximation loss \(\xi\) and the law rounding loss \(\xi\). On YES a good old state with the added bits zero gives expectation at most \(a/2+3\xi\).
+
+\subsection{Independent algebras, dependent sector labels}
+
+The group projection algebras commute pairwise. A finite-dimensional Hilbert space with these algebras decomposes as an orthogonal direct sum of sectors. Each sector is a tensor product of one factor per group and a possible multiplicity factor, and every projection of \(g\) acts on its own factor. For clarity, split first by minimal central projections of the first unital star algebra. In each block it is a full matrix algebra with multiplicity. This elementary form follows by splitting its identity into minimal projections, each with scalar diagonal corner. Nonzero cross corners give equivalence by normalizing a nonzero element to a partial isometry between the two minimal projections. The equivalence classes are central blocks and compatible matrix units are obtained by composing those isometries through one class representative. In this identification the matrix units act only on the first factor. Every commuting algebra then acts on the other factor. Repeat on that factor for the remaining groups in each block. This proves the assertion without any efficient decomposition requirement.
+
+Let \(\lambda_g(z)\) be the minimum of \(H_g\) in sector \(z\). The minimum of \(H_*\) in that sector equals \(\sum_g w_g\lambda_g(z)\) by separate tensor factors. Thus on NO every \(z\) has sum at least \(b/2-3\xi\), while on YES some \(z\) has sum at most \(a/2+3\xi\). For the \(M\) synchronized copies and any joint tuple of sectors, write \(\bar\lambda_g=M^{-1}\sum_{i=1}^M\lambda_g(z_i)\). The NO bound continues to hold for this average with no independence assumption.
+
+\subsection{Physical budget and tests}
+
+Use a classical control register per group encoding \(s\in\{0,\xi,2\xi,\ldots,1\}\), assigning excess bit strings to the value one. Denote its decoded value by \(s(g)\). Every new occurrence is diagonal on these control bits. Each group \(g\) receives a separate set of new auxiliaries on the same \(M\) copies of the enlarged old system. For \(s(g)<1\) apply Section C.1 using the uniform group list, thresholds \(s(g),s(g)+\xi\), common upper bounds on the noncommutation degree, and the synchronized sizes. For \(s(g)=1\) impose no rejection. The intended ordinary numerical budget is \(Z=\sum_g w_g s(g)\).
+
+Explicitly with \(Q=1/\xi+1\), use separate fresh auxiliaries for every tested control value. At each such value print the normalized list of Theorem 1 with its terms multiplied by the control predicate for that value, and scale its prices by \(w_g/(2Q)\). For the value one print a paid zero at that share. Each controlled projection still has bounded locality. Add a zero of price \((1-\sum_g w_g)/2\) if positive. Thus exactly half the price has been used, independent of the control word.
+
+Use the other half to check \(Z\) with a normalized list of projections using \textbf{purely classical inputs}. Here is an explicit implementation, leaving the controls unchanged. Use Sections 1--3 and 6 with thresholds
+\[
+                  a_{\rm bud}=a/2+6\xi,\qquad b_{\rm bud}=a/2+14\xi .
+\]
+Take its \(n\) and \(n_0=Bn\) with \(n=L J^2(N+2)^2 T^2\), where \(T\) is the least positive integer multiple of \(1/\xi\) at least \((m+1)/\xi^2\). \(J\) and \(B\) satisfy the size bounds for this threshold pair. Partition the \(n_0\) virtual input labels into blocks of \(1/\xi\) positions. Allocate blocks to \(g\) and to the dummy by rounding the mass distribution \(w_g,1-\sum w_g\) down and distributing leftovers as before. The total absolute rounding loss is at most \((m+1)/(\xi n_0)\le\xi\). In each \(g\) block the \(j\)-th literal is \(1_{\{s(g)\ge j\xi\}}\), \(1\le j\le1/\xi\). Dummy literals are zero. Thus the Boolean fraction differs from \(Z\) by at most \(\xi\) on every control word.
+
+Use these literals instead of quantum bottom flags in the score contexts of the physical top tests of Section~6. There are \textbf{no} private batch pins for this budget check. Include a paid empty zero of price one before division in place of their total price, and retain the full divisor (9). The arity stays fixed even when many occurrences use the same control. Each direct sum over a fixed number of literal inputs is evaluated on the actual control bits, respecting all repeated uses.
+
+On \(Z\le a/2+4\xi\), the virtual input fraction is below \(a_{\rm bud}\). Equation (4) gives the sparse conclusion, and its Section~8 signed state using just this fixed word gives normalized energy at most \(2^{-5N}\). The all-idle lower uses sparse probability one. On \(Z\ge a/2+16\xi\), the virtual fraction exceeds \(b_{\rm bud}\). Then (4) gives plateau on at least \(1-\epsilon\) of items, using the notation of Section 3. The Section~7 comparison, invalid and collision calculation, from the plateau count onward, gives a universal positive normalized lower \(c_{\rm bud}\) on every auxiliary state. One may use the constant \(c\) of equation (10). No claim is needed between these two cases.
+
+\subsection{Combined lower and actual trial}
+
+On a fixed control word and a fixed sector tuple, every printed row respects that block. All arbitrary vectors are covered by these reducing blocks, including dirty data and all invalid reports. If \(Z\ge a/2+16\xi\), the budget alone gives at least \(c_{\rm bud}/2\). Otherwise on NO let \(\mathcal B\) consist of groups with \(\bar\lambda_g\ge s(g)+\xi\). Every such group has \(s(g)<1\). Since all minima are at most one and \(\sum_gw_g\le1\),
+\[
+        b/2-3\xi\le\sum_g w_g\bar\lambda_g
+               \le Z+\xi+\sum_{g\in\mathcal B}w_g .
+\]
+Hence \(\sum_{g\in\mathcal B}w_g\ge\delta/2-20\xi\ge\delta/4\). By Section C.1 the active test in every such group has normalized energy at least \(c(\sqrt{s(g)+\xi}-\sqrt{s(g)})^2\ge c\xi^2/4\), where \(c\) is from equation (10). The total lower is therefore
+\[
+           c_*=\min\{c_{\rm bud}/2,\ c\delta\xi^2/(32 Q)\}>0.
+\]
+No trial or sector choice enters this proof of the physical lower.
+
+On YES take \(M\) copies of a sector with small weighted sum as in Section C.4 and in each factor take a minimizing input. Round each \(\lambda_g\) up to the nearest grid value for its classical control, so \(Z\le a/2+4\xi\). At every active value use the trial from Section 8 on the corresponding \(M\) factors and the auxiliary registers of that test. These trials coexist on the tensor product in the fixed sector, since each operation belongs to its own group algebra with its private work. They remain inside that sector. Use arbitrary states on the inactive work and on the multiplicity factor, and the signed trial for the budget at this control word. Every active list and the budget now has its own normalized upper \(2^{-5N}\), so the total printed energy is at most that amount. This is a separate minimum upper. Even if a low-energy old input is supplied, finding the sector and simultaneous minimizers just used may be computationally costly.
+
+All counts and matrix bit lengths are polynomial in \(N\) at fixed parameters. No sector labels are used by the construction algorithm. The support intersection degree need not be bounded, but a noncommutation degree bound can still be retained with the classical budget controls, since these are never moved. Indeed across different groups all data algebras commute, and all additional work is private. Within a group two output tests commute unless they touch overlapping new work or their involved old names include a noncommuting pair on the same copy. Each test uses a fixed number of names, each old name is used by a bounded number of tests by the fixed selector and sampler neighborhoods, and each name has a fixed noncommutation bound. The fixed number \(Q\) of conditioned lists changes only these constants. The budget has bounded degree on its own reporting registers and all score inputs are diagonal controls. The normalized rational group prices may have disparate sizes. This completes the proof of Theorem 4. \hfill\(\square\)
+
+
+\subsection{Variants and limits}
+
+\head{Fixed local dimensions.}Encode any fixed finite set of local dimensions into blocks of a fixed number of qubits using computational labels. Extend each old effect by the identity on every word where at least one site of its own support lies outside the valid local alphabet. More precisely its valid block is the old effect and its complement is identity, with no off-block entries. The global pattern of valid versus invalid sites reduces every extended row. On any fixed pattern, fill the invalid sites with arbitrary fixed valid vectors to obtain a state of the original systems. The cost of every row on unaffected supports is unchanged, and every affected support charged one before filling. Thus the full minimum is identical to the old minimum, attained on the all-valid block. Commuting old pairs still commute because on every pattern either both are unchanged or at least one acts as identity. This extension preserves rationality, fixed locality and the bound on noncommutation.
+
+\head{Removing a small exceptional set.}It suffices to have a computable set of names of total price at most \(\delta/4\) whose removal leaves bounded noncommutation degree. Replace their effects by paid zeros. Every trial energy can only decrease, and the NO lower falls by at most \(\delta/4\). Use the new thresholds \(a,b-\delta/4\).
+
+For example let \(M\) be the number of names after omitting paid zeros for the following count only. Suppose the probability that two independent price draws fail to commute is at most \(C/M\) for an absolute constant \(C\). For \(M=0\) the list is identically zero and the original noncommutation hypothesis holds. Otherwise first mark all nonzero effects with prices below \(\delta/(8M)\). Their mass is at most \(\delta/8\). In the remaining graph mark all vertices whose degree exceeds \(64C/\delta^2\) (or any larger fixed integer). At each such vertex the total incident neighbor price is greater than \(8 C/(M\delta)\). Averaging by vertex price and using the hypothesis gives total marked mass at most \(\delta/8\), assuming \(C>0\). For \(C=0\) no noncommuting pair is present. This yields the stated removal. A supplied \(C\) is unnecessary for fixed-family polynomial generation if one computes the smallest integer degree threshold leaving the marked mass within its bound.
+
+\head{Optional equalization.}If bounded noncommutation of the output is no longer required, one may replace the positive rational output law in Theorem 4 by a literal uniform list of polynomial size. Let \(N^\prime\) be its number of occurrences with prices \(p_j\), and fix a rational \(0<g\le c_*\). Choose an integer \(L\ge2N'/g\) of order \(N'/g\). Print \(\lfloor Lp_j\rfloor\) copies of each projection, completing to \(L\) occurrences with zeros. The mean operator decreases in Loewner order by at most \(N'/L\). Thus the same actual trial obeys the same exponential upper and every NO vector costs at least \(g/2\). If each old occurrence must be represented by an ID, this is a separate construction algorithm in which missing species can instead be supplied as paid zeros by increasing \(L\) and reserving an additional \(N'\) zero occurrences. In that case the final divisor is \(L+N'\), with the monotone upper unchanged and the NO lower multiplied by \(L/(L+N')\). This conversion does not assume that every original rational price can be cleared by polynomially many repetitions exactly. Support and noncommutation incidence after high multiplicities may be unbounded.
+
+
+\begin{thebibliography}{9}
+\small
+\bibitem{aav} D. Aharonov, I. Arad and T. Vidick. \emph{The Quantum PCP Conjecture}. \arx{1309.7495}.
+\bibitem{bmvz} T. Bergamaschi, T. Metger, T. Vidick and T. Zhang. \emph{Derandomised tensor product gap amplification for quantum Hamiltonians}. \arx{2510.01333}.
+\bibitem{hlw} S. Hoory, N. Linial and A. Wigderson. \emph{Expander graphs and their applications}. Bulletin of the American Mathematical Society 43 (2006), 439--561, Section 8.
+\bibitem{gol} L. Golowich. \emph{New Explicit Constant-Degree Lossless Expanders}. \arx{2306.07551}.
+\bibitem{hlmr} J.-T. Hsieh, A. Lubotzky, S. Mohanty, A. Reiner and R. Y. Zhang. \emph{Explicit Lossless Vertex Expanders}. \arx{2504.15087}.
+\end{thebibliography}
+\end{document}

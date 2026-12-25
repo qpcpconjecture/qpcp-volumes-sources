@@ -1,0 +1,91 @@
+\section{Parallel swaps at a paid cost}\label{sec:spin}
+
+A circuit history may need to load a whole register into a small piece of reusable hardware. A single propagation projector for this load has growing support. Here we implement its endpoint relation by fixed-size positive effects. Section~\ref{sec:stack} applies the relation to one computation that visits each hardware level many times. Sections~\ref{sec:hierarchy} and~\ref{sec:count} apply the same estimate when several computations share a pool of registers and must also check which registers are vacant.
+
+\subsection{A weighted transport relation}
+
+Let $V$ exchange $d\ge1$ disjoint pairs of qubits. A bank of $D=2\lceil d/2\rceil$ activation qubits indexes these swaps, padded by an identity if needed. On a few control sites use nine labels
+\[
+ z_0,z_1,z_2,\quad y_0,y_2,\quad x_{00},x_{01},x_{20},x_{21}
+\]
+and an unused complement. Labels can have a common retained register. Denote the identification of that register with label $b$ by $J_b$, its projection by $P_b$. Let $\Gamma_0,\Gamma_2$ be positive contractions on the register. The single stack uses both scales equal to identity. The shared pool uses $\Gamma_0=1/\sqrt r$ and $\Gamma_2=I$, where $r$ is the number of available slots. At $z_h$, $h=0,2$, extract the bank-zero coefficient $u_h$ and write $v_h=\Gamma_h u_h$. Spectators are permitted throughout.
+
+\begin{lemma}[C150, using C146]\label{lem:spin}
+There is a list of $8D^2-6D+10$ effects using only the control sites and at most nine further qubits per effect. Use
+\[
+ a_D=2^{-D}\binom D{D/2},\quad \alpha=\sqrt{a_D},\quad
+ \Lambda=(D+1)/a_D+1 .
+\]
+Its mass and paid constant are
+\begin{align*}
+ W_D&=2[3D(D-1)+D(D-2)+2(D-1)(D-2)+2D/a_D+4\Lambda]+2D,\\
+ B_D&=2[D(D-2)+2\Lambda],\qquad W_D\le48D^2 .
+\end{align*}
+For an unnormalized vector $\psi$ let $E$ be the cost minus $B_D\|\psi\|^2$. This form is positive. With $\mathcal I$ the restriction to the seven labels other than the two outer labels and the complement,
+\[
+ \|v_2-Vv_0\|^2\le144E,\qquad
+ \|\mathcal I\psi\|^2\le8(\|v_0\|^2+\|v_2\|^2)+2048E .
+\]
+When $v_2=Vv_0$ there is a zero-excess extension with the outer banks zero. Its seven interior components equal $T v_2$, where $T$ is independent of both $\Gamma_h$, acts trivially on the retained control, and $T^\ast T=\kappa_D I$ with $3\le\kappa_D\le7$.
+\end{lemma}
+
+\subsection{The local tables}
+
+Write $F_{ij}$ for exchange of bank bits, $F_{DD}=I$. For each $h=0,2$ form one group of terms, called a chart. Dress each table by conjugating with the product $\mathcal D_h$ applying the activated factors of $V_h$, where $V_0=V$ and $V_2=I$. The following formulas are before conjugation. Here $a=a_D$.
+
+\begin{enumerate}[leftmargin=*]
+\item At $y_h$ put $(I-F_{ij})/2$ with weight two and $(I+Y_iY_j)/2$ with weight four for all $i<j$. Multiply by the label projection. Also put $I-P_{y_h}$ with weight $D(D-2)$.
+\item At each $x_{he}$ for $e=0,1$, put $(I-F_{ij})/2$ for $i<j<D$ with weight two, and the test rejecting last bit $e$ with weight $D/a$. Again multiply by the specified projection.
+\item Define $Z_{h0}=\Gamma_h J_{z_h}^\ast$, $Z_{h1}=J_{z_1}^\ast$. Put
+\[
+ R_{hei}=\alpha^{-1}J_{y_h}^\ast-\sqrt{D/a}\,F_{iD}J_{x_{he}}^\ast-Z_{he}.
+\]
+For each $e$ and all ordered pairs $i,j$ from $1$ to $D$ use
+\[
+ \tfrac12\big[I+\Rea(R_{hei}^\ast R_{hej})/\Lambda\big]
+ \quad\text{with weight }2\Lambda/D^2 .
+\]
+The identity covers the whole space. Here $\Rea A=(A+A^\ast)/2$.
+\end{enumerate}
+Finally, per bank bit, use a pin rejecting one at $z_0,z_2$ and the unused complement, and another rejecting zero at $z_1$, each with weight one. These pins are common to both charts.
+
+Only three bank bits and their paired data can occur in a single dressed table. Other controlled swaps cancel exactly. Orthogonal initial labels give $R_{hei}R_{hei}^\ast\le\Lambda I$. Thus every effect is contractive and positive. Summing the ordered pairs leaves $\Lambda I$ and the square of the average row, for each $h,e$. At $y_h$ the $Y$ terms leave $(\sum_iY_i)^2$ and $D(D-2)I$, with the same constant paid elsewhere by the complement. In particular the non-pin sum above its scalar is positive even without any of the pins. Off the nine labels that excess vanishes, including all cross terms to the nine labels. Counting occurrences gives Lemma~\ref{lem:spin}, using $1/a\le D+1$.
+
+\subsection{Proof of the comparison}
+
+In the undressed frame of one chart write $y,x_e$ for its private coefficients. Let $z'_0$ denote its outer vector after applying $\Gamma_h$, and $z'_1$ its middle vector. Set $S_j=\sum_{i<l\le j}(I-F_{il})$, $Y_\Sigma=\sum_i Y_i$ and $A=D^{-1}\sum_i F_{iD}$. The cost of this chart plus its outer and middle pins dominates
+\begin{align*}
+ Q={}&\langle y,(S_D+Y_\Sigma^2)y\rangle\\
+ &+\sum_{e=0,1}\bigg[\langle x_e,S_{D-1}x_e\rangle+
+ \frac D a\|\bra e_D x_e\|^2+\sum_i\|\bra{1-e}_i z'_e\|^2\\
+ &\hspace{39mm}+a^{-1}\|y-\sqrt D A x_e-\alpha z'_e\|^2\bigg].
+\end{align*}
+Indeed the outer pin costs can only decrease under the contraction. Hence $Q\le E$ for each chart.
+
+Let $P_j$ symmetrize $j$ bank bits. Then $\|(I-P_j)b\|^2\le2\langle b,S_jb\rangle$. To see this, write a uniform permutation as at most $j-1$ transpositions, then conjugate the word by an independent uniform relabeling. Each individual transposition in a fixed word is marginally uniform on pairs. Telescope the word against identity and square. The left average is $2\|(I-P_j)b\|^2$. The right is at most $(j-1)^2/\binom j2$ times the sum of squared swap errors, for $j>1$. The case $j=1$ is immediate.
+
+Use normalized symmetric $Y$-basis words $\chi_l$ with $l$ minus signs. For the central mode $\chi=\chi_{D/2}$ the two coefficients on $0^D,1^D$ equal $\alpha$, including phase, for eigenvectors $(\ket0\pm i\ket1)/\sqrt2$. All other such coefficients have modulus at most $\alpha$. Put $v=\bra\chi y$. Orthogonal symmetric modes have frequencies $D-2l$ and $\sum_{l\ne D/2}(D-2l)^{-2}\le1$. Thus
+\[
+ \|y-\chi v\|\le2\sqrt Q,\qquad
+ \|\bra{e^D}y-\alpha v\|\le\alpha\sqrt Q .
+\]
+The second estimate follows by weighted Cauchy--Schwarz. Its factor $\alpha$ is necessary.
+
+On the subspace symmetric on the first $D-1$ bits with final bit $1-e$, the operator $A$ completes symmetrization by the $D$ permutation cosets. In the basis indexed by $j$ occurrences of $1-e$, the singular values of $\sqrt D A$ are $\sqrt j$ for $1\le j\le D$. Its image is the symmetric space orthogonal to $\ket{e^D}$. Consequently there is a unique vector $\xi_e$ in that subspace satisfying
+\[
+       \sqrt D A\xi_e=\chi-\alpha\ket{e^D},\qquad \|\xi_e\|\le1 .
+\]
+Split $x_e=x_g+x_b+x_w$ into this subspace, its first-$D-1$ nonsymmetric complement with correct last bit, and the wrong last bit. We have $\|x_w\|\le\alpha\sqrt{Q/D}$, $\|x_b\|^2\le2Q$, and $P_D A x_b=0$. Projecting the tested row on $\ket{e^D}$ gives
+\[
+    \|\bra{e^D}z'_e-v\|\le3\sqrt Q,\qquad
+    \|z'_e-\ket{e^D}v\|\le4\sqrt Q .
+\]
+The last inequality uses the bit pins. Projecting the row on $P_D$ next gives
+$\|\sqrt D A(x_g-\xi_e v)\|\le(2+6\alpha)\sqrt Q$. Thus $\|x_e-\xi_e v\|\le10\sqrt Q$.
+
+Let $b$ be the actual all-one middle coefficient. Restoring the dressing gives $\|b-V_h v_h\|\le6\sqrt E$ on each chart. This proves the first claim. The three private norms per chart are at most $\|v_h\|+c\sqrt E$ with $c=5,13,13$. The middle norm is at most $\|v_0\|+7\sqrt E$. Squaring and adding gives error coefficient $2\cdot726+98<2048$ and the stated endpoint coefficient.
+
+For compatible endpoints take the undressed private components $\chi v_h,\xi_0 v_h,\xi_1 v_h$ and dress them. Use $\ket{1^D}v_2$ for the middle in actual coordinates. Every displayed square vanishes. Orthogonality gives $\kappa_D=1+2(1+\|\xi_0\|^2+\|\xi_1\|^2)$. For arbitrary endpoints use the two same private templates and the midpoint $(Vv_0+v_2)/2$ on the actual all-one middle slice. Only the two middle row averages fail, with squared errors summing to $\|v_2-Vv_0\|^2/2$. Thus there is also an extension of precisely this excess. For compatible endpoints another trajectory can change the vacancy count during this transfer without changing the template for fixed $v_2$. \hfill$\square$
+
+\record{C146, single-chart calculation in \path{adversary/spin_proof.md}, Sections 1--2. C150 in \path{adversary/transfer_proof.md} with the separate comparison in \path{alternative/transfer_verdict.md}.}
+

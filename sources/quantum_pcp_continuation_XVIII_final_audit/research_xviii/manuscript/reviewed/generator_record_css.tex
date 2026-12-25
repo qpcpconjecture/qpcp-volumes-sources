@@ -1,0 +1,278 @@
+% Credit: Agents operated from Codex.
+\section{A CSS code with coherent generator records and an exposed logical axis}
+\label{sec:xviii-generator-record-css}
+
+We give an explicit non-product code that enforces a relation between
+encoded data and a visible port. It supplies a local initialized-ancilla
+primitive and a constant-arity CNOT relation with an ordinary constant
+promise. It also has a precise obstruction to initializing a coherent
+logical phase. These are local construction results, not a QMA reduction.
+
+The ingredients are elementary CSS linear algebra and coherent records
+of stabilizer generators. Gauging and code surgery are established
+methods for exposing logical observables
+\cite{xviii-css-gauging,xviii-css-fast-surgery}. We make no novelty claim.
+In particular, the fault-distance guarantees of those measurement
+protocols are not assumed to be static Hamiltonian soundness bounds.
+
+\subsection{The original block and an explicit changed code}
+
+Let an original binary CSS block on $n$ qubits have check matrices
+$H_X\in\mathbb F_2^{m\times n}$ and $H_Z$, with
+$H_XH_Z^T=0$. Dependent rows are allowed. Write
+$C_X=\operatorname{row}H_X$, and choose
+\[
+ x\in\ker H_Z\setminus C_X.
+\]
+The selected two-dimensional logical sector, with other logical
+computational-basis bits initialized to zero, has basis
+\[
+ |b_L\rangle=|C_X|^{-1/2}\sum_{c\in C_X}|c+bx\rangle,
+ \qquad b\in\{0,1\}.
+\]
+Let $w_X$ and $\Delta_X$ bound the row and column weights of $H_X$.
+The quantity
+\[
+ d_X(x)=\min_{c\in C_X}|x+c|
+\]
+is at least the distance of the original quantum code. A CSS LDPC
+block, including any block of a supplied good qLTC family, is a valid
+input. The new construction does not require an unproved inheritance
+of that family's testability: its own inequality is proved directly.
+The recent good-qLTC primary preprint states such sparse input blocks
+in Theorem 4.14 \cite{xviii-gj}; its entire construction is not reverified
+here.
+
+Use data qubits $d_1,\ldots,d_n$, record qubits
+$a_1,\ldots,a_m$, and one visible port $o$. There are $N=n+m+1$
+qubits. Define the following actual Pauli checks:
+\begin{align}
+ A_v&=Z_{d_v}\prod_{j:H_X[j,v]=1}Z_{a_j}\,Z_o^{x_v},
+       &&1\le v\le n,\label{eq:xviii-generator-A}\\
+ B_j&=X_{a_j}\prod_{v:H_X[j,v]=1}X_{d_v},
+       &&1\le j\le m.\label{eq:xviii-generator-B}
+\end{align}
+They commute: an $A_v,B_j$ pair has either zero or two
+anticommuting overlaps. The $A_v$ are independent by their data
+$Z$ coordinates; the $B_j$ are independent by their record $X$
+coordinates. Their two Pauli types cannot create further linear
+dependencies. Thus the common $+1$ space $\mathcal R$ has dimension two.
+Every effect $(I-A_v)/2$ has support at most $\Delta_X+2$; every
+$(I-B_j)/2$ has support at most $w_X+1$. These are explicit rational
+matrices on a fixed alphabet, with entries $0,\pm1/2,1$.
+
+An orthonormal basis of the exact kernel is
+\begin{equation}
+ V|b\rangle
+ =|b\rangle_o\,2^{-m/2}
+       \sum_{s\in\mathbb F_2^m}|H_X^Ts+bx\rangle_d|s\rangle_a.
+ \label{eq:xviii-generator-isometry}
+\end{equation}
+The record labels are distinct even when the rows of $H_X$ are
+dependent, so normalization is exactly as displayed. The equations
+for $A_v$ hold termwise; $B_j$ shifts $s$ by its $j$th unit vector.
+
+This code is not $\mathcal Q_{\rm original}\otimes\mathcal H_o$.
+The original data $Z$ checks hold, but an original data $X$ check
+has been replaced by its product with the corresponding record $X$.
+Retaining all original data $X$ checks as additional positive
+annihilators would be a different, generally incompatible proposal.
+The visible port occurs in $|x|$ of the checks. No bounded-degree
+claim is made for that port; fixed support, not bounded degree, is
+the required one-shot endpoint.
+
+\subsection{An exact static testability inequality}
+
+Put $M=n+m$ and
+\[
+ K=\frac1M\left(\sum_v\frac{I-A_v}2+
+                         \sum_j\frac{I-B_j}2\right).
+\]
+For syndrome $(p,q)\in\mathbb F_2^n\oplus\mathbb F_2^m$,
+the Pauli $X_d(p)Z_a(q)$ has exactly that syndrome and never acts
+on $o$. Its support is at most $|p|+|q|$. If $D_{\mathcal R}$ is
+the quantum Hamming-distance operator defined by minimum Pauli
+syndrome weight, then
+\begin{equation}
+ K\succeq\frac1M D_{\mathcal R}
+       =\frac{N/M}{N}D_{\mathcal R}.
+ \label{eq:xviii-generator-testability}
+\end{equation}
+Indeed each syndrome space has $K$ eigenvalue $(|p|+|q|)/M$.
+This proves the operator inequality for arbitrary physical states,
+including coherent syndrome superpositions and reference entanglement.
+
+For actual weights $\alpha_v,\beta_j>0$ with total one, the same
+proof gives
+\[
+ K_{\alpha,\beta}\succeq
+       \min\{\min_v\alpha_v,\min_j\beta_j\}D_{\mathcal R}.
+\]
+A uniform $\Omega(1/N)$ lower bound on these weights therefore
+suffices for constant soundness. Arbitrary reweighting is not
+silently treated as uniform.
+
+Syndrome measurement and the displayed correction preserve the
+expectation of every observable supported on the visible port
+and diagonal in $Z_o$, exactly: such
+an operator commutes with every check and correction. The assertion
+does not extend to arbitrary observables on $o$. Although correction
+never touches $o$, the checks themselves involve it, and syndrome
+measurement can dephase its off-diagonal coherence. In particular,
+the protected-product-bulk lemma cannot simply be invoked here.
+
+\subsection{What decoding the coherent records actually produces}
+
+Measure the record qubits in the $X$ basis, obtaining
+$t\in\mathbb F_2^m$. Nonzero outcomes satisfy $t\in\operatorname{im}H_X$.
+Since $x\notin\operatorname{row}H_X$, the linear system
+\[
+ H_Xz=t,\qquad x\cdot z=0
+\]
+has a solution for every such $t$. Apply $Z_d(z)$. For an arbitrary
+input, including a reference-entangled one, this operation maps
+\begin{equation}
+ \sum_b\alpha_bV|b\rangle
+ \longmapsto\sum_b\alpha_b|b\rangle_o|b_L\rangle_d.
+ \label{eq:xviii-generator-decoded-cat}
+\end{equation}
+Each allowed record outcome has probability $2^{-\operatorname{rank}H_X}$,
+independent of the input. To verify the formula, group the sum over
+$s$ in \eqref{eq:xviii-generator-isometry} by $c=H_X^Ts$.
+The Fourier sum over $\ker H_X^T$ vanishes unless $t=H_Xz$.
+The remaining phase is $(-1)^{z\cdot c}$; the constraint
+$x\cdot z=0$ removes its possible logical-$b$ dependence.
+
+Equation \eqref{eq:xviii-generator-decoded-cat} preserves the joint
+superposition. Discarding $o$ would dephase the encoded data.
+To obtain the pure encoded state $\sum_b\alpha_b|b_L\rangle$,
+also measure $o$ in the $X$ basis. If the outcome is $r$, apply
+the logical $Z$ byproduct $Z_d(\ell)^r$, where
+\[
+ H_X\ell=0,\qquad x\cdot\ell=1.
+\]
+Each of these outcomes has probability one half, independent of
+the input. The byproduct may have growing support. This is an
+explicit decoding procedure, not an assertion that discarding a
+record, postselecting an outcome, or correcting a logical operator
+is a free bounded-local Hamiltonian operation.
+
+\subsection{An initialized encoded ancilla with actual weights}
+
+The visible computational-basis pin
+$P_b=(I-(-1)^bZ_o)/2$ commutes with every check. The parent
+\[
+ K_b^{(u)}=(1-u)K+uP_b,\qquad0<u<1,
+\]
+has the unique kernel $V|b\rangle$. Record decoding gives the
+actual original-CSS state $|b_L\rangle$ without a remaining
+entanglement with $o$. For this rank-one code let $D_b$ be the
+minimum-error distance operator. A syndrome with pin error $e$
+can be corrected using at most
+\[
+ |p|+|q|+L e,\qquad L=1+|x|,
+\]
+physical qubits: use the previous correction and, when necessary,
+the logical Pauli $X_oX_d(x)$. Hence
+\begin{equation}
+ K_b^{(u)}\succeq
+ \min\left\{\frac{1-u}{M},\frac uL\right\}D_b.
+ \label{eq:xviii-generator-pinned-testability}
+\end{equation}
+The resulting normalized soundness is constant at, for example,
+$u=1/2$. If the pin were instead listed just once beside $M$
+uniform checks, its weight would be $1/(M+1)$; that choice would
+not supply the same constant bound for a far logical error.
+
+For a concrete ordinary promise gadget, let $R=(I-Z_o)/2$ and
+$G_b=(K+P_b+R)/3$. Its actual weights are $1/(3M)$ per parent
+check, $1/3$ for the pin, and $1/3$ for readout. They can equivalently
+be implemented by $M$ parent checks, $M$ copies of the pin, and
+$M$ copies of readout, all sampled uniformly. Then
+\[
+ E_0(G_0)=0,\qquad E_0(G_1)=1/3,
+\]
+because $P_1+R=I$ and $K\succeq0$. This constant separation is
+supplied by the visible pin and readout. Its value does not claim
+an amplification of a computational promise. The contribution of
+the code construction is the explicit correlated kernel, the
+encoded-ancilla recovery, and the weighted testability bound.
+
+\subsection{The missing conjugate logical axis}
+
+The logical operators on $\mathcal R$ can be chosen as
+\[
+ \overline Z=Z_o,\qquad \overline X=X_oX_d(x).
+\]
+For a Pauli normalizer element, its $X$ components must satisfy
+\[
+ e_d+H_X^Te_a+e_o x=0.
+\]
+An element that flips the visible logical bit has $e_o=1$ and
+therefore has support at least $1+d_X(x)$. Conversely the minimum
+$X$-type representative has weight
+\[
+ 1+\min_s\bigl(|x+H_X^Ts|+|s|\bigr).
+\]
+Thus $\mathcal R$ has quantum distance one, with one locally
+accessible logical axis and a protected conjugate axis. It is
+not an asymptotically good quantum code.
+
+\begin{proposition}[No exact bounded-local phase initialization]
+\label{prop:xviii-generator-phase-obstruction}
+If every term of a Hamiltonian $F$ has support less than
+$1+d_X(x)$, then $V^\dagger FV$ is diagonal in the basis
+$|0\rangle,|1\rangle$. In particular, a positive such $F$ that
+annihilates $V(\alpha|0\rangle+\beta|1\rangle)$ with
+$\alpha\beta\ne0$ annihilates all of $\mathcal R$.
+\end{proposition}
+\begin{proof}
+Expand a supported effect in Paulis. A Pauli that anticommutes
+with a check has zero compression. A normalizer Pauli of the
+specified support cannot have $e_o=1$, by the preceding bound;
+its compressed action therefore commutes with $\overline Z$.
+The compressed positive matrix is diagonal. A zero expectation
+in a vector with both entries nonzero forces both diagonal
+entries to vanish. Positivity then makes both code vectors
+kernel vectors of the full operator.
+\end{proof}
+
+Consequently, for a family with $d_X(x)\to\infty$, retaining
+these code checks and adding positive constraints of any fixed
+support bound does not initialize an encoded $|+\rangle$ or
+$|T\rangle$ state once that bound is below $1+d_X(x)$. Merely putting a physical magic-state pin
+on $o$ does not have the stated encoded kernel. A frustrationful
+approximate construction, a changed code, or a larger interface
+would require a separate analysis; the proposition does not
+exclude them.
+
+For two identical blocks, transversal CNOT on all corresponding
+data, record, and visible-port qubits implements logical CNOT
+exactly, as follows by replacing $(s,t)$ by $(s,s+t)$ in
+\eqref{eq:xviii-generator-isometry}. A phase rotation on $o$
+also acts logically. These are available operations on states
+already in the code. Their existence does not by itself supply
+a local Choi constraint forcing an earlier unknown state to have
+undergone that gate. In contrast, a code-preserving logical
+Hadamard cannot be implemented by a depth-$D$ circuit of
+$k$-qubit gates when $k^D<1+d_X(x)$: the light cone of $Z_o$
+would be too small to compress to the conjugate logical Pauli.
+
+All physical checks and rational weights above have an explicit
+polynomial-time description. Linear-system corrections are also
+explicit, but a large-support logical byproduct is not promoted
+to a fixed-support readout. There is no finite-precision loss
+in the displayed rational matrices; any later approximation
+would contribute its actual weighted operator error.
+
+
+
+\paragraph{Independent audit.}
+The three-part CSS packet was frozen at 11:28:30 UTC and its
+predeclared controls completed at 11:31:55 UTC. Independent review
+accepted the construction at 11:45:11 UTC, after an analytical
+freeze at 11:43:30 UTC and two exact controls at 11:44:11 UTC.
+The report makes explicit the visible-port support requirement
+for preserved observables and the growing-distance hypothesis
+for the fixed-support phase obstruction. Original sources remain
+unchanged.

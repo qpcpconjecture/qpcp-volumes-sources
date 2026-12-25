@@ -1,0 +1,815 @@
+\chapter{One coherent test and its local Hamiltonian}
+\label{op:chapter}
+\topicline{C949 and C950\quad The first physical map and its obstruction}
+
+A verifier can reject if \emph{any} of 64 tests rejects. What happens
+when we implement that decision by local energies? There are two distinct
+minimizations. In the circuit, one supplies old work and the verifier
+initializes its own auxiliary bits. In the Hamiltonian, a minimizing state
+chooses \emph{all} the bits, including those used to record time. The
+difference matters even when the circuit's rejection operator is known
+exactly.
+
+\resultbox{\textbf{Answer for the selected map.}
+A branch of minimum energy $e$ has optimal coherent rejection
+$1-(1-e)^{64}$. Its physical image with $T$ elementary gates admits one
+state costing at most $1/(T+1)$ on \emph{every} row. This holds even if
+the circuit rejects every initialized proof. On the actual C946 source
+the resulting upper bound on the normalized output gap, divided by the
+input promise gap, tends to zero. The operation can be repeated at
+fixed locality. Its proposed gain fails at the first application.}
+
+We give the circuit, the list and both sides of the energy estimate here.
+Chapter~\ref{res:chapter} fixes the order and the precision of every
+instruction, pays for the compiler and builds the second list. The two
+chapters define a single operation. In particular, the rejection effect
+of the circuit is never inserted as a free local term.
+
+\section{The public input and the question of gain}
+\label{op:input}
+
+We use the disjoint-work family from XL, C946. The external proposal
+would require the missing generator and promises of EXT.A6. None of
+the following source-hardness assertions uses that proposal.
+
+\subsection{One charged branch}
+
+Write $N$ for the original addressed length of one initialized
+circuit-acceptance instance. Its description includes the witness and
+initialized wires, output, catalogue, gates and wire addresses. The
+source has completeness at least $2/3$ and soundness at most $1/3$.
+Use the weighted C693 construction at its parameter $p=1$ on an
+effectively padded length $n=\Theta(N)$. The padding convention starts
+at $N+n_*$ with the fixed source guard and includes any prescribed
+bounded enlargement. In particular, $N$ remains the exponent parameter
+in the final YES bound.
+
+At vertex $v$ the resulting list, in its original order, has $m_v$
+occurrences on $a_v$ work qubits. With local identities understood, put
+\begin{equation}
+ Z_v=\sum_{i=1}^{m_v} z_{vi},\qquad p_{vi}=\frac{z_{vi}}{Z_v},\qquad
+ H_v=\sum_{i=1}^{m_v}p_{vi}P_{vi},\qquad e_v=\lambda_{\min}(H_v).
+ \label{op:branch}
+\end{equation}
+Here $P_{vi}$ is a genuine rank-one projector on its own support of at
+most three qubits, from the rational catalogue. The integer $z_{vi}$
+is a positive power of two, allowing $1$. Equal tables and repeated
+supports keep their distinct occurrences. The weighted implementation
+uses $Z_v$ for the price and $m_v$ for the number of choices.
+
+For clarity, the last arithmetic step of the authenticated reduction
+can be reconstructed as follows. Suppress $v$, write $\nu_i$ for
+the positive prices after the C683 conversion at distortion $1/4$
+without its optional passing pin, and use the actual source parameters
+$t,\Pi,\tau,\alpha$. Here $t$ is the padded query count, $\Pi$ the
+product of the replication factors, $\tau$ the initial query price,
+and $\alpha$ the fixed lower-bound constant. Set
+\begin{align}
+ T_{\rm old}&=t\Pi\tau,\qquad
+ \ell_{\rm old}=\max\{n\tau,\min_i\nu_i\},\nonumber\\
+ z_i&=\max\!\left\{1,2^{\lfloor\log_2(\nu_i/\ell_{\rm old})\rfloor}\right\},
+ & b_v&=\frac{\alpha T_{\rm old}}{16\ell_{\rm old} Z_v}.
+ \label{op:scale}
+\end{align}
+The quantities preceding this rounding are supplied by C693. In its
+old units each new price satisfies $\ell_{\rm old}z_i\ge\nu_i/2$.
+The raw NO lower before rounding is $3\alpha T_{\rm old}/4$, so division
+by $\ell_{\rm old} Z_v$ leaves at least $6b_v$. For the common YES
+trial C683's \emph{individual} guarantee matters. Every row of positive
+cost on that trial has $\nu_i\ge\Pi\tau\ge n\tau$. Only rows below
+$n\tau$ can have been raised. Thus the same trial retains the C693
+upper after the true divisor is used. The checked source padding gives
+\begin{equation}
+  e_v\ge 6b_v\quad\text{on NO},\qquad
+  \operatorname{Tr}(H_v\psi_v^+)\le \frac{2^{-N}b_v}{32}
+               \quad\text{on YES}.
+ \label{op:source-thresholds}
+\end{equation}
+This is a positive upper allowance. All subsequent trials retain it.
+
+We need a count \emph{lower} as well as a size upper. In C693,
+Sections 5--6, distinct surviving descendants give
+$m_v=\Omega(\Pi t n)$ before rounding and the rounding removes
+no occurrence. At $p=1$, $\Pi=\widetilde\Theta(n)$,
+$t=\widetilde\Theta(n^g)$ with $1<g<2$. In particular there are
+fixed positive $c_1,c_2,c_3$ and fixed nonnegative $r_1,r_2$ such that
+for sufficiently large $n$
+\begin{equation}
+ m_v\ge \frac{c_1 n^{2+g}}{(\log_2(2n))^{r_1}},\qquad
+ \frac{c_2}{n^2(\log_2(2n))^{r_2}}\le b_v\le\frac{c_3}{n^2}.
+ \label{op:source-growth}
+\end{equation}
+The row and site upper bounds are $\widetilde O(n^{2+g})$.
+The tilde suppresses fixed powers of logarithms. A count of distinct
+matrix values would lose the first bound in \eqref{op:source-growth}.
+
+\recordnote{The source dependencies are XXXV, \FileRef{proofs/C693_root.md},
+Sections 1--6, and XL, \FileRef{source/observation.tex} and
+\FileRef{claims/C946_proof.md}. The XLI reconstruction
+\FileRef{reviews/resources/c946_source_reconstruction_v1.md} separates
+the source price, padding constants and graph order.}
+
+\subsection{The guard and the price of selecting a vertex}
+
+Use the actual C946 graph $G=(V,E)$ with $M=|V|=\Theta(N)$, maximum
+degree three, $B=2^{20}$ and
+\[
+ |\partial S|\ \ge\ h\min\{|S|,M-|S|\},\qquad h=\frac1{8B}.
+\]
+The graph is simple and connected. There is one qubit per edge and a
+separate complete work slot for each vertex. Fix the specified binary
+target $t$ with one nonzero component. On the edge word $x$ let
+$\mathbf b(x)=A_Gx+t$ over $\mathbb F_2$, where $A_G$ is the incidence
+matrix. This discrepancy word is distinct from the numerical scale
+$b_v$ in \eqref{op:scale}. The discrepancy guard is
+\[
+  B_v=\frac{I-(-1)^{t_v}\prod_{e\ni v}Z_e}{2},
+  \qquad B_v(x)=\langle x|B_v|x\rangle=\mathbf b(x)_v.
+\]
+Here $Z_e$ denotes the Pauli matrix on the named edge, whereas $Z_v$
+in \eqref{op:branch} was a price sum. The six-local input has precisely
+the rows
+\begin{equation}
+ H_{\rm in}=\sum_{v,i}\frac{p_{vi}}M\,B_v\otimes P_{vi}.
+ \label{op:global}
+\end{equation}
+Its price sum is one. It has $\sum_v m_v$ occurrences and
+$|E|+\sum_v a_v$ sites including spare positions in the charged slots.
+
+\begin{lemma}[Guarded minimum]\label{op:guard}
+For any positive branch operators $H_v$ with the indicated embedding,
+the guarded sum $M^{-1}\sum_v B_v\otimes H_v$ has minimum
+$M^{-1}\min_v\lambda_{\min}(H_v)$ on its full Hilbert space.
+\end{lemma}
+\begin{proof}
+Every column of $A_G$ has even weight. Pairing the vertices of an
+arbitrary even set and adding paths between paired ends realizes its
+indicator as a sum of columns. Thus the image consists of all even
+words and $\mathbf b(x)$ runs over exactly the odd words. Every fiber
+has $2^{|E|-M+1}$ elements. In particular there is always a discrepancy,
+and every singleton discrepancy occurs.
+
+At fixed $x$ the work operator is the sum of the active $H_v/M$.
+Each one dominates its own minimum times the identity divided by $M$,
+including on entangled work. Every block therefore satisfies the claimed
+lower bound. The edge register gives a direct sum, so off-diagonal
+edge coherences do not affect the inequality. A singleton at a
+minimizing vertex and a ground state on its slot attain the bound.
+\end{proof}
+
+The two cases for the tuple are at least one YES and all NO. A singleton
+at a successful branch and its actual trial suffice in the first case.
+In the second case use Lemma~\ref{op:guard}. With the extrema taken
+over the stated tuple, the public thresholds are
+\begin{equation}
+ A_{\rm in}=\frac{2^{-N}b_{\max}}{32M},\qquad
+ D_{\rm in}=\frac{6b_{\min}}M,\qquad
+ \frac{A_{\rm in}}{D_{\rm in}}=\frac{2^{-N}b_{\max}}{192b_{\min}}.
+ \label{op:input-promises}
+\end{equation}
+Their difference is inverse polynomial in the charged description
+for large $N$. Repeating any one instance of the fixed universal
+initialized circuit problem at every vertex proves QMA hardness via
+the authenticated C693 reduction. This uses no decision about the
+input and no access to a witness.
+
+\subsection{The frozen extension and the proposed theorem}
+
+C949 leaves the edge register and its guards in place. The circuit
+acts separately on each branch. To be able to invoke it again we
+allow any explicit rational law on $m\ge1$ positive-price occurrences
+of Hermitian effects $0\le P_i\le I$ on at most five declared work
+qubits. A scalar is allowed. All $a$ old work sites are retained,
+including unused sites. Disjoint work slots, the complete row laws,
+the original $N$ and the public branch bounds travel with the record.
+The generator has no oracle for a ground energy.
+
+The proposed theorem asked for a fixed $\gamma>1$ multiplying the
+\emph{normalized} YES--NO separation on this hard family, with the
+same domain restored for another invocation. Throughout a separation
+means a NO lower minus a nonnegative YES energy allowance, as in
+the public updates here. Common valid thresholds for the two sides
+also have this property whenever a YES instance exists. We next prove the parts
+that hold and locate the failure of the energy claim.
+
+\section{The exact coherent test}
+\label{op:coherent}
+
+Fix one branch. Write $H=\sum_{i=1}^m p_iP_i$, $e=\lambda_{\min}(H)$,
+$\sum_i p_i=1$, and $R=64$. Each test gets an entire old work copy,
+an $m$-qubit selector, one rejection meter and five compiler scratch
+bits. The circuit also uses 64 prefix bits. Only the selector, meter,
+scratch and prefix bits are freshly initialized to zero. This is
+\[
+ s=64(m+7)
+\]
+fresh qubits. A copy here means a new register of the stated size.
+The input on the 64 registers may be an arbitrary joint state.
+
+\subsection{Preparing an occurrence and testing it}
+
+Let $S_i=\sum_{k=i}^m p_k$. In one test first apply $X$ to selector
+position 1. For $i=1,\ldots,m-1$ act on positions $i,i+1$ by the
+rotation
+\[
+ \begin{pmatrix}
+     \sqrt{p_i/S_i}&-\sqrt{S_{i+1}/S_i}\\
+     \sqrt{S_{i+1}/S_i}&\sqrt{p_i/S_i}
+ \end{pmatrix}
+ \quad\text{in the ordered basis } (|10\rangle,|01\rangle),
+\]
+fixing $|00\rangle$ and $|11\rangle$. Before the $i$th rotation
+the unallocated amplitude $\sqrt{S_i}$ is at $i$. The rotation
+leaves $\sqrt{p_i}$ there and moves $\sqrt{S_{i+1}}$ to the next
+position. The endpoint $S_m=p_m$ proves that the prepared state is
+$\sum_i\sqrt{p_i}\,|i_{\rm hot}\rangle$, with one excitation at position
+$i$ in each summand. This also describes $m=1$, with no rotations.
+
+For each printed occurrence in turn, conditional on its selector bit,
+apply to its own old support and the meter
+\begin{equation}
+ U(P_i)=
+ \begin{pmatrix}
+ \sqrt{I-P_i}&-\sqrt{P_i}\\
+ \sqrt{P_i}&\sqrt{I-P_i}
+ \end{pmatrix}.
+ \label{op:dilation}
+\end{equation}
+The two block rows use meter values zero and one. The square roots are
+the positive ones. They commute and their squares add to $I$, which
+proves unitarity. On an initialized meter, the rejection amplitude
+operator is $\sqrt{P_i}$. This also works for the nonprojectors that
+occur in the next invocation.
+
+In a one-excitation sector only the selected occurrence acts at the
+level of these complete blocks. Keeping the selector makes the
+occurrence labels orthogonal. For arbitrary old $|\varphi\rangle$
+the rejected component is therefore
+\[
+ \sum_i\sqrt{p_i}\,|i_{\rm hot}\rangle |1\rangle_{\rm meter}
+                       \sqrt{P_i}\,|\varphi\rangle,
+\]
+with clean scratch understood. Its squared norm is
+$\langle\varphi|H|\varphi\rangle$. No commutation between different
+$P_i$ has been assumed. In particular, incompatible tests use the
+same old input within a test. Allowing a separately chosen table of
+answers for each basis would invalidate this calculation.
+
+\subsection{Retaining the rejection records}
+
+Run the 64 tests in order on disjoint registers. Copy the first meter
+to the first zero prefix bit by CNOT. For each succeeding meter apply
+the three-bit permutation
+\[
+  (a,b,c)\ \longmapsto\ (a,b,c\mathbin{\oplus}(a\lor b))
+\]
+on the preceding prefix bit, the current meter and the new prefix bit.
+The last prefix bit is the rejection output. All previous prefix bits
+and all meters remain present. Chapter~\ref{res:chapter} gives the
+exact one- and two-qubit implementation, including its action on
+clean scratch and its unitary extension to the entire space.
+
+\begin{proposition}[Initialized rejection effect]\label{op:reject}
+On the whole tensor product of old inputs the effect and its minimum
+are
+\begin{equation}
+  Q_R=I-(I-H)^{\otimes64},\qquad
+  \lambda_{\min}(Q_R)=z(e),\qquad z(u)=1-(1-u)^{64}.
+  \label{op:z}
+\end{equation}
+For a supplied old density $\psi$ of cost $y=\operatorname{Tr}(H\psi)$,
+the explicit trial $\psi^{\otimes64}$ has rejection $z(y)\le64y$.
+\end{proposition}
+\begin{proof}
+The reversible prefix circuit passes precisely the sector with every
+meter zero. Its pullback under the disjoint tests is the tensor product
+of their passing effects, hence $(I-H)^{\otimes64}$. This is an operator
+identity, valid on entangled old inputs. As $I-H$ is positive, the
+largest eigenvalue of this tensor product is $(1-e)^{64}$. On the
+product trial the passing probability factors as $(1-y)^{64}$.
+The elementary inequality $(1-y)^{64}\ge1-64y$ on $[0,1]$ concludes
+the proof.
+\end{proof}
+
+The preparation and clean scratch used in this proposition concern the
+circuit with its own initialized wires. In the physical problem even
+a selector containing zero or many excitations is admissible. Its
+energy will be controlled by the actual input and propagation terms.
+
+\section{One literal list of positive terms}
+\label{op:list}
+
+Write $U_1,\ldots,U_T$ for the ideal elementary gates in chronological
+order. The selected compiler prints all padding instructions, including
+identities, and $T\ge64m\ge2$. For every gate let $V_t$ be the rational
+complex matrix on its ordered support with certified operator-norm
+error $\|V_t-U_t\|\le\delta$, $0<\delta\le1$. Use
+\[
+ d_\delta=2+2\delta+\delta^2.
+\]
+Rounding individual entries does not in general preserve unitarity.
+The list below only needs the certified norm bound.
+
+\subsection{Clock patterns and row prices}
+
+Append $T$ clock qubits $c_1,\ldots,c_T$. Label $T+1$ legal words by
+$|t\rangle=|1^t0^{T-t}\rangle$ for $0\le t\le T$. The local transition
+from $t-1$ to $t$ uses the following clock support and two words.
+All strings are written in the displayed wire order.
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Time & Clock support & $\alpha_t$ & $\beta_t$\\
+\midrule
+$1$ & $(c_1,c_2)$ & $00$ & $10$\\
+$1<t<T$ & $(c_{t-1},c_t,c_{t+1})$ & $100$ & $110$\\
+$T$ & $(c_{T-1},c_T)$ & $10$ & $11$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For a matrix $V$ on the gate support define the rectangular operator
+\[
+  L_t(V)=|\alpha_t\rangle\otimes I-|\beta_t\rangle\otimes V
+\]
+from local work to local clock and work. Let $\Pi^b_w$ project wire
+$w$ onto bit $b$ and let $o$ be the final prefix bit. Print the
+following complete branch list in table order. Each occurrence costs
+one raw price unit.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lXrr@{}}
+\toprule
+Family & Operator and range & Count & Price each\\
+\midrule
+Propagation & $h_t=L_t(V_t)L_t(V_t)^\dagger/d_\delta$,
+ $1\le t\le T$ & $T$ & $1$\\
+Clock & $\Pi^0_{c_j}\Pi^1_{c_{j+1}}$, $1\le j<T$ & $T-1$ & $1$\\
+Input & $\Pi^0_{c_1}\Pi^1_w$, each fresh work bit $w$ & $s$ & $1$\\
+Output & $\Pi^1_{c_T}\Pi^1_o$ & $1$ & $1$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+For example the restriction of $h_t$ to the two displayed local words,
+in the order $(\alpha_t,\beta_t)$, is
+\begin{equation}
+ \frac{1}{d_\delta}
+ \begin{pmatrix}
+ I & -V_t^\dagger\\
+ -V_t & V_tV_t^\dagger
+ \end{pmatrix}.
+ \label{op:matrix}
+\end{equation}
+The remaining clock blocks vanish. Positivity follows from the
+factorization. Since
+\[
+  \|L_t(V_t)\|^2=\|I+V_t^\dagger V_t\|
+       \le 1+(1+\delta)^2=d_\delta,
+\]
+this is a contraction on the entire local space. Clock and endpoint
+rows are projections. A propagation row uses at most three clock
+and two gate qubits. The other rows use two qubits each.
+
+\subsection{The actual denominator}
+
+Index all the branch occurrences by $r$. The normalized operator,
+price, row count and site count are
+\begin{equation}
+ K_\delta=\frac1W\sum_r h_r,\qquad
+ W=T+(T-1)+s+1=2T+s,\qquad
+ m'=W,\qquad a'=64a+s+T .
+ \label{op:W}
+\end{equation}
+The physical qubits include every meter, every compiler bit, all
+64 complete old registers and every new clock position. Only
+the new work bits receive fresh pins. At a later invocation an old
+clock is part of the unrestricted old work.
+
+The graph output contains exactly one guarded row per branch
+occurrence. With local parameters indexed by $v$, it is
+\begin{equation}
+ H'=\sum_{v,r}\frac{1}{MW_v}\,B_v\otimes h_{v,r},\qquad
+ \sum_{v,r}\frac{1}{MW_v}=\sum_v\frac1M=1.
+ \label{op:guarded-list}
+\end{equation}
+It has $\sum_v W_v$ rows on $|E|+\sum_v(64a_v+s_v+T_v)$ qubits,
+of local dimension two and support at most eight. The graph qubits
+are kept once. Each branch is normalized by \emph{its own} price
+before the vertex factor is applied. The denominator is different
+from one obtained by pooling all unnormalized branch rows.
+
+\recordnote{The physical definition is
+\FileRef{claims/C949_map_statement_v1.md}. The selected elementary
+decomposition and the literal convention in
+\FileRef{reviews/resources/C954_wire_order_specification_v1.md}
+fix padding, target orientation and the order of every occurrence.}
+
+\section{A lower bound on the full physical space}
+\label{op:whole}
+
+Let $f(e)=1-(1-e)^{32}$ and $C_T=(10T+4)(T+1)$. The following
+direct estimate suffices to prove soundness at a positive scale for
+suitable precision. The sharper C952 estimate is used later for the
+selected public recurrence.
+
+\begin{theorem}[C950, whole-space lower]\label{op:full-lower}
+For the list \eqref{op:W} and any normalized branch in the stated
+domain,
+\begin{equation}
+ \lambda_{\min}(K_\delta)
+    \ \ge\ \frac{f(e)/C_T-4T\delta}{W}.
+ \label{op:lower}
+\end{equation}
+The bound is valid with arbitrary old and new work, illegal clocks,
+inconsistent records and entanglement. It can always be strengthened
+to zero when its right side is negative.
+\end{theorem}
+
+\begin{proof}
+\leadtext{Illegal words}
+Let $N_{\rm bad}=\sum_{j<T}\Pi^0_{c_j}\Pi^1_{c_{j+1}}$ count adjacent
+$01$ substrings. Its zero eigenspace consists exactly of the legal
+words. A propagation transition in the interior changes $100$ to
+$110$ or conversely. Neither of the two affected adjacent pairs
+contains $01$ before or after the change. At time one the changed
+pair is $00\leftrightarrow10$, and at time $T$ it is
+$10\leftrightarrow11$. All other pairs are unchanged. This check
+holds even when the surrounding clock word is illegal.
+
+Consequently each propagation row commutes with $N_{\rm bad}$,
+including for nonunitary $V_t$. The other rows do too. In an eigenspace
+of positive count the clock terms alone cost at least one before
+normalization. No coherence between these eigenspaces can lower the
+minimum below that of the cheapest block.
+
+\leadtext{Ideal propagation on legal words}
+First set $V_t=U_t$ and $d_\delta=2$ in the raw list. Put
+$U_{[t]}=U_t\cdots U_1$, $U_{[0]}=I$. Write an arbitrary unit vector
+in the legal block as
+\[
+ \sum_{t=0}^T |t\rangle U_{[t]}\phi_t,\qquad
+ \sum_{t=0}^T\|\phi_t\|^2=1 .
+\]
+There is no relation imposed between the vectors $\phi_t$. At legal
+labels only $t-1,t$ encounter the active local clock patterns of
+row $t$. Its expectation is
+$\|\phi_t-\phi_{t-1}\|^2/2$ by \eqref{op:matrix}.
+
+Let $P_0$ project onto all fresh work bits zero, leaving arbitrary
+old work, and let $P_1=U_{[T]}^\dagger\Pi^0_o U_{[T]}$ be the
+pulled-back passing projection. Write $Q_i=I-P_i$. At the initial
+time the sum of bit penalties dominates $Q_0$, since any nonzero
+fresh word has weight at least one. The output penalty at the last
+time is exactly $Q_1$ in these coordinates. Thus the raw energy $E$
+satisfies
+\begin{equation}
+ E\ge \tfrac12 D+a_0+a_T,\qquad
+ \begin{aligned}
+  D&=\sum_{t=1}^T\|\phi_t-\phi_{t-1}\|^2,\\
+  a_0&=\|Q_0\phi_0\|^2,\quad a_T=\|Q_1\phi_T\|^2.
+ \end{aligned}
+ \label{op:energy}
+\end{equation}
+
+\leadtext{Which input space enters the angle}
+Proposition~\ref{op:reject} gives
+$\|P_1P_0\|^2=(1-e)^{64}$. This maximizes over the entire initialized
+input space, including entangled old registers. For two projections,
+put $c=\|P_1P_0\|$. On $u\in\operatorname{ran}P_0$ and
+$v\in\operatorname{ran}P_1$ one has
+$|\langle u,v\rangle|\le c\|u\|\|v\|$. Hence the map
+$(u,v)\mapsto u+v$ from the direct sum of the two ranges has squared
+norm at most $1+c$. Its product with its adjoint is $P_0+P_1$.
+It follows that
+\begin{equation}
+ Q_0+Q_1\ \ge\ (1-c)I=f(e)I.
+ \label{op:angle}
+\end{equation}
+This is the only use of initialized circuit semantics in the lower
+bound. We have never required the actual vector at time zero to be
+in $\operatorname{ran}P_0$.
+
+\leadtext{Paying for motion along the clock}
+Cauchy--Schwarz gives $\|\phi_t-\phi_0\|^2\le tD$. Apply
+\eqref{op:angle} to $\phi_0$ and use \eqref{op:energy} to get
+\[
+ f(e)\|\phi_0\|^2
+ \le a_0+2a_T+2\|\phi_T-\phi_0\|^2
+ \le (4T+2)E .
+\]
+Each $\|\phi_t\|^2\le 2\|\phi_0\|^2+2tD$. For $e>0$, summing and
+using $f(e)\le1$ gives
+\begin{align*}
+ 1
+ &\le 2(T+1)\|\phi_0\|^2+2T(T+1)E\\
+ &\le \left(\frac{(8T+4)(T+1)}{f(e)}+2T(T+1)\right)E\\
+ &\le \frac{C_T}{f(e)}E .
+\end{align*}
+When $e=0$, positivity suffices. The raw ideal lower $f(e)/C_T$
+is at most one, so the illegal blocks obey it as well.
+
+\leadtext{Rational propagation}
+For $L=L_t(V_t)$, $L_0=L_t(U_t)$ we have
+$\|L-L_0\|\le\delta$, $\|L\|\le\sqrt{d_\delta}$ and
+$\|L_0\|=\sqrt2$. Adding and subtracting $L_0L_0^\dagger/d_\delta$
+gives
+\begin{align*}
+ \left\|\frac{LL^\dagger}{d_\delta}
+             -\frac{L_0L_0^\dagger}{2}\right\|
+ &\le \frac{\delta(\sqrt{d_\delta}+\sqrt2)}{d_\delta}
+               +\frac{d_\delta-2}{d_\delta}
+ \le 4\delta.
+\end{align*}
+Indeed $2\le d_\delta\le5$ and $d_\delta-2\le3\delta$. This
+norm estimate holds on the complete local space and survives tensoring
+with identities. Exactly $T$ propagation occurrences can change.
+Subtracting $4T\delta$ from the raw lower and dividing by the same
+$W$ gives \eqref{op:lower}.
+\end{proof}
+
+For example a public $0<d\le e$ and
+$\delta\le f(d)/(8TC_T)$ leave the explicit positive lower
+$f(d)/(2WC_T)$. No minimum needs to be evaluated by the generator.
+We keep this example separate from the selected precision rule in
+Chapter~\ref{res:chapter}.
+
+\section{An explicit YES trial and two competing states}
+\label{op:trials}
+
+The positive YES estimate and the all-input counterexamples use
+the \emph{same} rationalized operator. Each is one state tested
+against its entire list. Their different clock profiles explain
+the difference in their conclusions.
+
+\begin{proposition}[C950, the positive-error trial]\label{op:trial}
+For any supplied old density $\psi$ of cost $y$, a uniform history
+$\eta_\psi$ satisfies
+\begin{equation}
+ \operatorname{Tr}(K_\delta\eta_\psi)
+ \le \frac{z(y)+T\delta^2/d_\delta}{(T+1)W}.
+ \label{op:positive-trial}
+\end{equation}
+\end{proposition}
+\begin{proof}
+Use $\rho_0=\psi^{\otimes64}\otimes |0^s\rangle\langle0^s|$ and
+the history isometry
+\[
+  J=\frac1{\sqrt{T+1}}\sum_{t=0}^T |t\rangle\otimes U_{[t]},
+  \qquad \eta_\psi=J\rho_0J^\dagger .
+\]
+The state is legal, and the time-zero component passes every fresh
+pin. Proposition~\ref{op:reject} gives output expectation
+$z(y)/(T+1)$. For any unit input vector $\varphi$ to $J$ the
+propagation residual, with the common unaffected clock bits omitted,
+is
+\[
+ \frac1{\sqrt{T+1}}(I-V_t^\dagger U_t)U_{[t-1]}\varphi.
+\]
+Since $\|I-V_t^\dagger U_t\|\le\delta$, the corresponding row costs at
+most $\delta^2/[d_\delta(T+1)]$. The same holds for a mixture by
+linearity. Sum all rows and use \eqref{op:W}.
+\end{proof}
+
+The trial uses 64 supplied old proofs. This is an existential witness
+construction and an isometry on those registers. It neither finds a
+witness nor clones one unknown input. A reference used to purify a
+mixed state in this calculation would be traced out and would supply
+no extra physical qubit to the list.
+
+\begin{proposition}[C950, one common clock mixture]\label{op:diag}
+For any fixed density $\rho$ on all the branch work, including fresh
+bits, let
+\[
+ \omega_{\rm diag}=\frac1{T+1}\sum_{t=0}^T
+                         |t\rangle\langle t|\otimes\rho .
+\]
+Every single row in \eqref{op:W} costs at most $1/(T+1)$ on this
+density. The normalized minimum is therefore at most $1/(T+1)$
+under any nonnegative repricing of these rows with positive total.
+\end{proposition}
+\begin{proof}
+All clock penalties vanish. Each endpoint row occurs at one legal
+label only and has norm at most one. The off-diagonal clock blocks
+of \eqref{op:matrix} contribute zero. Its two diagonal blocks on
+the relevant legal labels sum, on the same work, to
+\[
+   \frac{I+V_tV_t^\dagger}{d_\delta}\le I .
+\]
+The average costs at most $1/(T+1)$. Since the density is unchanged
+from row to row, any normalized weighted average has that ceiling.
+\end{proof}
+
+\begin{proposition}[C950, a tapered coherent trial]\label{op:taper}
+Let $S_T=T(T+1)(2T+1)/6$. For every input, the literal prices give
+\begin{equation}
+ \lambda_{\min}(K_\delta)
+      \le \frac{T(1+T\delta)^2}{d_\delta S_T W}.
+ \label{op:taperbound}
+\end{equation}
+For arbitrary nonnegative repricing of these same rows, the right
+side can instead be taken as $(1+T\delta)^2/(d_\delta S_T)$.
+\end{proposition}
+\begin{proof}
+Choose any unit old input and append clean fresh bits to obtain
+$\varphi$. Use
+\[
+ |\chi\rangle=\frac1{\sqrt{S_T}}\sum_{t=0}^T
+                     (T-t)|t\rangle U_{[t]}\varphi .
+\]
+The squared clock weights sum to $S_T$. The clock and input penalties
+vanish, and there is no amplitude at the final label. Even a circuit
+that rejects with certainty incurs zero output cost. The residual for
+step $t$, before the factor $1/\sqrt{S_T}$, is
+\[
+ \big[I+(T-t)(I-V_t^\dagger U_t)\big]U_{[t-1]}\varphi.
+\]
+Its norm is at most $1+T\delta$. Sum the $T$ propagation costs and
+divide by the true $W$. With changed prices only the propagation
+fraction of the total can contribute, and that fraction is at most
+one.
+\end{proof}
+
+These are variational upper bounds on the unrestricted minimum. A
+legal vector suffices for such an upper bound. Soundness required the
+separate whole-space argument of Theorem~\ref{op:full-lower}. The
+repricing conclusions apply to the stated row types. A new constraint
+on an extended Hilbert space would have to be tested afresh.
+
+\section{The normalized gap on the actual hard family}
+\label{op:obstruction}
+
+Apply Lemma~\ref{op:guard} with $K_{\delta_v,v}$ in each slot. With
+$W_v$ as in \eqref{op:guarded-list}, we have exactly
+\begin{equation}
+ \lambda_{\min}(H')=\frac1M\min_v \lambda_{\min}(K_{\delta_v,v}).
+ \label{op:graph-out}
+\end{equation}
+Thus Theorem~\ref{op:full-lower} gives the global all-NO lower
+\[
+ \frac1M\min_v
+    \frac{f(6b_v)/C_{T_v}-4T_v\delta_v}{W_v}.
+\]
+On a YES tuple take a singleton discrepancy at one successful vertex
+$v$ and the trial in Proposition~\ref{op:trial} there. Fill all other
+slots with normalized densities. Its cost is at most
+\[
+ \frac{z(2^{-N}b_v/32)+T_v\delta_v^2/d_{\delta_v}}
+             {M(T_v+1)W_v},
+\]
+using the small public source bound in $[0,1]$. Taking the maximum
+over possible successful vertices gives a public upper. The full price
+of the graph has been paid in both cases.
+
+\begin{theorem}[C950, failure of the proposed gain]\label{op:no-gain}
+On the generated all-NO C693 centers with the C946 guards, the
+actual C949 output minimum divided by the input promise separation
+tends to zero. In particular this construction cannot give a uniform
+factor greater than one for that separation.
+\end{theorem}
+\begin{proof}
+Let $m_{\min}=\min_v m_v$. Proposition~\ref{op:diag} and
+$T_v\ge64m_v$ give, for the same physical list,
+\[
+ \lambda_{\min}(H')
+       \le\frac{1}{M(1+64m_{\min})}.
+\]
+The output separation is bounded by its actual NO minimum
+on these instances. By \eqref{op:input-promises},
+\begin{equation}
+ \frac{\lambda_{\min}(H')}{D_{\rm in}-A_{\rm in}}
+ \le
+ \frac{1}{6b_{\min}(1+64m_{\min})}\,
+ \frac{1}{1-2^{-N}b_{\max}/(192b_{\min})}.
+ \label{op:normalized-loss}
+\end{equation}
+The second factor tends to one, retaining the positive YES allowance.
+By \eqref{op:source-growth}, $b_{\min}m_{\min}$ grows at least as
+$n^g$ divided by a fixed polylogarithm, up to a positive constant.
+Thus the first factor tends to zero.
+\end{proof}
+
+This loss already occurs within the branches. The unchanged vertex
+factor cancels in \eqref{op:normalized-loss}. The obstruction uses
+neither an estimate of the true circuit optimum nor a hypothetical
+shorter verifier. The initialized OR effect is valid. The missing
+implication would transfer its improvement to the normalized local
+minimum, although a minimizing state can spread its clock mass over
+the whole path. The countertrial shows why such an implication is
+false for this list.
+
+\section{Checking XL's comparison after each application}
+\label{op:matching}
+
+There is a second way to compare a negative center to genuine positive
+neighbors. It tests the structural hypotheses of XL, C946. It is worth
+checking them separately because their precision differs markedly from
+\eqref{op:normalized-loss}.
+
+\subsection{A single family of states on all edge words}
+
+Use the aligned XL center and the $M$ neighbors. At vertex $u$ reserve
+the specified disjoint input slot with its paid padding for both the
+rejecting and accepting alternatives. Neighbor $v$ replaces only
+component $v$ by its actual accepting alternative. If $\psi_u^+$ is
+the supplied padded positive trial for alternative $u$, the starting
+center family is
+\[
+ \tau_x=|x\rangle\langle x|\otimes\bigotimes_{u=1}^M\psi_u^+.
+\]
+On neighbor $v$ average this state uniformly over the complete fiber
+$\mathcal F_v=\{x:\mathbf b(x)=\mathbf e_v\}$. Only $v$ is active
+there. Here $\mathbf e_v$ is a singleton binary word.
+
+For each of the next two center outputs form a work density in each
+negative branch as follows. Start at $\rho_{0,u}=\psi_u^+$. To form
+$\rho_{j+1,u}$ take 64 copies of $\rho_{j,u}$, append the fresh zero
+bits of that negative branch, and attach the diagonal clock mixture
+of Proposition~\ref{op:diag} with its actual new $T_{j,u}$. In
+particular the second step copies the \emph{complete} first work
+state, including the preceding clock. For $j=1,2$ use
+\[
+  \sigma_{j,x}=|x\rangle\langle x|\otimes\bigotimes_u\rho_{j,u}.
+\]
+This is one normalized center density per edge word for all rows.
+If row $r$ is in branch $u$, then
+\[
+  f_r(x)=\operatorname{Tr}\big((B_u\otimes h_r)\sigma_{j,x}\big)
+      =\operatorname{Tr}(h_r\rho_{j,u})
+        \frac{1-(-1)^{t_u}\prod_{e\ni u}(-1)^{x_e}}2.
+\]
+The degree is at most three with zero error on \emph{every} word,
+including those with several discrepancies.
+
+For neighbor $v$ recursively apply Proposition~\ref{op:trial} to the
+actual positive alternative in its changed slot, with its own gates,
+clock length and precision. On the unchanged branches take their fixed
+center states. Use the uniform distribution on the entire $\mathcal F_v$
+for the edge register. Denote this single state by $\omega_{j,v}$.
+If $y^+_{j,v}$ bounds the actual trial on the changed branch, the full
+neighbor cost is at most $y^+_{j,v}/M$. Thus one may use
+$a=\max_v y^+_{j,v}/M$ in the XL comparison for output $j$.
+
+\subsection{Matching occurrences and paying for the degree}
+
+For each center row $r$ of branch $u$ match its same branch occurrence
+$t(r,v)$ at every neighbor $v\ne u$. The precision rule of
+Chapter~\ref{res:chapter} uses the current branch's own public data.
+Therefore at every unchanged branch the normalized probability and
+the local table are unchanged on both invocations. A different size
+of the replaced branch can change later absolute wire offsets.
+The identification here is by vertex and relative occurrence on each
+output's own physical allocation. It introduces no extra uncharged
+padding.
+
+For each fixed $v$ the map from the matched rows to neighbor occurrences
+is injective, including repetitions. On the \emph{whole} fiber both
+guards at $u\ne v$ vanish. Writing $p_r,q_{v,t}$ for the complete
+normalized center and neighbor prices gives
+\[
+ p_r=q_{v,t(r,v)},\qquad
+ \mathbb E[f_r(x)\mid x\in\mathcal F_v]=0
+     =\operatorname{Tr}\big(h^+_{v,t(r,v)}\omega_{j,v}\big).
+\]
+The $h^+$ here includes the guard. A single $\omega_{j,v}$ serves all
+matches at $v$. This verifies the following data at each output.
+
+\begin{center}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Output & Degree $K$ & Omitted $x_0$ & Error $\bar\xi$ &
+ Coverage $\ell$ & Price ratio $D_0$\\
+\midrule
+First & $3$ & $0$ & $0$ & $M-1$ & $1$\\
+Second & $3$ & $0$ & $0$ & $M-1$ & $1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In particular no row of positive probability was dropped. For
+general parameters the authenticated XL bound is
+\[
+ \lambda_{\min}(H^-)
+ \le x_0+\frac{D_0Ma}{\ell}+2\bar\xi
+      +48(1+2\bar\xi)\frac{\lfloor K/h\rfloor^2}{\ell}.
+\]
+With the table above this becomes
+\[
+ \lambda_{\min}(H^-)
+ \le \frac{Ma}{M-1}+\frac{27648B^2}{M-1}.
+\]
+The last term alone, divided by the inherited floor $6b_{\min}/M$,
+is $4608B^2M/[b_{\min}(M-1)]$, which diverges. This is where that
+comparison loses resolution at the inherited scale. The matching
+conditions survive. The negative verdict on the map comes instead
+from the explicitly evaluated clock state in
+Theorem~\ref{op:no-gain}.
+
+\recordnote{The six quantitative items are in
+\FileRef{claims/C950_bounds_statement_v1.md} and
+\FileRef{proofs/C950_bounds_proof_v1.md}. The selected adversarial
+comparison \FileRef{reviews/adversarial/C950_selected_v1_review.md}
+checks the count dependency, the orientation of the rational rows
+and the aligned-state specialization.}
+

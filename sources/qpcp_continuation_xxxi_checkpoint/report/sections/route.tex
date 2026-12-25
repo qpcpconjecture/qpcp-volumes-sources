@@ -1,0 +1,63 @@
+\section{A fixed-arity physical reduction}\label{sec:route}
+\record{C254 and C257. Input conventions and primitive operations are inherited from C146, C150, C153 and C154. The route design replaces C233 and C241.}
+
+The input consists of \(G_0\) gates from a fixed effectively isolated algebraic catalogue of arity at most three, an arbitrary witness and work bits required to start at zero. Include elementary reversible gates in the catalogue. Designate one output and accept on a one. Discard unused wires except the output. With \(w_0\) remaining wires and bit length \(N\ge1\), take \(G_0\le N\) and \(G_0\lceil\log_2 w_0\rceil\le N\). The latter holds for explicit fixed-width addresses. Otherwise use \(N+G_0\lceil\log_2 w_0\rceil\) throughout the estimates in this branch. The promise is acceptance at least \(2/3\) on some initialized input, or at most \(1/3\) on all initialized inputs.
+
+\begin{theorem}[Physical gap and matching upper trial]\label{thm:physical}
+A uniform deterministic polynomial-time algorithm produces a list on qubits of real symmetric rational positive contractions of arity at most 80 with nonnegative rational weights. Set
+\begin{align*}
+ r&=8193,\quad F=64(r^2+r+1),\quad
+ S=2^{12}F(\lceil\log_2 F\rceil+8)(N+2),\\
+ \bar M&=\lceil\log_2 S\rceil,\quad
+ \bar J=2\lceil\log_2(2^{17}\bar M)\rceil-1,\quad
+ \bar W=2^{160}S\bar M\bar J^2,\\
+ Q&=S\bar W\bar J^2,\qquad e=2^{-55}/Q .
+\end{align*}
+Let \(H_{\rm out}\) denote the physical sum and \(\lambda\) its minimum divided by its literal coefficient sum \(2\bar W\). Then
+\begin{align}
+ \text{every input}\quad &\tfrac12-2e\ \le\ \lambda\ \le\ \tfrac12+3/(2Q)+2e,\label{eq:univ}\\
+ \YES\quad &\lambda\le\tfrac12+2^{-61}/Q+2e,\nonumber\\
+ \NO\quad & H_{\rm out}/(2\bar W)\succeq(\tfrac12+2^{-41}/Q-2e) I.\nonumber
+\end{align}
+The separation is at least \(2^{-42}/Q\), of order
+\[
+ \frac{1}{(N+2)^2\log_2(N+2)[\log_2\log_2(N+4)]^4}.
+\]
+\end{theorem}
+
+The improvement over the previous direct \(1/(N^2\log^3 N)\) guarantee uses more physical registers. In particular \eqref{eq:univ} places a ceiling of the new order on the NO excess of this very list. Even a sharp lower estimate on its spectrum cannot supply fixed separated thresholds.
+
+\subsection{Why parallel reservations help}
+Consider running many copies of a computation, sharing the working registers of blocks of consecutive gates. Each copy holds at most one sequence of nested blocks. A block needs to move only the named data used by its gates. A fixed-locality exchange of \(D\) pairs can be bought for mass \(O(D^2)\) with a constant cost for disagreeing endpoints after a paid scalar shift. Paying separately for every possible owner and every possible destination would be expensive. Instead we pay for the edges of a shared network. Under partial occupancy each pair still has at least half its paths free. We choose a complete route label, then reserve only two new vertices at a time. This makes the locality independent of the growing path length.
+
+An immediate danger is that the next vertex might be occupied. A vector could concentrate on the resulting dead ends. The lower bound separately charges their mass to the last nonbusy position and the edges leading back to it. For the upper bound it is essential to put amplitude on \emph{all} legal partial paths. Using only the routes that can finish would fail some checks at the entrance. These two uses of partial paths are different.
+
+\subsection{Scales with all guards fixed}
+Run \(r\) copies and compute strict majority reversibly, retaining the work. For example, compute the Boolean indicator for at least \(j\) ones through the first \(i\) outputs as the OR of the preceding threshold and the conjunction of bit \(i\) with the preceding \(j-1\) threshold. Use a separate zero workspace for each gate. This costs fewer than \(64(r^2+r+1)\) new bits and gates each. All these work bits will be checked. The initialized effect is diagonal in a tensor eigenbasis of the original initialized effect. Each eigenvector gives a Bernoulli product distribution, so the NO estimate holds for entangled witnesses. For YES use a product of good witnesses. In either direction the moment of two to the number of undesirable results is at most \((4/3)^r\). Hence the error is at most \((2\sqrt 2/3)^r<\varepsilon=2^{-200}\).
+
+The repeated width \(w\) and gate count \(G\) obey \(G,w\le4F(G_0+1)\) and \(w\le F(w_0+1)\), since \(w_0\le3G_0+1\). Let \(\lceil x\rceil_2\) be the least power of two at least \(x\). Use
+\begin{align*}
+ L=2^M&=\lceil 8F(G_0+1)\rceil_2,\quad B=\lceil M\rceil_2,\quad
+ P=L/B=2^m,\quad A=\lceil\max(B,w)\rceil_2,\\
+ h&=1+\log_2(A/B),\quad R=Lh,\quad t=MP,\quad s=2^{16} M,\\
+ p&=\lceil\log_2(2s)\rceil,\qquad J=2p-1,\qquad u=t/R^2 .
+\end{align*}
+Pad with empty identities to \(L\) gates and subdivide into \(2^i\) consecutive blocks at each level \(1\le i\le m\). Define
+\begin{align*}
+ \delta_i&=L/2^i,\quad d_i=\min(A,\delta_i),\quad D_i=3d_i,\quad
+ \eta_i=2^{-\lfloor\log_2(\delta_i/d_i)/2\rfloor},\\
+ b_i&=\eta_i/d_i^2,\qquad\theta_i=\max(u,b_i),\qquad\tau=1/(Jd_1R).
+\end{align*}
+In particular \(D_i\) is even. Each block touches at most \(\min(w,3\delta_i)\le D_i\) wires. For \(f=\lceil\log_2 F\rceil,\ j=\lceil\log_2 w_0\rceil\), we have \(h\le 2+f+j\), \((G_0+1)j\le2N\), and thus \(R\le16F[(f+2)(N+1)+2N]\le S\). Also \(M\ge32,\ M\le B<2M,\ w\le d_1,\ 1\le h\le m\le M\le\bar M,\ p\le M,\ J,t\le L\).
+
+The following sums will be used repeatedly.
+\begin{align}
+ R\le Y_0&=\sum_i2^i d_i\le2R,\qquad
+ R\le Y_1=\sum_i2^i d_i/\eta_i\le3R,\label{eq:sums}\\
+ \sum_i\eta_i&\le h+3,\quad
+ 1/b_i\le\delta_i^2,\quad
+ \sum_i b_i\le5/B^2,\quad
+ \sum_i\theta_i\le6/B^2.\nonumber
+\end{align}
+The bottom \(h\) levels have \(d_i=\delta_i\). At \(\delta_i/A=2^j>1\) the contributions divided by \(L\) to \(Y_0,Y_1\) are \(2^{-j},2^{-\lceil j/2\rceil}\). The capped \(\eta_i\)'s sum to at most three. Use \(mu\le M/L\le1/B^2\). In a subtree with top block at level \(i\), the sum of the \(d\)'s is at most \(\delta_i(h+1)\) by the same calculation, and \(\sum_i 2^i b_i d_i\le L\) since \(d_i\ge B\).
+

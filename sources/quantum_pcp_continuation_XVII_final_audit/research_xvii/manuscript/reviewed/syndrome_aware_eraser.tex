@@ -1,0 +1,272 @@
+% Independent reviewed copy; only decoder punctuation corrected.
+% Credit: Agents operated from Codex.
+% Analytic hypotheses and constants frozen in SYNDROME_ANALYTIC_FREEZE_01.
+\section{A syndrome-aware eraser with constant soundness in a nonlinear diagnostic family}
+\label{sec:xvii-proof-syndrome-aware-eraser}
+
+The action of an eraser outside the honest proof range matters for
+soundness.  A different positive extension of the tree eraser gives
+a constant NO-energy bound in an explicit nonlinear family, even
+though its normalized exact-image parent gap is $1/(k-1)$.
+The resulting locality is logarithmic.  The family is a diagnostic
+example with an explicitly known YES/NO sign; no QMA-hardness or
+constant-locality reduction is asserted.
+
+\subsection{The encoding and actual local terms}
+
+Let $k=2^d\ge2$, and give the $k$ data qubits one proof qubit at
+each of the $k-1$ internal gates of a complete binary AND tree.
+Let $f(x)$ be the vector of all correct internal outputs and
+\[
+ J|x\rangle=|x\rangle|f(x)\rangle.
+\]
+This is a coherent isometry on every source state, implemented by
+the tree's reversible gate computations.  A gate-inconsistency
+projector $k_v$ tests whether its output equals the AND of its two
+inputs.  Define
+\[
+ K=\frac1{k-1}\sum_v k_v.
+\]
+Each $k_v$ is a three-local diagonal projector.  The kernel of $K$
+is exactly $\operatorname{im}J$, and its gap is exactly $1/(k-1)$:
+every illegal record violates a gate, while flipping only the root
+of a correct record violates precisely the root gate.
+
+For leaf $i$, write the ancestor proof path as
+$p_0,\ldots,p_{d-1}$, from its bottom gate to the root, and let
+$s_1,\ldots,s_{d-1}$ be the off-path sibling proof roots.  Put
+\[
+ \Pi_r=\prod_{a=1}^r\frac{I-Z_{s_a}}2,
+ \qquad
+ U_i=X_{p_0}\prod_{r=1}^{d-1}
+       \bigl[(I-\Pi_r)+\Pi_rX_{p_r}\bigr],
+ \qquad E_i=\frac{I+U_i}{2}.
+\]
+The factors commute, and $U_i$ is a Hermitian permutation
+involution on every proof word, including illegal records.
+It flips the bottom flag and preserves all upper gate syndromes.
+For $d=1$, the product is empty and $U_i=X_{p_0}$.
+
+Define the projector that checks only the upper gates on this path,
+excluding its bottom data gate:
+\begin{equation}
+ V_i=\prod_{r=1}^{d-1}
+       \operatorname{proj}[p_r=p_{r-1}\mathbin{\mathrm{AND}}s_r].
+ \label{eq:xvii-proof-syndrome-valid-path}
+\end{equation}
+The new eraser is
+\begin{equation}
+ E_i'=V_iE_i+(I-V_i)I.
+ \label{eq:xvii-proof-syndrome-aware-effect}
+\end{equation}
+Since $U_i$ preserves the checked syndromes, $[U_i,V_i]=0$ and
+$E_i'$ is a positive projector.  It touches at most $2d-1$ proof
+sites.  For $h_i=(I-X_i)/2$, its honest compression is
+\begin{equation}
+ J^\dagger(h_i\otimes E_i')J=\frac12h_i.
+ \label{eq:xvii-proof-syndrome-honest-compression}
+\end{equation}
+Indeed, $V_i$ is one on every honest proof.  If the other input of
+the bottom AND gate is zero, a data flip leaves the proof unchanged
+and uses the diagonal $1/2$ of $E_i$.  Otherwise the flip changes
+the ancestor segment implemented by $U_i$, whose off-diagonal
+matrix entry in $E_i$ is also $1/2$.
+
+Let $R_-$ project onto root flag zero, and $R_+=I-R_-$ onto root
+flag one.  Set
+\begin{equation}
+ B_X'=\frac1k\sum_{i=1}^k h_i\otimes E_i',\qquad
+ T_{\rm NO}=\frac K2+\frac{B_X'}4+\frac{R_-}4,\qquad
+ T_{\rm YES}=\frac K2+\frac{B_X'}4+\frac{R_+}4.
+ \label{eq:xvii-proof-syndrome-targets}
+\end{equation}
+These are normalized convex sums of positive contractions on
+$2k-1$ qubits, with locality $\max(3,2\log_2k)$.
+An exact uniform list has $4k(k-1)$ terms: use $2k$ copies of
+each parent gate, $k-1$ copies of each complementary readout,
+and $k(k-1)$ copies of the root readout.  This uniformization
+does not give bounded incidence.
+In the unrepeated list the root occurs in all $k$ complementary
+readouts.  A nonroot proof node of height $h$ above the leaves
+occurs in $2^{h+1}$ such readouts, through its own subtree and its
+sibling subtree.  The root's complementary-readout incidence
+weight is $1/4$, and the root readout contributes another $1/4$.
+In the uniform list its total term incidence is $2k^2$, including
+the parent copies.
+
+\subsection{A bound on all physical states}
+
+\begin{theorem}[Constant soundness of the syndrome-aware diagnostic]
+\label{thm:xvii-proof-syndrome-constant-soundness}
+For every $k=2^d\ge2$, the actual Hamiltonians
+\eqref{eq:xvii-proof-syndrome-targets} satisfy
+\begin{equation}
+ T_{\rm NO}\succeq\delta I,
+ \qquad
+ \delta=\frac{3-\sqrt7}{144}>0,
+ \qquad
+ \langle+^k|J^\dagger T_{\rm YES}J|+^k\rangle=2^{-k-2}.
+ \label{eq:xvii-proof-syndrome-constant-bound}
+\end{equation}
+The NO bound includes every illegal proof and every entangled
+physical state.  It does not rely on the normalized exact-image
+gap of $K$.
+\end{theorem}
+
+\begin{proof}
+Write $m=k/2$.  There is a permutation of the proof coordinates
+from the internal flags to the $m$ bottom flags $b_j$ and the
+$m-1$ upper gate syndromes $e_v$.  These coordinates determine
+every original flag by evaluating the tree upwards, XORing
+$e_v$ into each upper gate output.  In these coordinates,
+$U_i=X_{b_j}$ for the bottom pair $j$ containing $i$.
+
+All terms of \eqref{eq:xvii-proof-syndrome-targets} preserve the
+upper syndrome vector $e$.  Work in any fixed sector.  Call a
+bottom pair good if every upper syndrome on its path is zero,
+and bad otherwise.  For a good pair its eraser is
+$|+\rangle\langle+|_{b_j}$; for a bad pair it is $I$.
+Let $P$ be the projector onto root output one in this sector.
+For every good pair, root output one forces $b_j=1$.
+Consequently $PX_{b_j}P=0$.
+
+Discard the nonnegative upper-gate parent terms, and write
+\[
+ A=\tfrac12K_{\rm bottom}+\tfrac14B_X',
+ \qquad 0\preceq A\preceq\tfrac34I.
+\]
+For a bottom data pair $a,b$, let
+$P_{11}=|11\rangle\langle11|$ and
+$P_{++}=|++\rangle\langle++|$.
+Using $k/(k-1)\ge1$, its contribution to $PAP$ is at least
+$1/k$ times the appropriate compressed operator in the table:
+\[
+\begin{array}{c|c|c}
+ \text{pair condition}&\text{data operator}&\text{lower bound}\\\hline
+ \text{bad},\ b_j=0
+   &\tfrac12P_{11}+\tfrac14(h_a+h_b)
+   &(3-\sqrt7)/8\\
+ \text{bad},\ b_j=1
+   &\tfrac12(I-P_{11})+\tfrac14(h_a+h_b)
+   &(3-\sqrt3)/8\\
+ \text{good}
+   &\tfrac12(I-P_{11})+\tfrac18(h_a+h_b)
+   &(5-\sqrt{13})/16
+\end{array}
+\]
+These bounds follow from
+$h_a+h_b\succeq I-P_{++}$ and
+$|\langle11|++\rangle|=1/2$, by diagonalizing the two-dimensional
+span of $|11\rangle,|++\rangle$; on its complement the stated
+bounds also hold.  In the good case the extra factor $1/2$
+comes from $P|+\rangle\langle+|_{b_j}P=P/2$.
+With $c=(3-\sqrt7)/8$, summing the $m$ pair contributions gives
+\[
+ PAP\succeq\frac c2P.
+\]
+This inequality allows arbitrary correlations among the bottom
+flags and data because each compressed pair bound is an operator
+inequality on its entire allowed subspace.
+
+Put $Q=I-P$.  The elementary positive block estimate
+\[
+ A+\kappa Q\succeq
+       \frac{\kappa}{\kappa+2}PAP+\frac\kappa2Q
+ \quad(0\preceq A\preceq I)
+\]
+follows by writing a vector as $u+v$, $u=Pu$, $v=Qv$, using
+$|\langle u,Av\rangle|\le
+\sqrt{\langle u,Au\rangle\langle v,Av\rangle}$, and choosing
+the scalar Cauchy--Schwarz parameter $2/(\kappa+2)$.
+Take $\kappa=1/4$.  The root rejection is $Q/4$, so
+\[
+ T_{\rm NO}\succeq A+\frac Q4
+ \succeq\frac19PAP+\frac18Q
+ \succeq\frac c{18}I.
+\]
+The conclusion holds in every syndrome sector and hence on the
+entire physical Hilbert space.
+
+For the YES statement, $KJ=0$ and
+\eqref{eq:xvii-proof-syndrome-honest-compression} makes every
+complementary readout zero on $J|+^k\rangle$.
+The root is one with probability $2^{-k}$, giving $2^{-k-2}$.
+\end{proof}
+
+For comparison, the source Hamiltonians are
+\[
+ H_{\rm YES}=\tfrac12(\operatorname{AND}+H_X),\qquad
+ H_{\rm NO}=\tfrac12(I-\operatorname{AND}+H_X),\qquad
+ H_X=\frac1k\sum_i h_i.
+\]
+The source plus state has YES energy $2^{-k-1}$, and
+\[
+ H_{\rm NO}\succeq
+   \frac{3-\sqrt{1+4/k}}8I.
+\]
+To verify the latter independently, decompose the source space
+into $|1^k\rangle$ and its complement.  The two diagonal blocks
+are at least $1/4$ and $1/2$, respectively, and the off-diagonal
+block has norm $1/(4\sqrt k)$.  The smaller eigenvalue of the
+resulting scalar two-by-two matrix is the displayed bound.
+
+An explicit full-space decoding channel is also available.  For
+any fixed source density operator $\tau$, set
+\[
+ \mathcal D(\rho)=J^\dagger\rho J+
+          \operatorname{Tr}[(I-JJ^\dagger)\rho]\,\tau.
+\]
+It is CPTP and a reference-preserving left inverse on the honest
+image.  Since $0\preceq H_{\rm NO}\preceq I$,
+Theorem~\ref{thm:xvii-proof-syndrome-constant-soundness} implies
+$T_{\rm NO}\succeq\delta\mathcal D^*(H_{\rm NO})$.
+This consequence uses the proved constant NO bound for this
+particular family; it is not an unproved general repair guarantee
+for arbitrary source clauses.
+
+\subsection{What changes, and what remains open}
+
+For $k\ge4$, the old root-flip state $X_{\rm root}J|+^k\rangle$
+has a faulty upper syndrome on every leaf path.  Every repaired
+eraser is then $I$.  Its $B_X'$ energy is $1/4$, and its total NO
+energy is
+\[
+ \frac1{2(k-1)}+2^{-k-2}+\frac1{16}.
+\]
+The previous $O(1/k)$ trial therefore concerned the specific
+off-range choice $E_i=(I+U_i)/2$.  For $k=2$ there is no upper
+gate and the two extensions coincide.  Removing $K$ still fails:
+data in $|+^k\rangle$ and any computational proof whose root is one
+give zero NO energy without the parent.
+
+The constant comparison does not localize a wide nonlinear
+complementary predicate.  For example,
+$h_{\rm wide}=I-|+^k\rangle\langle+^k|$ has nonzero computational
+off-diagonal entries between every pair of strings.  The AND-tree
+proof has $2^{k/2}$ reachable labels.  An exact product-form
+eraser $h_{\rm wide}\otimes E$ with compression
+$\beta h_{\rm wide}$ forces the principal block of $E$ on those
+labels to be the all-ones matrix times $\beta$; positivity and
+$E\preceq I$ force $\beta\le2^{-k/2}$.
+The separate one-leaf terms used here avoid that requirement, but
+do not implement the wide predicate.  More general aggregate
+readouts, changed encodings, and additional proof registers still
+require an actual locality and all-state soundness argument.
+
+\paragraph{Controls.}
+The analytic proposal and constants were frozen before testing.
+Full physical matrices at $k=2,4$ verify positivity, projector
+identities, the honest compression, the explicit decoding
+comparison, and the permutation to syndrome coordinates.
+The largest coordinate-conjugacy residual is below
+$3\times10^{-16}$.  Sparse calculations at $k=8$ check all eight
+upper-syndrome sectors, each of dimension 4096, including the
+compressed-pair bound and positive block inequality.
+The target NO minima at $k=2,4,8$ are approximately
+$0.04869543$, $0.05041919$, and $0.05210895$, compared with the
+proved lower bound $\delta\approx0.00246006$.
+Full proof-coordinate and update checks cover all 32768 proof
+words at $k=16$.  At the small spectral sizes, the old and new
+global NO minima coincide because the valid upper-syndrome
+sector wins; the asymptotic distinction follows from the proofs,
+not from extrapolating those finite minima.

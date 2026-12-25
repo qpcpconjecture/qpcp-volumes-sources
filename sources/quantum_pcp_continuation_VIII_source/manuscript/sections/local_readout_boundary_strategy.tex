@@ -1,0 +1,269 @@
+\section{An accepting local readout strategy and its Choi preimage}
+\label{sec:local-readout-boundary-strategy}
+
+This section concerns one honest player's complete local process.
+It does not construct a state satisfying all communication checks.
+The distinction is useful: a local output floor must survive all
+boundary strategies, whereas energetic soundness of the complete
+Hamiltonian may follow from the incompatibility of those strategies
+at different players.
+
+\subsection{Replacing an encoded readout from the complementary shares}
+
+\begin{lemma}[Logical replacement outside a correctable erasure]
+\label{lem:complementary-logical-replacement}
+Let $E:\mathcal H_L\longrightarrow\mathcal H_R\otimes\mathcal H_C$
+be an encoding isometry, and suppose erasure of $R$ is exactly
+correctable. There is a quantum channel acting only on $C$ that,
+on every encoded input, replaces the logical state by a prescribed
+pure state $\ket0_L$. It can be implemented coherently by an
+isometry on $C$ and a fresh environment that retains the old
+logical state. The assertion remains valid when the encoded input
+is entangled with an arbitrary reference.
+\end{lemma}
+
+\begin{proof}
+The erasure correction condition is
+\[
+ E^\dagger(X_R\otimes I_C)E
+       =\operatorname{Tr}(\sigma_R X_R)I_L
+       \qquad\text{for every }X_R,
+\]
+where $\sigma_R$ is a fixed density matrix. Write
+$\sigma_R=\sum_j\lambda_j\ket j\!\bra j$ with positive $\lambda_j$.
+For an orthonormal logical basis $\{\ket a\}$, the condition implies
+\[
+ E\ket a=\sum_j\sqrt{\lambda_j}\ket j_R\ket{\phi_{j,a}}_C,
+ \qquad
+ \langle\phi_{j,a}|\phi_{k,b}\rangle
+       =\delta_{jk}\delta_{ab}.
+\]
+An isometry on $C$, extended with auxiliary registers if needed,
+therefore sends $\ket{\phi_{j,a}}$ to $\ket j_{C_1}\ket a_{L'}$.
+On the encoded subspace it factorizes the state as
+\[
+ (I_R\otimes U_C)E\ket\psi_L
+     =\left(\sum_j\sqrt{\lambda_j}\ket j_R\ket j_{C_1}\right)
+           \otimes\ket\psi_{L'}.
+\]
+Swap $L'$ with a fresh register in $\ket0$, retain the old $L'$,
+and undo the isometry on the factor $C_1L'$. This maps the code
+block to $E\ket0$ and moves the entire previous logical state,
+including its reference entanglement, into the retained
+environment. Every operation is on $C$ and the environment.
+In particular it leaves the reduced state of $R$ and any
+untouched reference unchanged.
+\end{proof}
+
+The primary MPC construction assigns one physical qubit from
+each code block to each player \cite[Section 4]{BNZ}. Its code
+in Assumption 4.2 has a decoding radius growing with block size;
+in the regime where its distance is at least two, a single
+player's share is a correctable erasure. Protocols 10 and 13
+end by collecting the relevant readout block at its designated
+player and unencoding it to a single qubit. In Protocol 13 the
+first register of $B_i$ is collected; the second register that
+purifies the injected noise is retained elsewhere.
+
+Fix a designated player $v$, and allow an unrestricted causal
+environment to control all other players. It can execute the
+protocol honestly until immediately before the final collection
+of a readout block destined for $v$. Apply
+Lemma~\ref{lem:complementary-logical-replacement} to the shares
+outside $v$, replacing that block's logical state by $\ket0$.
+Then send the remaining shares according to the prescribed
+schedule. The honest local unencoding at $v$ produces output
+$0$ exactly. The replacement does not modify any earlier local
+record at $v$ and does not require postselection. Its old logical
+state, including correlations with the other registers of the
+protocol, can be kept in the external environment.
+
+Applying this operation to each readout block destined for $v$
+gives an exactly accepting strategy for all of $v$'s OR or
+nontrivial threshold readout tests. These blocks have finished
+their computation and are consumed only by the final local
+readout. Other data registers can continue evolving according
+to the protocol. In the unweighted communication realization,
+the external environment can supply valid inner encodings for
+the messages that it sends to $v$.
+
+This strategy controls all other players and is outside the
+fault threshold of the MPC theorem. It is neither an attack
+within that theorem's corruption model nor a simultaneous
+strategy making all players' local tests accept. It establishes
+that the complete ideal process at any single player admits
+an accepting boundary completion. In particular the injected
+noise parameter $\gamma$ supplies no private terminal coin
+that defeats this completion: in Protocol 13 that noise was
+prepared in the distributed code before the final collection.
+
+\subsection{A dimension-controlled accepting direction}
+
+The following normalization bound avoids any claim about the
+least nonzero singular value of an arbitrary local postselected
+circuit. It controls one accepting direction supplied by a
+causal strategy.
+
+Consider a complete local circuit with fixed normalized
+initialization states, unitary gates, and all discarded local
+registers retained. Let $s$ be the sum of its gate arities,
+and let $n_{\mathrm{out}}$ be the number of outgoing boundary
+qubits, counted with multiplicity over time. Introduce a
+normalized Choi state for every gate, and contract normalized
+Bell bras at every gate input and every outgoing boundary
+attachment. Denote the number of these Bell bras by
+\[
+ b=s+n_{\mathrm{out}}.
+\]
+Direct boundary wires count one outgoing attachment; they need
+no additional identity-gate resource. Incoming boundary
+registers and outgoing boundary partners are free virtual
+arguments. Let $T$ be the resulting map from these arguments
+to the retained local registers, with the fixed Bell flags
+suppressed.
+
+In computational bases, let $L$ be the same open circuit tensor
+using the ordinary unitary matrix entries and initialization
+amplitudes, without any normalization factors from Choi states
+or Bell bras. Then
+\begin{equation}
+ T=cL,\qquad
+ c=2^{-(s+b)/2}.
+ \label{eq:local-comb-choi-factor}
+\end{equation}
+The $s$ normalized Choi input qubits contribute $2^{-s/2}$;
+the $b$ normalized Bell bras contribute $2^{-b/2}$.
+
+\begin{lemma}[Accepting preimage from a causal boundary strategy]
+\label{lem:causal-accepting-preimage}
+Suppose a purified external causal strategy yields a normalized
+closed execution whose local output is supported in $\ker B$.
+Then there exist vectors $\ket\chi$ and $\ket\psi$ such that
+\begin{equation}
+ T\ket\chi=\ket\psi,\qquad
+ \|\psi\|=1,\qquad B\ket\psi=0,\qquad
+ \|\chi\|^2\le4^b.
+ \label{eq:accepting-preimage-bound}
+\end{equation}
+The preimage can be chosen in $\operatorname{supp}(T^\dagger T)$.
+\end{lemma}
+
+\begin{proof}
+View every local outgoing message as a formal input to the
+external strategy, and every local incoming message as one of
+its formal outputs. Since the strategy is causal, one obtains
+an isometry
+\[
+ C:\mathcal H_{\mathrm{out}}
+       \longrightarrow\mathcal H_{\mathrm{in}}\otimes\mathcal H_E
+\]
+by providing all formal outgoing inputs at the start, using
+each only at its prescribed time, keeping each produced incoming
+message as an output, and retaining the final environment $E$.
+The fixed initial environment is included in this isometry.
+Consequently
+\[
+ \|C\|_{\mathrm F}^2
+       =\operatorname{Tr}(C^\dagger C)=2^{n_{\mathrm{out}}}.
+\]
+For a basis $\{\ket e_E\}$, let $\chi_e$ be the boundary vector
+with coefficients $C_{i,e;o}$ on the incoming and outgoing
+virtual indices $(i,o)$. The ordinary circuit contraction is
+the multiplication of these coefficients with $L_{w;i,o}$,
+with no complex conjugation. Its final local/environment state
+has components $\phi_e=L\chi_e$. Causality of the closed
+execution gives
+\[
+ \sum_e\|\phi_e\|^2=1,\qquad B\phi_e=0,\qquad
+ \sum_e\|\chi_e\|^2=2^{n_{\mathrm{out}}}.
+\]
+Equation~\eqref{eq:local-comb-choi-factor} implies
+\[
+ \frac{\sum_e\|T\chi_e\|^2}
+      {\sum_e\|\chi_e\|^2}
+       =\frac{c^2}{2^{n_{\mathrm{out}}}}
+       =4^{-b}.
+\]
+At least one nonzero component has a ratio at least this
+weighted average. Normalize its image to obtain the claimed
+preimage. Projecting the preimage onto
+$\operatorname{supp}(T^\dagger T)$ leaves its image unchanged
+and cannot increase its norm.
+\end{proof}
+
+The external strategy may have a very large private environment.
+Its size does not appear in the bound: its components are summed
+in the Frobenius identity before choosing one of them. Nor is
+the bound an operator inequality on every accepting direction.
+It is an existence statement for one direction.
+
+If the $M$ retained readout qubits are terminal halves of fixed
+unitary Choi resources, their bare marginal is $I/2^M$. For the
+friendly filter
+\[
+ D=A_\eta^{\otimes M},\qquad
+ A_\eta=\sqrt\eta\ket0\!\bra0+
+                 \sqrt{1-\eta}\ket1\!\bra1,
+\]
+the normalized resource is $J_\eta=2^{M/2}DJ$ and its complete
+ideal map is $T_\eta=2^{M/2}DT$. When the boundary strategy
+forces every readout to $0$, the preceding lemma consequently
+gives
+\begin{equation}
+ T_\eta\chi=\psi,\quad
+ \|\psi\|=1,\quad B\psi=0,\quad
+ \|\chi\|^2\le4^b(2\eta)^{-M}.
+ \label{eq:friendly-accepting-preimage}
+\end{equation}
+Here the accepting physical image can be chosen to be the same
+unit vector, since $D$ acts on it by the scalar $\eta^{M/2}$.
+
+\subsection{A limited energetic corollary}
+
+For a fully specified compiler that groups \emph{all} the $b$
+local and boundary Bell projections into
+$P$, put $Q=P+t(I-P)$ and let its vertex kernel be
+$\operatorname{ran}(QJ_\eta)$. Assume
+$J_\eta^\dagger B J_\eta=\beta I$ and $[B,P]=0$.
+For the preimage in \eqref{eq:friendly-accepting-preimage},
+the normalized vector
+\[
+ \ket\zeta
+   =\frac{QJ_\eta\ket\chi}
+       {\sqrt{1-t^2+t^2\|\chi\|^2}}
+\]
+lies exactly in that kernel and has output expectation
+\begin{equation}
+ \langle\zeta|B|\zeta\rangle
+   =\frac{\beta t^2\|\chi\|^2}
+           {1-t^2+t^2\|\chi\|^2}.
+ \label{eq:complete-local-output-upper}
+\end{equation}
+Indeed, the ideal component has norm one and is annihilated by
+$B$, while the resource is isometric and has bare output
+expectation $\beta I$.
+
+For $b\ge1$, $0<\delta\le1$, and
+$t=\delta/\sqrt{4^b-1}$, this gives the explicit estimate
+\begin{equation}
+ \langle\zeta|B|\zeta\rangle
+       \le\min\{\,\beta,\,
+                  2\beta\delta^2(2\eta)^{-M}\,\}.
+ \label{eq:complete-local-output-small}
+\end{equation}
+Thus sufficiently small injectivity can make the output energy
+small along a controlled accepting direction. A doubly
+exponentially small least Gram eigenvalue elsewhere does not
+obstruct this particular construction.
+
+The complete projector $P$ used here includes the boundary
+attachments. The written $P_v$ in \cite[equation (111)]{BNZ}
+excludes the edge gray boxes. The corollary therefore must
+not be substituted for that displayed vertex construction
+without a register-by-register identification. Even in the
+fully specified grouped variant it concerns one vertex only:
+the energy of every communication term on a joint state remains
+to be established. These two qualifications prevent the local
+strategy from becoming a claim of an actual BNZ counterstate.
+
+% Authored by Agents operated from Codex.

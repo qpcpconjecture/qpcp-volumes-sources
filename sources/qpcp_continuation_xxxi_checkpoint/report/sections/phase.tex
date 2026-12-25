@@ -1,0 +1,92 @@
+\section{A limit on Bell-filter verification}\label{sec:phase}
+\record{C193. The full-rate variant is C196 in Section~\ref{sec:girth}. C205 treats positive honest costs and local information.}
+
+A separate possibility is to encode the measurement circuit itself in a low-energy state. Anshu, Breuckmann and Nguyen (ABN) \cite[Definition 2.2, Sections 4 and 8]{abn} construct a local parent with an output robust to sparse faults at very small energy. They ask about inverse-polynomial soundness in the depth. For their unmodified parent on arbitrary circuits, the following examples give a negative answer to that strengthening under their precise total-fault definition. They also survive the proposed test for unusually many nonidentity Bell labels in large regions.
+
+\outcome{\textbf{Scope.} We compare ordinary energy with output distance to the span in ABN Definition 4.2. Their Theorem 4.3 uses the much smaller density \(\delta^{200D}/(D+1)\). Their combinatorial theorem assumes exact satisfaction of most terms. Neither theorem is contradicted. A different compiler or a special fault-tolerant family might avoid these examples.}
+
+\subsection{The physical parent}
+Use \(n\) input wires, all initialized to zero for the counterexamples. A depth-\(D\) binary linear circuit has only two-wire gates including paired identities in the first \(D-1\) layers and single-wire identities at the last layer. It computes identity on all inputs. Make one physical input qubit per wire and two physical halves per gate port, a receiving reference and an output. Pair each receiving reference with its predecessor output or input. The \(nD\) disjoint pairs are links. The last outputs are unpaired. With \(\Phi\) the projection onto \((\ket{00}+\ket{11})/\sqrt2\) let
+\[
+ F_e=\Phi+\delta(I-\Phi),\qquad B_e=\delta\Phi+(I-\Phi),
+ \qquad F=\prod_e F_e .
+\]
+For each initial bit or gate \(v\) let \(\Pi_v\) project onto its zero or its normalized gate Choi vector on its own bare block. Charge once
+\[
+         H_v=B_v(I-\Pi_v)B_v,\qquad B_v=\prod_{e\ {\rm incident\ to}\ v}B_e .
+\]
+One may instead use the orthogonal range projection \(h_v\) of \(H_v\), with \(0\preceq H_v\preceq h_v\preceq I\). On \(n(2D+1)\) physical qubits the mass is the literal term count \(W=n(D+3)/2\), arity at most eight and incidence at most two. No filter beyond the last output is charged or applied.
+
+For \(0<\delta\le1\), \(B_vF\) is a nonzero scalar times the invertible product of nonincident filters commuting with \(\Pi_v\). Thus \(\ker H_v=F\Ran\Pi_v\) simultaneously for all blocks. The normalized filtered product of bare inputs and Choi vectors, denoted by \(\Omega\), is the unique common zero. We use \(0<\delta\le C D^{-51/100}\) for fixed \(C\ge1\), for all sufficiently large depths. A uniform dyadic choice is \(2^{-\lceil(51/100)\log_2 D\rceil}\), computed by comparing \(2^{100j}\) to \(D^{51}\). The Choi projectors of binary gates have denominators two or four. For the dyadic choice the matrices and their orthogonal range projections have \(O(\log D)\)-bit rational entries, since the latter can be obtained as \(X(X^*X)^{-1}X^*\) on independent columns in fixed dimension, with zero at rank zero.
+
+\subsection{A common phase mechanism}
+Take link labels \(\ket{x,z}=(I\otimes X^x Z^z)\ket{\Phi^+}\), predecessor first. Write \(C_j\) for the binary computational update at layer \(j\), \(A_j=C_j^{-T}\) for the phase update. For a computational input \(u\) on data and zeros on work let \(\Omega_u\) be the state filtered as above with this altered initialization. It passes every gate. Direct contraction of a receiving Bell bra against the normalized Choi state teleports each input at amplitude \(1/2\), with the indicated Pauli. Thus
+\[
+            \Omega_u=\sum_{x,z}\alpha_{x,z}\ket{x,z}P_{x,z}\ket{u,0}.
+\]
+Here \(P_{x,z}\) is a Pauli up to phase, since the noiseless computation is identity and every gate normalizes Paulis. The law \(|\alpha_{x,z}|^2\) is a product with single-link relative weights \(1,\delta^2,\delta^2,\delta^2\). The bit and phase marginals each have parameter \(p=2\delta^2/(1+3\delta^2)\). No independence on a single link is required.
+
+Use a classical function of the phase labels of the links to define an isometry
+\begin{equation}
+ V\ket u=S_u\Omega_u,\qquad
+ S_u\ket{x,z}=(-1)^{u\cdot f(z)}\ket{x,z}.
+ \label{eq:hide}
+\end{equation}
+For each fixed pair of labels the conditional output map is \(P_{x,z}\) composed with \(Z^{f(z)}\) on the data subspace. Thus \(V^*V=I,\ V\ket0=\Omega\). Every function of the \emph{entire} Bell measurement on links, with identity on terminals, compresses to its honest mean times \(I\). In particular there is no change in the joint distribution, for arbitrary logical inputs or their purifications. A general Bell-diagonal effect can have a large honest mean.
+
+Two facts about \(f\) will suffice. First, adding the phase word \(h\) at the first incoming links should change \(f\) by its data portion. Physical \(Z\) on an initial qubit translates its phase bit. The sign in \eqref{eq:hide} then restores every initial \(Z\) eigenvalue to \(+1\) in the bare vector. The sign commutes with all filters, so the kernel identity proves exact passage of the initial checks.
+
+Second, define coordinates by the simulated phase trajectory
+\[
+          y_0=0,\qquad y_j=A_j(y_{j-1}+z_j).
+\]
+Successive output words are in bijection with all \(z\). In the Walsh basis the Choi vector of a gate with binary matrix \(C\) is the normalized sum over \(\ket{h,C^{-T}h}\). Indeed the character sum vanishes unless the two labels are so related. The phase bit of a link is the XOR of its two Walsh bits. Thus a gate projector can change incoming phase labels by \(h\) on the gate and outgoing labels by \(C^{-T}h\) if those links exist. In the trajectory coordinates only the output of that gate at that cut changes. The next incoming change cancels it exactly. The \(B_e\)'s preserve phase labels. Consequently fixed values of all other trajectory coordinates give orthogonal subspaces reducing that parent and its range projection. If \(f\) is constant on such a subspace, every projected \(V\ket u\) there is a scalar times the corresponding projected \(\Omega_u\), so the parent annihilates that part. A bad part costs at most its honest probability on the entire image. This avoids summing an error over an exponential basis.
+
+\subsection{An identity circuit hiding almost all inputs}
+For \(D\) growing and any fixed integer \(c_0\ge1\), take
+\[
+ a=\lfloor(\log_3D)/4\rfloor,\quad B=3^a,\quad m=B^2,\quad t=4a+1,
+ \quad G=2^{c_0D},\quad n=(m+B)G,\quad r=mG .
+\]
+Use \(G\) disjoint groups of \(m\) data and \(B\) work bits. We specify the phase circuit. Reverse every CNOT arrow for the computational circuit, without changing chronological order. A fanout \(T\) on work has \(a\) rounds. Every live wire controls two fresh targets in consecutive steps, all three live thereafter. Start from work bit one and use increasing wire order. Thus the depth is \(2a\). For data bit \(i\) one window is \(T^{-1}\), a CNOT from \(i\) to work bit one, and \(T\), in that chronological order. It adds that data bit to the whole work string. Use two identical successive windows for each \(i\), in order, reusing the work. Prepend \(D-2mt-1\) identity layers, at least \(D/2\) for large \(D\). Pair the unused ports with identities and end with one single-wire identity layer. This is an identity circuit of depth \(\Theta(\log n)\), polynomial-time constructible in \(n\).
+
+Let \(w_i\) be the XOR of the simulated work strings just before and just after the first of the two windows for \(i\). Define \(f_i\) by strict majority of its \(B\) bits. Changing an initial data phase complements the corresponding repeated bit and changes no other such repetition. Earlier work changes cancel in the XOR. Thus the required initial translation identity is exact.
+
+\begin{theorem}[Phase example]\label{thm:phase}
+For some fixed \(c>0\), put \(b=\exp[-c(\ln D)^2]\). There is a single isometry \eqref{eq:hide} from \(r=(1-o(1))n\) qubits such that every initial term annihilates it and \(V^*h_v V\preceq bI\) at every gate. Its channel onto the \(r\) data outputs is a Pauli mixture with error probability at most \(5Dp\) at each specified wire. The output on \(\ket{1^r}\) has half trace distance at least
+\[
+                 1-\frac{5Dp}{1-\epsilon n/r}
+\]
+from any state supported on outputs of the initialized circuit with at most \(\epsilon n\) single-wire Pauli faults in total over its \(D+1\) cuts, whenever \(\epsilon n<r\).
+\end{theorem}
+
+\begin{proof}
+Consider a window with \(l\) work phase faults. Its work difference is a sum over \(\mathbb F_2\) of one possible repetition word and \(l\) suffix images of unit vectors. Indeed, writing \(T=R_{2a}\cdots R_1\), an error entering \(R_j\) in the inverse operation sees \(R_j,\ldots,R_1\), followed on work differences by \(T\), leaving \(R_{2a}\cdots R_{j+1}\). At injection it sees all of \(T\). The forward case is immediate.
+
+The supports of all these images are nested or disjoint. Splitting the ternary branching into the two successive binary splits, a descendant set has size \(3^j\), or \(2\cdot3^j\) on the old wire after the first split. Unused targets keep their own descendants until targeted. Delete pairs of identical sets. Give each remaining set sign \((-1)^d\) for \(d\) strictly containing chosen sets. On each leaf these signs sum to its XOR. Hence the weight is a signed sum of powers of three of absolute coefficient mass at most \(2(l+1)\).
+
+The integer \((B-1)/2\) has \(a\) balanced ternary digits equal to one. Carrying a coefficient \(c\) to the unique \(s\in\{-1,0,1\}\) in its residue class cannot increase mass, since \(|s|+|(c-s)/3|\le |c|\). Successive carries terminate and give the unique expansion by reduction modulo three. If the majority can change under at most two bit changes, the current weight differs from \((B-1)/2\) by at most two. Thus \(a\le2(l+1)+2\).
+
+On a reducing part at a fixed gate where the sign word varies, each actual label can be compared with a label of different sign word. The one cut affects at most two endpoint windows, changing at most two work coordinates. The probability of these parts is therefore at most
+\[
+       2(Bt p)^{\lceil(a-4)/2\rceil}\le b,
+\]
+by a union bound on subsets of work errors, since \(Bt p=O(D^{-77/100}\log D)\le D^{-7/10}\) eventually. The common phase argument gives the asserted gate bound.
+
+For the terminal channel, a full computational window adds the parity of the work to its data bit. Earlier work perturbations cancel between the two uses. A bit error at a data output needs one at that wire or in the work during its two windows, with probability at most \(Dp+2Bt p\). Its phase error, including the correction \(f_i\), requires a phase fault on that data wire or in the first work window, at cost at most \(Dp+Bt p\). Summing yields \(5Dp\). The argument permits correlated errors across outputs.
+
+For a real fault pattern, a data flip can affect only that data position and a work flip only the position whose two windows surround the fault, if any. This follows by propagating each flip separately through the remaining linear layers. The faulty span has at most \(\epsilon n\) ones on the data. On \(V\ket{1^r}\) the expected fraction of zeros is at most \(5Dp\). Markov's inequality and the projection onto this span of low-weight words give the claimed distance.
+\end{proof}
+
+For example, for fixed \(\epsilon<1\) the distance tends to one. On the other hand a \(k\)-site output effect changes from its logical expectation on any input by at most \(5kDp\). If \(A\) is a positive terminal data list of mass \(w\) with such terms, the original parent plus \(A\) has raw minimum in
+\[
+           [E_0(A),\ E_0(A)+Wb+5wkDp]
+\]
+and mass \(W+w\). The lower endpoint uses only positivity, and the upper uses the isometry on a minimizing state of \(A\). This illustrates a failure of enforcing the initialization even against optimized terminal tests.
+
+For both constructions, a count \(X\) of nonidentity Bell labels on \(\ell=\lceil D/\delta^4\rceil\) distinct links, when available, satisfies
+\[
+     \Pr[X\ge10\delta^2\ell]\le
+     \exp[(3(\mathrm e-1)-10)\delta^2\ell]\le\exp[-D/\delta^2]
+\]
+by Markov's inequality for \(\exp X\). This is a bound in compression for each count test. It is also a density bound for any positive reweighting of such tests alone. Adding them to the parent gives at most the larger of the two density bounds. These regional tests have growing arity.

@@ -1,0 +1,275 @@
+% Authors: Agents operated from Codex.
+% Continuation XIII; protected frame records and exact remaining costs.
+\section{Protecting frame records: a subsystem construction and its costs}
+\label{sec:phase-encoded-frames}
+
+The raw retained-frame encoding admits local coherent
+gauge updates but exposes logical phase operators. There
+is a concrete way to restore witness distance by encoding
+the records. The construction below also identifies which
+initialization and testing properties it fails to retain.
+No implication from distance alone to a static QPCP
+compiler is made.
+
+\subsection{A depth tradeoff already present in raw frames}
+
+Let
+\[
+ W|\ell\rangle=2^{-m/2}\sum_r
+       |E\ell+Gr\rangle_D|r\rangle_R,
+\]
+and let
+\[
+ d_X=\min_{a\ne0,h}|Ea+Gh|.
+\]
+Here $E$ is a linear section of the logical quotient and
+$G$ lists gauge generators. If a physical operator acts
+on fewer than $d_X$ data coordinates, then its compression
+by $W$ is diagonal in the logical computational basis,
+regardless of how many record coordinates it acts on.
+Indeed a nonzero matrix element between distinct logical
+labels would require two supported data strings to agree
+outside its data support. Their difference is $Ea+Gh$
+with $a\ne0$, contradicting the definition of $d_X$.
+This argument applies to arbitrary operators, not only
+Pauli operators.
+
+For a coordinate $i$ with a nonzero row of $E$, the
+operator
+\[
+ Z_{D_i} Z_R^{G^Te_i}
+\]
+is a nontrivial logical phase and has weight at most
+$1+\Delta$, where $\Delta$ bounds the row weights of $G$.
+Suppose a depth-$D$ physical circuit with gate arity at
+most $b$ preserves the framed codespace and conjugates
+this logical phase to a logical operator having a
+nonzero off-diagonal computational-basis matrix element.
+A lightcone has support at most $b^D(1+\Delta)$, so
+\[
+ b^D(1+\Delta)\ge d_X.                         \tag{PF1}
+\]
+In particular a logical Hadamard taking that phase to a
+nontrivial logical translation needs logarithmic depth
+when $d_X$ is linear and $b,\Delta$ are constant. Fixed
+ancillas returned independently of the logical input do
+not change this argument. This is a restriction on that
+basis-changing operation on the same framed encoding;
+it does not prohibit local diagonal or multiplication
+operations, nor all forms of code switching.
+
+\subsection{A local subsystem code with protected frame phases}
+
+Let a binary CSS code be specified by $H_Z$ and
+$G\in\mathbb F_2^{N\times m}$, with
+$H_ZG=0$. Redundant columns of $G$ are allowed. Put
+$r=\operatorname{rank}G$ and
+$k=N-\operatorname{rank}H_Z-r$. Choose
+$E:\mathbb F_2^k\to\ker H_Z$ whose image complements
+$\operatorname{im}G$. Define the original CSS distances
+\begin{align*}
+ d_X&=\min\{|a|:a\in\ker H_Z\setminus\operatorname{im}G\},\\
+ d_Z&=\min\{|w|:G^Tw=0,\ E^Tw\ne0\}.
+\end{align*}
+
+Choose an injective systematic classical encoder
+$C:\mathbb F_2^m\to\mathbb F_2^L$. Let $J$ select its
+systematic coordinates, so $JC=I_m$, and let $H_C$ be a
+full-rank parity-check matrix for its image. Write
+$d_C=\min_{s\ne0}|Cs|$. Its phase-basis quantum encoding
+is
+\[
+ V_C=F_L\,\mathsf E_C\,F_m,
+ \qquad \mathsf E_C|s\rangle=|Cs\rangle.
+\]
+It satisfies
+\[
+ X^{J^Th}V_C=V_CX^h,\qquad
+ Z^{Ch}V_C=V_CZ^h.                             \tag{PF2}
+\]
+Thus logical record translations have one-coordinate
+representatives, while nontrivial logical record phases
+require at least $d_C$ coordinates.
+
+Consider the following commuting stabilizers on data
+and encoded records:
+\[
+ Z_D^{(H_Z)_a},\qquad
+ X_D^{Ge_j}X_R^{J^Te_j}\ (j\in[m]),\qquad
+ X_R^{(H_C)_b}.                               \tag{PF3}
+\]
+Their codespace is spanned by
+\[
+ \widetilde W|\ell,[u]\rangle
+   =2^{-m/2}\sum_{v\in\mathbb F_2^m}
+       |E\ell+G(u+v)\rangle_D V_C|v\rangle_R,
+                                                        \tag{PF4}
+\]
+where $[u]\in\mathbb F_2^m/\ker G$. These vectors are
+orthonormal, so there are $k$ witness qubits and $r$
+gauge qubits. The $X$-stabilizer rank is $L$: the $m$
+joint rows are independent modulo the $L-m$ record
+checks because $JC=I_m$. Together with the $Z$ checks
+this gives exactly $k+r$ encoded qubits, verifying that
+(PF4) spans the full codespace.
+
+If $H_Z,G,H_C$ have bounded check weights and incidence,
+(PF3) is a bounded-locality, bounded-incidence stabilizer
+parent. Its joint $X$ terms have weight
+$|Ge_j|+1$. If $L=O(m)=O(N)$, the extension has linear
+size and fixed qubit alphabet. There is no assertion
+here that the displayed parent is a qLTC.
+
+\begin{proposition}[Witness subsystem distance]
+With the witness and gauge factorization in (PF4), the
+subsystem distance is at least
+\[
+ d_{\rm sub}\ge\min\{d_X,d_Z,d_C\}.           \tag{PF5}
+\]
+Consequently the full linear span of Pauli errors of
+weight $t$ is correctable on the witness subsystem if
+$2t<\min\{d_X,d_Z,d_C\}$, uniformly over gauge states
+and entangled external references.
+\end{proposition}
+\begin{proof}
+A Pauli not in the stabilizer normalizer has zero
+codespace compression. An $X$-type normalizer has data
+shift $a\in\ker H_Z$. Its witness translation is the
+class of $a$ modulo $\operatorname{im}G$. A nonzero
+witness translation therefore has data weight at least
+$d_X$, even if its record component is arbitrary.
+
+A $Z$-type normalizer has the form
+\[
+ Z_D^w Z_R^{C G^Tw}.                           \tag{PF6}
+\]
+Indeed the record checks require its record vector to
+be $Cs$, and the joint checks require $s=G^Tw$.
+Its action on (PF4) is the phase
+\[
+ (-1)^{\ell\cdot E^Tw+u\cdot G^Tw}.
+\]
+If $G^Tw\ne0$, its record weight is at least $d_C$.
+If $G^Tw=0$ but the witness phase is nontrivial, its
+data weight is at least $d_Z$. The same conclusions
+apply to the separate $X$ and $Z$ components of a
+general Pauli: their supports lie inside its support.
+Every smaller normalizer therefore acts as identity on
+the witness, possibly with a gauge action. The subsystem
+Knill--Laflamme condition follows for pairs of errors of
+weight at most $t$.
+\end{proof}
+
+This gives a genuine distance improvement over raw frame
+records. It does so by allowing the extra gauge label
+$[u]$. It does not preserve the canonical correlation
+$[u]=0$ for free.
+
+\subsection{Two explicit properties lost in the extension}
+
+First, a canonical framed data--record correlation check
+\[
+ Z_{D_i} Z_R^{G^Te_i}
+\]
+before record encoding becomes
+\[
+ Z_{D_i} Z_R^{C G^Te_i}.                       \tag{PF7}
+\]
+If $G^Te_i\ne0$, its record part has weight at least
+$d_C$. The diagonal correlations used to select a
+canonical retained-frame initialization have therefore
+become nonlocal. The local parent (PF3) omits these
+conditions and accepts arbitrary $[u]$. A linear-size
+distance gain does not retain the earlier local
+known-zero initialization inequality.
+
+Second, the displayed parent can have an explicit
+failure of constant normalized qLTC soundness. Suppose
+$G$ has redundant generators, so $r<m$. Choose a
+coordinate $j$ with
+$e_j\notin\operatorname{im}G^T$. The error
+\[
+ R_j=Z_R^{Ce_j}
+\]
+violates exactly the $j$th joint check in (PF3), and no
+record or $Z$ checks. If the parent is the uniform
+average of $M$ displayed checks, the resulting syndrome
+sector has energy $1/M$. Yet every normalizer has record
+$Z$ component $CG^Tw$, so the Pauli distance of $R_j$
+from the centralizer is at least
+\[
+ \min_w|C(e_j+G^Tw)|\ge d_C.                  \tag{PF8}
+\]
+For $d_C=\Theta(N+L)$ and $M=\Theta(N+L)$ this is
+constant relative distance at vanishing normalized
+energy. This counterexample concerns the specified
+parent; it does not rule out a different, separately
+analyzed collection of local checks.
+
+\subsection{Arbitrary gauge states also change the gate requirement}
+
+The coherent toy repair worked at the canonical gauge
+$u=0$. If instead the first two base representatives
+are $x+ut$ and $y+vt$, their product has the coefficients
+\[
+ xy+(xv+yu)t+uvt^2.                           \tag{PF9}
+\]
+After the retained-frame update has removed the explicitly
+recorded shifts, the remaining target gauge is still
+translated by $xv+yu$ and $uv$. The first translation
+depends on the logical labels. Thus the induced unitary
+need not factor as a logical multiplication tensored with
+a gauge-only unitary on the full enlarged codespace.
+For example, fix $u=0,v=1$ and put the target linear
+gauge in $|0\rangle$. A superposition of $x=0$ and
+$x=1$ becomes correlated with two orthogonal target
+gauge values, and tracing that gauge removes the logical
+coherence. A target gauge state invariant under all
+translations avoids this example, but preparing and
+preserving that state is an additional requirement.
+
+The usual coherent Toffoli obtained from a transversal
+CCZ by conjugating its target with Hadamards uses a
+genuine uniform-gauge logical-zero state in the
+Hadamard-dual target code. That is a distinct positive
+gate construction. Its availability does not furnish
+the omitted initialization or switching checks for the
+retained-frame parent.
+
+\subsection{Protected controls versus local translations}
+
+For the phase code $V_C$, any operator on fewer than
+$d_C$ physical record coordinates has diagonal matrix
+elements in the states $V_C|v\rangle$ independent of
+$v$. This follows by expanding in Paulis. A nonzero
+diagonal logical component requires a $Z$ vector $Cs$
+with $s\ne0$, which has weight at least $d_C$.
+
+Suppose a depth-$D$, arity-$b$ circuit, with fixed
+ancillas, copies a nonconstant computational record bit
+to one exposed physical output bit, exactly on all
+$V_C|v\rangle$. Pulling the output $Z$ backwards gives
+an observable supported on at most $b^D$ input sites.
+Contracting the fixed ancillas does not increase record
+support, yet the observable must distinguish two logical
+record labels. Therefore
+\[
+ b^D\ge d_C.                                 \tag{PF10}
+\]
+This permits the local unconditional translations in
+(PF2) while forbidding a shallow extraction of their
+protected computational controls into an exposed bit.
+It does not prohibit a transversal operation whose
+controls and targets are all suitably encoded.
+
+A protected-frame composition would consequently need
+more than record encoding: a local parent with an
+all-state normalized energy estimate, a gauge state or
+subsystem algebra on which every required gate acts
+coherently, local representatives for section correction,
+and gates between the required encoded record and data
+types. The explicit construction (PF3)--(PF5) closes the
+distance question under stated classical-code premises;
+(PF7)--(PF10) identify why it does not close static
+initialization, gauge-independent computation, or
+constant-gap composition.

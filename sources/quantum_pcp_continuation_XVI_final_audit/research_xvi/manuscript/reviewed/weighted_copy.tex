@@ -1,0 +1,217 @@
+% Authors: Agents operated from Codex.
+\section{Optimal weighted consistency on a fixed copy graph}
+\label{sec:weighted-copy}
+
+This section gives a concrete weighted alternative to uniform
+column-splitting checks.  Its optimum concerns the specified
+root-to-occurrence consistency relation.  It is not an impossibility
+result for arbitrary weighted PCPPs or for quantum PCP reductions.
+
+Let $G=(V,E)$ be a connected graph with a distinguished root $r$.
+Put nonnegative demand masses $p_v$ on occurrence vertices; these masses
+need not sum to one.  For a binary assignment $x$, set
+\[
+ A(x)=\sum_{v\in V}p_v\mathbf1\{x_v\ne x_r\},\qquad
+ K_w(x)=\sum_{\{u,v\}\in E}w_{uv}\mathbf1\{x_u\ne x_v\},
+ \qquad w_{uv}\ge0,
+\]
+and define the distance-weighted demand
+\begin{equation}
+ L_G=\sum_{v\in V}p_v\operatorname{dist}_G(r,v)>0.
+ \label{eq:weighted-copy-distance}
+\end{equation}
+
+\begin{theorem}[Exact weight budget]
+\label{thm:weighted-copy-budget}
+For any $\beta\ge0$, the minimum total edge weight
+$W=\sum_e w_e$ for which $K_w(x)\ge\beta A(x)$ for every binary
+assignment is exactly $\beta L_G$.  In particular, under $W=1$, the
+optimal coefficient is
+\begin{equation}
+ \beta_{\rm opt}=L_G^{-1}.
+ \label{eq:weighted-copy-optimum}
+\end{equation}
+Shortest-path routing constructs attaining weights in polynomial time.
+\end{theorem}
+
+\begin{proof}
+For every integer $t\ge0$, use the assignment
+$x_v^{(t)}=\mathbf1\{\operatorname{dist}_G(r,v)>t\}$.
+Summing the proposed comparison over $t$ gives right-hand side
+$\beta L_G$.  Adjacent graph distances differ by at most one, so each
+edge is violated in at most one of these assignments.  The summed
+left-hand side is at most $W$, proving necessity.
+
+For sufficiency, choose one shortest path $P_v$ from $r$ to each demanded
+vertex and set
+\[
+ w_e=\beta\sum_{v:e\in P_v}p_v.
+\]
+Every root-to-$v$ disagreement requires at least one disagreement on
+$P_v$.  Summing this path inequality with masses $\beta p_v$ proves
+$K_w\ge\beta A$.  The total edge weight is
+$\beta\sum_v p_v|P_v|=\beta L_G$.
+\end{proof}
+
+The theorem is also an all-state operator inequality after replacing
+each disagreement by $(I-Z_uZ_v)/2$: both sides are diagonal in one
+basis, so the pointwise inequality already handles arbitrary quantum
+coherence and external entanglement.
+
+\paragraph{Degree and normalization.}
+For $d$ distinct, equally weighted occurrence vertices, $p_v=1/d$,
+and maximum graph degree $\Delta\ge3$, the number of vertices within
+radius $t$ is at most $1+\Delta\sum_{j<t}(\Delta-1)^j$.
+It follows that $L_G=\Omega(\log d/\log\Delta)$.
+Hence a normalized bounded-degree equality network has
+$\beta_{\rm opt}=O(\log\Delta/\log d)$.
+A constant-degree expander or balanced binary tree has
+$L_G=O(\log d)$ and attains the corresponding order by routing.
+The high-degree star has $L_G=1$ and $\beta_{\rm opt}=1$.
+Thus the degree assumption is essential; bounded incidence is not part
+of the basic quantum PCP conjecture.
+
+\section{A concrete weighted degree-reduction compiler}
+
+Start with an explicit normalized classical Hamiltonian
+\begin{equation}
+ H_{\rm old}(z)=\sum_{j=1}^T\pi_j h_j(z|_{I_j}),\qquad
+ \pi_j\ge0,\quad\sum_j\pi_j=1,\quad0\le h_j\le1,
+ \quad |I_j|\le q.
+ \label{eq:weighted-old}
+\end{equation}
+Delete every zero-weight row and its occurrence copies before the construction; thus all retained $\pi_j$ are positive.  Unused original variables remain isolated roots.  Keep one root for every original variable.  Replace occurrence $(j,i)$
+by a distinct copy $x_{ji}$ that is used by constraint $j$ alone.
+For each original variable $i$, connect its root and all occurrence
+vertices by a constant-degree graph $G_i$.  Route demand
+$p_{ji}=\pi_j$ from root $i$ to occurrence $(j,i)$ along a shortest path,
+and put the resulting unnormalized traffic weight on each equality
+edge.  Define
+\begin{equation}
+ \overline L=\sum_{j=1}^T\pi_j\sum_{i\in I_j}
+ \operatorname{dist}_{G_i}(r_i,x_{ji}).
+ \label{eq:weighted-compiler-distance}
+\end{equation}
+Let $H_{\rm rows}$ be the old predicates evaluated on occurrence copies,
+with their original weights, and let $H_{\rm eq}$ be the routed equality
+sum.  Their combined term weight is $1+\overline L$.
+
+\begin{proposition}[Explicit normalized comparison]
+\label{prop:weighted-compiler}
+The Hamiltonian
+\[
+ H_{\rm new}=\frac{H_{\rm rows}+H_{\rm eq}}{1+\overline L}
+\]
+satisfies the pointwise and all-state diagonal operator comparison
+\begin{equation}
+ H_{\rm new}\succeq\frac{H_{\rm old}(\text{roots})}{1+\overline L}.
+ \label{eq:weighted-compiler-bound}
+\end{equation}
+Every satisfying old assignment has a satisfying copied extension.
+The predicates have locality at most $\max(q,2)$, each occurrence has
+incidence at most $\Delta+1$, and each root has incidence at most
+$\Delta$.  The positive term count is at most
+$T+\sum_i|E(G_i)|=O(qT+N)$ for $N$ old variables, and the number of
+physical variables is $N+\sum_j|I_j|$.  Linear predicates remain linear.
+\end{proposition}
+
+\begin{proof}
+Changing a row's occurrence bits to their root values changes its
+predicate by at most one, and changes nothing if all queried copies
+agree.  Thus
+\[
+ h_j(z|_{I_j})\le h_j(x_j)
+       +\sum_{i\in I_j}\mathbf1\{x_{ji}\ne z_i\}.
+\]
+Multiply by $\pi_j$, sum over rows, and apply the path inequalities in
+Theorem~\ref{thm:weighted-copy-budget}.  Dividing by the total weight
+proves \eqref{eq:weighted-compiler-bound}.  The remaining assertions
+follow directly from the occurrence construction.
+\end{proof}
+
+If the copy graphs have diameter $O(\log(d_i+1))$, where $d_i$ is the
+number of occurrences of variable $i$, then
+$\overline L=O(q\log(d_{\max}+1))$.
+This provides an explicit inverse-logarithmic-loss degree reduction,
+with all physical terms and their weights specified.  The standalone
+equality comparison has the exact optimum proved above.  A particular
+constraint system could have a stronger comparison because its old
+rows help enforce consistency; no optimality of
+\eqref{eq:weighted-compiler-bound} over all such instance-specific
+arguments is asserted.
+
+\subsection{Exact coherence for the commuting family, and its boundary}
+
+Choose a rooted spanning tree in each copy graph.  Apply CNOTs from
+parent to child in root-to-leaf order, with all occurrence qubits
+initialized to zero.  The resulting Clifford unitary $U_{\rm copy}$
+implements the coherent isometry
+\[
+ J_{\rm copy}|z\rangle=|z\rangle_{\rm root}
+                         |\text{copies of }z\rangle_{\rm occ}.
+\]
+The equality-check kernel is exactly this image, including arbitrary
+source coherences.  Define its exact CPTP left inverse by
+\[
+ \mathcal D_{\rm copy}(\rho)
+ =\operatorname{Tr}_{\rm occ}(U_{\rm copy}^\dagger\rho U_{\rm copy}).
+\]
+Every gate commutes with root $Z$, so for the entire diagonal source
+family,
+\begin{equation}
+ \mathcal D_{\rm copy}^*(H_{\rm old})=H_{\rm old}(\text{roots}),\qquad
+ J_{\rm copy}^\dagger H_{\rm new}J_{\rm copy}
+     =\frac{H_{\rm old}}{1+\overline L}.
+ \label{eq:weighted-coherent-comparison}
+\end{equation}
+Thus \eqref{eq:weighted-compiler-bound} uses one explicit coherent
+encoder and one exact decoder for the whole commuting family.
+Moreover, the lower operator bound and honest compression give the exact identity
+\[
+ E_0(H_{\rm new})=\frac{E_0(H_{\rm old})}{1+\overline L},
+\]
+including positive old minima.  The lower bound uses trace preservation of the decoder; the upper bound uses an encoded old ground state.
+
+The restriction to that family is substantive.  If root $i$ has $d_i$
+copies, any Pauli normalizing its repetition image and anticommuting
+with its logical $Z_i$ must have $X$ or $Y$ on all $d_i+1$ group sites.
+Below that support, every local compressed operator commutes with
+$Z_i$.  A local equality image parent therefore does not provide local
+transport of noncommuting source phase constraints.  The same diagonal
+operator argument can be expressed in the joint spectrum of mutually
+commuting Hermitian involutions, with their physical supports included
+in the locality count; it does not extend automatically to two
+noncommuting families.
+
+\section{Relation to the actual linear-PCPP construction}
+
+Cowtan--Ide's column reduction retains one original port, creates one
+copy per matrix occurrence, and connects each group by a constant-degree
+expander \cite[Lemma 3.5]{xvi-ci26}.  Uniform checks preserve a raw
+syndrome-count inequality.  The routing construction here changes only
+the equality weights and gives a concrete classical energy comparison
+while preserving the row and column supports.  It does not prove a
+quantum phase-transport bound, cycle-check locality, fast-surgery
+soundness, or a constant normalized hard-NO gap.
+
+Meir's underlying construction also distinguishes two parameters that
+must not be merged: the composed \emph{linear} verifier in Section 6 has
+rejection ratio $1/\operatorname{polylog}n$; the subsequent conversion
+to a general PCPP and Dinur gap amplification give the final constant
+ratio \cite[Section 6]{xvi-meir13}.  The final constant-ratio theorem
+therefore does not, by itself, provide a constant-ratio linear PCPP.
+Cowtan--Ide's Theorem 2.10 states the inverse-polylogarithmic linear
+ratio consistently with that construction.
+
+\paragraph{Independent review.}
+The coordinator froze an independent analytic reconstruction before reading
+the author's typeset packet or numerical-result summary. Independent checks
+then solved thirty-six full cut-inequality linear programs on six distinct
+graph families and compared their optima with the exact distance budget.
+A separate weighted eleven-bit instance, with a strictly positive source
+minimum, was checked on all 2,048 assignments using rational arithmetic;
+the predicted exact normalized minimum was attained. A zero-demand
+negative control exposed the need to remove zero-weight rows before
+claiming the exact copied-image kernel. The author's checker and raw
+result files were not used. Finite checks support the stated constructions
+and do not establish the asymptotic quantum PCP conjecture.

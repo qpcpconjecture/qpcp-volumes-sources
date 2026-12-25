@@ -1,0 +1,788 @@
+\chapterx{Five literal controls}{What the five retained circuits test}
+\begingroup
+\clubpenalty=5000 \widowpenalty=5000 \displaywidowpenalty=5000
+\tagline{Applications of C902 \quad Repeated uses, entangled cuts and the price of one wrong input}
+
+A test of the physical memory has to leave the memory in the
+computation. For this chapter keep every gate, address, initial
+position, amplified copy, threshold target and padding identity.
+In particular, a controlled gate with a control known to start at
+zero remains a literal gate. A deterministic compiler that removes
+it has answered a separate question.
+
+We test three properties. First, can the proposed assignments carry
+the state of every live qubit through the next prescribed action?
+Second, does the price change at fixed raw floor, and what is the
+minimum after the final normalization? Third, which competing
+histories can be distinguished by extra observations? These questions
+have different answers even on a word whose final output is easy
+to compute.
+
+Use the fixed catalogue containing the literal operations specified
+for each family, including the required inverses. All input bits of
+the displayed examples start at zero. A measured one accepts.
+A \emph{star} below consists of one rejecting word and all its
+specified single-tag accepting changes. Within each star require
+equal tag lengths, unchanged addresses, a common expansion and a
+common padding rule. The full initialized input and full amplified
+accepting output rays must agree across its accepting members.
+The other two controls carry different comparison data.
+
+\subsection{The literal circuits and their initialized neighbors}
+
+\capproof{C833. A broad rejecting input}\nopagebreak[4]
+Use $M$ positions, flipping the measured bit twice in total and each
+other bit once. The measured bit ends at zero. Every other bit ends
+at one. This supplies an activation test on the original moving
+graph, with no designated set of accepting neighbors.
+
+\capproof{C847. A star of possible output changes}\nopagebreak[4]
+Use a measured bit $y$ with $q$ consecutive $Z$ gates, followed by
+one $Z$ gate on each of $q$ additional initialized positions.
+Mark exactly the first $q$ gates. With all marks unchanged the
+output is zero. Change just mark $j$ to $X$ for any $1\le j\le q$.
+The output is now one and the other names are all zero, with
+overall sign $(-1)^{q-j}$. In particular the first, last and
+intermediate marks give the same final ray.
+
+\capproof{C866. A forced order across the cut}\nopagebreak[4]
+Use $M$ distinct controls and one target, with a separate measured
+name. Apply controlled $X$ and controlled $Z$ alternately on the
+common target, using the controls in the order $1,\ldots,M$ twice.
+Continue the alternation across the junction, including for odd
+$M$. On the separate measured position use two $X$ gates in total
+on the rejecting input and one on the accepting variant. Every
+control stays zero, so these measurements are certain. The variant
+can change the length, and gets its own literal augmentation.
+
+Any ordering respecting the prescribed per-wire order preserves
+the entire order on the common target. Neighboring gates with
+distinct controls cannot be interchanged as operators either.
+With both controls set, the two target actions anticommute,
+whereas with both controls clear they agree. The two appearances
+of each control are at least $M$ gate indices apart. A block
+at depth $i$ containing both thus satisfies $L/r^i\ge M+1$.
+When $L=\Theta(M)$, a common ancestor home has depth $O(1)$,
+leaving distance $m-O(1)$ to each use. This argument uses the
+specified order. A different second permutation can return some
+names immediately.
+
+\capproof{C872. Two path states which must survive a cut}\nopagebreak[4]
+Take $k\ge3$, a measured bit $y$ and two ordered initialized tuples
+$A,B$ of length $k$. For a tuple $z$ let $F(z)$ have the following
+$2k$ gates in chronological order.
+\begin{enumerate}
+ \item For each $i=1,\ldots,k-1$ apply $H(y)$ and then
+       $\operatorname{CNOT}(y\to z_i)$.
+ \item Apply $H(y)$ and then $\operatorname{SWAP}(y,z_k)$.
+\end{enumerate}
+The inverse uses the reversed word with adjoints. Run
+\[
+         F(A),\quad F(B),\quad F(A)^{-1},\quad F(B)^{-1}
+\]
+and then, for each name of $A$ followed by each name of $B$,
+apply $\operatorname{CNOT}(z_i\to y)$ and $Z(y)$ in that order.
+Mark these $2k$ tail $Z$ gates only.
+
+The first $H$ chooses $x_1$ with equal amplitudes. After the
+$i$th copy, the next $H$ replaces $x_i$ on the bus by $x_{i+1}$
+with amplitude $(-1)^{x_i x_{i+1}}/\sqrt2$. The final exchange
+deposits the last bit and restores $y$ to zero. Consequently
+after $F(B)$ each tuple has the pure state
+\[
+       \ket{P_k}=2^{-k/2}\sum_{x\in\{0,1\}^k}
+                  (-1)^{\sum_{i=1}^{k-1}x_i x_{i+1}}\ket{x}.
+\]
+The two tuples are independent at that instant and the bus is zero.
+This is why the inverse on $A$ can run while $B$ waits, even though
+the two sweeps used the same bus. The inverses restore the all-zero
+input and the tail control bits remain zero. With the marks unchanged
+the computation rejects. Changing just mark $j$ to $X$ gives output
+one, all other positions zero and sign $(-1)^{2k-j}$, for all
+$1\le j\le2k$.
+
+\capproof{C874. A graph state with a large cut in every order}\nopagebreak[4]
+Keep these tuples and tail and take $k$ through growing powers of
+$2^{64}$. Use the prescribed simple graph with degree at most
+$\Delta_g=2^{32}+6$. It contains all the path edges and all
+cyclic distance-two edges, has an even number of nonpath edges,
+and every set of $a'\le k/2$ vertices has at least $a'/4$ edges
+to its complement.
+
+Here is the inherited deterministic construction of the graph.
+On binary strings of length $64$ choose $2^{16}$ shifts with every
+nonconstant sign character averaging in $[-1/16,1/16]$ on those
+shifts. Independent uniform shifts violate this at a fixed character
+with probability at most $2\exp(-2^{16}/512)$ by the sign moment
+bound $\cosh u\le e^{u^2/2}$. Summing over the characters gives
+probability less than one. Select the first passing tuple by fixed
+finite enumeration and integer comparisons. This enormous search
+is independent of $k$.
+
+Let $T_0$ average over the shifts. Its square gives degree $2^{32}$.
+To iterate, square the current degree-$2^{32}$ graph, giving
+$2^{64}$ ports per vertex, use its involution $\mathcal R$ exchanging
+each departure port with the return port, and put one $T_0$ step on
+ports on either side of $\mathcal R$. There are two shift choices
+and hence degree $2^{32}$ again, on $2^{64}$ times as many vertices.
+Writing $\Pi$ for projection to port constants, the restriction
+of $\Pi\mathcal R\Pi$ to these constants is the squared preceding
+transition. If the preceding norm on mean-zero vectors is at most
+$1/2$, the new bound there is
+\[
+       1/4+2/16+1/256<1/2
+\]
+by expanding around $\Pi$ on both sides. This holds from the first
+square. For $f=\one_S-|S|/k$ the outgoing port count is
+$2^{32}\langle f,(\Id-T)f\rangle\ge2^{32}|S|/4$
+when $|S|\le k/2$, with $T$ the last transition and counting
+measure. Removing loops and merging repetitions loses at most
+$2^{32}$ in this estimate's factor. Add the path and cyclic
+distance-two edges and, if necessary, the first missing edge to fix
+parity. At most five more neighbors are introduced at any vertex.
+The tables after the fixed search have size polynomial in $k$.
+
+For a tuple $z$ list its nonpath edges lexicographically. Define
+$G(z)$ to apply on each such edge the literal three-position gate
+\[
+ U_{\rm odd}=H(y)\Lambda,\qquad U_{\rm even}=\Lambda H(y),\qquad
+ \Lambda=\ket{0}\bra{0}_y\otimes{\rm CZ}
+             +\ket{1}\bra{1}_y\otimes\Id
+\]
+according to the parity of the edge's index, with the rightmost
+factor acting first. Between $F(B)$ and $F(A)^{-1}$ insert
+\[
+              G(A),\quad G(B),\quad G(A)^{-1},\quad G(B)^{-1}.
+\]
+In a consecutive odd and even pair the two middle $H$ factors
+cancel in the product. With bus zero both controlled signs apply.
+This computes the action of the two literal gates while leaving
+both occurrences in the word. At the cut after $G(B)$ the path
+sign in each tuple has become the sum over all graph edges.
+The bus is again zero. The two inverse insertions restore the path
+states, after which the same tail proves rejection at the center
+and the same common accepting ray with sign $(-1)^{2k-j}$ for
+each of the $2k$ marked changes.
+
+Both two-tuple centers resist the first adjacent interchange of
+projectively commuting gates before padding. At a controlled flip
+an $H$ on its control changes the zero-input ray in the opposite
+order. An $H$ or $Z$ on its target commutes on control zero, forcing
+phase one, but fails commutation on control one. The $H$ and an
+exchange place the plus state at different sites. Two exchanges at
+the path junction send a one on the bus to different partners.
+At a graph boundary the exchange with the other tuple likewise
+changes which site carries the plus state. For adjacent graph gates
+the two edges are distinct, including at inverse junctions.
+On zero extras the phase of an interchange would be one. Set
+ones at the ends of only the first edge, keeping the other vertices
+zero. Then one gate acts as $H(-Z)$ or $(-Z)H$ and the other as
+$H$, which fails since $HZH=X$. This exhausts the neighboring
+types. It leaves larger algebraic transformations open.
+
+In each star the complete accepting outputs, including every extra
+position, differ only by a scalar. Repeating them on the fixed
+$k_M$ runs and applying exactly the same majority gates thus gives
+the same full accepting ray with all scratch retained. This is
+stronger than agreeing on a single measured bit.
+
+\subsection{The price comparison on the five families}
+
+Use $M=q$ in C847 and $M=k$ in C872 and C874. The number of
+literal gates and the distinct width are both $\Theta(M)$.
+The graph degree in C874 is fixed. With all binary addresses,
+\[
+ N=\Theta(M\log M),\qquad n=\Theta(N),\qquad
+ w,L=\Theta(M),\qquad m,h=\Theta(\log M).
+\]
+The height and width exceed the actual physical triggers eventually.
+The repeated gates and the untouched initial zero controls are
+counted even when a simpler public verifier is available.
+
+For C870 with empty allocation the distinct-name counts over the
+blocks of any depth cover $\Omega(M)$ names. Its width estimates
+therefore give $l=\Theta(h)$. At the common raw comparison floor
+the C831 and empty C870 graph prices are both $\Theta(th)$.
+Their normalized $\noo$ minima on the rejecting members have
+order $N^{-2}$, using both their lower and all-input upper bounds.
+
+Use the singleton allocation separately. On C833 and C847 all
+single-use $X,Z$ names can be allocated to their individual leaves.
+Apart from those leaves there are only a fixed number of measured,
+padding and majority names across the fixed amplification. Hence
+$n_*(v)=O(1)$ in C870 and $l=\Theta(1)$. The individual preparation
+pins and the later-side flips have already been charged. The
+single graph costs $\Theta(t)$ at $\eta t/(L^2l)$ and
+$\Theta(t/h)$ at $\eta t/(L^2h)$. Its aggregate has
+$Q=\Theta(N^2/\log^2 N)$. The other three controls
+have $\Theta(M)$ repeatedly touched names under the singleton
+rule. More generally on either two-tuple circuit each such extra
+has first-to-last span $\Omega(k)$. Any single block to which that
+name is assigned must be at bounded depth. At each deeper level
+that name is external in at least one block. Thus $l=\Theta(h)$
+even for those more general admitted single allocations.
+
+\capproof{Keep every selected gate and price}\nopagebreak[4]
+For C902 use all $w$ actual work names, and select all $L$ gates
+of each job, including the inverse visits, measured padding and
+threshold triangle. This is a concrete public choice common to
+each star. One may instead select only the prescribed second visits,
+keeping the selection common across a star. Use the native C855
+single graph or the C858 three-stage aggregate, including the
+early pressure qualification, nonterminal one-hot equations counted
+once, the first private failure cost before the equality lift,
+both later output deletions and every actual surviving guard.
+Set
+\[
+       \tau_f=1/(2L^2),\qquad u_f=t\tau_f,\qquad
+       P\in\{1,P_3\},\qquad T=P u_f .
+\]
+If $a'$ names are protected, let $A'=a'\lceil t/4\rceil$ and
+$H'=8A'-a't$ count the groups and the added holes per graph.
+Let $J$ be the ceiling of the selected gate count per job divided
+by four. For selected occurrences of previous prices $p_j$ the
+exact changes before conversion are
+\[
+\begin{aligned}
+ \Delta W&=P[A'(u_f+28\tau_f)+H'\tau_f]+15\sum_{\rm selected}p_j,\\
+ \Delta s&=P(32A'+H'+5tJ),\\
+ \Delta r&=P(29A'+H')+\#\{\text{selected occurrences}\}.
+\end{aligned}
+\]
+The sum includes all jobs and all copies. Each selection replaces
+one row by two at eight times the old price apiece. There are two
+$16$-bit ranks per group, $28$ transpositions and one consistency
+test, and each hole has its pin. In particular the increment outside
+the queues is $O(Pt^2/L)$ in price since $a'\le w\le L$.
+The queue increment is at most $15W_{\old}$. Both counts stay
+$O(PtLm^2)$ and the arity bound including the rail is $100000$.
+
+Consequently on each control the single-graph native price is
+$\Theta(t^2)$ at floor $\eta u_f$. At the requested common raw
+floor it is $\Theta(t^2/h)$, by scaling every price by $2/h$.
+The ratio to the empty C870 price is $\Theta(t/h^2)$, diverging.
+For the aggregate the actual price is $\Theta(P_3t^2)$, so
+$Q=W/T=\Theta(tL^2)$. Use the zero-price calibration pin,
+the common rail and the single correction at
+$\eps=\eta2^{-n}/(1024Q)$. The $\noo$ lower is $\eta/(2Q)$,
+the all-input upper is $5/Q$, and each indicated accepting trial
+costs at most $\eta2^{-n}/(64Q)$ on its own printed instance.
+Every rejecting member therefore has minimum of order
+$1/(tL^2)=o(N^{-2})$, since $t=L^{\log_r d}/d$.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}Xccc@{}}
+\toprule
+&\multicolumn{3}{c}{Order of the printed rejecting minimum}\\
+\cmidrule(l){2-4}
+Retained controls & C831 or empty C870 & C870 singleton & C902\\
+\midrule
+C833 and C847 & $N^{-2}$ & $\log^2 N/N^2$ & $1/(tL^2)$\\
+C866, C872 and C874 & $N^{-2}$ & $N^{-2}$ & $1/(tL^2)$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The smaller value in the last column is a loss for a lower-bound
+construction. These are direct list estimates. A stock comparison
+would require a new check of the actual sampling, arity and count
+hypotheses.
+
+
+\subsection{Two different ways to defeat a price claim}
+
+\capproof{A trial on the actual C870 activations}\nopagebreak[4]
+For the C870 comparison keep the true padded activation width
+$A_{D_v}$ at each internal node. Give each child an interval
+of its own recursive length plus $A_{D_v}$ at either end.
+Leaves have length zero. Thus the total length is
+\[
+            D_{\rm tot}=2r\sum_{v\ {\rm internal}} A_{D_v}
+                   =\Theta(L l)
+\]
+by the width estimates. Waits lie on interval boundaries.
+A completed call follows its child after the first offset.
+For an active entering arm keep progress zero during the
+displaced resident exchange, when present, and at $z_0,w_0$
+of the last stage. At $y_0$ of the last stage count the active
+bits, then take the full offset beyond it. Advance into the
+interval from its start on side zero and retreat from its end on
+side one. The incumbent keeps its assigned suffix and progress.
+Only the last-stage data activations change the coordinate, by
+one unit for a single root.
+
+Use an initialized input and the inverse effective root unitary
+on an accepting output as the two possible choices for each
+root. Preserve the clean physical spectator values for both,
+including all root sites whose names have been allocated
+elsewhere. At word coordinate $p_b$ for job $b$ multiply
+the corresponding amplitudes by the cosine or sine of
+$\pi p_b/(2D_{\rm tot})$. Multiply across jobs and sum the
+outer products over the binary choices. The squared factors
+sum to one at every word. At each endpoint only the corresponding
+prescribed state survives. Unchanged comparisons keep zero cost.
+For a varying activation the coefficient vector changes in one
+circular factor by squared distance at most
+$\pi^2/(4D_{\rm tot}^2)$. The ratio-one comparison divides by two.
+Even with program reuse the distinct source slices of an
+instruction have total probability at most one. Hence each
+marked effect costs at most $\pi^2/(8D_{\rm tot}^2)$.
+
+On one graph include the actual early mean. On the aggregate
+those tests have been removed. Their indicators retain the same
+law and the final rejection indicators vanish. On the compatible
+private extensions changed answers use the common initial
+component. Thus the guards preserve the upper bound, surviving
+private links cost zero and each remaining output costs at most
+$e^{-X_3}$. Add the passing calibration, original rail sector
+and the table allowance $2\eps$. This gives the simultaneous
+C870 ceiling $O((L l)^{-2})$. At a measured boundary the
+record contains the emitted spectator positions in their actual
+states. An acquired name that left its block need no longer
+reside in those positions.
+
+\capproof{A trial changing only data between the endpoints}\nopagebreak[4]
+The same state bounds every aggregate occurrence on a fixed input.
+For each job choose its true initialized input ray and a pure final
+ray with the output one. On a rejecting star center take the full
+final ray of its accepting neighbors. Pull this ray back through
+the complete word. Align its phase so that its inner product with
+the input is nonnegative. The angle between them is then at most
+$\pi/2$. At prefix $j$ apply the true first $j$ gates to the point
+at fraction $j/L$ of that arc. Use the constant path for coincident
+rays. Tensor these factors over jobs conditional on the full
+supported label and keep the compatible amplitudes.
+
+For a specified job at a reached switch, omit it temporarily and
+let $p$ be the probability of space in a given call under the
+remaining law. All calls have the same probability. Reinserting the
+job gives total relative wait weight $r+1$ and weight $p$ for
+each call. Thus the probability of its required call is
+$p/(r+1+rp)\le1/d$. A specified gate comparison of C858 refers
+to one job and one address. It requires $m$ such choices and a
+fair terminal side, giving pre-slice probability at most
+$1/(2d^m)$. The squared mismatch of consecutive data vectors
+after the true gate is at most $\pi^2/(4L^2)$ and the ratio-one
+comparison divides by two. Hence each such effect costs at most
+\[
+                          \frac{\pi^2}{16d^mL^2}.
+\]
+The old insertions preserve the prefix. The conditional private
+extensions preserve their zero comparison cost. A gate on this
+trial has identical first answers on both slices, and equality
+guards can only reduce its expectation. On the original queries
+only the early probabilities remain. All final answers are zero.
+Independent complete copies at each stage give the usual
+$\exp(-X_3)$ upper per last output.
+
+In C902, before its frame use zero holes and the independent uniform
+valid ranks and queue words. Every transposition and every new
+auxiliary error test vanishes. A selected ready effect costs one
+quarter of the former effect, since exactly six of the $24$ queue
+orders place that entry first. With its eightfold price the pair
+costs twice the former weighted contribution on this trial. These
+two comparisons use different denominators. After applying the
+actual frame and the real rail the conversion adds at most $2\eps$
+per effect. Thus all corrected occurrences, simultaneously, cost
+$O(1/(tL^2))$. Nonnegative repricing with positive total,
+deletion or convex regrouping cannot raise the minimum above
+this order. On a single graph the actual early sum must still
+be added. Its expectation at a new price is the sum with those
+new weights.
+
+\capproof{A trial changing a single input bit}\nopagebreak[4]
+Now leave the gate trajectory exact and pay instead at initialization.
+Take the actual C847 center and the all-gate selection just described.
+In each amplified root register change only the \emph{input} of the
+fresh OR target $o$ which is the final majority output. This is a
+charged initialized position. Every source input of every run
+remains zero and every other majority wire starts correctly.
+The reversible triangle in C283 and C831 uses two controlled flips
+and one doubly controlled flip on a fresh target. At its OR cell
+\[
+             (a,b,c)\longmapsto
+             (a,b,c\oplus a\oplus b\oplus ab)
+             =(a,b,c\oplus(a\vee b)).
+\]
+The controls computing the strict-majority predicate are independent
+of this target. At the rejecting center the predicate is false.
+Starting its target at one therefore leaves it one. The other
+entries of the final row use only their own auxiliaries and the
+previous row. All final padding preserves $o$. This reasoning
+uses the retained reversible calculation with fresh targets.
+Correctness on a clean workspace by itself would give no guarantee
+on this altered input.
+
+For comparison, changing the original measured $y$ at input in
+every run and leaving the majority work clean also makes the
+majority accept, because the measured $Z$ word preserves one up to
+sign. That would pay $k_M$ wrong initialized positions per root.
+Changing just one original run would fail to change the majority.
+
+Attach the full traversal on the altered input, keeping the same
+auxiliaries and actual frame. Every selected gate, including
+those on $o$, satisfies its propagation test exactly. No movement,
+queue, hole, consistency or equality test costs anything on the
+compatible state. Every guarded rejection at the true final wait
+vanishes. The only incorrect initialized position is $o$ at each
+root. Its guard requires $W_0$. At a top switch there is just one
+job and in the empty background every call has space. Each of the
+$r+1$ waits and each of the $r$ calls has weight one. Thus the
+probability of $W_0$ is exactly $1/d$. The compatible factors and
+coherent history extensions preserve this marginal.
+
+On a single unrounded graph the exact cost is therefore
+\[
+          \frac{T}{d}
+                 +\sum_{\alpha\ {\rm early}} W_\alpha
+                        \Pr(X_\alpha=1),\qquad T=u_f .
+\]
+The second term is at most $\eta^2u_f$ at the native early prices.
+On the aggregate $P=P_3$ the initialization pins survive outside
+the removed query set. The first thresholds keep the same early
+means, now with zero final answers. Extend by the three actual
+private histories and all equality tests, retaining their scratch.
+The unrounded extra cost beyond the pins is at most
+$O_3e^{-X_3}\le \eta2^{-n}T/1024$. Hence the corrected trial upper is
+\[
+               \frac{1}{dQ}+\frac{O_3 e^{-X_3}}{W}+2\eps .
+\]
+Here the offending pins have total price $T$ and total expectation
+$T/d$ before division. On reweighting, replace $T/d$ by the new
+sum of those pin prices divided by $d$ and re-evaluate the
+residual terms. Each wrong pin separately has expectation $1/d$.
+The preceding gate trial is the one that gives a uniform small
+upper on every occurrence.
+
+\subsection{What the two quantum cuts exclude}
+
+\capproof{Spectra of the cut states}\nopagebreak[4]
+Split the positions of a tuple into two shores. Write $B$ for the
+binary crossing adjacency matrix. Removing the same-shore signs
+by unitaries on the two sides leaves the matrix of amplitudes
+proportional to
+\[
+                  \left((-1)^{x^{\mathsf T}Bz}\right)_{x,z}.
+\]
+There are $2^b$ distinct, pairwise orthogonal rows with equal
+multiplicities, where $b$ is the binary rank of $B$. This follows
+by summing a nontrivial sign character when the rows differ.
+The nonzero squared Schmidt coefficients all equal $2^{-b}$.
+For the two independent tuples the crossing ranks add. Independent
+spectator work, including the other initialized copies, does not
+increase the largest squared coefficient.
+
+On C872 every nonempty set of fewer than $k$ extras cuts an edge
+of at least one path. Its marginal has maximum eigenvalue at most
+$1/2$. More quantitatively take $p$ disjoint nonempty groups of
+fewer than $k$ extras each, allowing an unrestricted remainder.
+At least $p/2$ edges join distinct groups or a group to the
+remainder. Assign each group independently to a fair shore and
+keep the remainder on one shore. Some such cut crosses at least
+$p/4$ edges. The crossing subgraph is a union of paths. Alternating
+edges in each path gives a matching of size at least half the edge
+count. The minor on the matched vertices has a unique perfect
+matching since there are no cycles. Its determinant is nonzero
+over the binary field. Therefore $b\ge\lceil p/8\rceil$.
+A comparison of tensor rank at most $\chi$ over the groups and
+the remainder has Schmidt rank at most $\chi$ across this cut.
+Project the true state onto the comparison's one-shore support
+and use the largest marginal eigenvalue. The squared overlap is
+at most
+\[
+                   \min(1,\chi\,2^{-\lceil p/8\rceil}).
+\]
+This applies to mixtures of the stated comparisons by linearity.
+
+For the C874 graph, pick a crossing edge and discard every crossing
+edge incident to any neighbor of either endpoint. At most
+$2\Delta_g^2$ edges are removed per choice. The resulting matched
+rows and columns give an identity minor after reordering. If
+$u'$ names of tuple $A$ lie on one shore, the crossing rank is at
+least $c_g\min(u',k-u')$, where $c_g=1/(8\Delta_g^2)$, by expansion.
+The same holds for tuple $B$. For groups of $R'$ extras in total,
+each group of size at most $R'/4$, choose the tuple with at least
+half the grouped positions. Accumulate whole groups until at least
+one quarter of that tuple's grouped positions are included.
+The last step adds at most half of its grouped count. Consequently
+both shores have at least $R'/8$ names of this tuple. This yields
+the squared-overlap ceiling
+$\min(1,\chi 2^{-c_gR'/8})$ for the corresponding tensor-rank
+comparison, with the remainder unrestricted.
+
+\capproof{When a release is actually tested}\nopagebreak[4]
+An exact C867 whole-label assignment requires the assigned outputs
+to be pure factors at every touching part's end. Suppose each such
+part meets fewer than $k$ extras of a given copy. At the end of a
+part meeting the first use of an $A$ name in $F(A)$, either the
+sweep is incomplete or the full path is already present. In the
+first case the touched prefix, with the live endpoint $y$ and
+possibly one further $H$ on $y$, has the path marginal on the
+touched extras. Any subset containing the proposed first-use
+name cuts the path including its endpoint. In the other case
+the part cannot reach a new use of $A$ across the entire $B$
+sweep. Its $A$ subset cuts the completed path. For a first $B$
+use the intervening sweep is $F(A)^{-1}$ on C872 or $G(A)$
+on C874, the latter touching all $A$ names by the cyclic edges.
+Thus the same obstruction holds. Additional independent positions
+in the part do not purify such a group. This excludes exact release
+as a pure factor even with joint groups of the part's extras.
+The proof needs the first touched part. A proposal releasing only
+at later, specially chosen boundaries would require a separate test.
+
+\capproof{Serial or tree preparation of the C874 cut}\nopagebreak[4]
+Suppose a serial generator starts without preshared entanglement,
+emits at most $k/3$ names of $A$ in each block and never acts on
+emitted systems again. It carries at most $m_0$ qubits across
+each emission, including every live auxiliary. Fix the classical
+outcomes and refine discarded subsystems in product bases. On
+each refined pure branch the order is fixed. At the first boundary
+with at least $k/3$ emitted names of $A$ the count is at most
+$2k/3$, and the rank across that boundary is at most $2^{m_0}$.
+Later maps act on the remaining side. The squared overlap with
+the target is at most $\min(1,2^{m_0-c_g k/3})$. The cut can
+depend on the branch, so classical adaptation and conditional
+selection of branches are allowed under the same bounds.
+A coherent order register outside the memory budget would violate
+the premise.
+
+In a degree-three tensor tree with outputs at leaves, put at most
+$q_0\le k/3$ names of $A$ at any leaf. An edge dimension $\chi_e$
+bounds the Schmidt rank across that edge. For squared overlap
+$\delta>0$, each such edge with smaller $A$ count $u_e$ requires
+\[
+                 \log_2\chi_e\ge c_g u_e-\log_2(1/\delta).
+\]
+Prune to the subtree connecting leaves of positive $A$ count
+and suppress degree-two vertices, keeping a representative original
+edge on each path. There are fewer than $2k$ representatives.
+Choose a vertex with no component of weight above $k/2$ by moving
+toward any heavier component until none remains. It is internal.
+One incident component has weight at least $k/3$, giving the
+first of the following inequalities.
+\[
+\begin{aligned}
+ \max_e\log_2\chi_e &\ge c_g k/3-\log_2(1/\delta),\\
+ \sum_e\log_2\chi_e &\ge c_g k\log_3(k/q_0)-2k\log_2(1/\delta).
+\end{aligned}
+\]
+Indeed, rooting at that vertex makes $u_e$ the descendant weight.
+With positive leaf weights $a_j$ and depths $d_j$ the sum of the
+$u_e$ is $\sum_j a_j d_j$. Since $\sum_j3^{-d_j}\le1$, convexity
+gives $3^{-\sum_j a_j d_j/k}\le\sum_j(a_j/k)3^{-d_j}\le q_0/k$.
+Summing the edge inequalities proves the second bound.
+A gate of arity at most three increases rank across any straddled
+cut by at most four, by expansion in the four matrix units of
+its smaller side. Thus a circuit starting from a product across
+these leaves must straddle, with multiplicities over gates, at
+least half the displayed sum lower bound. Product ancillas and
+final discards are allowed by the same refinement argument.
+
+These are statements about preparing the indicated intermediate
+state. C902 keeps the live data and can revisit it. Its price loss
+was proved on the physical list directly, without using a lower
+bound for a serial or tree preparation as a Hamiltonian cost.
+
+
+\subsection{Crossing, masks and measured records}
+
+\capproof{A condition on paths of contacts}\nopagebreak[4]
+The C866 price test applies when each job has a common chronological
+list of contacts $u$ such that \emph{every} nonnegative assignment
+of lengths runs from zero to their sum on the compatible passage.
+Use the exact endpoint, static data, role and private-history
+hypotheses of C859 v1a and charge its actual residuals. A marked
+ratio-one row can change the coordinate of at most one job by at
+most the summed lengths of its at most $J_0$ listed contacts.
+For a listed contact with depth gain $k_u$, the total source
+probability across jobs on which it contributes must be bounded by
+$\chi_u=\min(1,H_0d^{-k_u})$, $H_0\ge1$, uniformly in the lengths.
+One way to verify this is to identify at most $H_0$ candidate jobs
+conditionally at the actual earlier home and require the next
+$k_u$ specific calls. A restriction on destination labels alone
+would miss the probability in this estimate.
+
+Take lengths $1/\sqrt{\chi_u}$, with sum $A_0$. On a given row
+the squared increment is at most $J_0$ times the sum of the
+squared contributing lengths. Each summand costs at most one
+after taking expectation under the source event. The same angular
+interpolation and ratio-one projection give the per-row bound
+$\pi^2 J_0^2/(8A_0^2)$. If request paths cover at least $h_j$
+levels apiece by sums of $k_u$ and use any contact at most $b_0$
+times with multiplicity, then
+\[
+ A_0\ge\frac{1}{b_0\sqrt{H_0}}\sum_j h_j,\qquad
+ W_{\rm marked}\ge\frac{8(B-U)A_0^2}{\pi^2 J_0^2}
+\]
+for a raw floor $B$ above the paid residual $U$. The first
+inequality uses $d^{k_u/2}\ge k_u$. The second uses one state for
+every marked row. For the ordered crossing, under a common ancestor
+home with these contact and multiplicity properties, there are
+$M$ paths with $h_j=m-O(1)$. At bounded $H_0,b_0,J_0$, a surplus
+of order $t/(L^2h)$ requires price $\Omega(th)$.
+The chronological separation alone does not imply these path or
+probability premises. On C902 the much smaller gate-event
+probability was checked directly for the \emph{specified} root.
+The queue does not merge the $t$ owners into a single gate row.
+
+\capproof{The activation filters require their original banks}\nopagebreak[4]
+On C831, C833 chooses the top initial-side arm with $j=k=1$
+in the first chronological call of each root in each graph. Let
+$a_b$ be its padded activation length and $a_{\min}=\min_b a_b$.
+For the broad input $a_{\min}=\Omega(N/\log N)$ by the true
+$D_0$. Use the compatible initialized traversal $\Psi$ with the
+private histories, passing calibration and original complex sector.
+Let $P_0$ be the joint projection onto last outputs zero before
+perturbation. A positive contraction annihilating $\Psi$ or
+$P_0\Psi/\norm{P_0\Psi}$ on the same input has cost at most
+$6k_0^2/a_{\min}^2$ on the C833 filtered state, where $k_0$
+counts all touched selected activations. The original printed
+effects use $k_0\le2048$ and add their $2\eps$ error.
+The duration consequence from a C832 floor of order $N^{-2}$
+requires the actual stock lower comparison on every step and a
+quantitative bound on exceptional scalar prices, for example
+$N^{-3}$. Then growth by at least a factor four while in the
+small regime fits only $O(\log\log(2N))$ steps under this ceiling.
+
+The separate C844 padded calculation at common width $T_0$ uses
+$U=\prod_b U_b$ with every $U_b$ linear in activation weight
+$\omega_b$ as $\omega_b/T_0$, or every one the ramp
+$\min(\omega_b,T_0-\omega_b)/T_0$. For an added effect $E$
+it suffices to have a contraction $A_E$ with
+\[
+ [A_E,U_b]=0\ \text{for every }b,\qquad
+ A_E U\Psi=U\Psi,\qquad E A_E\Psi=0 .
+\]
+Indeed minimize the diagonal product over the touched bits at
+fixed untouched bits to get $G$ commuting with $\sqrt E$.
+With $k_b$ touched in bank $b$ and $I_b=\one_{\{U_b>0\}}$,
+\[
+     0\le U-G\le\sum_b(k_b/T_0) I_b\prod_{j\ne b}U_j.
+\]
+The C844 moment bound on
+$\norm{I_b\prod_{j\ne b}U_j\Psi}^2$ is $c_U\norm{U\Psi}^2$
+as an upper. Use $c_U=6$ for the linear filter. For the ramp
+use $c_U=1/\nu$, where $J_*$ bounds C449's supplier value $J_0$,
+$c_*=1/(16J_*)$ and $\nu=[2^{-27}c_*^2/(d^2(r+1))]^d$.
+Inserting $A_E$
+and using the assumed annihilation leaves
+$\sqrt E(U-G)A_E\Psi$. The common normalized filtered state
+therefore costs at most $c_U(\sum_b k_b)^2/T_0^2$ on this addition.
+Count all touched activations across replicas and pay every
+exception and table error at its normalized price. The stationary
+C902 graph lacks these selected transfer banks. Its queue bits
+supply no such moment bound.
+
+\capproof{A common measured record on a star}\nopagebreak[4]
+C847 originally uses the padded construction. For C902 the same
+counting argument is conditional on a specific channel, which we
+now describe. In the original complex sector undo the common
+frame in proof coordinates and trace the independent rank, hole
+and queue registers. Measure the entire base nonpayload word,
+retain the prescribed root payload rays at their actual initial
+and final waits, and trace other payload. Keep calibration and
+all coherent conditional private histories, including equality
+and successor scratch. This is a variational description.
+Any physical implementation of a pulled-back effect still needs
+its own support and price check.
+
+For C847, C872 and C874, use separately within each star the
+center's gate trial and the alternatives' initialized honest trials.
+Before the common frame, the extra independent registers have the
+same states. The base word has the same law. Early answers are
+functions of that word, and the guarded output rejection is zero.
+Thus the first private history factors and equality histories are
+identical given the word. Repeating the very same conditional
+isometries proves equality including all later private registers.
+The true extreme payload rays agree by the explicit computation
+of the accepting alternatives. Individual phases disappear when
+the old word is read. Table perturbations change effects only.
+This proves agreement for this channel, without identifying
+intermediate payloads or interference between different words.
+
+Let $q_\star$ be the number of alternatives. For each added
+record effect of normalized center price $p_i$, require identical
+effects in at least $l_\star\ge1$ alternatives at normalized prices
+$p_{ji}$ satisfying $p_i\le D_\star p_{ji}$, injectively within
+each alternative. If $a_\star$ bounds the actual normalized costs
+of those \emph{particular} full accepting trials and $v_i$ denotes
+the common record expectation, positivity gives
+\[
+         l_\star\sum_i p_i v_i\le D_\star q_\star a_\star .
+\]
+Indeed every matched expectation is the same and each accepting
+occurrence is counted at most once. For a persistent occurrence
+whose presence, support, table and raw price are determined by at
+most $s_\star<q_\star$ adaptive marked reads and no other tag
+dependence, each unqueried mark leaves the center's decision path
+unchanged. With those names retained injectively one can take
+$l_\star=q_\star-s_\star$ and
+$D_\star=\max(1,\max_j W_j/W_{\noo})$ using the actual final
+divisors. Any exceptions cost their actual normalized contribution.
+The original part remains bounded by the per-effect trial.
+A small minimum on each alternative alone would leave the
+designated-trial hypothesis unproved.
+
+\capproof{The two-basis tests C500 and C503}\nopagebreak[4]
+C500 needs complete C274 copies with the prescribed matching and
+cells partitioning the old bits in each basis. For
+$P_0'=2\ell+1$ there, put
+$d_0=3/[P_0'(P_0'+1)(2P_0'+1)]$. One trial realizes each
+prescribed rejection flag one exactly and each prescribed zero
+with error at most $d_0$. Use separate mass-one lists in the two
+bases, each halved. Each effect needs a helper-only upper on
+\emph{every} raw and helper word with the prescribed touched
+flags. Taking the minimizing helper state and the above trial
+gives $f+L_0d_0$ by a union bound, where $f$ is the helper
+minimum and $L_0$ is the price average of the number of touched
+prescribed zeros. For a matching lower $f$ at zero flags the
+costs must use only old flags and be increasing in them.
+
+For C503 the finite cutoff calculation takes $b=2$ or $3$ slots.
+In each basis the raw predicate $d'$ and function $f'$ control
+binary roles $(m',s',t')$. In each slot charge the indicated
+price for violating each equality
+\[
+  s'+m'=f'\quad\frac3{8b},\qquad
+  t'+m'=f'+d'\quad\frac1{16b},\qquad
+  s'+t'=d'\quad\frac1{16b}
+\]
+with sums modulo two. Add the OR of $s'+t'$ within each
+successive pair, with a singleton at the end if needed, at price
+the group size divided by $2b$. Use half the weight of each
+system. At the cutoff $1/16$ in one system before halving,
+the first and terminal tests must pass since each alone costs
+more than that. Then $s'+m'=t'+m'=f'$ and the remaining charge
+is $1/(8b)$ per nonzero $d'$. Thus at most one $d'$ may fail,
+including equality at $b=2$, and at cutoff $1/1024$ all
+must vanish. In the complementary placement the roles
+are $(0,1,2)$ and $(0,3,4)$ on the five fresh sites.
+For the large C274 trial with the same carrier $c$ as the raw
+function in both bases, pair that carrier only with its own
+mask in a maximally entangled two-qubit state, keep private shares
+for each color and idle them in the opposite color. With the
+specified whole copies, consistent reuse of identical roles and
+arbitrary tuple mixtures per color, each mask agrees with its
+carrier in both bases. Put both shares at zero in their own
+basis. The first and terminal tests then vanish and both other
+tests require an old failure of probability at most $d_0$.
+Hence C503 gives at most $d_0/8$. The variant $c(1-d')$ with
+private carriers also allows a first-test violation on failure,
+giving at most $d_0/2$ from all three prices.
+These are upper trials for those precise tests. A collection of
+rank bits, holes or queue entries in C902 establishes neither the
+C274 matching nor the role predicates.
+
+\boxnote{An arbitrary intervening circuit may entangle the live
+data with a reference, and the second visit may be noncommuting
+or in reverse order. Before the C902 frame each job retains the
+same logical work positions. Enabled extreme transpositions carry
+all their image data and holes. Conjugation by the frame cancels
+at successive steps, including on a superposition. Thus the true
+next gate can act on the retained state. The direct price and
+per-effect loss still apply on that physical branch, with $N,L,w,h$
+recomputed. The order substitutions in this chapter require
+$L=\Theta(M)$ at the stated addresses. The initialized answers
+and matching record must be checked anew if the gates change.}
+\endgroup
+

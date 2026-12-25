@@ -1,0 +1,343 @@
+\section[Recursive clock]{A locally checked depth-first clock with shared transition rules}
+\label{sec:recursive-program}
+
+A recursive description saves printed terms only if the same physical
+rule can act at many positions of a legal history.  Such a rule must
+also preserve legality in reverse.  C448 v2 achieves this with a
+register per program, a recorded call site at every suspended program
+and local tests on each bit of the retained computation.  The
+distinction between a printed occurrence and a use of that occurrence
+determines both the weight and the energy estimates.
+
+\subsection{Interface and cost of the traversal}
+
+Use \(t=2^{4r}\), \(r\ge1\), and the two shells at each
+\(2\le h\le4r+1\) of C447.  The length-\(n\) left shell has edge
+indices \([n,2n)\) for \(n=t/2^h\), and the other shell is its
+reflection \(k\mapsto t-1-k\).  For \(h=4r+1\) use the singleton shells
+at \(0,t-1\) with \(n=1\).  Define the height and block count by
+\[
+ J=\lfloor 2\log_2(n)/3\rfloor,\qquad
+ B=n/2^J,\qquad n^{1/3}\le B<2n^{1/3}.
+\]
+Each of the \(B\) blocks has \(2^J\) leaves in increasing edge order.  The root of each block has its own given binary input word.
+Within a shell, all nodes at a given height \(j>0\) use the same
+two circuits to produce their left and right child words.  A leaf
+circuit produces a one-hot choice of the signed exponent \(m_k\)
+at edge \(k\).  The supplier of C447 uses the increment of its
+integer log amplitudes as \(m_k\).
+
+The clock construction only assumes that these fan-in-two circuits
+work on the inputs reached in the traversal.  Assume an effective
+uniform polynomial bound in \(1+h+j\) on word sizes and gate counts,
+and in \(1+h\) on \(1+\max_k |m_k|\) within a shell.  The signed choices
+can therefore be listed explicitly.  Assume a polynomial-time supplier
+when asserting uniform generation.  Let \(U_1,\ldots,U_t\) be
+commuting unitaries acting on at most \(g\) work sites each.  The \(t\)
+bits \(x_i\) selecting their applications are called activations.
+
+\begin{theorem}[C448 v2]
+There is a binary clock and scratch bank with unit-price diagonal
+tests whose sum vanishes precisely on a simple path of phase labels
+tensored with all activations and work, and dominates the identity on
+its orthogonal complement.  Every printed propagation effect reduces
+this splitting.  On the path the following comparisons give the
+entire unweighted propagation form, with the prices below applied to
+each printed occurrence.
+
+An ordinary step of multiplier \(a>0\) compares successive phase
+amplitudes by
+\[
+       \frac{\norm{\psi_{\rm next}-a\psi_{\rm prev}}^2}{1+a^2}.
+       \tag{P1}
+\]
+The only multipliers different from one are allowed at the two pulse
+steps directly before and after the data step of leaf \(k\), respectively
+\(2^{\min(m_k,0)}\) and \(2^{\max(m_k,0)}\).  Both steps are present
+even for unit multiplier.  A data step instead contributes
+\[
+ \frac12\sum_{i=1}^t\ \sum_{x:\,x_i=0}
+      \norm{\psi_{\rm next}(x+e_i)-U_i\psi_{\rm prev}(x)}^2 .
+ \tag{P2}
+\]
+Here \(e_i\) changes the \(i\)-th bit to one.  There is no connectivity
+assumption on the graph obtained by including activation labels.
+
+For a fixed integer \(p\) specified below, the respective prices are
+\[
+\begin{array}{ll}
+ \text{global root ordinary occurrence}&t^{3/2},\\
+ \text{ordinary occurrence at shell height }j&t^2/(1+h+j)^p,\\
+ \text{data occurrence for one }i\text{ in a shell}&t/(1+h)^p .
+\end{array}                                                   \tag{P3}
+\]
+Both boundaries of each call are charged at the caller's price.
+The path has \(O(t)\) phases.  The printed mass is \(\Theta(t^2)\),
+and the maximum support is \(\max(24,g+7)\) or less before any
+external controls.  Four tested bits suffice to recognize either
+endpoint among valid labels.  At either endpoint at most three bits
+of the added bank are nonzero, all among those tested.  With fixed
+\(g\) the binary bank, list, description lengths and construction time
+are polynomial in \(t\) and the input bit lengths.  Rational work
+tables give rational effects and prices.
+\end{theorem}
+
+\subsection{The physical registers and local instructions}
+
+Use one global root program and one program for each shell and each
+height \(0,\ldots,J\).  A program has a two-bit status
+\[
+    00=\text{inactive},\qquad 01=\text{running},\qquad
+    10=\text{suspended}.
+\]
+Call running or suspended programs live.  Each program also has a
+direction bit, \(L\ge1\) unary bits \(b_1,\ldots,b_L\), and \(q\)
+local scratch bits.  Here \(L\) counts its forward instructions.
+The position \(d\in\{0,\ldots,L\}\) means a prefix of \(d\) ones.
+The constants \(b_0=1,b_{L+1}=0\) serve as sentinels.  A test at
+position \(d\) reads \(b_d=1,b_{d+1}=0\).  An instruction \(\ell\)
+uses the neighbor condition \(b_{\ell-1}=1,b_{\ell+1}=0\), allowing
+the change of \(b_\ell\) between zero and one.
+
+The root loads a block word by one constant XOR per bit into its
+buffer for that shell, calls the top program of the shell and clears
+the word by undoing the writes.  It repeats this for every block in
+chronological order.  There is a separate buffer per shell, reused for
+all its blocks.  Each positive-height program reads its parent's
+buffer in place.  It computes the left word, copies it to a child
+buffer, calls the next lower program, erases the buffer and undoes
+the computation.  It repeats the same procedure on the right using
+the same lower program and buffer.  A leaf computes its one-hot word,
+performs the pulse, data, pulse sequence, then uncomputes the word.
+
+A gate XORs a truth table of at most two unchanged bits into a fresh
+target.  Copies and constants are included.  Each computation
+retains its whole trace through the last use of its outputs.
+Undoing the gates in reverse leaves just the earlier trace at each
+step.  Every scratch bit has returned to zero by the end of the
+forward instructions.  One may pad an empty sequence by an identity.
+
+The following rules specify local operators on all assignments.
+A forward noncall rule requires running status, forward direction
+and the neighbor condition.  It advances \(b_\ell\) from zero to
+one with the stated gate or identity.  A pulse has one alternative
+per bit of its choice word, guarded by that bit being one and
+carrying the corresponding multiplier.  A data instruction prints
+one rule for each \(i\) with \(x_i\) changing from zero to one and
+the specified work action.  A turn requires running status and
+\(b_L=1\), and changes the direction alone.  In reverse each of the
+\(L\) instructions simply descends a unary position with the same
+neighbor test.  This final sweep has no gates, calls or data actions.
+
+For a forward call at \(\ell\), keep the parent forward and require
+its neighbor condition at both boundaries.  The child's first unary
+bit is zero on both sides of each boundary.  The following two
+rules replace the direct step.
+\begin{enumerate}
+\item At entry keep \(b_\ell=0\).  The parent goes from running to
+suspended and the child from inactive to running with forward direction
+on both sides.
+\item At exit increase \(b_\ell\) from zero to one.  The parent goes
+from suspended to running and the child goes from running backward
+to inactive forward.
+\end{enumerate}
+The parent changes no buffer or trace bits during a call.
+
+Each rule pairs two disjoint local slices by a
+unitary \(V\), with the XOR permutation, the specified work action
+or identity as appropriate.  On their sum take the product \(R^*R\) for the row
+\[
+         R=\frac{[-aV,\ I]}{\sqrt{1+a^2}} .
+\]
+Use \(a=1\) except at pulses and extend the effect by zero off those
+slices.  The row times its adjoint is the identity, so this is a
+positive contraction even on malformed assignments.  All other
+sites carry identities.  A data rule for \(i\) vanishes on the
+unpaired slices \(x_i=1\) at the source and \(x_i=0\) at the target.
+The sum over other activation bits in (P2) is implicit in a single
+printed rule for \(i\).
+
+\subsection{Local legality and the complete zero space}
+
+Print the following format rejections at price one, retaining a
+specified occurrence even if it happens to be vacuous.
+\begin{enumerate}
+\item Reject status \(11\) and, separately at the root, inactive
+status.  For an inactive program reject each nonzero direction,
+unary or scratch bit separately.  Reject each adjacent \(01\) in
+the unary register.  Reject suspension in reverse direction.
+\item At each live forward position forbid suspension if the next
+instruction is not a call, including at position \(L\).  At every
+such position, whether or not a call follows, check each direct
+child separately.  Its status must be live exactly when the parent
+is suspended at a call to that child.  When the parent is inactive
+or live in reverse, require each child inactive, using separate
+tests for the two conditions.
+\item At each live forward position check every local scratch bit
+separately.  A bit is required to be zero or to equal the specified
+retained gate result on its original sources, including sources in
+a parent's buffer.  This applies also while suspended.  For a live
+reverse program check each scratch bit for zero.
+\end{enumerate}
+
+We prove that these tests select exactly the stated path.  In a
+joint zero every unary word has a unique prefix length.  Every
+inactive program has a unique word and no live child.  The root is
+live.  A running program has no live child, and a suspended program
+is forward at a recorded call site with precisely its designated
+child live.  Because the program dependencies form a rooted tree,
+the live programs constitute a single chain ending at the running
+program.  All remaining registers outside the chain are inactive.
+
+On this chain the root's trace is first fixed by its constants,
+including any partially written or partially erased buffer.
+Suppose next that a parent is suspended with definite buffer
+contents.  The child's live forward trace obeys an acyclic system of
+equations, in order from input bits to computed outputs to copies.
+During uncomputation the sources of any retained bit are still
+available.  A result whose computed value happens to be zero is
+still subject to its truth table.  All erased and unused bits are
+independently forced to zero.  The child's input, position and
+direction thus determine all its scratch.  Continuing along the
+chain fixes every scratch bit and proves that each reached leaf
+receives the actual intended word.  This is why the given Boolean
+circuits need only be correct on reached inputs.
+
+Now unfold a visit into running forward positions \(0,\ldots,L\)
+with the whole child visit inserted between positions \(\ell-1\)
+and \(\ell\) at each call, the parent suspended at \(\ell-1\)
+during the insertion.  Append the running reverse positions
+\(L,\ldots,0\).  Every such word satisfies the tests.  Conversely,
+reading a legal chain from the root gives its successive call indices
+and then a running position and direction, hence a unique position
+in the unfolding.  Two invocations at the same child addresses
+are distinguished by their suspended ancestor positions even when
+their input words are identical.  This proves both exhaustion and
+simplicity of the path.
+
+In particular the initial and final phases are singled out by the
+root's two running bits, first unary bit zero and the respective
+direction.  Every other program is inactive and all scratch is zero.
+Only the \(01\) status and possibly the direction can contribute
+ones.  Since each format rejection is a diagonal projection, its
+unit-price sum is at least one on every other basis word outside
+the legal path.  The bound holds on their span with any activations,
+work and reference.
+
+\subsection{Why each physical rule preserves the path}
+
+On legal unary words the neighbor condition of instruction \(\ell\)
+selects exactly the two positions \(\ell-1,\ell\).  For noncall
+moves the forward XOR and its inverse give the prescribed scratch
+on both sides.  Pulse and data moves leave the scratch unchanged.
+Exactly one one-hot alternative is enabled at each reached pulse.
+The reverse sweep uses the empty trace, and the turn sees just
+position \(L\) whose forward trace has also been cleared.
+
+At an entry boundary the running parent forces the designated child
+inactive.  In the paired suspended configuration the child must be
+running forward with first bit zero, hence at its initial position
+with empty scratch and no live descendants.  The inverse rule thus
+restores the inactive word.  At exit the child runs backward at
+prefix zero with scratch empty and descendants inactive.  Its paired
+inactive word is exactly the one required by the running parent at
+position \(\ell\).  Conversely the inverse exit step recreates that
+completed child and its suspended parent at \(\ell-1\).  No ancestor
+trace is changed, and the parent guards specify the particular call
+site.  This argument includes \(L=1\) by the sentinel convention.
+
+Consequently each effect preserves the legal span.  Hermiticity
+gives invariance of the orthogonal complement, so mixed legal and
+malformed components cannot cancel each other's energy.  A physical
+rule used at many calls acts on disjoint blocks indexed by frozen
+ancestor positions.  Its quadratic form therefore contributes at
+each visit at the one printed price.  This proves (P1) and (P2) on
+the legal space without any test of the full chain in a propagation
+rule.
+
+\subsection{Exact counts, powers and the discarded root price}
+
+For a program let \(c\) be its number of direct children, \(f\) its
+number of calls, \(a\) its number of pulse instructions, \(u_\ell\)
+the alternative count at pulse \(\ell\), \(z\in\{0,1\}\) the number
+of data instructions and \(\iota\) the root indicator.  Counting
+the format tests in the order just listed gives the following
+literal bill.
+\[
+\begin{aligned}
+ N_{\rm sites}&=3+L+q,\\
+ N_{\rm format}
+  &=1+\iota+(1+L+q)+(L-1)+1\\
+  &\quad +(L+1-f)+(L+1)c+2c+(L+1)q+q,\\
+ N_{\rm ordinary}
+  &=2L+1+f-a-z+\sum_{\ell\ {\rm pulse}}u_\ell,\qquad
+ N_{\rm data}=zt .
+\end{aligned}                                                   \tag{P4}
+\]
+Here the \(L\) forward instructions gain one extra step per call.
+There are \(L\) reverse steps and one turn.  One visit therefore
+has \(2L+1+f\) steps excluding child internals, since a pulse selects
+one alternative and a data instruction is one chronological step.
+Every alternative and all \(t\) data effects are paid in (P4).
+
+A running instruction reads two status bits, the direction and at
+most three unary bits.  A data step adds one activation and \(g\)
+work sites, giving \(g+7\).  A Boolean gate adds at most three sites,
+a pulse one and a call at most four child sites.  A scratch equation
+at a tested position uses at most two sources and one target beyond
+the clock condition.  All other format tests also fit within 24
+sites.  External sector conditions add their own declared support.
+Incidence is bounded here only by the printed count.
+
+Choose effective constants \(K,e\), \(e\) a positive integer, so
+that the nonroot printed ordinary count and visit length are each
+at most \(K(1+h+j)^e\).  Require the same bound at \(j=J\) for
+each block's root load, call boundaries and erasure and for the
+reverse sweep of those positions.  The circuit assumptions permit
+these choices.  Take \(p\ge e+5\).  The nonroot ordinary and data
+masses satisfy
+\[
+ \begin{aligned}
+ W_{\rm ordinary,nonroot}
+ &\le 2Kt^2\sum_{h\ge2,\ j\ge0}(1+h+j)^{-5},\\
+ W_{\rm data}
+ &=2t^2\sum_{h=2}^{4r+1}(1+h)^{-p}.
+ \end{aligned}                                                \tag{P5}
+\]
+The central shell alone gives a lower bound \(t^2/3^p\).
+There are \(O((1+r)^2)\) nonroot programs, with format cost and
+added sites polynomial in \(1+r\).  At the root the number of
+buffers is \(O(1+r)\), with total size polynomial in \(1+r\).
+Summing \(B<2n^{1/3}\) over shells gives \(O(t^{1/3})\) blocks.
+Thus both root format and ordinary counts are
+\(O(t^{1/3}\poly(1+r))\).  The ordinary root mass is
+\(O(t^{11/6}\poly(1+r))=O(t^2)\) with (P3).
+
+The earlier C448 price \(t^2/\lceil t^{1/3}\rceil\) failed this
+accounting.  In one central shell, even a simple supplier may
+supply \(J+1\) bits per block.  Its \(B(J+1)\) separate writes
+already cost \(\Omega(t^2\log t)\) with that price.  C448 v2 also
+counts the activation site explicitly in \(g+7\).
+
+Each shell visits its height \(j\) program \(n/2^j\) times over
+all blocks.  Since \(n\le2t\,2^{-h}\) includes the extreme
+singletons, total nonroot traversal length is bounded by
+\[
+       4Kt\sum_{h\ge2,\ j\ge0}2^{-h-j}(1+h+j)^e=O(t).
+\]
+The two root sweeps, one root turn and the initial phase preserve
+this order.  The rank counts completed data steps.  At every visit
+it lies in the closed rank interval of the visited subtree.  The
+entire reverse sweep of the global root is at rank \(t\), including
+positions that loaded early blocks on the forward walk.
+
+Finally, the normalized row effects use rational expressions in the
+input work tables and dyadic pulse factors.  The bounds on exponent
+magnitudes pay for the full binary lengths of these factors.  The
+root price is integral since \(t=2^{4r}\).  All other prices have
+the displayed rational descriptions.  Enumerating the local truth
+tables and guarded rows takes polynomial time under the supplier
+assumption.  This completes the compilation argument.  The endpoint
+energy comparison additionally needs the profile bounds and an
+estimate of propagation errors along this particular traversal.
+

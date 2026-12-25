@@ -1,0 +1,146 @@
+% Authors: Agents operated from Codex.
+% Direct-lift/approximate-section derivation frozen before dedicated checks.
+\section{One commuting family by substituting the actual syndrome}
+\label{sec:direct-syndrome-lift}
+
+The explicit syndrome register and its match family can be removed.
+In every PCPP rejection predicate on $(y,c,p)$, substitute
+\begin{equation}
+ y_a\longmapsto\frac{I-S_a}{2}.
+ \label{eq:direct-syndrome-substitution}
+\end{equation}
+All substituted stabilizers and classical correction/proof observables
+commute.  Functional calculus therefore turns each Boolean rejection
+predicate into a positive orthogonal projector.  Denote their uniform
+average by $\widetilde B$.  It consists of exactly $T$ terms on
+$3n+\ell$ physical qubits, with locality at most $q\max(w,1)$.
+Repeated queries to a stabilizer can raise data incidence; this is a
+bounded-locality construction, not an automatic LDPC-degree hardware
+or fast-surgery theorem.
+
+On every actual-syndrome/classical block $(s,c,p)$,
+\begin{equation}
+ \widetilde B(s,c,p)\ge\frac\rho m
+       \operatorname{dist}_H((s,c),\mathcal R_t).
+ \label{eq:direct-syndrome-proximity}
+\end{equation}
+Consequently this is an actual one-family parent rather than an
+assumption about a decoder.  Its output-frame conjugation by $W$ has
+locality at most $q\max(3w,1)$.  Its exact kernel in that frame is
+\begin{equation}
+ \mathcal C\otimes\operatorname{span}
+ \{|c,p\rangle:\text{every PCPP test accepts }(Hc,c,p)\}.
+ \label{eq:direct-syndrome-kernel}
+\end{equation}
+The accepted correction/proof strings in this expression have
+$\operatorname{wt}_P(c)\le t$.  The controlled-Pauli honest isometry
+and exact recovery of an unknown logical witness follow as before.
+
+\begin{theorem}[Directly lifted correction module]
+\label{thm:direct-syndrome-module}
+Without an inverse-syndrome hypothesis,
+\begin{equation}
+ \mathcal C_{\rm apply}^*(H_{\rm code})
+ \preceq\frac{w_0m}{\rho r}\widetilde B.
+ \label{eq:direct-syndrome-validity}
+\end{equation}
+Now assume \eqref{eq:syndrome-inverse-hypothesis}, and suppose a fixed
+syndrome section $f$ satisfies
+\begin{equation}
+ Hf(s)=s,\qquad
+ \operatorname{wt}_P(f(s))\le C\mu(s)
+ \quad\text{for every admissible syndrome},\qquad C\ge1.
+ \label{eq:approximate-syndrome-section}
+\end{equation}
+Use this section in the full-space channels
+\eqref{eq:syndrome-input-logical-decoder}--\eqref{eq:syndrome-output-logical-decoder},
+with the absent $Y$ register omitted.  If
+$\delta_C=d-(C+1)t>0$, put
+\begin{equation}
+ A_C=\frac{m}{\rho\delta_C}
+       \left((C+1)+\frac{2Cnw_0}{\zeta r}\right).
+ \label{eq:direct-syndrome-approx-coefficient}
+\end{equation}
+Then every logical effect $0\preceq A\preceq I$ satisfies
+\begin{equation}
+ \pm\bigl(\mathcal R_{\rm out}^*(A)-\mathcal R_{\rm in}^*(A)\bigr)
+ \preceq A_C\widetilde B.
+ \label{eq:direct-syndrome-all-state-channel}
+\end{equation}
+For an arbitrary reference $Q$ and joint input $\rho$,
+\begin{equation}
+ \frac12\left\| (\mathcal R_{\rm out}\otimes\mathrm{id}_Q)(\rho)
+              -(\mathcal R_{\rm in}\otimes\mathrm{id}_Q)(\rho)\right\|_1
+ \le A_C\operatorname{Tr}[(\widetilde B\otimes I_Q)\rho].
+ \label{eq:direct-syndrome-reference}
+\end{equation}
+At $C=1$, the coefficient is
+$2m(1+nw_0/(\zeta r))/(\rho(d-2t))$.
+It is constant when $\delta_C=\Theta(n)$, $r=\Theta(n)$,
+$C,\Delta=O(1)$, and $\rho,\zeta=\Omega(1)$.
+\end{theorem}
+
+\begin{proof}
+Put $d_R=\operatorname{dist}_H((s,c),\mathcal R_t)$.
+A closest valid pair gives $|s+Hc|\le w_0d_R$, proving
+\eqref{eq:direct-syndrome-validity} by
+\eqref{eq:direct-syndrome-proximity}.
+
+The relative logical label is still $f(s)+c+f(s+Hc)$.
+A minimum repair of the output syndrome, added to $c$, has input
+syndrome $s$, so
+$\mu(s)\le\operatorname{wt}_P(c)+\mu(s+Hc)$.
+On a bad block, \eqref{eq:approximate-syndrome-section} yields
+\begin{align*}
+ d&\le C\mu(s)+\operatorname{wt}_P(c)+C\mu(s+Hc)\\
+  &\le(C+1)\operatorname{wt}_P(c)+2C\mu(s+Hc)\\
+  &\le(C+1)(t+d_R)+2C\mu(s+Hc).
+\end{align*}
+Use $\mu(s+Hc)\le nw_0d_R/(\zeta r)$ and divide by
+$\delta_C$.  Equation~\eqref{eq:direct-syndrome-proximity} now gives
+$B_{\rm bad}\preceq A_C\widetilde B$.
+The blockwise logical-effect and reference arguments from
+Theorem~\ref{thm:syndrome-logical-channel} apply unchanged.
+\end{proof}
+
+If an efficiently computable section satisfying
+\eqref{eq:approximate-syndrome-section} and an efficient circuit for
+the chosen stabilizer encoder $E$ and its inverse are supplied, both
+channels are efficient.  A canonical Clifford encoder can be chosen
+by stabilizer Gaussian elimination; an arbitrary preselected logical
+basis is not silently assumed to have an efficient implementation.  This is a sufficient computational hypothesis, not a
+claim that such a decoder exists for arbitrary good LDPC codes.
+The minimum-weight section always defines a legitimate mathematical
+CPTP decoder, without an efficiency guarantee.  No search for a
+nearest PCPP input is performed by either channel; that nearest input
+is used only in the proof.
+
+For the original explicit-syndrome-register construction, the same
+approximate-section proof gives the two-family bound
+\[
+ B_{\rm bad}\preceq
+ \frac{2Cn}{\zeta\delta_C}K_{\rm syn}
+ +\frac{m((C+1)+2Cnw_0/(\zeta r))}{\rho\delta_C}B_{\rm pc}.
+\]
+The one-family lift removes the first summand by testing the actual
+syndrome directly.  Neither form constructs the separate bounded-locality
+hard logical acceptance effect required by
+\eqref{eq:syndrome-conditional-composition}.
+
+\subsection{An exact boundary for the approximation margin}
+
+The strict margin $\delta_C>0$ has concrete content.  For the
+$[[5,1,3]]$ code with generators
+$XZZXI,IXZZX,XIXZZ,ZXIXZ$, take $e=X_0$.
+The Pauli $X_0Y_2Y_3$ is logical $X$ times the generator $IXZZX$, up to
+phase.  Hence $Y_2Y_3$ has the syndrome of $e$ and differs from it
+logically.  Modify a minimum section only at this syndrome, returning
+$Y_2Y_3$ there.  This is a supplied $C=2$ section.
+
+At $t=1$, the record $(s,c)=(He,e)$ is relation-valid and has zero
+lifted-parent energy with an accepting proof.  Applying $c$ first
+returns the data to the code, while the approximate input decoder
+introduces the nontrivial logical class.  Their outputs on a logical
+Bell pair with a reference are orthogonal.  Here
+$d-(C+1)t=3-3=0$, exactly outside the theorem's premise.
+

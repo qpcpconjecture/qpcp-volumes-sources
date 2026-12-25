@@ -1,0 +1,222 @@
+\clearpage
+\section[Thresholding rare charges]{Thresholding the inexpensive charges}
+\label{sec:thresholds}
+
+Suppose a verifier has many positive terms. On one honest state all but a designated set of diagonal charges vanish. The designated costs are small in expectation. Simply deleting them could destroy soundness. Computing their average by a new circuit for every original energy term could cost more than the entire old list. We give a third option. Group each designated charge across several independent copies and pay a penalty only when its frequency exceeds a public upper bound by a prescribed amount.
+
+\subsection{The elementary comparison}
+
+For a local projection $X_\alpha$ with price $a_\alpha$, take $B$ copies on separate spaces and put $Y_\alpha=\sum_{j=1}^B X_{\alpha,j}$. Let $p_\alpha$ be a known upper bound on its honest marginal and $\xi>0$. Define
+\[
+ f_\alpha=\mathbf1_{\{Y_\alpha>B(p_\alpha+\xi)\}},\qquad
+ F_{\mathrm{agg}}=\sum_\alpha B a_\alpha f_\alpha .
+\]
+These are comparison operators. The test on $B$ copies will be implemented using small gates. For every eigenvalue $y$ in $[0,B]$,
+\[
+      B\mathbf1_{\{y>B(p_\alpha+\xi)\}}\ \ge\ y-B(p_\alpha+\xi).
+\]
+In particular, with $D_{\mathrm{old}}=\sum_\alpha a_\alpha Y_\alpha$,
+\begin{equation}
+ F_{\mathrm{agg}}\ \succeq\
+ D_{\mathrm{old}}-B\left(\sum_\alpha a_\alpha p_\alpha+
+                  \xi\sum_\alpha a_\alpha\right)I .
+ \label{eq:trunc}
+\end{equation}
+This bound acts on arbitrary entangled states. Neither the input motion terms nor the competitor need commute with the test.
+
+On a product of $B$ copies of the same honest state, the outcomes for a fixed $\alpha$ are independent Bernoulli variables with mean $p'\le p_\alpha$. The logarithm of $\E\exp(t(X-p'))$ has value and derivative zero at zero and second derivative equal to a tilted Bernoulli variance, at most $1/4$. Thus $\E\exp(t(X-p'))\le\exp(t^2/8)$. Markov's inequality at $t=4\xi$ gives
+\begin{equation}
+       \langle f_\alpha\rangle\le\exp(-2B\xi^2).
+       \label{eq:freq}
+\end{equation}
+This calculation permits arbitrarily correlated outcomes for different $\alpha$ in a single graph. The projection onto joint passage, when needed, will use a union bound over $\alpha$.
+
+The useful situation is $\sum a_\alpha p_\alpha$ much smaller than the NO floor, and $\sum a_\alpha$ small compared with the literal mass. The first condition limits what is lost in \eqref{eq:trunc}. The second leaves room to pay for the physical tests. In the actual application the two sums differ so much that using the same bound on both would fail.
+
+\subsection{Parameters in the original bit length}
+
+Use a fixed finite catalogue of effectively algebraic gates of arity at most three, with the elementary reversible Boolean gates and one-wire identity available. Let $G_0,w_0$ be the gate count and active width after deleting unused qubits and keeping the output. Discarding an untouched witness is a partial trace, and every reduced state extends. Unused initial zeroes make tensor factors. Thus $w_0\le3G_0+1$ and the optimum is unchanged. We take
+\[
+        G_0\le N,\qquad G_0\lceil\log_2 w_0\rceil\le N.
+\]
+For encodings without this address bound substitute $N+G_0\lceil\log_2 w_0\rceil$ for $N$ once. All length-dependent estimates then concern that substituted length. Define
+\begin{align*}
+ r&=2^{409},\quad d=2r+1,\quad A=2^{d^4},\quad C=2^{A^{1000}},
+ &s_0&=A^{100},\quad m_0=C^{1000000},\\
+ \eta&=C^{-20000},\qquad k=10^7\log_2 C+1,
+ &F&=64(k^2+k+1),\\
+ f&=\lceil\log_2 F\rceil,\quad B_*=2^{12}r F(f+8),
+ &n&=N+2,\quad R=\lfloor n^{1/6}\rfloor .
+\end{align*}
+Here $B_*$ is the fixed length multiplier. It is different from the copy count $B$. Before the fixed $k$-fold majority construction, append $\lceil n^{15/16}\rceil$ identities on the original measured bit. Put
+\[
+ G_1=G_0+\lceil n^{15/16}\rceil,\quad N_1=256n,\quad S=B_*(N_1+2).
+\]
+Take $L=r^m$ the least such power at least $8F(G_1+1)$, $w$ the actual amplified width and $h=1+\lceil\log_r(w+1)\rceil$. With $W_{\rm swap}(D)$ the actual fixed C449 price for $D$ commuting swaps, including every bank term, use
+\begin{align*}
+ \Lambda&=\max\left\{1,\ \max_{1\le D\le2F(3N_1+1)+2}
+                      \left\lceil W_{\rm swap}(D)/D^2\right\rceil\right\},\\
+ W_0&=C^{200}\Lambda S,\qquad Q=S W_0,\qquad
+ \varepsilon=\frac{\eta\,2^{-R}}{1024Q}.
+\end{align*}
+C449 proves that $\Lambda$ is bounded by a fixed constant. This is an explicit finite enumeration even if the circuit is on the elementary branch. The definition avoids choosing an unknown constant from asymptotic notation.
+
+\begin{theorem}[C469, physical thresholds]\label{thm:main}
+A deterministic polynomial-time generator prints positive contractions on qubits with real rational entries, arity at most $2048$ and nonnegative rational prices of literal sum $W_0$. For $\bar H=H/W_0$ the following three assertions hold.
+\[
+ \begin{aligned}
+ \YES\qquad &\lambda_{\min}(\bar H)\le \frac{\eta\,2^{-R}}{64Q},\\
+ \NO\qquad &\bar H\succeq\frac{\eta}{2Q} I,\\
+ \text{all well-formed inputs}\qquad &0\le\lambda_{\min}(\bar H)\le\frac5Q .
+ \end{aligned}
+\]
+There is an exact unit-price form with the same normalized operator, as many occurrences as the weighted list, and arity at most $4096$. The threshold separation is $\Omega(n^{-2})$ and the ratio is at most $2^{-R}/32$.
+\end{theorem}
+
+For the coupled guards put $g_0=\lceil\log_2 w_0\rceil$. Since $g_0\le3+\log_2 n\le35n^{1/16}$,
+\[
+     G_1g_0\le N+2n^{15/16}\,35n^{1/16}\le N_1,\qquad G_1\le N_1 .
+\]
+These are the numerical bounds that enter C451. In particular $w\le2F w_0$, $h\le4+f+g_0$ and $Lh\le S$. Identity padding changes neither the optimum nor the active width. It ensures a sufficiently long physical computation even when the original file has many unused description bits. All integer roots and ceilings are chosen by exact integer comparisons.
+
+If $m<m_0$ or $w_0\le\lceil\log_2 L\rceil$, run the initialized determinant comparison in Section~\ref{sec:calibration} on the \emph{original} circuit. Print one scalar qubit effect at price $W_0$, equal to $\eta I/Q$ on a positive definite result and zero otherwise. The original active matrix dimension is bounded by a fixed constant in the first case or by $2L$ in the second. This settles the elementary branch. In the rest of this section work with $m\ge m_0$ and $w_0>\lceil\log_2 L\rceil$.
+
+\subsection{The input to the frequency test}
+
+The following statements specify the interface to the physical graph proved in Section~\ref{sec:native}. Its named qubit positions implement actual chronological subblocks. A switch has $r$ chronological calls interleaved with $r+1$ waits $W_0,W_1,\ldots,W_r$. The wait symbols here denote roles, distinct from the calibration price $W_0$. The principal parameters are
+\begin{align*}
+ t&=d^{m-1}, & \tau&=1/(L^2 h), & u&=t\tau, & g&=d/r,\\
+ x&=m+2,& a&=\lceil\log_2 x\rceil,& s&=A^{100}a,& N_i&=t g^{-i}.
+\end{align*}
+There is one job at each of the $t$ initial switches. At depth $i$ there are $N_i$ switches. Each call has $s$ output slots. A live count is represented by a unary prefix. The early penalty uses the corrected cutoff $T=A^{3000}$.
+
+Temporarily impose the projection $L_{\rm ok}$ specifying the passing single predicates and all the integer equations on the original controls. It leaves the entire quantum payload, reserves and transfer banks free. On this space before private histories the C450 verifier has the following properties.
+\begin{enumerate}[leftmargin=*]
+\item Its NO energy is at least $\eta u I$ with the original unguarded motion prices.
+\item There is a common normalized traversal on initialized data, attaining zero in every motion, transfer, single predicate and initialization check. Only the early penalties and final-output checks may cost energy.
+\item The count and assignments on this traversal have the clipped role law described below. In YES one such traversal uses the amplified witness at every root.
+\end{enumerate}
+The full-space proof below will discharge this temporary projection. No promise on the contents of a private verification register is introduced.
+
+\subsection{Exactly which events are tested (C468)}
+
+Put $n_*=\lfloor ds/4\rfloor+1$. Each row of the following table specifies a family of separate occurrences. A counter bit $j$ is one precisely at counts at least $j$ on valid unary words.
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.42\linewidth}p{0.28\linewidth}p{0.20\linewidth}@{}}
+\toprule
+Projection $X_\alpha$ & Old price $a_\alpha$ & Bound $p_\alpha$\\
+\midrule
+Last call bit, each call on levels $i<a$ & $\tau x^{4000}$ & $3d^{-s}$\\[2pt]
+Live bit $n_*$, each level-$a$ switch & $\tau x^{4000}$ & $3\cdot2^{-n_*}$\\[2pt]
+Exact live count $j$ at level $a$, each $T<j\le ds$
+ & $\tau C^{1000}g^a(2+j)^{1026}$ & $3\cdot 2^{-j}$\\[2pt]
+Final role $W_r$ and output bit zero, each root & $\tau$ & $C^{-100000}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The exact-count test reads $10$ on bits $j,j+1$ with a zero sentinel. Empty tails contribute nothing. Repeated and overlapping predicates retain their full prices. The initial pins stay separate. Thus the number $q$ of events and their total price satisfy
+\begin{align}
+ q&=r\sum_{i<a}N_i+N_a[1+(ds-T)_+]+t\le m^{5000}t,\nonumber\\
+ \sum_\alpha a_\alpha
+ &=\tau\left\{x^{4000}\left[r\sum_{i<a}N_i+N_a\right]
+       +C^{1000}g^a N_a\sum_{T<j\le ds}(2+j)^{1026}+t\right\}
+ \le m^{5000}u .\label{eq:qbill}
+\end{align}
+Use $\sum_{i<a}N_i\le2t$, $g^a N_a=t$, $(2+ds)^{10000}\le x$ and $C^{10000}\le x$ on this branch. The table uses only rational numbers of polynomial bit size. In particular $a=O(\log m)$ and the exponents in the count probabilities are $O(\log m)$ with fixed constants.
+
+For one prescribed call receiving $k'$ out of $n'$ jobs, exchangeability and the capped call law give
+\[
+ \E[(1+y)^{k'}\mid n']\le(1+y/d)^{n'}\quad(y\ge0).
+\]
+Indeed a fixed job chooses a prescribed call with probability at most $1/d$. After specifying some jobs in that call the remaining law has its cap there decreased, which only decreases the mean in that call. The factorial moments give the displayed inequality. Each observation receives inputs from $d$ disjoint preceding cones, beginning with count one at the top. Induction gives $\E(1+y)^{n'}\le e^y$ and $\E(1+y)^{k'}\le e^{y/d}$. Use $y=d-1$ for a full call and $y=1$ for live-count tails. This proves the first three marginal bounds on every initialized traversal. Normalized conditional arms and the compatible transfer vectors do not change the count law. At the final wait all named wires have returned to the root. The amplified witness gives the final marginal on the same YES state.
+
+Dividing the sum of the marginal bounds times prices by $u$ yields at most
+\[
+  6r x^{4000} d^{-s}+3x^{4000}2^{-n_*}
+  +3C^{1000}\sum_{j>T}(2+j)^{1026}2^{-j}+C^{-100000}.
+\]
+Each of the first two terms is at most $C^{-60000}$ by the definitions of $s,m_0,n_*$. In the last sum $(2+j)^{1026}\le2^{j/2}$, so that its contribution is at most $9C^{1000}2^{-T/2}\le C^{-60000}$, since $\log_2 C=A^{1000}$. In particular
+\begin{equation}
+             \sum_\alpha a_\alpha p_\alpha\le \eta^2 u.
+             \label{eq:smallmarg}
+\end{equation}
+All these probabilities are public upper bounds. The generator never asks whether the instance is YES.
+
+
+\subsection{The two commutation requirements}
+
+All the events in the table commute. Only two bits are needed even for the rare exact ranks and the final-output test. On $L_{\rm ok}$ each retained transfer term commutes with every one of them. The count predicates are immediate. For the output predicate the conjunction with $W_r$ is essential. A transfer which could act on that root's output would have to exchange data while the root was assigned to a call. At $W_r$ it is off, where its possible bank pins are independent of the output. Every retained term preserves the roles and the coarse projection. Querying the output bit unconditionally would invalidate the argument.
+
+For an original narrow move, include every index $\alpha$ whose old support intersects the declared support of that move. One physical bit occurs in at most three predicates, allowing a cutoff threshold and two adjacent exact ranks. The original width is at most $20\cdot3+2\cdot4+60+3=131$. Thus $393<512$ affected testers suffice, also after indexing a move by its copy. Outside this set the move commutes with all queries of that test. Each query of the new test commutes \emph{on the whole space} with every old equality indicator, since those are computational predicates. This last fact is what allows a second layer to remove the temporary restriction.
+
+\subsection{Building the actual list}
+
+Take
+\[
+ B=2^{\lceil(3/16)\log_2 L\rceil},\quad D=2^{20}B,\quad
+ T_0=Bu,\quad \xi=\frac{\eta}{8m^{5000}}.
+\]
+Here $D$ sizes a private tester. It is unrelated to a swap width. In $B$ complete copies, delete all tabled charges, keep all initialized pins and all banks, and increase the original single-predicate prices from $u$ to $T_0$. Call the retained sum $K$ and the unguarded narrow sum $M$. Write $\Pi=L_{\rm ok}^{\otimes B}$.
+
+On $\Pi$, the old NO guarantee tensored on each complete legal copy gives $K+M+D_{\rm old}\succeq \eta T_0 I$. The changed singles vanish there. By \eqref{eq:trunc}, \eqref{eq:qbill} and \eqref{eq:smallmarg},
+\[
+         \Pi(K+M+F_{\rm agg})\Pi\succeq
+              (1-1/8-\eta)\eta T_0\Pi\succeq(3/4)\eta T_0\Pi.
+\]
+This is the sole use of the ground-energy promise in this comparison. The honest product state annihilates $K$ and $M$. By \eqref{eq:freq} it pays at most $T_0 m^{5000}\exp(-2B\xi^2)$ in YES. On all inputs it pays at most that much plus $T_0$ because the original final prices in one graph sum to $u$.
+
+Here are explicit bounds on the two scales. From $L=2^{409m}\ge n^{15/16}$,
+\[
+ R\le L^{8/45}\le2^{73m},\qquad
+ 2^{76m}\le B\le D\le2^{77m},\qquad
+ u\le2^{-400m},\quad \tau\le2^{-818m}.
+\]
+We use $2^{200} C^{100000}m^{20000}\le2^m$, valid since $\log_2 m\le\sqrt m$ for $m\ge16$, $C\le m^{1/1000000}$ and $200+120000\sqrt m\le m$ in the stated range. Thus
+\begin{equation}
+  2B\xi^2=\frac{B\eta^2}{32m^{10000}}\ge2^{75m},\qquad
+  m^{5000}\exp(-2B\xi^2)\le\frac{\eta\,2^{-R}}{1024}.
+  \label{eq:freqguard}
+\end{equation}
+Indeed $2^{75m}-R\ge m$. The branch cutoff therefore covers even these large precision requirements.
+
+Each aggregate Boolean test first copies the $B$ queried bits into distinct scratch positions. A balanced tree adds consecutive pairs of binary integers. At level $\ell$ there are $B/2^\ell$ additions of $\ell$-bit inputs. Compute each sum bit by three CNOTs and its carry by three Toffolis into a fresh zero target. The XOR of the three pairwise products equals majority even when all three inputs are one. Retain every carry and sum and prepare a separate incoming zero for each addition. The total is at most $12B$ gates and $5B$ new bits, using $\sum_{\ell\ge1}\ell/2^\ell=2$. Compare the total with the first forbidden integer $\lfloor B(p_\alpha+\xi)\rfloor+1$ by adding its two's complement at the resulting width and keeping the carry. If that integer exceeds $B$, use a fresh zero output, retaining the query copies and additions. At width $b+1$ with $B=2^b$, this final stage needs at most $7(b+1)+1$ gates and $3(b+1)+2$ sites, including the constants. Let $n_\alpha,q_\alpha$ be the actual gate and scratch counts. We have $2+512+n_\alpha+q_\alpha\le D$.
+
+\paragraph{First history layer.}
+Apply the soft-output construction of Section~\ref{sec:verification} with parameters $T_0,D$, affected-set bound $512$, and weights $w_\alpha=B a_\alpha$. All its formulas are printed on actual old supports. Its comparison is first applied on $\Ran\Pi$ as the old Hilbert space, since every old retained term, move and query reduces this space. The verified lower bound there is the smaller of $T_0$ and the ideal lower bound. It includes arbitrary states of all aggregate registers. On the honest extension the new energy is at most $D/(D-1)$ times the old cost. Each guarded narrow move still annihilates that trial. In fact the sum of their compressions is $D M/(D-1)$.
+
+\paragraph{Second history layer.}
+Use C444 on the full old space including the aggregate registers, with the original integer equations separately in each copy. The single-predicate list dominates $T_0$ times the projection onto any single failure. The retained terms now include every first-layer tester term. They commute with every equality query on the full space. The once-guarded narrow movements reduce $\Pi$ and keep their original equality affected sets. C444 gives the old legal comparison on its conditional image and at least $T_0$ on the whole complement, including coherent errors. Its factor $D_{\rm eq}/(D_{\rm eq}-1)$ in the upper compression acts only on the narrow movements, which already vanish. For the resulting native list,
+\begin{align}
+ \NO\quad &H_{\rm native}\succeq(3/4)\eta T_0 I,\nonumber\\
+ \YES\quad &\lambda_{\min}(H_{\rm native})\le T_0\eta 2^{-R}/512,
+ &\text{all}\quad& \lambda_{\min}(H_{\rm native})\le3T_0 .
+ \label{eq:mainraw}
+\end{align}
+The proof does not require a guarded effect to leave a clean history image invariant.
+
+\subsection{One price sum for both layers}
+
+Use $W_{\rm ret},N_{\rm ret}$ for the remaining retained price and count before adding any testers, after raising singles and deleting the tabled charges. These exclude all movements and integer expansions. Denote the first guarding prices by $\gamma_j$ and the final ones by $\gamma'_j$. For each original equality tester $C'$ use $n_{C'},q_{C'}$, with $\lambda'_{C'}$ computed from $\gamma_j$ as input prices. Use the soft-output prices $\lambda_\alpha,\beta_\alpha$ of Section~\ref{sec:verification}. The exact physical mass and count are
+\begin{align*}
+ W&=W_{\rm ret}+\sum_j\gamma'_j
+       +\sum_\alpha[(2n_\alpha+q_\alpha-1)\lambda_\alpha+\beta_\alpha]
+       +\sum_{C'}(2n_{C'}+q_{C'})\lambda'_{C'},\\
+ N_{\rm occ}&=N_{\rm ret}+\#\{j\}+\sum_\alpha(2n_\alpha+q_\alpha)
+                   +\sum_{C'}(2n_{C'}+q_{C'}).
+\end{align*}
+Each movement still contributes one occurrence. Both tester families add their own $\sum(n+q)$ qubits to the $B$ complete pre-tester graphs. The two sets of guards add at most $512+512$ qubits to an old narrow support of at most $131$. Each tester uses at most five gate sites and three unary sites per propagation effect.
+
+Before raising the singles, retained and unguarded movement prices are at most $C^{102}\Lambda Bth$ by C450. Each graph has at most $m^{30}t$ single predicates and fewer than $2t$ switch testers with $D_{\rm eq}\le m^{30}$. The single-price increase and the part of the equality verification cost independent of movements cost at most $Btm^{30}T_0$ and $128Btm^{240}T_0$, respectively, each at most $Bt$. For the soft tests the corresponding two charges, divided by $Bt$, are at most
+\[
+ 16D^3 m^{5000}u\le16m^{5000}2^{(231-400)m},\qquad
+ 64D^{10}m^{5000}\tau\le64m^{5000}2^{(770-818)m}.
+\]
+Both are at most one. The second bound uses $u/t=\tau$. Replacing $\tau$ here by $u$ would invalidate the estimate. Each of the two movement multipliers, including the corresponding tester overhead, is below $2^{25}$. Consequently
+\[
+               W\le C^{120}\Lambda B t h.
+\]
+Multiply all prices by $L^2h/(BtS)$ and add one fresh zero pin with price $W_0-L^2hW/(BtS)\ge0$. The latter inequality follows from $Lh\le S$. One raw unit $T_0$ has become exactly $1/Q$ in the mean. There is no identity calibration. Use one common rail and the symmetric correction of Section~\ref{sec:calibration}. The density changes by at most $2\varepsilon$ in either direction. In \eqref{eq:mainraw} this gives the three advertised bounds of Theorem~\ref{thm:main}, with room to spare.
+
+All counts are polynomial since $L\le S=O(n)$, $B\le2L^{3/16}$ and $t\le L^2$. The two testing layers use products with boundedly many affected factors and sums over explicitly printed incidences. Common denominators of such sums have polynomial bit length by multiplying the denominators. The local approximation needs $O(1+\log n+R)$ precision bits up to the fixed local arithmetic allowances. The unit conversion is performed once, at the end. No price or gate depends on an optimizer. This finishes the proof given the verifier and history constructions below. \hfill$\square$
+

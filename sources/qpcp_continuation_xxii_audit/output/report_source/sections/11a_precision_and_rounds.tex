@@ -1,0 +1,273 @@
+\section{Fresh precision and compatible formal rounds}
+\label{sec:precisionrounds}
+
+A fixed-format map can have polynomial coefficient cost in one use
+and still become superpolynomial after repeated use. The required
+stronger property is a \emph{fresh output-bit bound}: every returned
+local matrix can be described at the newly requested accuracy without
+copying the old denominator length into its output. The following
+audit makes that property and the complete public-promise recurrence
+explicit. It establishes formal repeatability, while its certified
+NO density decreases.
+
+\subsection{Five bounded Cayley charts give exact rational gates}
+
+The computational model uses explicit complex-rational matrices and
+unrestricted one- and two-qubit unitary gates during constant-arity
+synthesis. It is not synthesis over a fixed finite gate alphabet.
+Fixed locality and degree are constants throughout this statement;
+the constants in the running time are enormous and are not claimed
+to depend polynomially on those format parameters.
+
+\begin{lemma}[Fresh exact-unitary output bits]
+\label{lem:fivecharts}
+Let $V\in U(d)$ with $d\le4$ be evaluable to absolute accuracy $2^{-b}$
+in time polynomial in its input description and $b$. For every
+rational $0<\eta\le1$, an exactly unitary complex-rational
+$\widehat V$ can be computed with
+\[
+ \|\widehat V-V\|\le\eta,
+ \qquad \text{output coefficient bits}=O(1+\log(1/\eta)).
+\]
+The output bound is independent of the old input denominator length;
+that input length remains charged in the computation time.
+\end{lemma}
+
+\begin{proof}
+Take the rational unit-circle phases
+$\{1,i,-1,-i,(3+4i)/5\}$, whose minimum squared separation is $2/5$.
+A fixed eigenvalue of $V$ can make $|1+\zeta\lambda|<1/4$ for at most
+one phase. Since there are at most four eigenvalues, some phase has
+$\sigma_{\min}(I+\zeta V)\ge1/4$.
+
+Compute rational $V_0$ with error at most $1/32$ and select a phase by
+the exact test $\|(I+\zeta V_0)^{-1}\|_F^2\le100$, omitting singular
+candidates. The good phase passes, because its inverse Frobenius norm
+is at most $64/7<10$. Every passing phase guarantees
+$\sigma_{\min}(I+\zeta V)\ge1/10-1/32=11/160>1/16$.
+Thus
+\[
+ A=-i(\zeta V-I)(\zeta V+I)^{-1}
+\]
+is Hermitian with $\|A\|\le32$. Round its upper triangle dyadically,
+copy the conjugate lower triangle, and keep the diagonal real, producing
+an exactly Hermitian rational $\widehat A$. Emit
+\[
+ \widehat V=\zeta^{-1}(I+i\widehat A)(I-i\widehat A)^{-1}.
+\]
+This matrix is exactly rational and unitary, including its phase.
+The Cayley map on Hermitian matrices is $2(I-iA)^{-1}-I$ and is
+$2$-Lipschitz in operator norm, since each inverse has norm at most one.
+A fixed guard-bit allowance and $2^{-b}\le\eta/(4d)$ give the desired
+error. The rounded $\widehat A$ has bounded integer part and $O(b)$
+bits. A fixed-dimensional determinant/cofactor calculation gives
+$O(b)$ bits in the final inverse. Uniform conditioning gives polynomial
+evaluation time.
+\end{proof}
+
+The four quarter phases alone fail for a two-qubit gate:
+$\operatorname{diag}(-1,i,1,-i)$ makes all four chart denominators
+singular. The fifth phase repairs that actual missing case. The earlier
+four-phase argument for a one-qubit gate has only two eigenvalues and
+is unaffected.
+
+For a fixed $s$-qubit rational target unitary, the explicit
+QR/two-level/Gray-path synthesis uses at most
+\[
+ q_s=2s4^s(2s+2\cdot3^s)
+\]
+elementary factors. The framework is standard~\cite{Barenco}; its bit
+conditioning needs a separate check. Every factor is a fixed-size
+expression in rational arithmetic, conjugation and scalar square
+roots. Its algebraic degree is bounded in $s$ and logarithmic height
+is $O_s(B+1)$ for input length $B$. Any nonzero intermediate coordinate
+therefore has magnitude at least $2^{-O_s(B+1)}$: clear denominators
+in its fixed-degree polynomial and compare the nonzero constant term
+to the remaining terms. This controls small QR pivots without assuming
+they are uniformly well conditioned.
+
+A two-by-two unitary square root also avoids an arbitrary eigenbasis.
+Choose $\sigma^2=\det U$ so $\Tr(U/\sigma)\ge0$, and set
+\[
+ t^2=\Tr U+2\sigma,\qquad V=(U+\sigma I)/t.
+\]
+Then $|t|\ge\sqrt2$; Cayley--Hamilton and the $SU(2)$ identity give
+$V^2=U$ and $V^\dagger V=I$. Fixed-degree algebraic sign and zero
+branches can be decided at input-dependent polynomial precision.
+Combining these facts with Lemma~\ref{lem:fivecharts} gives polynomial
+synthesis time in $B+\log(1/\eta)$, at fixed $s$.
+
+An independent weaker fallback enumerates a net of bounded rational
+Cayley coordinates and wire placements, selecting a product by exact
+Frobenius comparisons. Its time is polynomial in $B$ and $1/\eta$,
+with a fixed-arity exponent. This is enough for the inverse-polynomial
+round budgets below, but it is not a logarithmic-accuracy algorithm.
+Rationality of a high-arity input unitary by itself never justifies
+zero-error elementary synthesis.
+
+\subsection{Boundary, local-cone and interior charges are different}
+
+Write $N$ for the total number of source atoms. There are $N$ input
+and $N$ output flag pins. A circuit of $G_0$ elementary gates rounded
+to error at most $\eta$ has
+\[
+ \|\widehat U^\dagger B\widehat U-U^\dagger BU\|
+ \le2NG_0\eta,
+ \qquad \|B\|\le N.
+\]
+Since $G_0\le q_sN$, the conservative choice
+$\eta\le\xi/(2q_sN)$ gives error at most $N\xi$. The factor $N$
+in the output-pin norm is included. The input pins are unchanged.
+For a depth-$D$ disjoint one-/two-qubit circuit, each output pin has
+at most $2^D-1$ gates in its structural backward cone. Applying the
+same estimate separately in those cones improves the error to
+$2N(2^D-1)\eta$. This changes precision requests, not energy retention.
+
+For interior compute/uncompute entry, use the exact reverse adjoint
+of the \emph{rounded} compute circuit $V_i$. Previous pairs cancel
+exactly, so the pulled-back source is
+\[
+ \widehat S_{\rm mid}=\sum_i[n_i+V_i^\dagger n_iV_i].
+\]
+Its error is at most $2Nq_s\eta$, giving the smaller choice
+$\eta\le\xi/(2q_s)$. Independently rounding the uncompute would not
+support this claim. Both midpoint spacer identities remain charged.
+
+Exact rational elementary unitarity preserves the guarded propagation
+projector identities. Same-layer commutation follows from supports and
+opposite idle guards, independently of coefficient values. In this
+pipeline every input, output, midpoint and balancing pin is a fixed
+computational projector; none copies old coefficient denominators.
+A more general arbitrary boundary projector would need its own bit
+accounting. Fixed-arity OR products grow coefficient lengths only by
+fixed factors, after which the next return resets them again.
+
+\subsection{A complete public recurrence with polynomial resources}
+
+\begin{theorem}[Compatible finite rounds, with decreasing certificates]
+\label{thm:formalrounds}
+Fix the balanced projector format
+$(k,\Delta,g,q)=(9,9,16,4)$ and sparse amplifier degree seven.
+Let $N_j$ be total mass, and use public promises $0<b_j\le1/700$
+and honest density $a_j$. Assume $N_0/2\ge112$; a constant number of
+disjoint copies can ensure this with every copy charged. Set
+\[
+ \mu=201/200,\quad s=64,\quad
+ D=2q_s\cdot833,\quad L=2^{D+1}-3,
+\]
+\[
+ A_L=2^{L+1}(L+1),\quad \kappa=4(L+L^2),\quad
+ C=A_L\kappa\ge64,\quad B=7q_s+10.
+\]
+The actual next-list mass satisfies $4N_j\le N_{j+1}\le BN_j$.
+With $\theta_j=N_j/N_{j+1}$ and source error $N_j\xi_j$, valid
+certificates for this same emitted list are
+\begin{align}
+ b_{j+1}&=\frac{\theta_j}{C}(\mu b_j-\xi_j),\label{eq:roundb}\\
+ a_{j+1}&=\theta_j(7a_j+\xi_j).\label{eq:rounda}
+\end{align}
+Let $\xi_j=\tau_j\mu b_j$, $0<\tau_j\le1/2$, and $R_j=a_j/b_j$.
+Then
+\[
+ R_{j+1}=C\frac{(7/\mu)R_j+\tau_j}{1-\tau_j}.
+\]
+For a horizon $T\ge1$ and $0<\rho<1$, put
+$L_+=14C/\mu$, $E_+=2C$, and choose
+\[
+ R_0\le\frac{\rho}{2L_+^T},\qquad
+ \tau_j=\frac{\rho}{2E_+T L_+^{T-1-j}}.
+\]
+Every prefix has $R_j\le(128/255)\rho\le\rho$, and
+\[
+ b_0\left(\frac{\mu}{2BC}\right)^j\le b_j
+ \le b_0\left(\frac{\mu}{4C}\right)^j,
+ \qquad N_j\le B^jN_0.
+\]
+For polynomial-size initial descriptions, inverse-polynomial $b_0,\rho$
+and $T=O(\log n)$, the total construction time and written size are
+polynomial in $n$, all promises remain inverse-polynomially separated,
+and all outputs remain in the fixed rational-projector format.
+In fact $b_j-a_j\ge(127/255)b_j$, without any additional
+assumption on $1-\rho$.
+\end{theorem}
+
+\begin{proof}
+The amplifier keeps exactly $N_j$ atoms, giving NO certificate
+$\mu b_j$ and honest bound $7a_j$, with intermediate locality 63,
+overlap 832 and cross degree at most 196. The monotone
+semigroup/profile estimate remains valid if the actual NO density
+exceeds $1/700$, provided $b_j\le1/700$. The return gives total
+energy lower bound $(\E(H^{\rm amp})-N_j\xi_j)/C$ and honest upper
+bound $E_{\rm honest}(H^{\rm amp})+N_j\xi_j$. Dividing by its actual
+mass gives \eqref{eq:roundb}--\eqref{eq:rounda}. The same $\theta_j$
+cancels from the ratio; separately worst-casing two mass bounds would
+lose this useful equality.
+
+For $\tau_j\le1/2$, $R_{j+1}\le L_+R_j+E_+\tau_j$.
+Unrolling at a prefix $t\le T$ yields
+\[
+ R_t\le\frac{\rho}{2L_+^{T-t}}
+      +\frac{t\rho}{2T L_+^{T-t}}\le\rho.
+\]
+For an explicit separation margin, the same schedule obeys
+$\tau_j\le1/(4C)\le1/256$. Thus with $c_*=128/255$ the exact ratio
+recurrence gives $R_{j+1}\le c_*(L_+R_j+E_+\tau_j)$.
+Every term in its unrolling for $t\ge1$ carries at least one factor
+$c_*$, so $R_t\le c_*\rho$. Also $R_0\le\rho/2<c_*\rho$.
+Therefore $b_j-a_j=(1-R_j)b_j\ge(127/255)b_j$, including when
+$\rho$ is arbitrarily close to one. This supplies the claimed
+inverse-polynomial separation from the lower bound on $b_j$.
+The bounds on $b_j$ follow from $1/B\le\theta_j\le1/4$ and
+$1/2\le1-\tau_j<1$. The upper certificate decreases, so it stays
+within the small-density amplifier regime. This is a statement about
+public certificates; the actual NO minimum may be larger.
+
+At fixed constants, $B^T$, $(2BC/\mu)^T$ and $L_+^T$ are polynomial.
+Thus every requested $\xi_j$ and conservative gate error
+$\eta_j=\xi_j/(2q_sN_j)$ is inverse polynomial. In particular
+\[
+ \log(1/\eta_j)=O\bigl(\log N_0+\log(1/b_0)+
+                 \log(1/\rho)+T+\log T\bigr).
+\]
+Lemma~\ref{lem:fivecharts}, fixed-arity synthesis and exact OR products
+therefore give fresh polynomial descriptions at every round. The
+public rational thresholds also have polynomial bit length. The graph
+construction is polynomial-time at fixed degree, and the total number
+of terms, gates, qubits and rounds is polynomial.
+\end{proof}
+
+The upper inequality for $b_j$ is \emph{not} an upper bound on the
+actual target ground density. It proves that this certificate recurrence
+does not amplify. The separate private and shared variational examples
+are stronger failures for their specified architectures; those examples
+must not be silently substituted into every possible return.
+
+\subsection{Honest existence and one-shot entry}
+
+The honest guarded history is a well-defined isometry: superpose legal
+order ideals uniformly and apply the selected gate circuit in each
+orthogonal clock branch. A boundary pin has an activation probability
+between zero and one, proving the honest energy bound even for a
+source input entangled with flags. This argument does not establish an
+efficient preparation procedure for the uniform ideal superposition.
+Such preparation is unnecessary for a classical Karp reduction to the
+existential Local Hamiltonian promise; it would be an additional theorem
+for a stronger efficient witness-transformation claim.
+
+The exact rational odds conversion is applied only once to a general
+positive source. Its fixed-accuracy form has normalized retention
+$81/400$, honest factor $1/2$ and no additive error. Interior entry then
+reaches the $9/9/16/4$ class. Every later source is already projector
+valued, so the generic positive-to-projector map is skipped. Its
+optional adjustable accuracy is polynomial in $1/\eta$, distinct from
+the Cayley logarithmic-accuracy bound; the two costs are never exchanged.
+
+\status{The precision audit and a separate coordinating reconstruction
+accepted the fresh chart lemma, synthesis conditioning and complete
+recurrence with these qualifications. Six exact matrix controls include
+the four-chart failure and long input denominators: input lengths
+276, 1,044, 4,116 and 16,404 bits reset to the same 100-bit output matrix
+at a fixed requested accuracy. Those examples illustrate the proof;
+they do not establish its uniform complexity bound by extrapolation.}
+
+\audit{notes/cumulative_precision_and_rounds.md; reviews/cumulative_precision_audit.md; reviews/cumulative_precision_coordinator_review.md; experiments/cumulative_precision/verify_precision_reset.py}

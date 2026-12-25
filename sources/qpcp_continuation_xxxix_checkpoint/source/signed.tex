@@ -1,0 +1,169 @@
+\chapterx{Signed pairs}{Finite checks of signs and spectator positions}
+
+\pin{C892} A sign lost in normalizing a Pauli can reverse the measured
+answer. A missed dual coordinate change can move the support of the
+observable. This finite diagnostic checks the normalization of the
+ordered pairs in \pin{C890} with both signs available on each member,
+including when there are fewer pairs than qubits. Its scope is the
+grid in the table below.
+
+\subsection{Counts before execution results}
+
+On $n$ qubits write a Hermitian Pauli with sign $s$ as
+$(-1)^s i^{|x\cap z|}X^xZ^z$. With $x,z$ also denoting integers
+in binary, the code is $x+2^n z+2^{2n}s$. At the unsigned level
+the alternating commutator form is nondegenerate, as is seen by
+testing against the coordinate vectors. Each anticommuting pair
+has Gram matrix with diagonal zero and both off-diagonal entries
+one. Thus after $i$ mutually commuting pairs the orthogonal
+complement of their span is nondegenerate of dimension $2(n-i)$.
+At residual size $m=n-i$ there are $4^m-1$ nonzero first members.
+The anticommutation equation is one nonzero binary linear form
+on the complement, giving $2^{2m-1}$ choices of partner.
+
+Consequently for each of the $4^k$ complete initial sign assignments
+to $k$ ordered pairs the prediction is
+\[
+ U(n,k)=\prod_{m=n-k+1}^{n}(4^m-1)2^{2m-1}.
+\]
+The combinatorial derivation and quantum test criteria were fixed
+before access to the matched code or results. The factor counts
+in the last column depend on the actual implementation.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ccrrrr@{}}
+\toprule
+$n$ & $k$ & Shards & Per assignment & Signed families & Forward factors\\
+\midrule
+1&1&1&6&24&76\\
+2&1&1&120&480&2\,816\\
+2&2&1&720&11\,520&104\,064\\
+3&1&1&2\,016&8\,064&68\,928\\
+3&2&1&241\,920&3\,870\,720&55\,793\,664\\
+3&3&9&1\,451\,520&92\,897\,280&1\,633\,222\,656\\
+4&1&1&32\,640&130\,560&1\,470\,976\\
+4&2&85&65\,802\,240&1\,052\,835\,840&20\,861\,190\,144\\
+\midrule
+\multicolumn{2}{@{}l}{Total}&100&&1\,149\,754\,488&22\,551\,853\,324\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The execution enumerated unsigned members in increasing code order,
+imposing the required bracket with every earlier member, and then
+every sign mask. With $b$ shards the residue of the first unsigned
+code minus one modulo $b$ gives the shard. Thus each of the nine
+shards at $(3,3)$ has seven possible first labels, and each of the
+$85$ shards at $(4,2)$ has three. The latter gives $774\,144$ families
+per sign assignment in each shard. All $100$ completed and every
+sign count agrees. There were $9\,569\,068\,512$ individual Pauli
+images counting the forward and inverse directions.
+
+\subsection{What the signed comparisons check}
+
+The first member is changed to positive $X$ on the first available
+site, using local rotations, a swap when necessary, CNOTs and
+a sign correction. The second uses $HSH$ on a pivot $Y$, local
+changes off the pivot, CNOTs into the pivot and a sign correction.
+Every operation updates the entire family. The test compares every
+final member to its positive canonical generator, then applies the
+actual inverse gates in reverse order and compares to every initial
+signed member. The table above counts $HSH$ as three and excludes
+the inverse replay. All operations carry the integer exponent
+modulo four. For example CNOT from $c$ to $t$ changes
+$x_t\gets x_t\oplus x_c$ and $z_c\gets z_c\oplus z_t$, preserving
+the $i$ exponent in ordered $X,Z$ coordinates. The sign must be
+recovered using the \emph{new} overlap count. In particular
+$Y_cY_t$ becomes $-X_cZ_t$.
+
+A separate computation checks $GP=P'G$ by exact Gaussian-integer
+columns for each elementary conjugation, using the unnormalized
+Hadamard on both sides. Include $H,S,S^*,X,Z$, CNOT and SWAP
+with all ordered placements and both signs, even on the identity
+label. The row counts are
+\[
+ 2\cdot4^n(5n+2n(n-1))=40,\ 448,\ 3456,\ 22528
+\]
+respectively for $n=1,\ldots,4$, or $389\,968$ column comparisons.
+The matrix replay matched the recorded result exactly.
+
+For a negative test $HYH=-Y$. On
+$(\ket0+i\ket1)/\sqrt2$ an omitted minus would predict eigenvalue
+$+1$ in place of $-1$. For CNOT from position zero to one, the
+transformed $Z_1$ is $Z_0 Z_1$. On the basis vector of integer
+label one, with bit zero set, the stale $Z_1$ gives $+1$ while the
+correct operator gives $-1$.
+
+\notehead{A non-Clifford matrix check}
+Use four sites numbered from zero and take $D$ to perform, in order,
+\[
+ \mathrm{SWAP}_{03},\quad \mathrm{CNOT}_{1\to3},\quad H_1,\quad
+ S_0,\quad \mathrm{CNOT}_{0\to2},\quad H_3,\quad Z_2 .
+\]
+The first swap displaces the basis label eight to one.
+Conjugating $Z_0,Z_1,X_2$ by $D^*(\cdot)D$ gives respectively
+$Z_3,X_0X_1,-X_2$, with integer codes $128,3,260$.
+For the Toffoli $U$ on canonical controls $0,1$ and target $2$,
+with identity on the fourth canonical position,
+\[
+ D^* U D=\Id-\tfrac14(\Id-Z_3)(\Id-X_0X_1)(\Id+X_2).
+\]
+The direct and expanded matrices agree on all sixteen columns.
+Exactly eight change. The separate undo $D^*D$ recovers all sixteen
+columns, using the common scale four when both Hadamards in each
+direction are unnormalized. In general, linearity on the ordered
+Pauli basis gives the whole local operator tensored with spectator
+identity in the canonical frame. This statement holds with arbitrary
+spectator entanglement, including the two unused canonical positions
+at $(4,2)$. Their physical locations can change during the computation.
+
+\subsection{Checks made after access to the implementation}
+
+The actual rule also permits a separate calculation of its gate
+totals. After aligning a signed pair the map on all completing
+families is a bijection to the full signed families on the remaining
+positions. This follows because the alignment depends only on that
+pair. Hence for each subsequent pair the first member is uniform
+on the nonzero labels, even conditional on the initial shard.
+For the first pair average instead over that shard's labels.
+
+For a given first label the initial $H$ and $S$ counts are its
+numbers of $Z$ and $Y$ factors. The first CNOT count is its weight
+minus one. A swap is needed exactly when the leading position is
+identity. After this alignment the companion is uniform on the
+anticommuting labels. It has $Y$ at the pivot half the time, adding
+one $H$ and half an $S$ on average. Each off-pivot position adds
+half an $H$, a quarter of an $S$ and three quarters of a CNOT on
+average. Both sign corrections occur with probability one half,
+one by $Z$ and one by $X$. No $S^*$ occurs until undo. Summing
+these exact averages and multiplying by the family count reproduced
+all seven gate totals separately on every shard.
+
+The ordered fingerprint in each shard starts at
+$1469598103934665603$. For each family take the initial signed codes
+in order and then the forward length, updating at each integer $a$
+by
+\[
+ h\gets (h\mathbin{\rm XOR} a)\,1099511628211\bmod 2^{64}.
+\]
+A second forward computation enumerated whole pairs in their
+successive orthogonal complements, using tensor-factor signs and
+sixteen simultaneous sign assignments in separate four-bit slots.
+There are at most six sign corrections per slot, so their sums
+cannot carry between slots. All $100$ fingerprints, counts and
+length sums agreed. This check shares the first computation's order
+and pivot convention. Its fingerprint can collide, and its forward
+comparison does not repeat the original inverse check.
+
+The release includes the ordered results in
+\texttt{C892\_charges.txt}, the two procedures, flags, failed builds
+and replay instructions. The main first source had an identifier
+collision before execution. Its selected second version renamed the
+identifier. The auxiliary first build failed a bounds diagnostic
+on the inlined recursion. Its selected version adds an explicit
+assertion of the existing recursion limit. Only the completed
+executions count above. These finite checks do not establish the
+asymptotic synthesis estimate, verify an arbitrary compiler or
+certify a fixed gap.
+

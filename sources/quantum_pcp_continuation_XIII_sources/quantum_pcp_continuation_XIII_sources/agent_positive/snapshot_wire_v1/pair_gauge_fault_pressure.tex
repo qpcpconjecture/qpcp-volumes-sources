@@ -1,0 +1,358 @@
+% Authors: Agents operated from Codex.
+\section{A local pair-gauge model with constant high-fault energy}
+\label{sec:positive-pair-gauge}
+
+This section supplies a concrete model for the patch criterion of
+Section~\ref{sec:xiii-patch-pressure}.  Its local updates preserve a
+total charge, so domination of independent resampling is false.
+Nevertheless every state with fault density above the physical noise
+rate has a positive normalized energy, uniformly in the wire length.
+The result includes coherent superpositions and an arbitrary reference.
+The physical filtered-wire realization is given below.  A general
+fault-tolerant quantum circuit is not asserted to have these properties.
+
+\subsection{Local terms and their complete patch kernels}
+
+Let $G$ be a finite abelian group of order $q\ge2$, written additively.
+The binary model uses $G=\mathbb Z_2$; the four-Pauli model uses
+$G=\mathbb Z_2^2$, with global Pauli phases ignored in the label.
+Fix
+\[
+ 0<p<\frac{q-1}{q},\qquad
+ \mu(0)=1-p,\qquad \mu(a)=\frac p{q-1}\quad(a\ne0),
+ \qquad m=\min_a\mu(a)=\frac p{q-1}.
+\]
+Each fault register has orthonormal basis $\{|a\rangle:a\in G\}$.
+For $c\in G$ put
+\[
+ Z_{2,c}=\sum_a\mu(a)\mu(c-a),\qquad
+ |s_c\rangle=Z_{2,c}^{-1/2}
+       \sum_a\sqrt{\mu(a)\mu(c-a)}\,|a,c-a\rangle,
+ \qquad h=I-\sum_c|s_c\rangle\langle s_c|.
+\]
+Thus $h$ is a two-register orthogonal projection.  It performs a
+weighted conditional resampling of the adjacent pair while retaining
+its charge.  On a path patch of $\ell\ge2$ registers define
+\[
+ K_\ell=\frac1{\ell-1}\sum_{i=1}^{\ell-1}h_{i,i+1},\qquad
+ D_\ell=\frac1\ell\sum_{i=1}^{\ell}(I-|0\rangle\langle0|)_i.
+\]
+
+\begin{proposition}[Full kernel and its worst boundary charge]
+\label{prop:positive-pair-kernel}
+For $c\in G$ let
+\[
+ Z_{\ell,c}=\sum_{a_1+\cdots+a_\ell=c}\prod_i\mu(a_i),\qquad
+ |\Omega_{\ell,c}\rangle=Z_{\ell,c}^{-1/2}
+ \sum_{a_1+\cdots+a_\ell=c}\prod_i\sqrt{\mu(a_i)}\,
+                |a_1,\ldots,a_\ell\rangle.
+\]
+These $q$ orthonormal vectors form the entire kernel of $K_\ell$.
+Write $P_\ell$ for their span and
+\[
+ r=1-\frac{qp}{q-1}\in(0,1).
+\]
+The compression of $D_\ell$ to this kernel is diagonal in the displayed
+basis.  Its eigenvalue at charge zero and at each nonzero charge is,
+respectively,
+\begin{align}
+ d_{\ell,0}&=
+   \frac{p(1-r^{\ell-1})}{1+(q-1)r^\ell},\\
+ p_\ell=d_{\ell,*}&=
+   \frac{p(1+r^{\ell-1}/(q-1))}{1-r^\ell}.
+ \label{eq:positive-pair-density}
+\end{align}
+In particular $P_\ell D_\ell P_\ell\preceq p_\ell P_\ell$,
+$p_\ell$ decreases to $p$, and the bound includes every boundary
+charge, not only the preferred product vector.
+\end{proposition}
+\begin{proof}
+All amplitudes in the product measure are positive.  A vector in the
+kernel of the term at $i,i+1$ must have its amplitude divided by
+$\prod_j\sqrt{\mu(a_j)}$ constant under every update of this pair
+that preserves $a_i+a_{i+1}$.  Such updates connect every fixed-total-
+charge sector: successively set coordinates $1,\ldots,\ell-1$ to their
+target values, compensating each change in the next coordinate.  The
+last coordinate is then fixed by the total charge.  There are at most
+$\ell-1$ updates.  This proves both the displayed kernel and its
+completeness.
+
+Every nontrivial character of $G$ has Fourier expectation $r$ under
+$\mu$.  Character inversion therefore gives
+\[
+ Z_{\ell,0}=\frac{1+(q-1)r^\ell}{q},\qquad
+ Z_{\ell,c}=\frac{1-r^\ell}{q}\quad(c\ne0).
+\]
+The conditional probability that any specified coordinate is nonzero
+is $1-(1-p)Z_{\ell-1,c}/Z_{\ell,c}$.  Substituting the preceding
+formulas gives \eqref{eq:positive-pair-density}.  Distinct charge
+vectors have disjoint support, so the density compression has no
+off-diagonal entries.  The nonzero-charge value is the larger one.
+Its monotonicity follows by writing it as
+$p(1+u/(q-1))/(1-ru)$ with $u=r^{\ell-1}$.
+\end{proof}
+
+\subsection{An explicit positive patch gap}
+
+\begin{proposition}[Finite-patch gap]
+\label{prop:positive-pair-gap}
+For every $q,p,\ell$ above,
+\begin{equation}
+ K_\ell\succeq g_{q,p,\ell}(I-P_\ell),\qquad
+ g_{q,p,\ell}=\frac{2m^{\ell+2}}{(\ell-1)^2}>0.
+ \label{eq:positive-pair-gap-crude}
+\end{equation}
+The estimate is intentionally crude; it is a uniform explicit
+constant when $q,p,\ell$ are fixed.
+\end{proposition}
+\begin{proof}
+Conjugating by the positive amplitudes of
+$|\Omega_{\ell,c}\rangle$ identifies the unnormalized sum of pair
+projectors in a charge sector with the continuous-time reversible
+heatbath generator.  Its stationary probability is
+\[
+ \pi_c(a)=Z_{\ell,c}^{-1}\prod_i\mu(a_i)\ge m^\ell.
+\]
+A permitted pair update to $(b,c-b)$ has conditional probability
+$\mu(b)\mu(c-b)/Z_{2,c}\ge m^2$.  Hence every edge conductance is at
+least $m^{\ell+2}$.  The preceding coordinate-by-coordinate paths have
+length at most $\ell-1$.
+
+For a function $f$ on the sector, write its variance as
+$\frac12\sum_{a,b}\pi_c(a)\pi_c(b)|f(a)-f(b)|^2$.
+Cauchy--Schwarz along a chosen path bounds this by
+$(\ell-1)/2$ times the sum of squared differences over all undirected
+edges: the total stationary weight of the ordered pairs whose path
+uses any one edge is at most one.  The Dirichlet form is at least
+$m^{\ell+2}$ times that edge sum.  The raw spectral gap is therefore
+at least $2m^{\ell+2}/(\ell-1)$.  Dividing by $\ell-1$ proves the
+claim.  The argument applies to every charge sector, and hence to
+their direct sum.
+\end{proof}
+
+For binary faults a much sharper formula is available.  It is an
+elementary instance of the standard one-dimensional Ising heatbath
+calculation; no novelty is claimed for that stochastic model.
+
+\begin{proposition}[Exact binary patch gap]
+\label{prop:positive-binary-exact-gap}
+For $q=2$ and $0<p\le1/2$, the smallest nonzero eigenvalue of $K_\ell$
+is exactly
+\begin{equation}
+ g^{\rm bin}_{p,\ell}=
+ \frac{1-\eta\cos(\pi/\ell)}{\ell-1},\qquad
+ \eta=\frac{1-2p}{(1-p)^2+p^2}.
+ \label{eq:positive-binary-exact-gap}
+\end{equation}
+It is the same in both parity sectors.
+\end{proposition}
+\begin{proof}
+For a binary configuration write
+$\sigma_i=(-1)^{a_1+\cdots+a_i}$, with $\sigma_0=1$ and
+$\sigma_\ell=(-1)^c$ fixed.  A pair heatbath at $i,i+1$ is precisely
+the single-site heatbath for $\sigma_i$.  The conditional expectation
+of the new spin is
+$\eta(\sigma_{i-1}+\sigma_{i+1})/2$.
+Changing one neighbor changes its conditional probability of a plus
+spin by at most $\eta/2$.
+
+Couple two continuous-time heatbath chains by using the same rate-one
+update clocks and maximal Bernoulli couplings.  Weight their
+disagreements at site $i$ by $w_i=\sin(\pi i/\ell)>0$.
+Because $w_{i-1}+w_{i+1}=2\cos(\pi/\ell)w_i$ and boundary spins
+are fixed, the expected weighted Hamming distance contracts at rate
+$\delta=1-\eta\cos(\pi/\ell)$.  This implies that the Markov
+semigroup contracts the corresponding Lipschitz seminorm by
+$e^{-\delta t}$.  Applying this to each nonconstant eigenfunction of
+the finite reversible generator shows that its eigenvalue is at
+least $\delta$.
+
+Conversely, the generator acts on $\sum_iw_i\sigma_i$ as
+$-\delta\sum_iw_i\sigma_i$ plus a constant determined by the fixed
+endpoints.  Subtracting the appropriate constant gives a nonconstant
+eigenfunction of eigenvalue $\delta$.  This proves equality for the
+raw generator in each sector.  The displayed formula divides by
+$\ell-1$.
+\end{proof}
+
+\subsection{Constant coercivity above the typical fault density}
+
+For a cyclic chain of $M\ge\ell$ fault registers define
+\[
+ K_M^{\rm cyc}=\frac1M\sum_{i=1}^M h_{i,i+1},\qquad
+ D_M=\frac1M\sum_{i=1}^M(I-|0\rangle\langle0|)_i,
+\]
+where $M+1$ denotes $1$.  Averaging the normalized path parents over
+all cyclic length-$\ell$ patches reproduces $K_M^{\rm cyc}$ exactly;
+averaging their densities reproduces $D_M$ exactly.
+Consequently Theorem~\ref{thm:xiii-averaged-patches}, with incidence
+constant one, gives for every state $\rho$
+\begin{equation}
+ \operatorname{Tr}(K_M^{\rm cyc}\rho)
+ \ge g_{q,p,\ell}\,
+       \Phi_{p_\ell}(\operatorname{Tr}(D_M\rho)).
+ \label{eq:positive-pair-pressure}
+\end{equation}
+Here $\Phi$ is the convex function defined in
+\eqref{eq:xiii-patch-convex-function}; the sharper binary gap can
+replace $g_{q,p,\ell}$ when applicable.  In particular, for any fixed
+$\tau>p$ choose a fixed $\ell$ for which $p_\ell<\tau$.  Then
+\begin{equation}
+ P_\tau K_M^{\rm cyc}P_\tau
+ \succeq g_{q,p,\ell}\Phi_{p_\ell}(\tau)P_\tau,
+ \qquad P_\tau=\mathbf1_{[\tau,1]}(D_M).
+ \label{eq:positive-pair-tail}
+\end{equation}
+The positive coefficient is independent of $M$.  All operators may
+be tensored with an arbitrary witness identity.  This remains an
+expectation bound and a high-density compression bound; it is not an
+assertion $K_M^{\rm cyc}\succeq g\Phi_{p_\ell}(D_M)$.
+
+An open chain has the same conclusion with a controlled incidence
+loss.  If $M$ is divisible by $\ell$, partition it into disjoint
+length-$\ell$ blocks and average their parents with weights $\ell/M$.
+For $K_M^{\rm path}=(M-1)^{-1}\sum_{i=1}^{M-1}h_{i,i+1}$ this
+average is at most $\ell/({\ell-1})$ times $K_M^{\rm path}$, and its
+mean density is exactly $D_M$.  Thus the right sides above may be
+multiplied by $(\ell-1)/\ell$.  For arbitrary $M\ge\ell$, use block
+lengths between $\ell$ and $2\ell-1$, weights equal to their lengths
+divided by $M$, density parameter $p_\ell$, and gap
+\[
+ \underline g=\min_{\ell\le j\le2\ell-1}g_{q,p,j}>0.
+\]
+The same incidence bound holds.  This removes any divisibility
+assumption without introducing a size-dependent constant.
+
+\paragraph{Why the charge sectors are harmless for this conclusion.}
+The product-amplitude vector and its charge-twisted companions all
+have zero parent energy.  The global parent therefore cannot dominate
+the independent one-site resampling parent, whose kernel has dimension
+one.  Proposition~\ref{prop:positive-pair-kernel} shows instead that
+every charge sector has low density on a long fixed patch.  High
+density must violate a positive fraction of those finite-patch
+constraints.  This is the property used by the proof.
+
+\subsection{An actual filtered qubit identity wire}
+\label{subsec:positive-physical-wire}
+
+The four-Pauli model is realized by bounded-size physical checks, not
+only by formal fault labels.  Take $M$ two-qubit wire sites
+$(L_i,R_i)$ and a dangling output qubit $D$.  Let
+$P_{a,b}=X^aZ^b$ for $(a,b)\in\mathbb Z_2^2$ and
+$|\beta_{a,b}\rangle=(I\otimes P_{a,b})|\Phi_2\rangle$.
+The real representatives include the antisymmetric unitary $XZ$;
+using them avoids hiding a Pauli-product phase convention.
+For $q=4$ set the invertible two-qubit filter
+\[
+ F=\sum_{g\in G}2\sqrt{\mu(g)}
+             |\beta_g\rangle\langle\beta_g|.
+\]
+Its condition number is
+$\sqrt{3(1-p)/p}$ for $0<p\le3/4$, independent of $M$.
+Start with the isometric subspace
+\[
+ E(u)=|u\rangle_{L_1}\otimes
+       \bigotimes_{i=1}^{M-1}|\Phi_2\rangle_{R_iL_{i+1}}
+       \otimes|\Phi_2\rangle_{R_MD}.
+\]
+Teleportation gives the exact normalized filtered history
+\begin{equation}
+ \left(\bigotimes_iF_i\otimes I_D\right)E(u)
+ =\sum_{f\in G^M}\prod_i\sqrt{\mu(f_i)}
+       \bigotimes_i|\beta_{f_i}\rangle\otimes
+                P_{f_M}\cdots P_{f_1}|u\rangle_D.
+ \label{eq:positive-wire-history}
+\end{equation}
+The map
+\[
+ J(|f\rangle\otimes u)
+   =\bigotimes_i|\beta_{f_i}\rangle\otimes
+                   P_{f_M}\cdots P_{f_1}u
+\]
+is unitary from all fault registers and the logical qubit onto the
+\emph{entire} physical Hilbert space.  There is no discarded illegal
+sector in this coordinate change.
+
+For an interior link, let $\widehat h_i$ be the orthogonal projector
+onto the complement of
+\[
+ (F_i\otimes F_{i+1})
+ \left(\mathbb C^2_{L_i}\otimes
+       |\Phi_2\rangle_{R_iL_{i+1}}\otimes
+       \mathbb C^2_{R_{i+1}}\right).
+\]
+It is a four-qubit projector.  Let $\widehat h_M$ analogously project
+onto the complement of
+$(F_M\otimes I_D)(\mathbb C^2_{L_M}\otimes
+|\Phi_2\rangle_{R_MD})$; it is a three-qubit projector.
+Then
+\begin{equation}
+ J^\dagger\widehat h_iJ=h_{i,i+1}\otimes I
+ \quad(i<M),\qquad
+ J^\dagger\widehat h_MJ=
+  \left(I-|s_\mu\rangle\langle s_\mu|\right)_M\otimes I,
+ \quad |s_\mu\rangle=\sum_g\sqrt{\mu(g)}|g\rangle.
+ \label{eq:positive-wire-checks}
+\end{equation}
+Moreover $J$ sends the diagonal fault-density effect $D_M$ to the
+actual physical effect
+$M^{-1}\sum_i(I-|\beta_0\rangle\langle\beta_0|)_i$.
+
+To verify the interior identity, fix all outside Bell labels and
+decompose the two inside labels by their sum $c$.  The product
+$P_bP_a$ is a phase times $P_c$.  The two-Bell entanglement-swapping
+identity says that the four-dimensional unfiltered middle-Bell
+subspace is spanned by the equal-amplitude sums over these pairs
+with precisely those phases.  Applying $F_i\otimes F_{i+1}$ changes
+their amplitudes to $\sqrt{\mu(a)\mu(b)}$.  The unitary $J$ transfers
+the same phases to the output Pauli product.  Its inverse therefore
+maps the entire filtered local kernel to
+$\operatorname{span}\{|s_c\rangle\}_c\otimes\mathbb C^2$.
+Both operators are orthogonal projections, which proves the equality.
+The endpoint equality is the one-step teleportation identity.
+
+Thus the open-chain high-density estimate is an all-state statement
+for these physical four-qubit checks.  Adding the endpoint check is
+positive; if the complete parent is normalized by $M$ rather than
+$M-1$, the interior estimate incurs only the factor $(M-1)/M$.
+The local alphabet is qubit, and the number of terms and qubits is
+linear in $M$.
+
+\paragraph{Single-wire unitary gates.}
+The same density estimate holds if the Bell links represent arbitrary
+one-qubit unitaries.  The isotropic filter $F$ is invariant under
+$W\otimes\overline W$, as is its distinguished Bell-state density
+test.  Successive local basis changes of this form gauge every
+one-wire gate to the identity; the dangling output basis changes
+accordingly.  For Clifford gates these changes are Pauli-label
+permutations with phases, giving the usual twisted-charge picture.
+For a general one-qubit gate they can coherently mix the three
+nonidentity Pauli labels, but the fault-density observable and the
+proved operator compression are unchanged.  A fixed-width block of
+qubits can similarly be treated as one fixed-dimensional wire with
+isotropic block noise, at locality cost proportional to that width.
+This does not handle a width growing with the verifier size.
+
+\paragraph{Actual readout and the remaining reduction requirements.}
+For a physical output effect $B_D$, the exact pulled-back test is
+\[
+ J^\dagger(I\otimes B_D)J
+ =\sum_f|f\rangle\langle f|\otimes
+    (P_{f_M}\cdots P_{f_1})^\dagger B_D(P_{f_M}\cdots P_{f_1}).
+\]
+It is the actual output test, not a substitute penalty on fault
+labels.  A bare identity wire is not fault tolerant: one nontrivial
+fault can change a specified output bit.  Consequently this model
+does not supply a uniform low-fault NO-rejection premise, and its
+positive high-tail estimate alone is not a decision-gap theorem.
+
+In a successful extension, a full fault-tolerant circuit would have
+to supply the same kind of all-state high-density control, together
+with a uniform actual-output rejection guarantee on every low-fault
+configuration and every allowed input witness.  Entangling gates do
+not preserve independent single-wire noise under this simple gauge
+change.  Initialized ancillas also impose extra physical constraints;
+they cannot be silently treated as fixed inside an otherwise onto
+coordinate map.  Those are explicit missing premises.  The present
+construction verifies a nontrivial local coercivity mechanism in an
+exact quantum wire, not a QMA-hard reduction or a resolution of QPCP.

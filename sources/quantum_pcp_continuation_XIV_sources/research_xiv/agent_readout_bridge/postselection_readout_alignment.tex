@@ -1,0 +1,217 @@
+% Authors: Agents operated from Codex.
+\section{When a product filter preserves the actual readout}
+\label{sec:xiv-alignment}
+
+A postselection filter can have a scalar Gram operator on every unknown
+witness and still reduce an actual nonlinear record readout.  The issue
+is the ordering of physical readout outcomes, rather than coherent-frame
+conditioning.  This section gives an exact criterion, a quantitative
+positive bound for OR and threshold averages, and an explicit
+constant-locality counterexample to unrestricted preservation.
+
+The counterexample is a statement about arbitrary report distributions.
+It does not identify its distribution with the zero-error, noisy, or
+friendly distributions required by a particular fault-tolerant protocol.
+In particular it does not refute a restricted BNZ theorem and supplies
+no circuit-parent energy counterexample by itself.
+In \href{https://arxiv.org/html/2610.04952v1}{BNZ, arXiv:2610.04952v1},
+Definition 7.2 specifies vertex OR/threshold effects; Lemma 7.10 proves
+a structured noisy-repetition law on good cliques, Lemma 7.15 supplies
+an HDX sampling statement, and Theorem 7.17 uses that structure to
+bound the readout energy.  The arbitrary report distributions below
+do not assert or test those additional hypotheses.  They show why a
+bare prefilter mean rejection plus a product filter cannot replace
+that distributional work in an extension to general ordinary-energy
+states.
+
+\subsection{An exact criterion for commuting filters and readouts}
+
+Let $0\preceq B\preceq I$ be the actual physical rejection effect and
+let $A>0$ be an invertible positive filter with $[A,B]=0$.  Write their
+joint spectral decomposition using mutually orthogonal nonzero
+projections $P_x$:
+\[
+                 B=\sum_x b_xP_x,\qquad A^2=\sum_x a_xP_x,
+          \qquad 0\le b_x\le1,\quad a_x>0.
+\]
+Repeated pairs of eigenvalues may be combined.  For a density operator
+$\rho$, define its normalized postselected state
+\[
+                         \rho_A=\frac{A\rho A}{\operatorname{Tr}(A^2\rho)}.
+\]
+
+\begin{theorem}[Readout alignment, necessary and sufficient]
+\label{thm:xiv-alignment-iff}
+The inequality
+\begin{equation}
+                    \operatorname{Tr}(B\rho_A)\ge\operatorname{Tr}(B\rho)
+ \label{eq:xiv-alignment-monotonicity}
+\end{equation}
+holds for every physical state if and only if
+\begin{equation}
+                         (b_x-b_y)(a_x-a_y)\ge0
+                            \quad\text{for all }x,y.
+ \label{eq:xiv-alignment-pairwise}
+\end{equation}
+The same criterion and conclusion hold with any external reference.
+\end{theorem}
+\begin{proof}
+Put $p_x=\operatorname{Tr}(P_x\rho)$.  These are the actual joint
+spectral measurement probabilities; no replacement of the quantum
+state by a mixture is needed for any other observable.  Directly,
+\begin{align*}
+ &\operatorname{Tr}(A^2\rho)
+       \bigl[\operatorname{Tr}(B\rho_A)-\operatorname{Tr}(B\rho)\bigr]\\
+ &\hspace{12mm}=
+ \sum_xp_xa_xb_x-\left(\sum_xp_xa_x\right)
+                        \left(\sum_yp_yb_y\right)\\
+ &\hspace{12mm}=\frac12\sum_{x,y}p_xp_y(a_x-a_y)(b_x-b_y).
+\end{align*}
+Condition \eqref{eq:xiv-alignment-pairwise} is sufficient.  If one pair
+violates it, choose a state with probability one half in each of those
+two nonzero joint eigenspaces.  The displayed expression is negative,
+proving necessity.  Tensoring all operators with an identity proves
+the reference statement.
+\end{proof}
+
+In particular $A^2=f(B)$ with a nondecreasing positive function $f$
+always preserves rejection.  More generally let $\Gamma$ be any history
+map and assume
+\[
+ \Gamma^\dagger B\Gamma\succeq b\Gamma^\dagger\Gamma.
+\]
+If \eqref{eq:xiv-alignment-pairwise} holds, applying
+\eqref{eq:xiv-alignment-monotonicity} to every normalized $\Gamma u$
+gives the exact postselected relative-Gram inequality
+\begin{equation}
+ \Gamma^\dagger ABA\Gamma\succeq b\Gamma^\dagger A^2\Gamma.
+ \label{eq:xiv-alignment-witness-uniform}
+\end{equation}
+There is no global condition-number loss.  This preserves the readout
+premise on the entire filtered history range; it does not establish
+ordinary-energy coercivity outside that range.
+
+\subsection{Uniform product filtering and average threshold readout}
+
+There are $N\ge1$ record blocks, each containing exactly $d\ge1$
+qubits.  Let $n_j$ count ones in block $j$, let
+$W=\sum_{j=1}^N n_j$ count all ones, and take a common integer threshold
+$1\le r\le d$.  The actual readout is the normalized mean
+\begin{equation}
+ B_{r,d}=\frac1N\sum_{j=1}^N\mathbf1_{\{n_j\ge r\}}.
+ \label{eq:xiv-threshold-mean}
+\end{equation}
+Every summand is an actual $d$-qubit projector.  Take the uniform
+single-record filter
+\[
+ A_\eta=\sqrt\eta|0\rangle\langle0|
+               +\sqrt{1-\eta}|1\rangle\langle1|,
+ \qquad0<\eta\le\tfrac12,\qquad A=A_\eta^{\otimes Nd}.
+\]
+Then
+\[
+ A^2=\eta^{Nd}\left(\frac{1-\eta}{\eta}\right)^W,
+\]
+so the filter is aligned with $W$, including the identity case
+$\eta=1/2$.  It need not be aligned with $B_{r,d}$.
+
+\begin{theorem}[A uniform postselection bound for actual threshold averages]
+\label{thm:xiv-threshold-filter}
+For every state $\rho$, with $b=\operatorname{Tr}(B_{r,d}\rho)$,
+\begin{equation}
+ \operatorname{Tr}(B_{r,d}\rho_A)
+ \ge\max\left\{0,\frac{rb-(r-1)}{d-r+1}\right\}.
+ \label{eq:xiv-threshold-filter-bound}
+\end{equation}
+For an OR average, $r=1$, this is the positive bound $b/d$.
+All factors use the actual normalization $1/N$ in
+\eqref{eq:xiv-threshold-mean}; $b$ is the original mean rejection,
+not an individual-block rejection probability or a conditioned value.
+The result holds for arbitrary unknown inputs and references.
+\end{theorem}
+\begin{proof}
+Pointwise on every report string,
+\[
+ rNB_{r,d}\le W\le N(r-1)+N(d-r+1)B_{r,d}.
+\]
+The left inequality counts at least $r$ ones in every rejecting block.
+For the right inequality, every nonrejecting block has at most $r-1$
+ones and every rejecting block at most $d$ ones.  Since $A^2$ is a
+nondecreasing function of $W$, Theorem~\ref{thm:xiv-alignment-iff}
+gives $\operatorname{Tr}(W\rho_A)\ge\operatorname{Tr}(W\rho)\ge rNb$.
+Use the right pointwise inequality in $\rho_A$, divide by
+$N(d-r+1)$, and also use positivity of $B_{r,d}$.
+\end{proof}
+
+Thus, if a history map has original witness-uniform mean rejection at
+least $b$, its filtered range has mean rejection at least the right
+side of \eqref{eq:xiv-threshold-filter-bound}, in relative Gram order.
+For growing record-block size $d$, the OR guarantee may decay as $1/d$.
+For $r>1$ the bound can be zero at a fixed positive original rejection.
+Additional information about the allowed report distribution can
+improve it; none is assumed here.
+
+\subsection{An explicit scalar-Gram counterexample at locality three}
+
+Let $N$ be a positive multiple of five, set $d=3$, $r=2$, and use
+the actual readout $B_{2,3}$ from \eqref{eq:xiv-threshold-mean}.
+Define two orthogonal computational report strings:
+\begin{itemize}
+\item $x$ has report $110$ on exactly $2N/5$ blocks and $000$ on all
+remaining blocks.  It has $W(x)=4N/5$ and $B_{2,3}(x)=2/5$.
+\item $y$ has report $100$ on every block.  It has $W(y)=N$ and
+$B_{2,3}(y)=0$.
+\end{itemize}
+Let $\mathcal U$ be an arbitrary unknown witness space and define
+the isometry
+\begin{equation}
+ \Gamma u=\left(\frac{\sqrt3}{2}|x\rangle+
+                           \frac12|y\rangle\right)\otimes u.
+ \label{eq:xiv-threshold-isometry}
+\end{equation}
+The full unknown quantum witness, including every reference
+entanglement, is preserved exactly as a tensor factor.  Before
+filtering,
+\begin{equation}
+                   \Gamma^\dagger B_{2,3}\Gamma=\frac3{10}I_{\mathcal U}.
+ \label{eq:xiv-threshold-original-rejection}
+\end{equation}
+Thus this report distribution has a genuine witness-uniform constant
+rejection statement, rather than rejection only on a displayed basis.
+
+Fix $0<\eta<1/2$, put $R=(1-\eta)/\eta>1$, and apply
+$A_\eta$ to every report qubit, leaving the witness untouched.
+Its Gram operator is exactly scalar:
+\begin{equation}
+ \Gamma^\dagger A^2\Gamma=z_N I_{\mathcal U},\qquad
+ z_N=\eta^{3N}\left(\frac34R^{4N/5}+\frac14R^N\right)>0.
+ \label{eq:xiv-threshold-scalar-gram}
+\end{equation}
+The normalized filtered map is therefore still an isometry on the
+same unknown witness.  Nevertheless its actual rejection is
+\begin{equation}
+ \frac{\Gamma^\dagger ABA\Gamma}{z_N}
+       =\frac{6/5}{3+R^{N/5}}I_{\mathcal U}\longrightarrow0.
+ \label{eq:xiv-threshold-filtered-rejection}
+\end{equation}
+These identities follow directly from the two orthogonal report
+branches; the numerator has only the $x$ contribution.
+The same conclusion holds on every input entangled with any reference.
+
+The filter and readout commute, every filter has fixed one-qubit
+condition number, and every readout term is three-local.  What fails
+is their ordering: $W(y)>W(x)$ but $B_{2,3}(y)<B_{2,3}(x)$.
+The witness Gram condition number is one, so global witness whitening
+cannot fix the lost readout lower bound.  For $\eta=1/4$, the exact
+rejection is $(6/5)/(3+3^{N/5})$.
+
+The witness factor in \eqref{eq:xiv-threshold-isometry} is a spectator;
+this construction does not compute a nontrivial unknown-witness
+function, and it is not a QMA-hard family.  Its purpose is to refute
+the unrestricted inference that a product filter favoring physical
+ones preserves an arbitrary mean threshold rejection statement.
+No parent Hamiltonian, fault-tolerance distribution, or native BNZ
+parameter specialization is asserted in this example.  A proposed
+energetic reduction using such a filter must prove readout preservation
+for its own allowed distribution, or use an aligned actual readout.
+

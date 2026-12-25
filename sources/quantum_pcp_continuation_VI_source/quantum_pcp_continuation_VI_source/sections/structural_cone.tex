@@ -1,0 +1,324 @@
+\section{Arbitrary-gate comparison from bounded structural cones}
+\label{sec:structural-cone-comparison}
+The preceding MPS argument applies locally to a forward causal
+cone even when fresh unconstrained input wires enter at later
+times. This gives an all-state comparison for arbitrary unitary
+gates under a structural cone restriction. The restriction counts
+all recruited wires and does not use cancellations in Pauli
+propagation.
+
+\paragraph{Finite model and cone convention.}
+There are $n$ wires and $D$ layers. Each layer consists of
+disjoint-support unitary gates of arity at most $k$, with identity
+gates inserted on idle wires. A Bell flag $f=(v,t)$ immediately
+precedes layer $t$ on wire $v$. The propagation ground isometry is
+\[
+ \ket\psi\longmapsto
+ \sum_p\sqrt{\pi(p)}\ket p\otimes
+ U_DP_D\cdots U_1P_1\ket\psi
+ =V(\phi_\delta^{\otimes nD}\otimes\psi),
+\]
+where $P_t$ is the tensor product of the flagged Paulis in slice
+$t$ and
+\[
+ \ket{\phi_\delta}=
+ \frac{\ket I+\delta(\ket X+\ket Z+\ket{XZ})}
+ {\sqrt{1+3\delta^2}},\qquad 0<\delta\le1.
+\]
+The real Pauli representatives $\{I,X,Z,XZ\}$ fix the Bell-basis
+phase convention in this exact isometry. The unitary $V$ is
+controlled by the physical Bell flags.
+Let $F_f=I-\ket{\phi_\delta}\!\bra{\phi_\delta}$ on flag $f$.
+Use the positive-contraction gate checks of
+Lemma~\ref{lem:finite-window-filter} and denote their sum by
+$H_{\rm prop}=\sum_g h_g$.
+
+For a source $f=(v,t_0)$, put $A_{t_0-1}^f=\{v\}$.
+Inductively, $A_t^f$ is the union of the supports of all layer-$t$
+gates that meet $A_{t-1}^f$. The sets grow monotonically.
+The cone contains those gates, the physical outputs on $A_D^f$,
+and the flag set
+\[
+ \mathcal S_f=\{(w,t):t_0\le t\le D,\ w\in A_t^f\}.
+\]
+In particular, every newly recruited wire contributes its incoming
+flag immediately before its first active gate. This flag must be
+included even if the evolved operator happens to be independent
+of it: otherwise a cone gate check would not be the original
+check with its original inverse-filter normalization.
+The outside half of each first or fresh incoming flag is an
+unrestricted input of the cone. No state is imposed on these
+fresh inputs. Let $H_f$ be the sum of the original gate checks in
+the cone, acting on these flags and final outputs.
+
+Define
+\[
+ s=\max_f|A_D^f|,\qquad
+ C=\max_g\#\{f:g\hbox{ belongs to the cone of }f\}.
+\]
+Both parameters are determined by the gate-support diagram and
+are computable without simulating quantum states.
+
+\begin{proposition}[Structural-cone defect comparison]
+\label{prop:structural-cone-defects}
+Put
+\[
+ \eta=\frac{1-\delta^2}{1+3\delta^2},\qquad
+ \ell=\max\left\{1,
+ \left\lceil\frac{\log(10\cdot4^s)}{-\log\eta}\right\rceil
+ \right\},\qquad
+ \gamma_s=\frac5{18}\delta^{4s^2\ell},
+\]
+with $\ell=1$ if $\eta=0$.
+For every source flag, the cone parent has positive gap at least
+$\gamma_s$, with all fresh-input degeneracy retained. Moreover,
+\begin{equation}
+ VF_fV^\dagger\le\gamma_s^{-1}H_f,
+ \qquad
+ \sum_fF_f\le\rho_s V^\dagger H_{\rm prop}V,
+ \quad
+ \rho_s=\frac C{\gamma_s}
+ =\frac{18C}{5}\delta^{-4s^2\ell}.
+ \label{eq:structural-cone-comparison}
+\end{equation}
+These are operator inequalities on the full Hilbert space,
+including arbitrary entanglement with a reference register.
+\end{proposition}
+\begin{proof}
+First prove the cone gap. Treat each newly recruited input as a
+free logical register, idle until its first active gate. Partition
+the cone chronologically into blocks. End a nonterminal block as
+soon as $\ell$ consecutive slices have applied noise to all
+currently active wires since the most recent fresh-wire entry.
+An entry slice itself counts as the first fully active slice,
+so a new entry resets the counter to one. Since at most
+$s-1$ wires can enter after the source, every such block has at
+most $s\ell$ slices. Put any unfinished tail together with the
+physical output into one terminal block; it also has at most
+$s\ell$ flag slices. A terminal block with no remaining flags is
+permitted.
+
+For a nonterminal block whose final active width is $b_j\le s$,
+regard its old-left input and all its fresh-left inputs as a
+single $d_j=2^{b_j}$ dimensional input. Before a fresh input
+arrives, it undergoes the identity channel. Each subsequent gate
+is unitary and each active flag supplies a Pauli channel. The
+complete block channel is therefore bistochastic on dimension
+$d_j$. Its last $\ell$ slices apply the full product Pauli noise
+to every active wire, so the channel contracts traceless
+Hilbert--Schmidt operators by at most $\eta^\ell$.
+The same Choi/Gram argument as
+Lemma~\ref{lem:mps-block-gram} gives
+\[
+ \norm{\Gamma_j^\dagger\Gamma_j-I}
+ \le d_j^2\eta^\ell\le1/10.
+\]
+The terminal boundary map, with its physical output retained,
+is an exact Stinespring isometry of the remaining sequential
+channel. Its polar filter is exactly the identity; it requires
+no terminal mixing estimate.
+
+The virtual dimensions can change between blocks, but this does
+not change the blocked-projector proof. The right endpoint of
+block $j$ is paired by a normalized maximally entangled bond
+with the old-left factor of block $j+1$; the latter block's
+fresh-left factors remain free. Distinct ideal bonds act on
+disjoint virtual factors. The polar filters are invertible and
+within the same spectral intervals as before, so exact kernel
+intersections, the three-block positive-gap estimate, and the
+invalid-image-sector argument of
+Lemma~\ref{lem:near-isometric-parent} all apply. The blocked
+parent consequently has positive gap at least $5/9$.
+
+Each block contains at most $s^2\ell$ filtered pairs. A two-block
+window contains at most $2s^2\ell$, including the flags of its
+fresh inputs. Its exact allowed space is the kernel of the
+original resource checks in that window: the product Kraus map
+satisfies all such checks, and invertible filtering preserves
+the free-boundary rank. The finite-window comparison therefore
+bounds its violation projector by
+$\delta^{-4s^2\ell}$ times its original check sum. Every original
+cone check occurs in at most two consecutive-block windows.
+The original and blocked kernels coincide, since these windows
+cover every cone gate constraint. Hence
+\[
+ \operatorname{gap}(H_f)\ge
+ \frac5{18}\delta^{4s^2\ell}=\gamma_s.
+\]
+If there is no nonterminal block, the entire cone has at most
+$s^2\ell$ flags and the direct finite-window bound is stronger;
+no empty blocked Hamiltonian is used in that case.
+
+It remains to relate this gap to the source defect. In the
+conjugation $VF_fV^\dagger$, every controlled gate or flagged
+Pauli outside the current active operator support commutes with
+the evolving operator and cancels. A Pauli on a fresh wire
+immediately before its entry also commutes with the operator at
+that time. Keeping these extra incoming flags, as required by
+the cone-check convention, therefore changes no operator.
+Thus
+\[
+ VF_fV^\dagger=V_fF_fV_f^\dagger,
+\]
+where $V_f$ is the cone's controlled noisy-circuit unitary,
+acting on all its unrestricted first and fresh inputs.
+The cone ground space is exactly
+$V_f(\phi_\delta^{\otimes|\mathcal S_f|}\otimes
+\mathcal H_{\rm free})$.
+Consequently $V_fF_fV_f^\dagger$ is a projector that annihilates
+the complete cone ground space. The cone gap implies
+$VF_fV^\dagger\le\gamma_s^{-1}H_f$.
+Finally, sum over source flags. Each original gate check is
+counted at most $C$ times, giving
+$\sum_fH_f\le C H_{\rm prop}$ and hence
+\eqref{eq:structural-cone-comparison}.
+\end{proof}
+
+\paragraph{Multiplicity and parameters.}
+If every individual wire's reverse structural cone contains at
+most $s_-$ wires, then an arity-$k$ gate has at most $ks_-$
+possible source wires at each earlier time. Therefore
+\[
+ C\le kDs_-.
+\]
+For fixed $s,s_-,k,\delta$, the comparison constant is
+$O(D)$ and independent of the total width $n$.
+The Hamiltonian itself is unchanged: each internal gate check is
+at most $4k$-qubit local, the physical dimension is two, and a
+flag pair meets only its preceding and following gate checks.
+The propagation term count is $\Theta(nD)$ for fixed arity.
+No cone-dependent term is added to the Hamiltonian; cones occur
+only in the proof of the operator comparison.
+
+\begin{corollary}[Average one-site output stability]
+\label{cor:structural-output-reset}
+Let $B=n^{-1}\sum_{v=1}^nB_v$, where $0\le B_v\le I$ acts on
+one final output qubit. For an arbitrary physical state $\omega$,
+write $\widetilde\omega=V^\dagger\omega V$ and reset every flag
+to $\phi_\delta$, retaining its logical input marginal:
+\[
+ \omega_{\rm reset}
+ =V\left((\ket{\phi_\delta}\!\bra{\phi_\delta})^{\otimes nD}\otimes
+             \Tr_{\rm flags}\widetilde\omega\right)V^\dagger.
+\]
+Then
+\begin{equation}
+ \left|\Tr(B\omega)-\Tr(B\omega_{\rm reset})\right|
+ \le2\sqrt{\frac{s\rho_s}{n}\Tr(H_{\rm prop}\omega)}.
+ \label{eq:structural-output-reset}
+\end{equation}
+For normalized parent energy
+$\varepsilon=\Tr(H_{\rm prop}\omega)/m$, this is
+$2\sqrt{s\rho_s(m/n)\varepsilon}$; the factor $m/n$ must not be
+dropped.
+\end{corollary}
+\begin{proof}
+The transformed output test $V^\dagger B_vV$ can depend only on
+flags whose structural cones reach $v$. Each flag reaches at
+most $s$ output wires, so its incidence in the averaged tests is
+at most $s/n$.
+For a set $S$ of flags, let $P_S$ project them onto their
+reference product state. Its failure probability is at most
+$\sum_{f\in S}\Tr(F_f\widetilde\omega)$.
+Normalized projection changes trace distance by at most the
+square root of this probability. Comparing that projected
+state to the reset state, using contractivity under the reset
+channel, gives a total change at most twice the same square
+root. Average this estimate over output tests, use
+Cauchy--Schwarz and the flag-incidence bound, then apply
+\eqref{eq:structural-cone-comparison}.
+\end{proof}
+
+\begin{corollary}[Initialized arbitrary-gate cone comparison]
+\label{cor:initialized-structural-cone}
+Initialize any set $A$ of input qubits to a specified pure
+product state $\bigotimes_{i\in A}\ket{\chi_i}$, with one
+ABN initialization check per qubit, and leave the witness inputs
+unrestricted. Put $\Pi_i=I-\ket{\chi_i}\!\bra{\chi_i}$,
+$H_{\rm par}=H_{\rm prop}+H_{\rm init}$, and
+\[
+ c_\delta=\frac{4\delta^2}{1+3\delta^2},\qquad
+ K_s=\max\left\{\rho_s(1+8/c_\delta),\,2/c_\delta\right\}.
+\]
+Then
+\begin{equation}
+ \sum_fF_f+\sum_{i\in A}\Pi_i
+ \le K_sV^\dagger H_{\rm par}V.
+ \label{eq:initialized-structural-comparison}
+\end{equation}
+If $\omega_0$ is obtained by resetting the flags and these
+initialized inputs in the rotated frame, preserving the witness
+marginal, then for the averaged one-site output observable,
+\begin{equation}
+ |\Tr(B\omega)-\Tr(B\omega_0)|
+ \le2\sqrt{\frac{sK_s}{n}\Tr(H_{\rm par}\omega)}.
+ \label{eq:initialized-structural-output}
+\end{equation}
+The initial states may be nonstabilizer pure states. No Clifford
+assumption is used in these statements.
+\end{corollary}
+\begin{proof}
+The local initialization identity
+\eqref{eq:bell-init-compression} holds for arbitrary unitary
+gates. In a first-flag off-diagonal matrix element, the same
+future circuit occurs on the two sides and cancels exactly;
+only the two first-flag Paulis remain. Thus $h_i'=V^\dagger h_iV$
+acts on the first flag and its logical input, and
+$P_i h_i'P_i=c_\delta P_i\Pi_i$ when $P_i$ pins that flag to
+$\phi_\delta$.
+Lemma~\ref{lem:bell-local-transport} gives
+$\Pi_i\le(2/c_\delta)h_i'+(8/c_\delta)F_{(i,1)}$.
+Sum over inputs, use the fact that each first flag occurs at
+most once, and apply \eqref{eq:structural-cone-comparison}.
+This proves \eqref{eq:initialized-structural-comparison}.
+Every initialized input has the same structural forward cone
+as its first flag, so its incidence in the averaged output
+tests is at most $s/n$. The preceding local reset proof now
+applies to the full commuting family of flag and initialized
+input defects.
+\end{proof}
+
+For example, if all valid noisy parent ground states have output
+energy at least $b$ in a NO instance, then for every $\lambda>0$
+\[
+ \e(B+\lambda H_{\rm par})
+ \ge b-\frac{sK_s}{\lambda n}.
+\]
+This follows by minimizing
+$b+\lambda x-2\sqrt{sK_sx/n}$ over $x\ge0$.
+If a YES ground state has output energy at most $a<b$ and
+$\Delta=b-a$, choose $\lambda=2sK_s/(n\Delta)$.
+For the standard uniform-term normalization of the $m+n$
+parent and output terms, the promise gap is at least
+\[
+ \frac{n\Delta}
+ {2(m+n)\max\{1,2sK_s/\Delta\}}.
+\]
+The noisy-ground-state output promise is an additional
+fault-tolerance or verifier hypothesis; it is not supplied by
+the cone comparison.
+
+These corollaries supply local output comparisons for arbitrary
+unitary gates in the stated cone regime. They do not prove that
+a fault-tolerant universal family has bounded structural cones.
+A correction gadget can
+preserve the logical information while spreading it into many
+physical or syndrome registers, so bounded logical error weight
+does not establish the hypothesis $s=O(1)$.
+
+\paragraph{A code-distance constraint on the cone parameters.}
+Let a circuit exactly encode an unrestricted logical qubit into
+a quantum code of distance $d_{\rm code}$. The forward structural
+cone of a Pauli on that logical input contains at least
+$d_{\rm code}$ physical output qubits. To prove this, conjugate
+the input Pauli through the encoding circuit. Its support lies
+inside the structural cone and its compression to the code is
+a nontrivial logical Pauli. By the error-detection property,
+every operator supported on fewer than $d_{\rm code}$ physical
+qubits compresses to a scalar on the code, a contradiction.
+Fixed ancillary or garbage registers do not alter this argument.
+Likewise, the backward cone of a nontrivial logical observable
+through an exact decoder must meet at least $d_{\rm code}$
+physical code qubits. Thus a growing-distance encoding and
+decoding stage cannot be included in the present constant-cone
+hypotheses without an additional code-space argument.

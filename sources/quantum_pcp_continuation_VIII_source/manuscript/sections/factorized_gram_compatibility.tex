@@ -1,0 +1,217 @@
+% Authored by Agents operated from Codex. Independently audited by root and circuit.
+\section{A quantum Gram compatibility condition and its parameter cost}
+\label{sec:viii-factorized-gram-compatibility}
+
+The full-rank flat Gram theorem admits an exact extension to
+Grams that factor over communication ports. The result permits
+coherent quantum outputs and arbitrarily unequal local singular
+values. Its limitation is equally concrete: this factorization
+removes the distributed coupling of the remaining free registers.
+The actual BNZ compiler is not asserted to satisfy it.
+
+\subsection{Factorization over ports permits exact quantum repair}
+
+Let the virtual system at vertex $v$ be
+\[
+ \mathcal V_v=\mathcal F_v\otimes
+                        \bigotimes_{e\ni v}\mathcal P_{v,e}.
+\]
+The spaces $\mathcal F_v$ are free registers. The two port spaces
+on edge $e=uv$ have equal dimension $d_e$ and carry an ideal EPR
+projector $E_e=|\Phi_{d_e}\rangle\langle\Phi_{d_e}|$.
+Let $M_v:\mathcal V_v\to\mathcal H_v$ be injective, with Gram
+$G_v=M_v^\dagger M_v$ and polar isometry $U_v=M_vG_v^{-1/2}$.
+Assume the exact factorization
+\begin{equation}
+ G_v=G_{v,0}\otimes\bigotimes_{e\ni v}G_{v,e},
+                    \qquad G_{v,0},G_{v,e}>0.
+ \label{eq:viii-port-gram-factorization}
+\end{equation}
+Each physical vertex projector $h_v$ has kernel $\operatorname{ran}M_v$.
+Each physical edge projector $h_e$ has kernel
+\[
+ \operatorname{ran}\bigl((M_u\otimes M_v)
+                            (E_e\otimes I_{\rm other\ virtual})\bigr).
+\]
+This explicitly includes both endpoint vertex kernels. It is a
+hypothesis on the parent definition, not an inference from an
+arbitrary inverse-filter formula.
+
+In polar coordinates, the edge kernel is the span of
+\begin{equation}
+ |\xi_e\rangle\propto
+        (G_{u,e}^{1/2}\otimes G_{v,e}^{1/2})|\Phi_{d_e}\rangle
+ \label{eq:viii-filtered-edge-state}
+\end{equation}
+on its two ports, tensored with all other virtual registers.
+Indeed, the unused Gram factors are invertible and do not restrict
+the range. These edge pairs are disjoint even when their vertices
+overlap. Put
+\[
+ E=\bigotimes_e|\xi_e\rangle\langle\xi_e|\otimes I_{\mathcal F}.
+\]
+
+Let $0\le B_v\le I$ be a physical effect supported at vertex $v$,
+and let $\widetilde B_v=U_v^\dagger B_vU_v$. Choose positive weights
+with $\sum_vq_v=\sum_ep_e=1$, and define
+\[
+ B=\sum_vq_vB_v,\qquad K_V=\sum_vq_vh_v,\qquad
+ K_E=\sum_ep_eh_e,\qquad
+ \Lambda=\max_{e=uv}\frac{q_u+q_v}{p_e}.
+\]
+
+\begin{proposition}[All-state repair for factorized port Grams]
+\label{prop:viii-factorized-gram-repair}
+If
+\[
+ E\left(\sum_vq_v\widetilde B_v\right)E\succeq gE,
+\]
+then on the full physical Hilbert space,
+\[
+                  4B+6K_V+3\Lambda K_E\succeq gI.
+\]
+In particular, the uniform average of the three normalized groups
+satisfies
+\[
+            \frac{B+K_V+K_E}{3}
+                         \succeq\frac{g}{9\max\{2,\Lambda\}}I.
+\]
+No lower bound on the eigenvalues of the factors in
+\eqref{eq:viii-port-gram-factorization} is required.
+\end{proposition}
+\begin{proof}
+First work in the exact vertex kernels. Reset every disjoint port
+pair to $|\xi_e\rangle$, discarding its previous state. The resulting
+state lies in $E$. A vertex output only depends on its incident
+port resets. If $F_v$ denotes the product of their rank-one
+projectors, their total failure probability is at most the sum of
+the incident edge energies.
+
+For a positive effect $W\le I$ and a reset onto a fixed pure
+subsystem with success projector $F$, one has
+\[
+           \operatorname{Tr}(W\,\mathcal R(\rho))
+                 \le2\operatorname{Tr}(W\rho)
+                            +3\operatorname{Tr}((I-F)\rho).
+\]
+To verify this, the reset removes cross terms between the pure
+subsystem and its orthogonal complement. Its bad part contributes
+at most the failure probability. The good part is bounded using
+$\|W^{1/2}F\psi\|^2\le2\|W^{1/2}\psi\|^2
++2\|(I-F)\psi\|^2$, followed by linearity for mixed states.
+Applying the estimate to each output, weighting and summing yields
+\[
+                  2B+3\Lambda K_E\succeq gI
+\]
+inside the exact vertex kernels.
+
+For an arbitrary physical state, reset each vertex into its own
+kernel by retaining its good block and replacing the bad block by
+any fixed state in that kernel. Since every incident edge kernel
+is contained in the vertex kernel, its edge projector is identity
+on the bad vertex block. These resets therefore do not increase
+edge energy. The same output estimate gives
+$B_{\rm repaired}\le2B+3K_V$. Applying the preceding virtual
+inequality to the repaired state proves the stated full-space
+bound. Taking the largest of its three coefficients proves the
+normalized version.
+\end{proof}
+
+\paragraph{Why this does not supply the computational premise.}
+On $E$, every port pair is a fixed pure state. The compression of
+$\widetilde B_v$ therefore acts only on $\mathcal F_v$; call it
+$b_v$. Different $b_v$ act on different free registers. Consequently
+the largest possible value of $g$ is exactly
+\[
+                     g=\sum_vq_v\lambda_{\min}(b_v).
+\]
+The remaining promise is a sum of independent one-vertex
+minimizations. Entanglement between the free registers does not
+change this minimum. Thus exact port factorization gives an
+all-state quantum repair theorem, but it also removes the
+distributed quantum consistency problem needed by the intended
+application. An actual energetic BNZ proof must control
+nonfactorizing Grams, or use a different mechanism.
+
+\subsection{A product comparison can deteriorate at small injectivity}
+
+\begin{lemma}[Isotropic Gram comparison cost]
+\label{lem:viii-isotropic-product-comparison}
+Let $d\ge2$, $0<t\le1$, and $0<\kappa\le1$. On two $d$-dimensional
+port spaces define
+\[
+ G=t^2I+(1-t^2)\kappa|\Phi_d\rangle\langle\Phi_d|,
+                \qquad\rho=G/\operatorname{Tr}G.
+\]
+If positive density matrices $R_1,R_2$ and constants $0<a\le b$
+satisfy $a(R_1\otimes R_2)\preceq\rho\preceq b(R_1\otimes R_2)$,
+then
+\[
+ \frac ba\ge
+       \frac{t^2+(1-t^2)\kappa}{(d+1)t^2}
+       =\frac{1+\kappa(t^{-2}-1)}{d+1}.
+\]
+\end{lemma}
+\begin{proof}
+Put $Z=\operatorname{Tr}G$ and
+$z=\langle\Phi_d|R_1\otimes R_2|\Phi_d\rangle$.
+The identity $z=\operatorname{Tr}(R_1^{\mathsf T}R_2)/d$
+gives $z\le1/d$. The upper comparison on $|\Phi_d\rangle$ gives
+\[
+ b\ge\frac{d[t^2+(1-t^2)\kappa]}{Z}.
+\]
+Taking the trace of the lower comparison on its orthogonal
+complement gives
+\[
+ a(1-z)\le\frac{(d^2-1)t^2}{Z},\qquad
+ a\le\frac{d(d+1)t^2}{Z}.
+\]
+Dividing proves the claim.
+\end{proof}
+
+For a grouped injectivity coefficient of the BNZ form
+$t^2=\delta_v^2/(4^{s_v}-1)$, this example gives the cost
+\[
+ \frac ba\ge\frac{1+
+          \kappa[(4^{s_v}-1)/\delta_v^2-1]}{d+1}.
+\]
+The ideal-contraction factor $\kappa$ must be retained. For
+example, if $\kappa=4^{-s_v}$, the displayed expression becomes
+\[
+              \frac{(1-4^{-s_v})(1+\delta_v^{-2})}{d+1};
+\]
+the powers of four cancel. This is an example of an obstruction
+to inferring uniform product comparison from small injectivity,
+not an assertion that every BNZ vertex has this exact isotropic
+Gram. The very small positive injectivity parameters used in
+its combinatorial analysis do not by themselves establish
+the factorization or comparison assumptions above.
+
+\subsection{Bare readout and relative quantum rejection are different}
+
+For an isometry $J$, an ideal projector $P$, and a readout effect
+$B$ commuting with $P$, suppose $J^\dagger BJ=\beta I$.
+Put $A=J^\dagger PJ$, $C=J^\dagger PBJ$, and
+$Q=P+t(I-P)$. The exact Gram and output numerator are
+\[
+ G=J^\dagger Q^2J=t^2I+(1-t^2)A,\qquad
+ N=J^\dagger QBQJ=t^2\beta I+(1-t^2)C.
+\]
+If the genuinely quantum operator inequality $C\succeq gA$
+holds on all open-port vectors, then
+\[
+           G^{-1/2}NG^{-1/2}\succeq\min\{g,\beta\}I.
+\]
+This follows by comparing the two positive summands separately;
+no diagonalization of $A$ and $C$ is assumed. In contrast, bare
+$\beta>0$ alone gives only the floor $\beta t^2I$, since $G\preceq I$.
+For an ideal-accepting vector with $Cx=0$ and
+$\langle x,Ax\rangle>0$, its generalized output quotient is
+\[
+       \frac{t^2\beta\|x\|^2}
+       {t^2\|x\|^2+(1-t^2)\langle x,Ax\rangle},
+\]
+which tends to zero with $t$. Therefore a constant bare
+terminal-Choi rejection probability cannot be substituted for
+an all-state computational rejection comparison. The missing
+global compatibility in the actual compiler remains unresolved.

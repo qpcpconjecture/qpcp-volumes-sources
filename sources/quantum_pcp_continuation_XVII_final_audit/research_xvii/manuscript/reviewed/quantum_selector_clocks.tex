@@ -1,0 +1,187 @@
+% Credit: Agents operated from Codex.
+% Candidate and controls frozen in ANALYTIC_FREEZE_02.md before evaluation.
+\section{A coherent layer selector with independent clocks}
+\label{sec:xvii-proof-selector}
+
+A different encoding can coherently choose which commuting layer's
+classical proof is present.  A shared selector has a branch-coherence
+term containing the complete change of basis and proof.  The following
+candidate distributes that change over independent clocks.  Its local
+operators are explicit.  The resulting limitation concerns this history
+architecture and endpoint-gated tests, not arbitrary quantum proofs.
+
+\subsection{An explicit local quantum candidate}
+
+Use $N$ clock qubits, $N$ data qubits, and a parity-proof qubit $P$.
+Let $U_s=\prod_i H_i^{s_i}$, where $H_i$ is the one-qubit Hadamard,
+and let $V$ coherently copy the data parity into $P$.  Consider
+\begin{equation}
+ J\psi=2^{-N/2}\sum_{s\in\{0,1\}^N}|s\rangle_C
+             V(U_s\psi\otimes|0\rangle_P).
+ \label{eq:xvii-proof-hypercube-image}
+\end{equation}
+The proof is correlated with parities in different quantum bases in
+different clock branches.  It is not the fixed computational-feature
+copy from Section~\ref{sec:xvii-proof-linear-features}.
+
+Conjugating independent clock pins gives commuting three-qubit
+projectors
+\begin{equation}
+ h_i=\frac12\left[I-X_{C_i}
+           \frac{Z_{D_i}+X_{D_i}X_P}{\sqrt2}\right],
+ \qquad K=\frac1N\sum_i h_i.
+ \label{eq:xvii-proof-hypercube-parent}
+\end{equation}
+Each annihilates $J$.  This parent also admits arbitrary initial proof
+states and is not claimed to enforce exactly $\operatorname{im}J$.
+The limitation below allows any additional local positive checks
+annihilating that image.
+
+Reading the proof at every clock configuration with
+$B=(I-Z_P)/2$ gives the exact honest compression
+\begin{equation}
+ J^\dagger BJ=
+ \frac12\left[I-\left(\frac{Z+X}{2}\right)^{\otimes N}\right].
+ \label{eq:xvii-proof-mixed-basis-readout}
+\end{equation}
+Its minimum eigenvalue is $(1-2^{-N/2})/2$.
+For $N=2$, the intended two-layer source
+\[
+ H_{\rm src}=\frac12\left(\frac{I-Z_1Z_2}{2}
+                              +\frac{I-X_1X_2}{2}\right)
+\]
+has the Bell state at energy zero, while its encoded Bell state has
+readout energy $1/4$.  Mixed basis choices introduce tests that are
+not implied by the two globally consistent layers.
+
+Restricting the readout to $0^N$ and $1^N$ avoids these mixed tests,
+but those branches together have probability $2^{1-N}$ in
+\eqref{eq:xvii-proof-hypercube-image}.  The desired source tests
+therefore have exponentially small honest weight.  More generally,
+for any product clock distribution the endpoint probabilities $a,b$
+satisfy
+\[
+ \min(a,b)\le\sqrt{ab}
+   =\prod_i\sqrt{p_i(1-p_i)}\le2^{-N}.
+\]
+Correlated clocks can avoid this probability dilution.  They do not
+avoid the following full-energy interpolation argument.
+
+\begin{theorem}[Endpoint interpolation for any local history parent]
+\label{thm:xvii-proof-clock-interpolation}
+Let
+\[
+ J_a\psi=\sum_{s\in\{0,1\}^N}a_s|s\rangle V_s\psi,
+ \qquad \sum_s|a_s|^2=1,
+\]
+where each $V_s$ is an isometry into any additional data and quantum
+proof registers.  Let
+$K=\sum_t w_t k_t$, where $w_t\ge0$, $\sum_tw_t=1$,
+$0\preceq k_t\preceq I$, and $KJ_a=0$.  Term $k_t$ touches at most
+$q_t$ clock qubits; its other support is unrestricted.
+
+Let $B$ be a positive contraction supported only in the two endpoint
+clock sectors.  Suppose normalized source states $\psi_0,\psi_1$
+satisfy
+\[
+ B(|0^N\rangle V_0\psi_0)=0,
+ \qquad B(|1^N\rangle V_1\psi_1)=0.
+\]
+Then there is a normalized physical state $\phi$ for which
+\begin{equation}
+ \langle\phi|B|\phi\rangle=0,
+ \qquad
+ \langle\phi|K|\phi\rangle
+ \le\frac{\sum_t w_tq_t^2}{N^2}.
+ \label{eq:xvii-proof-clock-trial}
+\end{equation}
+In particular, a $q$-local parent has an upper bound $q^2/N^2$.
+\end{theorem}
+
+\begin{proof}
+Choose the relative phase so that
+$r=\operatorname{Re}\langle\psi_0|\psi_1\rangle\ge0$, and define
+\[
+ Q=\frac1N\sum_i|1\rangle\langle1|_{C_i},\qquad
+ \Phi=(I-Q)J_a\psi_0+QJ_a\psi_1.
+\]
+In clock sector $s$, the source vector is
+$(1-|s|/N)\psi_0+(|s|/N)\psi_1$.  Its squared norm is at least
+$(1+r)/2\ge1/2$, so $\|\Phi\|^2\ge1/2$.  At the two endpoints it
+is respectively the accepted vector $\psi_0$ or $\psi_1$, proving
+$B\Phi=0$.
+
+Positivity makes $\sqrt{k_t}$ annihilate every honest history.  Hence
+\[
+ \sqrt{k_t}\Phi
+   =[\sqrt{k_t},Q]J_a(\psi_1-\psi_0).
+\]
+Only the $q_t$ clock positions touched by $k_t$ enter this commutator.
+Their contribution to $Q$ has spectral diameter $q_t/N$.
+Centering that operator and $\sqrt{k_t}$ gives
+\[
+ \|[\sqrt{k_t},Q]\|\le\frac{q_t}{2N}.
+\]
+Since $\|\psi_1-\psi_0\|^2\le2$ and $\|\Phi\|^2\ge1/2$,
+the normalized state $\phi=\Phi/\|\Phi\|$ has $k_t$ expectation at
+most $q_t^2/N^2$.  Average with the normalized weights.
+\end{proof}
+
+\paragraph{A bound for every decoder on a source NO instance.}
+Suppose the two separately satisfiable source layers have
+$E_0(H_{\rm src})\ge a>0$.  For
+$H_{\rm target}=\lambda K+(1-\lambda)B$, the theorem gives
+$E_0(H_{\rm target})\le\lambda q^2/N^2$.  Any CPTP channel,
+regardless of its action off the honest image, has
+$\mathcal D^*(H_{\rm src})\succeq aI$.  Thus an all-state comparison
+\begin{equation}
+ H_{\rm target}\succeq c\,\mathcal D^*(H_{\rm src})
+ \quad\Longrightarrow\quad
+ c\le\frac{\lambda q^2}{aN^2}.
+ \label{eq:xvii-proof-clock-any-decoder}
+\end{equation}
+This is a NO-energy bound, not merely a small gap above a valid
+history.  An explicit constant-gap source pair is
+$(I-Z)/2$ and $(I-X)/2$, whose average has minimum
+$(2-\sqrt2)/4$.  Odd-length global $Z$ and $X$ parities give the
+same two-generator example.  Each layer separately has an accepting
+state.
+
+The endpoint-support hypothesis may be weakened to require only that
+$B$ annihilate every unused honest branch vector
+$|s\rangle V_s\psi$ for $s\notin\{0^N,1^N\}$, in addition to the
+two stated accepted endpoint vectors.  The same proof then gives
+$B\Phi=0$.  In particular, this version can include a flag readout
+with exact branchwise endpoint semantics even when its action on
+arbitrary states is not confined to the endpoint clock sectors.
+
+The theorem even grants the endpoint readout as an ideal global
+effect.  A local readout implementation whose checks act throughout
+the clock graph and are not endpoint-gated is outside its scope.
+Changing the encoding so that the two layers are not separated by
+many independently changeable clock coordinates is also outside its
+scope.  Adding local zero-energy history checks or changing the
+endpoint clock weights alone is covered.
+
+\paragraph{Controls and the local-selector boundary.}
+For the uniform hypercube with an unaffected source register, the
+displayed interpolation state has exact parent energy
+\[
+ \frac{1-r}{N^2\bigl(1+r+(1-r)/N\bigr)}.
+\]
+For orthogonal endpoint witnesses this is $1/[N(N+1)]$.
+Matrix controls at $N=1,2,3,4,6,8$ agree with these values and give
+zero endpoint readout energy.  At $N=1$ the bound is constant, as it
+must be for an ordinary local two-branch selector.  With the source
+pair $(I-Z)/2,(I-X)/2$, the one-clock target has minimum
+$0.0380602337443567$.
+
+The explicit mixed-frame candidate
+\eqref{eq:xvii-proof-hypercube-parent}--\eqref{eq:xvii-proof-mixed-basis-readout}
+was checked for $N=1,2,3,4$.  Its projectors commute and annihilate
+the stated image to numerical precision.  For the two-qubit Bell YES
+source, the complete candidate $(K+B)/2$ has minimum
+$0.0495155660487902>0$; its encoded Bell state has energy $1/8$.
+These controls verify the specified operators and expose both
+normalization and completeness costs.  They do not establish a
+general impossibility of correlated quantum proofs.

@@ -1,0 +1,573 @@
+\chapterx{Temporary quantum data}{Two ways to acquire and release initialized work}
+
+\pin{C863, C870} Consider a block of gates using an initialized qubit
+whose last use lies inside that block. A local register can supply the
+qubit if the computation has a certified return on every external
+input. There are two distinct ways to handle displacement. One keeps
+the temporary registers fixed and permutes the right to use them.
+The other exchanges temporary data along with the external array. A
+comparison of the two requires counting address alternatives even
+when just one can occur in a legal configuration.
+
+\subsection{A certificate for the whole external space}
+
+Use the same physical source and scalar guard as \pin{C860}. Keep the
+entire amplified gate sequence, all $tw$ root positions and all original
+initialization tests. Choose disjoint sets $A(v)$ of initialized-zero
+names excluding measured and witness names, with $A(\mathrm{root})$
+empty. A name in $A(v)$ occurs in $v$ and nowhere outside it. Let
+$E(v)$ be the names occurring in $v$ after removing all $A$ sets at
+or below $v$. Require, on the subspace with every removed name set
+to zero,
+\[
+ U_v\left(\ket{\psi}_{E(v)}
+             \bigotimes_{u\preceq v}\ket{0}_{A(u)}\right)
+ = V_v\ket{\psi}_{E(v)}
+             \bigotimes_{u\preceq v}\ket{b(u)}_{A(u)} .
+\]
+Here $u\preceq v$ means $u$ is in the subtree rooted at $v$, $U_v$ is
+the actual chronological unitary, $b(u)$ are fixed binary strings
+common to all uses of the certificate, and the formula is for all
+$\psi$, including external references. The induced $V_v$ is unitary
+by preservation of inner products in equal dimensions. This assumption
+is stronger than knowing the return on a chosen initial trial.
+
+The union of the children's $E(u)$ is exactly $E(v)\cup A(v)$. Each such
+name occurs in some child, and a name assigned inside one child cannot
+occur in another. Thus one may compose the child unitaries in order
+on $E(v)\cup A(v)$, removing each returned factor once it is unused.
+With $A(v)$ initialized this realizes $V_v$ and the fixed $b(v)$.
+This recursive description is for the proof. At leaves the actual
+gates remain in the printed list.
+
+\notehead{Two public checks}
+A sufficient rule assigns an initialized unmeasured nonwitness name
+occurring once to its gate leaf if the gate is a one-name $Z$ or $X$.
+The respective returned bits are zero and one. All other sets may be
+empty. This literal rule implies the certificate at every ancestor.
+More generally use a polynomially verified certificate. For instance
+choose disjoint blocks with at most $\lfloor\log_2 n\rfloor$ names and
+test proposed assignments to their roots. Compute columns with
+the assigned inputs zero, find a candidate output string from a
+nonzero entry and check support only on that string. This suffices by
+unitarity. The matrices have dimension at most $n$. The fixed
+algebraic catalogue generates a fixed number field. Clearing one
+fixed common denominator for each gate and using the coefficient
+norms of the resulting integer maps gives polynomial bit length.
+Exact zero testing is polynomial. Uncertified proposals use empty
+sets. Apply the original width guard to the original pruned input,
+before changing the roles of its names.
+
+\subsection{A profile allowing new names at a child}
+
+Use $N(v)=\max(1,|E(v)|+|A(v)|)$, including leaves. At an internal
+node put
+\begin{align*}
+ n_*(v)&=\max\big(N(v),\max_{u\ {\rm child}}N(u)\big),\\
+ D^{\rm ext}_v&=\operatorname{evenceil}\max(1,\max_{u\ {\rm child}}|E(u)|),\\
+ D_v&=\operatorname{evenceil}\big(D^{\rm ext}_v+\max_{u\ {\rm child}}|A(u)|\big),\\
+ \theta_v&=\min(1,r n_*(v)/\delta_i),\qquad
+ l=1+\sum_{i<m}[\theta]_i,\qquad \tau'=1/(L^2l),\quad u'=t\tau'.
+\end{align*}
+At leaves use $n_*=N$ for counting. Let $U_i=\sum_{|v|=i}n_*(v)$.
+By the union identity $N(v)\le\sum_{u\ {\rm child}}N(u)$, including
+the floor one. The maximum over children also satisfies that bound.
+Consequently
+\[
+ U_i\le U_{i+1}\le3L,\qquad
+ U_i/(3L)\le\alpha_i=[\theta]_i\le rU_i/L,\qquad
+ \alpha_i\le3rl/(m-i).
+\]
+In particular $l\ge2$, $l=O(h)$ and
+$Ll=\Theta(L+\sum_{|v|<m}N(v))$, using $N(v)\le n_*(v)\le
+N(v)+\sum_{u\ {\rm child}}N(u)$. The widths fit the supplier range
+since $D_v\le2w+2$, $w\le2Fw_0$, $w_0\le3G_0+1$ and $N_{\rm sup}=256n$.
+Keep the measured $\Lambda$ covering every required width. Directly
+\[
+ n_*(v)/r\le D_v\le4n_*(v),\qquad
+ \delta_i\theta_v/r^2\le D_v\le12\delta_i\theta_v .
+\]
+
+Unlike the name lists in \pin{C860}, $D_v$ may increase on descent.
+Smooth the profile in both directions, ignoring absent entries,
+\[
+ c_v=\max(\theta_v,1/x,\max_{u\ {\rm internal\ child}}c_u/r^2),
+ \qquad z_v=\max(c_v,z_{\rm parent}/r^2).
+\]
+Use the same $\Theta_v,b_v,\beta_v,K_v$ formulas of \pin{C860} with
+these inputs. The scalar $b_v$ is unrelated to the return string
+$b(v)$. Bounding the child maximum by the sum gives
+\[
+ [c]_i\le\alpha_i+1/x+[c]_{i+1}/r,\qquad
+ [z]_i\le[c]_i+[z]_{i-1}/r^2.
+\]
+Thus $\sum_i[z]_i\le l/((1-1/r)(1-1/r^2))\le2l$. The adjacent $z$
+ratios lie in $[r^{-2},r^2]$, so the running maximum grows by at most
+$dr^3$ per step, including the terminal. Across an edge $z_vg^i$
+changes by a factor at most $d^2$ either way.
+
+\notehead{Scalar payment}
+The fixed-supply calculation of \pin{C860} therefore applies to the
+bare words. An observation $j$ levels later charges a leaf moment
+with $(A+1)d^{-j}$, hence $g^j/d^j=r^{-j}$ times its particular
+block weight. Keep the individual $K_v/l$ on every rank above
+$T=A^{3000}$. For bounded supplies $[K]_a\le3l$. Restoration and
+exposure use only $z\le1$, giving the same $x^{3000}\mathrm{Bad}$
+and $C^{190}x^{32}(2^{32})^{2i+2}g^{i+1}$ bounds. The early ball
+estimate uses $\Theta_v M_{S'}^{1024}\le A z_v/H^2$. After $a+10$
+the price comparison on the ball uses $z$, losing at most $d^{20}$
+with multiplicity $(2d)^{11}$. These fit $C^{100}$, so the same
+Young estimate gives floor $C^{-1000}u'$. The printed marginal
+payment still has $[K]_a/l\le3$, giving
+\[
+ \E_\mu P\le C^{-50000}u',\quad
+ \sum W_\alpha p_\alpha\le\eta^2u',\quad
+ \sum W_\alpha\le m^{5000}u',\quad q\le m^{5000}t.
+\]
+No register allocation or permutation is used to define these pressures.
+
+\notehead{Paying the early discontinuity}
+Except at $i_0=a+10$ to $i_0+1$ the unsmoothed prices $b_v$ grow
+by at least $dr/r^2=g>2$ per step. At that break growth is at least
+$g/H^{1026}$. Hence $\beta_v=b_v$ through $i_0$, and afterwards
+$\beta_v/b_v\le1+H^{1026}g^{-(i-i_0)}$. Summing over actual switches,
+\[
+ \sum_{S'}\beta_v D_v^2
+ =t\sum_{i<m}\left[\frac{\beta_v}{b_v}
+            \frac{D_v^2}{\delta_i^2\Theta_v}\right]_i=O(tl).
+\]
+Indeed the mean costs at most $144H^{1026}\alpha_i$ through $i_0$,
+then at most $144(1+H^{1026}g^{-(i-i_0)})\alpha_i$. The extra parts
+through $m/2$ total $O(H^{1026}(i_0+2)l/m)=O(l)$, and the rest
+decay exponentially. The same sum with $D_v$ instead of its square
+uses $\theta_v/z_v\le1$ and $12/\delta_i$ in place of $144\alpha_i$.
+Splitting again at $m/2$ leaves a bounded geometric sum. Thus
+$\sum_{S'}\beta_vD_v=O(t)$ and $\sum_{S'}\beta_v=O(t)$.
+
+\subsection{The two physical rules}
+
+All levels are mobile. Use the direct \pin{C369, C450} guards, including
+the whole prefix, roles, assignments, orientations and eligibility
+equations. Each output $j$ of a call $J$ for child $u$ has an external
+array and reserve of $D^{\rm ext}_v$ each. The actual $E(u)$ positions
+are in the fixed name order. Both constructions also have $s$ registers
+of $|A(u)|$ qubits at this call. We specify which register belongs
+to a job, how it enters the first physical start, and what is exchanged.
+
+\notehead{Stationary registers \pin{C863}}
+Print $s^2$ bits $\pi_J(j,h)$ and one-hot sum equations for all rows
+and columns, even for $A(u)=\varnothing$. A legal assignment is a
+permutation on all $s$ indices, vacancies included. The temporary
+positions belonging to $j$ are in register $\pi_J(j)$.
+\begin{enumerate}
+\item On $j<k$ entry print one narrow comparison per ordered pair
+$h_0\ne h$ with old images $\pi_J(j)=h_0,\pi_J(k)=h$. Transpose the
+images, specifying the four changed entries on both slices. At $j=k$
+use a single narrow comparison with no permutation selection or change.
+Keep the ordinary ratio $r_e^2 q(k)\xi/\lambda_{\rm old}$. The
+permutation indices do not enter the ordinal. All these narrow steps
+are work identities.
+\item When $j<k$, the first stage exchanges the full external arrays
+at $j,k$. The last stage, the only one if $j=k$, exchanges $E(u)$ at
+the owner with $j$, filling the remaining positions from $j$'s reserve.
+On side one apply $X$ to the bits of $b(u)$ equal to one in the current
+temporary register of $j$. These factors commute. Owner-local positions
+in $A(v)$ are selected by that owner's incoming permutation.
+\item Pad each stage by identities up to $D_v$ before the supplier's
+own padding. Split each individual $y_0$ data comparison needing a
+temporary register into $s$ occurrences guarded by one actual
+permutation bit, each with the explicit data position and full
+original price. A swap needs at most one owner-local position. Each
+$X$ uses only the output register. Keep ordinary instructions,
+identity factors, $y_2$, pins and implications unsplit. At a gate leaf
+use the original gate with $s$ alternatives if it needs $A(u)$,
+since one image identifies all its temporary bits. Otherwise use
+the ordinary single gate per selector.
+\item At $z_0$ of the first stage reject a one on each bit in the
+temporary register now assigned to $j$, using all $s$ guarded choices.
+Charge each rejection the actual first-stage multiplier. This is a
+retained data test, distinct from the old control singles.
+\end{enumerate}
+There are no further permutation changes on flips, joins, idle
+attachments or gates. The eligibility counts and idle law are unchanged.
+
+\notehead{Direct displacement \pin{C870}}
+Give each output its own fixed temporary array. Omit all permutation
+bits, permutation tests and split alternatives. For $j<k$ exchange
+the two temporary arrays together with the two external arrays at
+the first stage, leaving reserves untouched. The last stage has the
+same external exchange and side-one $X$ operations, now using fixed
+positions. Both stages fit $D_v$. At $j=k$ use just the latter stage.
+The actual leaf gate reads the fixed external and temporary positions.
+At the first $z_0$ test each bit of \emph{$k$'s temporary array} for
+zero, on both sides and also for $j=k$, at the first-stage multiplier.
+At this slice $j$ may still contain a displaced resident. Testing $j$
+when $j<k$ would charge that resident's genuine work.
+
+\subsection{Displacement with work already delegated}
+
+On passing old labels a call has one assigning input per live position.
+For \pin{C863} the permutation gives one image and enables exactly one
+alternative for each split comparison. At fixed permutation the internal
+operator is exactly the corresponding \pin{C449} transfer. This statement
+is needed on the legal span only. Even on a malformed permutation each
+individual printed term is a positive contraction.
+
+At entry the down owner addresses the external names through its
+own $E(v)$ and $A(v)$ positions. For $j<k$ carry the incumbent's
+assignment and current role to $k$, changing the owner end of its
+possible outgoing assignment at its actual $f$. Keep $f$ and every
+deeper address. The completed external permutation is
+$(P,J_0,K_0)\mapsto(K_0,P,J_0)$ with padding from $j$'s reserve.
+A delegated name stays at its deeper position. Its unused earlier
+location is a hole whose value can be permuted freely. In the stationary
+rule the incumbent retains $h_0$ at its new slot $k$ and the incoming
+job gets $h$ at $j$. In the direct rule the still-local temporary
+positions and holes go from $j$ to $k$. The old vacancy at $k$ supplies
+the new register in both cases. At $j=k$ use the existing unused
+register directly. The narrow step itself changes no data.
+
+The inverse uses the current resident, role and $f$, reverses the
+permutation of images when present, and undoes the exchanges and
+cleanup $X$ factors in reverse order. The stationary version pairs
+the whole set of permutations bijectively at each bare insertion.
+A permutation limited to occupied slots would have changed its
+domain when a vacancy was filled.
+
+Both $j,k$ are up, so neither can own an active lower arm. Only one
+arm is active per call. Another simultaneous path using a different
+down output as owner has a distinct local array or distinct image.
+The same holds at the incoming end. The active paths including
+the temporary bits are disjoint. The completion $Q$ is the full
+permutation and indicated $X$ factors before activation, $VU_b^*$ at
+$y_0$, and identity afterwards, composing with the remaining stage
+where applicable. It is unitary even on arbitrary programs and
+entangled data. Other incident moves keep the same completed-position
+identities as in \pin{C860}. At a down terminal only the actual
+gate acts. These checks prove reduction by the old legal span before
+verification, with the new pins treated as data terms.
+
+\notehead{A common trial}
+Use the canonical word law, fair orientations, the actual mobile arm
+law and, for \pin{C863}, independent uniform complete permutations.
+Their amplitudes cancel under the bijection. Insert zeros on entry
+to each assigned block, retain its temporary work while live, and on
+completion use $V_u$ and omit the fixed returned string. At a child's
+final wait its returned bits are still there. Set unused positions
+and the original assigned spectators to zero in the completed frame,
+then apply inverse completion and the compatible bank templates.
+In particular, on side one the $X$ factors undo $b(u)$ and the inverse
+displacement restores the tested array to zero at the first start.
+Every new pin passes. All other movement, initialization and control
+checks vanish. The measured root distribution agrees with the
+original amplified one. Only the early and final charges remain, at
+most $\eta^2u'$ on YES and $2u'$ on every input.
+
+\subsection{Acquisition from an arbitrary dirty vacancy}
+
+A competitor need not have zero in any unused array. Use the
+following resolution of the completed symbols. Start each job with
+arbitrary witness and initialized external root positions. Through
+its prefix apply the effective unitaries of completed children and
+append zeros on descending into a live child. At the leaf use the
+true gate through the indicated wait. Place all these named positions
+where they currently reside. This defines an isometry. Use its range
+projection for the pass symbol and the full complement for failure.
+The permanently unused original positions of allocated names may be
+ignored throughout, as in \pin{C863}, or held in the zero projection
+throughout, as in \pin{C870}. In the latter convention exclude those
+positions from the inactive coordinates. All other holes, unused
+registers and banks carry identity. The initial pin sum dominates
+the complement in either convention. Disjoint named positions make
+the job projections commute even on entangled inputs.
+
+Write $\pi$ for the full permutation assignment, a singleton index in
+the direct version. Use the joint projections $\Pi_{\omega,\pi,c}$ and
+\[
+ F_{\omega,\pi,o,c}=\|\Pi_{\omega,\pi,c}Q\psi_{\omega,\pi,o}\|,\qquad
+ Y_{\omega,c}^2=\sum_{\pi,o}F_{\omega,\pi,o,c}^2 .
+\]
+At fixed $\omega,\pi$, the projections after completion do not depend
+on the arm coordinate. Thus the local $2^{40}$ idle and start estimate
+and the $2^{55}$ flip estimate in \pin{C860} still hold, and sum over
+$\pi$. This norm construction makes no distribution assumption about
+the competitor's assignments.
+
+\begin{lemma}[First-start pin]
+On paired pre-idle and post-first-start slices, identify the physical
+work coordinates by the narrow identity move. Let $x,y$ be their
+vectors, $\rho=r_e\sqrt{q(k)\xi/\lambda_{\rm old}}$, and $P_0$ the
+zero projection of the acquired temporary array in these physical
+coordinates. For the two symbol resolutions $L_0,L_1$, with components
+$Q_i^*\Pi_{i,c}Q_i$, one has
+\[
+ \|L_1y-\rho L_0x\|^2\le
+ 2\|y-\rho x\|^2+8\|(\Id-P_0)y\|^2 .
+\]
+\end{lemma}
+\begin{proof}
+Each resolution is isometric. The acquired array is the old vacant
+image $h$ or the fixed array of $k$. The pre projection ignores it.
+On its zero slice, completion at the post start gives the required
+zero at the earlier side, or the certified $b(u)$ on the later side.
+The latter equality uses the certificate on every external vector,
+since the earlier word already includes the completed child there.
+The incumbent projection is carried to the same logical positions.
+In these common coordinates the post pass range lies in the required
+local sector, hence its complement also preserves that sector. This
+gives $(L_1-L_0)P_0=0$ on the full joint resolution with references.
+The difference is bounded by
+$\|y-\rho x\|+2\|(\Id-P_0)y\|$ by inserting $L_0y$. Squaring proves
+the result.
+\end{proof}
+
+The second error is on the \emph{post} slice. Each bit rejection has
+multiplier at least $\beta_v M_e^{-64}$. The arm at this first start
+determines the owner, side, $j,k$, current incumbent, role, $f$, old
+permutation and count changes. Therefore each post fragment has just
+one inverse selector. The first error costs the actual paired energy
+times at most $1+\rho^2\le4$ divided by the multiplier. A dirty pre
+vacancy pays through one or both errors.
+
+Apply reverse triangle to the resolved component norms, then the
+restricted edge estimate in \pin{C860} using $q(k)\xi\ge1/(72M_e^2)$.
+One may use $2^{58}$ in place of $2^{52}$ with the post pin charge
+added to the motion energy. After multiplication by $b_vM_e^{-1024}$
+the edge and pin fragments are disjoint. At most $4(1+N(S'))^2$
+uses of a given call error are paid by $M_e^{-958}$. The clamp uses
+the down owner and up $j,k$ or the down terminal. Its permutation
+bijection is independent of orientation. Summing over it and using
+$b_v\le(dr^3)^2\beta_{\rm producer}$ changes the movement estimate
+to at most $2^{85}(2d)^3(dr^3)^2 E$. These counts depend on the
+actual live load. The number of printed register alternatives does
+not enter this inequality.
+
+The scalar array preserves the actual bare marginal and hence $P$.
+At $W_r$ the initialized pass compression still has acceptance at
+most $C^{-100000}$ on NO. The root split and the scalar lemma give
+\[
+ C^{-1000}u'\le E_{\rm scalar}(Y)\le C^{100}E+2C^{-100000}u' .
+\]
+Both physical rules have legal NO floor $\eta u'$, with unrestricted
+spares, programs and references.
+
+
+\subsection{Pricing the address and the displacement}
+
+\begin{theorem}[Actual costs of the two rules]
+Use the certified sets and let $J_{\rm read}$ be $(s-1)$ times the
+original price of the $y_0$ data occurrences split in \pin{C863},
+including their stage multipliers and counting each original occurrence
+once. The one-graph orders and the final divisors are as follows.
+\[
+\begin{array}{c|c|c}
+ & \text{one-graph mass} & Q=W/(P_3 u')\\ \hline
+ \text{stationary registers}&\Theta(t(l+s^2)+J_{\rm read})
+    &\Theta(L^2l(l+s^2+J_{\rm read}/t))\\
+ \text{direct displacement}&\Theta(tl)&\Theta((Ll)^2)
+\end{array}
+\]
+Here $J_{\rm read}=O(\Lambda stl)$. Both graphs have whole-space NO
+floor $\eta u'$, and the final weighted lists have normalized NO floor
+$\eta/(2Q)$, common YES trial cost at most $\eta 2^{-n}/(64Q)$ and
+all-input minimum at most $5/Q$. Each uses arity at most $2048$ and
+$O(P_3tLm^2)$ sites and rows.
+\end{theorem}
+
+\begin{proof}
+Start from the \pin{C860} switch formulas with $M=q_h=1$, leaving
+$e$ equal to one at the top and $ds$ below. Use $2ers^2$ stages, each
+at the actual $D_v$, and replace $2D_vrs$ by
+\[
+ 2D_v^{\rm ext}rs+s\sum_{u\ {\rm child}}|A(u)|
+       +\begin{cases}rs^2&\text{stationary registers},\\
+                      0&\text{direct displacement}.\end{cases}
+\]
+Keep the full $tw$ positions, all original singles and initialization
+pins. For stationary registers add the equation triple $(s,1,2rs)$.
+Recompute every circuit count, the maximum $D_{\rm eq}$ and every
+affected set $S'_j$ including changes to the four permutation bits.
+These changes meet only the current switch's additional equations,
+within the $512$ budget. The new pins may read a fine marker but never
+change a control. The split comparisons read their permutation guard
+without changing it. Thus all retained terms commute with the equality
+indicators. Apply the one-graph verification at $U=u'$ with the actual
+input price of each separate selector. This proves the full-space
+bounds, including when an invalid word assigns the same register twice.
+
+For stationary registers let $n_{\rm read}$ count the original split
+occurrences. Add $(s-1)n_{\rm read}$ rows and $J_{\rm read}$ to the
+retained stage subtotal. Per arm for $u$, add $s|A(u)|$ first-start
+pins to $n_K$ and their full prices to $W_K$. Each $j<k$ reservation
+uses $s(s-1)$ narrow occurrences, each local terminal $s$, and all
+others one per ordinary selector. Direct displacement uses $|A(u)|$
+pins per arm and one of every ordinary selector. These changes fully
+specify the counts by the one-graph sums of \pin{C860}.
+
+The ordinary ordinal count is $O((1+b)^{20})$ per switch through
+ordinal $b$. Thus stage mass before splitting is $O(\Lambda tl)$ by
+the squared width sum. The start pins cost $O(st)$ in the stationary
+case, $O(t)$ in the direct case, by the linear width sum. Narrow price
+is $O(s^2t)$ or $O(t)$ respectively by the sum of $\beta_v$ and the
+terminal ratio. The extra read charge is at most $s-1$ times original
+stage mass. Verification adds a bounded movement factor and
+$O(t\,\poly(1+s)u')$. Conversely the first-ordinal $j=k=1$ arm gives
+a lower proportional to $t\sum_i[\theta^2/z]_i=\Omega(tl)$ by Cauchy
+and $\sum_i[z]_i\le2l$. The additional read charges all survive.
+
+For the stationary lower at the last switch take the selector $j=1,k=2$
+on the first side, two input ordinals one in different groups, a down
+entering owner at the neighboring initial wait and an up incumbent
+owner. Both outputs are up with the incumbent at an extreme terminal
+wait. The old total wait and relevant wait count may be one, the old
+eligibility count zero. This defines a locally valid tuple of bounded
+ordinary rank. All $s(s-1)$ image choices are printed. Since
+\[
+ \sum_{S'\text{ at }m-1}\beta_v
+ \ge N_{m-1}(dr)^{m-1}/L^2=t/r^2,
+\]
+these rows alone cost $\Omega(ts^2)$. Guarding them cannot decrease
+their price. This proves both one-graph estimates. To compare at the
+old requested raw floor multiply each whole bill by $l/h$.
+
+\notehead{First and later verification}
+Restart with the legal pre-equality graph. Terminal gates are on
+mobile output positions and the new pins on local work. Internal
+transfers touching root work have the owner assigned on the legal
+span, outside the final wait. Changes of permutation meet none of the
+early or root queries. Only pre-$a$ reservations affect them, at most
+five queries each. Even with $s(s-1)$ alternatives the bound
+$\beta_v\le m^{850}/L^2$ there gives affected subtotal at most
+$tm^{6000}/L^2$ per graph.
+
+Use exactly the three-stage recurrences of \pin{C860} with the
+new $W_K,n_K,s_{\rm old},M_0,S_j,S'_j$. In particular
+$W_{\rm ret}=B_1[W_K+(T_1-u')N_{\rm sing}]$ leaves the acquisition
+prices unchanged. On legal labels use the strict first threshold,
+$w_\alpha=B_1W_\alpha$, $\gamma_j=2a_j/p_j$ and
+$\beta_{1,\alpha}=2Z_{1,\alpha}w_\alpha$. The private failure price
+is
+\[
+ 2^{16}n_A^2\left[w_\alpha+\beta_{1,\alpha}
+                  +\sum_{j:\alpha\in S_j}(a_j+\gamma_j)\right].
+\]
+Then apply the equality prices at $\gamma_j,T_1$ to the entire space.
+The commutations just checked justify the order, giving floor
+$3\eta T_1/4$. In $B_1$ copies,
+$W_{\rm move}=O(B_1ts^2)$ even in the split version,
+$W_{\rm aff}\le B_1tm^{6000}/L^2$ and
+$W_{\rm soft}\le B_1m^{5000}u'$. The overhead over twice the movement
+in the private subtotal is bounded by
+$\Lambda m^{2100}B_1^2(W_{\rm aff}+W_{\rm soft})=o(B_1t)$.
+The raised singles and fixed equality costs fit
+$O(B_1t\,\poly(1+s)T_1)$. Thus $A_1^{\rm priv}\le m^{8100}P_1t/L^2$
+and $O_1\le2m^4B_1m^{5000}u'$.
+
+Only the previous last link can change each successor query, even off
+the legal space. Apply the two v2 replacements with the $-B_j$ output
+deletions per index, the price $2\lambda_{\rm old}$ on the old link
+before guarding, and the same strict threshold at $\Delta=m^{-6015}$.
+The same increments $\Lambda m^{8170}B_j^2P_jt/L^2$ fit, while all
+stage charges, read premiums and at least the original narrow prices
+persist in $P_3$ copies. Hence $W$ has order $P_3$ times the one-graph
+mass. Each successor NO loss is at most $m^{-1000}T_j$, and the
+all-input trial grows by at most $(13/12)B_j$. Fixed-index independent
+copies give $X_3=\eta^2P_3/(128m^{22030})\ge nm^8/128$ from the same
+first means. Thus before conversion the NO, YES and all-input bounds
+are $5\eta T_3/8,\eta 2^{-n}T_3/1024,4T_3$ respectively.
+
+Use one zero-price rejection on a fresh qubit, the common rail and
+the single symmetric positive conversion at $\eps=\eta2^{-n}/(1024Q)$.
+The exact final counts are $\mathrm{rows}_3+1,\mathrm{sites}_3+2$.
+Each split guard or gate adds one control, a transposition tests four
+additional bits and the pins use the first marker and a single data
+bit with at most one permutation guard. Both sets of $512$ guards
+and the rail fit the claimed arity. The additional selector and
+verification factors are polynomial in $1+s$, hence $O(m)$ for
+any fixed polynomial. With $D_v=O(L)$ and the unchanged private
+increments both counts have the stated orders. No enumeration of
+permutation words occurs. The block checks, exact prices and rational
+tables retain polynomial generation and bit cost.
+\end{proof}
+
+\subsection{What happens to the control families}
+
+On the retained broad rejecting words, the measured name has two
+flips and each extra initialized name one $X$. On the equal-tag star
+the extra names have one $Z$ each. The singleton rule assigns all
+these extra names at leaves. Fixed replication, measured padding and
+majority leave only a fixed number of external names per block.
+Thus $n_*(v)=O(1)$, $l=O(1)$ and $J_{\rm read}=O(ts)$, while the
+unchanged source still has
+\[
+ w,L=\Theta(N/\log N),\quad h=\Theta(\log N),\quad
+ s=\Theta(\log\log N).
+\]
+Both physical guards pass eventually. At raw floor $\eta t/(L^2h)$
+the stationary one-graph mass is $\Theta(ts^2/h)=o(t)$ and the direct
+one $\Theta(t/h)$. The two-sided NO orders after conversion are
+\[
+ \begin{array}{c|c}
+ \pin{C863}&\Theta\big((\log N/\log\log N)^2/N^2\big)\\
+ \pin{C870}&\Theta\big(\log^2 N/N^2\big).
+ \end{array}
+\]
+Every addressed gate and original root pin is still present. The
+accepting star neighbors have the stated positive YES allowance.
+If every extra name instead receives two retained flips, none is a
+singleton. With $k=\Theta(N/\log N)$ names one has $U_i\ge k$ at
+every depth, hence $l=\Theta(\log N)$. The specified rule still gives
+at best inverse-square order there.
+
+\notehead{Testing the same effects}
+On the two singleton controls the actual first top bank has bounded
+activation width. The selected-bank argument of \pin{C833} cannot
+supply its former vanishing factor there, and the separate padding
+of \pin{C844} is absent. For the all-depth trial the true length is
+$D_{\rm tot}=2r\sum_{|v|<m} A_{D_v}=\Theta(Ll)$. Choose the two root
+inputs on the external space, using $V_{\rm root}^{-1}$ on a prescribed
+accepting final ray for the second one. The certificate works on both.
+Keep every allocated root spectator zero at both ends. Those physical
+spectators need not equal a returned logical bit that was assigned
+inside a block.
+
+Use the progress and cosine-sine density of \pin{C860}. The first
+displacement has zero progress for the entering job when $j<k$.
+The incumbent keeps $f$ and its coordinate. At $j=k$ the sole stage
+carries the progress. Permutation changes move no coordinate. The
+acquisition pins still pass word by word. Each split comparison
+selects a subset of the enabled sources. Thus after deletion of $P$
+the aggregate has one state costing per effect at most
+\[
+ \max\{\pi^2/(8D_{\rm tot}^2),e^{-X_3}\}+2\eps .
+\]
+For direct displacement this matches the obtained NO order. For
+stationary registers it gives only $O(L^{-2})$ on the two examples,
+above the bound from their actual prices by a factor of order $s^2$.
+
+On the star the changed tag is on a persistent measured name, the
+other released bits remain zero, and the accepting neighbors have
+the same external final ray up to phase. The measured nonpayload
+record includes the permutation bits when present. Keep the actual
+resident boundary factors and coherent private histories with scratch
+and trace out the remaining payload, including temporary quantum
+work. At each measured word the early answers are fixed and terminal
+rejections vanish. The \pin{C847} injection and normalized price
+argument therefore gives
+$O(L^{-2})+x+D_{\rm match}q_\star a_\star/b_{\rm match}$ under the
+same matching and designated trial hypotheses, with exception cost
+$x$ on that state. Its old-row term has changed scale.
+
+Finally one can publicly compare the actual divisors to the empty
+assignment and to the earlier candidates. For \pin{C870} the scale
+$\eta/(2Q)$ lies between constant multiples of $N^{-2}$ and
+$\log^2 N/N^2$, by $Ll=O(N)$ and $L=\Omega(N/\log N)$. Both counts
+fit the old budget and $n\ge4N$ retains the positive YES margin.
+The \pin{C869} choice with this candidate added therefore buys
+$2\log_g\log(2N)+O(1)$ additional steps on the two singleton controls
+over the original \pin{C832} schedule, using the bridge gain $g$ here.
+This specializes the general selection rule. The bounded stop
+difference for the former two-candidate choice on these examples no
+longer describes the enlarged choice. Its first step is common and
+the selection enters the actual output at step two.
+

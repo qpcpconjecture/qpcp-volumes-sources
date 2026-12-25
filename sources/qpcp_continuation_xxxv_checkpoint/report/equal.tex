@@ -1,0 +1,617 @@
+\clearpage
+\section[One data location and a mean budget]{One data location per vertex and a budget on expectations}
+\label{angeq:one}
+
+A disabled bond can be removed from a measured score by subtracting a reading at its other endpoint. Pin the first endpoint in the axis of the bond itself. The resulting error is linear in the probability of a wrong pin. This choice permits one data qubit per vertex in each graph copy. The remaining price constraint can be enforced on expectations by routing Boolean obligations to sinks of specified marginal probability. This section gives both the word-by-word version and that improvement. The next section encodes the calibration in the wiring and obtains a fixed finite catalogue.
+
+\subsection{Input and conclusions}
+
+A simple bipartite graph has a side of centers and a side of ordinary vertices. Each bond joins the two sides. A bond \(i=uv\) has observable \(A_i=s_i C_u C_v\), where \(s_i=\pm1\) and \(C=X\) or \(Z\). At an ordinary vertex all bonds have a common axis. The vertex may have one extra item, a transverse field \(A_i=D_v\), where \(D\) is the other axis. Assign a formal perpendicular bond axis to an isolated field. Centers have no fields. Remove unused isolated vertices. Use \(E\ge1\) items, positive integer prices \(w_i\), total \(S\), and
+\[
+ H=\sum_i w_i (I-A_i)/2,\qquad e=\lambda_{\min}(H)/S .
+\]
+Fix positive integer bounds \(A,h,\Delta\) for \(E\max_i w_i/S\), number of distinct prices and bond degree. Take rational \(0<a_{\min}\le a<b\le1\), with \(a_{\min}\) fixed, and \(g=b-a\). A separate classical assignment gives a sign for each axis at each site and evaluates the same expression as a scalar. For the two separate extension conclusions assume the assignments can be chosen with joint cost at most \(aS\), on every input. This is the geometry and sign convention of C582.
+
+The final requests have equal weight, one per edge. In the notation
+\[
+ P_e=C\otimes C,\quad \Omega(C,v_e)=(I+v_eP_e)/4,\quad
+ r_e(\rho)=\tfrac12\abs{\Tr(P_e\rho_e)-v_e},
+\]
+the expectation uses the marginal on that edge. The mean always divides by the actual final number \(M\) of requests. A full pair error means half the trace norm of the difference.
+
+\begin{theorem}[C590 and C592, corrected]\label{angeq:two}
+There are deterministic reductions with
+\[
+\begin{array}{c|ccc}
+ & M & \nu & \alpha\\ \hline
+ \text{C590, budget in each word} & O(E/g) & \Theta(g) & \Omega(1)\\
+ \text{C592, budget in expectation} & O(E+\log(2/g)) & \Theta(g) & \Omega(1).
+\end{array}
+\]
+Each gives a simple bipartite graph on qubits of degree at most \(L=3\Delta+6\) with rational targets \(\Omega(C,v_e)\), \(\abs{v_e}\le1-\nu\). All targets are full rank and separable with mixed singletons. If \(e\le a\) they have one exact global extension. If \(e\ge b\) every state has \(M^{-1}\sum_e r_e\ge\nu\). Under the assignment hypothesis, each color separately has an exact diagonal extension on every input. Every sublist of at most \(\alpha M\) edges has a fully separable exact extension, even on \(\NO\). The scalar cube and compatible neighborhoods are specified below. The running time is polynomial in the explicit input and output bounds for inverse-polynomial \(g\).
+\end{theorem}
+
+\subsection{Signals and commands common to both constructions}
+
+In one copy take the footprint of a bond to be its endpoints, and of a field to be its vertex and all adjacent centers. A footprint has size at most \(\Delta+1\) and a vertex belongs to at most \(2\Delta+1\) footprints. Greedily assign items to
+\[
+ Q=1+(\Delta+1)(2\Delta+1)
+\]
+classes with disjoint footprints within each class, allowing empty classes. Put
+\[
+ c=\frac1{2Q},\quad \lambda=\frac c{10},\quad \eta=1-2a,\quad
+ \tau=\lambda\eta+(1-\lambda)c,\quad x=\lambda g,\quad d=x/4 .
+\]
+Take \(k\) graph copies, \(N=kE\), \(W=kS\). Here \(N\) counts copied items. Later we use a different letter locally for the source length. There is one shared logical switch \(G\) with target probability \(\lambda\) of one. Give each item a Boolean enable bit and a flag required to be one exactly for \(G=0\) and enable one. Require every item enabled when \(G=1\). The enable and flag variables have no individual bias specified. Each copied vertex has one data qubit.
+
+We first describe logical signs. A sign--data reading at coefficient \(v\) will be a pair request between a physical representative of the sign in the correct axis and the data qubit. The physical implementation below includes all links and comparisons.
+\begin{itemize}
+\item At every vertex and for each axis \(C\) take a command \(h_{vC}\), with prescribed mean \(\rho_{vC}\), and two fair signs \(l,l'\). Require equality under the command and opposition otherwise. Read each against \(C_v\) at coefficient \(\rho_{vC}\). The command asks for the eigenvalue \(l\).
+\item For a bond \(i=uv\) of axis \(C\) print a direct pair at coefficient \(s_i\tau\). At each endpoint \(v\) give it two private signs \(q_{iv},q'_{iv}\), each read against \(C\) at the \emph{other} endpoint at coefficient zero. When enabled, require both pairs to oppose. When disabled, require exactly one pair to agree. Its endpoint must have the command in axis \(C\) and both signs must equal the first command sign there. The other pair opposes.
+\item For a field \(i\) at \(v\) take signs \(y_i,y'_i\) each read against \(D_v\) at coefficient \(\tau\). Require equality when enabled and opposition when disabled.
+\end{itemize}
+One predicate per item includes its active requirement. There is one predicate per command and one per flag. Every sign use in a signal has its own sign variable. Even readings at coefficient zero are printed.
+
+\subsection{A joint realization}
+
+For nominal signed readings \(\theta_i\in[-1,1]\) of weighted mean at least \(\eta\) over all copied items, put
+\[
+ p_i=c+\frac{\lambda}{1-\lambda}(\eta-\theta_i).
+\]
+Thus \(0<p_i<1/Q\) and \(\sum_i w_i p_i\le cW\). In the inactive branch \(G=0\), each copy proposes a uniform class. Within that class retain each item \(i\) with probability \(Qp_i\), independently within the copy, enabling just these items. The coupling of the complete outcomes across copies is specified with the budget below.
+
+At every ordinary site except the site of a proposed field, command a pin in the bond axis. For each proposed field, even one subsequently dropped, command all its neighboring centers in that site's \emph{bond} axis. There are no other commands. Disjoint footprints prevent conflicting assignments. At switch one, command nothing. The unconditional ordinary command mean is \(1-\lambda\) without a field and \((1-\lambda)(1-1/Q)\) with a field, in the bond axis. At a center the mean in axis \(C\) is \((1-\lambda)n_C/Q\), where \(n_C\) counts its ordinary neighbors with a field and bond axis \(C\). All remaining means are zero. These rational values are independent of the \(\theta_i\).
+
+On inactive words, for every commanded site choose an independent fair sign and put the data in that eigenstate. An enabled bond has a commanded ordinary endpoint and a free center. Put that center in the matching eigenstate with the extra factor \(s_i\). An enabled field has a free site, where we use a fair \(y_i\) and the corresponding eigenstate. All other free sites are maximally mixed. For each disabled bond choose its ordinary endpoint if commanded and otherwise its commanded center as the agreeing pair. Use fresh independent fair signs for all unspecified opposite pairs.
+
+Conditional on the proposals and retained items, averaging these signs gives independent mixed reductions at the two ends of a disabled bond. Indeed the only shared data signs come from disjoint enabled bonds, and simplicity rules out such a bond on the same endpoints. The agreeing subtraction sign is independent of the state of the other endpoint. Thus every subtraction reading has the zero target as a full pair law. The pin signals have just the contribution of their commands and every enabled item gives signed reading one.
+
+For \(G=1\) use the common state supplying the actual signed readings \(\theta_i\), in particular a minimizing state copied \(k\) times when \(e\le a\). Use independent fair sign flips for the connected components of the \(X\) bond subgraph and independently for the \(Z\) components, including isolated vertices. Apply the local Pauli conjugation realizing the two flips at each site. A bond's own-axis flips coincide while its ordinary endpoint is isolated in the opposite subgraph. In the Pauli expansion this leaves just the prescribed parity besides identity. For each field take \(y_i=y'_i\) equal to its singleton transverse flip. Conditioning on that sign leaves only the transverse axis in its one-site law. The pin and subtraction pairs oppose with independent fair choices. Altogether
+\[
+                 \lambda\theta_i+(1-\lambda)p_i=\tau .
+\]
+Both field readings have that value, and each direct bond has the extra sign \(s_i\). All data singletons are mixed after averaging. For separate laws use instead the two classical assignments with these independent component flips. Give a conditional axis eigenstate its fixed sign and use a fair opposite-axis sign. One can thus generate all signs needed in each individual color without requiring a joint quantum realization of those two assignments.
+
+\subsection{Physical representation of classical information}
+
+We recall the exact checks of XXXIV C560, C566 and C568. Use
+\[
+ D=10\cdot16^{128},\qquad q=2D+64,\qquad H_*=1024,\qquad
+ J=100(q+2)2^{q+1}.
+\]
+The routing graphs below have degree at most \(D\), so \(q\) bounds every predicate arity.
+
+\paragraph{Palette and links.}
+Use shared ternary vertices \(T,F,B\) with their three inequalities. A Boolean vertex is true when equal to \(T\). In each predicate restrict its Boolean vertices away from \(B\), and add a clause excluding each rejected assignment. Express a clause by requiring its literals together with \(F\) to be not all equal. Split long lists recursively using
+\[
+ \mathrm{NAE}(a,b,c,\dots)\quad\Longleftrightarrow\quad
+ \exists z\ \mathrm{NAE}(a,b,z)\ \wedge\ \mathrm{NAE}(\neg z,c,\dots).
+\]
+Repeat entries for short clauses and use three copies of \(F\) for an empty clause. Negation is inequality between restricted Boolean vertices. A fresh triangle whose vertices are adjacent respectively to the arguments of a triple extends exactly when the arguments are not all equal. There are at most \(2^q\) clauses, each using at most \(q\) negations, \(q\) splits and \(q+1\) triangles. Pad to \(J\) inequalities per predicate by repeating \(T\ne F\).
+
+Apply one independent uniform permutation of the three colors to a satisfying coloring. Every inequality now has the uniform ordered distinct-color law. To link an observed physical bit to its Boolean vertex, prescribe the bit's marginal and the joint law with \(T\) and that vertex. Conditional on truth the two colors are uniformly equal, otherwise uniformly distinct. The permutation supplies this law even when the bias varies or is deterministic. Interpret a sign as plus at bit zero throughout.
+
+For each inequality or link make a fresh indicator block for its at most 18 allowed joint outcomes. Ternary endpoints have their own shared three indicators. Test all singleton and internal pair laws of each involved block, plus each joint indicator against every endpoint indicator or binary bit. The counts \(18+153\), \(3\cdot6\) and \(18\cdot9\) fit in \(H_*\) old binary rows. Pad to \(H_*\) with repeated joint singletons. The failure probability of the link or inequality is at most twice the sum of the total variation errors of these rows. Indeed for an indicator sum \(s\) the invalidity probability is at most \(\E(1-s)^2\), whose coefficients on the tested moments have absolute value at most two and whose target is zero. With proper blocks any wrong endpoint is a forbidden cross event. Decode invalid colors to a fixed default. Link mismatch is still judged by equality to \(T\) even when the palette fails.
+
+\paragraph{Physical signs.}
+Represent all old bits by signs in \(Z\), masked by a common fair reference \(r_Z\). A binary law prints three \(ZZ\) products giving its two relative means against \(r_Z\) and its product. A singleton prints the same relative mean three times. For signs \(a,b\) the probability table
+\[
+                (1+a m_1+b m_2+ab m_{12})/4
+\]
+shows that total variation error is at most the sum of the three half scalar errors. The decoder uses the \emph{actual} reference, with no independence assumption.
+
+For a sign needed in \(X\), keep its \(Z\) representative \(z\) and add \(u\) in \(X\), with a second reference \(r_X\). On fresh qubits \(b_1,b_2\) print the eight signed products in
+\[
+ X_{b_1}(u+r_X)+Z_{b_1}(z-r_Z)+X_{b_2}(u-r_X)+Z_{b_2}(z+r_Z)
+\]
+at coefficients \(\pm1/2\) according to their displayed signs. For a fair sign \(l\) use \(u=r_X l,\ z=r_Z l\) with independent fair references, and prepare the maximizing eigenstates. At \(l=+1\) the two fields are \(2r_X X,2r_Z Z\), and at \(l=-1\) they are \(-2r_Z Z,-2r_X X\). This gives exactly the eight full pair laws. On a mismatch \(ur_X\ne zr_Z\) the norm sum is \(2\sqrt2\), while the target sum is four. The probability of a mismatch is therefore at most twice the summed half scalar errors. Apply the corresponding common reference flips to all data. Every sign representative and every encoded helper has balanced marginals. The same construction of comparison signs in each individual color gives the separate diagonal laws.
+
+Print one link per sign and one link and singleton per command or additional observed bit. Use \(N\) repetitions of the switch link, its singleton and each of the three palette inequalities. Other internal variables, including flows and enables, are paid for by the inequalities using their shared vertices.
+
+\paragraph{Splitting all classical uses.}
+Keep data vertices on their graph sides, place comparison qubits on either side, and allocate each classical appearance to the opposite side of its partner, choosing opposite sides freely on classical pairs. For a classical variable of \(j\ge1\) appearances pad to \(\lceil\sqrt j\rceil^2\le2j\) positions. Use two vertices per position. The first carries the real appearance if any and the four forward occurrences of the C516 torus. The second receives incoming occurrences. Omit loops, retain multiplicity and include one further path joining the two vertices at each position. Each path uses fresh interiors and has length two for like sides, three for opposite sides. Give every segment coefficient one in that variable's own axis.
+
+For convenience the four maps on a square modulo its side length are
+\[
+ (x+2y,y),\quad (x+2y+1,y),\quad (x,y+2x),\quad (x,y+2x+1).
+\]
+The C516 bound is the Gabber--Galil estimate with the inverse maps added, as in Hoory, Linial and Wigderson, Construction 8.1 and Theorem 8.2. Its nonconstant adjacency upper \(5\sqrt2\) implies at least \(j'/4\) crossing forward occurrences for a minority of size \(j'\). Indeed the quadratic form of \(8I-\mathrm{Adj}\) on the indicator is at least \((8-5\sqrt2)j'/2\) and counts the forward crossings. The one-position case is immediate.
+
+For \(R\) raw rows at most \(4R\) padded positions each start at most five paths, so the split length \(M_0\) satisfies
+\[
+                     R\le M_0\le61R .
+\]
+The graph is simple. The first and second vertex degrees are at most six and five, the comparison degree at most four. Each data vertex has at most one direct and two subtraction uses per incident bond, four command uses and two field uses. This gives \(L=3\Delta+6\). All rates here include every equality segment.
+
+Copy a balanced variable down its entire grid for an exact extension. Conversely dephase all classical positions in their own axes and choose the majority of first vertices, breaking ties deterministically. Each crossing forces a failed forward segment or a failed internal segment at the destination, charged by at most four incoming occurrences. Thus at most sixteen real appearances change per failed segment in aggregate. That segment's half scalar error is exactly its inequality probability. Keep all conditional quantum states while correcting the bits. A raw half scalar error increases by at most the probability of changing an endpoint. Each appearance is used once, so the corrected total raw error is at most sixteen times the split total. This argument preserves arbitrary correlations with data.
+
+\subsection{Error accounting before choosing the budget}\label{angeq:err}
+
+Write \(FN\) for the total half scalar error on raw rows. Dephase only the classical sites and condition on the entire string. Undo the reference conjugations on the data. Decode the logical word via the palette. If there are at most \(B_0N\) predicates and \(V\) is their number of failures, then
+\[
+ \Pr(\text{bad palette})\le2F,\qquad
+ \E V\le (2+2B_0)FN,\qquad
+ \abs{\Pr(G=1)-\lambda}\le3F.
+\]
+The bound for a bad palette uses the \(N\) repetitions. With a proper palette a predicate failure needs a failed inequality in its own package. Expected link mismatches sum to at most \(2FN\), by the block test. Singleton readings and links give a total error at most \(3FN\) in any collection of unrepeated observed logical means. In particular this applies to all commands together. The extra \(X,Z\) comparisons have at most \(2FN\) expected disagreements. Each sign is used once against data and changing it costs at most two in ordinary absolute error. Consequently the sum of the corrected ordinary absolute errors on all bond and sign--data readings is at most
+\[
+                       2FN+2(2FN+2FN)=10FN .
+\]
+No projection onto valid words has been performed.
+
+At a valid command predicate the quantity
+\(h_{vC}-(l+l')\langle C_v\rangle/2\)
+equals twice the conditional wrong-sign probability when commanded, and vanishes otherwise. Let \(P_{\rm bad}\) be the expected sum of these wrong probabilities over commanded, valid pins. The command targets and the half-sums of the sign targets agree. A failed command predicate costs at most two. Thus
+\begin{equation}
+  2P_{\rm bad}\le3FN+5FN+2\E V .
+  \label{angeq:pin}
+\end{equation}
+
+Form a statistic on each conditional state. Sum over bonds \(i\) and fields \(i\), respectively, the expressions
+\begin{align*}
+  &w_i s_i\left[\langle C_uC_v\rangle
+   -\sum_{z\in\{u,v\}}\tfrac12(q_{iz}+q'_{iz})
+             \langle C_{\mathrm{other}(z)}\rangle\right],\\
+  &w_i (y_i+y'_i)\langle D_v\rangle/2 ,
+\end{align*}
+and divide by \(W\). Its expectation is at least \(\tau-10AF\), since \(w_i/W\le A/N\). Retain only the enabled items at zero, and all items at one, reading each retained field with its first sign. For valid predicates an enabled item agrees exactly, and a disabled field contributes zero. At a disabled bond with valid selected pin \(l\), the discrepancy before pricing is
+\[
+ \abs{\langle(C_v-lI)C_u\rangle}\le2p_{\rm wrong}.
+\]
+Indeed \(C_v-lI=-2l\Pi_{\rm wrong}\) and \(C_u\) commutes with that projection. This is the step giving linear error on an arbitrary conditional quantum state. Each pin serves at most \(\Delta\) bonds. Bad item or command predicates affect at most \((1+\Delta)V\) items and their discrepancy is bounded by four apiece.
+
+At switch one, conjugate independently at each ordinary site by its bond Pauli as needed to undo the field sign. All bonds survive. Every copy has the same physical minimum \(e\), even for reduced states of entangled copies. The active contribution is therefore at most \(\lambda(1-2e)+3F\). At zero the retained contribution is at most the enabled price divided by \(W\). Writing \(I_0\) for that fraction times the indicator of switch zero, we have shown
+\begin{equation}
+ \tau\le\lambda(1-2e)+3F+\E I_0+10AF+
+     \frac{A}{N}\left(4(1+\Delta)\E V+2\Delta P_{\rm bad}\right).
+ \label{angeq:fund}
+\end{equation}
+There is no conditioning loss by the reciprocal probability of either branch.
+
+\subsection{Routing and a budget on each word}\label{angeq:hard}
+
+We use the free-pairing network of XXXIV C569, Lemma 20.2, in the quantitative form used in C578. With \(m\ge1\) input and output ports it uses fewer than \(11m\) nodes, degree at most \(D\), and routes any equally sized subsets of inputs and outputs by disjoint paths, with the pairing free. To recall the construction, pad to the first power of four \(s\ge m\). At size \(s>1\), use the support of 128 steps of the lazy torus walk on the square of side \(\sqrt s\). Add eight identity moves to the eight permutations above including inverses, and normalize by sixteen. The powered walk has nonconstant norm at most \(((8+5\sqrt2)/16)^{128}<1/32\). Use this support directly between the two sides and also from each side toward a recursive child of size \(s/4\) by folding destinations four to one, reversing the output arcs. At size one use a single arc.
+
+A maximum direct matching of the requested sets leaves at most \(s/32\) on each side by applying the mixing bound to the two unmatched indicators. For a subset of \(t\le s/16\) unmatched ports the image of the indicator has sum \(t\) and squared norm at most \(t^2/s+t/1024\). Its support exceeds \(4t\) for \(t>0\). Thus the folded supports meet Hall's inequalities on each side. Match both into the child independently and use induction. The node count is below \(8s/3\), and even with the folded incidences the degree is at most \(10\cdot16^{128}\).
+
+Use one bit per arc. At each node require outgoing minus incoming to equal its input bit, negative output bit, or zero at unused and interior nodes. Each failed balance costs at most \(D+1\) in the sum. Cancellation of all arc bits then bounds the asserted input count by the asserted output count plus \((D+1)\) times the number of failed balances, allowing all collisions.
+
+\paragraph{C590.}
+Use \(k=\lceil 2hA/d\rceil\) copies. Couple the inactive laws by sorting the accumulated price in increasing order and the next copy's price in decreasing order on a common uniform interval. This preserves both whole laws. The new price range is at most the larger of the two ranges, by considering any two interval locations. Induction bounds the range by \(S\) even with different copy laws. As the mean is at most \(cW\), every price is at most \((c+d)W\).
+
+For each type with \(m'\) items let \(z=w_iN/(AW)\le1\). Route its flags to \(m'\) optional slots. Associate consecutive disjoint intervals of length \(z\) to the slots. Give each unit bin meeting these intervals in positive length an assertion bit. Require an asserted slot to imply every intersected bin bit, at most two implications per slot. Route the asserted bins across all types to at most
+\[
+           \min\bigl(\#\text{bins},\lfloor(c+d)N/A\rfloor+2h\bigr)
+\]
+permitted sinks. For exact extension choose the prefix of occupied slots in each type. The sum of their lengths is at most \((c+d)N/A\), and each type needs at most one more bin than its length. At switch one all flags and flows can be zero.
+
+Conversely, the first balances compare the weighted flag count to the selected slot lengths since \(z\le1\). Inside a type the lengths lying over an asserted bin sum to at most one. Each positive intersection with an unasserted bin costs one failed implication. The last balances control the asserted bin count. A wrong inactive flag costs at most one more unit per failed definition. The resulting pointwise price fraction on \(G=0\) is at most
+\[
+ c+d+\frac{2hA}{N}+\frac{A(D+1)V}{N}
+ \le c+2d+\frac{A(D+1)V}{N}.
+\]
+Taking the unconditional contribution gives
+\(\E I_0\le(1-\lambda)c+3F+2d+A(D+1)\E V/N\).
+
+There are at most \(4N\) command, \(N\) item, \(N\) flag, \(11N\) first-node, \(11N\) final-node and \(2N\) implication predicates. Use \(B_0=80\), giving \(\E V\le162FN\) and \(2P_{\rm bad}\le332FN\). At most \(4N\) commands and \(14N\) signs need links. Direct bonds, sign signals and comparisons total at most \(127N\). Command and switch singleton repetitions contribute at most \(15N\) products. Including all link and inequality packages gives
+\[
+ R\le C_{\rm w}N,\qquad C_{\rm w}=127+15+3H_*(22+80J).
+\]
+On \(e\ge b\), \eqref{angeq:fund} yields
+\begin{align*}
+ 2x&\le 2d+B_{\rm w}F,\\
+ B_{\rm w}&=6+10A+162A(D+1)+648A(1+\Delta)+332A\Delta .
+\end{align*}
+In particular \(F>x/B_{\rm w}\).
+
+\subsection{A budget on the mean}\label{angeq:mean}
+
+For C592 set
+\[
+ l=\lceil\log_2(16A/d)\rceil,\qquad
+ k=\max(1,\lceil hl/E\rceil),\qquad N=kE .
+\]
+The only reason for extra copies is the size allowance \(N\ge hl\). There is no coupling requirement across copies. The true inactive flag on an item has unconditional probability
+\[
+ (1-\lambda)p_i=(1-\lambda)c+(\eta-\theta_i)\lambda
+       \le\tfrac65c\le3/35<1/8 .
+\]
+This is the corrected C592 bound, including \(\Delta=1\), when \(Q=7\). The expected inactive price is at most \((1-\lambda)cW\). We show that every such joint law extends to the new budget checks.
+
+\paragraph{Averaging two bits.}
+Take arbitrary input bits \(A_1,A_2\). If they agree, set the output \(B\) equal to them and \(U=V'=0\). On disagreement require one of \(U,V'\) to be one and put \(B=U\). A slack bit \(S'\) must be disjoint from both. Require
+\[
+         H_1=U+S',\qquad H_2=V'+S'
+\]
+as integer identities. Use one predicate for all the requirements and two new observed bits \(H_1,H_2\), each prescribed mean \(1/2\). On disagreements toss a fair coin to choose \(U\). On agreements use \(S'=1\) with probability \(1/2\). Both prescribed means hold, and \(\E B=(\E A_1+\E A_2)/2\). Indeed on a valid word
+\[
+       B-(A_1+A_2)/2=(H_1-H_2)/2 .
+\]
+On an invalid one the discrepancy is at most \(3/2\). Thus the absolute mean error costs at most twice the predicate failure probability plus half the sum of the two absolute bias errors. This argument works for arbitrary input means and correlations.
+
+\paragraph{Weighting the flags.}
+For each price type start with its \(m'\) flags as level zero. Pair the preceding level, with constant zero for an unmatched last input, to make \(\lceil m'/2^j\rceil\) outputs at level \(j=1,\ldots,l\). Use the binary digits of
+\(2^{-l}\lfloor 2^l w_i N/(AW)\rfloor\), including a possible digit at level zero. For every set digit send that entire level to the final network, still using its bits to form the next level. The number of cells is at most \(N+hl\le2N\), and the total selected length is at most \(2N+hl\le3N\). If \(s_j\) is the sum of the level's expected bits, the error of \(s_j-s_{j-1}/2\) is bounded by the sum of the cell errors there. Over all later selected levels its multiplier is at most \(\sum_{i\ge0}2^{-i}=2\). The expected network input count thus differs from the rounded weighted flag count by at most four times the expected failed cell count plus the summed absolute errors of the observed cell means. Rounding down costs at most \(N2^{-l}\le Nd/(16A)\) in these units.
+
+\paragraph{Sinks with prescribed probabilities.}
+Pad to \(3N\) network inputs with zero and use \(3N\) optional outputs. Each sink bit must imply a new observed bit of mean \(\mu=(1-\lambda)c/(3A)\). On the extension the actual obligation count \(t\) lies in \([0,3N]\) and \(\E t\le3N\mu\). Interpolate with the constant \(3N\) to get a random count \(t'\ge t\) of mean \(3N\mu\). Choose a uniform \(t'\)-subset of observed bits to assert and use any \(t\) of these as sinks. Routing realizes the obligation. This conditional law need never be computed by the generator.
+
+Conversely include all failed node balances, sink implications and flag definitions. With \(U_{\rm err}\) the sum of the absolute logical mean errors of these additional observations and those of the averaging cells, the preceding estimates give
+\[
+ \E I_0\le (1-\lambda)c+\frac d{16}+
+      \frac A N \big[(D+6)\E V+U_{\rm err}\big].
+\]
+The \(2N\) cells, \(33N\) network nodes and \(3N\) sink implications fit with the \(6N\) old predicates under \(B_0=80\). There are at most \(7N\) new observed bits, each with one link and singleton. Thus \(U_{\rm err}\le3FN\) and
+\begin{align*}
+ C_{\rm m}&=127+36+3H_*(29+80J),\qquad R\le C_{\rm m}N,\\
+ B_{\rm m}&=6+13A+162A(D+6)+648A(1+\Delta)+332A\Delta .
+\end{align*}
+Equation~\eqref{angeq:fund} gives \(2x\le d/16+B_{\rm m}F\) on \(e\ge b\). Again \(F>x/B_{\rm m}\). In particular this construction enforces an expectation, with no claim on the largest price in an individual word. High fan-out of a bit is paid for by its actual split grid.
+
+\subsection{Completing the two reductions}\label{angeq:finish}
+
+For either construction use its corresponding \(C,B\) and set
+\[
+ f=x/B,\qquad \nu=f/(1952C),\qquad \alpha=a_{\min}/(122 A C).
+\]
+Before smoothing the mean half scalar error on \(\NO\) is at least \(Nf/(16M_0)\ge 2\nu\). Replace each coefficient by \(1-\nu\) times its former value. The change costs at most \(\nu/2\) per half scalar residual. Mix the exact upper state once with the maximally mixed state at the same fraction. The number of rows remains \(M=M_0\). Each target is a mixture of axis eigenproducts with one-site reductions \(I/2\) and least eigenvalue at least \(\nu/4\).
+
+For a sublist of at most \(\alpha M\) edges, mark just those copied items whose direct data bond or field--sign reading was touched. Each edge marks at most one item. In particular a link, comparison or equality segment creates no mark. The total marked price is at most
+\(\alpha\,61CN\cdot AW/N\le a_{\min}W/2\).
+Use nominal readings zero on these items, one elsewhere. Their weighted mean is at least \(\eta\). On switch one use independent mixed data and independent fair field signs. This gives the marked signals exactly and every required auxiliary law, even at unmarked items. Use the full inactive law with these nominal values, including the nonidentical copy coupling for C590. All data are mixtures of products. The comparison qubits, grid extensions and final common mixture preserve full separability. Different sublists may use different states.
+
+\paragraph{Neighborhoods, including complex perturbations.}
+For a simple bipartite graph of degree at most \(L\), split its edges into \(L\) matchings, allowing empty classes. A coefficient list of magnitudes at most \(1/L\) has a separable realization by choosing a uniform class and using the specified axis pairs with coefficients multiplied by \(L\) on that matching, and mixed uncovered sites. Every other edge sees \(I/4\). Use this state in the fraction \(\nu\) of the mixture. This gives the scalar cube of radius \(\nu/L\) around the smoothed values in the exact \(\YES\), separate-color and separable sublist conclusions.
+
+For compatible Hermitian trace-one pairs \(\sigma_e\) of half trace distance at most \(\nu/(8L)\) from the smoothed targets \(\tau_e\), put \(B_e=(\sigma_e-\tau_e)/\nu\), \(t=1/(8L)\). As in XXXIV C571, use \(\mathbf A=(X,Y,Z)\) and write
+\[
+ 4B_e=(a_i\cdot\mathbf A)\otimes I+I\otimes(a_j\cdot\mathbf A)
+             +\sum_{r,s}R_{rs} A_r\otimes A_s,\qquad e=ij .
+\]
+The vectors are consistent at each vertex. We have \(\abs{a_i}\le2t\) and
+\(\abs{a_i}^2+\abs{a_j}^2+\norm R_F^2=4\Tr B_e^2\le8t^2\).
+Set \(q_i=(I+a_i\cdot\mathbf A)/2\), using zero vectors on isolates, and
+\[
+ T_e=L(I/4+B_e)-(L-1)q_i\otimes q_j,\qquad
+ S_e=LR-(L-1)a_i a_j^{\mathsf T}.
+\]
+The two one-site states of \(T_e\) are \(q_i,q_j\), and
+\[
+ \abs{a_i}+\abs{a_j}+\norm{S_e}_*
+ \le 2\sqrt2\,t\sqrt{2+3L^2}+4(L-1)t^2
+ \le \sqrt{10}/4+1/16<1 .
+\]
+Use the singleton Bloch vectors and the singular-value expansion of \(S_e\) as mixture weights, filling the remaining mass with \(I/4\). A unit product direction \(u,v\) is realized by \((I+(u\cdot\mathbf A)\otimes(v\cdot\mathbf A))/4\). This gives separable \(T_e\). Averaging products over the \(L\) matchings, using \(q_i\) at uncovered sites, gives precisely \(I/4+B_e\) on each edge. Substitution in the \(\nu\) mixture proves the compatible \(\YES\) and sublist assertions. The perturbed \(\NO\) mean half trace floor is at least \(\nu(1-1/(8L))\) by the triangle inequality.
+
+All choices of unknown correlations and randomized extensions above serve only in the existence proof. The generator uses rational weights, the stated predicates and explicit deterministic networks. The first size bound follows from \(k=O(1/g)\), the second from \(N\le E+hl\). In particular the latter is linear when \(E\ge2\) and \(g\ge E^{-O(1)}\). This completes Theorem~\ref{angeq:two}.
+
+\clearpage
+\section[Fixed pair catalogue]{A finite catalogue and a uniform distance comparison}
+\label{angeq:catalogue}
+
+The threshold and weights can be carried entirely by the wiring of Boolean checks. We first replace large pair coefficients without adding noise. This preserves exact feasibility even at a sharp calibration boundary.
+
+\begin{lemma}[C601]\label{angeq:triple}
+In a simple bipartite two-axis instance mark sites whose incident requests all use a common axis at that site. Suppose every edge with \(\abs v>2/3\) has a marked endpoint. Replace any chosen marked-ended edges including all such edges. There is a construction using 27 edges per replacement, with resulting degree at most \(\max(3L,7)\) for initial bound \(L\), and all \(\abs{v'}\le2/3\). Exact extensions lift, preserving separability when present. The summed old half scalar error on the original sites is at most six times the new sum. On exact full patterns the full original pair laws are recovered after dephasing marked sites, with the required mixed singleton at each other endpoint.
+\end{lemma}
+
+\begin{proof}
+Call the marked endpoint \(x\) on the left and the other \(y\) on the right, reversing the description locally if needed. Use the axis of the original pair throughout the replacement and refer to its eigenvalues as signs. Introduce three new \(A_i\) on the right and three \(B_j\) on the left. In each triple \(T=A,B\), for each \(i<j\), introduce a fresh opposite-side witness with coefficients \(+2/3\) to \(T_i\) and \(-2/3\) to \(T_j\). Add the targets
+\[
+       xA_i:\ 1/3,\qquad A_i B_j:\ 1/9,\qquad B_j y:\ v/3 .
+\]
+The edge count is \(12+3+9+3=27\). Each original endpoint sees three new uses, each triple vertex six, each witness two. Private positions preserve simplicity and bipartiteness.
+
+Dephase every marked vertex in its common axis. Conditional on \(x\), independently for each triple choose one uniformly located outlier \(-x\), setting the other two entries to \(x\). For a pair of unequal entries use the first as the witness sign, and otherwise use a fresh fair sign. This gives the specified balanced classical laws. Since each \(B_j\) has conditional mean \(x/3\), its pair with \(y\) is exactly \(\Omega(C,v/3)\) for original law \(\Omega(C,v)\), including all transverse entries. This procedure is simultaneous over the chosen edges and preserves product mixtures and the individual diagonal laws. A subset of new edges touches at most one old edge per request, so an old fraction \(\alpha\) gives a new fraction at least \(\alpha/27\).
+
+For the converse measure a pattern in its single axis. Write \(D'\) for the sum of its half scalar errors. Each witness gives disagreement probability at least \(2/3\) minus its two half errors for the corresponding triple pair, by the triangle inequality for sign disagreement. The number of disagreements in a triple is zero or two. With \(S_T=\sum_i T_i\), this proves
+\[
+          \Pr(\abs{S_A}=3)+\Pr(\abs{S_B}=3)\le D'/2 .
+\]
+For a good triple \(\abs{x-S_A}=1-xS_A\), and for two good triples \(\abs{S_A-S_B}=1-S_A S_B\). The inequalities in these directions hold on bad events after adding at most four and fourteen respectively. The targets for \(\E x S_A,\E S_A S_B,\E S_B y\) are \(1,1,v\), on disjoint sets of edges. Hence
+\[
+       \abs{\E xy-v}\le2D'+18D'/2=11D'.
+\]
+Summing and dividing by two gives the claimed conservative factor six. For exact laws \(S_B=x\) almost surely. This conclusion involves the marked and new sites alone. After measuring these, retain the conditional quantum system at \(y\). Then every Pauli correlation with the dephased \(x\) is the sum of the corresponding correlations with \(B_j\). Their full pair laws and the singleton at \(y\) recover precisely the old \(\Omega\).
+\end{proof}
+
+\begin{theorem}[C602]\label{angeq:uniform}
+Take the weighted input of Section~\ref{angeq:one} with rational \(a\in[a_{\min},1]\), without a second threshold. Let \(\ell\) be the sum of the bit lengths of \(a\) and the largest price. There is a simple bipartite unit list with \(M=\Theta(E+\ell)\), fixed bounded degree and a fixed finite rational catalogue with \(\abs v\le2/3\). Denote the minimum mean half scalar error by \(D_s\) and the minimum over states of the maximum full pair error by \(D_\infty\). Then
+\[
+       C_{\rm low}(e-a)_+\le D_s\le D_\infty
+                         \le C_{\rm up}(e-a)_+ .
+\]
+The upper state has exactly mixed singletons and every reported pair is of the designated pure-axis form. In particular \(e\le a\) gives exact global consistency. There are exact fully separable solutions on every sublist of a fixed sufficiently small fraction. The separate classical assignment hypothesis gives exact individual color laws. These conclusions precede any common smoothing.
+\end{theorem}
+
+\subsection{Encoding one arbitrary rational mean}
+
+We need an equality of means on two Boolean inputs \(X_0,Y_0\). Form \(U=X_0(1-Y_0)\) and \(V'=Y_0(1-X_0)\). Use the same disjoint slack and observed bits \(H_1=U+S'\), \(H_2=V'+S'\) as in Section~\ref{angeq:mean}. Equal means give disjoint events of the same probability \(t\le1/2\). Put the slack on the remaining event with total probability \(1/2-t\). Both observed means are \(1/2\). Conversely \(X_0-Y_0=H_1-H_2\) on every valid word, so the absolute difference of means costs at most twice the failure probability and the two absolute bias errors.
+
+For \(n/d'\in[0,1)\) and \(m\) the bit length of \(d'\), prescribe the mean of one hidden bit \(J'\) as follows. Start at zero and apply \(m\) averaging cells in succession, with second input \(J'\) or constant zero according to the bits of \(d'\) from least to most significant. Parallel to this, form the same sequence for the bits of \(n\) with constants one and zero. Require equality of the two last means. In the absence of error their difference is \((d'\E J'-n)/2^m\). The extension exists for every input law with the prescribed \(\E J'\). Errors in earlier cells have subsequent multipliers at most one. Since \(2^m/d'\le2\),
+\begin{equation}
+ \abs{\E J'-n/d'}\le4\E V_{\rm cal}+2U_{\rm cal},
+ \label{angeq:cal}
+\end{equation}
+where \(V_{\rm cal}\) counts failed calibration predicates and \(U_{\rm cal}\) sums their observed-mean errors. Each observation is a fresh logical bit with a link and singleton. Only half biases occur here. The integer \(n\) in this subroutine is unrelated to any source size.
+
+\subsection{A mean budget with exact coefficients}
+
+Keep the C590 class and command choices with the \emph{fixed} signal \(\tau=c\). Write \(L_w=\lceil\log_2 w_{\max}\rceil\), \(P_w=2^{L_w}\), allowing \(L_w=0\). The size parameter \(\ell\) still includes the threshold. Use
+\[
+ k=\max\left(1,\left\lceil
+ \frac{(h+4)(\ell+\lceil\log_2(40Q)\rceil+3)}{E}
+                      \right\rceil\right),\quad N=kE,\quad W=kS .
+\]
+Then \(N=\Theta(E+\ell)\) and \(1\le P_w N/W\le2A\). For nominal signed readings of mean at least \(\eta\), use
+\[
+       p_i=(c-\lambda\theta_i)/(1-\lambda) .
+\]
+These are in \((0,1/Q)\). Inactive flag means are at most \(1.1c<1/8\) and the expected inactive price is at most \((c-\lambda\eta)W\).
+
+Use \(L_w\) averaging levels as in C592 with the exact binary weights \(z_i=w_i/P_w\), allowing the integer bit at level zero. There are again at most \(2N\) cells and \(3N\) network inputs. Put
+\[
+       B_*=(c-\lambda\eta)W/P_w,\qquad L_0=6N+2 .
+\]
+Take \(L_0\) input and output ports. Include the selected bits, \(\lfloor L_0/2-B_*\rfloor\) constant ones and one bit \(J'\) with mean the fractional part of \(L_0/2-B_*\), filling remaining positions with zeros. This fits since \(0<B_*<N\). Its denominator divides \(20Q P_w\) times the denominator of \(a\). Thus the calibration length in \eqref{angeq:cal} is at most \(\ell+\lceil\log_2(40Q)\rceil+3\le N\).
+
+Each output implies a fresh observed bit of mean \(1/2\). When the nominal budget holds there are at most \(L_0\) obligations in any word and their mean is at most \(L_0/2\). Interpolate to that mean and use a uniform subset as in C592. On arbitrary assignments summing the node balances, implications and flag failures, and using \eqref{angeq:cal} and the geometric sum of cell errors, gives
+\begin{equation}
+ \E I_0\le(c-\lambda\eta)+
+       \frac{2A}{N}\big[(D+10)\E V+2U_{\rm err}\big].
+ \label{angeq:exactmean}
+\end{equation}
+In detail, the expected flag sum in units \(w_i/P_w\) has at most four failed-cell units and one bias-error unit per corresponding error. The calibration bit costs at most four failed-check units and two bias-error units. The balances cost \(D+1\) per failure and a wrong sink indication or flag at most one. The conversion back to price fraction uses \(P_w/W\le2A/N\). No uncertain sampled capacity is used.
+
+\subsection{Constants, lower comparison and simultaneous upper}
+
+There are at most \(6N\) old predicates, \(2N\) averaging cells, \(2N+1\) calibration predicates, \(88N\) network nodes and \(8N\) sink implications. Use \(B_0=128\). The new prescribed observations number at most \(4N+4N+2+8N\le18N\). In the physical representation of Section~\ref{angeq:one} the actual counts satisfy
+\[
+  N\le R\le C_{\rm f} N,\qquad
+  C_{\rm f}=1024+3H_*(64+128J),\qquad R\le M_0\le61R .
+\]
+The lower bound already follows from the switch repetitions. For the upper include \(14N\) signs, \(4N\) commands, \(N\) switch and \(3N\) palette repetitions, all new observations and their singletons, all predicate packages and \(127N\) direct and comparison signals. Apply Lemma~\ref{angeq:triple} to all split edges of magnitude greater than \(2/3\). Each has a classical endpoint in just one axis, since direct data pairs have magnitude \(c\) and comparison edges magnitude \(1/2\). The final count and degree satisfy
+\[
+ M_0\le M\le27M_0,\qquad L=\max(3(3\Delta+6),7).
+\]
+All elementary targets come from a finite rational set at the fixed bounds. Command probabilities depend only on bounded counts, and every additional observed mean is \(1/2\). Threshold and weight bits enter the wiring and the constants of the checks. No calibration probability of high precision is printed as a varying pair coefficient.
+
+We have \(\E V\le258FN,\ U_{\rm err}\le3FN\) and \(2P_{\rm bad}\le524FN\) by \eqref{angeq:pin}. Substitute \eqref{angeq:exactmean} into \eqref{angeq:fund} with \(\tau=c\). This gives \(2\lambda(e-a)\le K F\) for
+\[
+ K=6+10A+2A[258(D+10)+6]+4\cdot258A(1+\Delta)+524A\Delta .
+\]
+The split and triple substitutions cost factors at most sixteen and six in total half scalar error. Consequently one may take
+\[
+     C_{\rm low}=\frac{\lambda}{K\cdot16\cdot6\cdot61\cdot27\cdot C_{\rm f}} .
+\]
+
+For the upper, use a minimizing state on each copy at switch one. Write \(\theta_i^0\) for its actual readings. Choose
+\[
+ s=\begin{cases}0&e\le a,\\ (e-a)/e&e>a,\end{cases}
+ \qquad
+          \theta_i=(1-s)\theta_i^0+s .
+\]
+The nominal mean is at least \(\eta\). Keep the true active data. Only the direct bond and field--sign readings can differ, each by at most \(2\lambda s\) in its coefficient. Their other Pauli entries are exact by the component flips. A change of coefficient of magnitude \(u\) here gives full pair error \(u/2\). Every other classical and comparison law, the budget and all split grids are exact. The triple replacement, if applied to a changed axis pair, divides its coefficient error by three on the final three edges. This proves \(D_\infty\le \lambda(e-a)_+/a_{\min}\). Since any scalar half error is at most the full pair error, \(D_s\le D_\infty\).
+
+The sublist marking argument applies with
+\(\alpha=a_{\min}/(122\cdot27 A C_{\rm f})\), tracing a new edge first to its old pattern. Separate assignments give their earlier extensions. This proves Theorem~\ref{angeq:uniform}. For a promised \(0<g=b-a\) with \(b\le1\), choose a fixed rational
+\[
+             0<c_*\le\min(C_{\rm low}/2,1/4),\qquad \nu=c_*g .
+\]
+The single common contraction by \(1-\nu\) gives all neighborhoods of Section~\ref{angeq:finish}, with this \(L\) and \(\alpha\). The \(\NO\) floor before smoothing is at least \(2\nu\). Both versions have \(\abs v\le2/3\). The unsmoothed version has the fixed catalogue, while the smoothing can vary with \(g\). Full rank alone gives no open ball of global consistency.
+
+\clearpage
+\section[Initialized pair rates]{Two initialized sources and the price of a fresh pair observation}
+\label{angeq:rates}
+
+\subsection{The precise physical comparison used in this section}
+
+Take \(n_0\) unit positive contractions on qubits from a fixed finite real algebraic catalogue, of fixed incidence and arity, with normalized thresholds \(0\le a_0<b_0\le1\) and \(\gamma=b_0-a_0\). Suppose in addition that \emph{every} input has one source trial of cost at most \(d_0\). We use the first, physical comparison of C589 at a fixed order \(p\ge1\). The following accounting spells out where the denominator enters the pair rates.
+
+Choose the largest reciprocal power of two \(t\) meeting the small-parameter condition and \(C t^{2p}\le\gamma/32\) for the effective error constant of C588. Then
+\[
+            t=\Theta_p(\gamma^{1/(2p)}),\qquad d=t^4\gamma .
+\]
+Use the common grid of spacing \(\rho\), the largest reciprocal power of two at most \(d/[128(B+1)]\) with \(B\) the fixed coefficient and count bound of C589. Put \(B_0=16(B+1)^2\) and \(J_0=64B_0\). The rounded old words have total mass at most \(B_0n_0\). For each of \(n_0\) fresh private centers the two unary costs at price \(J_0\) have joint minimum \(J_0(1-1/\sqrt2)\) and simultaneous classical sign cost zero. Include this contribution in the rational calibration \(z'\) of C589. Per source occurrence the analytic loss is at most \(d/32\), and the coefficient rounding, initial affine approximation and final scalar approximation cost at most \(d/128\) apiece. Together these cost at most \(7d/128<d/16\).
+
+For specificity, C605 uses C589's original C582 grids to remove every unary except an ordinary transverse field. Each becomes a same-axis reference bond with its own reference on the side opposite its owner. The common-axis reference variables are classical under all these tests. For each kind use the padded torus above, four private paths per forward nonloop and physical lengths two or three according to sides. Use a common integer price \(2J_0+4B\) on each path edge. The crossing estimate pays at least one path price per minority occurrence. Replacing minority signs under the same conditional quantum state costs at most the maximum use price per changed reference. The two majority signs can be undone by Pauli conjugations, using the ordinary transverse axis where needed to change a bond sign and preserve its field. This restores the common reference convention with no advantage from dirty sectors. The aligned reference state and passing paths extend the common upper. The reference method using C630 elsewhere also gives the needed estimates with its own actual denominator.
+
+Let \(S\) be the sum \emph{after} clearing by \(1/\rho\). For an effective \(B_2\) all quantities used below satisfy
+\begin{align}
+  2J_0 n_0&\le \rho S\le B_2 n_0,\nonumber\\
+  a&=\frac{n_0}{\rho S}(z'+t^4a_0+d/8),&
+  b&=\frac{n_0}{\rho S}(z'+t^4b_0-d/8),\nonumber\\
+  g=b-a&=\frac{3dn_0}{4\rho S}
+            =\Theta_p(\gamma^{1+2/p}),&
+  (e-a)_+&\le\frac{n_0t^4 d_0}{\rho S}
+                =\frac{4d_0}{3\gamma}g .
+ \label{angeq:ratesformula}
+\end{align}
+The last bound follows by applying the upper comparison to the all-input trial, giving \(e\le n_0(z'+t^4d_0+d/16)/(\rho S)\). This use of a trial does not assume the original instance is a \(\YES\). The lower comparison is on the entire space. The calibration gives \(4B_0/B_2\le a<b\le1\). Independent classical signs on the two axes can pass the calibrating parts and pay at most \(B_0 n_0\) in the old price units on the remaining words. There are \(\Theta_p(n_0)\) items, fixed degree, finitely many types and a fixed bound on the price-to-mean ratio. These facts are needed for Theorem~\ref{angeq:uniform}. In particular clearing denominators alone would not prove the price-to-mean bound.
+
+\subsection{The matched cell source of XXXIV}\label{angeq:cells}
+
+\begin{theorem}[C605]\label{angeq:c605}
+For the intended C274 input with clock parameter \(P\), let \(n_0=2M_{\rm src}\) be the actual number of source occurrences. For each fixed \(p\ge1\) the unsmoothed and smoothed C602 lists built from C589 have
+\[
+ M=\Theta_p(n_0)=\Theta_p(P^3),\qquad
+ \nu=\Theta_p(\gamma^{1+2/p})=\Theta_p(P^{-3-6/p}).
+\]
+Here \(\nu=c_* g\) is a certified distance scale for both lists. Both have \(\abs v\le2/3\). The unsmoothed catalogue is fixed and finite. The smoothed version has all neighborhoods of Section~\ref{angeq:finish}. Every input has a single state with all full pair errors \(O_p(\nu)\), with every such pair of the specified axis form. On initialized \(\NO\) inputs the minimum mean half scalar error is \(\Omega_p(\nu)\).
+\end{theorem}
+
+\begin{proof}
+Use precisely XXXIV Theorem 9.1, including the initialization, synthesis guard and the two corrected incidence splittings in C116 and C117 v2. The order of the matched positions is part of the source. The final cell width is \(2\cdot3888+34\cdot4224=151392\). Each site has one occurrence per color. The identical Boolean relation in the two real product bases supplies a fixed real algebraic catalogue. The two partitions have \(M_{\rm src}\) cells each. The public parameters are
+\begin{align*}
+ &u\ge2^{300},\qquad P+1\le2^{28}u^2,\qquad 5\le P\le m\le39P,\\
+ &\lambda_s=\frac{2^{-88}}{133\cdot7129},\qquad
+ \beta=\frac{\lambda_s}{512(P+1)^2},\qquad
+ \delta_s=\frac{3076u^{-32}}{P+1},\\
+ &R_{\rm src}=\frac{8\cdot3888^2}{\beta},\qquad
+ M_{\rm src}=mR_{\rm src},\qquad
+ a_0=\frac{\delta_s}{2m},\qquad b_0=\frac{\beta}{2m}.
+\end{align*}
+The unnormalized thresholds are \(n_0a_0,n_0b_0\). In a sector with \(h'\) changed paired indices the imported lower estimate is
+\(\max(0,R_{\rm src}-2h')E_*+15h'/16\)
+for the raw sum, where \(E_*\) is the intended one-seed minimum. The \(2h'\) accounts for affected occurrences on both sides. No fixed descriptor subspace is given to the competitor. Since \(\delta_s/\beta<2^{158}u^{-30}<1/2\),
+\[
+ n_0=\Theta(P^3),\qquad
+ \beta/(4m)\le\gamma\le\beta/(2m),\qquad \gamma=\Theta(P^{-3}) .
+\]
+
+For the all-input trial take the passing prescription in XXXIV Proposition 9.6, C500. Before the two splittings it uses amplitudes \(P-j\) at legal clock times \(j=0,\dots,P\), with the genuine chronological data from any correctly initialized input. The squared normalization is \(P(P+1)(2P+1)/6\). Initialization passes and the output time has amplitude zero. The entire cost at each propagation is bounded by
+\[
+         d_P=\frac3{P(P+1)(2P+1)} .
+\]
+Each splitting preserves the row compression, the auxiliary checks have a passing product on the intended descriptors, and tensoring across seeds gives one trial. Thus \(d_0=d_P\) works and \(d_P/\gamma\le3\cdot2048\cdot39/\lambda_s\). Equation~\eqref{angeq:ratesformula} now applies.
+
+We record the bit-length supplement to C605 to avoid any rounding of the source thresholds. Use \(M_{\rm aux}=\lceil(L_0-1)/2\rceil\ge1\) in the sign synthesis notation of XXXIV Section 9, with \(z_0=2M_{\rm aux}-L_0+1\le1\). Then
+\(4L_0+z_0+2\le8M_{\rm aux}+7\le15M_{\rm aux}\).
+The corresponding synthesis size is at most \(15J_{\rm syn}\), where \(J_{\rm syn}\) is its sign-factor count. The initial \(u\) in C86 v2 is at most a fixed multiple of this \(J_{\rm syn}\). Only boundedly many doublings are needed in the coupled guard, and the sign word already has \(4J_{\rm syn}\ell_{\rm syn}+1\ge4J_{\rm syn}+1\) ordinary positions before interposition and travel. Hence \(P\ge4J_{\rm syn}\) and \(\log u=O(\log(2P))\). In particular the exact \(a_0\) has that bit bound. The dyadic grid and scalar approximations can use \(O_p(\log(2P))\) bits, as can the largest cleared price and the calibrated \(a\). Therefore Theorem~\ref{angeq:uniform} has \(\ell=O_p(\log(2P))\), giving the asserted \(M\). It also gives the simultaneous upper errors with
+\[
+      \kappa_p\nu,\qquad
+      \kappa_p=\frac{4\cdot3\cdot2048\cdot39\, C_{\rm up}}{3\lambda_s c_*}.
+\]
+For the smoothed version apply the same common mix to this trial. Its error cannot increase. The two \(\NO\) bounds follow from the lower comparison and the choice of \(c_*\).
+\end{proof}
+
+\subsection{One edge from each fresh copy}
+
+Here is the observation qualification in C605, using the precise C577 access rule. A list of positive rejection effects has prices \(w_i\ge0\) of positive sum \(W\). Each procedure can access any common helper, and at most \(q_i\) requested pairs, each from a different previously unused complete copy within that procedure. It has no other access to the data. The next address can depend on prior classical outcomes. Arbitrary quantum processing of the helper and received registers is allowed. Different procedures may reuse every register. Put
+\[
+              \bar q=\sum_i w_iq_i/W .
+\]
+In the reference experiment each response is a fresh independent target pair, and every procedure starts with the same helper density \(\omega\). Suppose the mean rejection there is \(\epsilon\) on the input in question.
+
+\begin{proposition}[C605, observation bound]\label{angeq:obs}
+For the actual pair lists in Theorem~\ref{angeq:c605}, the physical minimum of any such list of procedures is at most
+\[
+             \epsilon+\sqrt{48}\,\kappa_p\nu\sqrt{\bar q} .
+\]
+A fixed excess above that reference on genuine initialized \(\NO\) sequences requires \(\bar q=\Omega_p(\nu^{-2})\).
+\end{proposition}
+
+\begin{proof}
+Take a product of the same approximate global state on the available copies and tensor \(\omega\). Each actual and target response is diagonal in the requested product basis. The target probabilities are at least \(1/12\) since \(\abs v\le2/3\). For their two laws \(p_j,q_j\), the total variation is at most \(\kappa_p\nu\). Hence their affinity obeys
+\[
+ 1-\sum_j\sqrt{p_jq_j}
+ =\tfrac12\sum_j(\sqrt{p_j}-\sqrt{q_j})^2
+ \le 6\sum_j(p_j-q_j)^2\le24\kappa_p^2\nu^2 .
+\]
+Refine the transcript by the classical eigenvector label of each answer, still delivering that eigenstate to the procedure. Given the labels and previous outcomes the subsequent quantum operations and conditional helper state are identical in the two experiments. This follows step by step because each queried copy is fresh. At each node factor the square roots of the prefix probabilities out of the sum of conditional affinities. With terminal padding, induction gives affinity at least
+\(\max(0,1-24\kappa_p^2\nu^2)^{q_i}\), taking one for an empty transcript. The same induction uses integrals for general classical outcomes. By Cauchy--Schwarz the total variation is at most the square root of twice the affinity deficit, hence at most \(\sqrt{48}\,\kappa_p\nu\sqrt{q_i}\). Averaging at the literal prices and using concavity proves the result.
+\end{proof}
+
+C603 attains a fixed excess in this class using \(O(\nu^{-2})\) complete copies and no helper. Its independent-target rejection is at most \(2^{-60}\) and its physical \(\NO\) floor is at least \(2/5\). These are wide tests. The proof above does not cover a second observation from the same copy within one procedure, coherent address superposition or arbitrary Hamiltonian transformations. It also needs one helper state for the reference experiment on that very input.
+
+\subsection{A direct linear-size source}\label{angeq:short}
+
+\begin{theorem}[C609]\label{angeq:direct}
+Let \(N\ge1\) count the explicit addressed initialized circuit input over a fixed effective algebraic gate catalogue. Include gates, input and witness positions, removing unused witness wires if necessary, and charge padding relative to the chosen length. There is a deterministic polynomial bit-time construction of \(\Theta(N)\) unit positive contractions on \(O(N)\) qubits with fixed arity, bounded incidence and a fixed finite real algebraic catalogue. Its positive normalized thresholds, gap and an all-input upper bound are of order \(N^{-3}\). For every fixed \(p\), C589 then gives \(\Theta_p(N)\) physical graph items at gap \(\Theta_p(N^{-3-6/p})\). Theorem~\ref{angeq:uniform} gives
+\[
+                 M=\Theta_p(N),\qquad \nu=\Theta_p(N^{-3-6/p})
+\]
+with the exact and smoothed conclusions and the all-input upper and fresh-copy comparisons of C605.
+\end{theorem}
+
+\begin{proof}
+Use 511 copies of the verification and compute strict majority by a fixed reversible circuit of NOT, controlled NOT and Toffoli gates with declared initialized scratch. On \(\YES\) the product of good witnesses has failure at most \(\exp(-511/18)<2^{-30}\) by bounded differences. On \(\NO\) write \(E\) for the compressed acceptance effect of a single verifier, \(E\le I/3\). The joint majority effect diagonalizes in the product eigenbasis of \(E\). On each basis vector its probability is a majority of independent bits of parameters at most \(1/3\). This proves the same bound for every entangled witness.
+
+Replace each unitary \(U\) by its real matrix
+\[
+       \begin{pmatrix}\Re U&-\Im U\\ \Im U&\Re U\end{pmatrix}
+\]
+with one shared logical rail. A common complex basis on this rail gives the original and conjugate computations as reducing blocks. They have equal initialized optima since the basis input conditions and final measurement are real. Even an entangled rail input gives no improvement and no rail pin is needed. After each gate move every touched name, including the rail if used, by swaps to distinct unused dirty positions, and update its address. Include the swaps in the same bounded-arity unitary step. In the frame of the running permutation this implements the desired computation tensored with identity on the dirty inputs. Indeed each step acts on the current named positions and the output swaps compose the permutation. No initialization of the new destinations is assumed.
+
+Use a prefix of identities with distinct times for the \(n_{\rm pin}\) input and scratch checks. Take \(t_0=1+n_{\rm pin}\) and \(T-t_0\ge t_0+N+1\) further steps, enough for the actual computation, padding at the end if necessary. Thus \(T=\Theta(N)\), \(T\ge2\), \(T-t_0\ge T/2\). The clock consists of \(T\) unary bits with sentinels \(1,0\) at \(0,T+1\) implemented by table restriction. Use the following unit rows.
+\begin{itemize}
+ \item Reject each adjacent \(01\) at the \(T-1\) internal pairs.
+ \item At step \(t=1,\ldots,T\) require neighbors \(t-1,t+1\) to be \(1,0\) for the central-bit interaction
+ \[
+       \tfrac12\begin{pmatrix}I&-U_t^*\\-U_t&I\end{pmatrix}.
+ \]
+ It is zero otherwise. This is a projection for the actual moving-address unitary.
+ \item At each assigned time \(r_i\) check the corresponding input condition when bits \(r_i,r_i+1\) are \(10\). At time \(T\) reject the wrong final answer at its last live position using the same convention.
+\end{itemize}
+Thus \(W_0=2T+n_{\rm pin}\). Each clock position touches at most two adjacent tests, three step rows and two boundary checks. A data position touches at most two step rows and two unary checks. All gate and guard types belong to a fixed finite family.
+
+The legal span of \(1^r0^{T-r}\) reduces every row since the only enabled legal flips are consecutive times. Its orthogonal complement pays at least one raw unit from adjacent rejections. On the legal span undo the running circuit at each time. For arbitrary amplitudes \(x_r\) the raw form is
+\[
+  \mathcal E=\tfrac12\sum_{t=1}^T\norm{x_t-x_{t-1}}^2
+       +\sum_i\norm{D_i x_{r_i}}^2+\norm{F x_T}^2 ,
+\]
+with commuting input violation projections \(D_i\) and the rejection projection \(F\) pulled back through the entire computation.
+
+On \(\YES\) use a correct input \(v\) of unit norm with \(\norm{Fv}^2\le2^{-30}\). Take \(x_r=v\) through \(t_0\) and thereafter set
+\[
+                 x_r=v-\frac{r-t_0}{T-t_0}Fv .
+\]
+All pins and final rejection vanish. The squared norm is at least \((T+1)(1-2^{-30})\) and the step cost is at most \(2^{-30}/[2(T-t_0)]\). This gives \(a_0=2^{-28}/(W_0T^2)\). On any input taper the entire \(v\) instead, with any correctly initialized unit vector. Its squared norm is at least \((T-t_0)/3\), and its step cost \(1/[2(T-t_0)]\). Thus \(d_0=6/(W_0T^2)\) suffices.
+
+On \(\NO\) let \(\Pi\) project onto valid inputs. Write \(I-\Pi=\sum_i L_i\) with \(L_i=D_i\prod_{j<i}(I-D_j)\). These disjoint first-violation projections give
+\begin{align*}
+ \norm{(I-\Pi)x_0}^2
+ &\le2\sum_i\norm{D_i x_{r_i}}^2+
+       2T\sum_{t,i}\norm{L_i(x_t-x_{t-1})}^2\le6T\mathcal E,\\
+ \norm{F x_0}^2&\le6T\mathcal E .
+\end{align*}
+The first bound uses disjointness before summing the step differences over \(i\), avoiding a factor for the number of pins. The second telescopes from time \(T\). Since \(\norm{F\Pi x_0}^2\ge\norm{\Pi x_0}^2/2\), we have
+\[
+ \norm{\Pi x_0}\le\sqrt2\big(\norm{F x_0}+\norm{(I-\Pi)x_0}\big),\qquad
+ \norm{x_t}\le[(1+2\sqrt2)\sqrt6+\sqrt2]\sqrt{T\mathcal E}
+                   \le11\sqrt{T\mathcal E}.
+\]
+Summing the squares implies raw energy at least \(1/(242T^2)\) on the legal unit sphere. Hence \(b_0=1/(256W_0T^2)\) holds throughout the full space. This includes arbitrary dirty inputs and superpositions of bad pin sectors.
+
+Use \(n_0=W_0\) in \eqref{angeq:ratesformula}. The ratio \(d_0/\gamma\) is bounded by a constant. All source denominators and the fixed-order price and threshold lengths use \(O_p(\log(2N))\) bits. Theorem~\ref{angeq:uniform} and Proposition~\ref{angeq:obs} now give all asserted conclusions. This source is independent of the matched cell reduction.
+\end{proof}
+
+\paragraph{A finite control.}
+The exact rational test \texttt{experiments/C609\_angles\_clock.py} in the checkpoint uses two separate prefix pins, \(t_0=3,T=8\), ten data positions including a rail and six dirty destinations, and \(W_0=18\). The two small verifiers have initialized optima one and \(25/169\). They omit majority amplification. The script checks the actual moving-coordinate identity on all 1024 inputs. Among all 256 clock words the format energies \(0,1,2,3,4\) have multiplicities \(9,84,126,36,1\). Of the illegal words 121 enable neither pin. They still pay the format floor. On the 9216-dimensional legal space, rational symmetric elimination on the reducing blocks gives ranks 9088 and 9216, respectively, and verifies the raw \(1/(242T^2)\) shift on the second verifier. Deleting the appropriate pin separately admits each of two wrong-input constant paths at zero cost there. The independent 511-copy binomial bound is checked by integer arithmetic. These controls test the handling of missing gates and dirty data in small instances. They do not instantiate the large fixed-order templates.
+
+\subsection{A single algorithm with slowly growing order}\label{angeq:limit}
+
+\begin{theorem}[C613]\label{angeq:c613}
+On the direct initialized domain there is a deterministic polynomial bit-time algorithm returning a simple bipartite two-qubit graph of signed \(XX,ZZ\) rejection bonds and positive transverse fields. It has
+\[
+ E=N^{1+o(1)},\qquad a=1/8,\qquad
+ b=1/8+g_N,\quad g_N=N^{-3+o(1)},\qquad
+ e\le 1/8+N^{-3+o(1)}
+\]
+on every input for the final upper bound. The degree, maximum-to-mean price ratio and number of price types are \(N^{o(1)}\). Prices can be cleared to integers of polynomial bit length. A simultaneous pair list has
+\[
+ M=N^{1+o(1)},\quad \nu=N^{-3+o(1)},\quad
+ L=N^{o(1)},\quad \alpha\ge N^{-o(1)},\quad \abs{v_e}\le2/3 .
+\]
+It has the corresponding exact and smoothed conclusions, and one trial of maximum full pair error \(N^{-3+o(1)}\) or less on every input. Fixed degree and a fixed unsmoothed catalogue are conclusions of the fixed-order construction only.
+\end{theorem}
+
+\begin{proof}
+Start at a fixed order with the graph in Theorem~\ref{angeq:direct}, using its \(a,b,E,S,e\) before recalibration. Append \(E\) disjoint private four-cycles of \(XX\) bonds with one negative sign per cycle, each edge at price \((1-a)S/E\). Also append \(E\) disjoint passing \(XX\) bonds at price \((3+4a)S/E\) each. Diagonalizing the cycles in \(X\) shows the exact minimum on each is one edge price, also achieved by independent classical sign assignments. The new total is \(8S\), the number of items is \(6E\), and the normalized minimum is
+\[
+             (e+1-a)/8 .
+\]
+Both added prices are strictly positive. There are at most two extra types and bounded increases of degree and price-to-mean ratio. Only two additional denominators besides the C589 grid have to be cleared. This gives the thresholds \(1/8,\ 1/8+(b-a)/8\), with the same assignment property. Apply C602 with \(a_{\min}=1/8\). At each fixed order all claimed bounds follow with the exponent \(3+6/p\) in the reciprocal gaps and trial comparisons.
+
+We specify why the order can be selected uniformly. Before seeing the circuit, for each fixed positive integer \(p\) form effective constants and a finite menu of local calculations in C584--C589. Include the first omitted commutators for the error bounds. Tags are unions of bounded neighborhoods of the original bounded-incidence list. The arity, radius and multiplicity bounds at each stage give finite next bounds. Enumerate those neighborhoods with address equalities, ordered ports and tie-breaking input order included. This may overcount. Performing the actual operations on these finite neighborhoods requires no test for extendibility to an unknown large input. C586 uses its finite stopping test on each fixed local block. Fixed algebraic signs, positivity estimates, grid parameters and size bounds are computable in advance.
+
+Consequently one can compute an integer \(B_p\ge2\) covering all the following estimates at \(N\ge2\). For a two-sided bound the factor can range from \(1/B_p\) to \(B_p\).
+\begin{itemize}
+ \item Original and recalibrated graph counts and the pair count are comparable to \(N\).
+ \item Physical gaps and the certified \(\nu\) are comparable to \(N^{-3-6/p}\). Trial excess and maximum full pair error have the corresponding upper bounds.
+ \item Degree, number of types, maximum-to-mean ratio and \(1/\alpha\) are at most \(B_p\). Cleared price and threshold lengths are at most \(B_p\log_2(2N)\).
+\end{itemize}
+Indeed the source has explicit upper and lower constants at \(N^{-3}\). The dyadic choices lose at most a factor two relative to each imposed scale. Use the explicit interval for \(\rho S/n_0\), the bounds on the rounded template coefficients, and the actual C602 counts and coefficients. Choose \(c_*\) by downward rational estimates. All constants can be enlarged by outward integer rounding. This part uses the explicit network and palette at fixed arity, with no input-dependent proximity-proof parameters.
+
+There is also a time estimate \(B_p(2N)^{D_0}\) for one absolute exponent \(D_0\), after increasing \(B_p\). To see the uniformity, the actual lists at each fixed stage have \(O_p(N)\) tags. A full scan per tag locates the needed neighbors. Generate multiple commutators by binary list joins, dropping disjoint tags as one proceeds. This implementation never enumerates all \(p\)-tuples of unrelated original terms. Each stage uses a computable order-dependent number of passes of fixed polynomial cost. Values after substituting the common \(t\) in the fixed coefficient polynomials have \(O_p(\log(2N))\) bits in a fixed number field. Equality is a vector comparison. For signs clear basis and rational denominators and use the nonzero integer field norm, bounding each other conjugate by the sum of absolute coefficients times a fixed conjugate-basis bound. The separation is \(2^{-O_p(\log(2N))}\). Bisection on fixed defining polynomials therefore suffices with a fixed-exponent bit cost times a computable order-dependent constant. Sums use the common grids. Sorting, quadratic scans and the fixed-length graph walks of the explicit network have the same form of bound. The order-dependent factors, including the finite table costs, can all be included in \(B_p\). This extra running-time argument is needed when the order varies.
+
+Use at most \(N^2\) elementary steps of a fixed deterministic machine computing the precomputations in order \(p=1,\ldots,\lfloor\log_2(2N)\rfloor\). Retain only completed entries. Choose the largest completed order with \(B_p^p\le N\), and use the fixed \(p=1\) procedure if none qualifies or \(N=1\). Each fixed finite prefix eventually completes and passes the constant tests. Thus the chosen \(p\) tends to infinity. On the nonfallback branch \(B_p\le N^{1/p}\), giving one polynomial running time and all stated subpower estimates. Monotonicity of \(B_p\) is unnecessary. The choice depends only on \(N\), so a common computable lower bound for the recalibrated gap is
+\[
+             \frac1{B_p N^3\lceil N^{6/p}\rceil}.
+\]
+Integer bisection suffices for the ceiling. The actual rational \(g_N\) may still depend on the circuit.
+\end{proof}
+
+With the shortest allowed power of two in C611 the complete-copy count is of order
+\(\min(\nu^{-2},\sqrt M\,\nu^{-3/2})=N^{5+o(1)}\).
+The support per predicate is bounded by a constant times \((\sqrt b/\nu)\sqrt{\log(2/\nu)}=N^{11/2+o(1)}\) qubits, where here \(b\) counts copies. On the other hand, the all-input approximation on the limiting sequence and the affinity proof of Proposition~\ref{angeq:obs} require \(N^{6-o(1)}\) mean observations for a fixed excess in the fresh-copy class on genuine \(\NO\) inputs. The short C611 schedule can read several pairs of one copy. The two resource statements thus concern different access rules.

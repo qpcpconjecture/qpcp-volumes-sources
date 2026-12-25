@@ -1,0 +1,592 @@
+\clearpage
+\section[Degree nine and weighted degree three]{Degree nine with unit parity checks and degree three with onsite fields}
+\label{sec:degree-nine}
+
+A single interaction between two spins can be made weak by joining them through a chain in transverse fields. Its strength matters twice. It determines the surviving promise gap and it has to dominate the energy error on states that leave the chosen two-dimensional spaces. We prove both comparisons for the same chain. The crucial estimate is a lower bound on the energy difference between two symmetry sectors of a finite pair of vertex systems.
+
+The earlier construction C547 used fields $256$ and $2^{30}$ and proved the absolute degree bound $2^{30}+3$. Its high-field estimates and proof are retained in \texttt{proofs/C547.md}. We give the C552 construction directly, including the graph and sign conventions it inherits from C547. Its fields are $3,4,7$. A comparison of finite Ising partition functions replaces the large-field step. Every field counts in the denominator.
+
+\subsection{The statement and the effective constants}
+
+A bond of color $C\in\{X,Z\}$ and sign $s\in\{-1,1\}$ on qubits $i,j$ is the unit-price rejection
+\[
+ h_{ij}=\frac{I-s C_i C_j}{2}.
+\]
+Here $X,Y,Z$ are Pauli matrices with $XY=\mathrm{i}Z$. We call $-s C_i C_j$ the same bond in spin units. If there are $W$ unit bonds with spin sum $J$, their normalized Hamiltonian is $(WI+J)/(2W)$.
+
+Fix an integer $\Delta\geq 1$ and rational numbers $0\leq a<b\leq 1$. Put $\gamma=b-a$. Let $p=2^r$ be the least power of two at least $2\Delta$. For each positive even integer $L$ set
+\begin{align*}
+ N&=4(2p-1)+14pL,\\
+ m&=\frac{1}{1024\cdot 4^{2(r+1)}\cdot 3^{3L}\cdot 7^{4L}},\\
+ t&=4\bigl(N+\lceil\log_2(16/m)\rceil+1\bigr),\qquad T=2t+1,\\
+ \sigma&=\frac{m}{8T},\qquad
+ \eta=7L\max\bigl\{8^{-3L},(5/22)^{4L}\bigr\}.
+\end{align*}
+Use the least such $L$ satisfying
+\begin{equation}
+ \eta\leq\frac{1}{48p},\qquad
+ \eta^2\leq\frac{\gamma\sigma}{192p^2}.
+ \label{eq:deg-choice}
+\end{equation}
+This search terminates. The exponential factor in $1/m$ is $(3^3 7^4)^L=64827^L$. Both $8^6$ and $(22/5)^8$ exceed $64827$. At fixed $p$, the time parameter $T$ is at most linear in $1+L$, so $\eta^2/\sigma$ tends to zero. The ceiling and the tests use only integer comparisons. Define
+\begin{equation}
+ B=40(2p-1)+4p(44L+1).
+ \label{eq:deg-bill}
+\end{equation}
+
+\begin{theorem}[C552, absolute degree at fixed input parameters]
+\label{thm:degree-nine}
+Suppose the input is a simple bipartite graph with $E\geq 1$ unit bonds of the indicated colors and signs, of maximum degree at most $\Delta$. Write $e$ for its minimum after division by $E$. There is a deterministic polynomial-time reduction to a simple bipartite graph of maximum degree at most nine, with $BE$ unit bonds and exactly half in each color. Its normalized minimum $f$ on the whole output space obeys
+\begin{equation}
+ \begin{aligned}
+ \Phi(e)-\frac{48p^2\eta^2}{B}&\leq f\leq\Phi(e),\\
+ \Phi(z)&=\frac12+\frac{2(E_{\mathrm l}+E_{\mathrm r})+4\kappa(2z-1)}{2B}.
+ \end{aligned}
+ \label{eq:deg-final}
+\end{equation}
+The algebraic constants $E_{\mathrm l},E_{\mathrm r},\kappa$ defined in the proof are independent of the input graph, and $\kappa\geq\sigma/4$. For the input promise $e\leq a$ versus $e\geq b$ there are effective fixed rational output thresholds separated by at least $\gamma\sigma/(2B)$.
+
+An alternative print has identical normalized minimum and total price $BE$. The two-site graph still has only signed unit bonds and is simple bipartite of maximum degree at most three. Its additional terms are single-site checks $(I-D_i)/2$, $D\in\{X,Z\}$, at prices in $\{3,4,7\}$. The total number of nonconstant occurrences per site is at most four.
+
+For both prints, the number of sites and occurrences is linear in $E$ at the fixed parameters. The degree bounds are absolute. The size factors and the output gap can depend strongly on $\Delta$ and $\gamma$.
+\end{theorem}
+
+We first describe the printed graph. We then separate each chain into two pieces by an exact change of coordinates. Omitting one operator per chain leaves independent vertex systems. The first spectral estimate gives a uniform gap above their ground spaces. The second proves that the omitted interaction has the desired sign and at least the stated magnitude after compression. Finally we control the total error of compression on any joint state. Only the graph construction and fixed threshold choice belong to the reduction.
+
+\subsection{Ports, paired signs and field prices}
+
+Discard isolated input vertices, then add isolates until there are exactly $2E$ vertices. This is possible since there are at most $2E$ nonisolated vertices. Fix a bipartition, for example by breadth-first search from the earliest unused vertex of each component. Use two disjoint copies of the padded graph, with the bipartition swapped in the second. There are now $2E$ logical vertices on each side. Duplicate each edge within each copy, preserving its sign and color. This gives $4E$ active \emph{temporary connections}.
+
+Give each logical vertex $p$ ports of each color. Assign successive unused ports of the relevant color to the active connections. The used counts at each vertex are even and at most $2\Delta$. Pair the remaining ports locally within each color, using their order. In that color the two sides have equally many unused pairs because each active connection consumed one port on each side. Match the pairs across the bipartition, and for every matched pair put two temporary connections of opposite signs between the two vertices. Input order and increasing port order suffice throughout. The result has $2pE$ connections of each color and exactly $2p$ connections at each logical vertex. Parallel temporary connections are allowed.
+
+Replace each logical vertex by a center qubit and two complete binary trees, each with $p$ leaves and $2p-1$ vertices. One tree has color $X$, the other $Z$. In the tree of color $C$, join each parent to its children and the center to the root by positive bonds of color $C$. Its leaves are the ports of that color. At each tree vertex use a transverse field of strength four in the other axis $D$. There is no field at the center. In the unit-bond print, a field of strength $h$ at $i$ means exactly $h$ distinct new leaf spins, each connected only to $i$ by a positive bond of color $D$.
+
+Each temporary connection gives a path between its two specified ports. Call this path a bridge. Going from left to right it has $n_1=3L$ new spins with transverse field three followed by $n_2=4L$ new spins with transverse field seven. All $7L+1$ path bonds have the connection color $C$. They are positive except for the last bond to the right port, which has the given connection sign. Print the fields by the same leaf rule. Each bridge uses fresh positions throughout.
+
+The paths between the two centers have odd length $2(r+1)+7L+1$ since $L$ is even. The logical bipartition of the centers thus extends consistently to every physical spin. The trees, bridges and private leaves use no repeated unordered pair. The temporary connections themselves add no direct edge. The center degree is two. A tree spin has degree at most $3+4$, a bridge spin at most $2+7$, and every private field leaf has degree one.
+
+There are $8E$ trees. Counting the attachment to the center gives $2p-1$ bonds per tree and there are $4(2p-1)$ field bonds in that tree. A bridge has $(9+28)L$ field bonds. Thus the total number of unit bonds is
+\[
+ 8E(2p-1)(1+4)+4pE(7L+1+37L)=BE.
+\]
+The color counts are equal since the numbers of trees and of bridges are equal by color and every field uses the complementary color. Including leaves, the number of physical sites is
+\[
+ 4E\bigl[1+10(2p-1)\bigr]+4pE\cdot44L .
+\]
+
+\begin{lemma}[All sectors of the field leaves]
+The minimum in spin units is attained when every field leaf has sign $+1$ in its field axis. This sector has a term $-hD_i$ at a field of strength $h$.
+\end{lemma}
+\begin{proof}
+Each private leaf occurs in only the one axis. These leaf observables commute and give a complete direct-sum decomposition. In any sector the effective strength $u_i$ at a host $i$ is the sum of its leaf signs and lies in $[-h_i,h_i]$. Every other bond there uses the complementary axis $C$. Conjugating the host by $C_i$ flips $u_i$ and leaves all other terms unchanged. These independent conjugations give unitary equivalence of all choices of extreme strengths $\pm h_i$.
+
+For arbitrary allowed $u_i$, take independent extreme strengths with respective means $u_i$. Their average spin operator on the hosts and remaining spins is the one for these $u_i$. Each operator in the average is bounded below by the common extreme minimum times the identity. The same lower bound holds in every sector and therefore also for states with coherences between sectors. The all-positive sector attains it.
+\end{proof}
+
+In the remaining analysis work in that sector. The identity shift $BE$ in the conversion from spin units stays fixed.
+
+\subsection{An exact separation of the modes of one bridge}
+
+Use local coordinates on the internal spins of a bridge so that $C$ is denoted $X$ and $D$ is denoted $Z$, with $Y$ chosen to maintain $XY=\mathrm{i}Z$. A change from a $Z$ bridge to these coordinates exchanges the two physical axes and changes the sign of $Y$. Put $n_0=n_1+n_2$. The internal spin sum is
+\[
+ -\sum_{j=1}^{n_0} h_j Z_j-\sum_{j=1}^{n_0-1} X_jX_{j+1},
+ \qquad
+ h_j=\begin{cases}3& j\leq n_1,\\ 7& j>n_1.\end{cases}
+\]
+Keep the two port attachments separate for now. We use the Jordan--Wigner representation of a finite open chain.\footnote{For the spin-to-fermion transformation see P.~Jordan and E.~Wigner, \emph{Z. Phys.} \textbf{47}, 631--651 (1928), DOI \texttt{10.1007/BF01331938}. For the transverse-field chain see P.~Pfeuty, \emph{Ann. Phys.} \textbf{57}, 79--90 (1970), equations (2.2)--(2.5), DOI \texttt{10.1016/0003-4916(70)90270-8}. Here all matrices use Pauli signs of magnitude one, open ends and the exact finite parity factor.}
+Define
+\[
+ a_j=Z_1\cdots Z_{j-1}X_j,\qquad b_j=Z_1\cdots Z_{j-1}Y_j,
+ \qquad P_{\rm ch}=\prod_{j=1}^{n_0} Z_j.
+\]
+The $a_j,b_j$ are Hermitian involutions and distinct members of the two lists anticommute. At unequal sites this follows from the one crossing with the earlier site's Pauli matrix, and at the same site from $XY=-YX$. Direct multiplication gives
+\begin{align*}
+ \mathrm{i}a_jb_j&=-Z_j,&
+ \mathrm{i}b_j a_{j+1}&=-X_jX_{j+1},\\
+ X_1&=a_1,& X_{n_0}&=\mathrm{i}P_{\rm ch} b_{n_0}.
+\end{align*}
+Consequently the internal spin sum is $\mathrm{i}a^{\mathsf T}M b$, where $M$ has diagonal $h_j$, subdiagonal $-1$ and all other entries zero. In particular $M$ is invertible with positive determinant.
+
+A real orthogonal substitution in these lists is implemented by a unitary on the chain. Indeed the ordered products of distinct Majoranas, including the empty product, form a basis of the full matrix algebra. Each nonidentity product has trace zero since it anticommutes with a generator. For an even-length product use a generator in the product, and for an odd-length product a generator outside it. There are an even number of generators, so such an outside choice exists. Two different products are orthogonal in trace since their quotient is a nonidentity product up to sign. Their count is $2^{2n_0}$, the dimension of the matrix algebra. The orthogonal substitution preserves the defining anticommutations, multiplication and adjoints, and has an inverse. It gives an automorphism preserving the adjoint. To implement it, take the images of the standard matrix units. Choose a unit vector in the image of the first diagonal projection and apply the images of the first-column units to get an orthonormal basis. In this basis the image units are the standard units.
+
+In separate row and column substitutions $a=U\widetilde a$, $b=V\widetilde b$, the matrix becomes $U^{\mathsf T} M V$. The ordered product of a complete orthogonal generator list transforms by the determinant, by antisymmetrizing its factors. Thus total parity transforms by $\det(U)\det(V)$. We will ensure that this product is $+1$.
+
+\begin{lemma}[Endpoint projections and retained couplings]
+\label{lem:deg-mode-split}
+There are such $U,V$ that split $M$ into a block of size $n_1$ followed by a block of size $n_2$, with parity preserved. Each block is lower bidiagonal. Its diagonal entries are at least $29/10$, and the negatives of its subdiagonal entries lie in $(0,21/20]$. The retained projection of $a_1$ is a positive multiple of the first new $a$ in the left block, and the retained projection of $b_{n_0}$ is a positive multiple of the last new $b$ in the right block. The sum of the lengths of the other two endpoint projections is at most $\eta$.
+\end{lemma}
+
+\begin{proof}
+The subdiagonal part of $M$ has norm one. The singular-value min--max formula, by the triangle inequality on each trial subspace, places $n_1$ singular values in $[2,4]$ and $n_2$ in $[6,8]$. Call the corresponding singular subspaces low and high, using the $a$ space for $MM^{\mathsf T}$ and the $b$ space for $M^{\mathsf T} M$. The tridiagonal matrices have entries
+\[
+ \begin{array}{c|cc}
+ & (j,j)&(j,j+1)\\ \hline
+ MM^{\mathsf T}&h_j^2+1_{\{j>1\}}&-h_j\\
+ M^{\mathsf T}M&h_j^2+1_{\{j<n_0\}}&-h_{j+1}
+ \end{array}
+\]
+with the indicated off-diagonals also reflected below the diagonal. In particular the interface couplings in these two equations are different.
+
+For a unit high $a$ eigenvector $u$, at each $j\leq n_1$ we have
+\[
+ 26|u_j|\leq 3(|u_{j-1}|+|u_{j+1}|),
+\]
+where a missing neighbor is zero. Starting at the first site, $|u_{j+1}|\geq8|u_j|$ follows by induction since $26/3-1/8\geq8$. This includes the step to $n_1+1$. Hence $|u_1|\leq 8^{-n_1}$. For a unit low $b$ eigenvector $v$, at each $j>n_1$,
+\[
+ 33|v_j|\leq 7(|v_{j-1}|+|v_{j+1}|).
+\]
+From the last site inward $|v_{j-1}|\geq(22/5)|v_j|$, since $33/7-5/22\geq22/5$. Thus $|v_{n_0}|\leq(5/22)^{n_2}$. Summing squares in orthonormal eigenbases, the two discarded lengths have sum at most
+\[
+ \sqrt{n_2}\,8^{-n_1}+\sqrt{n_1}\,(5/22)^{n_2}\leq\eta .
+\]
+
+We also need estimates on the full coordinate lists for the two retained segments. For a low $a$ eigenvector on the right, the diagonal minus its eigenvalue is at least $34$. Moving left within the right segment, the magnitudes grow by a factor of at least four, using $34/7-1/4\geq4$. At the interface the preceding coupling is three, giving
+\[
+ |u_{n_1+1}|\leq\frac{3}{34-7/4}|u_{n_1}|.
+\]
+The subsequent squares on the right are controlled by a geometric sum of ratio $1/16$. Sum over an orthonormal low basis, using $\sum_u |u_{n_1}|^2\leq1$. The sum of squared lengths on the right is bounded by
+\[
+ \frac{1}{1-1/16}\left(\frac{3}{34-7/4}\right)^2<\frac1{100}.
+\]
+In the $b$ space the right segment has growth at least four by the preceding bound $22/5$. Its interface coupling is seven. The corresponding total is at most
+\[
+ \frac{1}{1-1/16}\left(\frac{7}{33-7/4}\right)^2<\frac1{16}.
+\]
+In each space the squared overlap of the high subspace with left coordinates has the same sum as that of the low subspace with right coordinates. Indeed both sums equal $n_1$ minus the squared overlap of the low subspace with the left coordinates, written as a trace of two projections. The operator norm is at most the square root of the sum of squared entries. Projecting any unit vector supported in its nominal segment onto the retained singular subspace therefore preserves at least $\sqrt{99/100}$ of its length in the $a$ space and at least $\sqrt{15/16}$ in the $b$ space.
+
+For the low block project the first $n_1$ coordinate vectors in each space onto its low subspace and orthonormalize them in increasing order. Denote the projected lists by $a'_j,b'_j$ here and the successive residual lengths by $A_j,B_j$. Each residual length is at most one and at least its respective lower bound just obtained. In fact it is the minimum projected norm of a coordinate vector minus a linear combination of preceding coordinate vectors. Every such difference has unprojected length at least one. This proves nonvanishing of all residuals.
+
+The singular projections intertwine $M$ and $M^{\mathsf T}$. Projecting the coordinate identities therefore gives
+\[
+ M^{\mathsf T}a'_j=3 b'_j-b'_{j-1},\qquad
+ M b'_j=3 a'_j-a'_{j+1}.
+\]
+In the first equation use $b'_0=0$, and in the second we only need $j<n_1$. The first identity maps the first $j$ row directions into the first $j$ column directions. The second maps the first $j$ column directions into the first $j+1$ row directions. These two inclusions give lower bidiagonal form. Comparing the coefficient of the last new orthonormal direction gives diagonal $3B_j/A_j$ and subdiagonal $-A_{j+1}/B_j$. In particular the first retained $a$ points along the projection of the first row coordinate.
+
+For the high block transpose the matrix and reverse both coordinate orders. This gives the same recursion with seven in place of three and the two residual bounds interchanged. Transpose and reverse back after orthonormalization. The retained $b$ at the original last site has the required positive orientation. In both blocks the fields are at least $3\sqrt{15/16}>29/10$, and the ferromagnetic bond magnitudes are positive and at most $1/\sqrt{15/16}<21/20$. Both blocks have positive determinant. Comparison with $\det M>0$ proves $\det U\det V=1$.
+\end{proof}
+
+\subsection{Restoring the two attachments and the sign}
+
+Realize the new generators as strings on two successive chains. Let $P_{\mathrm l},P_{\mathrm r}$ be their transverse parities. A Majorana on the right chain in the full string representation has the extra prefix $P_{\mathrm l}$. In terms of operators supported on their indicated chain the endpoints are
+\[
+ a_1=A_{\mathrm l}+P_{\mathrm l}A_{\mathrm r},\qquad
+ b_{n_0}=B_{\mathrm l}+P_{\mathrm l}B_{\mathrm r}.
+\]
+Here $A_{\mathrm l}$ is a positive multiple of the first left $a$, and $B_{\mathrm r}$ a positive multiple of the last right $b$. The other two terms $A_{\mathrm r},B_{\mathrm l}$ are real linear combinations of right $a$ and left $b$ generators respectively. The norm of any such combination equals the Euclidean length of its coefficient vector since its square is that squared length times the identity. Thus
+\[
+ \|A_{\mathrm r}\|+\|B_{\mathrm l}\|\leq\eta .
+\]
+The two retained multiples are at most one. Parity preservation gives
+\[
+ X_{n_0}=\mathrm{i}P_{\mathrm l}P_{\mathrm r}B_{\mathrm l}
+               +\mathrm{i}P_{\mathrm r}B_{\mathrm r}.
+\]
+The last term is the retained multiple of the last spin's $X$ in the right chain.
+
+Write $C_u,C_v$ for the physical port signs on the left and right. For a negative connection sign, conjugate the right chain by $P_{\mathrm r}$. It reverses the right Majorana combinations and preserves that chain's internal Hamiltonian. The two local attachments for either sign now read
+\[
+ -C_u A_{\mathrm l},\qquad -C_v\,\mathrm{i}P_{\mathrm r}B_{\mathrm r}.
+\]
+What remains from the two attachments on a connection $\alpha$ of sign $s$ is
+\begin{equation}
+ V_\alpha=-s\bigl(C_u P_{\mathrm l} A_{\mathrm r}
+               +C_v\,\mathrm{i}P_{\mathrm l}P_{\mathrm r}B_{\mathrm l}\bigr),
+ \qquad \|V_\alpha\|\leq\eta .
+ \label{eq:deg-cross}
+\end{equation}
+In the second summand $\mathrm{i}P_{\mathrm l}B_{\mathrm l}$ is Hermitian, since $P_{\mathrm l}$ anticommutes with each left $b$. Both summands are products of Hermitian operators on the two sides.
+
+Return each chain to its original physical axis convention. The transformed spin Hamiltonian is now exactly
+\[
+ \sum_v J_v+\sum_\alpha V_\alpha .
+\]
+The systems $J_v$ have disjoint supports. Each contains a center and two arms. An arm is its entire binary tree and all its locally attached chain segments. Within one arm all bonds have a common axis, with strictly positive strengths, and the fields are in its complementary axis. The two arms of one vertex have identical parameters in their own coordinates. The Hamiltonian $J_v$ depends only on the side of the bipartition of $v$. All choices in the separation are the same for every bridge. Define $E_{\mathrm l}$ and $E_{\mathrm r}$ to be the local minimum spin energies on the respective sides.
+
+\subsection{Two positivity facts for finite spin sums}
+
+The next estimates involve classical sums on finitely many signs. For $z_i\in\{-1,1\}$ and a subset $A$ put $z_A=\prod_{i\in A} z_i$. We give the needed correlation inequalities to distinguish the role of pair interactions from the more general products that appear later.\footnote{For the general Griffiths inequalities see D.~G.~Kelly and S.~Sherman, \emph{J. Math. Phys.} \textbf{9}, 466--484 (1968), DOI \texttt{10.1063/1.1664600}. For positive association see C.~M.~Fortuin, P.~W.~Kasteleyn and J.~Ginibre, \emph{Commun. Math. Phys.} \textbf{22}, 89--103 (1971), Proposition~1 on p.~91. We prove the two finite versions used here.}
+
+\begin{lemma}[Monomials and increasing functions]
+\label{lem:deg-positivity}
+Under the probability measure proportional to
+\[
+ \exp\left(\sum_A K_A z_A\right),\qquad K_A\geq0,
+\]
+all monomials have nonnegative means and any two monomials have nonnegative covariance. Thus the mean of each monomial is nondecreasing in every coupling.
+
+For a system with only nonnegative pair interactions, also allowing arbitrary single-site fields, any two increasing real functions have nonnegative covariance. If $f,g$ of absolute value at most one are functions of two respective slices of spins, and $M,M'$ are the sums of the spins in those slices, then
+\begin{equation}
+ \bigl|\operatorname{Cov}(f,g)\bigr|
+ \leq \operatorname{Cov}(M,M').
+ \label{eq:deg-assoc}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Expand the exponential in nonnegative powers of each $K_A$. Under the uniform law every monomial has mean zero or one. This proves the first assertion on means. For the covariance, take two independent replicas $z,z'$ with the same law. The covariance of $z_A,z_B$ equals the mean of
+\[
+ \tfrac12(z_A-z'_A)(z_B-z'_B).
+\]
+Set $u_i=(z_i+z'_i)/2$ and $v_i=(z_i-z'_i)/2$. In $z_A+z'_A$ precisely terms with an even number of $v$ factors survive the expansion, and in $z_A-z'_A$ those with an odd number survive. In both cases the surviving coefficients are positive. The joint exponential uses sums of the first kind, and the numerator the differences of the second. Under the uniform two-replica law each $(u_i,v_i)$ is uniform on $(1,0),(-1,0),(0,1),(0,-1)$ independently over $i$. All its mixed monomials have nonnegative means. Expanding and integrating therefore proves the covariance assertion. Differentiating a mean with respect to $K_B$ gives precisely its covariance with $z_B$.
+
+For pair interactions use induction on the number of spins. On one sign, increasing functions have nonnegative covariance by the formula for a two-point distribution. Condition on the last spin. The conditional laws have the same form on fewer spins. By induction, within each such law the expectation of an increasing function is nondecreasing in any field, since its field derivative is its covariance with the corresponding spin. Changing the last sign from minus to plus increases all the conditional fields weakly, and can only increase the given function pointwise. The conditional means are therefore increasing in the last sign. The covariance equals the expected conditional covariance plus the covariance of the conditional means, both nonnegative.
+
+A flip from minus to plus increases a slice sum by two, whereas a function of absolute value at most one can change by at most two. Hence $M\pm f$ and $M'\pm g$ are increasing. Apply association with signs alike and add the two inequalities, then do the same with signs opposite. The mixed covariances cancel, giving \eqref{eq:deg-assoc}.
+\end{proof}
+
+\subsection{A uniform gap on each isolated arm}
+
+\begin{lemma}[Finite transverse Ising gap]
+\label{lem:deg-gap}
+Consider a finite spin system
+\[
+ A=-\sum_i h_i X_i-\sum_{\{i,j\}} J_{ij}Z_i Z_j,\qquad J_{ij}\geq0 ,
+\]
+with each undirected bond counted once. Suppose each site satisfies at least one of
+\[
+ \begin{array}{ll}
+ h_i\geq4,&\sum_j J_{ij}\leq3,\\[2pt]
+ h_i\geq29/10,&\sum_j J_{ij}\leq21/10.
+ \end{array}
+\]
+The ground vector is unique up to phase and the gap above it is at least three.
+\end{lemma}
+\begin{proof}
+In the $Z$ basis each single flip has strictly negative off-diagonal matrix element in $A$. Thus $-A$ with a sufficiently large positive scalar shift is nonnegative and irreducible on the entire cube. The Perron--Frobenius theorem gives a unique normalized ground vector $\varphi$ up to phase, which we choose strictly positive.
+
+We first estimate time-separated spin correlations by a finite classical representation.\footnote{For the imaginary-time representation of transverse spin systems see M.~Suzuki, \emph{Prog. Theor. Phys.} \textbf{56}, 1454--1469 (1976), especially Sections~3--5, DOI \texttt{10.1143/PTP.56.1454}. All limits below are finite-dimensional product formulas followed by spectral limits on a fixed graph.} Fix inverse temperature $\beta>0$, use $d$ time slices and put $u=\beta/d$. Alternate the exponentials of the diagonal and transverse parts of $-u A$ in the trace. Their product over $d$ steps converges to $\exp(-\beta A)$ in norm. Indeed each factor pair differs from the exact step by $O(u^2)$ at fixed matrix size, and telescoping the product costs $O(du^2)$ times a finite bound at fixed $\beta$. The same argument works on separate subintervals with fixed bounded insertions.
+
+Insert the $Z$ basis at each step. The trace gives periodic time with one spin at each site of every slice. Spatial bonds have coupling $uJ_{ij}$. A vertical time bond at $i$ has kernel $\cosh(h_i u)$ for agreement and $\sinh(h_i u)$ for disagreement. Thus its interaction is a positive scalar times $\exp(K_i z z')$ where
+\[
+ \tanh K_i=\exp(-2h_i u).
+\]
+Common scalar factors cancel in normalized correlations. For $0<s\leq\beta/2$, let $j=\lfloor s/u\rfloor$. The classical normalized correlation of diagonal insertions $f,g$ at time difference $j$ tends as $d\to\infty$ to
+\[
+ \frac{\operatorname{tr}\bigl(e^{-(\beta-s)A} f e^{-s A} g\bigr)}
+ {\operatorname{tr}(e^{-\beta A})}.
+\]
+
+We bound first the classical correlation between two spins at that separation, taking $d\geq3$ and $j>0$. Each edge factor $\exp(Kzz')$ can be replaced up to a common scalar by $1+zz'\tanh K$. Expanding the product and summing under the uniform sign law gives a denominator consisting of weighted even subgraphs. The spin-pair numerator has odd boundary precisely at the two specified vertices. Every such subgraph contains a simple path joining them. After the path edges are removed the residual graph is even. For a fixed path the sum of possible residual weights is at most the denominator. Thus the correlation is at most the sum over simple paths of the products of their edge weights $\tanh K$. Each individual spin mean is zero by global sign reversal.
+
+Lift the time displacement of a path to an integer by counting forward temporal steps as $+1$ and backward steps as $-1$. The resulting integer $q$ equals $j$ modulo $d$ and $|q|\geq j$. A path of weight $w$ therefore satisfies
+\[
+ w\leq e^{-3ju}\bigl(w e^{3qu}+w e^{-3qu}\bigr).
+\]
+For either sign of the tilt, every consecutive temporal run of a simple path is monotone. A direction reversal would immediately revisit a vertex. At a site $i$, sum over all possible lengths of the temporal run before a spatial step, and then over the spatial neighbor of that step. The total tilted weight is at most
+\[
+ u\Bigl(\sum_\ell J_{i\ell}\Bigr)
+ \left(1+\frac{1}{e^{(2h_i-3)u}-1}
+         +\frac{1}{e^{(2h_i+3)u}-1}\right).
+\]
+Here the zero-length run occurs once and the two positive-length geometric sums allow arbitrary lengths. We used $\tanh(uJ)\leq uJ$ for the spatial edge. The limiting bound for $u\downarrow0$ is
+\[
+ \Bigl(\sum_\ell J_{i\ell}\Bigr)\frac{4h_i}{4h_i^2-9}.
+\]
+The fraction decreases for $h_i>3/2$. The two hypotheses give respective upper bounds $48/55$ and $87/88$. The finite-mesh expression is bounded by a common constant $\rho<1$ for sufficiently small $u$, by applying the two endpoint pairs to that expression before taking its limit.
+
+The last run after all spatial steps must end at one fixed time residue modulo $d$. In each direction its allowed lengths have spacing $d$. Allowing arbitrary windings and dropping the restriction on the final spatial site gives the upper bound
+\[
+ 1+\frac{2}{1-\exp(-(2\cdot 29/10-3)\beta)} .
+\]
+This is bounded uniformly for $\beta\geq1$. The time residue is important here. A sum over all last-run lengths would leave an inverse mesh factor. For each tilt, summing over all sequences with exactly $k$ spatial steps costs at most the last-run bound times $\rho^k$, by applying the preceding run estimate successively. All overcounts have nonnegative weights. Summing in $k$ and using the two tilts gives a bound $C e^{-3ju}$ on the two-spin correlation, with finite $C$ independent of $\beta\geq1$ for the fine meshes.
+
+Now take any real slice function $f$ and use it on both slices. By \eqref{eq:deg-assoc}, rescaling by its sup norm, its connected correlation is at most $C e^{-3ju}$ times the squared number of spins in one slice and $\|f\|_\infty^2$. First let $d\to\infty$ at fixed $\beta$, then let $\beta\to\infty$ at fixed $s$. The trace formulas and uniqueness of the ground state give, for $E_0=\lambda_{\min}(A)$,
+\[
+ \langle f\varphi,e^{-s(A-E_0 I)} f\varphi\rangle
+       -|\langle\varphi,f\varphi\rangle|^2
+ \leq C_f e^{-3s},\qquad s>0 .
+\]
+Every real unit eigenvector $\psi$ above the ground space is $f\varphi$ for some such $f$, since all entries of $\varphi$ are strictly positive on the finite cube. For an eigenvalue $\lambda$ the left side is then $e^{-s(\lambda-E_0)}$. Letting $s$ grow gives $\lambda-E_0\geq3$. A real orthonormal eigenbasis exists, proving the full spectral assertion.
+\end{proof}
+
+\subsection{The doublet and the form of each compressed interaction}
+
+For each vertex system $J_v$, omit its two center bonds temporarily. On each arm take the bond axis diagonal, so the complementary fields act as single flips. Each tree site has field four and total incident strength at most three, counting the retained attachment at a port with its norm at most one. On a transformed chain the field is at least $29/10$ and the total incident strength is at most $21/10$, including any attachment. Thus Lemma~\ref{lem:deg-gap} applies on both arms. It also applies to an isolated path of tree vertices and an original bridge segment with fields at least three and total incident strength at most two, as used below.
+
+With the center free the ground space has dimension two and gap at least three. The two center bonds square to identity and anticommute, so the norm of their sum is exactly $\sqrt{2}$. Each ordered eigenvalue changes by at most $\sqrt{2}$ upon reinstating these bonds. To see that a doublet persists, use the two operators
+\[
+ \widehat X_v=X_{\rm center}\prod_{i\ {\rm on\ the}\ Z\ {\rm arm}} X_i,\qquad
+ \widehat Z_v=Z_{\rm center}\prod_{i\ {\rm on\ the}\ X\ {\rm arm}} Z_i.
+\]
+Here the arms include all their transformed chain segments. For example $\widehat X_v$ reverses both signs on every $Z$ bond, including its center attachment. It preserves the transverse $X$ fields there and acts on the $X$ arm only at the center. Hence it commutes with $J_v$. The same holds for $\widehat Z_v$. The two symmetries anticommute because they have exactly one common spin, the center. They exchange the opposite eigenspaces of one another inside every energy level. Thus every level has even multiplicity. The comparison of the lowest and third eigenvalues proves an exact ground doublet with gap at least
+\[
+ 3-2\sqrt{2}>g_0,\qquad g_0=\frac16.
+\]
+Let $P_v$ be its projection. Identify it with a logical qubit by choosing the $\widehat Z_v$ eigenvectors and fixing their relative phase so that $\widehat X_v$ exchanges them with positive sign.
+
+In each product of \eqref{eq:deg-cross} the factor on a given vertex commutes with that color's symmetry and anticommutes with the opposite one. The port factor and a single Majorana in that arm are odd under the transverse parity, while the parity itself is even. The center does not occur in these factors. On the doublet a Hermitian operator with these symmetry signs must be a real multiple of the corresponding logical Pauli, by expansion in the four Pauli matrices including the identity. It follows that the compression on two doublets is
+\begin{equation}
+ V_\alpha^0=-s\kappa\, C^{\rm log}_u C^{\rm log}_v .
+ \label{eq:deg-kappa}
+\end{equation}
+This equation defines a common real coefficient $\kappa$. Indeed all ports in each arm are equivalent under permutations of the complete tree and identical attached chains. Exchanging the arms and conjugating every spin by the Hadamard exchanges the two colors and the two logical signs. The convention for the swapped $Y$ was included in the bridge calculation, so this operation gives the same coefficient. The right-chain conjugation has already removed the physical sign from the vertex systems and extracted $s$ in \eqref{eq:deg-cross}. Compression gives $|\kappa|\leq\eta$. It remains essential to prove $\kappa>0$ and to lower bound it on the scale of the eventual error.
+
+\subsection{Energy difference for a single restored bridge}
+
+Take one left and one right vertex system and restore just one $V_\alpha$ for a positive $X$ connection between them. All other ports keep their local chain terminations without restoring further interactions. Denote by $\lambda_+,\lambda_-$ the minima in the two sectors of $\widehat X_u\widehat X_v$. We will prove
+\begin{equation}
+ \lambda_- -\lambda_+\geq 2\sigma .
+ \label{eq:deg-twist}
+\end{equation}
+
+Undo the internal change of variables for this one bridge. The physical path between its two ports now has its original fields three and seven and all its bonds have strength one and positive sign. Each of the two individual $\widehat X$ symmetries commutes with the pair system, also in these coordinates, because it acts only at a center and on the opposite arm. It acts trivially on the restored bridge. Fix their individual eigenvalues $s_u,s_v\in\{-1,1\}$, and use physical $X$ signs as the diagonal coordinates on both vertex systems.
+
+On each $Z$ arm write $y_j$ for the physical $X$ sign. Give the arm its rooted tree structure, including all attached chain segments. Introduce one dual sign per vertex by
+\[
+ r_j=\prod_{i\ {\rm in\ the\ subtree\ of}\ j} y_i,\qquad
+ y_j=r_j\prod_{c\ {\rm child\ of}\ j} r_c .
+\]
+The second formula is the inverse, so there is no additional constraint on the $r_j$. At a vertex whose chosen logical sign is $s_v$, the center $X$ sign is $s_v r_{\rm root}$. A $Z$ bond between a child and parent flips precisely the child's dual sign. Every ancestor subtree contains both flipped physical spins, so their contributions there cancel. The center-to-root bond flips the root dual sign and changes the eliminated center sign consistently. With the usual real $X$ eigenbasis these flips have no phases.
+
+Accordingly each $Z$ arm has single-site transverse flips of strictly positive strength given by the respective bond magnitudes, with a root flip of strength one. Its old fields give diagonal terms
+\[
+ -h_j r_j\prod_{c\ {\rm child\ of}\ j} r_c,\qquad h_j>0 .
+\]
+The $X$ arms, with diagonal signs $z_i$, already have positive transverse flip strengths. The root coupling on side $v$ is now $-s_v r_{\rm root} z_{\rm first}$. Multiply every $z$ sign of that side, including its portion of the restored bridge, by $s_v$. All internal products are unchanged. The only term depending on the two individual signs is now
+\[
+ -\tau D,\qquad \tau=s_u s_v,\qquad D=z_{\rm end}z'_{\rm end},
+\]
+where the two ends are the spins facing one another between positions $3L$ and $3L+1$. We also write $D$ for this diagonal operator. The two choices of individual eigenvalues with the same product have identical spectra. Let $A_\tau$ denote the resulting Hamiltonian for either choice. It has minimum $\lambda_\tau$ and the dimension is the same for both $\tau$. This is a complete symmetry decomposition of the pair system.
+
+\subsection{A comparison of two traces using a common sign}
+
+At inverse temperature $\beta$ put $Z_\tau=\operatorname{tr}\exp(-\beta A_\tau)$. By the finite spectral decomposition
+\[
+ \lambda_- -\lambda_+
+    =\lim_{\beta\to\infty}\frac1\beta\log\frac{Z_+}{Z_-}.
+\]
+Take $\beta=jT$ for a positive integer $j$. Use a time mesh of step $1/d$ with $d$ a positive integer. The product formula in Lemma~\ref{lem:deg-gap} applies also with the present diagonal spin products. The single flips all have positive strength by the positivity of the residual lengths in Lemma~\ref{lem:deg-mode-split}. Thus every temporal coupling is positive and finite at this mesh.
+
+Include one classical sign $\tau$ with equal prior weights, \emph{the same sign for the entire time interval}. At each time slice the special bond now supplies a three-spin product $\tau z_{\rm end}z'_{\rm end}$ with positive coupling $1/d$. All the other interactions also have nonnegative couplings. For the two finite-mesh partition sums $Z_\tau^{(d)}$ the mean of this extra sign is
+\[
+ \frac{Z_+^{(d)}-Z_-^{(d)}}{Z_+^{(d)}+Z_-^{(d)}} .
+\]
+The ratio $Z_+^{(d)}/Z_-^{(d)}$ is increasing in this mean. By the monomial covariance part of Lemma~\ref{lem:deg-positivity}, the following reductions of couplings can only decrease that ratio.
+
+\begin{enumerate}
+\item On each $X$ arm retain the path from its tree root to the selected port and down the original segment of the restored bridge. Set all other diagonal $X$-arm bond couplings to zero. The unused spins of these arms are independent of the retained system and cancel from the ratio. Keep the complete opposite arms in dual coordinates.
+\item Reduce the strength of each term $-r_{\rm root}z_{\rm first}$ to $g=1/8$.
+\item Divide time into $j$ consecutive blocks of length $T=2t+1$. Keep the signed bond at strength one only in the central unit interval of each block. On other slices give it coupling zero. Remove all temporal bonds crossing between consecutive blocks, including the closing wrap, with $\tau$ still common to all blocks.
+\end{enumerate}
+
+Setting a crossing temporal coupling to zero replaces its kernel, up to a positive sign-independent scalar, by the all-ones matrix. For a full slice this gives a scalar times the rank-one projection onto the normalized uniform vector $u_0$ in the diagonal basis. Hence for fixed $\tau$ the reduced sum factors into $j$ identical open blocks. Each block has uniform vectors at both ends. All common scalar factors cancel between the two signs.
+
+Write $A_0$ for the modified Hamiltonian of the two disconnected halves with the special middle bond absent, and set
+\[
+ K=A_0-\lambda_{\min}(A_0)I,\qquad
+ \xi=\frac{e^{-tK}u_0}{\|e^{-tK}u_0\|},\qquad
+ W_\pm=\langle \xi,e^{-K\pm D}\xi\rangle .
+\]
+The two exterior portions of a block each have $td$ slices and its middle has $d$. In the product formula, removing the final crossing kernel may omit one boundary step of the transverse part. This converges to the identity as $d\to\infty$. Apply the formula separately to each portion at fixed $j$, and let $d$ tend to infinity. The common energy shift and squared norm of the exterior evolution cancel. We obtain
+\[
+ \frac{Z_+}{Z_-}\geq\left(\frac{W_+}{W_-}\right)^j .
+\]
+Now let $j$ grow. This order of limits proves
+\begin{equation}
+ \lambda_- -\lambda_+\geq \frac1T\log\frac{W_+}{W_-}.
+ \label{eq:deg-logratio}
+\end{equation}
+The sign comparison has used the monomial inequality with higher products. Positive association of arbitrary increasing functions was needed only for the earlier pair-interaction gap.
+
+\subsection{End magnetizations on the disconnected halves}
+
+\begin{lemma}
+The two-half Hamiltonian $A_0$ has a unique ground vector $\psi_0$ up to phase, with gap at least $3/4$. It satisfies
+\[
+ \langle\psi_0,D\psi_0\rangle\geq m.
+\]
+\end{lemma}
+\begin{proof}
+Consider one half before adding the dual root flip and the interaction of strength $g=1/8$. Undoing the subtree transformation on the opposite arm gives precisely the isolated opposite arm without the center. The other system is a free retained $X$ path. Both satisfy Lemma~\ref{lem:deg-gap}, so their product ground vector $\varphi$ is unique with gap at least three.
+
+Write $R$ for the sign of the dual root. It represents the product of the transverse Pauli signs on the original isolated opposite arm. In the diagonal bond basis of that arm this product reverses all spins and commutes with the Hamiltonian. It preserves the unique positive ground vector, with eigenvalue $+1$. The product of all transverse flips on the retained path has the same property. Write $Z_i$ for the diagonal signs on that path and $X_i$ for their flips in the present coordinates.
+
+Restore the root flip and the $g$ interaction. Their total norm is at most $1+g=9/8$. The new normalized ground vector $\psi$ is unique with gap at least $3-2(9/8)=3/4$. Project its eigenvalue equation onto the complement of the old ground space. There the old Hamiltonian minus the new ground energy is at least $(3-9/8)I$, by the norm bound on the eigenvalue change. Thus
+\[
+ \|(I-|\varphi\rangle\langle\varphi|)\psi\|
+ \leq\frac{9/8}{3-9/8}=\frac35 .
+\]
+The involution $R\prod_{i\ {\rm on\ path}}X_i$ has eigenvalue $+1$ on $\varphi$, so its expectation in $\psi$ is bounded below by $1-2(3/5)^2=7/25\geq1/4$.
+
+Number the path from $1$ at the tree root to $d_0$ at the endpoint facing the middle bond. In these coordinates the path part, including its source coupling, is
+\[
+ -\sum_{i=1}^{d_0} h_i X_i
+ -\sum_{i=1}^{d_0-1} Z_i Z_{i+1}
+ -g R Z_1 .
+\]
+For each $j$ the expectation in $\psi$ of the commutator of the full half Hamiltonian with
+\[
+ Y_j\prod_{i>j}X_i
+\]
+vanishes, where $X_jY_j=\mathrm{i}Z_j$ in these coordinates. The field at site $j$ contributes $-2\mathrm{i}h_j Z_j\prod_{i>j}X_i$. The preceding bond, or the source for $j=1$, contributes $2\mathrm{i}J_{j-1}Z_{j-1}\prod_{i\geq j}X_i$ with $J_0=g$, $Z_0=R$, and $J_i=1$ for $i\geq1$. The following bond anticommutes at two sites when present, hence commutes overall. All more distant path terms and the opposite-arm terms also commute. Consequently
+\[
+ h_j\left\langle Z_j\prod_{i>j}X_i\right\rangle_\psi
+   =J_{j-1}\left\langle Z_{j-1}\prod_{i\geq j}X_i\right\rangle_\psi .
+\]
+Iterating this exact recurrence gives
+\[
+ \langle Z_{d_0}\rangle_\psi
+ =\frac{g}{\prod_{i=1}^{d_0} h_i}
+       \left\langle R\prod_{i=1}^{d_0} X_i\right\rangle_\psi
+ \geq \frac{1}{32\prod_{i=1}^{d_0} h_i}.
+\]
+Each path has $r+1$ tree spins of field four. The left one continues through $3L$ spins of field three, the right one through $4L$ spins of field seven. The halves of $A_0$ are independent. Their product ground vector $\psi_0$ has the claimed gap, and multiplying the two endpoint estimates yields exactly the lower bound $m$ on $\langle D\rangle_{\psi_0}$.
+\end{proof}
+
+\subsection{The sign of the central insertion}
+
+The two vertex systems before branch deletion contain $4(2p-1)$ tree spins and $2p(3L+4L)$ terminal spins, in addition to their two centers. The centers were eliminated by the fixed symmetry signs. Thus the retained halves have at most $N$ spins. In the current diagonal basis the ground vector $\psi_0$ can be chosen nonnegative by the signs of the single flips. Its overlap with the uniform vector $u_0$ is at least $2^{-N/2}$, by the lower bound one on the sum of the entries of a nonnegative unit vector. Decompose $u_0$ parallel and perpendicular to $\psi_0$. The perpendicular part contracts by at least the exponential gap factor under $e^{-tK}$, so after normalization
+\begin{equation}
+ \|\xi-\psi_0\|\leq 2\cdot 2^{N/2} e^{-3t/4}\leq m/8 .
+ \label{eq:deg-tolerance}
+\end{equation}
+For the first bound one can divide by the ground amplitude before normalizing, then use the triangle inequality for the change in norm. For the second use $e^{-3/4}\leq1/2$ and the definition of $t$.
+
+It is important that higher odd powers of the central interaction cannot cancel its linear signal. Define
+\[
+ W(s)=\langle\xi,e^{-K+sD}\xi\rangle .
+\]
+We show that every Taylor coefficient at zero is nonnegative. For order $\ell$ the coefficient is the integral over $0<u_1<\cdots<u_\ell<1$ of
+\[
+ \left\langle \xi,
+ e^{-(1-u_\ell)K}D e^{-(u_\ell-u_{\ell-1})K}
+    \cdots D e^{-u_1K}\xi\right\rangle ,
+\]
+interpreting the product as $\ell$ ordered insertions separated by the free propagators. This follows by iterating the integral equation for the exponential, obtained by differentiating the product of the free and perturbed propagators at an intermediate time. The free factors are contractions and $\|D\|=1$, so absolute convergence follows from the simplex volumes $1/\ell!$.
+
+Substitute the two exterior propagations defining $\xi$. The matrix element is then a free open block with uniform boundary vectors, times a positive normalization. For fixed insertion times, approximate every interval by the finite product formula in the diagonal basis. The scalar energy shifts are positive factors. The free system has only nonnegative-coupling spin products and positive temporal interactions. The inserted $D$ factors together are a monomial of spins on the indicated time slices. Lemma~\ref{lem:deg-positivity} makes this unnormalized sum nonnegative. Uniform open boundaries introduce no additional fields. Passing to the limit proves the asserted sign for every ordered integrand, even though $D$ has both signs on its diagonal.
+
+The coefficient of order one is
+\[
+ \int_0^1\langle\xi,e^{-(1-u)K} D e^{-uK}\xi\rangle\,du .
+\]
+With $\psi_0$ at the two ends it equals $\langle\psi_0,D\psi_0\rangle\geq m$. Replacing the two unit vectors costs at most $2\|\xi-\psi_0\|$, since the middle operator has norm at most one. By \eqref{eq:deg-tolerance} this coefficient is at least $m/2$. The odd coefficients of higher order are nonnegative, hence $W_+-W_-=W(1)-W(-1)\geq m$. The two numbers $W_\pm$ are strictly positive and $W_+\leq\exp(1)<3$. Therefore
+\[
+ \log(W_+/W_-)\geq\frac{W_+-W_-}{W_+}\geq m/3 .
+\]
+Substitution into \eqref{eq:deg-logratio} proves
+\[
+ \lambda_- -\lambda_+\geq \frac{m}{3T}\geq 2\sigma ,
+\]
+which is \eqref{eq:deg-twist}. The times used here exist solely in the comparison of finite matrices.
+
+\subsection{From the symmetry comparison to the whole physical space}
+
+Return to the transformed pair before undoing its bridge. The projection $P_uP_v$ commutes with the product of the two logical $X$ symmetries and has nonzero range in both sectors. In sector $z=\pm1$, the unperturbed energy on this projection is $E_{\mathrm l}+E_{\mathrm r}$, and the perturbation compresses to $-z\kappa$. For a unit vector in this sector let $q$ be its probability outside the product ground space. The unperturbed excess is at least $g_0q$. Relative to the compressed value, the two diagonal parts of the perturbation cost at most $2\eta q$ by $\|V_\alpha\|\leq\eta$ and $|\kappa|\leq\eta$. The off-diagonal part costs at most $2\eta\sqrt{q(1-q)}$. Since $\eta\leq g_0/4$ we have
+\[
+ (g_0-2\eta)q-2\eta\sqrt q
+ \geq \tfrac12g_0q-2\eta\sqrt q\geq-2\eta^2/g_0 .
+\]
+The trial in the sector's product ground space gives the opposite bound. Thus
+\[
+ E_{\mathrm l}+E_{\mathrm r}-z\kappa-2\eta^2/g_0
+ \leq\lambda_z\leq E_{\mathrm l}+E_{\mathrm r}-z\kappa .
+\]
+Taking the upper estimate at the negative sign and the lower estimate at the positive sign, and using \eqref{eq:deg-twist}, gives
+\begin{equation}
+ \kappa\geq\sigma-\eta^2/g_0=\sigma-6\eta^2\geq\sigma/4 .
+ \label{eq:deg-signal}
+\end{equation}
+The last step uses \eqref{eq:deg-choice} and $\gamma\leq1$. This establishes the orientation and the size of the common coefficient in \eqref{eq:deg-kappa}.
+
+For the entire graph let $\rho$ be an arbitrary joint state in the transformed coordinates. Write
+\[
+ q_v=1-\operatorname{tr}(\rho P_v),\qquad
+ q_\alpha=1-\operatorname{tr}(\rho P_uP_v)
+\]
+for a connection $\alpha$ between $u$ and $v$. The two projections act on different systems, giving $q_\alpha\leq q_u+q_v$. Counting all temporary connections with multiplicity gives
+\[
+ \sum_\alpha q_\alpha\leq 2p\sum_v q_v.
+\]
+Use one local channel at every vertex. It identifies the ground doublet with the logical qubit, erases coherences between the ground and excited spaces, and replaces the complementary probability by a fixed qubit state. More explicitly, if $W_v$ embeds the logical qubit into the doublet, the channel on a matrix $A$ is
+\[
+ W_v^* A W_v+\operatorname{tr}\bigl((I-P_v)A\bigr)\tau_v,
+\]
+where $\tau_v$ denotes a chosen density matrix. This is completely positive and trace preserving. Denote the output of their product on $\rho$ by $\omega$.
+
+For each bridge one has
+\[
+ \operatorname{tr}(\rho V_\alpha)-\operatorname{tr}(\omega V_\alpha^0)
+ \geq -2\eta q_\alpha-2\eta\sqrt{q_\alpha}.
+\]
+Indeed the contribution projected onto $P_uP_v$ agrees in both expressions. The remaining diagonal terms each have magnitude at most $\eta q_\alpha$. The cross term in the original expression is bounded by $2\eta\sqrt{q_\alpha(1-q_\alpha)}$ by Cauchy--Schwarz, also for mixed $\rho$ by purification. The channel is the same for every edge, including connections with repeated endpoints.
+
+The total unperturbed excess is at least $g_0\sum_v q_v$. The linear losses use at most $4p\eta\sum_v q_v$, no more than half this excess by \eqref{eq:deg-choice}. From the remaining half we can allocate $g_0 q_\alpha/(4p)$ to each connection. Completing the square in $\sqrt{q_\alpha}$ gives
+\[
+ \frac{g_0}{4p} q_\alpha-2\eta\sqrt{q_\alpha}
+ \geq-\frac{4p\eta^2}{g_0}.
+\]
+There are $4pE$ connections. The total possible loss relative to the common logical comparison is at most $96p^2 E\eta^2$ in spin units.
+
+\subsection{Normalization, effective thresholds and the onsite alternative}
+
+\begin{proof}[Completion of Theorem~\ref{thm:degree-nine}]
+In the compressed Hamiltonian every pair of temporary connections added with opposite signs cancels, since both act on the same two logical vertices with the same color and coefficient. In each copy every active edge appears twice with its original sign. The two copies are disjoint and the original spin minimum is $E(2e-1)$. By positivity of $\kappa$, the compressed spin minimum including the local energies is exactly
+\[
+ 2E(E_{\mathrm l}+E_{\mathrm r})+4\kappa E(2e-1).
+\]
+The channel comparison bounds the actual minimum from below by this expression minus $96p^2 E\eta^2$. For the upper bound take one logical minimizing vector of the entire compressed sum. Apply all the doublet embeddings together, undo the changes of coordinates on the bridges and set all field leaves to their positive signs. This single state realizes the displayed compressed energy. The field-leaf comparison extends the lower bound to the full space. Adding $BE$ and dividing by $2BE$ now proves \eqref{eq:deg-final}.
+
+For clarity we verify that even the formal endpoints satisfy $\Phi(0)\geq0$ and $\Phi(1)\leq1$. Group together the core bonds and fields of each vertex, including its center attachments. Make one further group per bridge including its fields and both port attachments. After the bridge transformations the core group commutes with both symmetries of its block and hence compresses to a scalar. Each local part of a bridge group likewise commutes with both symmetries of the block to which it belongs. Thus a compressed bridge group is the sum of a scalar and $-s\kappa$ times the logical product. The complete group in spin units has norm bounded by its number of unit bonds, by the triangle inequality before the unitary changes. Both extreme eigenvalues after compression obey the same bound, and so does the scalar midpoint. The core scalar obeys its own bond-count bound. Summing these inequalities using the two extremes in turn on all active bridges and the midpoints on the cancelling bridges gives
+\[
+ -BE\leq 2E(E_{\mathrm l}+E_{\mathrm r})-4\kappa E,\qquad
+ 2E(E_{\mathrm l}+E_{\mathrm r})+4\kappa E\leq BE .
+\]
+This reasoning needs no simultaneous choice of extremal logical signs. It proves the endpoint assertions.
+
+The constants entering $\Phi$ are effectively algebraic. For example, isolate the real roots of the two Gram characteristic polynomials by rational root counts, compute orthonormal bases of the required spectral spaces algebraically, and use the orthonormalizations of Lemma~\ref{lem:deg-mode-split} with positive square roots. The entries of the transformed local systems are then algebraic. Their least eigenvalues are $E_{\mathrm l},E_{\mathrm r}$. For each fixed finite system, its ground projection can be computed by a polynomial in its matrix taking value one at the least eigenvalue and zero at every other distinct eigenvalue. For a positive $X$ bridge, $\kappa$ is minus the trace of the compressed $V_\alpha$ times the product of the two logical $X$ signs, divided by the dimension four of the two doublets together. This uses the full finite spectral projections. No preparation of these vectors is required. These finite algebraic operations give rational enclosures to any required positive width.
+
+Set $\zeta=\gamma\sigma/(16B)$. For the new YES threshold take a rational upper enclosure of $\Phi(a)$ within $\zeta$. For the new NO threshold take a rational lower enclosure of $\Phi(b)$ within $\zeta$ and subtract $48p^2\eta^2/B$. The separation is at least
+\[
+ \frac{4\kappa\gamma}{B}-2\zeta-\frac{48p^2\eta^2}{B}
+ \ \geq\ \left(1-\frac18-\frac14\right)\frac{\gamma\sigma}{B}
+ \ \geq\ \frac{\gamma\sigma}{2B}
+\]
+by \eqref{eq:deg-choice} and \eqref{eq:deg-signal}. The ordering, the endpoint bounds and monotonicity of $\Phi$ place both thresholds in $[0,1]$. The NO lower bound on the least eigenvalue is an operator lower bound on the entire emitted space.
+
+The printed graph itself uses integer choices only. The searches for $L$ and for the two rational thresholds depend solely on the fixed parameters. At these parameters all graph steps, from identifying the active vertices through listing the new edges and their signs, take polynomial bit time in the explicit input. The spectral calculations for the public constants can be extremely large. Their size is independent of the graph size at fixed $\Delta,\gamma$.
+
+Finally replace the $h$ private leaves and bonds of a field at $i$ by the unary cost $(I-D_i)/2$ of price $h$. In the all-positive sector this gives exactly the original term, including the scalar $hI/2$. The field-leaf lemma shows equality of the unrestricted minima. The denominator is still $BE$. There are now
+\[
+ 4E\bigl[1+2(2p-1)\bigr]+4pE\cdot7L
+\]
+sites, and $8E(2p-1)+4pE(7L+1)$ unit two-site bonds. The $8E(2p-1)$ tree fields have price four. The bridge fields have prices three on $4pE\cdot3L$ sites and seven on $4pE\cdot4L$ sites. The graph after deleting the private field leaves is simple bipartite. Each tree vertex has at most three neighbors, each center and internal bridge spin at most two. At each site there is at most one further unary occurrence.
+\end{proof}
+
+\subsection{Degree two and the boundary of this conclusion}
+
+\begin{proposition}[Approximation at degree at most two]
+For fixed local dimension and any fixed additive accuracy, the normalized minimum of a list of positive contractions of arity at most two on a graph of maximum degree at most two can be approximated in deterministic polynomial bit time. The degree counts distinct neighbors. The statement allows arbitrary onsite terms, repeated terms per pair, nonnegative rational prices of positive total mass, and local tables with rational real and imaginary parts.
+\end{proposition}
+
+\begin{proof}
+Normalize the prices to mass one. Regard all positive-price terms on a given pair as one graph edge with their total price, retaining the individual terms. The components of the resulting simple graph are isolated vertices, paths and cycles. Fix an integer $\ell\geq2$. On every cycle of more than $\ell$ vertices remove one edge of least total price, dropping all terms on that edge. The total price lost in this step is at most $1/\ell$, since each chosen price is at most the cycle price divided by its length. Keep smaller cycles intact.
+
+On each path, including those just formed, order its edges consecutively. Remove a residue class of positions modulo $\ell$ of least total price, with empty classes allowed. The total loss here is at most $1/\ell$. Every remaining path has at most $\ell$ vertices. Keep all unary and scalar terms. With the denominator unchanged, the truncated minimum is a lower bound on the original minimum and differs by at most $2/\ell$, because any removed positive contraction costs at most its own price on every state.
+
+The truncated minimum is the sum of the component minima and the scalar terms. At fixed $\ell$ and local dimension each component matrix has constant dimension and polynomial-bit rational entries. Enclose its least eigenvalue by rational bisection. Testing strict positive definiteness of the matrix minus the trial scalar times identity by the signs of its leading principal minors decides whether the least eigenvalue is strictly larger. A singular midpoint correctly fails the strict test. Divide the chosen numerical error allowance by the number of components to set their enclosure widths. The numbers of bisections and the intermediate bit sizes are polynomial in the explicit input length. Choosing $2/\ell$ below half the fixed accuracy and using the other half for the enclosures proves the claim.
+\end{proof}
+
+In particular the degree-three statement refers to the interaction graph in the presence of a charged unary term. A vertex with three neighbors may have four occurrences. The unit-edge version uses degree nine. Composing either with the fixed-gap construction of C542 v2 and C545 gives the corresponding restricted form for the fixed-gap local inputs covered there. Conversely these lists are themselves bounded-arity positive lists. The degree comparison implies no complexity-class separation. A deterministic map from initialized verification to the first fixed-gap local list remains a separate requirement.
+
+\subsection{Exact finite checks of the charges and signs}
+
+For scale, the parameter search gives the following integer results. The last column is the number of bits in the integer $2B/(\gamma\sigma)$ for the indicated examples. This is the reciprocal of the guaranteed lower bound on the new promise separation.
+\[
+ \begin{array}{c|c|r|r|r|r|r}
+ \Delta&\gamma&p&L&T&B&\text{bits}\\ \hline
+ 1&1/4&2&58&20697&20544&980\\
+ 3&1/100&8&76&78545&107640&1285\\
+ 16&1/1000&32&92&343825&520792&1556
+ \end{array}
+\]
+For a single negative $X$ edge in the first row the explicit unit graph has $20540$ vertices and $20544$ bonds. Its degree counts at degrees $1,2,5,6,7,9$ are respectively $17264,4,1392,16,8,1856$. The alternative print has $3276$ sites, $3280$ two-site bonds, and $1392,24,1856$ onsite occurrences of prices three, four and seven respectively. Their total price including the bonds is again $20544$. The bridge matrix has size $406$. At squared singular cuts $4,16,25,36,64$, both Gram matrices have strict lower counts $0,174,174,174,406$, checked by the tridiagonal leading determinant recurrence.
+
+The standard-library script \path{experiments/C552.py} and its recorded output \path{experiments/C552.json} also include smaller controls. The eight-spin fixture has a branching opposite arm and both signs of the middle bond. The test compares every matrix entry in all four symmetry sectors for each sign after the subtree and sign transformations. Integer leading-minor bisection encloses its energy difference in the interval
+\[
+ \frac{45119833}{536870912}
+ \ \leq\ \lambda_- -\lambda_+
+ \ \leq\ \frac{22559917}{268435456}.
+\]
+A separate three-site path with fields $4,3,7$ checks all entries of the three suffix commutators. A classical six-spin slice over ten time steps checks the ratio comparison with one shared sign and the open-block polynomial, including its third-order coefficient. These fixtures test finite identities and sign conventions. They have shorter paths than the compiled instances. The proof of the uniform comparisons uses the analytical bounds above.
+

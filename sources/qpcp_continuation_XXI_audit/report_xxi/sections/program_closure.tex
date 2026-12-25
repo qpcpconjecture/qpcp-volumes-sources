@@ -1,0 +1,367 @@
+% Credit: Agents operated from Codex.
+\section{Exact nonlinear program closure for damped
+palindromes}\label{xxi:program_closure:exact-nonlinear-program-closure-for-damped-palindromes}
+
+\textbf{Continuation XXI. Credit: Agents operated from Codex.}
+
+\textbf{Status:} a constructive representation theorem, with a verified
+QMA-hard starting family and explicit polynomial output accounting. The
+representation is not a locality reset. A required compiler estimate is
+isolated below, but is not proved.
+
+\subsection{The atom grammar}\label{xxi:program_closure:the-atom-grammar}
+
+For a positive-contraction rejection atom \(h\), write its acceptance
+operator as \(Q=I-h\). A damped palindromic step has the acceptance
+operator
+
+\[
+\mathcal P_a(Q,R)=T_a(Q)R T_a(Q),
+\qquad T_a(Q)=(1-a)I+aQ,
+\qquad 0\le a\le1.
+\tag{1}
+\]
+
+The grammar consisting of constant-local positive-contraction leaves and
+the binary constructor \(\mathcal P_a\) is exactly closed under the
+amplification operation. It stores noncommutative arithmetic rather than
+an expanded Pauli list. A node stores its two child pointers and the
+coefficient \(a\); the repeated left factor is a repeated reference, not
+an extra input variable.
+
+For a depth-\(r\) balanced construction, an unfolded binary description
+has at most \(2^r\) leaves, whereas executing the acceptance amplitude
+below uses \(3^r\) leaf calls. These quantities are different. The
+former measures the nonlinear description; the latter accounts for
+repeated application to the same quantum proof.
+
+If each amplification round replaces \(m_j\) atoms by the explicitly
+listed \(d m_j\) directed index edges, then
+
+\[
+m_r=m_0d^r.
+\tag{2}
+\]
+
+All intermediate descriptions together form an explicit directed acyclic
+graph with \(O(m_0\sum_{j\le r}d^j)\) nodes, apart from coefficient bit
+length. Even listing a separate expanded program for every final atom
+costs only
+
+\[
+O\bigl(m_0(3d)^r\operatorname{poly}(r,k_0)\bigr)
+\tag{3}
+\]
+
+elementary operations. Thus \(r=O(\log n)\) leaves an explicit
+polynomial list and a polynomial description. This is an output-list
+bound, not merely the existence of an efficient sampler.
+
+For a regular directed pair graph, each old atom occurs in exactly \(d\)
+left positions and \(d\) right positions. Since the left subprogram is
+called twice, the total number of calls to any original leaf across the
+final list is exactly \((3d)^r\). This balanced occurrence count is
+useful bookkeeping, but it grows with \(r\); it does not itself give the
+constant repair load required by a locality reset.
+
+\subsection{A sequential acceptance-amplitude
+implementation}\label{xxi:program_closure:a-sequential-acceptance-amplitude-implementation}
+
+Assume first that every leaf \(Q\) has a constant-size unitary dilation
+with clean ancilla block
+
+\[
+(\langle0|\otimes I)U_Q(|0\rangle\otimes I)=Q.
+\tag{4}
+\]
+
+This holds for any constant-local positive contraction, for example
+using
+
+\[
+U_Q=
+\begin{pmatrix}
+Q&\sqrt{I-Q^2}\\
+\sqrt{I-Q^2}&-Q
+\end{pmatrix}.
+\tag{5}
+\]
+
+For the verified hard seed \(h=P=C^\dagger|0^5\rangle\langle0^5|C\), its
+acceptance leaf \(Q=I-P\) has the simpler exact dilation
+
+\[
+U_Q=I_{\rm anc}\otimes Q+X_{\rm anc}\otimes P.
+\tag{6}
+\]
+
+It is a constant-size test of a five-qubit stabilizer projection. The
+hard-seed parameters and primary citation are recorded in
+\nolinkurl{stabilizer_scope_and_hard_seed.md}.
+
+To implement \(T_a(Q)\), prepare a fresh one-qubit control in
+
+\[
+\sqrt{1-a}|0\rangle+\sqrt a|1\rangle,
+\]
+
+run the \(Q\)-program conditional on the control being one, undo the
+preparation, and require the control to be zero. Condition every inner
+leaf or control test on any outer controls. The all-success Kraus
+operator is exactly \((1-a)I+aQ\). The \(|0\rangle\) control branch
+leaves every child ancilla at zero, so postselecting child successes
+preserves the required coherent sum.
+
+Execute the right \(T_a(Q)\), then \(R\), then the left \(T_a(Q)\).
+Requiring all tests to succeed gives exactly (1). This is a statement
+about the acceptance amplitude; it does not condition the final decision
+on an exponentially rare event. The complete verifier rejects if any
+test fails.
+
+The program can use intermediate measurements and stop immediately at
+the first failed test. Along a successful branch each temporary ancilla
+is returned to zero and reused. A recursion stack uses at most \(r+1\)
+such ancillas. A fully coherent implementation with comparable space is
+given next.
+
+\subsection{Coherent absorbing failure
+records}\label{xxi:program_closure:coherent-absorbing-failure-records}
+
+Let \(F\) be the number of designated binary success tests in the
+expanded program, including leaf tests. Label them \(1,\ldots,F\) in
+execution order, and introduce a failure register with basis states
+\(0,1,\ldots,F\), padded to a power of two. The value zero means that no
+previous test failed.
+
+Every program gate is controlled on the failure register being zero. At
+success-test number \(t\), apply the basis transposition
+
+\[
+|0\rangle_F\longleftrightarrow|t\rangle_F
+\]
+
+conditional on the tested ancilla being one. This is an ordinary
+reversible permutation. Before that step, no reachable branch has label
+\(t\); failure amplitudes therefore move from zero to \(t\), and none
+return to zero. Every later program gate acts trivially on that branch.
+Later failure-record transpositions involve zero and a fresh label, and
+likewise leave the older label unchanged.
+
+The entire circuit is unitary on the full space. Its behavior on other
+initial failure labels is irrelevant to the block-encoding statement,
+but remains unitary because each gate is a controlled unitary or
+permutation. Starting with all workspace at zero, the zero-failure block
+is exactly the sequential all-success amplitude. Successful branches
+also return the recursion stack and control scratch to zero.
+Consequently the final unitary satisfies
+
+\[
+(\langle0^w|\otimes I)U_{Q_r}(|0^w\rangle\otimes I)=Q_r.
+\tag{7}
+\]
+
+In a uniform depth-\(r\) construction, one leaf test at depth zero and
+two affine-control tests at each internal node give
+
+\[
+F_0=1,\qquad F_{r+1}=3F_r+2,
+\qquad F_r=2\cdot3^r-1.
+\tag{8}
+\]
+
+The failure register therefore requires only
+\(\lceil\log_2(F_r+1)\rceil=O(r)\) qubits. Including the recursion stack
+and the scratch needed to decompose controls gives \(w=O(r+k_0)\) clean
+workspace qubits. The ordinary quantum proof remains a shared register;
+it is neither copied nor replaced by separate leaf witnesses. Standard
+controlled-gate decomposition gives \(O(3^r\operatorname{poly}(r,k_0))\)
+bounded-arity gates.
+
+For rational, polynomial-bit damping parameters, the rotations and
+constant-size dilations can be approximated to any inverse-exponential
+precision using polynomially many description bits and gates. If the
+exact program has \(G\) elementary gates, approximating each to operator
+error at most \(\delta/G\) makes the total unitary error at most
+\(\delta\), by telescoping. The induced acceptance effect changes in
+operator norm by at most \(2\delta\). Choosing \(\delta\) negligible
+relative to the stated input promise keeps the reduction valid. This
+approximation creates a controlled additive error; it is not an exact
+zero-offset local Hamiltonian theorem.
+
+\subsection{Energy comparison of the executable
+verifier}\label{xxi:program_closure:energy-comparison-of-the-executable-verifier}
+
+The verifier accepts precisely when every workspace success test passes,
+so its rejection effect is
+
+\[
+J_r=I-Q_r^\dagger Q_r
+   =I-(I-h_r)^2=2h_r-h_r^2.
+\tag{9}
+\]
+
+Functional calculus for \(0\preceq h_r\preceq I\) gives
+
+\[
+h_r\preceq J_r\preceq2h_r.
+\tag{10}
+\]
+
+For an explicit averaged list this implies
+
+\[
+E_0(\overline h_r)\le E_0(\overline J_r)
+\le2E_0(\overline h_r).
+\tag{11}
+\]
+
+The upper bound follows by evaluating \(\overline J_r\) on a ground
+state of \(\overline h_r\); no common eigenbasis of different atoms is
+assumed. Thus the executable programs preserve a constant NO promise and
+negligible YES energy once the abstract palindromic amplification has
+produced them.
+
+This result gives a compact sequential test with polynomially many
+queries, not a constant-query QPCP. The proof qubits may be revisited in
+the nested program. The logical support of one final atom is at most
+\(2^r k_0\), and can grow with the original instance size.
+
+For context, Bergamaschi, Metger, Vidick and Zhang already prove a
+streaming quantum PCP with polynomially many explicitly described
+nonlocal tensor-product tests. The present note makes no claim to the
+first streaming characterization. Its role is narrower: it confirms that
+the particular damped-palindrome family has exact compact nonlinear
+descriptions even when its Pauli linear span becomes large. See their
+Theorem 1.4 and Section 1.2,
+\href{https://drops.dagstuhl.de/storage/00lipics/lipics-vol383-ccc2026/html/LIPIcs.CCC.2026.15/LIPIcs.CCC.2026.15.html}{primary
+CCC 2026 text}.
+
+\subsection{The precise missing locality
+step}\label{xxi:program_closure:the-precise-missing-locality-step}
+
+The nonlinear grammar settles description size, but does not produce a
+fixed-locality representation of \(J_r\) or \(h_r\). To use the accepted
+noncommuting filter theorem, one still needs a compiler with a common
+valid encoded space, native constant-support atoms \(A_v\), consistency
+projectors \(P_u\), and ideal source atoms \(B_v\) such that
+
+\[
+[B_v,P_u]=0,
+\qquad
+(\sqrt{A_v}-\sqrt{B_v})^2
+\preceq C\sum_u W_{vu}(I-P_u),
+\tag{12}
+\]
+
+with \(C\), the check support, native support, transition degree, and
+output mass/list overhead bounded uniformly across rounds. The same
+compiler must provide the honest witness and an explicit output list.
+The logarithmic workspace count by itself establishes none of (12).
+
+In particular, (12) forces exact action equality on the common kernel of
+the neighboring failed-check projectors. An average decoded energy
+comparison, equality only after compression to a globally valid code, or
+small workspace does not establish that local-kernel property.
+
+One quantitative route can be stated without assuming near-unit
+retention. This route requires a \textbf{repeated block reset}, not a
+single compression after all amplification. Suppose there is a source
+format of fixed physical locality \(k_*\), containing the hard initial
+family, and a uniform compiler that takes a batch of \(r\) palindrome
+rounds starting in that format and returns to the \textbf{same format
+with the same locality bound \(k_*\)}. Suppose its ordinary
+normalized-energy retention is at least
+
+\[
+\lambda_r\ge c L_r^{-\alpha},
+\qquad L_r=O(3^r\operatorname{poly}(r)),
+\tag{13}
+\]
+
+where \(c>0\), the implicit base-program size constant, and the degree
+of the polynomial factor are independent of \(r\). These uniformity
+requirements are needed when comparing different batch depths. If the
+proposed output locality itself grows with \(r\), its cost in the next
+batch must be charged explicitly; it cannot be hidden inside the
+constant in \(L_r\). Let
+
+\[
+g=\frac2{1+\mu_{\rm amp}}>1
+\]
+
+be the small-energy palindromic gain. For any \(g'<g\), there is a fixed
+\(b_*>0\) for which the public soundness-bound recurrence has per-round
+gain at least \(g'\) when its input bound is at most \(b_*\). Its gain
+is also at most \(g\), so starting a batch at a bound at most
+\(b_*/g^{r-1}\) keeps every input bound inside that regime. For a fixed
+batch depth \(r\), all output-size factors are constants. A batch then
+has net gain at least a constant times
+
+\[
+\frac{(g')^r}{3^{\alpha r}\operatorname{poly}(r)^\alpha}.
+\tag{14}
+\]
+
+It exceeds one for some fixed sufficiently large \(r\) if
+
+\[
+\boxed{\quad \alpha<\log_3 g.\quad}
+\tag{15}
+\]
+
+Choose \(r\) once so this net gain exceeds one, and repeat that same
+block and reset until the public soundness bound crosses a sufficiently
+small fixed threshold. The cutoff depends on the chosen constant \(r\),
+but not on input size. Polynomially many source terms remain polynomial
+after logarithmically many such blocks because each block has a constant
+list-size factor. Completeness requires a uniform constant-factor upper
+bound per block and an initially sufficiently small YES promise; this is
+a separate required compiler condition.
+
+In the ideal \(\mu_{\rm amp}\to0\) limit, the threshold approaches
+\(\log_3 2\approx0.63093\). This is a sufficient compiler exponent
+criterion, conditional on all the format, locality, completeness and
+uniformity assumptions just stated. No compiler satisfying it is
+constructed here. A circuit length estimate alone cannot be substituted
+for its ordinary all-state energy bound.
+
+\textbf{Why final-only compression fails:} if one first takes
+\(r=\Theta(\log n)\) rounds to reach a constant abstract energy and only
+then pays \(L_r^{-\alpha}\) with \(\alpha>0\), the retained density is
+generally inverse polynomial. The abstract energy cannot grow above one
+to compensate for that final loss. Inequality (15) does not fix this
+saturation problem. It is useful only together with a return to a common
+fixed source format after each fixed-size block that has the stated
+density-independent retention guarantee. That stronger quantitative
+return remains unproved.
+
+\subsection{Verification and remaining
+scope}\label{xxi:program_closure:verification-and-remaining-scope}
+
+The companion \nolinkurl{verify_program_closure.py} constructs a fully
+coherent depth-two circuit with 17 distinct failure-test labels and
+three reusable stack ancillas. Its controls include nested coherent
+affine branches. It verifies the whole unitary, its clean block,
+positivity, and the energy comparisons on a small noncommuting example.
+This finite control checks implementation conventions; the general
+claims follow from the induction above.
+
+The contribution is therefore a nonlinear closed representation with a
+hard seed and explicit polynomial resources, plus a specific
+quantitative compiler target. This representation alone does not supply
+fixed physical locality or bounded relation-repair loads. The later
+return described below supplies fixed locality by a different
+construction, but not the sufficient retention required here.
+
+\subsection{Later quantitative-return
+update}\label{xxi:program_closure:later-quantitative-return-update}
+
+The later companion canonical\_source\_port\_bridge.md constructs an
+explicit return to nine-local norm-one positive atoms with overlap
+degree at most eight, after charged coefficient absorption and
+private-flag padding. Its native output and parent weighting incur a
+power loss in the source density, and the displayed weighting even has
+an ordinary-density upper ceiling smaller than the input density for
+sufficiently small inputs. Thus a fixed-format return exists; the
+sufficient-retention compiler required by the fixed-block criterion in
+this note remains unproved.

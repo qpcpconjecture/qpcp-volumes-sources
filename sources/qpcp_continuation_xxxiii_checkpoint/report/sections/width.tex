@@ -1,0 +1,154 @@
+\section[Prices at narrow levels]{Lowering the cost of movements that alter a queried bit}
+\label{sec:width-floor}
+
+The cost of attaching an aggregate tester depends on which physical occurrences can change its answers. An early level with a narrow data array has small transfer cost but can have expensive individual movements. C480 removes an inverse power of the length $L$ from the latter cost. All wire counts and actual swap widths stay fixed. The problem is to maintain soundness after lowering the prices.
+
+\subsection{The one-graph statement}
+
+Use the C473 preparation with $n=N+2$, $\ell=\lceil\log_2n\rceil$, $N_1=256n$, and $G_1=G_0+\lceil n/\ell\rceil$ after padding on the measured wire. Indeed the pruned input satisfies $G_0\lceil\log_2 w_0\rceil\le N$ and $\lceil\log_2w_0\rceil\le\ell+3\le4\ell$, so $G_1\lceil\log_2w_0\rceil\le N+8n\le N_1$. The original initialized decision is used on the elementary branch. On the physical branch keep the actual $w,h,L=r^m,t=d^{m-1}$ of C450, the supplier and $\Lambda$ at $N_1$, $\tau=(L^2h)^{-1}$ and $u=t\tau$.
+
+Use the C368 graph with its amended cutoff $T=A^{3000}$. Write $x=m+2$, $a=\lceil\log_2 x\rceil$, $H=2+ds$, $J=1024$, $p=J+2$, and $g=d/r$. For $i<m$ put
+\begin{align*}
+ \theta_i&=\min(1,wr^i/L),&
+ \theta'_i&=\max(\theta_i,1/x),\\
+ \Theta'_i&=
+ \begin{cases}
+ \theta'_i/H^p & i\le a+10,\\
+ \theta'_i & i>a+10,
+ \end{cases}
+ & b'_i&=\frac{(dr)^i}{L^2\Theta'_i}.
+\end{align*}
+At $m$ use $\theta'_m=\Theta'_m=1$ and the same formula for $b'_m$. Put $\beta'_i=\max_{j\le i} b'_j$.
+
+A scalar motion $e$ uses $b'_i M_e^{-J}$, where $M_e$ is two plus the maximum live count on either endpoint within distance ten of the producing switch. A terminal gate uses index $m$ at its last preceding switch. Keep the endpoint charges and use the original diagonal cost
+\[
+ P(z)=\tau\left[x^{4000}\mathrm{Bad}(z)
+       + C^{1000}g^a\!\!\sum_{\substack{v\text{ at }a\\n_v>T}}(2+n_v)^p\right].
+\]
+Here $\mathrm{Bad}$ counts full calls strictly before depth $a$ and switches with $n_v>ds/4$ at depth $a$. Denote the scalar energy including $P$ by $E'_+$.
+
+\begin{theorem}[C480]\label{thm:width-floor}
+On every complex array $y$, $E'_+(y)\ge C^{-1000}u\norm{y}^2$. In C450 use $\beta'_i$ throughout, including each stage multiplier, and recompute the C444 guarded and private prices with floor $u$. Write $\mathcal A$ for this complete graph and $c_j$ for a guarded narrow price. Its unscaled literal mass and its $\NO$ operator on the full physical space satisfy
+\[
+ W_{\mathcal A}\le C^{105}\Lambda th,\qquad
+ \mathcal A_{\NO}\succeq\eta u I,\qquad
+ \sum_{j:\, S_j\ne\varnothing} c_j\le \frac{t m^{6000}}{L^2}.
+\]
+Here $S_j$ denotes the C468 predicates meeting bits actually changed by movement $j$, including the work action at a terminal. The initialized traversal still passes every term except possibly those early and final predicates. Its total cost is at most $\eta^2u$ in $\YES$ and $2u$ on all inputs.
+\end{theorem}
+
+\subsection{Control of the centered current}
+
+For $q=\lfloor\log_r w\rfloor$, $h=q+2$. The sum of $\theta_i$ for $i<m$ has at most $q$ saturated terms and a remaining geometric sum smaller than two. The new floor adds at most $m/x<1$. Thus
+\[
+ \sum_{i<m}\theta'_i\le h+1,\qquad
+ \sum_{i<m}\frac{\theta_i^2}{\Theta'_i}\le Ch,\qquad
+ \beta'_i\le\beta'_{i+1}\le dr\beta'_i.
+\]
+The second bound uses the old width estimate with the \emph{actual} $\theta_i$ in the numerator and $\Theta'_i\ge\Theta_i$. For the third, $\Theta'_i$ is nondecreasing even across the cutoff. Also $\theta'_{i+1}/\theta'_i\le r$ and $\Theta'_{m-1}=1$ since $w>\log_2 L\ge r$. Every new scalar and physical level price is bounded above by its old value.
+
+For the lower comparison we use the C368 scores from Continuation XXXII, with the notation of the occupation calculation. Write $X_v=\sum_j U_j^2$, $Y_v=X_v-n_v u_i^2$ on level $i$, where $u_i$ is the score with no cap increments. Set $T_v=(2+n_v)^p+H^pY_v$. Define
+\begin{align*}
+ \mathcal R&=th+x^{2000}\mathrm{Bad}
+       +\sum_{a\le i<m}\theta'_i g^i\sum_{v\text{ at }i}T_v,\\
+ G&=\E_\mu[\mathcal R\mid\text{assignments strictly before }a].
+\end{align*}
+The entire $\mathrm{Bad}$ term is known at this conditioning. We detail the two uses of the new weights to control the current. The forward count and sensitivity inputs come from the amended C368 proof.
+
+First, from deterministic supplies at level $a$ with counts at most $ds/4$ and scores at their no-cap values, the sparse forest estimate gives
+\[
+ g^i\sum_{v\text{ at }i}\E T_v
+ \le (A+1)g^a\sum_{v\text{ at }a}(2+n_v)^p.
+\]
+This recursion uses the original role law alone. Summing with the new weights costs at most $2h$. To handle an arbitrary prefix, remove every level-$a$ supply with count above $ds/4$ or a saturated ancestor. The number of removals is at most $r^a\mathrm{Bad}$. Reintroduce one supply at a time. The corrected sensitivity bound for an observation at distance $l$ is
+\[
+ \big|\Delta \E T_v\big|\le C^{180}B_0^2 x^{30}d^{-l}
+\]
+when the incoming $U$ scores are at most $B_0\ge1$. It includes arbitrary peer counts and $l=0$. Here take $B_0=K^a$ with $K=2^{32}$. There are at most $r^l$ affected observations per supply and $\theta'_{a+l}\le1$. Since $g^l r^l d^{-l}=1$, the total cost of restoration is bounded by $C^{180}x^{31} K^{2a} d^a\mathrm{Bad}$. With $H^{10000},C^{10000}\le x$, $a\le1+\log_2 x$ and $d<2^{411}$, this and the extra $x^{2000}\mathrm{Bad}$ fit within $x^{3000}\mathrm{Bad}$. Using $(A+1)(2+T)^p\le C$, we obtain
+\begin{equation}
+ G\le C^{300}th+C^{300}h g^a
+       \sum_{\substack{v\text{ at }a\\n_v>T}} (2+n_v)^p
+       +x^{3000}\mathrm{Bad}.
+ \label{eq:width-G}
+\end{equation}
+
+Second, reveal the remaining switch assignments one at a time in level order. The conditional expectation increments $f_v$ sum to $\mathcal R-G$ and are centered over the switch's own role draw. Within a level the draws are conditionally independent. Permuting occupied slots carries the scores with the jobs and leaves expected future costs unchanged. Changing a draw at depth $i$ changes at most $r$ next supplies. The same sensitivity estimate from that layer, now with $B_0=K^{i+1}$, gives
+\[
+ \max |f_v|\le C^{190}x^{32}K^{2i+2}g^{i+1}.
+\]
+For $\zeta=C^{-400}$ the centered occupied pressure for $\zeta f_v/h$, divided by $d^{i+1}$, is at most
+\[
+ \frac{A(s+1)^4\zeta\max|f_v|}{h d^{i+1}}
+ \le C^{200}x^{36}(2^{64}/r)^{i+1}
+ \le (2^{-100})^{i+1}/4 ,
+\]
+where the last inequality uses $i\ge a$ and $r=2^{409}$. Thus the original pressure induction has the required slack. With the same insertion ratios, the $k$ possible transpositions each have relative permutation probability $1/k$ and preserve the resident's lower assignments. The child extreme-wait guard uses the original ratio and terminal convention. For each symbol sector the resulting antisymmetric current $F$ satisfies
+\[
+ \frac{\operatorname{div}F(z)}{\mu(z)}
+    =t-T_{\rm root}(z)+\frac{\zeta}{h}(\mathcal R(z)-G(z)),
+ \qquad 0\le T_{\rm root}(z)\le3dN_z ,
+\]
+where $N_z$ is the charged root count.
+
+\subsection{The cost at both ends}
+
+Put $c_e=b'_i M_e^{-J}\mu(z')$ with $z'$ the occupied endpoint, or either endpoint for a terminal move. Fix any incident label $z$ and let $M_v$ be three plus the maximum count in the radius-ten ball of $v$ there. Only a child count can change by one, hence $M_e\le M_v\le H+1$. The C368 pressure bound charged to a single switch $v$ at depth $i$ is
+\begin{equation}
+ \sum_{e\text{ at }v,\ e\ni z}\frac{F_e^2}{\mu(z)c_e}
+ \le A L^2\Theta'_i g^i X_v M_v^J .
+ \label{eq:width-incident}
+\end{equation}
+Indeed an outgoing pressure before the guard is bounded by $d^{i+1} U'_j$, with $U'_j\le(1+5\cdot 2^{26} d)(U_j+\overline U)$. The guard costs at most $3d$. In reverse, at most $3(1+d)/k$ is paid per insertion choice, with $k$ choices. The square sum uses $n_v\overline U^2\le X_v$ and $d^{2i}/b'_i=L^2\Theta'_i g^i$. The fixed terminal factors fit $A$ at the last producer since $\Theta'_{m-1}=\Theta'_m=1$.
+
+Up to depth $a+10$, one has $M_v^J\Theta'_i\le A\theta'_i/H^2$. The baseline $n_v u_i^2$ costs at most $A^3 L^2\theta'_i t$ over the level. Before $a$, the excess $Y_v$ vanishes except on at most $r^i\mathrm{Bad}$ switches with saturated ancestry. Even $Y_v\le H K^{2a}$ costs at most $L^2 x^{2000}\mathrm{Bad}$ in total, using $g^i r^i=d^i$. From level $a$ onward the $H^pY_v$ term in $\mathcal R$ pays for all excesses up to a fixed factor.
+
+Past $a+10$, every neighbor $v'$ in the ball is at depth $j\ge a$ and
+\[
+ n_v u_i^2 M_v^J\le A\sum_{v'\text{ in ball}} (2+n_{v'})^p,
+ \qquad \theta'_i g^i\le d^{10}\theta'_j g^j.
+\]
+The latter follows from the adjacent ratio for $\theta'$ and monotonicity. Each $v'$ is used at most $(2d)^{11}$ times. The pointwise estimate is therefore
+\begin{equation}
+ \sum_{e\ni z}\frac{F_e^2}{\mu(z)c_e}\le C^{100}L^2\mathcal R(z).
+ \label{eq:width-current}
+\end{equation}
+
+Write the scalar amplitude as $\sqrt{\mu(z)}\,y_z$ within one sector. Multiply the divergence identity by $\alpha\tau |y_z|^2$, $\alpha=C^{-600}$, and sum with measure $\mu$. Antisymmetry, Young's inequality and \eqref{eq:width-current} bound the result by the motion energy plus
+\[
+ \frac{C^{100}\alpha^2\tau}{2h}\sum_z \mu(z)\mathcal R(z)|y_z|^2.
+\]
+This error fits the positive $\alpha\zeta\tau \mathcal R/h$ contribution. The root expense fits the endpoint charges since $3d\alpha\le1$. In \eqref{eq:width-G} the first term consumes at most $\alpha u/2$ per unit norm squared after multiplication by $\alpha\zeta\tau/h$, and the other two fit $P$. This leaves $\alpha u/2\ge C^{-1000}u$ in each sector.
+
+\subsection{The physical list and the price of changes}
+
+Use every C450 selector, arm stage, single rejection, initialization pin, early and final cost. Before equality verification give a narrow occurrence the price $a_j=\beta'_{i(j)}/(1+R_j)^{64}$, with $R_j$ its maximum ordinal. Every stage has the same multiplier at its own tuple, times its complete C449 bill $W_i$. Use the C444 tester parameter $D_{\rm eq}$ of C450. Write $I_j$ for the affected equality testers and $n_C,q_C$ for their gate and scratch counts. The recomputed prices and exact mass are
+\begin{align*}
+ p^{\rm eq}_j&=\prod_{C\in I_j}(1+n_C D_{\rm eq}^{-6})^{-1},&
+ c_j&=\frac{D_{\rm eq} a_j}{(D_{\rm eq}-1)p^{\rm eq}_j},\\
+ \lambda^{\rm eq}_C&=32D_{\rm eq}^7u+
+   8D_{\rm eq}^2(D_{\rm eq}-1)\sum_{j:C\in I_j}c_j(1-p^{\rm eq}_j).
+\end{align*}
+\[
+ W_{\mathcal A}=u N_{\rm sing}+W_P+\tau N_{\rm rt}+
+ \sum_{\rm stages}\frac{\beta'_i W_i}{(1+R_{\rm stage})^{64}}
+ +\sum_j c_j+\sum_C (2n_C+q_C)\lambda^{\rm eq}_C .
+\]
+All prices are bounded above by the C450 prices, since all control choices and probabilities stay fixed and each price is monotone in its input multipliers. This proves the mass bound with the original sites, counts and polynomial bit costs, including dormant arms.
+
+For the lower estimate before the private checks, C450's local norm comparison uses the price lower bound $W_C=\beta'_i/(1+n_z(S))^{64}$ on a call of switch $S$. Every active ordinal is covered. The endpoint mass share $\xi_\alpha=1/[H_\alpha(2+\kappa_i)]$ lies in $[1/12,1/5]$. The completed first start implements the same swaps, with the displaced resident's later address unchanged. All dirty banks are included.
+
+The argument of C450 then gives the $2^{40}$ local comparison, $2^{52}$ orientation estimate and $2^{58}$ restricted motion estimate with the new prices. Indeed the incident port prices sum to at most $2W_C$ by monotonicity of $\beta'$. Reservations have $q(k)\xi_\alpha\ge1/(72M_e^2)$ and $b'_i\le\beta'_i$, with at most $4(1+n_z(S))^2$ uses of a call error against the remaining power $958$. To remove the orientation restriction one clamps at most three bits. For a fixed clamped port with weight $W_{\rm port}$, the incident motion prices sum to at most $20dr W_{\rm port}$, using $\beta'_{i+1}\le dr\beta'_i$ and the same two possible centers as in C450. Thus all scalar motion costs at most $2^{72}(dr)^2 E$ for actual energy $E$. The $z$ marginal is exact, and the root comparison uses the joint initialized $\NO$ bound. On a unit vector in the legal space the resulting unit array satisfies
+\[
+ C^{-1000}u\le E'_+(y)\le C^{100}E+2C^{-100000}u.
+\]
+C444 at floor $u$ now gives the stated full-space floor. On the compatible traversal all changed occurrences still vanish individually. The early and final prices and their C468 marginal bounds are unchanged, including through the private history.
+
+The old legal projection reduces all terms and commutes with all $X_\alpha$. Singles and equality tests commute with these queries everywhere. A bank crossing the root's output can be active only when that root is assigned to its call. At a legal $W_r$ the bank is off, so each retained transfer commutes on legal controls with the joint final query. This argument needs the wait indicator in that query. A narrow selector occupies at most $131$ sites before adding at most $512$ read-only equality guards. Each old changed position enters at most three predicates, giving $|S_j|\le393$. Every omitted old query is preserved.
+
+Only reservations with producing index $i<a$ can change a queried bit. Full-call ranks are tested only there. The level-$a$ live rank changes at index $a-1$, and a root wait changes at the first level. Terminal gates act on distinct physical data. By C369, one switch has at most $B_{\rm sel}(l+1)^{20}$ choices with maximum ordinal at most $l$, where $B_{\rm sel}=2^{100}(d+1)^{30}\le m$. Attenuation therefore sums to at most $B_{\rm sel}$ per switch. For $i\le a$, the corrected exponent $dr=2^{819}+2^{409}<2^{820}$ gives
+\[
+ \beta'_i\le\frac{(dr)^a x H^{1026}}{L^2}
+ \le\frac{(4m)^{820}(2m)^{1+1026/10000}}{L^2}
+ \le\frac{m^{850}}{L^2}.
+\]
+Since $1/p_j^{\rm eq}\le\exp(512/D_{\rm eq}^5)\le3$, the guarded price is at most $6a_j$. There are fewer than $2t$ switches, so the affected total is at most $12tm^{851}/L^2\le tm^{6000}/L^2$. This includes all syntactically printed selectors. The estimate is for one graph and precedes every aggregation.

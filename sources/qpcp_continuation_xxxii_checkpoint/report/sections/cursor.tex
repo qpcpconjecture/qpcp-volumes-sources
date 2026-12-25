@@ -1,0 +1,66 @@
+\section{Simultaneous local verification clocks}\label{sec:cursor}
+\record{C379. The moving-port rule and alternating bases use the algebra of C117 v2. We include the fixed-accuracy synthesis argument to delimit the use of C86 v2.}
+
+Let $H=\sum_{i=1}^m H_i$ have unit prices, arity at most $k_0$, at most $d$ occurrences per site and one fixed finite alphabet of effectively isolated algebraic effects on qubits. Given rational $0<\epsilon<1/2$ and $0<\tau<1$, the aim is a unit-price list $K$ of Boolean rejections in either $X$ or $Z$, arity at most six, with at most nine occurrences per site per basis. We will obtain
+\begin{equation}
+ (1-\epsilon)c_0(\lambda_{\min}H-m\tau)\le\lambda_{\min}K
+          \le(1+\epsilon)c_0(\lambda_{\min}H+m\tau) .                  \label{eq:cursor}
+\end{equation}
+In particular this is a tunable relative estimate on the actually implemented effects.
+
+\subsection{A bounded-occurrence real representation}
+
+Give each scalar a private dummy site. Next to each used qubit put a local orientation bit. On the orientation bits of a term let $P_\pm$ be the projectors onto all equal $\pm$ eigenvalues of $Y$. Replace that term by the real effect
+\[
+         P_+\otimes H_i+P_-\otimes\overline{H_i}
+              +(I-P_+-P_-)\otimes I.
+\]
+The all-plus sector gives the original list. In any sector the all-positive and all-negative supports are disjoint. Conjugating the latter family's joint state restores its original cost. Their product, extended arbitrarily, pays at most one per mixed support. Thus each sector has minimum at least the original. The orientation labels reduce the sum, so the minimum is preserved exactly. This is a variational equality of minima. The common channel below outputs the enlarged synthesized real data system, including its orientation qubits. They have the same occurrence bound as the data. Pad each support to $k=\max(2,2k_0)$ distinct positions with fresh private qubits. Write $S_i$ for its data and $N[i]=\{j:S_i\cap S_j\ne\varnothing\}$. There are $n\le km$ data sites and $|N[i]|\le h_0=kd+1$.
+
+For a real effect $F$ use a flag $y$ and the orthogonal matrix
+\[
+       O=\begin{pmatrix}\sqrt{I-F}&-\sqrt F\\\sqrt F&\sqrt{I-F}\end{pmatrix}.
+\]
+In the eigenbasis of $F$ it consists of plane rotations. The rejection of flag one from flag zero implements $F$. At $q=2^{k+1}\ge8$, products of reflections in coordinate and Walsh unit vectors are dense in $SO(q)$ when restricted to words of even length. A mixed pair has rotation cosine $2/q-1$. A rational multiple of $\pi$ would make $4/q-2$ a rational algebraic integer, impossible. Thus its powers approximate arbitrary rotations in that plane. The skew generators $ew^t-we^t$ span all skew matrices as $e,w$ run through the two bases. By the exponential product formula the closure contains every coordinate rotation and hence $SO(q)$. Enumerate until the Frobenius error is below $\tau/2$. This fixed preprocessing terminates by density with an exact algebraic comparison. The actual compressed effects $A_i$ have error at most $\tau$ by telescoping the two factors about the flag projector. Put $A=\sum_i A_i$.
+
+A coordinate sign uses a conjunction and flips of zero controls. A Walsh sign surrounds that procedure by Hadamards. For the sign of $f$, toggle an arbitrary borrowed bit by $f$, apply $Z$, and repeat the two operations. To toggle by $gx$, toggle a further borrowed bit by $g$, toggle the target by the product of this bit and $x$, then repeat both operations. Recurse to NOT, CNOT and Toffoli, realized by putting Hadamards around the target of a $Z$, CZ or CCZ. These Boolean identities restore every borrowed input exactly, including on superpositions.
+
+Use a three-sign move consisting of CZ, its $X$-basis version, and CZ. Its matrix on two sites has entries $(-1)^{z_1x_2+z_2x_1}/2$. It swaps the two inputs with a Hadamard on each. A move to a fresh location therefore performs a Hadamard while retiring the displaced input with its own separate Hadamard. A double move transports the desired qubit unchanged. No assumption on the displaced state is needed.
+
+\subsection{Public list of tests}
+
+A length-$l$ mixed clock, $l$ odd, stores bit $j$ in $Z$ for odd $j$ and $X$ for even $j$. Its good words are the $l+1$ unary prefixes. Reject 01 along each parity subsequence, $l-2$ tests. At position $j$ require an adjacent one on the left and zero on the right, ignoring absent neighbors. Under this and any stated extra guard, reject the negative sign of the clock flip times the data sign. The active basis is $X$ for odd $j$ and $Z$ for even $j$. A comparison such as $t\ge j$ tests just the stored bit $j$, even on a malformed word.
+
+Take even $w\ge16k/\epsilon$. Each data qubit $x$ has one such clock $u_x$, called its cursor. Give its incidences different intervals $[a_j,b_j)$, with
+\[
+        a_j=2+j(w+20),\qquad b_j=a_j+w,\qquad
+        0\le j<d,\qquad C=b_{d-1}+1 .
+\]
+The cursor length is $C$, with unused intervals allowed. The data sit at the $j$th port throughout its interval, starting at the original site. In each gap make a double move to the next port with a new intermediate site at steps $b_j+2,b_j+3,b_j+4$ and $b_j+6,b_j+7,b_j+8$. All other cursor data signs are identity.
+
+Each term has a mixed clock $t_i$ with $B$ additional bits $z_{i,r}$ stored in $Z$.
+\begin{enumerate}
+\item At step $2r$, $1\le r\le B$, require $z_{i,r}=0$. Add the flip rejection $(I-X_z)/2$ when $t_i<2r$ and a rejection of $z_{i,r}=1$ when $t_i\ge2r+1$.
+\item At step $l=2(B+h)$ for incidence $h$, $1\le h\le k$, acquire its lock. Require $a+1\le u_x<b-1$ for its assigned interval $[a,b)$. Both cursor transitions at $a,b$ require $t_i<l-1$. Add the two rejections of $t_i\ge l$ together with $u_x<a$ or $u_x\ge b$. These are $X$ tests. When $t_i=l-1$, the boundary transitions are already disabled even though no static penalty is imposed.
+\item All first $2(B+k)$ steps have identity data signs. Next import all $k$ ports to fresh destinations by double moves. Implement the verification, using a single move for each Hadamard. After any ordinary phase gate move each participating payload twice. Use fresh destinations, inserting identities for alternation. Pad this portion to one common odd length $D\ge1$ starting and ending with $X$. Append an even number $L$ of identity steps, giving $T=2(B+k)+D+L$. Reject the initial flag one at $t_i<1$ and the actual final flag one at $t_i\ge T$.
+\end{enumerate}
+
+There are exactly
+\begin{equation}
+                 m_K=m(2T+2B+2k)+n(2C-2)                           \label{eq:mK}
+\end{equation}
+unit terms. Each term clock has $T$ transitions, $T-2$ formats, $2B$ waiting tests, $2k$ lock tests and two endpoints. All guards are read in the active basis. Steps use at most three clock and three data sites or at most five clock and control sites for an acquisition. Each clock bit has at most two formats, two neighboring guards and one active use. An odd term bit can have two boundary controls and a waiting penalty or an endpoint. An even one has two lock penalties or a waiting guard. A cursor bit has at most one additional appearance. Each waiting bit occurs three times. A payload has at most three arrival signs, one phase, three departure signs and two endpoints. A cursor port has at most three moves including import. Thus degree nine suffices even before separating colors. After omission of unused sites there are at most $6m_K$ qubits. Tables are dyadic with denominators dividing $2^6$.
+
+\subsection{Fixing the constants before the proof}
+
+Take the first even $L\ge2$ satisfying the following guards. Define
+\begin{align*}
+ B&=10\lceil\log_2(L+2)\rceil,\quad S=4(2^B-1),\quad u=(T+1)/S,\\
+ \alpha&=((w-2)/(C+1))^k,\qquad \beta=(w/(C+1))^k,\qquad
+ c_0=\beta/(2LS),\\
+ \Gamma&=[10(k+d+C+D+1)]^{5k+10},\quad
+ \zeta=\Gamma(T+1)/2^B,\\
+ \delta&=h_0((1+u)^{h_0}-1)(1+u)^{h_0},\\
+ R&=\sqrt{S/\alpha}\big[\sqrt{2L}+100(B+k+D+1)\big]+\Gamma(T+1)^2 .
+\end{align*}
+Require $\zeta,\delta<1$, $(1-\zeta)/R^2\ge(1-\epsilon)c_0$ and $1/(1-\delta)\le1+\epsilon$. These comparisons are algebraic. Since $S$ has order $L^{10}$ and $T=L+O(\log L)$, $R^2/(2LS/\alpha)\to1$, $\zeta,\delta\to0$. Also $\alpha/\beta=(1-2/w)^k\ge1-\epsilon/8$. Thus these fixed choices terminate independently of $m$.

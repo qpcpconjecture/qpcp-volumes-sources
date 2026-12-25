@@ -1,0 +1,305 @@
+% VII working source. Requires amsmath, amssymb, amsthm, hyperref.
+\section{Exact Clifford-product width of generic weighted graph states}
+\label{sec:weighted-graph-width}
+
+This section gives an exact structural result, followed by an explicit
+example showing why the result alone does not imply an energy-density
+obstruction. The Bell-support method is closely related to the
+quadratic-cut framework of Tobias Haug,
+\emph{Efficient Learning of Clifford-Scrambled Product States},
+\href{https://arxiv.org/abs/2609.27128}{arXiv:2609.27128}, especially
+Theorem~S4. The proof below establishes the required special case
+directly. No literature-priority claim is made.
+
+For a pure $n$-qubit state, let $w_{\rm CP}(\psi)$ denote the smallest
+possible largest block size in a representation
+\[
+ |\psi\rangle=C\bigotimes_j|\phi_j\rangle,
+\]
+where $C$ is a global Clifford and the factors occupy disjoint blocks.
+Pauli stabilizer qubits count as blocks of size one.
+
+Let $G=(V,E)$ be a finite simple graph, with $n=|V|$. For an edge
+$e=uv$, write $b_e=e_u+e_v\in\mathbb F_2^V$. Put
+\[
+ W=\operatorname{span}_{\mathbb F_2}\{b_e:e\in E\},\qquad
+ r=\dim W=n-c(G),
+\]
+where $c(G)$ includes isolated connected components. Partition the
+edges into their graphic-matroid components: edges on a common cycle
+belong to the same component, extend this relation transitively, and
+let each bridge be a singleton component. Denote these components by
+$E_1,\ldots,E_q$, and put
+\[
+ W_j=\operatorname{span}\{b_e:e\in E_j\},\qquad r_j=\dim W_j.
+\]
+The spaces $W_j$ form a direct sum decomposition of $W$.
+
+Fix a real angle $\theta$ such that $t=\tan(2\theta)$ is
+transcendental. A concrete computable choice is
+$\theta=\tfrac12\arctan(e)$. Define
+\begin{equation}\label{eq:weighted-graph-state}
+ U_G(\theta)=\prod_{uv\in E}e^{i\theta Z_uZ_v},\qquad
+ |\psi_G(\theta)\rangle=U_G(\theta)|+\rangle^{\otimes n}.
+\end{equation}
+All factors in the product commute.
+
+\begin{theorem}[Graphic-matroid formula for exact width]
+\label{thm:graphic-matroid-width}
+For the above choice of $\theta$,
+\[
+ w_{\rm CP}(\psi_G(\theta))=
+ \max\bigl(\{1\}\cup\{r_j:1\le j\le q\}\bigr).
+\]
+In particular, a forest has width one. A cycle on $n\ge3$ vertices
+has width $n-1$, as does a connected graph whose graphic matroid is connected.
+The latter condition holds for a two-vertex-connected simple graph
+with at least three vertices.
+\end{theorem}
+
+\subsection{Bell support and the stabilizer quotient}
+
+We use same-copy Bell sampling, that is, Bell measurement on
+$|\psi\rangle\otimes|\psi\rangle$. Label Hermitian Paulis by
+$(a,b)\in\mathbb F_2^n\oplus\mathbb F_2^n$, with bit flips $a$
+and phase flips $b$. The probability of a Bell label is
+\[
+ p_\psi(a,b)=2^{-n}
+   |\langle\psi^*|P_{a,b}|\psi\rangle|^2.
+\]
+The conjugation in this expression is essential. Ordinary Pauli
+expectations instead involve differences of computational phases,
+and have a different cut-edge formula.
+
+\begin{lemma}[Exact same-copy Bell support]\label{lem:graph-bell-support}
+For $a\in\mathbb F_2^V$, let
+\[
+ E_0(a)=\{uv\in E:a_u=a_v\},\qquad
+ W(a)=\operatorname{span}\{b_e:e\in E_0(a)\}.
+\]
+Then the Bell support of \eqref{eq:weighted-graph-state} is exactly
+\[
+ \mathcal S_G=\{(a,b):b\in W(a)\}.
+\]
+Its affine vanishing equations are precisely
+$u\cdot b=0$, for $u\in W^\perp$. The Pauli stabilizer-label
+space of the state therefore consists exactly of the $X$-type
+labels $u\in W^\perp$.
+\end{lemma}
+\begin{proof}
+The computational amplitude at $x\in\mathbb F_2^V$ is
+\[
+ 2^{-n/2}\exp\left(i\theta\sum_{uv\in E}(-1)^{x_u+x_v}\right).
+\]
+Up to a nonzero Pauli phase, the Bell amplitude is the Fourier
+coefficient at $b$ of
+\[
+ \prod_{e\in E_0(a)}
+       \bigl(\cos(2\theta)+i\sin(2\theta)(-1)^{b_e\cdot x}\bigr).
+\]
+Edges on which $a$ changes value cancel from the sum of the two
+computational phases. Expanding the product gives the coefficient
+\begin{equation}\label{eq:bell-coefficient-polynomial}
+ (\cos(2\theta))^{|E_0(a)|}
+ \sum_{\substack{F\subseteq E_0(a)\\\sum_{e\in F}b_e=b}}
+              (it)^{|F|}.
+\end{equation}
+If no such $F$ exists, the coefficient vanishes. Otherwise, grouping
+by $|F|$ gives a nonzero polynomial in $t$ with coefficients in
+$\mathbb Z[i]$: at each occurring degree its coefficient is a
+positive integer times that power of $i$. Transcendence of $t$
+prevents its vanishing. This proves the support formula.
+
+Every $(a,0)$ belongs to the support, and at $a=0$ every $b\in W$
+occurs. Hence an affine function vanishing on the support has no
+constant or $a$ term and its $b$ coefficient belongs to $W^\perp$.
+Conversely those equations vanish everywhere on the support.
+The standard Bell identity
+\[
+ \mathbb E_{p_\psi}(-1)^{[v,\xi]}
+       =(-1)^{a_v\cdot b_v}\langle P_v\rangle_\psi^2
+\]
+identifies exact affine equations with Pauli stabilizers. This gives
+the stated stabilizer-label space; its signs here are positive,
+because flipping every bit of a connected component leaves every
+edge character unchanged.
+\end{proof}
+
+Choose a binary linear computational-basis transformation with its
+first $r$ coordinates spanning $W$. Its Clifford implementation
+separates $n-r$ copies of $|+\rangle$ from a residual $r$-qubit
+state. The residual state is stabilizer-free. Intrinsically, its
+Pauli label space is
+\[
+ \mathcal V=(\mathbb F_2^V/W^\perp)\oplus W,
+\]
+with nondegenerate pairing
+$[(\bar a,b),(\bar a',b')]=a\cdot b'+a'\cdot b$.
+The residual Bell support is
+\[
+ \overline{\mathcal S}_G=
+ \{(\bar a,b):b\in W(a)\}.
+\]
+This is well defined because adding an element of $W^\perp$ changes
+$a$ only by constants on connected components and preserves $E_0(a)$.
+
+\subsection{Classification of the quadratic cuts}
+
+\begin{lemma}[Quadratic vanishing functions]\label{lem:graph-quadratics}
+Every Boolean polynomial of degree at most two vanishing on
+$\overline{\mathcal S}_G$ has the form
+\[
+ f_M(\bar a,b)=a\cdot Mb,
+ \qquad
+ M|_{W_j}=\lambda_j I_{W_j},\quad\lambda_j\in\mathbb F_2.
+\]
+All such polynomials vanish on that support.
+\end{lemma}
+\begin{proof}
+The support contains every $(\bar a,0)$ and every $(0,b)$.
+These two facts eliminate, as functions, all pure-$a$, pure-$b$,
+linear, and constant terms. The remaining bilinear form is uniquely
+$a\cdot Mb$ for a linear map $M:W\to W$, using the duality of
+$W$ and $\mathbb F_2^V/W^\perp$.
+
+For each edge $e=uv$, the pair $(\bar a,b_e)$ occurs whenever
+$a\cdot b_e=a_u+a_v=0$. Thus $a\cdot Mb_e$ vanishes on that
+hyperplane, forcing
+\[
+ Mb_e=\lambda_e b_e,\qquad\lambda_e\in\mathbb F_2.
+\]
+On a simple cycle the only linear relation among its edge-incidence
+vectors is their full sum. Applying $M$ to that relation forces
+all $\lambda_e$ on the cycle to coincide. Hence $\lambda_e$
+is constant on every graphic-matroid component.
+
+For completeness, the component spans have no cross relation.
+Any subset of edges whose incidence sum is zero is an even-degree
+subgraph and decomposes into cycles. Each cycle is contained in a
+single matroid component. The incidence sum vanishes separately
+within each component, proving $W=\bigoplus_j W_j$.
+The eigenvalue condition therefore specifies exactly the maps in
+the statement.
+
+Conversely, if $b\in W(a)$, write it as a sum of incidence
+vectors of edges in $E_0(a)$. Each such vector has
+$a\cdot b_e=0$, and $M$ acts on it by a scalar. Consequently
+$a\cdot Mb=0$. This proves sufficiency.
+\end{proof}
+
+We recall the elementary connection between these equations and
+Clifford product cuts. On two copies, the partial swap of a set
+$A$ of qubits has Bell eigenvalue
+$(-1)^{q_A(a,b)}$, where $q_A=\sum_{i\in A}a_ib_i$.
+A pure state factors across $A\mid A^c$ if and only if this swap
+has expectation one, equivalently $q_A$ vanishes on its Bell
+support. A Clifford transforms Bell labels by an affine symplectic
+map. Indeed, $CC^{\mathsf T}$ is a Pauli up to phase, and
+\[
+ C P_v C^{\mathsf T}
+   =(CP_vC^\dagger)(CC^{\mathsf T})
+\]
+therefore transforms the label by a symplectic linear map followed
+by a translation. Thus a hidden Clifford product cut supplies a
+degree-two Bell equation.
+
+For a quadratic $f$, define its alternating polarization by
+\[
+ B_f(u,v)=f(u+v)+f(u)+f(v)+f(0).
+\]
+Using the symplectic form to identify this bilinear form with a
+linear map gives $E_f=J B_f$ in standard coordinates. For a partial
+swap, $E_{q_A}$ is exactly the projector onto the Pauli-label space
+of $A$, of rank $2|A|$. Under an affine symplectic relabeling it is
+conjugated by the symplectic linear part; translations contribute
+only affine terms. For $f_M$ above,
+\[
+ E_{f_M}(\bar a,b)=(M^*\bar a,Mb),\qquad
+ \operatorname{rank} E_{f_M}=2\operatorname{rank}M,
+\]
+where $M^*$ is the dual map. Consequently every hidden product
+cut of the residual state groups whole component spaces $W_j$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:graphic-matroid-width}]
+For the upper bound, choose a basis in each $W_j$ and concatenate
+these bases. Complete them to a basis of all computational parity
+coordinates. The associated CNOT Clifford changes the state into
+a tensor product: every phase term for $e\in E_j$ depends only
+on the $r_j$ coordinates of that component, and the unused
+coordinates give $|+\rangle$ factors. The largest block is at most
+$\max(\{1\}\cup\{r_j\})$.
+
+For the lower bound on the stabilizer-free residual, suppose a
+Clifford produces product blocks. Their partial swaps give
+orthogonal projectors on its Pauli-label space which sum to the
+identity. By Lemma~\ref{lem:graph-quadratics}, each is a sum of
+the component projectors associated with $W_j$. Some block must
+therefore contain each nonzero component projector, and its size
+is at least $r_j$.
+
+Finally, adding or removing the separated stabilizer qubits cannot
+lower that bound. In any product-block representation, a Pauli
+stabilizer of the whole pure state is a product of stabilizers of
+its factors: its expectation has magnitude one only if every local
+factor does. Each block can thus decode its own stabilizer qubits
+by a Clifford within that block, leaving stabilizer-free blocks
+of no larger size. Any two Clifford decoders of the full
+stabilizer group induce a logical Clifford on its quotient Pauli
+space $S^\perp/S$. Hence such a decomposition would give a
+Clifford product decomposition of the residual state with no
+larger blocks, to which the preceding lower bound applies.
+\end{proof}
+
+\subsection{A local parent and the role of robustness}
+
+The state has the commuting frustration-free parent
+\begin{equation}\label{eq:weighted-graph-parent}
+ H_G(\theta)=\sum_{v\in V}
+  U_G(\theta)\frac{I-X_v}{2}U_G(\theta)^\dagger.
+\end{equation}
+Its unique ground state is $|\psi_G(\theta)\rangle$, its
+unnormalized excitation gap is one, and each term is a projector
+on at most $1+\deg(v)$ qubits. Only phase gates incident on $v$
+affect the conjugation of $X_v$. For bounded degree, this is a
+fixed-locality family. A proper edge coloring also prepares the
+state in a bounded number of layers of two-qubit phase gates.
+Large Clifford-product width is therefore different from large
+preparation depth.
+
+Nevertheless, unbounded exact width does not imply a uniform
+energy-density penalty for all fixed block sizes. On a cycle,
+partition the vertices into intervals of size at most $s$, delete
+the edges between intervals, and prepare the weighted graph state
+for the remaining graph. This is a product of blocks of at most
+$s$ qubits, hence belongs to $\mathcal B_{n,s}$ even with the
+identity global Clifford. Every parent term whose vertex touches
+no deleted edge is still satisfied. At most two vertices are
+affected per deleted edge, and each term has norm one. For
+$n>s$ this gives
+\[
+ E_{\mathcal B_{n,s}}(H_{C_n}(\theta))
+ \le2\lceil n/s\rceil,
+ \qquad
+ \frac1nE_{\mathcal B_{n,s}}(H_{C_n}(\theta))
+ \le\frac2s+\frac2n,
+\]
+despite exact width $n-1$. No constant $\delta>0$ uniform over
+all fixed $s$ can hold for this family.
+
+For an expander, deleting a small fraction of edges does not give
+bounded components, but that fact alone is not a lower bound
+against arbitrary global Clifford encodings. The Bell-quadratic
+witnesses of exact irreducibility can have global support. The exact-width argument alone does not control their violation
+probabilities from small local-parent energy. The needed bridge is
+proved in Section~\ref{sec:robust-block-obstruction}, using isolated
+forest patches and four Bell outcomes; that stronger argument also
+permits a fixed algebraic angle.
+
+The transcendental angle is computable, so all finite local matrices
+are efficiently approximable to a prescribed number of bits. The
+exact width statement itself is not asserted to survive rational
+rounding of those matrices or of the angle. Such a claim would
+require an explicit robust estimate, not just the nonvanishing
+polynomial argument used above. The later robust expander theorem
+avoids this issue by using exactly $\theta=\pi/8$ and a rational
+positive-Pauli Hamiltonian.

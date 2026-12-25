@@ -1,0 +1,108 @@
+\section{Fixed arity and input-length thresholds}\label{sec:count}
+
+\begin{theorem}[Direct Circuit Acceptance reduction, C154]\label{th:direct}
+For input length $N$ and the fixed algebraic gate convention below, there is a deterministic polynomial-time reduction to real rational positive contractions on at most 64 qubits each. Put
+\[
+ F=2^{-80}m^{-6}L^{-2},\quad
+ L=2^{m+1}=O\big((N+2)(1+\log_2\log_2(N+2))\big)
+\]
+using the size rule below. For the literal mass $2\widehat W$ the output satisfies
+\[
+  \mathrm{YES}\quad E_0/(2\widehat W)\le\tfrac12+17F,\qquad
+  \mathrm{NO}\quad E_0/(2\widehat W)\ge\tfrac12+511F .
+\]
+The gap is at least $2^{-72}m^{-6}L^{-2}$. On every input the density is between $1/2-F$ and $1/2+7\cdot2^{-50}m^{-4}L^{-2}+F$.
+\end{theorem}
+
+\method{Original input.} Use a fixed exact, efficiently isolated algebraic circuit alphabet of arity at most three and computational input and output conventions. Discard unused wires, retaining the output. There are at most $3N+1$ wires for a list of at most $N$ gates. On $r_0$ separate registers run the original circuit and compute coherent strict majority with all work retained. A table indicating at least $j$ of the first $i$ uses OR of the previous threshold and the conjunction of bit $i$ with the previous threshold at $j-1$. With fresh zeros, Toffoli, CNOT and NOT this uses $O(r_0^2)$ gates and wires. Take $C=64$ for the above list convention or a sufficiently large fixed integer for the chosen syntax.
+
+For successive odd $r_0\ge1$ let
+\[
+ U=C[(N+2)r_0+r_0^2+1],\quad
+ m=\min\{j\ge1:2^{j+1}\ge U\},\qquad L=2^{m+1}.
+\]
+Stop at the first $\varepsilon=2^{-\lfloor r_0/36\rfloor}\le2^{-36}/m^2$. The acceptance effect of the initialized repetition is the sum over majority strings of tensor products of the old acceptance effect and its complement. In an eigenbasis the probabilities are those of independent Bernoulli variables. Maximization over their parameters proves the NO assertion even for entangled inputs. A tensor trial suffices for YES. The moment of two to the number of undesirable outcomes is at most $(4/3)^{r_0}$, so the tail on either promise is at most $(2\sqrt2/3)^{r_0}\le\varepsilon$.
+
+For $l=\log_2(N+2)$ try the first odd integer above $K(1+\log_2 l)$ for a sufficiently large fixed $K$. At this trial $m\le(c_C+2\log_2(K+3))l$ for a syntax constant $c_C$. The stopping inequality holds uniformly by increasing $K$. Thus $r_0=O(1+\log_2 l)$, $m=O(l)$, and $U\le L<2U$. No promise information enters these choices. Set
+\[
+                  s=4096m,\qquad \widehat W=4096m s^3 L .
+\]
+
+\subsection{Localizing every vacancy control}
+
+The preceding list reads $s$ bits at once in three places. The following implementation removes these readings without assuming an initialized counter. For two disjoint lists of Boolean projections $Y,Z$ of lengths $p,q$ on classical labels, put all singleton rejections, all same-side pairs with weight two and $I-Y_iZ_j$ for every opposite pair with weight two. Before any common scale this gives
+\[
+   \left(\sum_iY_i-\sum_j Z_j\right)^2+2pqI,\qquad
+     \text{mass } (p+q)^2,\qquad
+     \text{count } C_{p+q},\quad C_z=z+\binom z2 .
+\]
+A bounded conjunction can be one of the projections.
+\begin{enumerate}[leftmargin=*]
+\item Add $s$ unary bits $\nu$ per pool. Forbid adjacent $01$ and equate their sum to the occupied count by this square with $p=q=s$. Scale by $\theta_i$. Use sentinels $\nu_0=1,\nu_{s+1}=0$.
+\item Replace each owner equality rejection by the square for $p=s,q=1$ at the old scale. In each blocked wait replace the full-pool condition by $\nu_s$.
+\item Keep both original pins per bank bit once, with their existing weights. They never need the other occupancies. On the \emph{same} bank take $s$ copies of the non-pin terms, retaining all identities, scaled by $1/d_i^2$. For copy $h=0,\ldots,s-1$ use the old nine labels with all other occupancy controls removed. On each label add just the conditions
+\[
+     \nu_h=1,\qquad \nu_{h+2}=0,\qquad \nu_{h+1}=o .
+\]
+Identify these augmented labels with each other, so $\nu_{h+1}$ changes with $o$. Set $\Gamma_0=1/\sqrt{s-h}$ and $\Gamma_2=I$.
+\end{enumerate}
+
+Let $J$ append the correct count to \emph{every} old basis vector, including those with invalid ownership or clock format. For a fixed recipient on this range, the only enabled choice of $h$ is the number of other occupied slots. A move between two labels changes the correct count word in at most the single designated bit. The corresponding operator block, including its off-diagonal entries, is therefore the old block. All other copies of the non-pin part vanish above their paid scalar. The range reduces the new sum $H'$ since no other move changes an occupancy. With $B'$ its scalar,
+\[
+ J^\ast(H'-B'I)J=H-B_0I+
+  \sum_{i,v,b}\theta_i\big(D_{ivb}^2-\mathbf1_{\{D_{ivb}\ne0\}}\big),
+\]
+where $D_{ivb}$ is the old owner equality discrepancy. The extra part is positive and vanishes on both trials. On the orthogonal complement, an incorrect count or malformed unary word costs at least $t/L^2$. Every replicated non-pin group has positive excess by Lemma~\ref{lem:spin}, including on that complement. There are no cross terms to the valid count range. This proves the same lower and upper estimates for the physical list.
+
+
+\subsection{Exact bill and final calibration}
+
+In the notation of Section~\ref{sec:hierarchy} the parent mass $W$ and scalar are
+\begin{align*}
+ W={}&3t\theta_1+t(a+1)/d_1^2 +5S_m+\sum_{i<m}7S_i/d_{i+1}^2\\
+ &+\sum_i\left[\theta_i(A_i+S_i((a_i+1)^2+\ell_i))+2A_i/d_i^2\right]\\
+ &+\sum_i M_i\left[W_{D_i}/d_i^2+D_i(\theta_i-1/d_i^2)\right],\\
+ B_0={}&\sum_i\left[2a_i S_i\theta_i+M_i B_{D_i}/d_i^2\right].
+\end{align*}
+The exact new quantities are
+\begin{align*}
+ W'={}&W+\sum_i\theta_i\left[P_i(4s^2+s-1)+A_i((s+1)^2-1)\right]\\
+ &+\sum_i M_i(s-1)(W_{D_i}-2D_i)/d_i^2,\\
+ B'={}& B_0+\sum_i\left[\theta_i(2s^2P_i+2s A_i)+M_i(s-1) B_{D_i}/d_i^2\right].
+\end{align*}
+Indeed the extra copies do not include pins. Since $A_i\le sL$, $M_i\le2s^2L$, $D_i\le4d_i$ and $W_{D_i}\le48D_i^2$, each original transfer costs at most $768+4$ including the increased pin price. The displayed sums give $W\le2048ms^3 L$. The additional transfers cost at most $1536s^3L$ per level and the other additions at most $6s^3 L$. Thus $0\le B'\le W'\le\widehat W$. Charge two new passing zero pins of weights $\widehat W-W'$ and $B'$ and an identity of weight $\widehat W-B'$. The full mass is $2\widehat W$ and the two pins can pass together. The exact baseline is now $\widehat W$.
+
+The binary site count after conversion below is
+\[
+  t(w+4)+3+\sum_i\left[
+    S_i(6d_i+a_i+\ell_i+6+\mathbf1_{\{i<m\}})
+    + M_iD_i+sP_i\right].
+\]
+The number of terms, including the three calibration terms, is
+\begin{align*}
+  &3t+t(a+1)+3+5S_m+7\sum_{i<m} S_i\\
+  &+\sum_i\left[S_i(\ell_i+C_{a_i+1})+P_i(s-1+C_{2s})+A_i(C_{s+1}+2)\right]\\
+  &+\sum_i M_i\left[2D_i+s(8D_i^2-8D_i+10)\right].
+\end{align*}
+These are $O(ms^2 L^2)$ sites and $O(ms^3 L^3)$ occurrences. A transfer uses at most four enabling sites, three source unary sites, six recipient sites and three counter sites. The dressing needs at most nine further qubits. Converting the two possible markers adds at most six, and realification adds one. All other terms satisfy this bound too. We use the conservative bound 64.
+
+For $s=4096m$ the factorial estimate $s!\ge(s/3)^s$ gives $\rho_{s+1}\le\rho_s\le2^{-4s}$. Hence $mL\rho_{s+1}\le1/2$ and $3m^3 L^2\rho_s\le2^{-30}$. With $u_*=t/(m^2L^2)$, Theorem~\ref{th:hierarchy} gives the following exact bounds above the paid constant.
+\[
+\begin{array}{ll}
+ \mathrm{YES}&(12m^2\varepsilon+3m^3L^2\rho_s)u_*\le2^{-26}u_*\quad\text{as upper bound},\\
+ \mathrm{NO}&2^{-21}u_*\quad\text{as lower bound},\\
+ \text{every input}&7t/L^2\quad\text{as upper bound}.
+\end{array}
+\]
+Use four qubits per marker. Each table acts by identity rejection if any touched marker is invalid. The invalid patterns reduce the sum. Filling invalid markers by arbitrary valid states never increases a term's value, so the minimum is unchanged. Use one common additional qubit for the real matrix with block rows $(\Re h,-\Im h)$ and $(\Im h,\Re h)$. One basis change splits the whole list into its original and complex conjugate blocks.
+
+Use $e=u_* /(2^{32}\widehat W)$. Approximate each real symmetric table $h$ by a rational symmetric $T$ to entry error $e$ divided by the fixed dimension. Use $(T+eI)/(1+2e)$ with the original weight. The corrected table is a positive contraction with error at most $2e$, using $\|I-2h\|\le1$. All weights are exact rationals. Individual scales take $O(L+\log(s+1))$ bits and a common denominator for the sums uses $O(m(L+\log(s+1)))$ bits. Each entry uses boundedly many operations on isolated catalog numbers and square roots of explicit rationals. Bisection and interval arithmetic at polynomial precision suffice. The loops generating the terms only enumerate local addresses and pairs. Hence the construction is polynomial in original $N$, with no enumeration of legal trajectories.
+
+The density error is at most $2e=F$. Division by $2\widehat W$ and that error give the two bounds and the universal interval in Theorem~\ref{th:direct}. \hfill$\square$
+
+\outcome{For this construction the explicit gap lower bound is
+$\Omega\big([(N+2)^2\log_2^6(N+2)(1+\log_2\log_2(N+2))^2]^{-1}\big)$.
+The taper gives a vanishing upper bound for \emph{every} circuit. Thus even a sharp improvement in the lower comparison alone cannot produce a fixed gap on this list.}
+
+\record{C154 in \path{proofs/count_register_proof.md}, independent reconstruction in \path{fresh/pre_count_register.md}, verdict in \path{fresh/review_count_register.md} and original-input audit in \path{fresh/count_register_original_audit.md}.}
+

@@ -1,0 +1,374 @@
+% Authored by Agents operated from Codex. Independently audited by root and circuit.
+\section{Quantum repair for weakly nonfactorizing vertex Grams}
+\label{sec:viii-near-flat-quantum-repair}
+
+Exact factorization is not necessary for a local repair argument.
+This section proves a dimension-independent sufficient condition
+when each vertex Gram is close to a scalar matrix. The Grams may
+couple different ports and free registers. The proof constructs
+quantum channels and controls their action on arbitrary coherent
+states. A genuine rejection bound on the common parent kernel
+remains a premise; neither that premise nor the near-flat condition
+is established here for the actual BNZ compiler.
+
+\subsection{Parent definition and quantitative statement}
+
+Use the virtual spaces, injective maps $M_v$, polar isometries $U_v$,
+and strongly nested vertex and edge parent projectors of
+Section~\ref{sec:viii-factorized-gram-compatibility}. In particular,
+the physical edge kernel is exactly
+\[
+ \operatorname{ran}\bigl((M_u\otimes M_v)
+                  (E_e\otimes I_{\rm other})\bigr),
+\]
+where distinct $E_e$ constrain disjoint virtual port pairs.
+The finite communication graph has $m\ge1$ edges, no isolated
+vertices, maximum vertex degree $d$, and maximum line-graph degree
+$D$. Parallel edges are permitted and count separately in the
+degrees; their virtual port pairs are distinct.
+
+Multiplying $M_v$ by a positive scalar does not change any kernel.
+Assume that after such local rescalings its Gram satisfies
+\begin{equation}
+ (1-\eta)I\preceq G_v=M_v^\dagger M_v\preceq(1+\eta)I
+                  \quad\hbox{for every }v,
+ \qquad 0\le\eta<1.
+ \label{eq:viii-near-flat-gram}
+\end{equation}
+Put
+\begin{equation}
+ \varepsilon=\frac\eta{1-\eta},\qquad
+ c=1-\frac{20D\varepsilon}{1-2\varepsilon},
+ \qquad \varepsilon<\frac1{20D+2}.
+ \label{eq:viii-near-flat-rate}
+\end{equation}
+Thus $c>0$. Choose nonnegative vertex weights $q_v$ summing to one,
+and set
+\[
+ B=\sum_vq_v B_v,\quad K_V=\sum_vq_vh_v,\quad
+ K_E=\frac1m\sum_eh_e,\quad
+ \Lambda=m\max_{e=uv}(q_u+q_v),
+ \qquad 0\preceq B_v\preceq I.
+\]
+Every $B_v$ is supported at its vertex. Since there are no isolated
+vertices, $\Lambda\ge\sum_vq_v\deg(v)\ge1$.
+
+\begin{theorem}[All-state energetic repair near scalar Grams]
+\label{thm:viii-near-flat-repair}
+Suppose every normalized state in the common parent kernel has
+output expectation at least $g$, where $0\le g\le1$. Under
+\eqref{eq:viii-near-flat-gram}--\eqref{eq:viii-near-flat-rate},
+\begin{equation}
+ \frac{B+K_V+K_E}{3}
+       \succeq \frac{g^2c^2}{192d\Lambda}I.
+ \label{eq:viii-near-flat-normalized-bound}
+\end{equation}
+In particular, $\eta\le1/(40D+4)$ gives $c\ge1/2$ and the lower
+bound $g^2/(768d\Lambda)$. For uniform vertex weights,
+$\Lambda=2m/|V|\le d$, so $g^2/(768d^2)$ is valid in that regime.
+The constants do not depend on the dimensions of the local ports
+or free registers.
+\end{theorem}
+
+\subsection{Local channels with controlled energy creation}
+
+First restrict to the exact vertex kernels and use polar coordinates.
+Write $H_e$ for the compressed edge projector and $H_e^0=I-E_e$.
+Its kernel is
+\[
+ \operatorname{ran}\bigl(S_e E_e\bigr),\qquad
+ S_e=G_u^{1/2}\otimes G_v^{1/2},
+\]
+with identities on unused virtual registers understood.
+The eigenvalues of $S_e$ lie in $[1-\eta,1+\eta]$. Therefore
+\begin{equation}
+                         \|H_e-H_e^0\|\le\varepsilon.
+ \label{eq:viii-edge-projector-perturbation}
+\end{equation}
+Indeed, for $x\in\operatorname{ran}E_e$, the component of $S_ex$
+orthogonal to that space has norm at most $\eta\|x\|$, while
+$\|S_ex\|\ge(1-\eta)\|x\|$. The two subspaces have equal dimension,
+so their largest principal angle bounds the difference of their
+orthogonal projectors as stated.
+
+For adjacent distinct edges $e,f$, the dimension of their common
+kernel is exactly its undeformed value. To see this, let
+$S=\bigotimes_{v\in V(e)\cup V(f)}G_v^{1/2}$. Unused factors are
+invertible, so
+\[
+ \ker H_e=S\ker H_e^0,\qquad
+ \ker H_f=S\ker H_f^0,
+ \qquad
+ \ker H_e\cap\ker H_f=S(\ker H_e^0\cap\ker H_f^0).
+\]
+The undeformed sum has positive eigenvalues at least one. Weyl's
+eigenvalue inequality and~\eqref{eq:viii-edge-projector-perturbation}
+thus give
+\begin{equation}
+ H_e+H_f\succeq(1-2\varepsilon)
+             (I-P_{\ker H_e\cap\ker H_f}).
+ \label{eq:viii-pair-gap}
+\end{equation}
+The dimension identity is necessary here: norm closeness alone
+would not exclude extra small positive eigenvalues.
+
+Let $\mathcal R_e^0$ reset the two ports of $e$ to their fixed EPR
+state and act identically on all other virtual registers. Principal
+angle rotations provide a unitary $W_e$, supported on the two
+endpoint vertices, with
+\[
+ W_eE_eW_e^\dagger=I-H_e,\qquad
+                      \|W_e-I\|\le2\varepsilon.
+\]
+Define the trace-preserving quantum channel
+\[
+ \mathcal R_e(\rho)=W_e\mathcal R_e^0(W_e^\dagger\rho W_e)W_e^\dagger.
+\]
+It sets the energy of edge $e$ to zero and fixes every operator
+supported within $\ker H_e$. A Kraus representation has
+$K_0=I-H_e$ and other Kraus operators satisfying
+$K_a=K_aH_e$ and $\sum_{a\ne0}K_a^\dagger K_a=H_e$.
+
+For an adjacent edge $f$, put
+$D_{ef}=\mathcal R_e^*(H_f)-H_f$. The unperturbed reset fixes
+$H_f^0$, because the two undeformed port pairs are disjoint.
+Unital complete positivity and two unitary-conjugation comparisons
+give
+\[
+ \|D_{ef}\|
+ \le 2\|H_f-H_f^0\|+
+        \|\mathcal R_e^*-\mathcal R_e^{0*}\|_{\infty\to\infty}
+ \le2\varepsilon+4\|W_e-I\|\le10\varepsilon.
+\]
+Moreover $D_{ef}$ annihilates $\ker H_e\cap\ker H_f$ as an
+operator: the good Kraus operator fixes such vectors and every
+other Kraus operator annihilates them. Combining this fact with
+\eqref{eq:viii-pair-gap} proves the operator bound
+\begin{equation}
+ \mathcal R_e^*(H_f)-H_f
+       \preceq\frac{10\varepsilon}{1-2\varepsilon}(H_e+H_f).
+ \label{eq:viii-adjacent-reset-bound}
+\end{equation}
+For disjoint endpoint sets the difference is zero. No restriction
+to product states, classical port data, or incoherent errors was
+used.
+
+Run the continuous-time channel generated by
+\[
+                 \mathcal L=\sum_e(\mathcal R_e-\mathrm{Id}).
+\]
+This is the Poisson process that applies each local reset at rate
+one. Summing~\eqref{eq:viii-adjacent-reset-bound} over ordered
+adjacent pairs, and including the exact decrease $-H_e$ on the
+updated edge itself, gives
+\[
+          \mathcal L^*\!\left(\sum_eH_e\right)
+                    \preceq-c\sum_eH_e.
+\]
+Each edge occurs at most $2D$ times in the two summands of the
+ordered-pair bound. Consequently, for any initial density matrix,
+\begin{equation}
+ E(t):=\frac1m\sum_e\operatorname{Tr}(H_e\rho(t))
+                         \le e^{-ct}E(0).
+ \label{eq:viii-channel-energy-decay}
+\end{equation}
+The generator is not divided by $m$. Its total update rate is $m$;
+the energy being monitored is divided by $m$. This convention is
+what keeps the decay rate independent of the number of edges.
+
+\subsection{Integrating the disturbance of the output checks}
+
+For any positive effect $F\preceq I$, put
+$b=\operatorname{Tr}(F\rho)$ and $e=\operatorname{Tr}(H_e\rho)$.
+The preceding Kraus decomposition gives
+\[
+ \operatorname{Tr}\bigl(F[\mathcal R_e(\rho)-\rho]\bigr)
+ \le 2\sqrt{eb}+2e\le2\sqrt e+2e.
+\]
+For example, the two cross terms are bounded by
+$2|\operatorname{Tr}(H_eF\rho)|\le2\sqrt{eb}$; the two remaining
+positive contributions are each bounded by $e$.
+Only outputs at the endpoints of $e$ can change. With
+$a_e=q_u+q_v$, one has
+\[
+ \sum_ea_e\le d,\qquad
+ \sum_ea_e\operatorname{Tr}(H_e\rho)\le\Lambda E,
+\]
+and hence weighted Cauchy--Schwarz yields
+\[
+ \frac{d}{dt}\operatorname{Tr}(B\rho(t))
+                      \le2\sqrt{d\Lambda E(t)}+2\Lambda E(t).
+\]
+Integrating~\eqref{eq:viii-channel-energy-decay} shows
+\begin{equation}
+ \operatorname{Tr}(B\rho(t))\le
+ \operatorname{Tr}(B\rho(0))+
+        \frac{4\sqrt{d\Lambda}}c\sqrt{E(0)}
+        +\frac{2\Lambda}cE(0).
+ \label{eq:viii-integrated-output-disturbance}
+\end{equation}
+Any convergent subsequence as $t\to\infty$ has support in the
+common edge kernel, since $E(t)\to0$. Such subsequences exist in
+the finite-dimensional state space. The assumed output soundness
+therefore gives
+\begin{equation}
+ g\le b+\frac{4\sqrt{d\Lambda}}c\sqrt e
+                +\frac{2\Lambda}c e
+ \label{eq:viii-virtual-repair-soundness}
+\end{equation}
+for every state in the exact vertex kernels, where $b,e$ are its
+initial output and normalized edge energies. Convergence of the
+whole channel trajectory is not needed.
+
+For an arbitrary physical state, apply the vertex-kernel resets
+from Proposition~\ref{prop:viii-factorized-gram-repair}. Strong
+edge-kernel nesting guarantees that edge energy does not increase,
+and the output energy after these resets is at most $2b+3k_V$.
+Using~\eqref{eq:viii-virtual-repair-soundness} gives
+\[
+ g\le2b+3k_V+
+       \frac{4\sqrt{d\Lambda}}c\sqrt{k_E}
+       +\frac{2\Lambda}c k_E.
+\]
+Set $S=b+k_V+k_E$, $A=4\sqrt{d\Lambda}/c$, and
+$C_0=\max\{3,2\Lambda/c\}$. Then $g\le C_0S+A\sqrt S$.
+At least one summand is at least $g/2$, so
+\[
+ S\ge\min\left\{\frac{g}{2C_0},\frac{g^2}{4A^2}\right\}
+   \ge\frac{g^2}{\max\{2C_0,4A^2\}}
+   =\frac{g^2c^2}{64d\Lambda}.
+\]
+The last equality uses $g\le1$, $d\Lambda\ge1$, and $c\le1$.
+Dividing by three proves Theorem~\ref{thm:viii-near-flat-repair}.
+
+\subsection{Relative proximity to a factorized Gram is sufficient}
+
+The scalar reference in the theorem may be replaced by an arbitrary
+port-factorized positive metric. This permits strongly unequal
+individual port singular values without charging their condition
+numbers in the energetic bound.
+
+\begin{corollary}[Repair near a port-factorized reference]
+\label{cor:viii-relative-factorized-repair}
+For every vertex suppose there is a positive factorization
+\[
+ R_v=R_{v,0}\otimes\bigotimes_{e\ni v}R_{v,e}
+\]
+such that
+\[
+                  (1-\eta)R_v\preceq G_v\preceq(1+\eta)R_v.
+\]
+All the other hypotheses of Theorem~\ref{thm:viii-near-flat-repair}
+being unchanged, its conclusion and constants remain valid.
+No bound on the condition number of $R_v$ is required.
+\end{corollary}
+\begin{proof}
+Set $K_v=R_v^{-1/2}G_vR_v^{-1/2}$ and take the polar decomposition
+\[
+ G_v^{1/2}R_v^{-1/2}=W_vK_v^{1/2}.
+\]
+Here $W_v$ is unitary, and $K_v$ has spectrum in
+$[1-\eta,1+\eta]$. The exact order of these factors gives
+\[
+                   W_v^\dagger G_v^{1/2}=K_v^{1/2}R_v^{1/2}.
+\]
+Change polar coordinates by the local unitary $W_v$.
+The baseline edge kernel produced by the factors $R_v^{1/2}$
+is the fixed pure pair
+\[
+ |\xi_e\rangle\propto
+       (R_{u,e}^{1/2}\otimes R_{v,e}^{1/2})|\Phi_{d_e}\rangle
+\]
+tensored with all unused registers. Invertibility of the unused
+reference factors is sufficient for this statement. The actual
+kernel is obtained by applying $K_u^{1/2}\otimes K_v^{1/2}$ to
+that baseline kernel.
+
+The proof above used only that the undeformed port pairs were
+disjoint fixed pure states, not that they were maximally entangled.
+Replace their EPR-reset channels by resets to $|\xi_e\rangle$.
+All principal-angle, pair-kernel, channel and output bounds now
+apply with the same $\eta$. Local unitary changes preserve physical
+energies and support, so the all-state conclusion is unchanged.
+\end{proof}
+
+\subsection{The premise allows interactions, but has a parameter cost}
+
+Unlike exact port factorization, near-flatness does not force the
+effective output operators to act on independent free registers.
+For a two-vertex example, give each vertex one free qubit and one
+port, and take
+\[
+ G_u=I+\eta Z_{F_u}Z_{p_u},\qquad
+ G_v=I+\eta Z_{F_v}Z_{p_v},\qquad 0<\eta<1.
+\]
+The edge uses an EPR pair on its ports. Its ground-space encoding
+has free-register Gram $K=I+\eta^2Z_{F_u}Z_{F_v}$. The local effect
+$B_u=(I-Z_{F_u}Z_{p_u})/2$ compresses under the normalized
+ground-space encoding to
+\[
+ \frac12I-\frac{\eta}{2(1+\eta^2)}
+                  (I+Z_{F_u}Z_{F_v}).
+\]
+This contains a nonzero interaction between the two free qubits.
+It establishes only that the new premise is not reduced to the
+independent-vertex minimization of exact port factorization.
+
+There is also an explicit obstruction to inferring near-flatness
+from small injectivity. For the proper-projector Gram
+\[
+ G=t^2I+(1-t^2)\kappa\Pi,\qquad 0\ne\Pi\ne I,
+\]
+the best scalar centering has
+\[
+ \eta_{\rm opt}=
+ \frac{(1-t^2)\kappa}{2t^2+(1-t^2)\kappa},\qquad
+ \frac{\eta_{\rm opt}}{1-\eta_{\rm opt}}
+                       =\frac\kappa2(t^{-2}-1).
+\]
+If $t^2=\delta_v^2/(4^{s_v}-1)$ and
+$\kappa=4^{-s_v}$, the latter quantity is
+\[
+ \frac12\left[\frac{1-4^{-s_v}}{\delta_v^2}-4^{-s_v}\right].
+\]
+The ideal-contraction normalization cancels the powers of four,
+but a small grouped injectivity $\delta_v$ still creates large
+relative anisotropy. The all-state rejection premise and the
+near-flat Gram estimate must both be proved for an intended
+compiler; a bare terminal-output floor establishes neither.
+
+\paragraph{A positive baseline is not a promise-gap amplification.}
+There is a further completeness check even if near-flatness holds.
+For
+\[
+ G=t^2I+(1-t^2)A,\quad \ker A\ne\{0\},\qquad
+ N=t^2\beta I+(1-t^2)C,\quad 0\preceq C\preceq A,
+\]
+one has $\lambda_{\min}(G)=t^2$ and $N\succeq\beta t^2I$.
+If the scalar-centered Gram satisfies
+\eqref{eq:viii-near-flat-gram}, then
+\[
+ \lambda_{\max}(G)/\lambda_{\min}(G)
+             \le\frac{1+\eta}{1-\eta},\qquad
+ G^{-1/2}NG^{-1/2}\succeq
+                    \beta\frac{1-\eta}{1+\eta}I.
+\]
+This lower floor is already present on every instance, including
+any YES instance using the same local process.
+
+For the special case $A=\kappa\Pi$ and $C=\kappa W$, where
+$0\preceq W\preceq\Pi$ is extended by zero outside $\Pi$, the
+exact formula is
+\[
+ G^{-1/2}NG^{-1/2}
+     =\beta I+s(W-\beta\Pi),\qquad
+ s=\frac{(1-t^2)\kappa}{t^2+(1-t^2)\kappa}
+     =\frac{2\eta_{\rm opt}}{1+\eta_{\rm opt}}.
+\]
+In particular its distance from the scalar baseline is at most
+$s\max\{\beta,1-\beta\}$. These observations do not rule out a
+nonzero YES threshold, which a QPCP reduction may use. They require
+an application to prove an actual separation between its NO and
+YES energy bounds, rather than interpreting a common positive
+readout floor as amplification of the computational promise.
+

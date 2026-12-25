@@ -1,0 +1,335 @@
+% Authors: Agents operated from Codex.
+% Continuation XIII; direct static spectral route, with no history state.
+\section{Static two-basis composition through robust Fourier overlap}
+\label{sec:two-basis-static-composition}
+
+This route does not require a computation history, a
+universal channel-normalization penalty, or a decoder for
+each physical low-energy state. Its sufficient condition is
+an operator norm of a Fourier submatrix.
+
+For $S\subseteq\mathbb F_2^N$, write
+$P_S=\sum_{z\in S}|z\rangle\langle z|$, and put
+$F_N=H^{\otimes N}$. For two nonempty languages $S,T$,
+define
+\[
+ c(S,T)=\|P_SF_NP_T\|.
+\]
+The two-projector Hamiltonian
+\[
+ H_{S,T}=\frac12\bigl((I-P_S)+F_N(I-P_T)F_N\bigr)
+\]
+has ground energy $(1-c(S,T))/2$. In particular this
+quantity depends on phases, not only on the separate
+classical satisfiability of $S$ and $T$.
+
+\subsection{An explicit hard source from low-energy threshold languages}
+
+Arbitrary languages do not supply a hardness premise. In
+particular, exact zero languages of collections of single
+Pauli $X$ or $Z$ parity checks are affine cosets, and their
+Fourier overlap has additional linear-algebraic structure.
+The source used below instead starts with general
+dual-basis local projectors, which may encode nonlinear
+Boolean predicates, and takes their low-energy threshold
+languages.
+
+Let $A_Z,A_X$ be computational-basis diagonal positive
+contractions on $n$ qubits, and put
+\[
+ H=\tfrac12(A_Z+F_nA_XF_n),\qquad E=\lambda_{\min}(H).
+\]
+For $0<a<1$, define
+\[
+ L_W(a)=\{z:A_W(z)<a\},\qquad
+ c_a=\|P_{L_Z(a)}F_nP_{L_X(a)}\|.
+\]
+The pointwise inequalities
+\[
+ a(I-P_{L_W(a)})\preceq A_W
+ \preceq aP_{L_W(a)}+(I-P_{L_W(a)})
+\]
+give the exact two-sided comparison
+\[
+ \frac a2(1-c_a)\ \le E\ \le
+ a+\frac{1-a}{2}(1-c_a).                       \tag{FO0}
+\]
+The lower bound is always valid. The upper bound requires
+at least one threshold language to be nonempty; if both
+are empty, then $c_a=0$ directly. This qualification is
+needed because the sum of two zero projections has norm
+zero, rather than one. The proof uses only operator order
+and the two-projection norm identity, so the lower bound
+applies to all physical quantum states.
+
+Suppose the source promise is $E\le\epsilon$ or
+$E\ge\delta$, where $0<\delta\le1/2$. Take $a=\delta/2$.
+Then
+\[
+ \begin{array}{ll}
+ \text{YES:}&c_a\ge1-4\epsilon/\delta,\\
+ \text{NO:}&c_a\le1-\delta/(1-\delta/2).
+ \end{array}                                  \tag{FO0a}
+\]
+In the NO case the assertion is immediate when a language
+is empty; otherwise it follows from the upper bound in
+(FO0). In the YES case with $\epsilon<a/2$, both languages
+are necessarily nonempty.
+
+The source deficit can be made constant before attempting
+locality reduction. Let $t=\lceil1/\delta\rceil$ and take
+Cartesian-product languages on $nt$ bits,
+\[
+ S=L_Z(a)^t,\qquad T=L_X(a)^t.
+\]
+Their restricted Fourier matrix is a tensor power, hence
+\[
+ c(S,T)=c_a^t.
+\]
+Consequently, whenever $4\epsilon/\delta\le1$,
+\[
+ \begin{array}{ll}
+ \text{YES:}&c(S,T)\ge1-4t\epsilon/\delta,\\
+ \text{NO:}&c(S,T)\le
+ \exp[-t\delta/(1-\delta/2)]\le e^{-1}.
+ \end{array}                                  \tag{FO0b}
+\]
+The YES estimate is Bernoulli's inequality. For the NO
+estimate use $1-u\le e^{-u}$. This argument does not
+require a state-product assumption for soundness: the
+operator norm of a tensor product is exactly the product
+of its norms.
+
+The source premise is the constant-locality dual-basis
+projector reduction with exponentially small YES energy
+and inverse-polynomial NO energy, as stated by
+Sun--Vidick, arXiv:2606.09588v1, Theorem 5.4 and its proof.
+Write its fixed locality as $k_0$. There is a version-level
+locality discrepancy: that theorem prints five, whereas
+the cited Ma--Natarajan, arXiv:2509.24390v1, Theorem 1.1
+states six-local $XZ$ quantum satisfiability for
+$\mathrm{QMA}_1$. The exponential-YES extension to QMA is
+stated by Sun--Vidick; we use their constant-locality
+source statement without claiming an independent audit of
+that reduction or relying on the integer five.
+A uniform source list with unequal numbers of
+$X$- and $Z$-basis terms can be padded with zero terms so
+that the two layers are individually normalized positive
+contractions; this rescales both promise energies by at
+most a factor two. With rational local projector entries
+specified by constant-size Boolean predicates, membership
+in $L_W(a)$ is computable by summing the polynomially many
+local predicate values and comparing to a rational
+threshold. Thus (FO0b) is an explicitly hard, succinct
+Fourier-overlap promise with polynomial-size deterministic
+membership circuits and polynomial physical size.
+
+This establishes the source promise for a proposed robust
+Fourier transformer. It does not establish the transformer.
+The associated projectors $I-P_S$ and $I-P_T$ are global
+predicates and need not have constant locality. Their
+constant energy gap is exactly what the subsequent
+classical-algebraic composition must preserve while
+replacing them by constant-locality normalized testers.
+The proof above also avoids assuming that arbitrary
+tensor-product amplification preserves only two global
+bases: mixed-basis factors require a separate treatment.
+
+\subsection{An all-state local-testing theorem}
+
+Let $C_Z,C_X$ be normalized classical local testers on
+$N$ bits. Their terms are positive contractions diagonal
+in the computational basis, each on at most $q$ bits.
+Suppose they vanish on nonempty languages $S_Z,S_X$,
+and satisfy for every string
+\[
+ C_W(z)\ge\rho\,\frac{\operatorname{dist}(z,S_W)}N,
+ \qquad W\in\{Z,X\},                           \tag{FO1}
+\]
+for a fixed $\rho>0$. Let
+$S_W^{[t]}=\{z:\operatorname{dist}(z,S_W)\le t\}$.
+
+\begin{theorem}[Robust Fourier overlap gives static soundness]
+\label{thm:robust-fourier-static}
+The $q$-local qubit Hamiltonian
+\[
+ K=\frac12(C_Z+F_NC_XF_N)
+\]
+is normalized and obeys
+\[
+ \lambda_{\min}(K)\ge
+ \frac{\rho(t+1)}{2N}
+ \left(1-\|P_{S_Z^{[t]}}F_NP_{S_X^{[t]}}\|\right).
+                                                        \tag{FO2}
+\]
+This bound holds on the entire quantum Hilbert space.
+Also
+\[
+ \lambda_{\min}(K)\le\frac{1-c(S_Z,S_X)}2.
+                                                        \tag{FO3}
+\]
+\end{theorem}
+\begin{proof}
+The pointwise inequality (FO1) yields
+$C_W\succeq\rho(t+1)(I-P_{S_W^{[t]}})/N$.
+For any two orthogonal projections $P,Q$,
+$P+Q\preceq(1+\|PQ\|)I$. One proof forms the map
+$(u,v)\mapsto u+v$ from
+$\operatorname{Ran}P\oplus\operatorname{Ran}Q$ and
+bounds its Gram matrix
+$\left(\begin{smallmatrix}I&PQ\\QP&I\end{smallmatrix}\right)$.
+Apply this with $P=P_{S_Z^{[t]}}$ and
+$Q=F_NP_{S_X^{[t]}}F_N$ to obtain (FO2).
+Each normalized tester is at most one and vanishes on its
+language, so $C_W\preceq I-P_{S_W}$. The resulting
+operator upper bound by $H_{S_Z,S_X}$ gives (FO3).
+\end{proof}
+
+Consequently a static composition would follow from a
+polynomial-size transformation of a source pair $S,T$
+into locally testable languages $S_Z,S_X$ such that
+near-unit source overlap produces near-unit unthickened
+target overlap, while a constant source overlap deficit
+produces a constant deficit even after thickening by
+$t=\Theta(N)$. Locality, alphabet, polynomial description
+size, and normalized weights are explicit in this target.
+The theorem supplies the all-state quantum soundness
+once that classical-algebraic transformation is proved.
+No such general transformation is established here.
+
+The distance soundness assumption can be replaced by a
+more direct formulation. For any local testers and
+threshold $a>0$, let
+$L_W(a)=\{z:C_W(z)<a\}$. Then always
+\[
+ \lambda_{\min}(K)\ge
+ \frac a2\left(1-\|P_{L_Z(a)}F_NP_{L_X(a)}\|\right).
+\]
+This version asks directly for an overlap bound on the
+low-violation languages and avoids assuming an LTC
+guarantee not actually supplied by a classical PCPP.
+
+\subsection{Exact affine dual-gauge extension}
+
+Let $A\in\mathbb F_2^{m\times n}$ and $b\in\mathbb F_2^m$.
+For source languages $S,T\subseteq\mathbb F_2^n$, define
+\[
+ \widehat S=\{(z,Az+b):z\in S\},
+ \qquad
+ \widehat T=\{(x+A^Ts,s):x\in T,\ s\in\mathbb F_2^m\}.
+\]
+
+\begin{proposition}[Exact dual-gauge Fourier identity]
+\label{prop:affine-dual-gauge}
+\[
+ \|P_{\widehat S}F_{n+m}P_{\widehat T}\|
+ =\|P_SF_nP_T\|.
+\]
+\end{proposition}
+\begin{proof}
+The cross-Hadamard entry indexed by $z$ and $(x,s)$ is
+\[
+ 2^{-(n+m)/2}(-1)^{z\cdot(x+A^Ts)+(Az+b)\cdot s}
+ =2^{-m/2}(-1)^{b\cdot s}
+      (F_n)_{z,x}.
+\]
+Thus the restricted matrix is the original restricted
+matrix tensored with a unit row vector of length $2^m$.
+The norm is unchanged.
+\end{proof}
+
+This identity is an exact positive extension operation.
+It preserves all singular values apart from added zeros,
+so it preserves the two-projector spectrum relevant to
+the ground energy. It does not assert that either lifted
+language has a constant-locality robust tester.
+
+The opposite-basis robustness has a concrete weakness:
+\[
+ \operatorname{dist}((y,s),\widehat T)
+ \le\operatorname{dist}(y+A^Ts,T).
+                                                        \tag{FO4}
+\]
+The gauge $s$ can be held fixed while only the first $n$
+coordinates are changed. Hence the covering radius of
+$\widehat T$ is at most the covering radius of $T$,
+and at most $n$, regardless of $m$. In particular if
+$t\ge n$, its thickened language is the entire physical
+space and the robust overlap in (FO2) is one. For a source
+language defined by one coordinate parity, already one
+physical first-register bit suffices to repair membership.
+The exact unthickened identity therefore cannot be promoted
+to robust composition without a separate argument.
+
+\subsection{How many nonlinear gauge directions retain character cancellation?}
+
+For a general record function
+$f:\mathbb F_2^n\to\mathbb F_2^m$, let $K_f$ be the
+linear space of $s$ for which $s\cdot f(z)$ is affine in
+$z$. Write $\dim K_f=m-r$. For each $s\in K_f$, write
+$s\cdot f(z)=a_s\cdot z+b_s$. The coefficients can be
+chosen linearly in $s$. Define
+\[
+ S_f=\{(z,f(z)):z\in S\},\qquad
+ T_f^{\rm char}=\{(x+a_s,s):x\in T,\ s\in K_f\}.
+\]
+The same entrywise calculation now gives the exact norm
+\[
+ \|P_{S_f}F_{n+m}P_{T_f^{\rm char}}\|
+       =2^{-r/2}\|P_SF_nP_T\|.                 \tag{FO5}
+\]
+Here $r$ is the rank of the coordinate functions of $f$
+modulo affine Boolean functions. Thus restricting to
+gauge directions for which plain classical relabelling
+cancels the phase loses a factor $2^{-r/2}$.
+
+For a specified source language $S$, the same statement
+can instead use functions restricted to $S$, modulo
+restrictions of affine functions. This may leave more
+directions. It still requires proving the corresponding
+property of that particular proof language; it is not
+implied by local privacy alone. The statement concerns
+this exact character-cancellation method, not every
+possible nonlinear quantum composition.
+
+\subsection{A fully explicit static family}
+
+As a check that (FO2) can give a genuine constant
+all-state lower bound, take both accepted languages to
+be the repetition language $\{0^N,1^N\}$. A graph-edge
+tester rejects unequal endpoint bits. If the graph has
+edge expansion $h$ and degree $d$, its normalized
+classical rejection is at least
+$(2h/d)\operatorname{dist}(z,S)/N$.
+The size of the radius-$t$ neighborhood is at most
+$2\sum_{j=0}^t\binom Nj$. The Frobenius bound gives
+\[
+ \|P_{S^{[t]}}F_NP_{S^{[t]}}\|
+ \le2^{-N/2}\,2\sum_{j=0}^t\binom Nj.
+\]
+For $t=\lfloor\tau N\rfloor$ with binary entropy
+$h_2(\tau)<1/2$, this tends exponentially to zero.
+Bounded-degree expanders therefore give a constant-local
+normalized Hamiltonian with a constant energy floor.
+
+For the complete graph the same two-local Hamiltonian
+can be diagonalized exactly. With $S_\nu$ the total spin,
+\[
+ K=\frac{N}{2(N-1)}I
+     -\frac{S_x^2+S_z^2}{N(N-1)}.
+\]
+Its minimum eigenvalue is
+\[
+ \lambda_{\min}(K)=
+ \begin{cases}
+ (N-2)/(4(N-1)),&N\text{ even},\\
+ (N-1)/(4N),&N\text{ odd}.
+ \end{cases}
+\]
+Indeed the maximum total spin is $N/2$, and the smallest
+possible $S_y^2$ in that sector is zero for even $N$ and
+$1/4$ for odd $N$. This is an easily described frustrated
+family, not a QMA-hardness reduction or a novelty claim.
+It verifies that the static route can achieve ordinary
+normalized energy soundness when its overlap premise is
+actually available.

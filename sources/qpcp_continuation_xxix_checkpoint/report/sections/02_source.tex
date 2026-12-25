@@ -1,0 +1,139 @@
+\section{An actual hard source with positive YES error}\label{sec:source}
+
+\subsection{Preparing the verifier without perfect completeness}
+
+Let $N_0$ denote the original circuit description length. Use an odd number
+$t_{\rm rep}$ of independent witness registers, run the verifier on each, and
+accept by majority. The accepting effect for the repeated verification is a
+polynomial in mutually commuting copies of the single-copy accepting effect.
+Diagonalizing that effect shows that an entangled NO witness cannot improve the
+largest eigenvalue beyond the corresponding scalar majority bound. A product
+of good YES witnesses supplies completeness. The accepted conservative error is
+\[
+ \epsilon_t=2^{-\lfloor t_{\rm rep}/36\rfloor},\qquad
+ Q=O(N_0t_{\rm rep}+t_{\rm rep}^2+1).
+\]
+Here $Q$ accounts for the compiled repetition and majority circuitry. It will
+suffice to take $t_{\rm rep}=O(\log N_0)$, determined by an explicit public
+adaptive test. No perfect-completeness assumption is used.
+
+Compile the prepared verifier into the one-dimensional history construction
+underlying the AGIK source~\cite{AGIK}. The source packet supplies an explicit
+finite catalog and full-space bounds, including the illegal sectors. With
+$L=O(Q^3)$ chain sites and history length $T=O(Q^4)$, each aggregate edge effect
+$A_e$ belongs to a fixed finite algebraic catalog. Choose fixed rational constants
+$B,\mu>0$ such that
+\[
+ \norm{A_e}\le B,\qquad
+ \text{every positive eigenvalue of every }A_e\text{ is at least }\mu.
+\]
+These catalog constants are obtained before choosing the input-dependent
+parameters. They are not fitted to a YES or NO instance.
+
+\subsection{Projector conversion, invalid sectors and row properness}
+
+Embed each 12-level chain site into four qubits. Let $J_e$ embed the legal
+12-by-12 edge space and $Q_i$ project onto the valid 12 levels at site $i$.
+The actual source row is
+\[
+ P_e=J_e\Pi_{\range(A_e)}J_e^*+(I-Q_iQ_{i+1}).
+\]
+The two summands are orthogonal projectors. The complement term prevents an
+invalid local level from creating a spurious low-energy sector. Each row has
+physical support at most eight qubits. Edge parity gives two internally
+disjoint families, so each family has a nonempty common kernel once all rows
+are proper. Add the retained balancing pin when needed. Put
+\[
+ M=\Bigl\lceil\frac{L-1}{2}\Bigr\rceil,\qquad
+ z=2M-(L-1)\in\{0,1\},\qquad
+ W_0=2M,\qquad n_0=4L+z.
+\]
+The two colors each contain exactly $M$ unit-coefficient rows. The occurrence
+bound is two and the opposite-color overlap degree is at most two.
+
+The order of implementation is important. Every candidate verifier is padded
+to a fixed minimum AGIK width
+\[
+ q\ge\lceil1/\mu\rceil+2
+\]
+and at least two sweeps \emph{before} any rank test. The exact history formula
+gives $T>1/\mu$. On every circuit, including NO circuits, an initialized legal
+history has aggregate energy at most $1/T$. A full-rank $A_e$ would contribute
+at least $\mu$ to every normalized state and contradict this trial. Thus the
+selected uniformly padded implementation never encounters a full-rank edge;
+properness and the individual color-kernel premises hold on all source inputs.
+An older optional contradiction branch can only be used after its separate
+guard has been verified. It is not an unguarded early output of this algorithm.
+
+\subsection{Explicit source promises}
+
+Define
+\[
+ S=8(L+1)^3,\qquad
+ \beta=\min\left\{1,\frac1{1+4S(S+1)},\frac1{8T^3}\right\}.
+\]
+Under the source preparation conditions, the accepted complete-space certificate
+and spectral-projector comparison yield
+\begin{equation}\label{eq:sourcepromises}
+ b_0=\frac{\min\{\beta/B,1\}}{2M},\qquad
+ a_0=\frac{\epsilon_t}{2M\mu T}.
+\end{equation}
+For NO instances, $E_0(H_0)/W_0\ge b_0$; for YES instances, the explicit honest
+history has density at most $a_0$. The invalid-word contribution is at least one
+in raw energy, and the legal/illegal decomposition is included in the certificate.
+The more general universal initialized-history trial gives
+\begin{equation}\label{eq:universaltrial}
+ \sum_e\langle P_e\rangle\le\frac1{\mu T}
+\end{equation}
+on every input, with the balancing pin satisfied. This upper bound is not a
+contradiction to NO soundness: the seed NO density is inverse polynomial.
+It later becomes useful for explicit adversarial trials and support lower bounds.
+
+The $\beta$ certificate gives $\beta^{-1}=O(Q^{18})$ and
+$b_0^{-1}=O(Q^{21})$. The latter exponent replaces an earlier provisional
+$Q^{15}$ ledger estimate. It is the explicit certificate, not the provisional
+estimate, that is used in every final complexity statement.
+
+\begin{theorem}[Reviewed actual-source entry, C37]\label{thm:source}
+There is a uniform polynomial-time map from the original Quantum Circuit
+Acceptance problem to the described two-color proper-projector source, with
+literal mass $2M$, locality at most eight, occurrence at most two, complete-space
+NO threshold $b_0$, and positive honest YES threshold $a_0$ from
+\eqref{eq:sourcepromises}. The individual color kernels are nonempty on every
+input in the selected uniformly padded implementation. All constants and
+padding choices are computable independently of the promise answer.
+\end{theorem}
+
+\packet{hardness/direct_two_color_source_proof_v1.md}
+\packet{hardness/explicit_agik_bound_proof_v1.md}
+\packet{hardness/source_implementation_order_addendum_v1.md}
+\packet{reviews/fresh/source_and_explicit_bound_distinct_review_v1.md}
+
+\subsection{Optional eleven-level extension: a source theorem, not a query theorem}
+
+To connect the seed to a fixed 11-level alphabet, replace each declared
+binary-support row by
+\[
+ P'_e=J_eP_eJ_e^*+(I-J_eJ_e^*),
+\]
+where $J_e$ now embeds the local binary levels into eleven levels on that row's
+declared support. The local binary-validity projections commute with all new
+rows. The fully valid sector is exactly the old source. Any sector containing
+an invalid active site has some covering row equal to the identity and therefore
+raw energy at least one. Since \eqref{eq:universaltrial} and uniform padding give
+$E_0(H_2)<1$, minimization over all sectors proves
+\[
+ E_0(H_{11})=E_0(H_2).
+\]
+The literal mass, declared locality, colors and incidence are unchanged. An old
+identity factor may become intrinsically active through the complement term;
+the support-preservation statement concerns declared supports. Unused spectator
+helpers do not need a validity penalty for this source identity.
+
+This distinctly reviewed extension closes seed-level invalid-sector soundness.
+It does not prove that a gatewise extension of a binary dirty-helper circuit
+queries $P'_e$ on arbitrary eleven-level inputs. Any reuse of the inherited
+query library in that alphabet needs a separate complete-space interface check.
+
+\packet{packets/root/eleven_level_source_extension_proof_v1.md}
+\packet{hardness/eleven_level_source_extension_distinct_review_v1.md}

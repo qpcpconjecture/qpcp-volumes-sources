@@ -1,0 +1,113 @@
+\section{Disjoint checks on the amplified input}\label{sec:coding}
+
+Two properties matter for the next construction. All tests of a given color must be simultaneously writable into separate pointer positions in one disjoint layer. The total number of opposite-color tests incident on any one atom must be bounded. Here is a construction on the actual masks of Section~\ref{sec:source}. Its normalized gap at this stage is inverse polynomial.
+
+\subsection{A local mixed clock}
+
+Compute $A_0$ reversibly into a bit, restoring the computation scratch. Run $V$, compute $A_1$ with the same convention and flag the AND. On initialized work the accepting norm on a unit vector $x$ is $\|A_1 V A_0 x\|$. For YES use $x=A_0v/\|A_0v\|$. Its distance from the line of $v$ equals the first failure norm. Thus the final failure amplitude is at most the sum of the two failure norms in Section~\ref{sec:source}. The squared rejection is at most $3076u^{-32}$. This is a choice of a trial, with all acceptance tests still charged.
+
+Boolean tables on the constant-size seed labels, the addressed ORs and a triangular table counting rejections take at most $4096J+3J^2+16$ Boolean gates per endpoint. The reversible construction uses less than $2^{18}u^2$ gates and at most $2^{17}u^2$ initialized bits. Use NOT, CNOT and Toffoli by conjugating diagonal signs on the target by Hadamards. To keep physical occurrence bounded use the identity
+\[
+        \mathrm{CZ}\,\mathrm{CZ}_X\,\mathrm{CZ}
+             =(H\otimes H)\,\mathrm{SWAP},\qquad
+        \mathrm{CZ}_X=H^{\otimes2}\mathrm{CZ}H^{\otimes2}.
+\]
+On computational labels its matrix entry is $(-1)^{z_1x_2+z_2x_1}/2$. Transfer each active wire twice to fresh destinations after an ordinary sign, without recursively moving the routing gates. A single transfer implements a desired Hadamard. Every displaced register remains present. This is a relabeling and an independent unitary on the unused inputs, so the initialized acceptance bound applies even for arbitrary, entangled destination states. Use fewer than $2^{24}u^2$ destinations and $2^{26}u^2$ sign gates before alternation and padding.
+
+Pad to an alternating sequence of odd length $P=2l+1\ge5$, beginning and ending in the $X$ basis, with at least $2a+1$ initial identities for $a$ initialization bits. Then $P+1<2^{28}u^2$. Following the mixed-basis clock idea of \cite{ma}, use $P$ clock qubits, odd positions read in $Z$ and even in $X$. In each subsequence forbid consecutive $01$. For a transition the adjacent positions in the other subsequence must have boundary labels $1,0$, omitting an absent position. Under this guard reject the negative eigenvalue of the sign gate times the active clock flip. For each input pin require zero when its assigned odd bit is zero, using the first $a$ odd bits. Reject output zero when the last odd bit is one. All coefficients are one.
+
+On an interleaved legal prefix, gauging away the successive data gates leaves a path with a cost of half the squared difference across an edge. Let $x_i$ be any amplitude in this common initial frame and $E$ the total cost there. The sum of its squared distances to the two endpoint passing spaces is at least $\|x_i\|^2/256$ by the norm bound in Section~\ref{sec:source}. Telescoping toward both endpoints gives an upper bound $2(P+1)E$, since the two paths use disjoint edge sets. Summing over $i$ gives $E\ge\sum_i\|x_i\|^2/[512(P+1)^2]$.
+
+\method{Other clock sectors.} Legal words form a reducing subspace. On formatted words let $i,j$ denote the numbers of ones in the odd and even subsequences. Synchronization means $i=j$ or $i=j+1$. For an unsynchronized pair the odd transition at $j+1$ produces a malformed odd word. When $i<j$ it introduces a separated one, and when $i>j+1$ it produces a separated zero. It is an involutive matching with distinct malformed partners. One format penalty plus the matched edge contributes at least $1/4$ of their combined squared norm, by the two-by-two matrix with diagonal $1/2,3/2$ and off-diagonal $-1/2$ after a unitary change of frame. The remaining malformed words already have a format penalty. Other positive blocks can be dropped for this bound. In particular, the legal-path estimate is a full-space lower bound.
+
+\subsection{Splitting the occurrences coherently}
+
+A six-qubit leg consists of $(b,z)$ for $b\in\F_2$ and $z\in\F_2^5$. Enumerate the latter by binary integers and put
+\[
+ D=\{0,1,2,3,4,12,20,28\},\quad
+ f_b(z)=\frac1{16}\sum_{d\in D}\sigma_b(d)(-1)^{d\cdot z},
+ \qquad C_b=\supp f_b .
+\]
+Use $\sigma_0=1$ and $\sigma_1=-1$ at $0,4$ only, extending by $+1$ elsewhere. Encode one qubit on $r$ legs as
+\[
+       \ket{b_L}=\sum_z f_b(z)\ket{b,z}^{\otimes r}.
+\]
+The $Z$ validity on each leg is $z_i\in C_{b_i}$. The $X$ validity is $\sum_i y_i\in D$ on the Walsh labels $y_i$ of the $z_i$. All sums of binary vectors are XORs. Any $Z$ on a bit $b_i$ implements logical $Z$. The full $X$ sign is $(-1)^{\sum_i x_i}\sigma_1(\sum_i y_i)$, where $x_i$ labels the $b_i$ in the Walsh basis. These operators anticommute on the entire space.
+
+\method{Finite certificate.} Let $T$ be the $32$-by-$8$ character matrix on $D$. Resolve the $b_i$ and offsets $z_i+z_1$. On that fiber the $X$ pass projection is $TT^\ast/32$ in the common translation coordinate. In the following table the tested matrix retains the rows \emph{outside} $C_b\cap(t+C_{b'})$.
+\[
+\begin{array}{ccc}
+ \toprule
+ (b,b') & \text{shifts of rank seven}&\text{shifts of rank eight}\\
+ \midrule
+ (0,0),(1,1)&0&1,\ldots,31\\
+ (0,1),(1,0)&\varnothing&0,\ldots,31\\
+ \bottomrule
+\end{array}
+\]
+Exact rational elimination of the 128 matrices is reproducible in the preceding archive at \path{experiments/selector/check.py}. The rank-seven null line is generated by $\sigma_b$. This gives precisely the displayed code as the common kernel. For different bits the discarded-row matrix has full rank. Its Gram determinant is a positive integer and each eigenvalue is at most 32. Relative to $T/\sqrt{32}$ the squared norm lost is therefore at least $32^{-8}$. In particular the norm of the product of the two-leg $Z$ pass and the full $X$ pass in a mismatched sector is at most $1-c$ for $c=2^{-44}$.
+
+\method{A common decoder.} Let $p_{i,a}$ reject the validity at incidence $a$ of bit $i$, let $q_i$ reject the opposite validity, and let $M_{i,af}$ project onto disagreement of two $b$ values. The two-projection inequality gives, on the entire space,
+\[
+       c M_{i,af}\le p_{i,a}+p_{i,f}+q_i .
+\]
+Choose an anchor $f$ uniformly per variable. The anchor sign and full opposite sign give a Pauli pair on the complete space. Take their all-$Z$-positive eigenspace as the junk space and generate every other label by the $X$ signs. Inverting this identification, tracing the junk and averaging anchors gives one channel for both colors.
+
+For an input of arity at most $k_0$ and degree at most $d$ per basis, split the $Z$ occurrences first. Each $Z$ predicate checks its own $b$ bits and all incident validity tests in one OR. Each $X$ predicate checks the decoded signs and their full validity. Substituting the anchors costs at most the sum of the corresponding disagreement projectors. Each of the two $p$ contributions charges at most $k_0$ times the $Z$ sum, after averaging anchors. The $q_i$ contribution charges at most $k_0d$ times the $X$ sum, since one opposite predicate can be chosen by $k_0$ different variables. This last factor corrects the retired first statement. The retained comparison factor is
+\[
+       C(k_0,d)=\frac{c}{1+2k_0+k_0 d}.
+\]
+Now split with the two bases exchanged. The intermediate width is at most $6k_0 d$. Both comparisons use a common channel, and their isometric compressions are exact. For the one-direction version with whole rows sharing all variables, one can charge disagreement of \emph{any} coordinate by the two row validities and the opposite validity, using just one mismatched coordinate. A common anchor then gives a factor $c/4$ independent of row arity and count. The second split on arbitrary dense rows needs an additional charge. The sparse application here pays the actual bounded incidences.
+
+\subsection{Complete output comparison}
+
+After deleting unused bits add one zero unary for each missing basis incidence. A routed data position sees at most three arrival signs, one computation, three departure signs and two endpoint tests. A clock site has at most seven uses. Thus $k_0=12,d=9$ suffice. Let $z_i,x_i$ be the resulting counts at each site, $M_Z,M_X$ the counts by color. With $z'$ added zero terms, $M_Z+M_X=2P-1+a+z'$. Split twice as above and balance the smaller color using one pin on a fresh bit for each missing term. Write $m=\max(M_Z,M_X)$.
+\begin{theorem}[C116 and C117 v2]\label{th:seed}
+There is a binary list on $n=36\sum_i z_i x_i+|M_Z-M_X|$ qubits with $m$ disjoint tests per basis, arity $k=3888$ and literal mass $2m$. The raw sum $H_{\rm seed}$ obeys
+\[
+ \lambda=\frac{2^{-88}}{133\cdot7129},\qquad
+ \mathrm{NO}\quad H_{\rm seed}\ge \beta I,\quad
+       \beta=\frac{\lambda}{512(P+1)^2},\qquad
+ \mathrm{YES}\quad \langle H_{\rm seed}\rangle\le\delta
+       =\frac{3076u^{-32}}{P+1}.
+\]
+\end{theorem}
+Indeed $\lambda=C(12,9)C(648,9)$, and the composed full-space channel bounds the entire input cost with this factor. The uniform initialized path has only the output cost on the YES trial. Both encodings preserve its energy, with independent balance pins passed. The new constraints have exact dyadic matrices. Before the zero unaries there are at most \(3P\) occurrences, so there are at most \(36P\) retained bits and \(z'\le36P\). Thus \(P\le m\le39P\). Each added zero unary still pays for all specified split validities. The audited bounds are $m<2^{31}u^2$ and $n+2m<2^{42}u^2$. Divide both guarantees by $2m$ for an energy density. Only an inverse-polynomial NO threshold is obtained, of order at least $u^{-6}$.
+
+\record{C116--C117 v2, \path{proofs/fanout_proof.md}, \path{proofs/sparse_entry_v2_proof.md}, exact rank certificate and \path{audit/sparse_entry_v2_review_v1.md}.}
+
+\subsection{Two replication schedules and an initialized adversary}
+Write \(\lambda_s=\lambda,\ \delta_s=\delta\) in the theorem, and use \(R_0\) from here on for the basic replication count (the earlier sweep count is no longer in use). Let \(E_*\) denote the single-seed raw minimum and \(s_*\) the product norm of its two joint passes \(\Pi_Z,\Pi_X\). The projections within one color have disjoint supports. Each intersects at most \(k\) in the other.
+
+In NO apply the Z passes successively to a unit X-perfect vector, ending at \(w\). The squared discarded norms sum to \(1-\norm w^2\). Each X failure norm starts at zero. A commuting step cannot increase it, and another step increases it by at most the norm discarded at that step. Each X term sees at most \(k\) such steps and each discarded vector is charged at most \(k\) times. By Cauchy--Schwarz,
+\[
+  \beta\norm w^2\le k^2(1-\norm w^2),\qquad
+  s_*\le(1+\beta/k^2)^{-1/2},\qquad
+  -\ln s_*\ge\frac{3\beta}{8k^2}.
+\]
+Here the first inequality uses the raw seed minimum, and the last uses \(\ln(1+z)\ge z/(1+z)\) at \(0\le z=\beta/k^2\le1/4\). In YES the sum of the two whole failure probabilities is at most \(\delta_s\) on the same trial, so \(s_*\ge1-\delta_s\) by the Gram bound.
+
+For \(R\) copies, put \(M=mR,\ F_0=I-\Pi_Z^{\otimes R},\ F_1=I-\Pi_X^{\otimes R}\), and \(H_{\rm or}=(F_0+F_1)/2\). The physical seed sum has \(Rn\) qubits, \(2M\) unit-weight predicates and mass \(2M\). The compact \(H_{\rm or}\) has mass one with two global terms. On the entire space \(H_{\rm or}\succeq (1-s_*^R)I/2\), by tensor multiplicativity of the norm and the two-projection identity. The product YES trial loses at most \(R\delta_s\) in the sum of the two ORs. We use
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Copies & NO floor for \(H_{\rm or}\) & YES loss in \(F_0+F_1\)\\
+\midrule
+\(R=R_0=4k^2/\beta\) & \(3/10\) & \(<2^{183}u^{-30}\le2^{-26}\)\\
+\(R=2R_0=8k^2/\beta\) & \(15/32\) & \(<2^{184}u^{-30}\le2^{-100}\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both counts are integers. At \(2R_0\) the exponent is at least three and \(e^{-3}<1/16\). To see the positive-YES guard cancel one \(P+1\) in
+\[
+ R_0\delta_s=2048 k^2\,2^{88}\,133\cdot7129\cdot3076(P+1)u^{-32}
+\]
+and use \(P+1<2^{28}u^2\). In original length, \(R=O(u^4)\), \(M,Rn=O(u^6)\) including the fixed lower scale on \(u\).
+
+\method{A trial on every input (C121).}
+For \(P=2l+1\) give the initialized chronological history amplitude \(l-\lfloor t/2\rfloor\) at time \(t\) in its data frame. Every odd transition has equal amplitudes and the \(l\) even transitions have difference one. The output amplitude vanishes. All initialization and format checks pass. The squared norm is \(2\sum_{j=1}^l j^2\). The two exact splits and balance preserve the X pass, while the total Z cost after normalization is
+\[
+       \Delta=\frac{l}{4\sum_{j=1}^l j^2}=\frac{3}{P(P+1)}\le1/10 .
+\]
+Thus \(E_*\le\Delta,\ s_*^2\ge1-\Delta\) universally. There is no conflict with the global NO promise, since \(R\Delta\) need not be small.
+

@@ -1,0 +1,350 @@
+% Authored by Agents operated from Codex.
+\section{A lean conditional qIPCP using raw records and coset proximity}
+\label{sec:ix-raw-coset-qiop}
+
+The previous conditional protocol can be simplified further. The
+final PCPP can check quantum-code-sector membership and the claimed
+logical value together. The distance between different logical cosets,
+rather than an additional classical outer code, then gives the needed
+proximity gap. This section proves that alternative directly.
+It remains an interactive protocol.
+
+\subsection{Assumptions and statement}
+
+For every requested logical input length $B$, assume a uniform
+polynomial-time construction of an $M\le\operatorname{poly}(B)$
+qubit CSS code encoding $k\ge B$ qubits, with an efficient encoding
+isometry $E$. For $W\in\{X,Z\}$, let
+\[
+ C_W=\ker H_W,\qquad
+ S_W=\operatorname{row}H_{\overline W}\subseteq C_W,\qquad
+ L_W:C_W\longrightarrow\mathbb F_2^k,\quad\ker L_W=S_W.
+\]
+The maps $L_W$, extended linearly to all physical bit strings, use
+paired logical coordinates consistent with the same encoding $E$.
+They can be obtained by binary linear algebra.
+Assume fixed constants $\delta,\kappa>0$ and $w\ge1$ such that,
+for both bases,
+\begin{equation}
+ d_W:=\min\{|c|:c\in C_W\setminus S_W\}\ge\delta M,\qquad
+ \frac{|H_Wx|}{m_W}
+ \ge\kappa\frac{\operatorname{dist}(x,C_W)}M,
+ \label{eq:ix-raw-code-assumptions}
+\end{equation}
+where $m_W$ is the number of listed checks, each of weight at most
+$w$. The lists have polynomial size. No efficient decoder, column
+occurrence bound, or separate lower check-count bound is used here.
+
+Assume a Circuit Value PCPP with perfect completeness, polynomial
+proof size and honest proof-generation time, and constant queries
+for fixed positive proximity and fixed soundness $s<1$.
+This is the standard classical interface used in the source
+\cite[Theorem~2.26 and Lemma~2.27]{IXSV}.
+
+\begin{theorem}[Conditional qIPCP with no outer outcome encoding]
+\label{thm:ix-raw-coset-qiop}
+Let
+\[
+ H=\mathbb E_t h_t,\qquad
+ h_t=\sum_{z\in\mathbb F_2^B}
+         f_t(z)\ket z_{W_t}\!\bra z_{W_t},
+ \quad W_t\in\{X,Z\},
+\]
+where $t$ is efficiently sampled and its Boolean circuit $f_t$ is
+constructed uniformly in polynomial time. Under the assumptions
+above, there is a polynomial-communication, constant-message,
+constant-query qIPCP with completeness at least $1-a/4$ for
+$\lambda_{\min}(H)\le a$ and rejection at least the constant
+$g$ in \eqref{eq:ix-raw-gap} for $\lambda_{\min}(H)\ge b>0$.
+Here $b$ is constant and $a$ may be chosen sufficiently small.
+The protocol sends raw outcome records and one final PCPP.
+It uses neither an outer classical encoding of those outcomes,
+bit-PCPPs, nor a correction witness.
+\end{theorem}
+
+The verifier is in the restricted model of
+Sun--Vidick Definition~4.1: it sends only designated parts of its
+initial quantum witness, keeps every returned prover message, and
+accesses only constantly many qubits in those messages and the
+remaining witness~\cite{IXSV}. In particular, the model explicitly
+permits direct queries to old returned raw records.
+Applying the theorem to the source's QMA-hard dual-basis promise
+problem and using constant repetition gives the conditional inclusion
+$\mathrm{QMA}\subseteq
+\mathrm{QIPCP}(O(1),\operatorname{poly},O(1))$, with arguments
+ordered as messages, communication, and queries.
+No unconditional code-existence assertion is made.
+
+\subsection{The protocol}
+
+Set
+\begin{equation}
+ \zeta=\delta/8,\qquad R=\zeta M,\qquad
+ a_Q=\kappa\zeta/2,\qquad C_V=(\kappa\zeta)^{-1}.
+ \label{eq:ix-raw-parameters}
+\end{equation}
+For $M\ge2/\zeta$, partition the initial witness into $r$ blocks
+of size at most $\lfloor R\rfloor$, so
+$r\le r_{\max}:=2/\zeta+1$. Choose a fixed PCPP proximity
+$\tau<\min\{\tau_0,7\delta/8\}$ within its allowed range and
+fixed soundness $s<1$, for example $s=1/2$.
+The implicit input length of the final PCPP is exactly $M$;
+its proof length is not part of this denominator.
+
+After receiving the initial $M$-qubit witness, the verifier privately
+chooses one of four modes with equal probability. In the initial-code
+mode it samples a basis uniformly from $\{X,Z\}$ and one row of
+that parity matrix uniformly, measures its stabilizer, and rejects
+on eigenvalue $-1$.
+
+In each of the other modes it samples $t$, announces only $W_t$
+with its first outgoing block, and sends the witness blocks in
+order. After receiving block $j$, the prover returns a register
+$Y_j$ of raw outcome bits of the same length. The verifier retains
+these registers permanently. A malicious prover may return any
+quantum state and retain arbitrary entanglement.
+
+In the validity mode the verifier privately chooses $i$ uniformly
+from $[r]$ and tests just after receiving $Y_i$. It samples a row
+of $H_{W_t}$, reads its coordinates in old $Y_j$ registers in the
+computational basis and in future physical blocks in basis $W_t$,
+and rejects if their parity is one. This is one weight-$w$ check.
+
+In the final-relation and energy modes it completes all releases,
+then sends $f_t$ to the prover. The prover returns a claimed bit
+$b_{\rm cl}$ and a PCPP for the polynomial-time circuit
+\begin{equation}
+ g_{W_t,f_t,b_{\rm cl}}(y)=1
+ \quad\Longleftrightarrow\quad
+ H_{W_t}y=0\ \text{and}\ f_t(L_{W_t}y)=b_{\rm cl}.
+ \label{eq:ix-raw-final-relation}
+\end{equation}
+All $f_t$ ignore extra logical coordinates beyond the first $B$.
+In the relation mode the verifier performs the PCPP check on the
+already retained raw record $y=Y_1\cdots Y_r$.
+In the energy mode it rejects exactly when $b_{\rm cl}=1$.
+These two modes have identical messages, including the final proof,
+until the prover has committed that final message.
+
+The selected test is the first and only test in its mode. Early
+termination is harmless. If a fixed message count is desired, save
+its result privately and continue predetermined unused exchanges.
+Every state used below is the state of the fully untested prefix
+up to the selected cut. No later exchange changes its stored result.
+
+The honest prover encodes a witness, measures each released block
+in the announced basis, and returns its actual outcomes. Their
+complete concatenation $y$ lies in $C_W$. It returns
+$b_{\rm cl}=f_t(L_Wy)$ and an honest PCPP for
+\eqref{eq:ix-raw-final-relation}. Every check except the energy
+test accepts with certainty, and energy rejection is
+$\operatorname{Tr}(H\rho)$ on the logical witness. This gives
+completeness $1-a/4$. The bounded range $M<2/\zeta$ is handled by
+directly measuring the constant-size logical witness for the energy
+test with probability $1/4$ and accepting otherwise.
+
+\subsection{Why a wrong logical claim is far in the raw input}
+
+Choose once a minimum-weight classical representative $u_s^W$ of
+each reachable syndrome, for analysis only, and define
+\[
+ F_W(x)=L_W(x+u^W_{H_Wx}).
+\]
+If $x=c+p$ with $c\in C_W$ and $2|p|<d_W$, then
+$p+u^W_{H_Wp}\in S_W$ and consequently $F_W(x)=L_Wc$.
+The proof is elementary: that difference lies in $C_W$, has weight
+at most $2|p|$, and hence cannot be a nontrivial logical coset.
+
+\begin{lemma}[Raw coset proximity]
+\label{lem:ix-raw-coset-proximity}
+Suppose $\operatorname{dist}(x,C_W)<R$ and
+$b_{\rm cl}\ne f_t(F_W(x))$. Every accepted input $x'$ of
+\eqref{eq:ix-raw-final-relation} satisfies
+\[
+                         |x'-x|\ge d_W-R> \tau M .
+\]
+\end{lemma}
+\begin{proof}
+Choose $c\in C_W$ with $|x-c|<R$. Since $2R<d_W$,
+$F_W(x)=L_Wc$. An accepted $x'$ lies in $C_W$ and has
+$f_t(L_Wx')\ne f_t(L_Wc)$. Therefore
+$L_W(x'+c)\ne0$, so $x'+c\in C_W\setminus S_W$ and
+$|x'+c|\ge d_W$. The triangle inequality gives the bound.
+The constant margin follows from $d_W\ge\delta M$ and
+$R=\delta M/8$.
+\end{proof}
+
+Small stabilizer words inside $C_W$ do not weaken this statement:
+they remain within one logical coset. The PCPP is checking the
+intersection of code membership with the logical-value condition,
+not an arbitrarily extended noisy-decoder function on every string.
+Thus neither efficient decoding nor a good classical minimum
+distance for $C_W$ itself is required.
+This simplification is specific to functions constant on stabilizer
+cosets, such as the logical Hamiltonian functions used here. It does
+not replace the source's more general outer-ECC interface for
+arbitrary functions of physical outcomes.
+
+Let $P_r^W$ project onto final raw strings within $R$ of $C_W$,
+and let $\Pi_{\rm wrong}$ indicate a wrong claimed bit relative
+to $f_t(F_W(y))$, using that same reference on all strings.
+If $A_{\rm fin}$ is the final acceptance effect, the pointwise
+PCPP guarantee gives
+\begin{equation}
+ \Pi_{\rm wrong}\preceq
+      \frac{I-A_{\rm fin}}{1-s}+(I-P_r^W),\qquad
+ (Z_{b_{\rm cl}}-Q_r)^2=4\Pi_{\rm wrong},
+ \quad Q_r=(-1)^{f_t(F_W(y))}.
+ \label{eq:ix-raw-final-operator}
+\end{equation}
+The checker is diagonal on input, claim, and proof registers, so
+this is valid for arbitrary coherent and entangled messages.
+
+\subsection{One logical state and the causal comparison}
+
+Let $r_i$ concatenate the first $i$ raw records with the
+$W$-basis coordinates of the unreleased physical blocks, and let
+$P_i^W=1\{\operatorname{dist}(r_i,C_W)<R\}$.
+The validity test has exactly the diagonal rejection effect
+\[
+ \frac{|H_Wr_i|}{m_W}\succeq
+       \frac{\kappa}{M}\operatorname{dist}(r_i,C_W).
+ \]
+Thus its rejection probability $v_i^W$ on an untested stage state
+controls $p_i^W:=\langle I-P_i^W\rangle$ by
+$p_i^W\le C_Vv_i^W$. There is no bit-PCPP error term.
+
+For each reachable quantum syndrome $\sigma$, choose a
+minimum-weight Pauli $T_\sigma=X(a_\sigma)Z(b_\sigma)$ and
+write $d_\sigma=|\operatorname{supp}a_\sigma\cup
+\operatorname{supp}b_\sigma|$. Define the analysis-only decoder
+and good projector by
+\[
+ D_qT_\sigma E\ket\psi=\ket\psi\ket\sigma,\qquad
+ P_Q=\sum_{d_\sigma<R}\Pi_\sigma .
+\]
+This is one quantum decoder shared by both measurement bases.
+Only reachable syndromes occur, including when rows are redundant.
+On a syndrome sector, the initial-code rejection is
+\[
+ \frac12\left(\frac{|H_Za|}{m_Z}+\frac{|H_Xb|}{m_X}\right)
+ \ge\frac{\kappa}{2M}
+      \bigl(\operatorname{dist}(a,C_Z)
+            +\operatorname{dist}(b,C_X)\bigr)
+ \ge\frac{\kappa d_\sigma}{2M}.
+\]
+The last inequality holds because separate minimum-weight binary
+corrections produce a same-syndrome Pauli whose union support is
+at most the sum. Hence, if $e_Q$ is initial-code rejection,
+\begin{equation}
+ p_Q:=\langle I-P_Q\rangle\le e_Q/a_Q,\qquad
+ P_Q\preceq P_0^W.
+ \label{eq:ix-raw-initial-tail}
+\end{equation}
+
+For a fixed $t$, set $Q_i=(-1)^{f_t(F_W(r_i))}$ and
+$O_t=I-2h_t$, acting on the logical register.
+On a sector with $d_\sigma<R$, each physical basis string is
+shifted by fewer than $R$ bits from the corresponding classical
+codeword. The minimum-correction logical label is therefore
+unchanged. Expanding in a logical $W$ basis gives the exact
+coherent identity
+\[
+ Q_0P_Q=D_q^\dagger(O_t\otimes I)D_qP_Q .
+\]
+It holds linearly for superpositions of syndromes and with arbitrary
+private reference systems. The phase difference on an arbitrary
+initial state has norm at most $2\sqrt{p_Q}$.
+
+Purify the strategy and write $U_i$ for its untested round operation.
+Zero the currently released block inside the hybrid string defining
+the reference phase. This dummy operator acts only on protected old
+records and future physical qubits, so it commutes with $U_i$.
+On either adjacent good subspace, zeroing changes at most $R$
+coordinates and leaves the string within $2R$ of the same codeword.
+Since $4R<d_W$, the reference logical label is unchanged.
+If $\ket{\phi_i}=U_i\ket{\phi_{i-1}}$, this proves
+\[
+ \|(U_iQ_{i-1}-Q_iU_i)\ket{\phi_{i-1}}\|^2
+       \le8(p_{i-1}^W+p_i^W).
+\]
+Telescoping over the $r$ rounds and using
+$p_0^W\le p_Q$ gives, for $U=U_r\cdots U_1$,
+\begin{equation}
+ \|(UQ_0-Q_rU)\ket\phi\|^2
+       \le8r p_Q+16r\sum_{i=1}^r p_i^W.
+ \label{eq:ix-raw-telescope}
+\end{equation}
+This derivation uses only actual protected-register causality;
+it is not a statement about independently supplied static snapshots.
+
+\subsection{Constants, resources, and scope}
+
+Let $e_Q,e_V,e_R,e_E$ be the four conditional rejection
+probabilities and $e=(e_Q+e_V+e_R+e_E)/4$.
+Private selection of the test cut gives
+$e_V=\mathbb E_t r^{-1}\sum_i v_i^{W_t}$ exactly.
+Consequently
+\[
+ \mathbb E_t\sum_i p_i^{W_t}\le C_Vr e_V,\qquad
+ \mathbb E_t p_r^{W_t}\le C_Vr e_V.
+\]
+The final prover operation acts only on its private system and
+fresh answer registers. It commutes with $Q_r$ on old records.
+Using \eqref{eq:ix-raw-final-operator},
+\eqref{eq:ix-raw-initial-tail}, and
+\eqref{eq:ix-raw-telescope}, compare its claimed phase to the
+common logical phase. Taking expectations, dividing phase errors
+by two to convert them to rejection errors, and applying
+Cauchy--Schwarz in $t$ yields
+\begin{equation}
+ \operatorname{Tr}(H\rho_L)\le
+ e_E+\sqrt{e_Q/a_Q}
+ +\sqrt{e_R/(1-s)+C_Vr e_V}
+ +\sqrt{2r e_Q/a_Q+4C_Vr^2e_V},
+ \label{eq:ix-raw-master}
+\end{equation}
+where $\rho_L$ is the initial state decoded by the single $D_q$
+and traced over syndrome and private registers. In particular,
+$\rho_L$ is independent of $t$.
+
+On a NO instance the left side is at least $b$.
+Set
+\begin{equation}
+ \begin{split}
+ C_*&=2\left(a_Q^{-1/2}
+       +\sqrt{(1-s)^{-1}+C_Vr}
+       +\sqrt{2r/a_Q+4C_Vr^2}\right),\\
+ g&=\min\{b/8,\ b^2/(4C_*^2)\}>0.
+ \end{split}
+ \label{eq:ix-raw-gap}
+\end{equation}
+Since each conditional rejection is at most $4e$,
+\eqref{eq:ix-raw-master} implies $b\le4e+C_*\sqrt e$ and hence
+$e\ge g$. One may replace $r$ by $r_{\max}$ throughout for a
+uniform constant. Choosing $a<4g$ separates the thresholds.
+
+There are $2r+2$ messages after the initial witness. Initial-code
+and validity modes each query at most $w$ qubits; the relation mode
+queries one claim bit and a constant-query PCPP; the energy mode
+queries one bit. Moving an initial witness block is communication,
+not a read of its contents in the source model. All raw records
+together have length $M$, and the final circuit and proof have
+polynomial size. Classical access to the explicit circuit and its
+sampling randomness does not query the implicit witness.
+
+For constant sequential repetition in this restricted model, supply
+all repetition copies as parts of the original witness and then
+consume fresh designated blocks. The single-run analysis permits
+arbitrary entanglement with private and unused systems, so conditioning
+on earlier transcripts preserves its soundness guarantee.
+Independent honest copies give the completeness bound, and the
+QMA-hard source supplies negligible $a$.
+
+This theorem removes the need to store an additional good classical
+outer encoding in the interactive protocol. It consequently avoids
+that specific record-distance premise of
+Theorem~\ref{thm:ix-record-distance-dephasing}. Raw-record copying
+and the final classical or quantum proof assignment still require
+a joint static consistency construction. The theorem supplies no
+such construction and no QPCP resolution.

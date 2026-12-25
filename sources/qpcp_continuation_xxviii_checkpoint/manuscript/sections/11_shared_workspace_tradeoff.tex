@@ -1,0 +1,471 @@
+\section{Shared workspaces and the fixed-color tradeoff}
+\label{sec:shared}
+
+\reviewed
+
+C33 supplies a complementary terminal output. It restores each active
+primitive dimension once in a shared workspace, then conjugates every
+main row by one common product unitary. This preserves the old main
+colors and adds one classical penalty color. The construction and its
+scoped unweighted-penalty control passed distinct resource review at
+21:40:52 UTC on 9 December 2026.
+
+This output has polynomial exact queries and a fixed terminal color
+count. Its active primitive dimensions are physically restored, and
+balancing has a separate qubit and coefficient cost. It is a different
+choice from the two-probe output of Section~\ref{sec:two-probe}; the
+latter's net-qubit estimate and this chapter's commutation statement
+cannot be combined without another construction.
+
+\subsection{One common local encoder}
+
+Use the accepted aligned paired family with \(L\) colors of \(M\)
+unit occurrences, \(N=(L-2)M\) main occurrences, and
+\(d_{\rm current}=M\). The primitive kernels are nonempty.
+For main occurrence \(a\), let \(J_a\) be the primitive blocks met
+by its declared support. Define
+\[
+ \begin{gathered}
+ m=|\{a:J_a\ne\varnothing\}|,\qquad
+ J_{\rm act}=\bigcup_a J_a,\qquad g=|J_{\rm act}|,\\
+ d_j=|\{a:j\in J_a\}|,\qquad
+ D_{\rm sum}=\sum_jd_j=\sum_a|J_a|,\qquad
+ D_{\max}=\max_jd_j\leq K\Delta_t.
+ \end{gathered}
+ \tag{S1}
+\]
+The counts include literal main labels in every color. A repeated
+touch within one row is deduplicated; distinct row occurrences
+remain distinct.
+
+For each active primitive \(j\), allocate \(\sigma_j\) shared
+simulator qubits and one shared invalidity flag \(f_j\). Set
+\[
+ W_j=({\rm sim}_j,f_j),\quad |W_j|=\sigma_j+1,\qquad
+ R_j=I-\ket0\bra0_{W_j}.
+ \tag{S2}
+\]
+Different \(W_j\) are disjoint physical registers. The old code
+coordinates remain shared, and code plus simulator has exactly
+\(|X_j|\) qubits. Inactive blocks receive no workspace.
+
+Let \(T_j\) be the fixed exact local unitary extending the kernel
+isometry, and let \(\Pi_j\) test valid codewords. Define
+\[
+ U_j=T_j\,{\rm Query}(I-\Pi_j)_{f_j},
+ \qquad U=\prod_{j\in J_{\rm act}}U_j.
+ \tag{S3}
+\]
+The validity query acts first, before the old coordinates are
+restored. The local factors have disjoint supports, so \(U\) is
+one common product unitary. Emit the main projector
+\[
+ S_a=U^\dagger
+       \left[A_a\vee\left(\OR_{j\in J_a}n_{f_j}\right)\right]U .
+ \tag{S4}
+\]
+Factors \(U_j\) outside \(J_a\) cancel because the middle operator
+omits their complete domains. This global notation therefore
+does not add every primitive block to every physical row.
+
+Every \(S_a\) is proper on the full space: before conjugation,
+the old proper \(A_a\) and all-zero flags supply a passing
+subspace, and a rejecting subspace also remains. Its zero-workspace
+block is precisely the completed effect
+\[
+ \bra{0_{W_{J_a}}}S_a\ket{0_{W_{J_a}}}
+       =\Pi_aV_a^\dagger A_aV_a\Pi_a+I-\Pi_a=E_a .
+ \tag{S5}
+\]
+Invalid inputs set a flag and see identity. Flag preservation
+removes valid/invalid cross terms and retains the required
+identity action within invalid sectors.
+
+Within an old main color, all middle projectors in (S4) commute.
+Conjugation by the same \(U\) preserves that commutation even on
+overlapping shared data and simulators. Each color retains a
+common passing state. All workspace penalties below are diagonal
+in the same workspace basis, so they form one additional
+commuting color. There are \(L-1\) designated colors; balancing
+can fill an initially empty penalty color with proper fresh pins.
+
+\subsection{Row penalties and their literal denominator}
+
+For every affected occurrence, let
+\[
+ {\cal R}_a=\OR_{j\in J_a}R_j
+      =I-\ket{0_{W_{J_a}}}\bra{0_{W_{J_a}}}.
+ \tag{S6}
+\]
+It is proper because \(J_a\ne\varnothing\) and every active
+workspace contains its flag. For an integer \(\lambda\geq1\),
+the row-OR list is
+\[
+ H_{\rm row}=\sum_aS_a+\lambda\sum_{a:J_a\ne\varnothing}{\cal R}_a,
+ \qquad W_{\rm row}=(L-2)M+\lambda m.
+ \tag{S7}
+\]
+Every \(\lambda\) denotes separately counted unit copies on the
+same physical register.
+
+The v1 compression lemma (T6) applies to (S5), with
+\[
+ \alpha_\lambda=
+        \frac{\lambda+2-\sqrt{\lambda^2+4}}2.
+ \tag{S8}
+\]
+It does not require different applications to use disjoint
+workspaces. Tensor each full-space row inequality by identity
+on the remaining shared registers and add them. Tracing the
+shared workspace out \emph{once}, followed by the accepted common
+decoder, gives
+\[
+ E_0(H_{\rm row})\geq\alpha_\lambda E_0(H_{\rm current}).
+ \tag{S9}
+\]
+The same canonical repair can set every shared workspace to
+zero simultaneously. Then all penalties pass and (S5) gives
+the repaired main energy without a final factor two:
+\[
+ \langle H_{\rm row}\rangle_{\rm newcan}
+ \leq K_{\rm sh}\langle H_{\rm current}\rangle_{\rm can},
+ \qquad
+ K_{\rm sh}=\max\{2,3(L-2)/\delta_t\}.
+ \tag{S10}
+\]
+The specified compiled input replaces \(\delta_t\) by
+\((1-\eta_{\rm in})\delta_t\). Both ordinary coefficients use
+the same ratio \(LM/W_{\rm row}\). Dirty shared workspaces,
+invalid codes and reference entanglement are covered by (S9).
+
+The alternative incidence-weighted singleton list is
+\[
+ H_{\rm wt}=\sum_aS_a+\lambda\sum_jd_jR_j,\qquad
+ W_{\rm wt}=(L-2)M+\lambda D_{\rm sum}.
+ \tag{S11}
+\]
+Since \({\cal R}_a\preceq\sum_{j\in J_a}R_j\), it has the same
+raw bounds (S9)--(S10). Its ordinary coefficients use its
+different, potentially much larger denominator. This alternative
+makes each penalty local to one primitive workspace and pays
+the actual row incidence in coefficient mass.
+
+\subsection{Exact balancing, qubits, and query cost}
+
+For either choice, write \(B_{\rm pen}\) for the penalty-family
+length: \(\lambda m\) for row penalties or
+\(\lambda D_{\rm sum}\) for weighted singletons. Balance to
+\[
+ \begin{gathered}
+ T=\max\{M,B_{\rm pen}\},\\
+ P_{\rm bal}=(L-2)(T-M)+(T-B_{\rm pen}),\qquad
+ W_{\rm bal}=(L-1)T .
+ \end{gathered}
+ \tag{S12}
+\]
+Each added pin has its own fresh physical qubit and passes on
+the canonical witness. The raw bounds are unchanged; both
+normalized bounds divide by \(W_{\rm bal}\).
+
+For the actual \(L=3,\lambda=1\) row-OR choice,
+\[
+ \begin{gathered}
+ P_{\rm bal}=M-m,\qquad W_{\rm bal}=2M,\\
+ b_{\rm bal}\geq
+       \frac{3(3-\sqrt5)}4\,b_{\rm current},\qquad
+ a_{\rm bal}\leq\frac32K_{\rm sh}a_{\rm current}.
+ \end{gathered}
+ \tag{S13}
+\]
+There are two commuting families. Its conservative NO factor
+can be composed with a legitimate preceding paired round,
+with all of that round's public, source, graph and copy
+conditions paid. Sharing itself is not an extra amplifier.
+
+The exact unbalanced qubit count is
+\[
+ \begin{aligned}
+ n_{\rm sh}
+ &=n_{\rm current}-M-\sum_j\sigma_j
+                   +\sum_{j\in J_{\rm act}}(\sigma_j+1)+2\\
+ &=n_{\rm current}-M-\sum_{j\notin J_{\rm act}}\sigma_j+g+2.
+ \end{aligned}
+ \tag{S14}
+\]
+The final two qubits are the global dirty-helper spectators.
+On actual C08/C18, the initial nonzero primitive count is at
+most \(M\), alignment creates no primitive, paired recurrence
+preserves the inventory, and whole copies multiply both counts
+equally. Thus \(g\leq M\), giving the unbalanced bound
+\(n_{\rm sh}\leq n_{\rm current}+2\).
+
+Balancing adds exactly \(P_{\rm bal}\) physical qubits.
+For (S13), the resulting count is
+\[
+ n_{\rm bal}
+ =n_{\rm current}-\sum_{j\notin J_{\rm act}}\sigma_j+g-m+2.
+ \tag{S15}
+\]
+The sign of \(g-m\) is not controlled: one row can meet many
+active blocks. The unbalanced bound cannot be transferred to
+this balanced list. Active data savings were restored as actual
+simulator coordinates; only inactive primitive savings remain
+in (S14)--(S15).
+
+The physical support and incidence bounds are
+\[
+ \begin{gathered}
+ k_{\rm sh}\leq(K+1)k_t,\\
+ \Delta_{\rm sh}\leq
+       \max\{\Delta_t,(1+\lambda)D_{\max}\}
+       \leq\max\{\Delta_t,(1+\lambda)K\Delta_t\}.
+ \end{gathered}
+ \tag{S16}
+\]
+Code coordinates appear in main rows but not workspace
+penalties. Simulator and flag coordinates appear in \(d_j\)
+main rows and \(\lambda d_j\) penalty occurrences. This remains
+true for the row-OR list, where overlapping penalties share
+physical workspace. Helpers have occurrence zero; balance
+pins have occurrence one.
+
+For \(s_a\) flattened main leaves and \(u_a=|J_a|\), a safe
+query length is \(O((s_a+u_a+1)^2+u_a)\) fixed catalog
+operations for \(S_a\), and quadratic in the number of
+workspace bits for \({\cal R}_a\). The local \(U_j\) gates,
+their inverses and the commuting-OR queries belong to one
+fixed finite algebraic entry alphabet. Every complete query
+restores the same two arbitrary dirty helpers exactly.
+The ordinary external query target is separate. No clean
+arithmetic workspace, growing matrix square root, or
+approximation error is used.
+
+\subsection{Why one unweighted pin per primitive is insufficient in the format}
+
+The accepted control is on the broad aligned represented
+format with admitted synchronized graph histories and paid
+copies. It is not claimed to be an output of the literal
+P16/C18 compiler.
+
+Its entry has one main leaf \(A_0=I-n_x\) and \(M_0-1\)
+independent spectator-pin main leaves. The matched core for
+label zero is \(n_x\); every other matched core is zero with
+its own independent D4 guard. All rows are proper, each
+family has a common passing state, and entry locality and
+incidence are bounded. Every primitive kernel has rank one.
+Alignment leaves the projector cores unchanged.
+
+After \(t\) synchronized rounds and \(C_t\) physical copies,
+write \(M_t=C_tM_0\), and let \(a_t\) count main rows whose
+ancestry contains an \(A_0\) copy. Their density \(p_t=a_t/M_t\)
+obeys
+\[
+ E_0(H_t)=a_t,\qquad
+ p_{t+1}\geq
+   \frac{p_t}{\eta_g^2+(1-\eta_g^2)p_t},\qquad
+ p_t\geq\frac1{1+\eta_g^{2t}(M_0-1)}.
+ \tag{S17}
+\]
+Here \(\eta_g<1\) is the nontrivial singular ratio of the
+admitted graph. The neighborhood inequality follows from
+Cauchy--Schwarz and the spectral bound, with parallel edges
+allowed. Copying preserves the density. A logarithmic number
+of paid rounds makes \(p_t\geq1/2\).
+
+The exact energy identity has a direct explanation. If a
+covered main row passes, all its conflicting \(x\) ancestors
+are one, so its synchronized core is one and its paired B/R
+energy is at least one. If it rejects, the main row itself
+costs one. Setting all \(x\), guards, spectator pins and
+current auxiliaries to zero attains exactly one per covered
+row. Diagonality extends the statement to arbitrary states.
+
+Only the \(C_t\) physical \(x\) primitives are main-active.
+Suppose the shared construction pays just one unweighted
+\(R_j\) for each active primitive. Setting every restored
+\(x\) simulator to one and all flags and spectators to zero
+makes every new main row pass while paying only \(C_t\).
+Consequently
+\[
+ W_{\rm unwt}=M_t+C_t,\qquad
+ \frac{\eps(H_{\rm unwt})}{\eps(H_t)}
+       \leq\frac6{M_0+1}\longrightarrow0.
+ \tag{S18}
+\]
+Even balancing that candidate to two families of size \(M_t\)
+gives a ratio at most \(3/M_0\). The failure comes from
+growing reuse of a dirty primitive: one pin can release many
+main rows. Row-OR penalties or incidence weights charge that
+reuse. This is neither an actual-source impossibility theorem
+nor a counterexample to the charged lists above.
+
+\subsection{Accepted refinement: flags only for incomplete binary codes}
+\label{subsec:optional-flags}
+
+\reviewed
+
+C34 changes the workspace allocation while retaining the common
+encoder and the same energy comparison. Its distinct resource
+review was completed at 21:56:17 UTC on 9 December 2026.
+Use the collection of \emph{nonzero} primitives with nonempty
+kernels; zero contractions are omitted and full-rank primitives
+retain their separately promised branch. Put
+\[
+ \begin{gathered}
+ r_j=\dim\ker D_j,\qquad
+ \ell_j=\lceil\log_2 r_j\rceil,\qquad
+ \sigma_j=|X_j|-\ell_j,\\
+ i_j=
+ \begin{cases}
+  1,&r_j<2^{\ell_j},\\
+  0,&r_j=2^{\ell_j},
+ \end{cases}
+ \qquad |W_j|=\sigma_j+i_j .
+ \end{gathered}
+ \tag{S19}
+\]
+Allocate an invalidity flag only when \(i_j=1\). An entirely
+valid binary code has no invalid sector to mark. In particular,
+a rank-one kernel has \(\ell_j=0\): its code is a scalar tensor
+factor, not a hidden qubit.
+
+Every active workspace remains nonempty. If
+\(\sigma_j=i_j=0\), then
+\(\ell_j=|X_j|\) and \(r_j=2^{|X_j|}\), which would imply
+\(D_j=0\). Thus \(\sigma_j+i_j\geq1\), so every \(R_j\) and
+every affected-row penalty remains nonzero and proper.
+When \(\sigma_j=0\), the incomplete code supplies the necessary
+flag; when no flag is needed, a positive simulator deficit
+supplies the workspace.
+
+Use
+\[
+ U_j=
+ \begin{cases}
+  T_j\,{\rm Query}(I-\Pi_j)_{f_j},&i_j=1,\\
+  T_j,&i_j=0,
+ \end{cases}
+ \qquad U=\prod_{j\in J_{\rm act}}U_j.
+ \tag{S20}
+\]
+The flag OR in (S4) includes only flags actually present.
+No query targets a nonexistent register. Every invalid sector
+still has a retained flag, so the complete zero-workspace
+identity (S5), including coherent invalid inputs, is unchanged.
+One common \(U\) still preserves the old main colors, and the
+workspace-OR penalties still form one classical color.
+
+Consequently all raw and normalized energy statements
+(S7)--(S13) remain valid with their own literal masses.
+The flag refinement removes no affected-row penalty copy and
+does not improve \(\alpha_\lambda\). It does not import the
+raw factor one from a different precompensated output.
+Exact queries use the actually allocated registers, the same
+fixed algebraic catalog, and the same two counted dirty
+helpers. Bounds (S16) remain safe.
+
+Let \(g_{\rm inv}\) count active primitives with \(i_j=1\).
+The exact unbalanced and balanced counts for the actual
+\(L=3,\lambda=1\) row-OR choice are now
+\[
+ \begin{aligned}
+ n_{\rm sh}^{\rm opt}
+   &=n_t-M_t-\sum_{j\notin J_{\rm act}}\sigma_j
+                              +g_{\rm inv}+2,\\
+ W_{\rm sh}^{\rm opt}&=M_t+m_t,\\
+ n_{\rm bal}^{\rm opt}
+   &=n_t-\sum_{j\notin J_{\rm act}}\sigma_j
+                              +g_{\rm inv}-m_t+2,\\
+ W_{\rm bal}^{\rm opt}&=2M_t,\qquad
+ P_{\rm bal}=M_t-m_t.
+ \end{aligned}
+ \tag{S21}
+\]
+Relative to v1, exactly \(g-g_{\rm inv}\) physical flags
+disappear. Every active simulator dimension is still restored,
+and both global helpers are counted. The unbalanced lengths
+are \(M_t,m_t\); an equal-length amplifier does not apply to
+them without a further justified step.
+
+On the actual C27 middle-Toffoli specialization, the primitive
+inventory is \(s_t\) OLD cores and \(p_t\) NEW D4 guards.
+Each guard has \(r=1,\ell=0,\sigma=2,i=0\), so even an active
+guard receives no flag. Every possible flag belongs to an OLD
+core. The paid copying and thinning therefore give
+\[
+ g_{\rm inv}\leq s_t\leq\rho M_t,\qquad
+ M_t\geq2/\rho,\qquad 0<\rho\leq1/4.
+ \tag{S22}
+\]
+Substitution into the \emph{unbalanced} count proves
+\[
+ n_{\rm sh}^{\rm opt}
+ \leq n_t-(1-\rho)M_t+2<n_t.
+ \tag{S23}
+\]
+Indeed \((1-\rho)M_t-2\geq2/\rho-4\geq4\).
+This is a definite net physical saving relative to the
+fully paid current input. Its main source is deletion of
+\(M_t\) current paired auxiliaries with at most \(s_t\)
+replacement flags. The compact terminal saving
+\(2p_t+s_t\) cannot be added again: active primitive
+dimensions have already been restored in (S21).
+
+For the balanced list, the accepted conclusion is instead
+\[
+ n_{\rm bal}^{\rm opt}
+       \leq n_t-m_t+\rho M_t+2.
+ \tag{S24}
+\]
+The exact condition for strict saving in this allocated list is
+\[
+ \sum_{j\notin J_{\rm act}}\sigma_j+m_t>g_{\rm inv}+2.
+ \tag{S25}
+\]
+An established \(m_t\geq\rho M_t+3\) suffices. When \(m_t=M_t\),
+no balancing pins are needed and (S23) applies unchanged.
+When \(m_t\geq M_t/2\), the upper bound becomes
+\(n_t-(1/2-\rho)M_t+2\).
+These are conditional consequences of a measured or separately
+proved affected-row count. C34 does not infer that density
+merely from the positive primitive inventory.
+
+The unweighted-pin control also survives flag omission:
+its kernels are rank one and its bypass already put every
+optional flag to zero. Removing those flags changes neither
+its energies nor its literal masses. This retains the
+control's broad-format scope and supplies no new actual-source
+counterexample.
+
+\subsection{Provenance and scope}
+
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt]
+\item[C33 shared-workspace construction and format control.]
+{\small\raggedright
+\path{packets/historical/shared_primitive_workspace_fixed_color_tradeoff_v1.md}\par
+\path{reviews/resources/shared_primitive_workspace_distinct_review_v1.md}\par}
+\item[C34 optional invalidity flags.]
+{\small\raggedright
+\path{packets/historical/shared_workspace_optional_invalid_flags_addendum_v1.md}\par
+\path{reviews/resources/optional_invalid_flags_distinct_review_v1.md}\par}
+\end{description}
+The reviewer froze a distinct reconstruction after statement
+exposure and before author access. No author checker or
+substantive repair was used. Independent finite controls
+support the operator and ancestry identities; they do not
+establish literal P16 provenance for the counterexample.
+
+The optional-flag idea and candidate counts were co-developed
+at statement level by root and the historical constructor.
+The distinct resource reviewer froze its own refinement
+before opening that addendum and supplied no repair.
+Its acceptance covers the exact smaller allocation and actual
+unbalanced saving, with balanced saving restricted to
+(S24)--(S25). A separate accepted density-preparation theorem in
+Section~\ref{sec:density-prepared} pays for a prefix that meets this
+condition, or treats the zero-affected branch separately. That later
+composition is not a premise of either construction here.
+The fixed terminal color count alone does not establish a succeeding
+paired input. Section~\ref{sec:projective-reentry} now verifies that
+actual projective interface separately. Its declared physical bounds
+still grow, and it does not renew the primitive-kernel compression.

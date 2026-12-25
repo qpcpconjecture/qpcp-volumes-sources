@@ -1,0 +1,110 @@
+
+\subsection{Finite checks of the recursive construction}
+
+The exact replay \path{experiments/C482_sampler_exact.py} checks
+three parts of the implementation and one reduced matrix model.
+The examples use small copy counts and rational weights.  They
+do not instantiate the large guarded source or replace any
+asymptotic estimate.
+
+\paragraph{The last link on malformed words.}
+For one and two windows the replay enumerates all $64$ and
+$4096$ outer clock strings, respectively.  It tests the local
+neighbors, every possible transition between successive active
+lengths and both values of the output bit.  Within a chart,
+changes confined to the bank leave both queried bits fixed.
+A work row capable of flipping the output in the final $y_0$
+chart still has last outer bit zero.
+
+For two windows only $13$ of the $4096$ strings are prefixes.
+The test finds $768$ outer pairs including both choices of
+the output bit.  Of these $32$ change the conjunction, all on
+the marked link with output one.  Exactly $31$ of those pairs
+are in the illegal sector.  As a negative check, if the output
+can instead be written in the preceding window, there are
+$16$ assignments with that window at $y_0$ and the final outer
+bit one.  All are malformed and would let an earlier work row
+change the query.  This illustrates the importance of checking
+commutation before any legal-clock restriction.
+
+\paragraph{The coherent sample.}
+For each $B$ in the table, the program builds every comparator
+with integer threshold $0,\ldots,B-1$.  It computes the gate
+layers, checks that no target is a control in the same XOR
+layer, and retains the final words of all address branches.
+It verifies orthogonality of the paired Hadamard, exact uniform
+probabilities on the selected addresses, and the final probability
+\eqref{eq:recursive-truncate} for every input word and threshold.
+The last column measures the maximum factor by which a binary
+trigger alone would exceed the desired positive fraction.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$B$ & Input and threshold pairs & Address paths & Trigger factor\\
+\midrule
+$2$ & $8$ & $32$ & $2$\\
+$4$ & $64$ & $256$ & $4$\\
+$8$ & $2048$ & $32768$ & $8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Direct counting.}
+For a separate test take one index, base copy count two, two
+successive copy counts four and integer threshold one throughout.
+Use four old input bits for the two original queries.  The base
+has ideal weight one and no incoming movement.  Every layer
+width is at most $12$, so the finite $t'=16$ transfer data from
+the C448 v2 and C449 replay suffice.  Each transfer has $171$
+bank bits and $3159$ occurrences.  With $v=3$ and $c=13/12$,
+the program totals the bank pins, program and chart prices,
+links, scratch and format checks, keeping the last link and
+output separate for replacement.  It compares the direct
+totals, including the rational mass, with
+\eqref{eq:recursive-counts}.  The counts before calibration are
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Stage & Depth of new tester & Sites & Occurrences\\
+\midrule
+$1$ & $5$ & $901$ & $15837$\\
+$2$ & $12$ & $5759$ & $101355$\\
+$3$ & $12$ & $25191$ & $443427$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The exact price fractions are recorded in the replay output.
+
+\paragraph{A reduced matrix check.}
+Use the second-stage prices in an independent small model.  Its
+old labels are the $16$ words $x$ of length four, with
+$D_i=(I-X_i)/2$ for a flip $X_i$ of bit $i$.  Take
+$K(x)=((3x+1)\bmod 11)/13$ using the integer value of $x$.
+For each label write $f=f_\alpha(x)$ and $Z=Z_{2,\alpha}$.
+In a diagonal Gram metric use the squared weights
+\[
+          1,\quad Z-2,\quad 1-f,\quad f,\quad 1
+\]
+for idle, interior, passing output, rejecting output and one
+extra erroneous coordinate, omitting zero weights.  The unnormalized
+clean column has coefficient one on the first four available
+types and zero on the erroneous type.  Normalize by $\sqrt Z$
+to give $V$, with $P=VV^*$ in this metric.  Let the guard hold
+on idle and the erroneous coordinate, and let the output reject
+on its rejecting coordinate and the same erroneous coordinate.
+The model uses $(I-P)/(2^{16}n_A^2)$ for the private operator.
+It represents the gap estimate alone and does not simulate an
+entire transfer bank.
+
+Writing $M=\sum_i a_\alpha D_i$ and $F=w_\alpha f_\alpha$,
+the test verifies all $256$ entries of
+$V^*HV=K+c(M+F)$.  Exact symmetric elimination on the form
+\[
+ H-V(K+M+F)V^*-(w_\alpha+4a_\alpha)(I-P)
+\]
+gives $74$ positive pivots in dimension $74$.  Dividing only
+the movement price by $Z$ makes this residual negative already
+on the clean column at old word zero.  The negative check
+concerns this transported comparison in the finite model.
+It gives no claim about the minimum of the physical construction
+under an arbitrary repricing.

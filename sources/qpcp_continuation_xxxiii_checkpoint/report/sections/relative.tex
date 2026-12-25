@@ -1,0 +1,787 @@
+\section[Relative rejection]{Preserving the initialized rejection probability}
+\label{sec:relative-transfer}
+
+The comparison in Section~\ref{sec:occupancy} removes the early
+diagonal costs.  This is particularly useful when the initialized
+rejection probability \(\rho\) can be very small, including zero.
+To obtain a bound proportional to \(\rho\), we transport the state
+of \emph{all} named qubits and allow a different measurement
+comparison at every edge.  Two points require care.  The current
+estimate has to bound individual Hermitian matrices before summing
+their squared norms.  The physical lift has to pay for the sum of
+the separate measurement suprema.  We establish these statements
+in turn, then give an exact rational variant for rational work
+gates and a separate calibrated source for arbitrary fixed
+polynomial ratios.
+
+\subsection{C456. Signed endpoint matrices}
+
+Use the graph and parameters of Section~\ref{sec:occupancy}, with its
+full-support probability \(\mu\), edge prices \(b_e\), \(x=m+2\)
+and \(u=t\tau\).  Remove the classical symbol and its scalar
+endpoint rejections.  On a common finite-dimensional Hilbert space
+take orthogonal projections \(P_j,Q_j\) for each root \(j\), with
+\[
+                 P_j+Q_j\succeq\lambda I,\qquad 0\le\lambda\le1 .
+\]
+These projections may have overlapping ranges, and all commutators
+are unrestricted.  For arbitrary positive semidefinite operators
+\(\rho_z\) at the vertices put \(T_z=\rho_z/\mu(z)\), and define
+\[
+   D(X,Y)^2=\sup_{(M_\ell)}
+         \sum_\ell\big(\sqrt{\Tr M_\ell X}-\sqrt{\Tr M_\ell Y}\big)^2 ,
+\]
+using all finite projective resolutions of the identity.  Orient
+each insertion \(e:z\to z'\) toward the occupied end and put
+\(c_e=b_e\mu(z')\).  Use either end at terminals.  Count each
+edge once.  Write
+\[
+\begin{aligned}
+ L_z^{\rm root}&=\sum_{j\ {\rm at}\ W_0}P_j+
+                  \sum_{j\ {\rm at}\ W_r}Q_j,\\
+ E_{\rm motion}&=\sum_{e:z\to z'} c_e D(T_z,T_{z'})^2,\qquad
+ E_{\rm root}=\tau\sum_z\Tr(\rho_z L_z^{\rm root}).
+\end{aligned}
+\]
+
+\begin{theorem}[C456]\label{thm:relative-current}
+Every such operator array satisfies
+\[
+ E_{\rm motion}+E_{\rm root}
+           \ge C^{-1000}x^{-9}\lambda u\sum_z\Tr\rho_z .
+\]
+\end{theorem}
+
+\paragraph{A pressure pair with scalar difference.}
+It suffices to consider \(\lambda>0\).  Write \(a=\sqrt\lambda/4\)
+and, for one root, \(J_0=P+Q,\ D_0=P-Q\).  Algebra gives
+\[
+       D_0^2=J_0(2I-J_0),\qquad
+       (J_0-I)D_0=-D_0(J_0-I).
+\]
+Thus \(D_0\) carries the \(v\)-eigenspace of \(J_0\) injectively
+into its \((2-v)\)-eigenspace for \(0<v<2\).  Use the corresponding
+paired subspaces, including the singleton value \(v=1\).
+On each put \(\ell=\min(v,2-v)\).  On the common range \(v=2\)
+use \(\ell=1\), since \(D_0=0\) there.  The zero eigenspace is
+absent.  In every block \(\ell\ge\lambda\), \(J_0\succeq\ell I\)
+and \(\norm{D_0}\le\sqrt{2\ell}\).  Set
+\[
+       A=\tfrac a2(I+D_0/\ell),\qquad
+       -B=\tfrac a2(I-D_0/\ell).
+\]
+Both norms are at most \((1+\sqrt2)/8<1\).  Since
+\(\ell I\preceq J_0\), these Hermitian matrices satisfy
+\[
+       A-B=a I,\qquad
+       A\preceq a P/\ell\preceq P/(4\sqrt\lambda),\qquad
+       -B\preceq a Q/\ell\preceq Q/(4\sqrt\lambda).
+       \tag{RF1}
+\]
+Use direct sums to obtain \(A_j,B_j\).  The one-sided bounds in
+(RF1) allow signed pressures.
+
+\paragraph{A common envelope before summation.}
+Keep the scalar scores \(U_j,V_j\), potential \(\mathcal R(z)\),
+mean \(G\), centered increments and multipliers of C452,
+\[
+       \zeta=C^{-400}x^{-9},\qquad \alpha=C^{-600}x^{-9},
+       \qquad \zeta G/h\le t/2,\qquad
+       \zeta\ge C^{100}\alpha/2 .
+\]
+Extend its real-linear valve current to Hermitian inputs
+\(A_j,B_j\) by the same scalar coefficients.  Multiply the
+centered scalar correction by \(aI\).  Use the same insertion
+guards, transposed positions and terminal rule.  Denote the
+antisymmetric matrix current by \(\mathcal F(z,z')\).
+
+For any fixed unit vector \(w_*\), taking its matrix element
+throughout this recursion gives precisely the scalar flow with
+inputs \(\ip{w_*}{A_jw_*}\) and \(\ip{w_*}{B_jw_*}\) and correction
+scaled by \(a\).  The scalar proof of \eqref{eq:occ-individual}
+uses only unit bounds on the initial absolute values and
+half-differences.  Its correction bound only decreases.  Hence the
+absolute outgoing pressure of each job separately is bounded by
+\(d^{i+1}U'_j\) at depth \(i\), with the same \(U'_j\) for every
+\(w_*\).  Taking the supremum at that job gives the operator norm
+bound.  At the scalar summation step apply
+\(U'_j\le(1+5Dd)(U_j+\overline U)\) with the score constant \(D\)
+of C452, \(n\overline U^2\le\sum_j U_j^2\), guard at most \(3d\),
+and reverse ratios at most \(3(1+d)/k\) over the \(k\) insertions.
+The same terminal and neighborhood counts in \eqref{eq:occ-price}
+then give
+\[
+       \sum_{e\ni z}\frac{\norm{\mathcal F_e}^2}{\mu(z)c_e}
+                \le C^{100}L^2\mathcal R(z).                    \tag{RF2}
+\]
+This order of estimation avoids interchanging a supremum and a
+sum of squares.
+
+Divergence is linear.  Each root provides \(aI\), less its
+initial or final endpoint contribution with coefficient
+\(\overline D/g_b\) between zero and \(3d\).  That contribution
+uses \(A_j\) at \(W_0\) and \(-B_j\) at \(W_r\).  The assignment
+deficits cancel with the forwarded pressures by
+\eqref{eq:occ-ratio}, including the \(k\) transpositions, and
+the opposite terminal pressures complete the cancellation at the
+last layer.  Using (RF1) and the centered increments gives
+\[
+ \operatorname{Div}_z=
+  \frac1{\mu(z)}\sum_{z'}\mathcal F(z,z')
+  \succeq a\big[t+\zeta(\mathcal R(z)-G)/h\big] I
+            -\frac{3d}{4\sqrt\lambda}L_z^{\rm root}.            \tag{RF3}
+\]
+
+\paragraph{Testing the trace.}
+Use the spectral projections of any Hermitian \(K_*\) in \(D(X,Y)\).
+Factoring the two trace probabilities' difference as a difference
+of squares and applying Cauchy--Schwarz yields
+\[
+   |\Tr K_*(X-Y)|
+       \le\norm{K_*} D(X,Y)(\sqrt{\Tr X}+\sqrt{\Tr Y}).
+\]
+This requires no positive lower bound on individual probabilities.
+Put \(b=a\alpha\).  Multiply the divergence by \(b\tau\rho_z\),
+take traces and sum.  By antisymmetry each edge contributes
+\(b\tau\Tr\mathcal F(z,z')(T_z-T_{z'})\).  The preceding inequality
+and Young's inequality pay its motion cost plus at most
+\[
+       \frac{(b\tau)^2\norm{\mathcal F_e}^2}{2c_e}
+                  (\Tr T_z+\Tr T_{z'}).
+\]
+Use (RF2) and \(\tau^2L^2=\tau/h\) to obtain
+\[
+ b\tau\sum_z\Tr(\rho_z\operatorname{Div}_z)
+   \le E_{\rm motion}
+       +\tfrac12 C^{100}b^2(\tau/h)\sum_z\mathcal R(z)\Tr\rho_z.
+\]
+In (RF3) the positive potential absorbs the second term because
+\(ba\zeta\ge C^{100}b^2/2\).  The mean consumes at most half
+the constant.  The endpoint subtraction is paid by \(E_{\rm root}\)
+since \(3db/(4\sqrt\lambda)=3d\alpha/16\le1\).
+The remainder is
+\(\lambda\alpha u\sum_z\Tr\rho_z/32\), proving the theorem.
+Each edge used its own spectral resolution.
+
+\subsection{C457. Paying for separate resolutions on the physical register}
+
+Let \(U\) be an explicit circuit of \(G\ge0\) gates of arity at
+most three on \(w\) qubits.  A specified subset is initialized to
+zero, the other inputs are arbitrary and the output must be one.
+Write \(\rho\) for the minimum rejection on that initialized
+subspace.  This number is used only for the bound.  Use a fixed
+effective algebraic gate catalogue.  Choose the C452 height
+\(m\ge m_0\) with \(L=r^m\ge\max(G,w)\) and \(w>\log_2 L\).
+Pad by identities to \(L\).  Keep every named wire, including
+spectators.
+
+Apply the full construction of Section~\ref{sec:native} to this
+circuit directly.  There is no extra majority step here.  Use
+\[
+ \begin{gathered}
+ h=1+\lceil\log_r(w+1)\rceil,\quad
+ \delta_i=L/r^i,\quad \theta_i=\min(1,w/\delta_i),\quad
+ \theta_m=1,\quad b_i=\beta_i=(dr)^i/(L^2\theta_i),\\
+ D_i=2\left\lceil\frac{\min(w,3\delta_{i+1})}{2}\right\rceil
+          \quad(i<m).
+ \end{gathered}
+\]
+Indeed \(d\le b_{i+1}/b_i\le dr\), so the running maximum equals
+\(b_i\).  Retain all C449 banks and the C444 verification procedure,
+the actual stage shares \(\xi_\alpha\), the Cartesian selectors and
+the ordinal attenuation.  Delete every term in \eqref{eq:actual-early}.
+Keep every initialized-bit rejection at \(W_0\) and final rejection
+at \(W_r\) at price \(\tau\).  The exact bill of
+Section~\ref{sec:native} applies with \(N_P=W_P=0\) and
+\(N_{\rm rt}=t(1+\text{number of initialized inputs})\);
+all level-dependent and tester prices are evaluated anew.
+For the fixed C449 swap implementation let
+\[
+    \Lambda=\max\left(1,\max_{1\le D\le L+2}
+                 \left\lceil W_{\rm swap}(D)/D^2\right\rceil\right),
+       \qquad Q=C^{200}\Lambda(Lh)^2 .
+\]
+Here \(W_{\rm swap}(D)\) counts the entire swap transfer on \(D\)
+pairs.  The upper envelope is computable and bounded by a constant
+independent of \(L\).
+
+\begin{theorem}[C457]\label{thm:relative-native}
+The raw positive sum \(H_{\rm nat}\) and its literal price satisfy
+\[
+ W_{\rm nat}\le C^{102}\Lambda t h,\qquad
+ H_{\rm nat}\succeq C^{-1200}\rho x^{-9}u I,\qquad
+ \lambda_{\min}(H_{\rm nat})\le \rho u .
+\]
+A fresh bit rejection of price \(C^{200}\Lambda th-W_{\rm nat}\)
+and one common realification rail give an exact real algebraic
+weighted list of arity at most \(1024\).  Its normalized minimum \(e\)
+satisfies
+\[
+                 \frac{C^{-1200}\rho}{x^9 Q}\le e\le\frac{\rho}{Q}.
+                 \tag{RF4}
+\]
+Exact unit allocation preserves the mean with arity at most \(2048\).
+All prices are nonnegative rationals.  Generation and bit lengths
+are polynomial in \(L\) and the explicit description.  Optional
+symmetric rational rounding at rational tolerance
+\(0<\epsilon\le1/2\) changes each density bound by at most
+\(2\epsilon\), at polynomial cost also in the precision encoding.
+The exact zero assertion at \(\rho=0\) precedes such rounding.
+\end{theorem}
+
+\paragraph{Transport of the whole named space.}
+First work before private integer verification, restricted to legal
+old controls \(L_{\rm ok}\).  Let \(E\) be the energy with the
+unguarded movement prices on an arbitrary vector \(\psi\) there.
+We will construct an array \(R_z\) on a common \(t\)-root space for
+which
+\[
+       \sum_z\Tr R_z=\norm\psi^2,\qquad
+       E_{\rm motion}+E_{\rm root}\le C^{100} E ,               \tag{RF5}
+\]
+using \(\rho_z=R_z\) in C456.
+
+A name consists of a root and a wire index in \(1,\ldots,w\).
+Track all \(w\) names for that root.  When a child block is
+assigned, its touched names go to the assigned output and every
+other name stays at the earlier position.  Recurse to the current
+wait.  The child touches at most \(\min(w,3\delta_{i+1})\)
+positions.  Injections into the ordered slots ensure distinct
+positions for all names, and the two extreme root waits have
+the whole job at the root.
+
+Complete every active stage in the order of
+Section~\ref{sec:native}, including its remaining exchange if
+needed, on each fine configuration with arbitrary bank contents.
+Order the named positions and undo the actual chronological prefix
+of each root up to its current cut.  This defines an isometric
+identification with the original named factors tensored with the
+unused factors.  Partial trace over the latter, including markers,
+orientations, reserves and bank coordinates, gives \(R_z\).
+The trace identity in (RF5) follows.  A projective resolution
+\(\mathcal M=(M_\ell)\) on the named space acts in the completed
+frame by conjugation with placement and prefixes, and by identity
+on everything unused.  Thus its component norms at \(z\), summed
+in squares over orientations, are
+\[
+                 y_{z,\ell}^{\mathcal M}=\sqrt{\Tr M_\ell R_z}.
+\]
+
+To justify using arbitrary \(\mathcal M\), check its transport at
+each contact.  At an interstage join both completions have the
+remaining swap, and at the last end and idle they agree.  A flip
+changes no named wire and requires the affected calls idle.  In
+a reservation into \(j<k\), move the resident's still-present
+positions from \(j\) to \(k\) with the whole array swap.  Its deeper
+names stay at the unchanged later slot and its descendants.  The
+next exchange places the entering names at \(j\) from the owner.
+Any unused subblock position is filled by a reserve.  No name
+requires a reserve to have zero contents on the competing vector.
+For \(j=k\) only the latter exchange is needed.  Both cut prefixes
+are unchanged, including entry from the later wait.  The first
+contact completion uses the prescribed action on every bank
+label.  At a terminal the actual gate increments the prefix
+exactly.  Other simultaneous arms have disjoint active systems
+and identical completions on the compared slices.  The induced
+maps therefore intertwine every named projection, allowing
+permutations of unused factors.
+
+\paragraph{Local payment before taking suprema.}
+Write \(F_{z,o,\ell}^{\mathcal M}\) for the completed projected
+norm before summing over orientations \(o\).
+For a fixed call \(\mathcal C\) at \(z,o\) let \(E_{\mathcal C}(z,o)\)
+be its physical charge as in \eqref{eq:localnorm}, and put
+\(\omega_{\mathcal C}=\beta_i/(1+n_v)^{64}\) at its switch \(v\).
+The template comparison for C449 acts on the entire payload
+tensored with all other systems.  Resolving the error orthogonally
+preserves the sum of squared norms.  The contact intertwining
+just proved gives \eqref{eq:localnorm} with outcome \(\ell\) in
+place of the symbol.  Its right side before dividing by
+\(\omega_{\mathcal C}\) remains \(2^{40}E_{\mathcal C}(z,o)\)
+for every resolution.  Further idle restrictions on other calls
+commute with the resolution and use the same bound.
+
+At fixed \(z,p\) let \(\Delta_p^{\mathcal M}(z)\) be the sum of
+squared differences of \(F_{z,o,\ell}^{\mathcal M}\) over all
+down-to-up orientation pairs at port \(p\) and all \(\ell\).
+Put \(\Delta_p^*(z)=\sup_{\mathcal M}\Delta_p^{\mathcal M}(z)\).
+For a vacant flip the charge is at most twice the flip cost
+divided by \(W_p=\beta_{i(p)}D_p^{-68}\) in the port notation of
+Section~\ref{sec:native}.  For a live flip use the actual idle
+restrictions on each side and reverse triangle on the resolved
+norms.  The C369 flip calculation bounds each paired discrepancy
+by \(64\) times the sum of the flip charge in units of \(W_p\)
+(allowing a factor three for its normalization) and the two
+idle restriction errors.  Each of those errors is bounded by
+twice the sum of the incident \(2^{40}E_{\mathcal C}/\omega_{\mathcal C}\)
+bounds.  These upper charges are independent of the resolution.
+For a port each orientation occurs once in its paired sum,
+and the relevant \(W_p\) sum to at most \(2\omega_{\mathcal C}\)
+per call.  Hence
+\[
+                   \sum_{z,p}W_p\Delta_p^*(z)\le2^{52}E .
+                   \tag{RF6}
+\]
+
+For each insertion \(e:z\to z'\) put \(r_e=\sqrt{\mu(z')/\mu(z)}\),
+and use \(r_e=1\) at a terminal.  On the physically tested subset
+of orientations \(\Omega_e\) define
+\[
+    D_e^{\mathcal M}=
+         \sum_{o\in\Omega_e,\ell}
+          (F_{z',o,\ell}^{\mathcal M}-r_e F_{z,o,\ell}^{\mathcal M})^2 .
+\]
+At a reservation the C369 restriction estimate applies at each
+\(o\) with upper charge
+\[
+  2^{52}M_e^2\left[
+   \frac{M_e^{64}E_e(o)}{\beta_i}
+    +\frac{E_{\mathcal C}(z,o)}{\omega_{\mathcal C}(z)}
+    +\frac{E_{\mathcal C}(z',o)}{\omega_{\mathcal C}(z')}\right] .
+\]
+Here \(E_e(o)\) is the physical reservation charge and \(M_e\)
+the radius-ten count parameter.  This bound uses
+\(q(k)\xi_\alpha\ge1/(72M_e^2)\) at the start contact and the
+same resolution-independent template errors.  The terminal version
+uses only its gate charge.  Thus the right side is uniform even
+separately at each edge.  The reservation terms are spent once,
+and each local contact error is used at most \(4(1+n_v)^2\)
+times against \(958\) remaining powers of attenuation.
+The same incidence sum as in the physical graph yields
+\[
+                     \sum_e b_e\sup_{\mathcal M}D_e^{\mathcal M}
+                                      \le 2^{58}E .           \tag{RF7}
+\]
+
+Finally clamp the at most three affected orientation bits
+\(\mathcal P_e\) to their tested values.  Applying the C369 path
+estimate with \(r_e^2\le3\) and reverse triangle over orientation
+vectors gives on this edge
+\[
+ \sum_\ell(y_{z',\ell}^{\mathcal M}-r_e y_{z,\ell}^{\mathcal M})^2
+ \le24D_e^{\mathcal M}
+       +256\sum_{p\in\mathcal P_e}
+          \big(\Delta_p^{\mathcal M}(z)+\Delta_p^{\mathcal M}(z')\big).
+\]
+Take the supremum here and replace the right-hand terms by their
+individual suprema.  Multiplication by \(b_e\) makes the left
+side \(c_eD(T_z,T_{z'})^2\) after the supremum.
+The incident \(b_e\) at each clamped port sum to at most
+\(20drW_p\), using the adjacent-level ratio bound.  Equations
+(RF6) and (RF7) give \(E_{\rm motion}\le2^{72}(dr)^2E\).
+These steps show why an estimate for a single resolution summed
+over the whole graph would be insufficient.
+
+\paragraph{Endpoints, complement and trial.}
+Take \(P_j\) to project onto failure of at least one zero input
+and \(Q_j\) to be the pulled-back final rejection of root \(j\).
+At the first wait the sum of initialized-bit failures dominates
+\(P_j\), and at the last wait the true rejection transports to
+\(Q_j\).  Hence \(E_{\rm root}\le E\), proving (RF5).
+For one root
+\[
+      \norm{(I-Q_j)(I-P_j)}=\sqrt{1-\rho},\qquad
+      P_j+Q_j\succeq (1-\sqrt{1-\rho}) I\succeq\tfrac12\rho I .
+\]
+Indeed the map adding vectors from the two pass ranges has Gram
+matrix with diagonal identities and cross norm at most the stated
+overlap.  Its squared norm is at most one plus that overlap,
+and its product with its adjoint is the sum of the pass projections.
+
+C456 and (RF5) yield the legal floor
+\(C^{-1100}\rho x^{-9}u/2\).  Removing the early diagonal charges
+does not change the single-test floor for failed control implications.
+The affected sets and reduction used in C444 are unchanged.  Its
+isometry therefore transports the legal lower bound and supplies
+\(u\) on the full complement, enough for the asserted weaker
+coefficient \(C^{-1200}\).  When \(\rho=0\) positivity suffices.
+
+For the upper bound use a minimizing initialized vector independently
+at each root.  Insert the actual prefixes, the completed conditional
+assignments, all stage templates and the private C444 histories
+of the common trial of Section~\ref{sec:native}.  Every motion,
+check of the routing or private computation, and initialization
+test vanishes.  A final wait costs \(\rho\) conditionally, with
+probability at most one.  Thus the total is at most \(t\tau\rho\).
+At \(\rho=0\) every positive-price term annihilates this one vector.
+
+\paragraph{Literal payment.}
+For \(B_0=2^{100}(d+1)^{30}\), the Cartesian count and
+64-power ordinal taper of Section~\ref{sec:native} bound
+the summed multipliers with \(\beta_i\) removed by \(B_0\)
+per switch.  Since \(D_i\le L+2\), its transfer and narrow
+contribution before private guarding is at most
+\(2B_0\Lambda\beta_i D_i^2\), with an additional
+\(B_0\beta_m\) terminal charge per last switch.
+The rounded even size satisfies \(D_i\le4\delta_i\theta_i\).
+Using \(N_i=t(r/d)^i\) gives
+\[
+ \sum_{i<m}N_i\beta_iD_i^2
+   \le16t\sum_{i<m}\theta_i\le16t(h+2).
+\]
+The terminal multiplier is at most \(dr\) times its predecessor.
+The initialized and final tests cost at most \(t(w+1)\tau\le2t\).
+The single-test counts and C444 estimates are unchanged, with
+\(64D_{\rm eq}^8u\sum_iN_i\le t\) and movement overhead at most
+\(1+(3+48\cdot512^2)/D_{\rm eq}\).  This gives the claimed
+\(C^{102}\Lambda th\) bound including every tester.
+
+All C450 physical counts are polynomial here in \(L\), since
+\(L\ge G,w\), \(t\le L^2\) and \(s\) grows logarithmically in
+\(m+2\).  Each table uses a bounded number of operations on the
+computed rational parameters, their square roots and the fixed
+gate catalogue.  One new pin brings the mass to
+\(C^{200}\Lambda th\) and vanishes on its zero input.
+Now \(u/(C^{200}\Lambda th)=1/Q\), which proves (RF4).
+The rail, allocation, arity and optional additive approximation
+follow by the C451 procedures of Section~\ref{sec:calibration}.
+
+\paragraph{What improves with C460--C462.}
+The sharper supply comparison in Section~\ref{sec:occupancy} replaces
+only the potential and multipliers in the proof.  Its individual
+score envelopes still apply before taking operator norms in (RF2).
+The full named-space argument (RF5), the physical list and its
+prices stay unchanged.  Thus one can also use the C462 bounds
+\[
+    H_{\rm nat}\succeq C^{-2200}H^{-1100}\rho u I,\qquad
+    \frac{C^{-2200}\rho}{H^{1100}Q}\le e\le\frac{\rho}{Q},
+    \qquad H=2+ds .
+\]
+Here \(H\) is a numerical count bound.  This height dependence is
+a power of \(\log(m+2)\), with very large fixed constants.  The
+source calibrated below uses the original (RF4).
+
+\subsection{C464. Exact zeros with rational payload gates}
+
+Assume now that all work gates have rational real and imaginary
+parts.  Even then the square roots of scalar weight ratios in the
+external comparisons can be irrational.  Rounding each motion
+separately could make the product of ratios around a cycle differ
+from one.  We round the factors of a single reference weight
+instead.
+
+\begin{theorem}[C464]\label{thm:relative-rational}
+Given \(0<\epsilon\le1/2\) rational, one can replace only the
+external movement tables of C457 by rational tables, with the same
+registers, guards, support and prices.  After the same pin and
+rail, with either weighted or exact unit allocation, the normalized
+minimum \(e'\) of the resulting rational list obeys
+\[
+                     (1-\epsilon)e\le e'\le(1+\epsilon)e
+\]
+for the exact algebraic minimum \(e\) before optional additive
+rounding.  The computation is polynomial in the C457 parameters
+and the encoding length of \(\epsilon\).
+\end{theorem}
+
+Consider the old control-valid subspace \(L_{\rm ok}\) tensored
+with \emph{all} private tester registers.  Let \(a\) specify
+the canonical label, orientations and each call's idle or selected
+stage status.  Assign the same reference weight to all seven
+nonoff codes within a selected stage.  Define \(B(a)\) as a product
+of the following slots with inapplicable slots filled by one.
+\begin{itemize}
+\item At each switch include \(R_w^{N_W}\),
+\(1/(R_ws)^{\overline{N_W}}\), each
+\(s^{\overline{n_b}}\), \(1/Z_n\) and \(1/k_{\mathcal C}!\) per
+call for the permutation prefix.  Here \(R_w=r+1\), \(N_W\)
+is the total wait count, \(n_b\) an individual wait count,
+\(n\) the live count and bars indicate rising factorials.
+\item For each call include its idle mass
+\(\lambda_{\mathcal C}\) when idle, or \(q(k)\xi_\alpha\)
+when on either stage of the eligible arm \(\alpha\).
+\item For each physical terminal slot include \(1/2\) when live
+and one when vacant.
+\end{itemize}
+The first and terminal factors give \(\mu(z)\).  The constant
+orientation probability cancels.  The selected-stage factor
+equals the weight at an extreme contact and is used throughout
+that stage solely for the reference.  There is one such factor
+for a selected call even when its arm has two stages.
+
+Let \(R_{\rm tot}\) count all factor slots, a fixed polynomial
+count for this list geometry.  For every positive rational factor
+value \(z\) use the same rational rule
+\[
+ \sqrt z\le D(z)\le\left(1+\frac{\epsilon}{64R_{\rm tot}}\right)\sqrt z,
+ \qquad D(1)=1 .
+\]
+For an external movement let \(z_i,z'_i\) denote the old and new
+values in each changed slot \(i\).  Use the ratio
+\(r'=\prod_i D(z'_i)/D(z_i)\) in the local positive row, with its
+actual denominator \(1+(r')^2\).  Keep the prices \(\gamma_j\) and
+all tester guards.
+
+\paragraph{Access to every changed value.}
+We verify that the old ratio on each legal pair \(a,a'\) is
+\(\sqrt{B(a')/B(a)}\) and that the substitution is local.
+\begin{enumerate}
+\item A vacant flip and a true terminal gate change no factor.
+A live flip uses the idle probabilities of its affected incident
+calls, with the sizes, eligibility counts and last orientations
+already guarded.  The other decorated choices remain unchanged.
+\item An interstage comparison has ratio one since both stages
+have the same width and template mass.  Idle attachment replaces
+\(\lambda_{\mathcal C}\) by \(q(k)\xi_\alpha\), available from
+the eligibility check, the counted alternatives and the known
+arm length.
+\item A reservation removes one owner wait without changing that
+switch's live count.  The old total and specified wait counts
+supply the factor \(1/g_{\rm owner}\).  The prefix factorial
+gives \(1/k\), and the selected arm replaces the old idle mass.
+At a nonterminal child the new live and wait counts give
+\(g_{\rm child}Z_{n'}/Z_{n'+1}\) from the guarded old counts
+with \(n'\) live.  A terminal instead supplies \(1/2\).
+The displaced resident keeps its logical role and any later
+assigned output at the same rank with the same lower call size.
+No lower permutation factor changes.  The entering owner remains
+down and both output positions are up.  Thus the other eligible
+decorations pair with unchanged individual factors.  Even a
+permutation of identical factor types cancels after replacement
+because the same \(D\) is used at every occurrence.
+\end{enumerate}
+The reverse comparison belongs to the same normalized row.
+On a retained selector with locally impossible numerical data,
+use ratio one if the tested arithmetic itself precludes a valid
+context.  Two-sided reduction precludes either legal slice there.
+The procedure uses no global reachability test.
+
+\paragraph{One congruence on all valid controls.}
+Define the analysis multiplier on the orthogonal block \(a\) by
+\[
+   d(a)=\prod_{z\ {\rm in\ slots\ of}\ a}\frac{D(z)}{\sqrt z},
+   \qquad 1\le d(a)\le e^{\epsilon/64}=:b_* .
+\]
+Let \(T\) multiply each block by \(d(a)\), acting identically
+within the block on all quantum factors, banks and tester spaces.
+If the old ratio is \(r_*\), the new ratio is
+\(r_*d(a')/d(a)\).  A guarded row's new energy on \(T\psi\)
+is therefore its old energy on \(\psi\) times
+\[
+   \frac{1+r_*^2}{d(a')^{-2}+r_*^2 d(a)^{-2}}\in[1,b_*^2].
+\]
+This identity includes zero rows.  The other terms preserve the
+reference blocks or move only between equal multipliers.
+In particular the internal stages keep off versus nonoff fixed
+and private C444 computation changes no old control.  Thus the
+whole transformed energy and the squared norm are each between
+the old value and \(b_*^2\) times it.  Invertibility of \(T\)
+gives the two minimum factors \(b_*^{-2}\) and \(b_*^2\) on this
+subspace.
+
+Both sums reduce the old control-valid subspace, because the paired
+supports are unchanged.  On every complementary old control word
+either a single rejection costs \(u\), or a failed integer tester
+has raw gap \(1/(32D_{\rm eq}^7)\) or larger at price at least
+\(32D_{\rm eq}^7u\).  These retained terms are diagonal on old
+controls.  The conclusion therefore holds on their entire complement
+with arbitrary private vectors.  The old legal trial costs
+\(\rho u\le u\) or less, so the old legal minimum equals the global
+minimum, even in case of a tie.  The new legal upper trial and the
+same complementary floor prove the global bounds.  Finally
+\(b_*^2\le1+\epsilon\) and \(b_*^{-2}\ge1-\epsilon\).
+
+For explicit generation find an integer \(j\) with
+\(2^j\le\sqrt z<2^{j+1}\) and round up to a multiple of
+\(2^{j-\ell}\) for \(2^{-\ell}\le\epsilon/(64R_{\rm tot})\).
+Integer square comparisons suffice, including for small positive
+factors.  Only the changed factor slots enter a printed table.
+The unchanged C449 swap stages, C444 gates and endpoint effects
+already have rational entries.  The common rail and two-term
+allocation retain rationality.  The theorem compares minima and
+requires rational payload gates.  It gives exact zero preservation
+without asserting an order comparison of the operators in their
+original coordinates.
+
+\subsection{C459. A fixed polynomial ratio at inverse square up to logarithms}
+
+Return to the addressed initialized acceptance instance of
+Section~\ref{sec:calibration}, with the same pruning, size convention
+and length substitution if needed.  Let \(N\) denote that input
+length, \(G_0,w_0\) the pruned gate count and width, and fix a
+positive integer \(p\).  Define the following public integers.
+\[
+\begin{aligned}
+ n&=N+2,\qquad B=\lceil\log_2 n\rceil,\qquad
+ K=10^9(p+1+\log_2 C),\\
+ k&=2KB+1,\qquad F=64(k^2+k+1),\qquad
+ H_0=1+\lceil\log_2 K\rceil,\\
+ S&=2^{22}r K^2 H_0 nB,\qquad X=2+\lceil\log_2 S\rceil.
+\end{aligned}
+\]
+Here \(F\) pays for a reversible triangular strict majority on \(k\)
+replicas.  Use the larger envelope and calibration
+\[
+ \Lambda=\max\left(1,\max_{1\le D\le S+2}
+              \left\lceil W_{\rm swap}(D)/D^2\right\rceil\right),
+ \qquad Q=C^{200}\Lambda S^2,\qquad
+ b=\frac{C^{-1200}}{X^9Q},\qquad
+ \epsilon=\frac{b}{1024 n^p}.
+ \tag{RF8}
+\]
+
+\begin{theorem}[C459]\label{thm:poly-ratio}
+There is a deterministic polynomial-time generator of real rational
+positive contractions with arity at most \(1024\), total price
+\(C^{200}\Lambda S\) and normalized sum \(\bar H\) satisfying
+\[
+ \begin{aligned}
+  \YES:\quad &\lambda_{\min}(\bar H)\le3\epsilon,\\
+  \NO:\quad &\bar H\succeq (b/2)I,\\
+  \text{all inputs}:\quad &0\le\lambda_{\min}(\bar H)\le1/Q+2\epsilon .
+ \end{aligned}
+\]
+The unit version has the identical mean and arity at most \(2048\),
+with one occurrence per weighted occurrence and mass equal to that
+count.  Here \(b/2=\Omega_p(n^{-2}B^{-11})\) and the ratio of
+the promised upper to lower endpoint is at most \(1/(128 n^p)\).
+\end{theorem}
+
+\paragraph{The width condition, including the stopped argument.}
+Use \(k\) full copies and the coherent initialized majority circuit
+with outputs retained.  Its fresh threshold array has at most
+\(k(k+1)/2\) cells, each using constantly many elementary reversible
+gates and scratch.  The budget \(F\) covers those, constants and
+copies.  Take \(L=r^m\) the least power at least
+\(8[k(G_0+1)+F]\).  The pruned bound \(w_0\le3G_0+1\)
+shows that \(L\) covers both the actual width \(w\) and gate count.
+Use the elementary branch if \(m<m_0\) or
+\(w_0\le\lceil\log_2 L\rceil\).  Otherwise \(w>\log_2 L\).
+
+We have \(1\le B\le n,\ B^2\le4n,\ k\le3KB,\ F\le192k^2\).
+For the second inequality use \(B^2\le2^{B+1}\), checked through
+\(B=3\) and continued by induction, and \(2^{B-1}\le n\).
+Thus
+\[
+ L<8r[k(G_0+1)+F]\le8r(3K+1728K^2)n B\le S,\qquad
+ m+2\le X .
+\]
+On the physical branch put \(g_0=\lceil\log_2 w_0\rceil\).  Then
+\(1\le g_0\le3B\) and \(w+1\le194k^2w_0\), giving
+\[
+ h\le2+\log_2(w+1)
+   \le14+g_0+2H_0+2\log_2 B\le32H_0 B .
+\]
+The stopped width argument tried to charge \(\log_2 B\) to
+\(g_0\) on every input.  The description may contain arbitrarily
+many irrelevant bits, and \(w_0>\log_2 L\) alone does not imply
+that estimate.  Split instead as follows.
+\begin{itemize}
+\item If \(G_0+1\le\sqrt n\), then
+\((G_0+1)h\le32H_0\sqrt n B\le64H_0 n\).
+\item Otherwise \(w_0>\log_2 L\ge\log_2(G_0+1)>
+(\log_2 n)/2\ge B/4\).  Thus \(\log_2 B\le g_0+2\) and
+\(h\le32H_0g_0\).  The addressed bound \((G_0+1)g_0\le2N\)
+again implies \((G_0+1)h\le64H_0 n\).
+\end{itemize}
+Therefore
+\[
+ \begin{aligned}
+ Lh&<8r[64k H_0 n+192 k^2\cdot32 H_0B]\\
+    &\le8rH_0(192K+192\cdot9\cdot32\cdot4K^2)nB\le S.
+ \end{aligned}                                                 \tag{RF9}
+\]
+
+\paragraph{Amplification and bit costs.}
+Let \(A_0\) be the original accepting effect on initialized inputs.
+Retaining the outputs makes the amplified accepting effect a sum
+of tensor products of \(A_0\) and \(I-A_0\) over strict-majority
+outcomes.  In the tensor eigenbasis every diagonal entry is a
+classical majority probability increasing in each parameter.  Thus
+in \(\NO\), even an entangled witness has success at most the
+majority tail at parameter \(1/3\).  Independent good copies give
+the same failure bound in \(\YES\).  The exponential moment at
+base two gives
+\[
+                 (2\sqrt2/3)^k\le 2^{-k/16}
+\]
+since \((8/9)^8<1/2\).  Write \(R=p+1+\log_2 C\).
+From \(\log_2 S=431+2\log_2K+\log_2 H_0+\log_2 n+\log_2 B\)
+we obtain \(X\le1024KB\) and
+\(\log_2 X\le10+\log_2K+\log_2B\le40+R+B\).
+In particular
+\[
+   10+1200\log_2 C+9\log_2 X+p\log_2 n
+               \le2000 R B\le k/16 .
+\]
+Both errors are therefore at most
+\(\delta=C^{-1200}/(1024X^9 n^p)=\epsilon Q<1/4\).
+
+\paragraph{One calibrated physical list.}
+On the elementary branch apply the C451 leading-minor test of
+Section~\ref{sec:calibration} to the \emph{original} initialized
+verifier.  The small-height trigger bounds its active size by a
+fixed constant.  The small-width trigger bounds its dimension by
+\(2L\).  Output the scalar effect \(b I\) in the positive-definite
+case and zero otherwise, at the prescribed total price.  These
+meet all three inequalities, including on unpromised inputs.
+
+On the other branch use the C457 native operator for the amplified
+circuit before its final pin.  Multiply all prices by
+\(\gamma=L^2h/(t S)\).  By (RF9),
+\[
+    \gamma W_{\rm nat}
+        \le C^{102}\Lambda L^2 h^2/S
+        \le C^{102}\Lambda S .
+\]
+Append one fresh rejection at the difference between the prescribed
+total and this scaled native mass.  Its price is nonnegative.
+Each raw \(u\) now contributes \(1/Q\) to the weighted mean.
+By C457 and \(m+2\le X\), only \(\epsilon\) is needed for the
+\(\YES\) trial, while in \(\NO\) the floor is at least
+\((1-\delta)b\).  Every input has a trial of cost at most \(1/Q\).
+Use the common rail and C451 symmetric rational rounding at
+tolerance \(\epsilon\).  The density change is at most \(2\epsilon\),
+with \((1-\delta)b-2\epsilon\ge b/2\).  This argument permits the
+fixed algebraic catalogue extended by the elementary Boolean gates.
+The C464 rational payload assumption is unnecessary here.
+The same exact unit allocation preserves the rounded mean.
+
+Every integer ceiling is computable by integer comparisons.  The
+supplier envelope can be enumerated through \(S+2\) in polynomial
+time, and C449 bounds it independently of input length.
+At fixed \(p\), \(S=O_p(nB)\), \(X=O_p(B)\) and the precision
+encoding is polynomial.  The C457 list and every branch of the
+construction are consequently polynomial in the original length.
+Equation (RF8) gives the stated density order and
+\(3\epsilon/(b/2)=6/(1024 n^p)\le1/(128 n^p)\).
+
+\paragraph{Two consequences of different scope.}
+For \(p=2\) suppose there is a uniform return on an explicitly
+closed family containing these unit lists and their public traces.
+Suppose its composition with C402 at tolerance \(1/64\) gives
+\(ge\le e'\le G_* e\) when \(e\le1/16\), where
+\(g=89/64,\ G_*=25/16\), and gives \(e'\ge1/16\) when
+\(e\ge1/16\).  Require fixed arity, fixed linear growth and
+polynomial bit and time bounds throughout in original input length.
+Choose the first public \(j\) with \(g^j(b/2)\ge1/16\).
+Then \(j=O(\log n)\), and by minimality
+\(g^j(b/2)<g/16\).  Since \(G_*^2<g^3\),
+\[
+  3\epsilon G_*^j\le
+    \frac{3\epsilon}{b/2}\frac{(g/16)^{3/2}}{\sqrt{b/2}}
+       =O(B^{11/2}/n).
+\]
+Thus the public test \(3\epsilon G_*^j>1/64\) can trigger only
+at finitely many lengths, where the original deterministic
+initialized sign test and a zero or unit scalar suffice.  Else
+every \(\YES\) prefix stays in the low range and ends at most
+\(1/64\).  Every \(\NO\) instance reaches the high range by the
+prescribed step and stays there even if it crosses earlier.
+The count stays polynomial for \(O(\log n)\) steps.  This
+conclusion depends on the open uniform return assumption.
+
+For any fixed \(p\) one can instead apply C455 once at relative
+accuracy \(1/8\) on \(c=\lceil4/b\rceil\le5/b\) full copies.
+The common product trial and the full operator lower comparison
+give
+\[
+  \YES:\quad (9/8)c\,3\epsilon\le135/(8192 n^p)<1/16,
+  \qquad
+  \NO:\quad (7/8)(1-e^{-cb/2})>1/2 .
+\]
+The number of tuples is polynomial at this accuracy, but the
+support bound is \(2048c\).  A factored product can still require
+a superpolynomial dense table.  This comparison leaves the
+fixed-arity return unresolved.
+

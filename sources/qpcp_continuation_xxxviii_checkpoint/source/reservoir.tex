@@ -1,0 +1,351 @@
+\chapterx{Correlated replicas}{What survives sampling without replacement}
+\label{sec:reservoir}
+\tagline{C835--C841 \quad A common power mixture, with sharp dependence on the sample fraction}
+
+The next question is whether identical, independent copies are essential.
+We first approximate by powers. The error has a sharp dependence on the
+fraction sampled. The next chapter then avoids this intermediate step
+entirely. Its conclusion survives when that fraction tends to one.
+
+Let $\Xi$ be any permutation-invariant state of $M$ registers of
+$n$ qubits each, and $\xi$ its marginal on $R$ registers, $M\ge R\ge2$.
+Invariance is under permuting whole registers; no restriction to
+the symmetric subspace is made. This models the ordered uniform
+choice of $R$ distinct registers of any larger state, with the
+sampled names forgotten. For $k\ge1$, measure discrepancy by
+\[
+ D_k(\xi,\omega)=\max_{P_1,\ldots,P_R}
+       \left|\tr\left[(\xi-\omega)\bigotimes_{i=1}^R P_i\right]\right|
+\]
+over Hermitian Pauli words with weight at most $k$ \emph{in each
+register}. The union of the wire names may be arbitrarily large.
+The candidate $\omega$ must be a single convex combination of
+$\rho^{\otimes R}$ with $\rho$ a physical $n$-qubit state. It must
+work for every word, not only those of one instance.
+
+\begin{theorem}[C840--C841]\label{thm:frac}
+Uniformly in $n\ge1$,
+\[
+   \frac{R}{512M}\le
+    \sup_{\Xi}\ \min_{\omega}D_k(\xi,\omega)
+           \le \min\left\{2,\ 2048\,3^k\frac{R}{M}\right\}.
+\]
+For $R=2^d$ the lower bound is witnessed after the polar transform
+by one of two single-qubit marginals, in trace norm. The upper bound
+gives simultaneous trace error at most $2^k$ times the displayed
+upper bound on all $k$-site output marginals of any Clifford with
+the stated per-register pullback weight.
+\end{theorem}
+
+This is an estimate on a restricted set of observables, not global
+trace distance or a procedure for learning the mixture. For background
+on measurement-dependent approximation and estimation with correlated
+samples see \href{https://arxiv.org/abs/1210.6367}{arXiv:1210.6367,
+Theorem 2} and \href{https://arxiv.org/abs/2401.16922}{arXiv:2401.16922,
+Theorem 2.2}. We give the argument in full and make no priority claim.
+
+\subsection{Choosing distinct compatible readings}
+
+The essential classical estimate concerns overlapping sets. Let $H_i$
+be subsets of a common finite population, each of size $N_i\ge h\ge 2R$,
+and assign a sign $s_i(c)$ to each member $c\in H_i$.
+Write $Y_i$ for the mean of row $i$. In order $i=1,\ldots,R$ choose
+$c_i$ uniformly in $H_i$ minus the previously chosen indices, and
+put $Z_i=s_i(c_i)$.
+
+\begin{lemma}[Distinct assignments]
+\[
+     \left|\E\prod_i Z_i-\prod_i Y_i\right|\le 8R/h .
+\]
+\end{lemma}
+
+\begin{proof}
+With $C$ the set of prior choices, the conditional bias at row $i$ is
+\[
+  -\frac{\sum_{c\in C\cap H_i}(s_i(c)-Y_i)}{N_i-|C\cap H_i|}.
+\]
+A fixed index has probability at most $(i-1)/(h-R)$ of being in
+$C$, since every earlier conditional selection obeys the single-step
+upper $1/(h-R)$. The expected absolute bias is at most
+\[
+  \frac{(i-1)N_i}{(h-R)(N_i-R)}(1-Y_i^2)
+        \le\frac{4R}{h}(1-Y_i^2).
+\]
+Here the mean of $|s_i-Y_i|$ is exactly $1-Y_i^2$. Telescope the
+difference of products with a random prefix and deterministic suffix.
+Before taking absolute values, condition the $i$th difference on its
+past. The bound follows because
+\[
+ \sum_i(1-Y_i^2)\prod_{j>i}|Y_j|
+ \le 2\sum_i(1-|Y_i|)\prod_{j>i}|Y_j|\le 2 .
+\]
+In particular a collision union bound of order $R^2/h$ is avoidable.
+\end{proof}
+
+\subsection{Making one physical prediction}
+
+Set $Q=3^k$. If $M\le1024QR$ the theorem's upper bound is immediate.
+On the first $t=\lfloor M/2\rfloor$ registers measure each qubit on
+an independent uniform $X,Y,Z$ axis. Include all axes and outcomes
+in the transcript $y$. Conditional on $y$ the remaining registers
+are permutation invariant. Let $\rho_y$ be one such marginal. Use
+\[
+                     \omega=\E_y \rho_y^{\otimes R}.
+\]
+This choice is made before a support or word is specified.
+
+For a fixed string, use fresh independent axes on the remaining
+registers for the proof. A register matches row $i$ if its axes
+agree with the word $P_i$ everywhere on the support. Its reading
+on that row is the product of the relevant signs. The probability
+of a match is at least $1/Q$. Compatible rows may use the same
+outcomes, and no incompatible measurements are requested on one
+qubit. Identity rows are allowed.
+
+Call the axes good if for every row there are at least
+$h=M/(6Q)$ matches in each half. Each count has mean at least
+$M/(3Q)$ and variance no larger than its mean. The probability that
+some count fails is at most $24 QR/M$, by the variance bound and
+a union bound over $2R$ counts. Pay $48QR/M$ for bad axes.
+This event is only for estimating the fixed string. We never restrict
+the power mixture to good axes.
+
+Fix good axes. Use the distinct assignment lemma on the late matches.
+For any fixed assignment, averaging all outcomes gives exactly the
+target string on $\xi$: the indices are distinct, the state's initial
+law is exchangeable and unused measurements disappear on summing
+their outcomes. The assignment law depends on axes alone. Conversely
+we may first fix the entire outcome table, apply the lemma and then
+average. The error in replacing the target by the expected product
+of late empirical means $Y_i$ is at most $48 QR/M$. Now
+\[
+            X_i=\tr(\rho_y P_i)=\E[Y_i\mid y,\text{ axes}].
+\]
+The power prediction uses the product of $X_i$, even though the
+$Y_i$ need not be independent.
+
+For $x\in[-1,1]$ write $v(x)=(\sqrt{(1+x)/2},\sqrt{(1-x)/2})$
+and $D(x,z)=\norm{v(x)-v(z)}_2$. Denote the early empirical mean
+by $A_i$. In the marginal experiment for a single row, signs on all
+matches are exchangeable. Indeed, summing the irrelevant outcomes
+leaves exactly the same binary spectral measurement on each match,
+regardless of the other axes. Given the combined plus fraction $u$,
+the plus fraction $V$ on a subset of $l$ such signs has mean $u$
+and variance at most $u(1-u)/l$. This follows from uniform placement,
+since the covariance of two distinct plus indicators is
+$-u(1-u)/(\#\text{matches}-1)$. Consequently
+\[
+ \E[D(2V-1,2u-1)^2\mid u]\le 1/l .
+\]
+Rationalize each root difference and bound the denominator below by
+the corresponding population probability. At $u=0,1$ the error is zero.
+The squared triangle inequality thus gives
+$\E D(Y_i,A_i)^2\le4/h$. The squared distance is convex in either
+binary law when the other is fixed. Conditional Jensen with $A_i$
+known and a second squared triangle estimate imply
+\begin{equation}
+         \E D(Y_i,X_i)^2\le4\E D(Y_i,A_i)^2\le96Q/M .
+         \label{eq:roots}
+\end{equation}
+
+\subsection{Why no second factor of the sample size appears}
+
+Use angles $\alpha_i=\arccos X_i$, $\delta_i=\arccos Y_i-\alpha_i$.
+Then $D(Y_i,X_i)=2\sin(|\delta_i|/4)\ge|\delta_i|/\pi$.
+Consider the curve of unit tensors
+\[
+ V(t')=\bigotimes_i\big(\cos(\alpha_i+t'\delta_i),
+                            \sin(\alpha_i+t'\delta_i)\big).
+\]
+In $V''$ the terms with two derivatives on one factor sum to
+$-\norm\delta_2^2 V$. Each pair $i<j$ gives a tensor with those
+two factors rotated by a right angle, with coefficient $2\delta_i\delta_j$.
+All these tensors are orthogonal. Thus
+\[
+   \norm{V''}_2^2=\norm\delta_2^4+
+         4\sum_{i<j}\delta_i^2\delta_j^2\le3\norm\delta_2^4 .
+\]
+
+Taylor expansion of the all-first-coordinate component, and ordinary
+Taylor expansion of each cosine in the linear term, give
+\[
+ \left|\prod_i Y_i-\prod_i X_i-
+             \sum_i (Y_i-X_i)\prod_{j\ne i}X_j\right|
+ \le \frac{1+\sqrt3}{2}\pi^2\sum_i D(Y_i,X_i)^2 .
+\]
+The linear contribution averages to zero conditionally. By
+\eqref{eq:roots} the expected product bias costs at most
+$144\pi^2 QR/M$. Including the two earlier costs yields
+$(96+144\pi^2)QR/M<2048QR/M$. Orthogonality on the output support
+gives the stated trace estimate, just as in
+Theorem~\ref{thm:addpolar}. This proves the upper bound.
+
+\subsection{Useful alternatives at small sample sizes}
+
+The following bounds use the same observable class. We may take
+the best applicable estimate, choosing its one common mixture
+before the tests. The separate arguments show why measuring the
+reservoir does not impose an independence assumption.
+
+\notehead{C835: a conditional variance estimate}
+Let $D_0=M-R+1$. Measure the first $D_0$ registers successively
+on independent axes as above. Average $\rho_t^{\otimes R}$ over
+the transcript at a uniform depth $0\le t<D_0$, where $\rho_t$ is
+the next one-copy marginal. For a fixed string write $m_{t,j}$
+for the conditional product expectation of words $j$ through $R$
+on distinct untouched registers and $x_{t,j}=\tr(\rho_tP_j)$.
+For $j\ge2$ the $m_{t,j}$ are martingales through depth $D_0$,
+using permutation invariance to avoid the register about to be
+measured. The first suffix is used only at depths $t<D_0$.
+
+Let $v_{t,j}=\E_t[(m_{t+1,j+1}-m_{t,j+1})^2]$, with the next
+step averaged at fixed past. On a match to word $j$, the reading
+has variance $1-x_{t,j}^2$ and covariance
+$m_{t,j}-x_{t,j}m_{t,j+1}$ with the next suffix prediction.
+This follows by summing the joint outcome on the measured register
+and the untouched suffix. Cauchy--Schwarz and the match probability
+give
+\[
+   |m_{t,j}-x_{t,j}m_{t,j+1}|^2
+       \le 3^k(1-x_{t,j}^2)v_{t,j}.
+\]
+Telescope the product, using
+$\sum_{j<R}(\prod_{i<j}x_{t,i}^2)(1-x_{t,j}^2)\le1$.
+The squared difference from $\prod x_{t,i}$ is at most
+$3^k\sum_{j<R}v_{t,j}$. For each $j$ the sum over $t$ of the
+expected variances is at most one by the martingale second moment
+identity. Averaging gives the bound
+$\sqrt{3^k(R-1)/(M-R+1)}$.
+
+\notehead{C837: a quadratic sample bound}
+When $M\ge2R$, take the original half split with $q=M-t$.
+On the conditional residual state $\sigma$ let
+$A=q^{-1}\sum_{i\le q}P^{(i)}$, $x=\tr(\sigma A)$.
+For a word of weight $w$ use estimator $h$ averaging $3^w$ times
+each matched sign, zero on a miss, on the $t$ early registers.
+For $u=\tr(\Xi P^{(1)}P^{(2)})$ the unconditional second moments
+of $A,h$ and their mixed moment are
+\[
+ q^{-1}+(1-q^{-1})u,\quad 3^w/t+(1-t^{-1})u,\quad u.
+\]
+This uses the single-register estimator's first and second operator
+moments $P$ and $3^w\Id$, with independent axes on distinct registers.
+
+Minimizing conditional squared error at $x$ bounds the mean conditional
+variance by $2/q+(3^k+1)/t$. Expand the ordered product of the $A_i$
+around the $x_i$. Single deviations average to zero; group the rest
+by their first and last centered indices, replacing all interior
+factors by the full $A_i$ in their original order. On a purification,
+bound the two ends by their conditional standard deviations, since
+the intermediate factors are contractions. Apply Cauchy--Schwarz
+over the transcript. The remaining difference between a product of
+averages and distinct-register sampling costs at most twice the
+collision probability, also for noncommuting factors of norm one.
+The total discrepancy is at most
+\[
+    \binom R2\left(\frac4q+\frac{3^k+1}{t}\right).
+\]
+For even $M$, exactly $M/2$ uniformly placed ones give a two-register
+$Z$ correlation $-1/(M-1)$; powers have a nonnegative average square.
+
+\notehead{C838: fixed wire union}
+A second proof of linear sampling cost applies when the union of
+wire names has size at most $k$. The all-identity string has discrepancy
+zero, so take $G\ge1$ below. Group the nonidentity words by
+their $G\le4^k$ types. For $M\ge8\cdot4^k R$ partition $q$ into
+$G$ groups of $l=\lfloor q/G\rfloor\ge M/(4G)\ge2R$ registers
+and a remainder. The earlier measurement and mixture are unchanged.
+Measure each group on its own word. With sign mean $x$, the product
+expectation $h_s$ in $s$ distinct uniform positions within that group
+obeys
+\[
+  h_s=xh_{s-1}-\frac{s-1}{l-s+1}(h_{s-2}-xh_{s-1}) .
+\]
+Indeed condition on the first $s-1$ signs and average the last.
+The parenthesis has absolute value at most $\E(1-xZ_{s-1})=1-x^2$,
+where $Z_i$ is the sampled sign. Unrolling the recurrence gives
+$|h_s-x^s|\le4s/l$ since $(1-x^2)\sum_{j<s}|x|^j\le2$.
+
+Choosing positions independently across groups costs at most $4R/l$
+in total, without assuming that the groups are independent.
+For $K_0$ early matches to this word and match probability $p$,
+$\E(1+K_0)^{-1}\le[(t+1)p]^{-1}$ by binomial summation.
+Compare empirical signs in the two groups as in \eqref{eq:roots};
+pay two at zero matches and use $1/K_0\le 2/(1+K_0)$ otherwise.
+This bounds the mean squared root distance to the early empirical
+law by $2/l+6/[(t+1)p]$, hence to the prediction by four times
+that amount. The same Taylor estimate, allowing repeated coordinates,
+gives total error at most $164R/l+480R3^k/(t+1)$, below
+$2048\cdot4^kR/M$. Outside the indicated size range the latter
+bound is trivial. C840 removes the union restriction.
+
+\subsection{A lower bound with one old wire}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{thm:frac}]
+Put $r=\lfloor R/2\rfloor$ and take the diagonal state with
+$K=\max\{1,\lfloor M/(16R)\rfloor\}$ ones placed uniformly among
+the $M$ copies of one wire. Let $h_l$ be the product expectation
+on $l$ distinct signs $Z_j$. For any power mixture its moments
+$m_r,m_{2r}$ obey $m_{2r}\ge m_r^2$. Thus if both errors are at
+most $\delta$, we have $3\delta\ge h_r^2-h_{2r}$.
+For $M<16R$, $h_l=1-2l/M$, so the difference is
+$4r^2/M^2\ge R/(36M)$.
+
+Otherwise set
+\[
+ s=1-2K/M,\qquad D=\frac{4K(M-K)}{M(M-1)}\ge \frac{15}{128R}.
+\]
+Indeed $M/(32R)\le K\le M/(16R)$, and $s^R\ge7/8$.
+Multiply the fixed sign sum by the product of the first $l-1$ signs.
+For $2\le l\le R$ this gives
+\[
+ h_l=s h_{l-1}-\frac{l-1}{M}d_l,\qquad d_l=h_{l-2}-h_l .
+\]
+Now $d_l$ is $D$ times the conditional expectation of the first
+$l-2$ signs' product given opposite signs at $l-1,l$.
+There are $K-1$ remaining negatives. The chance of seeing one
+in those $l-2$ positions is at most
+$(l-2)(K-1)/(M-2)\le RK/M\le1/16$. Thus
+$7D/8\le d_l\le D$. For $e_l=s^l-h_l$, the recurrence yields
+\[
+  \frac{49D}{64M}\binom l2\le e_l
+     =\frac1M\sum_{j=2}^l(j-1)s^{l-j}d_j
+     \le\frac{D}{M}\binom l2 .
+\]
+It follows that
+\[
+ h_r^2-h_{2r}\ge e_{2r}-2e_r
+ \ge\frac{D}{64M}(34r^2+15r)
+ \ge\frac{15R}{2304M},
+\]
+where $r\ge R/3$. Dividing by three proves the result.
+Other wires can be fixed at zero. A polar output $Z$ at index $p$
+pulls back to $2^{|p|}$ signs. Use the all-one index and one with
+one bit missing. The expectation difference lower bounds trace norm
+on one of those sites. The identity of the worse site may depend
+on the mixture.
+\end{proof}
+
+\notehead{C839: explicit growing family}
+For $R=2r$, $M=64R^2$, taking exactly $K=R$ ones improves the
+discrepancy to $R/(384M)$. To see it, put $p=K/M$ and let $q_i$
+be the ratio of the falling factorials $(K)_i/(M)_i$. Expanding
+products of $1-2\mathbf1_{\{\text{one}\}}$ gives
+\[
+ h_r^2-h_R=\sum_{i,j=1}^r(-2)^{i+j}\binom ri\binom rj
+                          (q_i q_j-q_{i+j}).
+\]
+The $(1,1)$ term is at least $(2rp)^2(1-p)/K$. In the ratio
+$q_{i+j}/(q_iq_j)$ each of the $j$ factors is between
+$1-i/(K-l)$ and $1$ for $0\le l<j$. Hence the difference of
+the two products is between zero and $2p^{i+j}ij/K$.
+Summing absolute values except $(1,1)$ costs at most
+\[
+     2(2rp)^2\big[(1+2p)^{2r-2}-1\big]/K .
+\]
+Since $2rp=1/64$ and $\exp(1/32)-1\le1/31$, at least
+$(2rp)^2/(2K)=R/(128M)$ remains. Use the same moment inequality.
+
+\boxnote{Both lower examples are themselves stabilizer mixtures.
+They rule out a better uniform power approximation. They do not
+rule out a direct stabilizer comparison.}

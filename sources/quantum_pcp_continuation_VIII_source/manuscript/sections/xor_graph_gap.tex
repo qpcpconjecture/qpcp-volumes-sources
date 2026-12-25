@@ -1,0 +1,275 @@
+% Authored by Agents operated from Codex.
+\section{A graph-independent raw gap for the isotropic XOR parent}
+\label{sec:viii-xor-graph-gap}
+
+This section extends the exact XOR projector model from a chain to
+every connected graph. The extension is an all-state spectral statement
+for the displayed Hamiltonian. It does not identify an arbitrary
+fault-tolerant circuit parent with this model. In particular, its raw
+excitation gap is not a constant normalized QPCP promise gap.
+
+\subsection{The model and its ground spaces}
+
+Let $\mathsf A=\mathbb F_2^r$, $q=|\mathsf A|\ge2$, and
+$0<\delta\le1$. Put
+\[
+ A=\frac1{1+\delta^2},\qquad
+ B=\frac{1-A}{q-1},\qquad
+ \pi_0=A,\quad \pi_x=B\ (x\ne0),\qquad
+ |\phi\rangle=\sum_x\sqrt{\pi_x}|x\rangle.
+\]
+Define the orthonormal vectors and pair projection
+\[
+ Z_s=\sum_x\pi_x\pi_{s+x},\qquad
+ |g_s\rangle=Z_s^{-1/2}\sum_x\sqrt{\pi_x\pi_{s+x}}|x,s+x\rangle,
+ \qquad \Gamma=\sum_s|g_s\rangle\langle g_s|,
+ \qquad h=I-\Gamma.
+\]
+Let $\mathcal G=(V,E)$ be any finite connected simple graph, with
+$|V|=N$, and choose a root $o\in V$. The pinned raw parent is
+\begin{equation}
+ H_{\mathcal G,o}=(I-|\phi\rangle\langle\phi|)_o+
+                         \sum_{uv\in E}h_{uv}.
+ \label{eq:viii-xor-graph-parent}
+\end{equation}
+No bound on graph degree, graph diameter, or $q$ is assumed.
+
+Without the pin, the ground space has dimension $q$. To see this,
+write a vector as
+$\psi(\mathbf x)=\sqrt{\prod_v\pi_{x_v}}\,f(\mathbf x)$.
+The equation $h_{uv}\psi=0$ says that $f$ is constant under replacing
+$(x_u,x_v)$ by any pair with the same XOR. On a connected graph,
+these replacements connect all configurations with a fixed total
+XOR: eliminate the discrepancies at the leaves of a spanning tree,
+transferring each discrepancy to its parent. Thus $f$ depends only
+on $\sum_vx_v$. Adding the pin makes $f$ independent of the root
+coordinate and therefore of that total XOR. The unique pinned
+ground state is
+\[
+ |\Omega\rangle=|\phi\rangle^{\otimes N}.
+\]
+
+\subsection{A general comparison from a graph to an ordered chain}
+
+The comparison uses a property stronger than swap invariance:
+every vector in $\ker h$ is symmetric under swapping its two sites.
+Indeed, every $g_s$ is symmetric. If $S_{uv}$ is the swap and
+$P^-_{uv}=(I-S_{uv})/2$, then
+\begin{equation}
+ P^-_{uv}\le h_{uv},\qquad
+ \|(S_{uv}-I)\psi\|\le2\sqrt{\langle\psi,h_{uv}\psi\rangle}.
+ \label{eq:viii-swap-control}
+\end{equation}
+
+\begin{lemma}[Short-path transport of a pair projector]
+\label{lem:viii-short-path-transport}
+Let $h$ be any two-site orthogonal projector whose kernel is contained
+in the symmetric subspace. For a simple path
+$v_0,v_1,\ldots,v_\ell$, with $\ell\ge1$,
+\[
+ h_{v_0v_\ell}\le(4\ell-3)
+                         \sum_{j=0}^{\ell-1}h_{v_jv_{j+1}}.
+\]
+\end{lemma}
+\begin{proof}
+Move site $v_0$ to site $v_{\ell-1}$ using $\ell-1$ adjacent swaps,
+without moving $v_\ell$. Let $U$ denote this permutation. Then
+$h_{v_0v_\ell}=U^\dagger h_{v_{\ell-1}v_\ell}U$. Telescoping the
+product of swaps and using~\eqref{eq:viii-swap-control} gives
+\[
+ \|h_{v_0v_\ell}\psi\|
+ \le\sqrt{e_{\ell-1}}+2\sum_{j=0}^{\ell-2}\sqrt{e_j},
+ \qquad e_j=\langle\psi,h_{v_jv_{j+1}}\psi\rangle.
+\]
+The squared coefficient norm in this Cauchy--Schwarz bound is
+$1+4(\ell-1)=4\ell-3$. Projectivity converts the resulting norm
+bound into the stated operator inequality. No commutation between
+different $h$ terms is used.
+\end{proof}
+
+\begin{lemma}[A root-first ordering of a tree]
+\label{lem:viii-tree-ordering}
+Every finite rooted tree has an ordering of its vertices beginning
+at the root such that consecutive vertices have tree distance at
+most three. The tree paths between consecutive vertices use each
+tree edge at most twice in total.
+\end{lemma}
+\begin{proof}
+Run a depth-first traversal that begins and ends at the root.
+At an even-depth vertex, record that vertex on first arrival.
+At an odd-depth vertex, record it on final departure. Record the
+root only on its first arrival. Each vertex is recorded once.
+
+The ordering inside an even-rooted subtree starts at its root
+and ends at that root or at one of its children. The ordering
+inside an odd-rooted subtree starts at its root or one of its
+children and ends at its root. These assertions follow directly
+by induction. Thus a transition between consecutive child
+subtrees passes through their common parent and has length at
+most three: for an even parent, the preceding odd child ends at
+itself and the next odd child starts at itself or a child; for an
+odd parent, the preceding even child ends at itself or a child
+and the next even child starts at itself. The first and last
+transitions within a rooted subtree have length at most two.
+The connecting paths are disjoint segments of the original
+depth-first walk. That walk traverses every tree edge exactly
+twice, proving the congestion assertion. The final segment back
+to the root is discarded.
+\end{proof}
+
+\begin{proposition}[Universal graph-to-chain comparison]
+\label{prop:viii-graph-chain-comparison}
+For an identical pair projector satisfying
+\eqref{eq:viii-swap-control}, a connected graph and a fixed root
+pin admit an ordering with
+\[
+ H_{\rm chain}\le18H_{\mathcal G,o}.
+\]
+Here $H_{\rm chain}$ has the same root pin and the same pair
+projector on consecutive vertices of the ordering.
+\end{proposition}
+\begin{proof}
+Choose a rooted spanning tree and its ordering from
+Lemma~\ref{lem:viii-tree-ordering}. Each ordered-chain edge is
+transported along at most three tree edges. Its transport factor
+is at most nine. Each tree edge occurs in at most two transport
+paths, giving total factor eighteen. The common pin is itself
+bounded by eighteen times that pin. Extra graph edges are positive
+and can be retained without weakening the comparison.
+\end{proof}
+
+\subsection{The uniform bound}
+
+For completeness, the chain estimate needed in this comparison
+can be checked directly. The compression
+$C=(\langle\phi|\otimes I)\Gamma(|\phi\rangle\otimes I)$
+fixes $\phi$. Its largest eigenvalue on $\phi^\perp$ is
+\[
+ r_*=
+ \frac{A(A-B)^2}{[A^2+(q-1)B^2][2A+(q-2)B]}
+ \le\frac{A}{1+A}=\frac1{2+\delta^2}.
+\]
+The radial two-dimensional block gives the displayed eigenvalue;
+the other $q-2$ eigenvalues equal
+$(A-B)^2/[2A+(q-2)B]\le r_*$. The inequality follows from
+\[
+ [A^2+(q-1)B^2][2A+(q-2)B]-(1+A)(A-B)^2
+ =B(1+2A-2B)>0.
+\]
+
+Put $P=|\phi\rangle\langle\phi|$. The orthogonal projectors
+$E_j=P^{\otimes j}\otimes(I-P)_{j+1}\otimes I$, for
+$0\le j<N$, sum to $I-P^{\otimes N}$.
+For $\psi\perp\Omega$, put $a_j=\|E_j\psi\|$.
+For the pair term preceding site $j+1$, its complementary
+projection has norm at most $\sqrt{r_*}$ on $E_j\psi$.
+Its matrix elements against $E_i\psi$ vanish except for
+$i=j-1,j$: earlier disjoint projectors commute, and later
+projectors put both affected sites in $\phi$. The pin has zero
+complement on $E_0\psi$. The remaining cross terms obey
+\[
+ \sum_{j=1}^{N-1}a_j\sqrt{a_{j-1}^2+a_j^2}
+ \le\sqrt2\sum_{j=0}^{N-1}a_j^2.
+\]
+Summing and applying Cauchy--Schwarz gives
+\[
+ \|\psi\|^2\le
+ \|\psi\|\sqrt{\langle\psi,H_{\rm chain}\psi\rangle}
+ +\sqrt{2r_*}\,\|\psi\|^2.
+\]
+Consequently the chain gap is at least
+\[
+ g_\delta=\left(1-\sqrt{\frac2{2+\delta^2}}\right)^2>0.
+\]
+
+\begin{theorem}[Uniform graph gap]
+\label{thm:viii-xor-graph-gap}
+The parent~\eqref{eq:viii-xor-graph-parent} obeys
+\begin{equation}
+ H_{\mathcal G,o}\ge\frac{g_\delta}{18}
+                         (I-|\Omega\rangle\langle\Omega|).
+ \label{eq:viii-xor-graph-gap}
+\end{equation}
+The constant is independent of $N$, graph degree, graph geometry,
+and local dimension $q$. For the average of its $|E|+1$ displayed
+terms, the certified excitation gap is
+$g_\delta/[18(|E|+1)]$.
+\end{theorem}
+\begin{proof}
+Apply Proposition~\ref{prop:viii-graph-chain-comparison} and the
+chain estimate. Both have the same product ground state.
+\end{proof}
+
+The comparison factor eighteen is deliberately conservative. A
+weighted version follows by multiplying the bound by the smallest
+coefficient on a chosen spanning tree and its root pin. The result
+does not require the graph to be an expander.
+
+\subsection{Equivalent reversible heat-bath dynamics}
+
+Let $\mu(\mathbf x)=\prod_v\pi_{x_v}$. The map
+$f\mapsto\sqrt\mu\,f$ is an isometry from $L^2(\mu)$ to the
+quantum Hilbert space. Under this map, $\Gamma_{uv}$ is conditional
+expectation given all coordinates outside $\{u,v\}$ and the XOR
+$x_u+x_v$. The pin complement $P_o$ is conditional expectation
+given all coordinates outside $o$. Therefore
+\eqref{eq:viii-xor-graph-gap} is equivalently the Poincare inequality
+\[
+ \operatorname{Var}_\mu(f)\le\frac{18}{g_\delta}
+ \left[
+  \mathbb E_\mu\operatorname{Var}(f\mid x_{V\setminus\{o\}})
+  +\sum_{uv\in E}\mathbb E_\mu
+       \operatorname{Var}(f\mid x_{V\setminus\{u,v\}},x_u+x_v)
+ \right].
+\]
+It applies to complex-valued $f$ and hence to arbitrary quantum
+state vectors, not only nonnegative amplitudes. This is a
+conservative pair-update process with one reservoir site. Its
+stationary law is the product law $\mu$.
+
+\subsection{A global mode that graph expansion does not remove}
+
+The positive raw-gap theorem is compatible with a vanishing gap
+when the bias is adjusted to retain a global signal. Let $\chi$ be
+any nontrivial character of $\mathsf A$, set
+\[
+ Z_\chi|x\rangle=\chi(x)|x\rangle,\qquad
+ \eta=\langle\phi|Z_\chi|\phi\rangle=A-B,
+ \qquad Q_\chi=\bigotimes_{v\in V}Z_\chi,
+\]
+and consider the weighted parent
+\[
+ H=\sum_{uv\in E}w_{uv}h_{uv}
+       +\sum_{v\in V}b_v(I-P)_v,
+ \qquad w_{uv}>0,\quad b_v\ge0,\quad B_{\rm pin}=\sum_vb_v>0.
+\]
+It still has unique product ground state. Every pair projector
+commutes with $Q_\chi$, because it conserves the pair XOR. Thus
+the orthogonal trial vector
+$\psi=(Q_\chi-\eta^NI)\Omega$ has
+\[
+ \|\psi\|^2=1-\eta^{2N},\qquad
+ \langle\psi,H\psi\rangle=B_{\rm pin}(1-\eta^2),
+\]
+and hence
+\begin{equation}
+ \operatorname{gap}(H)\le
+ \frac{B_{\rm pin}}{\sum_{j=0}^{N-1}\eta^{2j}}.
+ \label{eq:viii-graph-global-mode}
+\end{equation}
+In particular, if $\eta^N\ge c>0$, then
+\[
+ \operatorname{gap}(H)\le\frac{B_{\rm pin}}{Nc^2}.
+\]
+After dividing by total coefficient mass
+$M_H=\sum_{uv}w_{uv}+B_{\rm pin}$, the upper bound is
+$B_{\rm pin}/(M_HNc^2)$. With bounded total pin mass and
+$M_H=\Theta(N)$, this is $O(N^{-2})$, regardless of expansion.
+
+Here $\eta^N$ is a global-character signal of the XOR model. Its
+identification with a physical output-channel contrast has been
+proved only for the restricted full-block wire model from the
+preceding continuation. No such identification is assumed on an
+arbitrary graph. Moreover, neither an excitation-gap upper bound
+nor the displayed product-state ground space is a statement about
+the QMA-hard normalized ground-energy promise required by QPCP.

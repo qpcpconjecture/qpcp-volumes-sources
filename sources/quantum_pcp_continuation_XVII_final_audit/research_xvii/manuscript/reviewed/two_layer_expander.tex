@@ -1,0 +1,267 @@
+\section{Independent proof of the two-layer expander estimate}
+\label{xvii-review-linear-section}
+The following result concerns a supplied Hamiltonian with two commuting
+layers. It is independent of computational-hardness assumptions. It
+provides a larger certified amplification budget for this class, but
+does not provide a locality reset. No claim of novelty relative to all
+prior literature is made.
+
+\begin{theorem}[Two-layer deterministic amplification]
+\label{xvii-review-linear-theorem}
+Let
+\[
+ H=\frac{H_0+H_1}{2},\qquad
+ H_\chi=\frac1{m_\chi}\sum_{i=1}^{m_\chi}h_i^\chi,
+ \qquad 0\le h_i^\chi\le I,
+\]
+where the terms in each layer commute. Suppose each term is $k$-local.
+On the labels of each layer, choose an undirected $d$-regular graph
+whose transition matrix is symmetric and has absolute nontrivial
+spectral norm at most $\mu<1$. Walks start from the uniform distribution.
+For an integer $t\ge1$, define
+\[
+ A_\chi=\mathbb E_f\bigotimes_{j=1}^t(I-h_{f(j)}^\chi),\qquad
+ H_{\mathrm{walk}}=I-\frac{A_0+A_1}{2}.
+\]
+Set $c=(1-\mu^2)/2$ and $a=1-e^{-c}$. If
+$\lambda_{\min}(H)\ge b\ge0$, then
+\begin{equation}
+ \lambda_{\min}(H_{\mathrm{walk}})
+ \ge\frac{1-(1-ab)^t}{2}
+ \ge\min\left\{\frac14,\frac{at}{4}b\right\}.
+ \label{xvii-review-linear-soundness}
+\end{equation}
+If $\lambda_{\min}(H)\le a_0$, then
+\begin{equation}
+ \lambda_{\min}(H_{\mathrm{walk}})\le t a_0.
+ \label{xvii-review-linear-completeness}
+\end{equation}
+The output acts on $tn$ sites, has term locality at most $tk$, and
+retains two commuting layers of positive contractions. If the input
+terms are projectors, so are the output terms. With $t$-vertex
+edge-labelled walks, the number of listed terms before small-layer
+padding is $(m_0+m_1)d^{t-1}$.
+\end{theorem}
+
+\begin{proof}
+Let $M$ denote either transition matrix and let $u$ be its normalized
+uniform stationary vector. Its absolute spectral bound implies
+\[
+ M^2\le\mu^2I+(1-\mu^2)uu^\dagger.
+\]
+For a diagonal contraction $D=\diag(1-x_i)$, where
+$0\le x_i\le1$ and $e=m^{-1}\sum_i x_i$, congruence by $D$ gives
+\begin{align*}
+ \|DM\|^2
+ &=\|DM^2D\|\\
+ &\le\mu^2\|D^2\|+(1-\mu^2)\|Du\|^2\\
+ &\le\mu^2+(1-\mu^2)(1-e)
+ =1-(1-\mu^2)e.
+\end{align*}
+The penultimate inequality uses $(1-x_i)^2\le1-x_i$.
+For time-dependent masks $D_j$ with corresponding means $e_j$, the
+weighted walk acceptance is
+\[
+ u^\dagger D_1MD_2M\cdots MD_tu
+ =u^\dagger\left(\prod_{j=1}^tD_jM\right)u,
+\]
+where the final $M$ is inserted using $Mu=u$. This number is
+nonnegative and at most
+\begin{equation}
+ \prod_{j=1}^t\sqrt{1-(1-\mu^2)e_j}
+ \le\exp\left(-c\sum_{j=1}^t e_j\right).
+ \label{xvii-review-linear-mask}
+\end{equation}
+
+Within one layer, simultaneously diagonalize all its terms. On a
+product of common eigenvectors across the $t$ copies, $e_j$ is exactly
+the eigenvalue of $H_\chi$ on copy $j$. Thus the pointwise bound
+\eqref{xvii-review-linear-mask} proves the operator inequality
+\begin{equation}
+ A_\chi\le F_\chi^{\otimes t},\qquad
+ F_\chi=e^{-cH_\chi}.
+ \label{xvii-review-linear-layer}
+\end{equation}
+No common eigenbasis between the two different layers is assumed.
+
+The convex chord bound $e^{-cx}\le1-(1-e^{-c})x$ for $x\in[0,1]$
+gives
+\[
+ F_0+F_1\le2I-a(H_0+H_1)\le2(1-ab)I.
+\]
+Put $v=ab$. Since $0\le F_0,F_1\le I$,
+\begin{align*}
+ F_1^{1/2}F_0F_1^{1/2}
+ &\le2(1-v)F_1-F_1^2\\
+ &=(1-v)^2I-(F_1-(1-v)I)^2
+ \le(1-v)^2I.
+\end{align*}
+Consequently $\|F_0^{1/2}F_1^{1/2}\|\le1-v$.
+Consider the row operator
+$R=[(F_0^{1/2})^{\otimes t},(F_1^{1/2})^{\otimes t}]$.
+Its block Gram matrix is
+\[
+ R^\dagger R=
+ \begin{pmatrix}
+ F_0^{\otimes t}&(F_0^{1/2}F_1^{1/2})^{\otimes t}\\
+ (F_1^{1/2}F_0^{1/2})^{\otimes t}&F_1^{\otimes t}
+ \end{pmatrix}.
+\]
+The diagonal blocks are contractions. The off-diagonal block has norm
+at most $(1-v)^t$. It follows that
+\[
+ \|F_0^{\otimes t}+F_1^{\otimes t}\|
+ =\|RR^\dagger\|=\|R^\dagger R\|
+ \le1+(1-v)^t.
+\]
+Combine this with \eqref{xvii-review-linear-layer} to obtain the first
+inequality in \eqref{xvii-review-linear-soundness}. The second follows
+from $1-(1-x)^t\ge1-e^{-tx}$ and
+$1-e^{-z}\ge\min\{1/2,z/2\}$ for $z\ge0$.
+
+For completeness, every clause obeys the operator union bound
+\[
+ I-\bigotimes_{j=1}^t(I-h_{f(j)}^\chi)
+ \le\sum_{j=1}^t h_{f(j)}^\chi{}_{\mathrm{reg}[j]}.
+\]
+Averaging, using the uniform walk marginal at every position, gives
+$H_{\mathrm{walk}}\le\sum_j H_{\mathrm{reg}[j]}$.
+A tensor power of a source ground state proves
+\eqref{xvii-review-linear-completeness}. Each displayed clause is a
+positive contraction; it is a projector when all its tensor factors are
+projectors. Commutation within each layer and the resource counts follow
+directly from the construction.
+\end{proof}
+
+\subsection{Exact rational weights without denominator replication}
+\label{xvii-review-linear-alias}
+\begin{lemma}[Within-layer alias flattening]
+\label{xvii-review-linear-alias-lemma}
+Let $\sum_{i=1}^M p_i h_i$ be a convex combination with explicitly
+given rational weights and positive $k$-local contractions. For every
+integer $N\ge M$, it can be written exactly as
+$N^{-1}\sum_{j=1}^N g_j$, where each $g_j$ is a convex combination of
+at most two original terms and hence is at most $2k$-local. If the
+original terms commute, the $g_j$ commute. The construction has
+polynomial bit complexity.
+\end{lemma}
+\begin{proof}
+Pad to $N$ labels with zero-probability zero operators and set
+$q_i=Np_i$. If an unfinished index has $q_i=1$, assign its bin directly.
+Otherwise choose an unfinished low index $\ell$ with $q_\ell<1$ and
+a high index $h$ with $q_h>1$. Assign
+$g_\ell=q_\ell h_\ell+(1-q_\ell)h_h$, finish bin $\ell$, and
+subtract $1-q_\ell$ from $q_h$. The total unfinished mass always
+equals the number of unfinished bins, so the process continues until
+all bins are assigned. It preserves the total coefficient of each
+original operator and gives the asserted exact identity.
+
+A product of the input denominators is a common denominator with bit
+length at most their total bit length. All residual masses can be
+represented over that denominator with only $O(\log N)$ additional
+numerator bits. There are $O(N)$ arithmetic steps and comparisons.
+Each output local matrix is formed from two input matrices and a rational
+coefficient, so its description also has polynomial bit length.
+\end{proof}
+
+For two layers, choose the same $N=\max(M_0,M_1)$ and flatten each
+layer separately. There are then $2N$ uniformly weighted terms with
+equal layer masses. No operators from different layers are combined.
+This changes locality by at most a factor two and total term count by
+at most a factor two. It does \emph{not} preserve raw degree: one heavy
+original term can appear as the alias in linearly many bins. Any
+degree-sensitive reset must charge this possible increase.
+
+\subsection{Why the absolute spectral hypothesis matters}
+\label{xvii-review-linear-periodic}
+For the two-vertex periodic walk
+$M=\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right)$,
+alternate the good masks
+\[
+\diag(1,0),\quad\diag(0,1),\quad\diag(1,0),\quad\diag(0,1).
+\]
+Each bad fraction is $1/2$, and a uniform-start walk survives with
+probability $1/2$. Falsely assigning $\mu=0$ would make
+\eqref{xvii-review-linear-mask} predict $e^{-1}<1/2$.
+The actual absolute nontrivial eigenvalue is one, so this graph does
+not satisfy the theorem's expansion premise. This finite negative
+control detects the loss of that premise; it does not challenge the
+stated theorem.
+
+\subsection{Source audit and ordinary-QMA completeness}
+\label{xvii-review-linear-source}
+The two-layer hypothesis means that each term is wholly diagonal in
+one of two global bases. It does not mean an arbitrary mixed $XZ$
+Pauli term. Sun--Vidick explicitly defines this pure-basis class and
+states an ordinary-QMA hardness result with negligible positive
+completeness \cite[Definitions 5.1--5.3 and Theorem 5.4]{xvii-sv}.
+The cited Ma--Natarajan construction explicitly supplies six-local
+projectors of this form \cite[Theorem 1.1 and Lemma 4.4]{xvii-mn}.
+The six-local numeral is sufficient here; the differing five-local
+numeral in the retrieved Sun--Vidick version is not needed.
+
+For clarity, the positive-completeness adaptation can be checked
+directly. Start with an ordinary-QMA verifier and reduce its errors to
+negligible values \cite{xvii-mw}. Compile its gates to the strictly
+universal set consisting of Hadamard and controlled phase-$i$ gates
+with negligible total operator-norm error. The real simulation in
+\cite[Definition 1 and Theorem 2]{xvii-aharonov} replaces the latter
+gate exactly by a constant-size Hadamard--Toffoli circuit using one
+additional real/imaginary qubit.
+
+That extra qubit may be included in the witness register. To check
+soundness for arbitrary witnesses, let $A$ be the original verifier's
+acceptance operator on its witness. The realified verifier has the
+acceptance matrix
+\[
+ \mathcal R(A)=
+ \begin{pmatrix}\operatorname{Re}A&-\operatorname{Im}A\\
+                 \operatorname{Im}A& \operatorname{Re}A\end{pmatrix}.
+\]
+This real symmetric matrix has the eigenvalues of $A$, each repeated
+twice. Therefore its maximum acceptance probability is unchanged,
+including over arbitrary complex states in the enlarged witness space.
+A realification of an accepting original witness supplies completeness.
+The preceding negligible compilation error changes these probabilities
+only negligibly.
+
+An individual Hadamard can be implemented using a double-Hadamard gate
+and a fresh independent ancillary qubit that is subsequently unused.
+Ma--Natarajan's exact gate conversion and alternating-basis padding
+then produce the required circuit over their pure-basis Hermitian gate
+set \cite[Lemmas 4.1--4.3]{xvii-mn}. Apply their modified history-state
+construction. On the honest history, propagation, format, and input
+terms still have zero energy. If the verifier rejects with probability
+$\varepsilon$, its output term contributes
+$\varepsilon/(T+1)$. The NO analysis and the bounds on invalid clock
+sectors use NO rejection and the circuit structure, not perfect YES
+completeness. Thus the same construction gives negligible positive YES
+energy and inverse-polynomial NO energy after division by its actual
+polynomial number of terms. This does not assume
+$\mathsf{QMA}=\mathsf{QMA}_1$.
+
+If the two basis layers initially have unequal term counts, balance
+their masses. Writing the original normalized Hamiltonian as
+$H=w_0H_0+w_1H_1$, the balanced version satisfies
+\[
+ \frac{H}{2\max w_\chi}\le\frac{H_0+H_1}{2}
+ \le\frac{H}{2\min w_\chi}.
+\]
+For a uniform list, every nonempty layer has mass at least the reciprocal
+of the total term count, so this preserves the required asymptotic
+promises. A zero projector can supply a missing layer if necessary.
+Lemma~\ref{xvii-review-linear-alias-lemma} then gives an exactly uniform
+balanced two-layer positive-contraction list of locality at most twelve.
+No bounded-incidence property is claimed for this conversion.
+
+\paragraph{Independent controls and status.}
+The proof and the positive-contraction extension were frozen before
+numerical checks. Twenty full-space controls, across five finite
+Hamiltonian families and tensor exponents one through four, verify
+the layer order comparison, contraction-product estimate, block-Gram
+bound, soundness, and tensor-state completeness. Four rational alias
+tables reconstruct their weights exactly. The periodic-walk control
+fails precisely when its missing spectral premise is deliberately
+ignored. These checks support the implementation of the formulas;
+the analytic argument is the proof. No locality-reset map satisfying
+the remaining reduction contract is supplied.

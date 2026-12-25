@@ -1,0 +1,367 @@
+% Credit: Agents operated from Codex.
+% Analytic claims frozen before controls in JORDAN_EXTREMAL_ANALYTIC_FREEZE_01.
+\section{Extremal-overlap channels for high-rank projector pairs}
+\label{sec:xvii-proof-jordan-extremal}
+
+The bounded accepted-span condition is sufficient, but it is not
+necessary for a promise-energy reduction.  For a pair of acceptance
+projectors on a block, an explicit channel can send every principal
+angle sector to a sector with larger acceptance overlap, decreasing
+both rejection tests.  The same channel decreases every monotone
+predicate formed from disjoint blocks.  Thus a maximal-overlap sector
+can replace an arbitrarily high-rank pair.  Efficiently finding that
+overlap is a separate, potentially hard computational problem.
+
+\subsection{The two-projector algebra and what multiplicity removal means}
+
+Let $P,Q$ be orthogonal acceptance projectors on a finite-dimensional
+source block.  Its two-projector decomposition has scalar sectors
+\[
+ \mathcal H_{\epsilon\delta},\qquad
+ P=\epsilon I,\quad Q=\delta I,
+ \qquad \epsilon,\delta\in\{0,1\},
+\]
+and nontrivial sectors
+\[
+ \mathbb C^2\otimes\mathbb C^{m_\gamma},\qquad
+ P=|0\rangle\langle0|\otimes I,
+ \quad Q=|v_\gamma\rangle\langle v_\gamma|\otimes I,
+ \quad 0<\gamma<1,
+\]
+where $v_\gamma=\gamma|0\rangle+\sqrt{1-\gamma^2}|1\rangle$.
+For completeness, if $u\in\operatorname{ran}P$ is an eigenvector
+of $PQP$ with eigenvalue $\gamma^2\in(0,1)$, set $v=Qu/\gamma$.
+Then $Pv=\gamma u$, $Qu=\gamma v$, and $\langle u,v\rangle=\gamma$.
+Their span gives the displayed two-dimensional block.  Orthogonal
+eigenvectors give orthogonal copies, and the remaining eigenspaces
+give the scalar sectors.
+
+Tracing the multiplicity spaces reproduces the generated algebra
+exactly, but it need not give a small target.  Its nontrivial simple
+summands are $M_2(\mathbb C)$, one for each distinct $\gamma$, plus
+the nonempty scalar summands.  An exact faithful representation still
+requires two dimensions per distinct nontrivial angle and one per
+scalar sector.  There can be exponentially many angles, and a succinct
+projector description need not yield an efficient decomposition.
+
+The reduction below instead preserves the ground-energy promise for
+a specified monotone class.  It does not reproduce the entire algebra.
+
+\subsection{A channel that improves both acceptance overlaps}
+
+Write the canonical rejection pair as
+\[
+ r_\gamma^0=I-|0\rangle\langle0|,
+ \qquad r_\gamma^1=I-|v_\gamma\rangle\langle v_\gamma|.
+\]
+
+\begin{lemma}[Two-state rejection contraction]
+\label{lem:xvii-proof-extremal-two-state}
+For $0\le\gamma\le\Gamma<1$ there is an explicit CPTP channel
+$\mathcal E_{\gamma\to\Gamma}$ on a qubit such that, for both
+$a=0,1$,
+\begin{equation}
+ \mathcal E_{\gamma\to\Gamma}^*(r_\Gamma^a)
+       =\frac{1-\Gamma^2}{1-\gamma^2}\,r_\gamma^a.
+ \label{eq:xvii-proof-extremal-two-state}
+\end{equation}
+For $\gamma=\Gamma$ the channel may be identity.
+\end{lemma}
+
+\begin{proof}
+The case $\gamma=\Gamma=0$ is identity.  Otherwise $\Gamma>0$.
+Choose environment vectors
+\[
+ e_0=|0\rangle,
+ \qquad e_1=\frac\gamma\Gamma|0\rangle+
+                  \sqrt{1-\frac{\gamma^2}{\Gamma^2}}|1\rangle.
+\]
+The linear map defined on the source accepting vectors by
+\[
+ A|0\rangle=|0\rangle\otimes e_0,
+ \qquad A v_\gamma=v_\Gamma\otimes e_1
+\]
+is an isometry: both pairs have Gram overlap $\gamma$.
+Let $\mathcal E(\rho)=\operatorname{Tr}_{\rm env}(A\rho A^\dagger)$.
+Each positive pulled-back rejection annihilates its corresponding
+source accepting vector.  On a qubit it is therefore a scalar
+multiple of the source rank-one rejection.  For the first rejection,
+the target-$|1\rangle$ component of
+\[
+ A|1\rangle=
+ \frac{v_\Gamma\otimes e_1-\gamma|0\rangle\otimes e_0}
+      {\sqrt{1-\gamma^2}}
+\]
+has squared norm $(1-\Gamma^2)/(1-\gamma^2)$.  Interchanging the
+roles of the two accepting vectors gives the same scalar for the
+second rejection.  This proves \eqref{eq:xvii-proof-extremal-two-state}.
+\end{proof}
+
+For numerical construction near endpoints, write
+$\Delta=(\Gamma-\gamma)(\Gamma+\gamma)$ and
+$\beta=(1-\Gamma)(1+\Gamma)/[(1-\gamma)(1+\gamma)]$.
+The same isometry has columns
+\[
+ A|0\rangle=|00\rangle,\qquad
+ A|1\rangle=
+ \sqrt{\frac\Delta{(1-\gamma)(1+\gamma)}}|01\rangle
+ +\frac\gamma\Gamma\sqrt\beta\,|10\rangle
+ +\frac{\sqrt{\beta\Delta}}\Gamma|11\rangle.
+\]
+Factored differences avoid subtracting nearly equal squares.
+
+\subsection{From all sectors to one maximal-overlap qubit}
+
+Assume first that $P,Q$ are both nonzero and
+$\Gamma=\|PQ\|<1$.  Put $R^0=I-P$, $R^1=I-Q$.
+Use Lemma~\ref{lem:xvii-proof-extremal-two-state} on each nontrivial
+angle sector, trace its multiplicity space, and measure the direct-sum
+sector label.  Complete the channel on scalar sectors by preparing
+the states in the following table, where
+$w_\Gamma=(|0\rangle+v_\Gamma)/\||0\rangle+v_\Gamma\|$.
+\[
+\begin{array}{c|c|c}
+ (P,Q)&\text{target state}&\text{central coefficient }c\\ \hline
+ (1,0)&|0\rangle&1-\Gamma^2\\
+ (0,1)&v_\Gamma&1-\Gamma^2\\
+ (0,0)&w_\Gamma&(1-\Gamma)/2
+\end{array}
+\]
+The $(1,1)$ sector is absent because $\Gamma<1$.
+If $\Gamma=0$, there are no nontrivial angle sectors, and the same
+scalar prescriptions apply to the orthogonal target pair, with
+one coherent exception: choose one $(1,0)$ vector and one $(0,1)$
+vector, combine their span into an angle-zero two-dimensional
+block, and use the identity channel there.  This combined block
+is measured only against its orthogonal complement.  The central
+coefficient remains one on it.  This choice preserves coherence
+and references in the realizing orthogonal pair.
+
+\begin{lemma}[Full-block central contraction]
+\label{lem:xvii-proof-extremal-central}
+The resulting CPTP channel $\mathcal E$ satisfies
+\begin{equation}
+ \mathcal E^*(r_\Gamma^a)=C R^a,\qquad a=0,1,
+ \qquad 0\preceq C\preceq I,
+ \label{eq:xvii-proof-extremal-central}
+\end{equation}
+where $C$ is central in the two-projector algebra.  On an angle
+$\gamma$ sector it equals $(1-\Gamma^2)/(1-\gamma^2)$, and on
+scalar sectors it is given in the table.  There is an isometry $K$
+from the target qubit into an invariant source sector such that
+\begin{equation}
+ R^aK=Kr_\Gamma^a,\qquad
+ \mathcal E(K\rho K^\dagger)=\rho.
+ \label{eq:xvii-proof-extremal-representative}
+\end{equation}
+The recovery identity includes arbitrary reference systems.
+\end{lemma}
+
+\begin{proof}
+The channel is a direct sum of trace-preserving channels.  The
+two-dimensional sectors obey the previous lemma, and each scalar
+row gives the stated expectations for both rejections.  These
+coefficients lie in $[0,1]$ and are scalar on every simple sector,
+proving \eqref{eq:xvii-proof-extremal-central}.
+
+If $0<\Gamma<1$, finite dimension provides a principal pair
+attaining $\Gamma$.  Choose one multiplicity vector in that sector.
+There the channel is identity and the source pair is the canonical
+target pair.  If $\Gamma=0$, choose one vector in each of the
+nonempty $(1,0)$ and $(0,1)$ sectors.  Their orthogonal span is
+invariant and supplies the same identities.  The recovery statement
+then follows from the explicit channel on this selected span.
+\end{proof}
+
+\begin{theorem}[Extremal-overlap promise-energy compiler]
+\label{thm:xvii-proof-extremal-compiler}
+Partition the original system into disjoint blocks $j$, each with
+one acceptance pair $P_j,Q_j$ satisfying the preceding hypotheses.
+Let each source term select one family $a\in\{0,1\}$ and a
+coordinatewise monotone Boolean predicate $f_\alpha$ of the
+rejections $R_j^a$ on a set $C_\alpha$ of blocks.  Put
+\[
+ H=\sum_\alpha w_\alpha f_\alpha((R_j^a)_{j\in C_\alpha}),
+ \quad w_\alpha\ge0,\quad\sum_\alpha w_\alpha=1,
+\]
+and let $T$ substitute the canonical qubit pairs
+$r_{\Gamma_j}^a$, where $\Gamma_j=\|P_jQ_j\|$.
+For $\mathcal E=\bigotimes_j\mathcal E_j$ and
+$K=\bigotimes_jK_j$,
+\begin{equation}
+ H\succeq\mathcal E^*(T),\qquad
+ HK=KT,\qquad
+ T=K^\dagger HK=\mathcal D^*(H),\qquad
+ E_0(H)=E_0(T),
+ \label{eq:xvii-proof-extremal-energy}
+\end{equation}
+where $\mathcal D(\rho)=K\rho K^\dagger$.
+The output has one qubit per block, locality $|C_\alpha|$ per term,
+the same positive projector weights, and the same two commuting
+families.  There is no parent or normalization loss.
+\end{theorem}
+
+\begin{proof}
+Fix the central sector of each source block and use a common
+eigenbasis of the selected family on those blocks.  In that basis,
+\eqref{eq:xvii-proof-extremal-central} replaces each source
+rejection bit $z_j$ by a Bernoulli variable with mean $c_jz_j$.
+Tensoring the channels gives independent such choices conditional
+on the fixed source word.  Every resulting word is coordinatewise
+at most the source word.  Therefore
+\[
+ \mathcal E^* f_\alpha((r_{\Gamma_j}^a)_j)
+       \preceq f_\alpha((R_j^a)_j).
+\]
+This is an operator comparison in every sector and hence on the
+whole physical space, including arbitrary entanglement.  It is
+stronger than a comparison of isolated two-projector spectra.
+Sum with the nonnegative weights to get the first inequality.
+The invariant-sector identities give the exact reverse-channel
+comparison.  Unitality and an embedded target ground state give
+the two matching ground-energy bounds.
+\end{proof}
+
+The degenerate blocks are removed by constant substitutions.  If
+$\Gamma=1$, choose a vector accepted by both projectors and replace
+both rejections by zero.  If $P=Q=0$, both rejections are constant
+one.  If exactly one acceptance projector is zero, choose a vector
+accepted by the other and replace its rejection by zero and the
+remaining rejection by one.  The corresponding source-to-target
+map is trace to a one-dimensional space, and the reverse map
+prepares the selected vector.  Monotone decrease and exact reverse
+energy still hold.  No zero-dimensional target or reset state is
+used.
+
+The theorem allows nonlinear outer clauses and overlapping sets
+of blocks, but there is only one acceptance projector per family
+per block.  Several different roots on the same original block
+need not share a maximizing sector.  The result neither asserts
+that compatibility nor recovers every original source state.
+
+\subsection{A high-rank family with exponentially many angles}
+
+The following concrete pair has a polynomial circuit description
+and an explicitly identifiable maximum.  On $s$ control qubits $c$
+and one qubit $a$, set
+\begin{equation}
+ P=I_c\otimes|0\rangle\langle0|_a,
+ \quad Q=UPU^\dagger,
+ \quad U=\bigoplus_{c=0}^{2^s-1}R_y(2\theta(c)),
+ \quad \theta(c)=\frac\pi8+\frac\pi8\frac{c}{2^s}.
+ \label{eq:xvii-proof-extremal-controlled-family}
+\end{equation}
+The offset rotation and one controlled rotation for each binary
+control bit implement $U$ using $O(s)$ gates with polynomial angle
+descriptions.  Both projectors have rank $2^s$.  Their principal
+overlaps $\cos\theta(c)$ are all distinct and strictly between
+zero and one; the joint accepted span is the entire
+$2^{s+1}$-dimensional space.
+
+An exact faithful algebra representation retains all $2^s$ angle
+labels.  The promise-energy compiler instead uses only
+\[
+ \Gamma=\cos(\pi/8),
+\]
+realized at $c=0^s$.  The reverse isometry simply prepares this
+control word.  The source-to-target channel measures $c$ and
+applies the explicitly computable two-state channel.  Its angles
+remain in a fixed compact interval, and its classical conditional
+coefficients can be computed at requested precision in polynomial
+time.  The target pair has fixed commutator norm $1/(2\sqrt2)$.
+Many disjoint blocks of this form with bounded-size monotone outer
+clauses give fixed-locality targets with no loss, despite arbitrarily
+large accepted ranks and exponentially many sectors.  This is a
+constructive restricted family, not a hard-source identification.
+
+\subsection{The efficient-identification premise is unavoidable here}
+
+The abstract theorem does not require an efficient decoder.  An
+efficient classical reduction must, however, construct its target
+coefficients.  This requires the maxima $\Gamma_j$ and the relevant
+degenerate cases to be uniformly identifiable to the precision
+needed by the target energy promise.  Merely knowing that a maximum
+exists, or that the pair has an abstract Jordan decomposition, does
+not give that algorithm.
+
+A succinct verifier pair exhibits the difficulty directly.  Let
+$U$ be a polynomial-size verifier unitary with an arbitrary witness
+and initialized ancillary qubits, including its output.  Define
+\begin{equation}
+ P=|0^a\rangle\langle0^a|_{\rm anc}\otimes I_{\rm wit},
+ \qquad
+ Q=U^\dagger(|1\rangle\langle1|_{\rm out}\otimes I)U.
+ \label{eq:xvii-proof-extremal-verifier-pair}
+\end{equation}
+Both projectors have succinct initialized verification circuits,
+and
+\begin{equation}
+ \Gamma^2=\|PQ\|^2=\|PQP\|
+       =\max_{\psi}\Pr[U\text{ accepts }\psi].
+ \label{eq:xvii-proof-extremal-hard-maximum}
+\end{equation}
+The equality follows by compressing $PQP$ to the initialized
+witness subspace.  Thus maximal-overlap identification contains
+the optimal-QMA-witness problem, including its usual constant-gap
+acceptance promise.  A generic polynomial-time procedure is not
+provided by the two-projector lemma.
+
+There is also an interface with an ordinary two-basis local source.
+For balanced commuting projector lists of length $m$, let
+\[
+ A_a=\prod_{i=1}^m(I-h_i^a),\qquad R_a=I-A_a,
+ \qquad H_{\rm loc}=\frac1{2m}\sum_{a,i}h_i^a.
+\]
+The commuting union bounds give
+\begin{equation}
+ H_{\rm loc}\preceq\frac{R_0+R_1}{2}\preceq mH_{\rm loc}.
+ \label{eq:xvii-proof-extremal-global-OR-sandwich}
+\end{equation}
+For nonzero $A_0,A_1$, the two-projector blocks show
+\[
+ E_0((R_0+R_1)/2)=\frac{1-\|A_0A_1\|}{2}.
+\]
+Consequently a negligible positive YES threshold $a$ and an
+inverse-polynomial NO threshold $b$ yield, when $ma\ll b$,
+a promise between overlap at least $1-2ma$ and at most $1-2b$.
+An empty accepted space has overlap zero and is a harmless NO
+branch for this decision argument.  Efficient inverse-polynomial
+identification of that overlap would already decide the supplied
+ordinary-QMA hard-source promise.  This is a computational limit
+of this proposed compilation parameter, not a general impossibility
+of other reductions.
+
+For specified overlaps, fixed-block target matrices are efficiently
+constructed and their finite-precision error is separately charged.
+An overestimate retains a one-sided monotone channel decrease but
+can lower the energy; closeness to the actual maximum is still
+necessary for the reverse promise.  The current general circuit
+amplifier also permits effects that are not projectors and provides
+no common disjoint-block decomposition.  Its polynomial verification
+circuits therefore do not automatically meet this theorem's input
+or identification contract.
+
+\paragraph{Controls.}
+All analytic claims and test targets were frozen before execution.
+The two-state Kraus identities, trace preservation, and prescribed
+isometric images pass at ordinary and near-endpoint parameters,
+including $\gamma=0$, $\gamma=\Gamma$, and
+$(\gamma,\Gamma)=(0.999999,0.9999999)$.
+Direct sums with multiplicities and all allowed scalar sectors
+are tested after a complex unitary change of coordinates.
+All monotone predicates on two and three blocks are checked in
+both families, giving $52$ complete matrix inequalities.
+
+A three-block nonlinear source of dimension $64$ and its dimension
+$8$ target have minima $0.08924286125635274$ and
+$0.0892428612563531$.  The selected-sector reference recovery
+passes.  The controlled family is checked through $s=4$, including
+its full accepted span, all distinct overlaps, and the explicit
+gate-product formula.  A two-block instance compresses from
+dimension $128$ to $4$, with both minima
+$0.05577523470344109$.  A finite verifier check gives
+$\Gamma^2=0.7080734182735706$, exactly matching the separately
+formed witness acceptance matrix.  A target overlap below a
+source overlap requires an environment inner product exceeding
+one, and a nonmonotone predicate gives a negative comparison
+eigenvalue, detecting the intended scope boundaries.

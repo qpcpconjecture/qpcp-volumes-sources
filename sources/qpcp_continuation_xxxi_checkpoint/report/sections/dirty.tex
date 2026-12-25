@@ -1,0 +1,59 @@
+\section{Coherent faults with changing locations}\label{sec:dirty}
+\record{C266, two independent reconstructions. The statements below refer to the full unitary on the record, including nonzero inputs.}
+
+A bound on each classical pattern of faults need not hold on their coherent span. In particular there is no lower bound on the squared norm of a sum of faulty vectors before it is normalized. We remove this difficulty for a particular recording circuit. The key is to estimate the transition norm \emph{between two entire Hamming balls}.
+
+Use the notation of Section~\ref{sec:pass}. Give each occurrence its own record qubit. On the full record and data space let
+\[
+ V_i=Q_i\otimes I+P_i\otimes X_i,\quad V=V_m\cdots V_1,\qquad
+ N_{\rm rec}=\sum_i \ket1\!\bra1_i.
+\]
+Here the sum counts ones in the record. Write \(N=N_{\rm rec}\) within this section only, and \(\Pi_r=1_{N\le r}\).
+
+\begin{theorem}[Two-sided weight bound]\label{thm:dirty}
+For \(0<z<1\), \(t=(1-z)/[(1+z)D]\) and \(D=(d+1)^2\),
+\begin{align}
+ \norm{z^N V z^N}^2&\le(1+Lt)^{-E/L},\\
+ \norm{\Pi_s V\Pi_r}^2&\le z^{-2(r+s)}(1+Lt)^{-E/L}.
+\end{align}
+In particular
+\begin{align}
+ r+s\le E/(32D)&\ \Longrightarrow\
+            \norm{\Pi_s V\Pi_r}^2\le\exp[-E/(8D)],\label{eq:balls}\\
+                 N+V^*NV&\succeq E I/(4D).\label{eq:fullrecord}
+\end{align}
+\end{theorem}
+\begin{proof}
+On bit \(i\) set \(D_i=\diag(1,z)\). In \(R_i=D_i V_i D_i\) the pass sector has record matrix \(\diag(1,z^2)\), and the fail sector has \(zX\). In particular \(R_i\) is Hermitian with spectrum in \([-z,1]\). In Lemma~\ref{lem:causes} one may take
+\[
+ a=\frac{1+z}{1-z},\qquad b=\frac{z^2}{1-z^2}\le a .
+\]
+For the first bound use \((1-\xi)^2\le a(1-\xi^2)\) on the spectral interval. For the second, the rejected part has square \(z^2\) and slack \(1-z^2\). Each \(D_i\) commutes with all other gates, so the product is \(z^N V z^N\). The guard follows from \(t=1/(Da)\). Lemma~\ref{lem:independence} gives the first estimate. Insert the two inverses on the restricted spaces, where the norms are at most \(z^{-s}\) and \(z^{-r}\). At \(z=1/2\), \(\ln(1+Lt)/L\ge1/(4D)\), enough to pay the factor in \eqref{eq:balls}.
+
+To obtain \eqref{eq:fullrecord}, take \(z=e^{-v}\). For every fixed unit vector \(w\) the squared output norm is
+\[
+ 1-2v\ip{w}{(N+V^*NV)w}+O(v^2).
+\]
+The right hand side of the first estimate is \(1-vE/(2D)+O(v^2)\). Take the derivative from the right at zero for each finite instance. No dimension-uniform estimate on the remainder is needed.
+\end{proof}
+
+\subsection{Pulling faults through the ideal prefix}
+Allow at most \(f\) gate replacements per summand, each an arbitrary linear map on the sites of that gate. The input data, sites of corruption and coefficients can all vary in a superposition. A common environment acted on by faults and ignored by the ideal circuit is allowed. Let \(B\) bound the number of input record bits in the backward support of any one fault through the ideal prefix.
+
+Use the ideal-prefix pullback as in \cite[Lemma A.8]{bnz}. Write a faulty gate as \(G_i F_i\) for its ideal unitary \(G_i\). Conjugate \(F_i\) backwards by the ideal prefix ending just before \(i\). Multiplying these conjugates in chronological order and finally applying the ideal circuit gives the faulty circuit exactly by cancellation. At most \(fB\) initial record sites are acted on in any one summand. Since the other bits start in zero, the entire input to the ideal unitary belongs to the linear subspace \(\operatorname{ran}\Pi_{fB}\), independently of the differing sets. An arbitrary normalized vector in the faulty span therefore belongs to \(V\operatorname{ran}\Pi_{fB}\), including the spectator extension.
+
+\outcome{If \(fB+s\le E/(32D)\), every normalized vector in that span outputs at most \(s\) recorded ones with probability at most \(\exp[-E/(8D)]\). The number of possible supports never enters. There is no assumption that the coefficients of the superposition have small norm.}
+
+For a depth-\(\ell\) scheduling of the displayed gates in disjoint layers implementing the ordered product, each of width at most \(q+1\), one can use \(B\le(q+1)^\ell\). For a different implementation of this full unitary with a large backward cone use its actual \(B\). Bounded noncommutation degree alone does not give the layered schedule. An implementation that agrees only on initialized records does not justify this proof. In particular, in \cite[Definition 7.5 and Lemmas A.7--A.9]{bnz} one set of faulty locations is specified before the coherent sum. Here we have accounted for changing sets on this particular circuit, without using the routing or postselection analysis of that paper.
+
+\subsection{What the physical comparison buys}
+The operator on the left in \eqref{eq:fullrecord} is already a physical list for bounded \(q,\ell\). It uses \(n+m\) qubits for \(n\) data qubits, \(2m\) weight-one occurrences of width at most \((q+1)^\ell\), and has mass \(2m\). Each conjugated single-bit check is obtained by multiplying the constant-size gates in its backward cone. Real dyadic inputs remain real dyadic with polynomial bit length at fixed \(q,\ell\). The lower bound applies also to states entangled between dirty records and data. For input energy \(a\), initialize the records on the honest trial. Theorem~\ref{thm:ordered} gives an output expectation at most \(4ma\). For each bit, remove gates outside its backward cone and apply that theorem to the remaining sublist. A gate at layer \(h\) is charged by at most \((q+1)^{\ell-h+1}\le(q+1)^\ell\) output bits by tracing its sites forward. Hence the normalized endpoints are
+\[
+   \mathrm{YES}\ \le \frac{2(q+1)^\ell a}{m},
+   \qquad
+   \mathrm{NO}\ \ge\frac{E}{8(d+1)^2m}.
+\]
+One may also use the more conservative upper bound with an extra factor \(\ell\) in C266. This gives an explicit transfer of an existing energy density. In particular, increasing \(E\) by making more independent copies also increases \(m\). It does not by itself amplify a small density.
+
+\method{Finite stress tests.}
+Nine rational instances exercise the permutation of sequential checks, overlapping and repeated causes, zero and identity terms and disconnected components. The script evaluates the separate moments, joint zero-outcome moment and four discounted operator bounds. It constructs the doubly filtered unitary on three instances including a \(64\)-dimensional example. Positive semidefiniteness is checked by rational elimination, with a zero pivot allowed only for a zero row. These tests are regression checks on the formulae. They do not substitute for the estimates on unbounded systems.

@@ -1,0 +1,589 @@
+\clearpage
+\section[Prices and the first transfer]{Controlling individual prices and testing the first transfer}
+\label{sec:pairs-prices}
+
+The count of a sparse projector list and the length of its expansion
+into identical unit-price copies can differ by a polynomial.  We
+reduce this difference to a polylogarithmic factor for C673.  The
+largest individual price still grows.  An explicit state on the
+compiled qubits will explain why that growth matters, even when the
+generator may choose the prices after seeing the input.
+
+Use the fixed power $p$ and addressed length $N$ of C673.
+All size constants below can depend on $p$ and the fixed source.
+Recall
+\[
+ n=N+n_*,\quad \ell=\lceil\log_2(2n)\rceil,\quad
+ B=2^{\lceil\log_2(n\ell^{p-1})\rceil},\quad
+ t=L^g/d,\quad \tau=(L^2h)^{-1},\quad T_p=B^pt\tau,
+\]
+where $g=\log_r d\in(1,2)$, $n\le L\le n\polylog(2n)$ and
+$1\le h=O(\ell)$.  An occurrence always means one term on its own
+declared local support.  We keep all multiplicities.
+
+\begin{theorem}[C681 and C682]
+\label{thm:pairs-peak}
+One can use the absolute finite rational alphabet, three-qubit arity
+and absolute occurrence bound of C673 with positive integer prices
+that are powers of two, including at least one price one.  If $m_0$ denotes
+the actual count and $P$ the actual sum of those prices, then
+\[
+ N^{p+1+g}\lesssim m_0\le P\lesssim
+ N^{p+1+g}\polylog(2N).
+\]
+The computable rational $b'$ for this list obeys
+\[
+ \frac1{N^2\polylog(2N)}\lesssim b'\lesssim\frac1{N^2}.
+\]
+The normalized minimum is at most $2^{-N^p}b'/32$ on $\YES$, at
+least $b'$ on $\NO$ and at most $32b'/\eta$ on all inputs.  These
+bounds hold after the price change of C681.  In C682 we also omit two
+independent passing pins.  Then the largest integer price $R_0$
+satisfies, for $A=\max(p,g)$,
+\[
+ \frac{N^A}{\polylog(2N)}\lesssim R_0
+ \lesssim N^A\polylog(2N).
+\]
+The normalized operator has an exact unit-price expansion of length
+$P$.  The occurrence bound concerns the sparse list before expansion.
+\end{theorem}
+
+\subsection{Termwise bounds through the rational reduction}
+
+We first isolate the part of the proof that also applies to other
+inputs.  Recall the precise list algorithm of C666 and the two
+price calculations on the same physical terms in C662 and C664.
+
+\begin{lemma}[C683]
+\label{lem:pairs-extrema}
+Take a C666 input $H=\sum_e w_e h_e$ of mass $W$ with at least one
+nonzero effect.  Omit the additional independent pin of price $W$.
+Write $d_0$ for the largest table dimension, $h_0$ for the maximum
+entry bit length, $\Delta$ for the old incidence, and $v,V$ for the
+minimum and maximum prices on nonzero effects.  Let $\mu_*$ be the
+smallest positive coefficient in the C666 decomposition of each
+effect into multiples of rank-one projections, minimized over the
+list.  With $0<\varepsilon\le1/2$ the output $F_0$ has mass $W'$,
+and every one of its prices $z$ satisfies
+\begin{align*}
+ \sum_e w_e\Tr h_e&\le W'\le QW/\varepsilon,\\
+ v\mu_*&\le z\le Q V/\varepsilon,
+ \qquad Q=\poly(d_0+h_0+\Delta).
+\end{align*}
+Here traces are on the declared tables.  We have
+$\mu_*\ge 2^{-\poly(d_0+h_0)}$, and $\mu_*=1$ for projectors.
+The same recovery, lower, upper and count guarantees hold as for
+C666.  Each original summand $\mu P$ of a row $h_e$ has a distinct
+final terminal occurrence of price at least $w_e\mu$.
+\end{lemma}
+
+\begin{proof}
+The Schur subtraction at a nonzero diagonal of a projector $M$
+uses $u=Me_i$ with $u^\top u=M_{ii}$.  The coefficient of its
+rank-one projection is therefore one, and the remainder is again a
+projector.  For general inputs use the minor bounds of C666.  The
+positive coefficients sum to $\Tr h_e\le d_0$.  With the exact C665
+efficiency $\eta_a\in[1/(64d_0),1]$ for summand $a$, the program has
+effect $\eta_a P_a$ at price $w_e\mu_a/\eta_a$.  Thus its price is
+between $v\mu_*$ and $64d_0^2V$, and the total circuit mass is between
+$\sum_e w_e\Tr h_e$ and $64d_0^2W$.  These programs already give the
+desired sum on the original sites.  Apply C664 to just them, keeping
+all their own initialization and auxiliary tests.  Its mass comparison
+and common maps give the total and operator claims.
+
+\paragraph{One pricing pass.}
+The polynomials below may increase by fixed powers.  In a
+C662 call use $Q_1$ polynomial in the maximum program size and input
+occurrence.  This bounds the closed conflict neighborhood, clock
+sizes, local term counts, inverse activation bound $1/p_*$,
+the C653 comparison constants and the inverse of the C656 clock
+gap bound $\kappa$, taken at most one.  The prefix scale bounds
+for these programs are absolute.  For nonnegative pass weights $x$,
+the inverse matrix $K$ of C653 is symmetric, nonnegative, has
+diagonal at least one and row sums at most two.  Consequently
+\[
+ x_f\le (Kx)_f\le2\max_e x_e .
+\]
+The price $y_e$ on a terminal and $a_f$ on a local internal row
+are
+\[
+ y_e=\frac{4B_e x_e}{c_e^2 q_e},\qquad
+ a_f=\frac{2C_2(Kx)_f}{\rho}.
+\]
+Here $B_e$ is the history mass, $c_e$ the terminal multiplier,
+$p_e$ the true activation probability and $p_*\le q_e\le
+(1+\rho)p_e\le2$ the estimate.  In particular $B_e\ge c_e^2$,
+$C_2\ge1$, and each price dominates its corresponding input weight.
+Upper bounds are $Q_1\max x$ and $Q_1\max x/\rho$, respectively.
+Each conflict costs $4(a_f+a_g)$.  The format price for a clock is
+\[
+ \kappa_c^{-1}\left(2\sum_{\rm aux}p_j+
+      (1+1/\rho)\sum_{\rm term}p_j\right),
+\]
+where $\kappa_c$ denotes this clock’s format gap lower bound and only prices $p_j$ touching that clock occur.  Both clocks
+of a program participate in its terminal.  Thus every format check
+dominates that program's weight and costs at most $Q_1\max x/\rho$.
+Only terminal prices in this expression acquire the extra inverse
+$\rho$.
+
+For C662 at distortion $\chi$ the first pass uses the original
+programs at $\rho=\chi/64$.  The second uses the promoted bit
+checks at twice $(1+2/\chi)$ times the respective input price and
+$\rho=1/64$.  Adding prices gives an upper bound of
+$Q_1\max x/\chi$ in original program units.  Original program
+terminals still cost at most $Q_1\max x$.  Every positive original
+price lower bound holds on all actual rows, since each program,
+including each promoted bit check, is funded in one of the passes.
+Splitting a projector keeps its full price on each piece.
+
+\paragraph{Following the second compilation.}
+In C664 take $\xi=\varepsilon/3$.  After the first C662 call every
+price is at least $v\mu_*$.  Light prices, confined to original
+program readings, are at most $QV$.  Heavy prices are at most
+$QV/\xi$.  At the C631 step let $d_i$ be the current degree and
+$D_e$ the product of incident degrees on a row of price $v_e$.
+This product has at most three factors.  With $(t_e,\delta_e)$ equal
+to $(1,\xi)$ on light rows and $(2,1)$ on heavy rows, contacts cost
+$t_eD_e v_e$ and a path row at $d_i\ge2$ costs
+\[
+ d_i^2\sum_{e\ni i} t_e v_e
+     \left(\frac1{1+\delta_e}+\frac{D_e}{\delta_e}\right).
+\]
+All $d_i$ are polynomially bounded in the stated parameters, so the
+lower bound and respective upper bounds persist.  The new inverse
+$\xi$ applies only to light prices in the path formula.  Rank
+splitting retains prices and C663 divides by efficiencies bounded below by a positive
+constant for this fixed intermediate alphabet.  In the last C662
+call the light vector uses distortion $\xi$ and twice the heavy
+vector uses distortion $1/2$.  Their contributions add on the same
+geometry.  Every program receives its lower bound in one of the
+calls.  This proves the individual bounds using one inverse accuracy
+in total.
+
+Each original Schur component supplies a nonzero light terminal.
+Any nonzero split piece supplies a contact.  It is nonzero because
+the requisite wall positions on its different carriers can be
+realized together.  Choose any nonzero piece of that contact, its
+C663 program, and a nonzero terminal piece of the last call.
+All these choices retain at least the component's input price.
+Distinct components have separate program and terminal indices.
+\end{proof}
+
+\paragraph{Costs on the common embedding.}
+We need a further termwise observation.  A C662 original terminal
+with its price omitted compresses to
+\begin{equation}
+ \frac{p_e c_e^2}{4 B_e}\,h^{\rm circ}_e
+ \quad\text{on the initialized embedding}.
+ \label{eq:pairs-terminal}
+\end{equation}
+Indeed the joint legal schedule selects that program with probability
+$p_e$.  No other active program on that schedule touches its data.
+The C657 endpoint carries the squared factor $c_e^2/(4B_e)$.
+The common input includes the zeros of all promoted bits, giving
+exactly the intended circuit effect $h^{\rm circ}_e$.  Every pin
+terminal, internal comparison, conflict and clock check vanishes
+there.  These facts are independent of both pricing passes.
+For C631 the unpriced contact compresses to its original projector
+divided by $D_e$, and all path costs vanish.
+
+Consequently a positive cost in the final embedded trial must come
+through an original light terminal, a light contact and a last light
+terminal from some Schur component that already had positive
+expectation.  Every rank split is a sum of positive projectors equal
+to the old unpriced projector.  Thus a zero in the sum forces each
+piece to vanish.  Conversely, for a single old projector $P_0$,
+the \emph{sum of the unpriced final terminal descendants} compresses
+to at most $P_0$.  Indeed the initial Schur pieces sum to $P_0$,
+both circuit efficiencies are at most one, both terminal factors
+in \eqref{eq:pairs-terminal} are at most one, and so is $1/D_e$.
+No reciprocal success probability enters this unweighted estimate.
+The zero statements refer to this embedding.  The lower comparisons
+of C664 still apply on the entire Hilbert space.
+
+\subsection{Dyadic prices without deleting any genuine checks}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pairs-peak}]
+Use the C673 parameters and all its tests through the $p$ applications
+of C672.  In C681 retain the extra independent pin of price $B^pt$
+and the independent pin of C666.  In C682 omit both of those
+additions and use Lemma~\ref{lem:pairs-extrema} on the actual list.
+Recompute the prices and occurrence counts in the chosen version.
+No original scratch test, conditional control or terminal is removed.
+
+Let $F_0$ now denote the respective rational output before the last
+price assignment, with occurrence prices $v_i$, mass $W'$ and count
+$m_0$.  The distortion is $1/4$ in both cases.  The C673 induction,
+including its independent complete copies for the trial and its
+full-space lower bound, gives
+\begin{align*}
+ \NO\quad F_0&\ge (3/16)\eta T_p I,\\
+ \YES\quad \langle F_0\rangle&\le
+             \eta T_p\,2^{-N^p}/1024,\\
+ \text{all inputs}\quad \langle F_0\rangle&\le2T_p .
+\end{align*}
+For the upper bounds just the $t$ final readings of the last tester
+stage can cost before the rational compilation.  These are rank-one
+computational projections on pairs with price
+$\beta_{p,b}\ge B^p\tau$.  Both independent pins, if present, pass
+on their appended zeros.  The termwise observation shows that every
+positive cost on that trial in $F_0$ must still have price at least
+$B^p\tau$.  This is an exact implication on each input.
+
+\paragraph{Lower bounds from genuine transfer rows.}
+In the top switch of each C671 root take the first call, first input,
+side zero and the $j=k=1$ arm of C673.  Its width $D_0$ is the even
+ceiling of $\min(w,3L/r)$, hence $\Omega(L)$ by the charged padding.
+At each real leaf select the $0\to1$ angle movement.  It is a nonzero
+projector, since a leaf and parent at angle zero allow the move.
+This step is distinct from the work activation, so no extra output
+guard affects it.  With C636's movement scale $\beta_0\ge1/L^2$,
+$J\ge1$, and the C625 bank parameters $r_{\rm tr},G_{\rm tr}$, its
+price is
+\[
+ \frac{J\beta_0}{2^{64}}\,
+          128 D_0 r_{\rm tr}^2 G_{\rm tr}
+ \ \ge\ D_0/L^2 .
+\]
+These rows do not change the output controls.  They survive as
+retained terms through C444, C670 and each new tester stage.  There
+are at least $B^ptD_0$ separate projectors of this kind.  The
+termwise lower bound supplies at least one distinct descendant
+apiece, with the same price lower bound.  Combining with the upper
+counts and mass of C673 now gives in both versions
+\[
+ B^pt\lesssim W'\lesssim B^pt\polylog(2N),\qquad
+ B^ptL\lesssim m_0\lesssim B^ptn\polylog(2N).
+\]
+In C682 the first lower bound uses $D_0^2/L^2=\Omega(1)$.
+This accounts for the denominator without either extra passing pin.
+
+\paragraph{Integer assignment.}
+Set $a_{\rm pr}=B\tau$ and $l=\max(a_{\rm pr},\min_i v_i)$.
+For each projector $G_i$ print the integer price
+\[
+ x_i=2^{\max(0,\lfloor\log_2(v_i/l)\rfloor)},\qquad
+ F=\sum_i x_i G_i,\qquad P=\sum_i x_i,\qquad M=lP .
+\]
+At least one price is one.  For $v_i\ge l$ we have
+$v_i/2\le lx_i\le v_i$.  If $v_i<l$, necessarily $l=a_{\rm pr}$
+and the cost of the occurrence is exactly zero on the specified
+trial.  This last point permits raising its price.  It follows that
+\[
+ lF\ge F_0/2,\qquad \langle lF\rangle\le\langle F_0\rangle,\qquad
+ W'/2\le M\le W'+m_0 B\tau\lesssim B^pt\polylog(2N).
+\]
+For the last bound use $nB\tau\le2\ell^{p-1}$.  The middle
+inequality about expectations holds on the one common trial.
+The operator inequality holds everywhere.  A larger $M$ can reduce
+the certified threshold.  Using the \emph{actual} value
+\[
+ b'=\frac{\eta T_p}{16M}
+\]
+gives all three claims, even $2^{-N^p}b'/64$ on $\YES$, by division
+by $M$.  The two bounds on $b'$ follow from the bounds on $W',M$
+and $1/\tau=L^2h$.  Also
+\[
+ m_0\le P\le W'/(B\tau)+m_0
+       \lesssim B^{p-1}tL^2h\polylog(2N)+m_0 ,
+\]
+which gives the asserted count and total.  All powers and floors
+can be found by exact rational comparisons in polynomial bit time.
+There is no threshold-dependent deletion or merger.
+
+\paragraph{The largest price in C682.}
+We detail why a bound on the whole transfer price would be too
+loose for this calculation.  In C625 each individual row at width
+$D$ has price at most $O(D\log^8(2D))$, from
+$128D r_{\rm tr}^2 G_{\rm tr}$ and $G_{\rm tr}=2^{80}r_{\rm tr}^2$.
+In the C671 base use the C636 notation
+\[
+ b_i=\frac{(dr)^i}{L^2\Theta_i},\qquad
+ \beta_i=\max_{j\le i} b_j,\qquad L=r^{m_{\rm lev}} .
+\]
+Here the movement scales are separate from the tester prices
+$\beta_{j,b}$.  The inverse factors $1/\Theta_i$ are polylogarithmic
+by the initial width and clipped capacity of C671.  At levels
+$i<m_{\rm lev}$ the width is at most $4L/r^i$.  Thus
+\[
+ \beta_i D_i\lesssim (d^i/L)\polylog(2N),
+ \qquad \beta_{m_{\rm lev}}\lesssim L^{g-1}\polylog(2N).
+\]
+The $J$ multiplier is fixed and the slot attenuation does not
+increase prices.  Singles at $t\tau$ and endpoint charges respect
+this same largest-price upper.  The C444 price for an individual
+tester uses only the narrow comparisons meeting its switch.  Their
+number is polylogarithmic by the bounded switch neighborhood and
+the Cartesian choices of C640 at the clipped capacity.  The tester
+depth, inverse ratios and size parameters also cost polylogarithmic
+factors.  The C670 initial bank has width $O(L)$ and multiplier at
+most $\tau\polylog(2N)$ per root.  Thus the entire base has maximum
+individual price $\lesssim n^{g-1}\polylog(2N)$.
+
+At step $j$ of C672, each of the new tester prices
+$\beta_{j,b},\lambda_{j,b},U_{j,b},A_{j,b}$ is at most
+$B^j\tau\polylog(2N)$ by C673.  Both the computing and control
+banks have width at most $B\polylog(2N)$.  The largest new individual
+price is therefore at most $B^{j+1}\tau\polylog(2N)$.  The retained
+copies contribute separate occurrences.  Before applying C683 we
+obtain a maximum at most $n^{A-1}\polylog(2N)$, since
+$B^{p+1}\tau\lesssim n^{p-1}\polylog(2N)$.  Arity is fixed for
+fixed $p$ and the bit lengths of local entries and incidence bounds
+are polylogarithmic.  Lemma~\ref{lem:pairs-extrema} therefore gives
+the same upper order on $V'=\max_i v_i$.
+
+For the reverse bound choose one actual terminal gate in the first
+ordinal of a terminal call of C671.  This slot exists by the charged
+nontrivial branch.  The two-wait comparison of C369 at down
+orientation is a nonzero projector even for an identity gate, of
+price at least
+$\beta_{m_{\rm lev}}/2^{64}\ge L^{g-1}/2^{64}$.
+C444 attaches jointly attainable first-clock guards and charges at
+least that price.  This projector belongs to the retained terms,
+away from initial-control changes and the top-level readings.
+For a second lower bound use $0\to1$ at a leaf of the first layer
+in the last C672 tester.  Its width is $B$ and
+$\lambda_{p,b}\ge B\beta_{p-1,b}\ge B^p\tau$.
+It survives C670 and has price at least $B^{p+1}\tau$.
+Both rows supply actual descendants, whence
+\[
+ \frac{n^{A-1}}{\polylog(2N)}\lesssim V'
+     \lesssim n^{A-1}\polylog(2N).
+\]
+Since $l\ge B\tau$ and $\min_i v_i\le W'/m_0$, we have
+$1/(n\polylog(2N))\lesssim l\lesssim\polylog(2N)/n$.
+The maximum printed price lies between $V'/(2l)$ and $V'/l$.
+This proves the last assertion.
+\end{proof}
+
+\subsection{A trial that survives arbitrary repricing}
+
+Take the C682 projector occurrences $G_j$ and give them arbitrary
+nonnegative prices $x_j$ of positive total $X$ and maximum $R$.
+The following trial works without knowing any of these new prices.
+It stops near the start of the last layer of testers, before the
+count or threshold has been computed.
+
+\begin{proposition}[C684]
+Write $s=\log_2 B$, $L_*=4s^2+1$, $r_*=2L_*+1$.
+In the first layer of each last tester $b$, the $i$th leaf has a
+single activation crossing, implementing the $i$th query copy.
+Let $\mathcal D_{bi}$ be the set of final light terminal descendants
+of that crossing, including the descendants of every Schur component.
+There is a unit vector on each input with zero cost outside these
+$tB$ disjoint sets and
+\[
+ \sum_{j\in\mathcal D_{bi}}\langle G_j\rangle
+      \le \frac1{1024r_*^2 B^2}
+ \quad\text{for each }b,i .
+\]
+Hence
+\[
+ \lambda_{\min}\left(\frac{\sum_j x_jG_j}{X}\right)
+ \le \frac{\sum_{b,i}\max_{j\in\mathcal D_{bi}}x_j}
+          {1024r_*^2 B^2 X}
+ \le \frac{Rt}{1024r_*^2 B X}.
+\]
+\end{proposition}
+
+\begin{proof}
+Just before the last C672 step, take the simultaneous zero of $K$
+and all $D_{bl}$ from the previous trial, including on $\NO$ inputs.
+We may take a unit vector by positivity.  At $p=1$ the starting trial
+is that of C671.  Use $B$ disjoint complete copies.  All old $Y_b$
+readings are removed at this step.
+
+First work with the tester before C670 distributes the initial controls.  In tester
+$b$ use only proper outer prefixes of lengths $0,1,2$, namely
+$z_0,w_0,y_0$ of its first window.  Set all scratch initially to
+zero and all later banks to their own $\chi_0$.  Give $z_0$ and
+$w_0$ amplitude one with first bank $\chi_0$.  In the $y_0$ chart
+use root angle $q$ between $0$ and $2L_*$ and independent signed
+increments $u_e$ on the tree edges in $[-K_*,K_*]$, $K_*=4s$.
+Write $M_*=(2K_*+1)^{2B-2}$ for the number of increment choices.
+For $x=(q,u)$ the lifted $i$th leaf angle satisfies
+\[
+ l_i(x)=q+\sum_{e\text{ on path to }i}u_e
+       \ \in [1-L_*,3L_*-1] .
+\]
+Let $c(x)$ count leaves with $l_i(x)\ge L_*$.  Write $U_x$ for
+the product of just those controlled query copies.  On the legal
+word of this chart use the work vector
+\[
+ \frac{\beta_*}{\sqrt{M_*}}
+       \left(1-\frac{c(x)}{B}\right)U_x\psi_{\rm in},
+ \qquad \beta_*=\frac1{16 r_*}.
+\]
+Here $\psi_{\rm in}$ includes all initial zeros and old data.
+Divide the whole preparation by $\sqrt{Z_*}$ where
+\[
+ Z_*=2+\frac{\beta_*^2}{M_*}
+                    \sum_x\left(1-\frac{c(x)}{B}\right)^2\ge2 .
+\]
+The norm factor is independent of old outcomes.  Each preparation
+is a controlled isometry in commuting old reading projections,
+on its own new registers.  Apply them all to the same old input.
+
+At $q=0$ no factor is active and the $y_0$ slice matches exactly
+$\beta_*$ times the $w_0$ slice.  At $q=2L_*$ all leaves are active
+and the slice vanishes, matching $z_1$.  All other anchors and soft
+links pass.  Later windows are off with their correct idle banks.
+All format checks pass and the outer output reading is zero.
+First-bit-zero selects just the untouched $z_0$ component.  It
+therefore passes the initial scratch cap.  The old $K$ commute
+individually with every query.  For a guarded $D_{bl}$ the selected
+component of tester $b$ is independent of those outcomes and all
+other testers use commuting queries for this $D_{bl}$.  This proves
+the guarded zeros without assuming that $D_{bl}$ commutes with
+$Y_b$ itself.
+
+On the allowed $y_0$ moves the work operation is the transition
+between the two $U_x$ frames.  A nonleaf move changes no lifted leaf
+position.  A leaf move changes just its own position by one.  Both
+statements use the unique signed increments on each incident edge
+and hold through the cyclic wrap.  The only way to change $c(x)$
+is the step $L_*-1\to L_*$ at one leaf, or its reverse.  No such
+crossing occurs on the fixed-root idle slices.  At a fixed increment
+assignment there is at most one root $q$ with $l_i(x)=L_*-1$.
+Thus the one actual projector for this leaf crossing charges at
+most $M_*$ pairs of words.  It is nonzero, for instance at root
+$L_*-1$ with all increments zero.  The residual per pair has norm
+$\beta_*/(B\sqrt{M_*Z_*})$.  The reverse direction is already in
+the same half squared difference.  Other tester isometries commute
+past this motion, which uses only the corresponding old query.
+The unweighted cost is at most
+\[
+ M_*\frac{\beta_*^2}{2B^2M_*Z_*}
+ \le \frac1{1024r_*^2 B^2}.
+\]
+
+The C670 isometry on the first control preserves the zeros of the
+cap, guarded terms and changing soft link.  The motion is diagonal
+in that control and its expectation is unchanged.  Use the common
+C683 embedding.  Each indicated crossing is a projector, so its
+unweighted bound passes to its entire set of terminal descendants by
+\eqref{eq:pairs-terminal} and the contact comparison.  Every other
+terminal and every nonterminal check has zero expectation.  All sets
+are disjoint and nonempty by their actual occurrence indices.
+The C682 assignment leaves these occurrences intact.  Taking the
+largest new price per set proves the bound.
+\end{proof}
+
+In particular $X\gtrsim B^ptL$ for positive integer prices.
+In that case the all-input upper is
+$O(R/(r_*^2 B^{p+1}L))$.  Even one input with minimum at least
+$1/(N^2\polylog(2N))$ would require
+$R\gtrsim N^p/\polylog(2N)$.  For $p\ge2$ this matches the power
+in Theorem~\ref{thm:pairs-peak}.  Giving each sparse occurrence
+price one instead yields on $\NO$ inputs at $p\ge2$
+\[
+ \frac1{N^{p+2}\polylog(2N)}
+ \lesssim\lambda_{\min}\left(\frac1{m_0}\sum_j G_j\right)
+ \lesssim\frac1{r_*^2 B^{p+1} L}.
+\]
+For the lower bound use $\sum_jG_j\ge F/R_0\ge b'P I/R_0$
+and $P\ge m_0$.  Assigning unit prices in this way differs from
+the exact expansion by repetition.
+
+\subsection{Smoothing the taper over many leaf angles}
+
+A separate refinement from the review of C684 distributes each
+leaf's change over a fixed fraction of the angle arc.  There
+are now small costs on two anchors.  We estimate them using the
+actual increment distribution.
+
+\begin{proposition}[C686]
+For the seven-label transfer with identity soft contractions write
+$u_0,u_2$ for the terminal contractions against $\chi_0$ and $V$
+for the work product.  For any new positive-mass sum $F$ of its
+old rows, use the transfer coefficient
+\[
+ \inf_{u_2\ne Vu_0}
+   \frac{\langle\psi,F\psi\rangle}{\norm{u_2-Vu_0}^2},
+\]
+where the infimum ranges over full test vectors $\psi$ and the $u_h$
+are extracted from them.  At width $D$, with $r_{\rm tr}=2L_{\rm tr}+1$
+for the corresponding bank geometry, the supremum of this coefficient
+per unit mass over nonnegative repricings is
+$\Theta(1/(D^2 r_{\rm tr}^3))$ for the folded transfer C628.
+For C625 it is at most $O(1/(D^2 r_{\rm tr}^4))$.
+On the C682 occurrence list the normalized minimum under the preceding
+repricing is at most
+\[
+ C\min\left\{\frac1{B^2r_*^4},\
+             \frac{Rt}{X B r_*^3}\right\}
+\]
+for an absolute $C$, on every input and even allowing zero prices
+as long as $X>0$.
+\end{proposition}
+
+\begin{proof}
+Put $a=\max(1,\lceil\log_2 D\rceil)$ and $K=4a$.
+The side length $L_{\rm tr}$ is $Ka+1$ in C625 and
+$K\max(a,2)+1$ in C628.  Use the same three labels as above
+with any unit work input.  In place of $1-c(x)/B$ use
+\[
+ F_{\rm tap}(x)=\frac1D\sum_{i=1}^D
+ \left[\frac12+\frac{L_{\rm tr}-l_i(x)}{2\epsilon L_{\rm tr}}
+ \right]_{[0,1]},\qquad \epsilon=1/64 ,
+\]
+where brackets clip to the interval.  Padding leaves have zero
+weight.  Use the actual chart multiplier $\beta$ in each case.
+Before normalization $u_0$ is the input, $u_2=0$ and the squared
+norm lies between $2$ and $2+r_{\rm tr}\beta^2\le3$.
+The discrepancy is one.  Only leaf motions and the two anchors of
+$y_0$ can cost.
+
+An individual leaf motion changes the average by at most
+$1/(2\epsilon L_{\rm tr}D)$.  Its source residue for fixed
+increments occurs at most once since the root arc is shorter than
+the period.  The work frame removes the actual work factor even
+at activation.  This proves an unweighted bound
+$C\beta^2/(D^2 r_{\rm tr}^2)$ per motion.  The folded coordinates
+implement the same legal transitions, so no count changes here.
+
+At the zero end the anchor cost is
+$\beta^2\E(1-F_{\rm tap})^2/2$, and at the opposite end it is
+$\beta^2\E F_{\rm tap}^2/2$, with independent uniform increments.
+By convexity and reflection both are bounded by $\beta^2/2$ times
+the largest one-leaf probability that its path sum reaches
+$(1-\epsilon)L_{\rm tr}$.  For $a\ge16$ the $a$ deficits $K-u_i$
+then sum to at most $\epsilon aK$.  Counting nonnegative integer
+tuples without their upper caps gives probability at most
+\[
+ \frac{\binom{a+\lfloor\epsilon aK\rfloor}{a}}{(2K+1)^a}
+ \le\left(\frac{e(1+\epsilon K)}{2K+1}\right)^a
+ \le (e/64)^a\le 2^{-4a}.
+\]
+Since $D\le2^a$ and $r_{\rm tr}=O((a+1)^2)$, this is at most
+$C/(D^2r_{\rm tr}^2)$ after enlarging the constant for the finite
+small cases.  Distinct leaves need not be independent.
+
+Every price combination therefore has the asserted upper after
+division by mass, using $\beta=1/(16\lceil\sqrt{r_{\rm tr}}\rceil)$
+in C628 and $\beta=1/(16r_{\rm tr})$ in C625.  The native C628
+prices sum to $O(D^2r_{\rm tr}^3)$, and its full-space comparison
+bounds the squared discrepancy by $144$ times energy.  This gives
+the matching lower for that supremum.  A positive penalty supported
+only on absent later sectors or the right endpoint has zero on this
+trial.
+
+Finally apply this profile to the $B$ leaves of every C684 first
+window, normalizing each tester as before.  The initial slice
+remains independent of the old query outcomes.  The C670 extension
+preserves the two possibly nonzero anchor costs since both sides
+of either link have first bit one.  Each anchor is
+$(1+\beta_*^2)/2$ times a projector on its local table.  All
+positive Schur coefficients are therefore that scalar, at least
+$1/2$.  Its unweighted sum of terminal descendants has cost at most
+twice the old unweighted cost.  Each motion retains factor one.
+All other costs still vanish.  The disjoint sets of descendants of
+these $t(4L_* B+2)$ rows each cost $O(1/(B^2r_*^4))$.  The sum of
+their largest prices is at most both $X$ and $t(4L_* B+2)R$.
+These give the two bounds on the same vector.
+\end{proof}
+
+The last two comparisons use the unchanged sparse occurrence lists.
+They allow prices chosen with detailed knowledge of the particular
+input.  They give no estimate for a different encoding or for new
+checks acting on the earlier parts of the trial.

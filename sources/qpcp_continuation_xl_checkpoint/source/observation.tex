@@ -1,0 +1,882 @@
+\chapterx{Observations on an expanding graph}{Detecting discrepancies in a six-local Hamiltonian}
+\label{sec:observation}
+\begingroup
+\clubpenalty=5000 \widowpenalty=5000 \displaywidowpenalty=5000
+\tagline{C944--C946 \quad A test using many actual positive instances}
+
+Suppose an amplifier takes a negative instance to a list
+whose minimum is bounded below by a positive constant.
+How much information about the input must be visible
+in its output tests? This chapter gives a conditional
+answer on an explicit QMA-hard family with at most
+six qubits per input row. We compare one negative
+instance to many positive instances, changing just one
+verifier at a time.
+
+The information in question is the dependence of an
+\emph{expectation} on a string of physical edge bits.
+Even a one-qubit test can have complicated dependence
+through the state on which it is evaluated. The
+hypotheses below concern the same family of states for
+all tests. Each claimed comparison with a positive
+instance uses an actual occurrence and a single trial
+on that instance.
+
+\boxnote{With a match to a positive fraction of the
+neighbors for each retained row, small total errors
+and a constant lower bound on the negative output,
+the required degree in the edge signs is
+$\Omega(\sqrt M)$ for $M$ vertices. A procedure that
+realizes the comparison by coherent bit queries needs
+$\Omega(\sqrt M)$ queries. The classical algorithm
+constructing the output list remains free to read
+the entire public record.}
+
+\subsection{The six-local test and its precise assumptions}
+
+We shall construct a simple graph on $M$ vertices with
+degree at most three and edge expansion at least
+\[
+   h=\frac1{8B},\qquad B=2^{20},\qquad
+   |\partial S|\ge h\min(|S|,M-|S|).
+\]
+Here $\partial S$ counts edges with exactly one end in
+$S$. The sizes form a fixed geometric progression,
+allowing $M=\Theta(n)$ for the original component
+address length $n$. The large constant $B$ enters the
+construction of the graph. The final quantum sites
+are ordinary qubits.
+
+At each vertex place a C693 verifier list of length
+parameter $n$. Each edge carries one unrestricted
+bit. Prescribe odd incident parity at one fixed vertex
+and even parity elsewhere. A \emph{discrepancy} is a
+vertex where the actual incident parity differs from
+the prescription. At a discrepancy we test that
+vertex's verifier. Every edge word has at least one
+discrepancy.
+
+Use a center with all verifiers negative. Its neighbor
+$v$ is obtained by replacing only verifier $v$ by a
+positive one. For an edge word $x$ write $b(x)$ for
+its binary discrepancy word and $\mathbf e_v$ for
+the singleton discrepancy at $v$. A conditional
+expectation given $b(x)=\mathbf e_v$ uses the uniform
+distribution on the entire set of such $x$.
+
+Let the final list on the center be
+$H^-=\sum_r p_r h_r$ at normalized probabilities,
+with $0\le h_r\le\Id$. Take all positive occurrences,
+including repetitions and any positive-price nulls.
+For neighbor $v$ write $H_v^+=\sum_t q_{v,t} h_{v,t}^+$
+in its own normalized probabilities. The lists may
+have different numbers of rows and sites. We require
+the following data for a comparison.
+
+\begin{enumerate}
+\item For every binary edge word $x$ take one normalized
+      density $\sigma_x$ on the entire center output.
+      Every tested expectation is
+      \[
+                        f_r(x)=\tr(h_r\sigma_x).
+      \]
+      Supply one normalized output density $\omega_v$
+      per neighbor, with
+      $\tr(H_v^+\omega_v)\le a$.
+\item Omit a set of center rows of total probability
+      $x_0$ from the hypotheses on individual rows.
+      For each remaining row $r$ require a real
+      multilinear polynomial of degree at most $K$ in
+      the edge signs $(-1)^{x_e}$, within $\xi_r$ of
+      $f_r(x)$ on \emph{every} edge word. Write
+      $\bar\xi=\sum_{\rm retained}p_r\xi_r$.
+\item For every retained row choose at least $\ell$
+      distinct neighbors $v$, $1\le\ell\le M$.
+      At each such $v$ require a matched positive-price
+      occurrence $t=t(r,v)$ satisfying
+      \[
+       \begin{aligned}
+          \E[f_r(x)\mid b(x)=\mathbf e_v]
+                         &\le \tr(h_{v,t}^+\omega_v),\\
+                         p_r &\le D_0 q_{v,t}.
+       \end{aligned}
+      \]
+      The match is injective in $r$ at each fixed $v$.
+      Different rows may use different subsets of
+      neighbors. The trial $\omega_v$ is the same
+      across all matched rows at $v$.
+\end{enumerate}
+
+\begin{theorem}[C946]
+On the family just specified, these hypotheses imply
+\[
+ \boxed{\displaystyle
+   \lmin(H^-)\le x_0+\frac{D_0 M a}{\ell}+2\bar\xi
+                   +48(1+2\bar\xi)
+                          \frac{\lfloor K/h\rfloor^2}{\ell}.}
+\]
+In particular, let $\lmin(H^-)\ge\gamma>0$ and let the
+first three terms on the right sum to at most $\gamma/2$.
+Then
+\[
+            K\ge h\sqrt{\frac{\gamma\ell}
+                                    {96(1+2\bar\xi)}} .
+\]
+For fixed positive $\gamma$ and $\ell\ge\delta M$
+with fixed $\delta>0$, this is $\Omega(\sqrt M)$.
+\end{theorem}
+
+The same asymptotic lower holds with any fixed positive
+margin between the first three payments and the energy
+lower bound.
+There is no requirement of a product state across
+replicas or an assignment of output sites to input
+sites. We prove the estimate by giving one density on
+the entire negative output and bounding all its costs.
+
+\subsection{The actual guarded root}
+
+It is convenient to start with any connected loopless
+multigraph of maximum degree $\Delta$, writing $M$ for
+its order in this calculation. Count parallel edges
+separately. Let $A$ be its binary vertex-edge incidence
+matrix and $t$ the fixed target with a single one.
+Over the field of two elements,
+\[
+                            b(x)=Ax+t .
+\]
+Every column of $A$ has two ones. Conversely, pairing
+the vertices of any even set and adding paths between
+the paired ends realizes its indicator as a sum of
+columns. Thus $\rank A=M-1$. The possible discrepancy
+words are precisely the odd words. Each has a fiber,
+the set of all its preimages, of size
+$2^{|E|-M+1}$, where $E$ is the edge set.
+
+At vertex $v$ write
+\[
+       H_v=\sum_i p_{vi}P_{vi},\qquad
+       \sum_i p_{vi}=1,\qquad e_v=\lmin(H_v)
+\]
+for the genuine rounded C693 list in its original
+normalized law. The original scale $b_v$ of that
+verifier will always carry a vertex index, as distinct
+from the discrepancy word $b(x)$. Let $B_v$ be the
+diagonal projection onto the discrepancy at $v$.
+The list on the graph is exactly
+\[
+                  H_{\rm in}
+              =\sum_{v,i}\frac{p_{vi}}{M}\, B_v\otimes P_{vi}.
+\]
+The price sum is one. There is no separate selector
+penalty. The support is at most $\Delta+3$, and every
+table is a rational positive contraction. For $r_v$
+rows and $s_v$ work sites per vertex the row count is
+$\sum_v r_v$ and the disjoint site count is
+$|E|+\sum_v s_v$. For an identified common workspace
+one instead adds its full width to $|E|$, specifying
+each vertex's injection and retaining all unused
+positions.
+
+On the entire edge sector $x$ the operator is
+\[
+          \frac1M\sum_{v:\,b(x)_v=1} H_v .
+\]
+Each summand dominates $e_v\Id$. There is always at
+least one. Conversely every singleton occurs, for
+instance by flipping the edge bits on a path from
+the target vertex to the required singleton. Thus
+\[
+                       \lmin(H_{\rm in})=\frac{\min_v e_v}{M}.
+\]
+This argument uses positivity even for noncommuting
+verifiers on a common workspace. Coherent edge states,
+multiple discrepancies and entanglement with unused
+work are all allowed.
+
+\capproof{Promise and charged address}\nopagebreak[4]
+Take all component instances promised at a common
+original addressed length $n$. The two cases are at
+least one $\yes$ and all $\noo$. The original C693
+comparison gives
+\[
+  A_{\rm in}=\frac{2^{-n}\max_v b_v}{32M},\qquad
+  D_{\rm in}=\frac{6\min_v b_v}{M}.
+\]
+For $\yes$ use a singleton at a successful verifier
+and its one actual trial. On $\noo$ use the full-space
+lower just established. The scale bounds on the
+original rounded lists give $\max_v b_v/\min_v b_v$
+at most a fixed polynomial in $\log_2(2n)$. Thus
+$A_{\rm in}/D_{\rm in}$ tends to zero exponentially
+up to this factor. The gap is inverse polynomial
+in the full tuple description. All old verifier
+addresses, edge and workspace names, occurrence
+probabilities and local tables are charged. The
+exponential upper uses $n$, even when the full
+charged address of the tuple is much larger.
+
+Repeating the same instance of initialized circuit
+acceptance for a fixed universal catalogue at every
+vertex proves QMA hardness. This map uses the actual
+rounded C693 laws, with their individual divisors.
+It requires no decision about which components
+accept. The comparison against neighbors uses an
+additional choice of actual tuples described next.
+
+\capproof{How the input trials can agree exactly}\nopagebreak[4]
+Use disjoint slots for the center and the same
+identified slots in all its neighbors. Include the
+larger of the widths needed for the two alternatives
+at each slot, keeping the spare sites. One may choose
+equal-length rejecting and accepting circuits with
+an initialized output, for instance by equal length
+identity and flip instructions in a universal
+catalogue carrying both, with charged padding.
+More generally take any such aligned genuine instances.
+Write $\psi_v^+$ for a density giving the C693 upper
+on the replacing verifier at $v$, extended through
+its padding. For every edge word use
+\[
+                 \tau_x=\ket{x}\bra{x}
+                           \otimes\bigotimes_{u=1}^M\psi_u^+.
+\]
+This is a physical state also on the center. If
+$b(x)=\mathbf e_v$, then on neighbor $v$ it costs
+at most $2^{-n}b_v^+/(32M)$, with $b_v^+$ that
+neighbor's replacing scale. All the other guards
+vanish. This remains one valid trial when averaged
+uniformly over the entire fiber.
+
+For the identity output take $\sigma_x=\tau_x$ and
+$\omega_v$ that fiber mixture. Each center occurrence
+from branch $u$ matches at every neighbor $v\ne u$ by
+its actual unchanged row. It has the same probability
+and zero cost in that comparison. This is injective
+within each neighbor, with
+\[
+ x_0=0,\quad D_0=1,\quad \ell=M-1,\quad
+         a=\frac{2^{-n}\max_v b_v^+}{32M}.
+\]
+Each $f_r(x)$ is a constant work expectation times the
+discrepancy indicator
+\[
+            \frac{1-(-1)^{t_u}
+                      \prod_{e\text{ incident at }u}(-1)^{x_e}}{2}.
+\]
+It has degree at most three on the final simple graph
+and $\xi_r=0$. This example exhibits exact matches and
+the actual positive error. Its minimum still has the
+original small scale. A transformation of the lists
+must supply the output hypotheses anew.
+
+\subsection{A polynomial on the discrepancy words}
+
+\begin{lemma}[C944]
+Let the connected loopless multigraph of order $M$
+satisfy $|\partial U|\ge h\min(|U|,M-|U|)$ for
+some $h>0$. For each center row of interest let
+$f_r(x)=\tr(h_r\sigma_x)$ have the stated degree-$K$
+approximation with uniform error $\xi_r$. Suppose
+there is a vertex subset $S_r$ of size at least
+$\ell$ on which
+\[
+       \frac1{|S_r|}\sum_{v\in S_r}
+                  \E[f_r(x)\mid b(x)=\mathbf e_v]\le\eps_r .
+\]
+Put $D=\lfloor K/h\rfloor$. The single density
+\[
+              \Omega=\frac1M\sum_v
+                  \E[\sigma_x\mid b(x)=\mathbf e_v]
+\]
+obeys, simultaneously for these rows,
+\[
+          \tr(h_r\Omega)\le \eps_r+2\xi_r
+                       +48(1+2\xi_r)\frac{D^2}{\ell}.
+\]
+\end{lemma}
+
+For instance the hypothesis holds with $\eps_r=0$
+if the evaluated cost vanishes when no discrepancy
+falls inside a specified set of at most $M-\ell$
+vertices for that row. The lemma needs no such
+vanishing on multiple-discrepancy inputs. It does need
+the polynomial approximation on all edge words.
+
+\begin{proof}
+Fix a row and omit $r$ from the notation. Expand the
+approximating polynomial as
+\[
+              g(x)=\sum_{T\subseteq E,\ |T|\le K}
+                         a_T(-1)^{T\cdot x},
+\]
+identifying a subset with its binary indicator.
+Let $F(y)=\E[f(x)\mid b(x)=y]$ for each odd $y$.
+We first compute the corresponding conditional
+expectation of $g$.
+
+The fiber is a translate of $\ker A$. If $T$ has
+nonzero pairing with a vector of this kernel, then
+translation by that vector permutes the fiber and
+negates the character. Its mean vanishes. The
+remaining $T$ belong to
+$(\ker A)^\perp=\operatorname{im}A^{\mathsf T}$,
+by inclusion and the dimension formula. Such a
+$T$ is a cut $\partial U$. Choose its smaller
+side $U$, breaking a tie once for that character.
+It satisfies
+\[
+            |U|\le|\partial U|/h\le K/h,\qquad
+       (-1)^{T\cdot x}
+               =(-1)^{\sum_{v\in U} t_v}\prod_{v\in U}(1-2y_v).
+\]
+Thus the conditional polynomial mean agrees on
+all odd words with one real multilinear polynomial
+$P(y)$ of degree at most $D$. In particular
+\[
+       |P(y)-F(y)|\le\xi,\qquad
+           -\xi\le P(y)\le1+\xi\qquad (|y|\text{ odd}).
+\]
+This extension also has a value at zero. The input
+experiment has no zero-discrepancy sector, so we
+must estimate that value using only the displayed
+inequalities.
+
+\capproof{A common evaluation point}\nopagebreak[4]
+For any set $S$ of $s$ vertices take the mean of $P$
+on weight-$u$ words supported inside $S$. It is the
+restriction of a polynomial $R_S(u)$ of degree at
+most $D$. Indeed a monomial involving any variable
+outside $S$ vanishes there. A monomial on $d$ distinct
+indices inside $S$ has mean
+\[
+                  \frac{(u)_d}{(s)_d},\qquad
+                 (u)_d=u(u-1)\cdots(u-d+1)
+\]
+with empty product one. This follows by sampling
+the $u$ selected vertices without replacement.
+Therefore $R_S(0)=P(0)$ for every $S$. Also $R_S(1)$
+agrees within $\xi$ with the average of $F(\mathbf e_v)$
+over $v\in S$. The control of $R_S$ available so far
+is only on the odd integers from one to $s$.
+
+If $D=0$, all the conditional polynomial means are
+equal. For $\xi=0$ this is exact constancy of the
+fiber averages, even though values within a fiber
+can vary. For $D>0$ and $\ell<8D^2$ the claimed
+inequality follows already from $f\le1$. Hence
+assume $D\ge1$ and $s\ge\ell\ge8D^2$.
+
+\capproof{Interpolation using only odd nodes}\nopagebreak[4]
+Choose
+\[
+        H=\left\lfloor\frac{\ell-1}{2D^2}\right\rfloor
+                         \ge\frac{\ell}{4D^2},\qquad
+          u_i=1+2H i^2\quad(0\le i\le D).
+\]
+The nodes are distinct odd integers between one
+and $\ell$. Let $L_i$ be the degree-$D$ cardinal
+polynomials at these nodes, namely
+$L_i(u)=\prod_{r\ne i}(u-u_r)/(u_i-u_r)$.
+The coefficient of $R_S(1)$ in evaluating $R_S(0)$
+is
+\[
+     L_0(0)=\prod_{r=1}^D\left(1+\frac1{2Hr^2}\right)
+                   \le\exp(1/H)\le3,
+\]
+using $\sum_{r\ge1}r^{-2}\le1+\int_1^\infty t^{-2}\,dt=2$.
+For $1\le i\le D$,
+\[
+ \begin{aligned}
+   \frac{|L_i(0)|}{L_0(0)}
+     &=\frac1{1+2Hi^2}
+          \prod_{\substack{1\le r\le D\\r\ne i}}
+                                \frac{r^2}{|i^2-r^2|}\\
+     &=\frac1{1+2Hi^2}\,
+          \frac{2(D!)^2}{(D-i)!(D+i)!}
+                          \le \frac1{Hi^2}.
+ \end{aligned}
+\]
+To see the second line, the numerator of the
+product is $(D!)^2/i^2$. The factors $|i-r|$ in
+the denominator multiply to $(i-1)!(D-i)!$, and
+the factors $i+r$ multiply to $(D+i)!/(2i\,i!)$.
+Their product is $(D-i)!(D+i)!/(2i^2)$.
+Also $(D!)^2\le(D-i)!(D+i)!$ by pairing factors.
+
+The coefficients sum to one since interpolation
+reproduces constants. Subtract $R_S(1)$ from the
+interpolation formula and use the range at the odd
+nodes. This gives
+\[
+ \begin{aligned}
+ |P(0)-R_S(1)|
+    &\le\sum_{i=1}^D |L_i(0)|\,|R_S(u_i)-R_S(1)|\\
+    &\le \frac6H(1+2\xi)
+                      \le24(1+2\xi)\frac{D^2}{\ell}.
+ \end{aligned}
+\]
+Apply the estimate first to $S=S_r$ and then to all
+vertices. The value $P(0)$ is common to both. Including
+the two errors at weight one gives
+\[
+     \frac1M\sum_v F(\mathbf e_v)
+           \le \eps_r+2\xi_r+48(1+2\xi_r)D^2/\ell.
+\]
+The left side is the expectation of the row on
+the asserted $\Omega$, independent of how the good
+subsets were chosen. This proves the simultaneous
+bound.
+\end{proof}
+
+\subsection{Transferring the matched costs}
+
+We now prove the energy comparison in C946.
+For each retained center row $r$ choose exactly
+$\ell$ of its matched neighbors and denote this
+set by $S_r$. Define
+\[
+         F_{rv}=\E[f_r(x)\mid b(x)=\mathbf e_v],
+             \qquad
+         \eps_r=\frac1\ell\sum_{v\in S_r} F_{rv}.
+\]
+Let $\mathcal R$ denote the retained occurrences.
+The hypotheses give the following payment, with
+the sum regrouped by actual positive instance,
+\[
+ \begin{aligned}
+ \sum_{r\in\mathcal R}p_r\eps_r
+ &=\frac1\ell\sum_v
+         \sum_{\substack{r\in\mathcal R\\ v\in S_r}}
+                              p_rF_{rv}\\
+ &\le\frac{D_0}{\ell}\sum_v
+         \sum_{\substack{r\in\mathcal R\\ v\in S_r}}
+                 q_{v,t(r,v)}\,\tr(h^+_{v,t(r,v)}\omega_v)\\
+ &\le\frac{D_0}{\ell}\sum_v\tr(H_v^+\omega_v)
+                  \le\frac{D_0 M a}{\ell}.
+ \end{aligned}
+\]
+The second inequality uses the injection within each
+neighbor, the common trial on that neighbor, and
+nonnegativity of all the other rows. This is the
+step where equal names alone would be insufficient.
+Even an equality of conditional expectations needs
+a bound on the price ratio in the correct direction.
+
+Apply C944 on its one density $\Omega$. Pay the
+exceptional rows by their entire probability, using
+$0\le h_r\le\Id$. For the other rows sum at the center
+prices. This gives
+\[
+ \begin{aligned}
+    \lmin(H^-)&\le\tr(H^-\Omega)\\
+    &\le x_0+\sum_{r\in\mathcal R}p_r\eps_r
+          +2\bar\xi+48(1-x_0+2\bar\xi)\frac{D^2}{\ell}.
+ \end{aligned}
+\]
+Substitute the payment just proved and bound
+$1-x_0\le1$. Rearranging at lower bound $\gamma$,
+and using $K\ge hD$, proves the stated result once
+the graph is constructed.
+
+There are two useful qualifications. If the value
+match has an additional nonnegative error $\zeta_{rv}$,
+one adds
+$\ell^{-1}\sum_{r\in\mathcal R}p_r\sum_{v\in S_r}\zeta_{rv}$
+to the payment. If separate coverage bounds $\ell_r$
+are used, C944 can instead be summed with degree
+contribution
+\[
+                  48D^2\sum_{r\in\mathcal R}
+                              \frac{p_r(1+2\xi_r)}{\ell_r}.
+\]
+In this case the first payment uses the actual
+individual averages, with their factors $1/\ell_r$.
+Both versions require control on the named trials.
+Small positive-instance minima alone give no injection,
+no equality of observed costs and no such coverage.
+
+
+\subsection{Graphs with explicit expansion}
+
+We give two deterministic constructions. The first
+already produces a growing lower on degree. The second
+has a fixed positive expansion bound, and its port
+labels give the six-qubit version of the theorem.
+
+\capproof{Shifting a binary word}\nopagebreak[4]
+For $m=2^t$ take the binary words of length $t$
+as vertices. For each word of length $t+1$ put a
+directed arc from its prefix of length $t$ to its
+suffix of length $t$. Forget directions but keep
+distinct arcs as distinct edges, dropping loops.
+The maximum degree is at most four.
+
+Start from a uniform word and shift $t$ times, each
+time appending an independent uniform bit. At each
+step every original directed arc has probability
+$1/(2m)$. A discarded loop can simply be a stay in
+this calculation. The initial and final words are
+independent and uniform. For a set $S$ of size at
+most $m/2$ the chance of separated endpoints is
+therefore $2|S|(m-|S|)/m^2\ge|S|/m$. Such a path
+crosses the cut at least once, so
+\[
+         \frac{|S|}{m}\le \frac{t|\partial S|}{2m},
+                \qquad h\ge\frac2t .
+\]
+This gives C944 with degree lower
+$\Omega(\sqrt m/\log_2 m)$ under constant lower
+bound, fixed positive coverage fraction and a fixed
+margin over the three error payments. The corresponding
+input rows use at most seven qubits. One can take
+$t=\lceil\log_2 n\rceil$.
+
+\capproof{A fixed inner walk for C945}\nopagebreak[4]
+Use the constants
+\[
+                 d_0=1024,\qquad B=d_0^2=2^{20},
+                         \qquad B^2=2^{40}.
+\]
+A regular walk of degree $b$ has $b$ labeled ports
+at each vertex and an involution on the pairs
+$(\text{vertex},\text{port})$. Following an edge
+indicates the port for its reverse. Both fixed points
+and pairs at the same vertex can be stays. A step of
+the walk chooses a uniform port. Its transition matrix
+is real symmetric.
+
+On the binary strings of length $40$ take a walk $H$
+with $d_0$ ports. Port $i$ adds a specified binary
+string $z_i$ modulo two. Addition is its own inverse.
+The binary characters are an orthonormal eigenbasis
+in the uniform inner product. The eigenvalue at
+character $a$ is
+\[
+                  \frac1{d_0}\sum_{i=1}^{d_0}(-1)^{a\cdot z_i}.
+\]
+There exists a fixed list of translations for which
+all nontrivial eigenvalues have absolute value at
+most $1/4$. To prove this, choose the $z_i$
+independently and uniformly. For each nonzero $a$
+the summands are independent fair signs. The moment
+generating function of one sign is
+$\cosh u\le\exp(u^2/2)$ by the power series.
+Exponential Markov at $u=1/4$ gives
+\[
+  \Pr\left(\left|\sum_i(-1)^{a\cdot z_i}\right|
+                              \ge d_0/4\right)
+      \le2\exp(-d_0/32).
+\]
+The union bound over all nonzero $a$ is less than
+$2^{41}\exp(-32)<1$. To obtain a uniform deterministic
+algorithm, search the lists in lexicographic order
+and check all integer character sums. The search is
+enormous but has constant cost independent of $n$.
+The construction requires no randomly selected
+advice.
+
+\capproof{Keeping the degree fixed as the vertex set grows}\nopagebreak[4]
+Start with the complete walk on $B$ vertices including
+stays. The port label is the destination and the
+return label is the source. Its transition matrix is
+the projection onto constants. Let $G$ be a walk
+already constructed, with degree $B$ and absolute
+spectral norm at most $1/2$ on the orthogonal
+complement of constants. First form the walk of all
+length-two paths of $G$. This has $B^2$ ports at
+each old vertex. Reverse each path with its two
+actual return labels in reverse order, obtaining
+an involutive permutation matrix $R$ on the pairs of
+old vertex and path label.
+
+Use these pairs as the new vertices. The $B^2$
+labels over an old vertex form its cloud in this
+step. On the new space put
+\[
+                            U=(\Id\otimes H) R (\Id\otimes H).
+\]
+To make one step, choose an inner translation, follow
+the port involution, then choose another inner
+translation. This gives $d_0^2=B$ choices, with the
+two inner labels interchanged on return. Preserve
+all stays at this stage.
+
+On vectors constant within each cloud, compression of
+$R$ is the square of the old transition matrix.
+Indeed the normalized constant vector of a cloud
+averages uniformly over the entire two-step path
+list. Let a global mean-zero unit vector have
+components of norms $a,b$ inside and perpendicular
+to this cloud-constant space. Its parallel component
+still has global mean zero. The first inner step
+leaves the parallel component fixed and reduces the
+other norm to at most $b/4$. Thus, using the old
+bound on the compressed square and $\norm R=1$,
+the absolute quadratic form of $U$ is at most
+\[
+                 a^2/4+ab/2+b^2/16
+                \le a^2/2+5b^2/16\le1/2 .
+\]
+By symmetry this proves the inductive spectral
+bound on the entire mean-zero space.
+
+The vertex counts are $m=B(B^2)^t$ for $t=0,1,\ldots$.
+Use the least such size at least $n$, so that
+$n\le m<B^2 n$ for all sufficiently large $n$.
+The port tables can be built from their predecessors
+by explicit enumeration. The sum of the sizes is
+at most a constant times the final size.
+
+\capproof{The edge bound and its cost}\nopagebreak[4]
+With $U$ now denoting the final transition and
+$\one_S$ a set indicator, use the ordinary unnormalized
+inner product. Each crossing port pair contributes
+exactly one edge directed out of $S$. Hence, for
+$|S|\le m/2$,
+\[
+ \begin{aligned}
+     |\partial S|
+      &= B\langle\one_S,(\Id-U)\one_S\rangle\\
+      &\ge (B/2)|S|(1-|S|/m)
+        \ \ge\ (B/4)|S|.
+ \end{aligned}
+\]
+The first inequality subtracts the constant component
+of $\one_S$ and uses the spectral bound. Removing
+the final stays does not change the cut. This proves
+connectivity and the C945 expansion $B/4$. Use the
+final involution before this removal for the next
+construction.
+
+The multigraph itself gives a valid guarded family
+on $m$ vertices. Every genuine edge, including every
+parallel edge, costs one qubit. The number of work
+sites and prices is computed with $m$ actual verifier
+lists. The row locality is at most $B+3$. A dense
+table can have as many as $4^{B+3}$ entries, which
+must all be paid if printed. This is a fixed cost,
+far too large for practical use. The following change
+reduces the number of factors on each individual
+quantum row.
+
+\subsection{From ports to a simple graph of degree three}
+
+For every vertex of the final $B$-regular walk make
+$B$ distinct vertices on one cycle, in port order.
+These cycles are the clouds in the final graph.
+Join two vertices in different clouds precisely when
+their original ports were paired. Stays give no such
+edge. Each port has two cycle neighbors and at most
+one external neighbor. Parallel edges of the previous
+walk have distinct endpoint ports. The new graph is
+therefore simple.
+
+Its order is $M=Bm$ and it has $M$ cycle edges and at
+most $M/2$ external edges. We verify its expansion
+directly. Let $S$ have size $s\le Bm/2$. There are
+$f$ full clouds and $t$ partially occupied clouds.
+Every partial cycle has at least two internal
+crossings. If $t\ge s/(16B)$ this already yields
+\[
+                              |\partial S|\ge s/(8B).
+\]
+Otherwise $f\ge s/B-t>15s/(16B)$ and $f\le m/2$.
+At least $(B/4)f$ old edges leave the full clouds.
+At most $Bt$ of those can be hidden by selected
+ports in partial clouds. Thus
+\[
+          |\partial S|\ge(B/4)f-Bt
+             > (15/64-1/16)s=11s/64\ge s/(8B).
+\]
+The empty set satisfies the inequality directly.
+This proves the promised expansion $h=1/(8B)$.
+
+Place one complete verifier at each of the $M$
+vertices. The price of occurrence $i$ at $v$ is
+$p_{vi}/M$. The new denominator pays for every
+branch. With the at most $3M/2$ edge sites, the
+full workspace charges and at most six qubits per
+row, all table sizes are now small constants.
+The number of branches remains $\Theta(n)$ and the
+explicit description and generation costs are
+polynomial. This finishes the graph construction
+and the proof of C946.
+
+
+\subsection{The query bound and what it measures}
+
+Suppose the comparison state can be prepared from
+an $x$-independent initial density using at most $q$
+coherent queries of individual edge bits and
+otherwise $x$-independent operations. A controlled
+bit query has matrix entries affine in the addressed
+edge sign, also when a dummy address produces
+identity. For example the bit flip conditioned on
+$x_e$ is
+\[
+          \frac{1+(-1)^{x_e}}2\,\Id
+                  +\frac{1-(-1)^{x_e}}2\,X .
+\]
+A query acts on a density by multiplication on the
+left and right. It can increase the polynomial degree
+of its entries by at most two. Independent channels,
+ancillas, stored outcomes and partial traces act
+linearly in the old entries. They require no increase
+of degree. This reasoning also covers a bounded
+adaptive schedule with controls retained and no
+postselection.
+
+Forming each expectation and taking real parts gives
+a real polynomial of degree at most $2q$. Reducing
+squares of signs to one makes it multilinear without
+increasing degree. Alternatively each expectation
+may have a separate evaluation procedure realizing
+the same function of $x$ with $q$ such queries, or
+approximating it uniformly to the stated tolerance.
+There must still be one common state family whose
+expectations these procedures evaluate. Otherwise
+there is no reason their small means should come
+from any one physical competitor.
+
+Under C946 with fixed margin and $\ell\ge\delta M$,
+this proves $q=\Omega(\sqrt M)$. There is also a
+depth consequence. Suppose the final effect touches
+at most $k_0$ wires in a depth-$t$ comparison
+procedure. Assume each gate has at most $b\ge2$
+inputs, with all controls and all interactions
+counted. The initial data consist of individual
+$x$ bits and an independent resource state. Tracking
+the measured wires backwards through successive layers
+reaches at most $k_0 b^t$ input wires. This conclusion
+uses the full inputs of each intervening gate, even
+when only one of its outputs is measured. A function
+of at most that many binary signs has multilinear
+degree at most their count. Thus for fixed $k_0,b$
+the depth must satisfy
+\[
+                           t\ge \tfrac12\log_b M-O(1).
+\]
+The same bound follows from a demonstrated query
+count at most $q_0 b^t$ with fixed $q_0$. These are
+necessary conditions under final coverage and
+trial matching. They apply to the comparison that
+produces or observes a state as the edge word
+varies. A public generator working on the fixed
+circuit and list description can process every part
+of that description jointly.
+
+\capproof{Why the cycle can be coarsened}\nopagebreak[4]
+For a cycle the expansion is at most
+$2/\lfloor M/2\rfloor$. An arbitrarily long proper
+interval has only two boundary edges. A single parity
+of those two bits can describe a sum of discrepancies
+over that entire interval modulo two. This was the
+operation used in C943. The polynomial estimate with
+such a small $h$ has no growing query consequence.
+On an expanding graph, a surviving character of
+small edge degree must instead be the cut of a
+small vertex set or its complement. This is the
+specific graph property used in the observation
+bound.
+
+\subsection{A tight test of the order in the analytic bound}
+
+The $\sqrt M$ scale can occur for the observation
+problem itself. On an even graph size from C945 or
+C946, split the vertices into equal halves of size
+$s=M/2$. Use two separate quantum search registers
+on the same edge word $x$. Each starts in the
+uniform superposition over its half. We shall have
+one output bit for each register.
+
+At a vertex compute its discrepancy coherently
+from the incident edges and the fixed target.
+With a regular schedule of dummy addresses as
+needed, this costs $O(\Delta)$ bit queries. Use
+the discrepancy as a phase sign, then uncompute
+the temporary data. Follow this operation by the
+reflection fixing the uniform vector and negating
+its perpendicular complement. If there is precisely
+one marked vertex in this half, put
+$\theta=\arcsin(1/\sqrt s)$. In the ordered basis
+of the marked vertex and the equal superposition
+over other vertices, the initial vector has
+coordinates $(\sin\theta,\cos\theta)$. Multiplying
+the two reflection matrices gives
+\[
+ \begin{pmatrix}
+   1-2/s & 2\sqrt{s-1}/s\\
+   -2\sqrt{s-1}/s & 1-2/s
+ \end{pmatrix}.
+\]
+This maps $(\sin\alpha,\cos\alpha)$ to
+$(\sin(\alpha+2\theta),\cos(\alpha+2\theta))$.
+Use a nearest integer to $\pi/(4\theta)-1/2$
+iterations. Record the final discrepancy coherently
+in a fresh bit, paying the queries for this last
+test. The success probability is at least
+$\cos^2\theta\ge1/2$ when $s\ge2$. With no discrepancy
+in that half the output is zero with certainty.
+
+\par
+\ifdim\pagetotal>.52\textheight\clearpage\fi
+\capproof{An exact stopping test for the query example}\nopagebreak[4]
+The iteration count can be generated by exact rational
+arithmetic. For the one-mark calculation let the two
+coordinates at step $j$ be
+\[
+              (a_j/\sqrt s,\ b_j\sqrt{s-1}/\sqrt s),
+                            \qquad a_0=b_0=1.
+\]
+Update by
+\[
+ \begin{aligned}
+ a_{j+1}&=(1-2/s)a_j+2(s-1)b_j/s,\\
+ b_{j+1}&=-2a_j/s+(1-2/s)b_j .
+ \end{aligned}
+\]
+The success probability is $a_j^2/s$. Its next
+increment is $\sin((4j+4)\theta)\sin(2\theta)$.
+Since $0<4\theta\le\pi$, the first nonpositive
+increment occurs at $j=\lceil\pi/(4\theta)\rceil-1$,
+a nearest choice including ties. Compare consecutive
+rational probabilities to find that index.
+After $j$ updates a common denominator $s^j$ suffices.
+Since $\theta\ge1/\sqrt{s}$, this takes
+$O(\sqrt s)$ updates with $O(\sqrt s\log_2(2s))$ bits
+and no knowledge of the actual marked set. The
+search length is chosen for the one-discrepancy
+calculation before any query is made.
+
+Use this same circuit on every edge word, including
+those with many discrepancies. No measurement
+conditions the input. The two searches together
+use $O(\Delta\sqrt M)=O(\sqrt M)$ coherent queries
+at fixed degree bound. Let $\sigma_x$ be the joint
+final state, with the two bit-one projections as
+the effects. On singleton inputs each effect
+vanishes for every vertex of the opposite half.
+Its expectation averaged uniformly over all singleton
+fibers is at least $1/4$. Thus for either projection
+we can take $\ell=M/2$ and $\eps_r=\xi_r=0$. The
+simultaneous estimate in C944 forces
+\[
+   \frac14\le\frac{96D^2}{M},\qquad
+       K\ge h\sqrt{M/384},\qquad q\ge h\sqrt{M/1536}.
+\]
+This matches the query order for fixed positive
+expansion and fixed maximum degree. It is the
+difference between two conditional averages on
+the \emph{same} family of states that witnesses
+the lower bound.
+
+\boxnote{The two final bit projections have a common
+zero on the unrestricted Hilbert space. This test
+establishes sharp order for the observation problem
+alone. A whole-space lower bound for a transformed
+verifier would need to control every state, including
+ones outside the comparison family. Global changes
+of a verifier may also destroy the identities, price
+ratios or common trials needed for the argument.}
+\endgroup

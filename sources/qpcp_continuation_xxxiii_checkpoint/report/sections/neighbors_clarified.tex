@@ -1,0 +1,419 @@
+\section[Neighboring inputs]{Transferring a low-cost witness across one changed gate}
+\label{sec:neighbors}
+
+Consider a verifier with one initialized flag qubit per input bit and an
+initialized accumulator.  It applies \(Z\) or \(X\) to each flag according
+to that bit, then XORs the flags into the accumulator.  This is the C484
+parity family.  Each \(\NO\) input has \(q\) neighboring \(\YES\) inputs
+obtained by changing just one flag gate.  An old physical occurrence can
+be highly sensitive to a change in that gate.  The point of choosing a
+\emph{uniform} neighbor is that a given old occurrence usually stays
+identical.  Its price at the two inputs can be completely different.
+
+We first use this observation with a degree bound on the new normalized
+contribution.  We then give a sharper analysis for actual quantum sampling
+of the paid operator.  Both arguments allow different witnesses at
+different odd inputs.  These are conditions on how an output depends on
+the input bits.  An unrestricted polynomial-time compiler can evaluate
+the parity of this family directly.
+
+\subsection{A separate bound for each old occurrence}
+
+Let \(x\in\{0,1\}^q\), \(q\ge1\), and let \(x^j\) denote flipping bit
+\(j\).  Use \(\E_o,\E_e\) for the uniform means on odd and even words.
+Define a uniform oriented edge by choosing an even \(x\), a uniform
+\(j\), and setting \(y=x^j\).  Equivalently one can first choose a
+uniform odd \(y\) and then flip a uniform bit.  Every expectation over
+edges below uses this law.
+
+Use a common finite-dimensional physical space at each \(q\), allowing
+arbitrary auxiliary sites and identity extensions on unused positions.
+For a list of positive contractions with total positive price \(W_x\)
+write
+\[
+ \frac{H_x}{W_x}=O_x+U_x .
+\]
+Here both the old contribution \(O_x\) and new contribution \(U_x\)
+use the \emph{full} denominator.  Fix a reference collection of exact
+old effects indexed by \(i\), with \(J_{x,i}\) their support projections
+onto the complements of their kernels.  Each occurrence in \(O_x\)
+can be any positive contraction bounded above by its corresponding
+\(J_{x,i}\).  Allow arbitrary omissions, repetitions, choices of
+replacement and price changes.  The only input-dependence constraint
+on the old part is that for each fixed even \(x\) and each \(i\)
+\[
+ \#\{j:J_{x,i}\ne J_{x^j,i}\}\le r_{\rm ch}.
+ \tag{N1}
+\]
+This condition permits one input bit to affect many physical occurrences.
+
+For each odd \(y\) choose a density \(\rho_y\) on the whole space and put
+\[
+ \alpha_y=\max_i\Tr(\rho_y J_{y,i}),\qquad
+ \alpha=\E_o\alpha_y,\qquad e=\E_o\Tr(\rho_y U_y).
+\]
+For an empty old collection take the maximum to be zero.  This is a
+bound on the full reference collection, including indices omitted at
+\(y\).  It uses one state for every test at that \(y\).
+
+\begin{theorem}[C490]
+If the real and imaginary entries of \(U_x\) have Boolean multilinear
+degree at most \(D\), then
+\[
+ \E_e\lambda_{\min}(H_x/W_x)
+ \le e+\alpha+\frac{D^2+r_{\rm ch}}q .
+ \tag{N2}
+\]
+For an upper operator error \(\tau_x I\) on the normalized list add
+\(\E_e\tau_x\) to the right.  If \(U_x\) is exactly the expected
+matrix from a classical sampler using at most \(l\) bit probes, \(D^2\)
+in (N2) can be replaced by \(l\).  A quantum sampler using at most
+\(l\) controlled XOR probes gives degree at most \(2l\).  In each case
+the output label specifies a fixed positive contraction on the common
+space, with a possible zero alternative and input dependence supplied
+only by the probes.  The expectation is over all outcomes.
+\end{theorem}
+
+\begin{proof}
+For each even input use one variational density
+\[
+ \omega_x=\frac1q\sum_j\rho_{x^j}.
+\]
+Every old occurrence at \(x\) costs at most \(\alpha_{x^j}\) on
+\(\rho_{x^j}\) when its support projection did not change, and at
+most one otherwise.  Apply (N1) for this particular occurrence before
+summing the normalized old prices at \(x\), whose total is at most one.
+Thus
+\[
+ \Tr(\omega_x O_x)\le\frac1q\sum_j\alpha_{x^j}+\frac{r_{\rm ch}}q .
+ \tag{N3}
+\]
+The even average of the first term is \(\alpha\).  This calculation
+requires no relation between the old prices at neighboring inputs.
+
+For the new part reverse the same edges,
+\[
+ \E_e\Tr(\omega_x U_x)=\E_o\frac1q\sum_j\Tr(\rho_y U_{y^j}).
+\]
+Fix the odd \(y\).  Let \(f(t)\) be the expectation of
+\(\Tr(\rho_y U_{y\oplus S})\) when each coordinate belongs to \(S\)
+independently with probability \(t\).  The multilinear expansion gives
+degree at most \(D\), since each bit in each monomial is replaced by
+\(t\) or \(1-t\) in expectation.  On \([0,1]\) the value is in \([0,1]\).
+The empty and singleton subsets give
+\[
+ f'(0)=\sum_j\Tr(\rho_y U_{y^j})-q\Tr(\rho_y U_y).
+\]
+
+For clarity the endpoint derivative bound has a short proof.  For
+\(D=0\) it is immediate.  Otherwise put
+\(g(s)=1-2f((1-s)/2)\) on \([-1,1]\).  Then \(|g|\le1\) and
+\(g'(1)=f'(0)\).  Interpolate at the points \(t_i=\cos(\pi i/D)\),
+\(0\le i\le D\), with Lagrange polynomials \(L_i\).
+One has \(L'_0(1)=\sum_{i>0}(1-t_i)^{-1}>0\).  For \(i>0\)
+the nonzero derivative term differentiates the numerator factor \(s-1\).
+The other numerator factors are positive at one, and the denominator
+has exactly \(i\) negative factors.  Thus the signs of \(L_i'(1)\)
+are \((-1)^i\).  Their interpolant is the polynomial
+\(T_D(\cos\theta)=\cos(D\theta)\).  Its derivative at one is \(D^2\),
+from the limit of \((1-\cos(D\theta))/(1-\cos\theta)\).
+Consequently
+\[
+ |f'(0)|\le\sum_i|L_i'(1)|=T_D'(1)=D^2.
+\]
+Divide by \(q\), average over odd \(y\) and add (N3) to obtain (N2).
+
+For a classical sampler couple the coins at \(y\) and \(y^j\).
+Until a probe reaches \(j\), the two transcripts coincide.  At most
+\(l\) distinct positions are probed at \(y\), so the mean difference in
+the sampled costs is at most \(l/q\) even for adaptive probes.  For a
+quantum XOR query the block on address \(i\) is \((1-x_i)I+x_i X\)
+on the answer bit.  Each probe raises the amplitude degree by at most
+one, and the output probabilities have degree at most \(2l\) by
+squaring, also for unnormalized measurement paths.  Averaging the
+fixed output matrices preserves this degree.  A postselected ratio or
+other unchecked input-dependent division would require a separate
+argument.
+\end{proof}
+
+\subsection{Applying the comparison to the actual physical source}
+
+Take \(q\) flags and one accumulator initialized to zero with no witness,
+and \(2q\) gates as at the start of the section.  The first \(q\) gates
+write the word \(x\) and the last \(q\) CNOTs write its parity.  Use a
+fixed finite catalogue with equal-length symbols for \(X,Z\), identical
+support and wire names at each gate slot, and the ordinary fixed-width
+addresses of C451.  All names are used and \(N=\Theta(q\log(q+1))\)
+is common to the whole cube.  Keep the specified compiler and padding
+without simplifying known outcomes.
+
+The following applications use C469, C473, C475, C478, C481, C483,
+C482 v2 for fixed \(p\), or any applicable C485 version.  Include all
+real gates, guards, dormant systems, history registers and calibration
+before table correction.  One may reinstate individual final-root
+rejections and previously deleted aggregate outputs \(Y\).  Deleted
+individual early predicates are excluded from this old collection.
+Use a common choice of the compiler's ordering and all physical names.
+For sufficiently large \(q\), all these inputs are on the physical branch.
+Indeed \(G_0=2q\), \(w_0=q+1\), and the indicated lengths have
+\(8F(G_0+1)\le L=O(N+2)\).  Thus \(m\) grows and
+\(w_0>\lceil\log_2L\rceil\) eventually.
+
+\paragraph{Dependence of individual supports.}
+Each flag gate has a separate slot in every renamed majority copy.
+The padding, majority gates and support names are fixed.  In C369 the
+down-terminal comparison applies precisely the true gate of that time
+slot.  Its bill uses a different comparison at each terminal position.
+C450 keeps that rule.  Its C449 transfers implement array exchanges.
+Products of chronological gates enter the transport analysis, while
+only the one-slot gate appears in a terminal row.  Assignments,
+transpositions, ordinals, orientations, reservations and all guard
+choices are fixed by the common schedule, including unreachable
+syntactic choices.
+
+The C444 indicators, the C468 unary and joint final predicates, all
+threshold arithmetic and the affected sets are independent of the flag
+symbols.  Appending their read-only guards to a movement leaves its
+single-slot dependence intact.  C475 uses fixed tag flips and tag
+agreement.  The changed numerical profiles and top padding of C480 and
+C485 depend only on this common geometry.  C483's launch, all C482 v2
+sampler gates and the earlier endpoint links they guard have no
+flag-symbol dependence.  The same is true of the final calibration
+pin.  Each exact native effect consequently depends on at most one
+flag choice, and so does its off-kernel projection, including on a
+shared rail.  This proves (N1) with \(r_{\rm ch}=1\) per component,
+irrespective of the total number of copies.
+
+\paragraph{One inexpensive state for the whole old collection.}
+Use the complete initialized honest traversal at each odd \(y\),
+with correct tags when present, true conditional answers including
+failures, and calibration zero.  At \(W_r\) the completed amplified
+circuit accepts with certainty.  Every initialization, hierarchy
+transfer, single-format, equality, tag agreement and private propagation
+test annihilates this vector by the compatible histories.  Each
+first-bit guard compresses a movement to a positive multiple of its old
+zero-cost comparison.  The C482 v2 stages guard only a previous last
+link of the same kind, while retained terms commute with the new
+previous-output queries.  Induction gives the same result on the entire
+recursive list.  Exact zero expectation of a positive effect gives
+zero expectation of its support projection too.
+
+Let \(B_1\) be the number of original graphs in the first aggregation,
+and \(\xi\) its actual threshold slack.  For each index \(\alpha\)
+the old \(X_\alpha\) outcomes are independent across these graph
+copies, with probability at most \(p_\alpha\) by C468 and the
+deterministic final acceptance.  The C444 embedding preserves these
+probabilities.  Thus the failure probability at the first threshold
+is bounded by
+\[
+ \zeta=\exp(-2B_1\xi^2).
+\]
+The physical \(Y\) is already a projection and its expectation is the
+failure probability times the final-position probability, at most
+\(\zeta\) with any of the specified biases.  At a later C482 v2
+aggregation the conditional sampler gives a final-position probability
+times the expectation of
+\[
+ (N_\alpha/B_j)\,\mathbf 1\{N_\alpha>B_j\Delta\},\qquad
+ N_\alpha=\sum_i Y_{j-1,\alpha}^{(i)} .
+\]
+This is bounded by the mean of the prior \(Y\) expectations.  No
+independence is needed in this induction.  Every later controlled
+attachment preserves all earlier \(Y\) expectations.  Hence
+\(\alpha_y\le\zeta\) for the whole old collection, including the
+permitted reinstatements.  Each first-stage copy count grows
+exponentially in \(m\) up to fixed powers of \(m\), and
+\(\xi=\eta/(8m^{5000})\), so \(\zeta=o(1)\).
+
+Both phases or their mixture on the exact common rail preserve these
+expectations.  New sites may have any joint density with the prescribed
+old marginal.  In a convex allocation use the component prices and
+incur the upper table tolerances before taking the mean.  Taking the
+support of a rounded table would not be covered by this argument.
+With this choice of \(\rho_y\), (N2) excludes a fixed positive even
+floor whenever \(e=o(1)\) and \(D=o(\sqrt q)\), or the indicated
+classical sampling uses \(o(q)\) probes.
+
+\paragraph{The dependence on the old collection cannot be dropped.}
+A bare existential \(\YES\) bound with arbitrary old selection does not
+imply the same conclusion.  Give total price one and use the constant
+new contribution \(U=\tfrac12\ket0\bra0_b\) on the calibration bit \(b\).
+On even inputs retain just the old calibration rejection
+\(\ket1\bra1_b\) at price \(1/2\).  The sum is \(I/2\).
+On odd inputs retain instead one old adjacent \(01\) format rejection
+on a private unary clock at price \(1/2\).  Setting \(b=1\) and that
+clock to zero gives an exact common zero.  The minimizing odd state
+has \(e=0\) but \(\alpha_y=1\) because it fails the omitted
+calibration test.  Here the new contribution is constant in \(x\)
+and the old selection uses the whole parity.
+
+
+\subsection{A linear lower bound for quantum sampling}
+
+For a sampler of the actual normalized contribution, it is possible to
+replace the degree-squared term by a sharp comparison of two output
+probability distributions.  This also handles a success flag when a
+fixed weight envelope is used.
+
+Take any family \(0\le U_x\le I\), any odd states \(\rho_y\) and the
+same oriented edges as above.  A sampler starts independently of \(x\),
+has no access to the witness, and makes at most \(t\) controlled XOR
+probes on any branch.  Mixed initialization, independent randomness,
+measurements and adaptive choices are permitted.  Each ordinary
+classical label specifies a fixed positive contraction, with all
+sites and coefficients determined by the label.  A zero contraction
+is allowed.  There can also be a distinguished null outcome.  Write
+\(s_x\) for the probability of an ordinary label and \(G_x\) for the
+expected matrix with the null contribution counted as zero.  Thus
+\(0\le G_x\le s_x I\).
+
+Direct sampling of a paid list uses \(s_x=1\) and prices \(w_i(x)/W_x\)
+as probabilities.  Alternatively, with a fixed envelope
+\(W_{\max}\ge\max_x W_x\), probabilities \(w_i(x)/W_{\max}\) and the
+remaining mass marked null give
+\(s_x=W_x/W_{\max}\), \(G_x=s_x H_x/W_x\).
+All branches enter the bound, including null branches.
+
+Write \(P_o=\E_o s_y>0\), \(P_e=\E_e s_x>0\).  Use the weighted
+approximations and costs
+\begin{align*}
+ \delta_o&=\E_o\norm{G_y-s_y U_y}/P_o,&
+ \delta_e&=\E_e\norm{G_x-s_x U_x}/P_e,\\
+ A&=\E_o\big[s_y\Tr(\rho_y U_y)\big]/P_o,&
+ B&=\E_{\rm edge}\big[s_x\Tr(\rho_y U_x)\big]/P_e .
+\end{align*}
+The odd witness is used on both sides of its edge.
+
+\begin{theorem}[C492]
+For any \(0\le a\le b\le1\) with \(A+\delta_o\le a\) and
+\(B-\delta_e\ge b\), set
+\(F(a,b)=\sqrt{ab}+\sqrt{(1-a)(1-b)}\).  Then
+\begin{align*}
+ t&\ge\frac q2\left[
+  1-\sqrt{(1-P_o)(1-P_e)}-\sqrt{P_oP_e}\,F(a,b)
+ \right]\\
+ &\ge\frac q2\sqrt{P_oP_e}\,[1-F(a,b)] .
+ \tag{N4}
+\end{align*}
+No locality or dimension bound on the output operators is needed.
+\end{theorem}
+
+\begin{proof}
+Purify input-independent mixed states.  Keep an orthogonal record of
+each classical trajectory including the reported label and the Kraus
+indices of any unobserved outcomes.  A channel with Kraus operators
+\(L_i\) sends a vector to the direct sum of the vectors \(L_i\) applied
+to it.  This is isometric since \(\sum_iL_i^*L_i=I\).  Subsequent
+adaptive operations act within the corresponding classical branches.
+Keep the amplitudes unnormalized within branches.  The combined vector
+\(\phi_x\) has unit norm and the squared norm in a fixed label subspace
+is its output probability.  Independent randomness can also be retained
+by a direct sum or the space of square-integrable vectors over the seed.
+
+Each probe adds at most one to the vector-valued multilinear degree,
+including with unused controlled-query blocks.  Hence the Walsh
+expansion is
+\[
+ \phi_x=\sum_{\substack{S\subseteq[q]\\ |S|\le t}}
+      (-1)^{\sum_{i\in S}x_i}v_S,\qquad
+ \sum_S\norm{v_S}^2=1 .
+\]
+Every bit in \(S\) changes its sign and the other bits do not.
+Orthogonality over the full cube gives
+\[
+ \E_{x,j}\norm{\phi_x-\phi_{x^j}}^2
+       =\frac4q\sum_S |S|\norm{v_S}^2\le\frac{4t}{q}.
+\]
+The squared distance is symmetric under exchanging the endpoints,
+so restricting to the uniform even-to-odd orientation leaves this
+average unchanged.  Thus
+\[
+ \E_{\rm edge}\Rea\ip{\phi_y}{\phi_x}\ge1-2t/q.
+ \tag{N5}
+\]
+Only the sampler amplitudes have been given a degree bound.
+
+Let \(\pi_x(h)\) be the probability of ordinary label \(h\), whose
+specified contraction is \(B_h\).  For a fixed edge decompose both
+vectors by their output labels.  The real part of their inner product
+is at most
+\[
+ \sum_h\sqrt{\pi_y(h)\pi_x(h)}+\sqrt{(1-s_y)(1-s_x)}
+\]
+by Cauchy--Schwarz.  Split each ordinary summand into fractions
+\(z_h=\Tr(\rho_y B_h)\) and \(1-z_h\), using the same \(z_h\) on both
+sides.  A second Cauchy--Schwarz bound gives
+\[
+ \sqrt{a_y b_{x|y}}+
+ \sqrt{(s_y-a_y)(s_x-b_{x|y})}+
+ \sqrt{(1-s_y)(1-s_x)},\qquad
+ a_y=\Tr(\rho_y G_y),\quad b_{x|y}=\Tr(\rho_y G_x).
+\]
+The third term counts a null outcome separately from an ordinary
+zero effect.  Averaging each term by Cauchy--Schwarz again, set
+\(a'=\E_{\rm edge} a_y/P_o\), \(b'=\E_{\rm edge} b_{x|y}/P_e\).
+The result is
+\[
+ \E_{\rm edge}\Rea\ip{\phi_y}{\phi_x}
+   \le\sqrt{P_oP_e}F(a',b')+\sqrt{(1-P_o)(1-P_e)} .
+\]
+The operator norm errors imply \(a'\le a\le b\le b'\).
+For \(u=\sin^2\theta_u\), \(v=\sin^2\theta_v\) with angles in
+\([0,\pi/2]\), \(F(u,v)=\cos(\theta_v-\theta_u)\).
+Hence \(F(a',b')\le F(a,b)\).  Combining with (N5) gives the first
+line of (N4).  The second follows from
+\(\sqrt{P_oP_e}+\sqrt{(1-P_o)(1-P_e)}\le1\).
+\end{proof}
+
+\paragraph{Arbitrary witnesses when sampling the whole mean.}
+For \(U_x=H_x/W_x\) take an arbitrary minimizing state at each odd \(y\).
+If all odd minima are at most \(a_0\) and every even operator is at least
+\(b_0 I\), then \(A\le a_0\) and \(B\ge b_0\) even with the success
+weights.  Use \(a=a_0+\delta_o\), \(b=b_0-\delta_e\) when ordered.
+The exact direct bound is
+\[
+ t\ge(q/2)[1-F(a_0,b_0)].
+\]
+More generally \(1-F(a,b)\ge(b-a)^2/8\) by the squared distance of
+\((\sqrt a,\sqrt{1-a})\) and \((\sqrt b,\sqrt{1-b})\).
+A fixed residual gap and both mean successes bounded away from zero
+therefore require \(\Omega(q)\) probes, or
+\(\Omega(N/\log(N+2))\) probes to the variable flags of the addressed
+family.  No honest-history hypothesis is used for this whole-mean result.
+
+\paragraph{Sampling just the new normalized contribution.}
+For the old collection as in (N1), put
+\[
+ \beta=\E_{\rm edge}[s_x\alpha_y]/P_e,\qquad
+ B_{\rm tot}=\E_e[s_x\lambda_{\min}(O_x+U_x)]/P_e .
+\]
+Multiply (N3) by \(s_x\) before averaging.  Then
+\(B\ge B_{\rm tot}-\beta-r_{\rm ch}/q\), since every neighboring
+witness has cost at least the full minimum.  This gives the
+corresponding \(b\) after subtracting \(\delta_e\).  With direct sampling,
+\(\beta=\alpha\).  For direct sampling in particular, C490's physical lists, uniform
+per-occurrence bound and \(e=o(1)\) preclude a fixed positive even floor
+under \(o(q)\) quantum sampling of the new contribution and vanishing
+mean errors.  This permits arbitrary selection of the old occurrences
+subject to (N1) and the stated old cost hypothesis.
+
+\paragraph{Sharp endpoints.}
+Classically, reading all \(q\) choices permits the prescribed conditional
+output rule without further bit access, allowing unrestricted processing
+in the query model.  For a sharp example output \(I\) on one qubit at
+unit price on even words and zero at unit price on odd words.
+The exact direct bound gives \(t\ge\lceil q/2\rceil\).
+For a pair of addresses \(i,j\) use
+\((\ket i+\ket j)/\sqrt2\) on the address and
+\((\ket0-\ket1)/\sqrt2\) on the answer.  One XOR query puts the
+relative sign \((-1)^{x_i\oplus x_j}\) between the addresses.
+Measurement in their sum and difference basis reads the pair parity
+with certainty.  Use disjoint pairs and one ordinary probe for a leftover
+bit, then XOR the results.  This attains the bound.  For an exact
+classical sampler an expected operator equal to \(I\) or zero forces that
+value with probability one by positivity of the effect or its complement.
+For the finitely many inputs one may fix a common seed correct on them
+all.  A trajectory leaving any bit unread would agree on two neighboring
+words with opposite answers.  Thus the exact classical worst-case cost
+is \(q\).
+

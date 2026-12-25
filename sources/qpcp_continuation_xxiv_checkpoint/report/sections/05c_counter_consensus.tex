@@ -1,0 +1,194 @@
+\subsection{Finite phase counters: a valid restricted compiler}
+\label{sec:phase-counter}
+
+The finite phase alphabet in Section~\ref{sec:program-scaling} makes
+coherent counters a concrete escape to test. Let $M\ge2$ be a modulus,
+let $x_1,\ldots,x_N$ be data bits, and introduce counter registers
+$r_i\in\mathbb Z_M$ with $r_0=0$. The full-space permutation
+\[
+ U_f\ket{x,r}=\ket{x,r+f(x)},\qquad
+ f_i(x)=\sum_{j\le i}x_j\pmod M
+\]
+encodes an arbitrary coherent data state by applying $U_f$ to zero
+counters. The actual local parent checks are
+\[
+ Q_i=\boldsymbol1[r_i-r_{i-1}-x_i\ne0\pmod M].
+\]
+Their common kernel is exactly the encoded space. The common decoder
+is $\mathcal D_f(\rho)=\Tr_r(U_f^*\rho U_f)$; no data measurement is
+used.
+
+Suppose each source atom $h_\alpha$ lies in an interval $[a,b]$ of
+length at most $k$ and preserves that interval's charge modulo $M$:
+\[
+ [h_\alpha,\exp(2\pi i\sum_{j=a}^b n_j/M)]=0.
+\]
+Its full-space conjugate
+$\widetilde h_\alpha=U_f(h_\alpha\otimes I)U_f^*$ acts only on
+the interval and its internal counters. Every nonzero matrix element
+changes no prefix before $a$ and changes each prefix at or after $b$
+by zero modulo $M$. This proves support at most $2k-1$ registers.
+For $M=2^\ell$, the actual qubit support is
+$k+(k-1)\ell$, while a consistency parent has support at most
+$2\ell+1$ qubits. Registers have not been counted as single qubits.
+
+With $m$ source atoms, the fully charged Hamiltonian has exact energy
+comparison and honest compression
+\begin{align}
+ H_{\rm ctr}
+ &=\frac{\sum_\alpha\widetilde h_\alpha+\sum_iQ_i}{m+N},\nonumber\\
+ H_{\rm ctr}&\succeq\frac{m}{m+N}\mathcal D_f^*(H_{\rm src}),
+ &J_f^*H_{\rm ctr}J_f&=\frac{m}{m+N}H_{\rm src},\nonumber\\
+ E_0(H_{\rm ctr})&=\frac{m}{m+N}E_0(H_{\rm src}).
+ \label{eq:counter-energy}
+\end{align}
+After conjugation, the parent acts only on counters and has zero
+minimum. Thus this lower bound is inherited unitary transport, rather
+than a new repair-completion argument. If source occurrence is at
+most $\Delta$, data occurrence is at most $\Delta+1$ and a safe
+counter occurrence bound is $2k\Delta+2$.
+
+A noncommuting example is the chain of neighboring singlet projectors
+with opposite endpoint pins,
+\[
+ H_{\rm src}^{(N)}=
+ \frac{\sum_{i=1}^{N-1}S_{i,i+1}+n_1+(I-n_N)}{N+1}.
+\]
+Adjacent singlets do not commute, and every term preserves the
+required charge. The source has positive ground energy: the singlets'
+common kernel is the symmetric subspace, while the two pins demand
+incompatible fully polarized states. At $M=2$ the dressed hopping
+atom is the three-qubit projector
+\[
+ \widetilde S_i=
+ \frac{I-Z_iZ_{i+1}-(X_iX_{i+1}+Y_iY_{i+1})X_{r_i}}4.
+\]
+This family is not asserted to be hard or to have a constant normalized
+NO floor. Its contribution is the exact charge condition allowing
+overlapping noncommuting checks to share one local counter encoding.
+
+\paragraph{The conjugate direction is the boundary.}
+Logical $X_j$ changes every suffix counter. Two honest computational
+codewords differing only at logical bit $j$ differ on $N-j+2$
+registers. Every smaller-support physical operator has zero matrix
+element between them. Thus there is no exact bounded-support
+representative of that $X_j$ on this fixed image. Conserving an
+unrelated dual-rail charge does not conserve the particular selected
+control charge recorded by the counter.
+
+A finite compatibility control makes the resulting false completeness
+explicit. Take the inherited noncommuting source
+\[
+ A=\proj{01}+2\proj{10},\qquad
+ B=\proj{-+}+2\proj{+-},\qquad H_{\rm src}=(A+B)/6.
+\]
+Its kernel is the Bell vector $\Phi^+$. Adding the two actual parity
+counter relations while leaving $A,B$ undressed gives
+$(A+B+Q_1+Q_2)/8$ with strictly positive ground energy. The intended
+encoded Bell vector itself has energy $3/32$. Zero source energy
+would force pure Bell data, uncorrelated with the counters, while
+$Q_1$ then rejects with probability $1/2$.
+
+\paragraph{Free gauges restore local transport and remove endpoint information.}
+Allow compensating gauges $u_i$ in
+$r_i-r_{i-1}=x_i+u_i\pmod M$. The local controlled-addition unitary
+$W$ gives the actual encoding
+\[
+ J_g\ket x=M^{-N/2}\sum_r
+       \ket{x,\,u=\Delta r-x,\,r}.
+\]
+Conjugating zero-$u$ pins and uniform-$r$ pins produces $2N$ commuting
+local parents, including the phase constraints. Its logical $X_j$
+representative is now local on $x_j,u_j$, and arbitrary source terms
+have a common decoder and the inherited factor $m/(m+2N)$.
+However, for every operator $F$ on all the counters,
+\[
+ J_g^*(I\otimes F_r)J_g=\frac{\Tr F}{M^N}I.
+\]
+The endpoint has no logical information. The desired charge is instead
+$\sum_jx_j=r_N-\sum_ju_j\pmod M$, involving all compensating gauges.
+These two explicit designs identify a real interface to repair; they
+do not exclude a different code or gauge construction.
+
+\subsection{Singlet consensus does not spread a cheap correct program}
+\label{sec:consensus}
+
+There are two distinct failures of the proposed consensus extension.
+First, keep the actual moderate $T$-frame seed parent with one program
+initialized to $\ket0$, and append a leaf program with a singlet check.
+On the old coherent logical image its compression is
+\[
+ (J^*\otimes I)S_{p,L}(J\otimes I)
+ =I_{\rm logical}\otimes\diag(1/6,1/3).
+\]
+No leaf state, including an entangled one, gives zero new rejection.
+The two old commuting parents dominate $I-JJ^*$, so the three-atom
+normalized parent has ground energy at least
+\[
+ \frac{1-\sqrt{5/6}}3>0.
+\]
+An exact extension must change the old parent or its allowed image.
+
+Second, even granting correctly initialized unframed seeds does not
+give constant ordinary-energy retention in the following bounded-degree
+family. Let $G=(V,E)$ be connected with $|V|=N\ge2$ and maximum degree
+$d$. On $N$ data qubits put
+\[
+ H_{\rm src}=\frac1{2N}\sum_i[h_0(D_i)+h_1(D_i)],\qquad
+ h_0=I-\proj0,\quad h_1=I-\proj+.
+\]
+Its NO-energy floor is the constant
+$b=(1-1/\sqrt2)/2$. Its normalized spectral gap is
+$1/(\sqrt2 N)$; these are different quantities.
+
+Provide two program graphs, one for each direction. Emit graph-edge
+singlets, a pin at one seed of each graph, and a data/program singlet
+for each vertex and direction. The literal unit mass is
+\[
+ \mathcal M=2|E|+2N+2.
+\]
+Locality is two and occurrence at most $d+2$. The program-only parent
+has exactly the intended ground state
+$\ket0^{\otimes N}\otimes\ket+^{\otimes N}$: connected edge
+transpositions enforce full permutation symmetry, and one pure seed
+pin fixes the whole symmetric state. Honest energy is therefore
+exactly $(N/\mathcal M)$ times the source energy.
+
+Let $w$ be the ground vector of $(h_0+h_1)/2$. Put every data and
+program spin in $w$. Every singlet vanishes; only the two seeds cost
+energy, totaling $2b$. Thus
+\begin{equation}
+ E_0(H_{\rm out})\le\frac{2b}{\mathcal M},\qquad
+ \frac{c_{\rm sound}}{c_{\rm honest}}\le\frac2N.
+ \label{eq:consensus-collapse}
+\end{equation}
+This holds for any candidate CPTP decoder, because
+$\mathcal D^*(H_{\rm src})\succeq bI$. The source has no accepting
+vector to which a bad off-code state could be sent. Graph expansion
+does not remove this uniformly aligned trial.
+
+Arbitrarily heavy seed pins also fail. Satisfy both pins exactly, put
+all other programs and data in $w$, and pay only the seed-adjacent
+edges and readouts. If the seed degree is $d_r$, the unnormalized
+cost is $(d_r+1)b$, independent of the pin weights. After charging
+those weights, the ratio is at most $(d_r+1)/N$.
+For a pinned set $A$ in each graph, with arbitrary positive weights,
+\[
+ \mathcal M_A=2|E|+2N+\sum_{j=0,1;\,i\in A}\mu_{j,i},
+\]
+the corresponding trial cost is
+$(|\partial A|+|A|)b\le(d+1)|A|b$, and
+\[
+ \frac{c_{\rm sound}}{c_{\rm honest}}
+ \le\frac{(d+1)|A|}{N}.
+\]
+Extensive correctly oriented pins with fixed positive weights can
+restore a uniform coefficient through
+\eqref{eq:program-pin-inequality}. Their number, directions and
+weights must all be enforced and charged. One seed and bounded-degree
+singlet consensus do not provide them for free.
+
+\audit{agents/phase_counter_escape.md;
+agents/singlet_consensus_extension.md;
+agents/counter_consensus_adversarial_review.md;
+experiments/query_counter_consensus_review/review_receipt.json.}

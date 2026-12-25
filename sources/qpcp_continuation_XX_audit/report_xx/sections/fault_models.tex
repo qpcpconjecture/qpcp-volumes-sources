@@ -1,0 +1,735 @@
+% Credit: Agents operated from Codex.
+\section{Physical fault models: positive controls and initialized traps}
+\label{sec:fault-models}
+\status{Exact results for specified local parents, with independent physical
+and algebraic checks; no universal-circuit or QPCP conclusion}
+
+This section separates three questions that a fault-based construction must
+answer. Does a positive density of faulty Bell records cost extensive parent
+energy? Does the intended source readout remain costly on every other physical
+state? Are the local supports and the emitted coefficient mass still acceptable?
+The answers can differ. An identity-teleportation parent has a constant
+high-fault compression bound even though its full normalized spectral gap
+vanishes. An initialized CNOT parent admits a positive-density fault trap.
+Larger resource blocks repair one high-fault estimate but leave a cheap
+zero-fault vector with the wrong output. A fanout circuit extends the trap to
+any prescribed bounded patch size and to positive frustration-free additions
+for the same exact state.
+
+These are explicitly defined physical models. Independent qubit-leg filters,
+one isotropic filter on a whole register, and a single filter on a complete
+vertex or edge group are different constructions. In particular, the grouped
+filters in the locality-preserving MPC framework have a single amplitude on
+the entire nonidentity Bell-record sector; they are not products of independent
+leg filters.\cite{BNZ} The results below are not imported into that framework
+without checking its actual groups, resource ranges, and readout supports.
+
+\subsection{A high-fault compression can suffice without a full parent gap}
+
+Normalize a positive list by its emitted coefficient mass:
+\[
+ H=\sum_a w_a h_a,\qquad 0\le h_a\le I,\qquad
+ W=\sum_a w_a>0,\qquad K=H/W.
+\]
+Then $0\le K\le I$. A large gap on a selected subspace can be useful even when
+the smallest nonzero eigenvalue of $K$ is small.
+
+\begin{lemma}[Restricted-subspace comparison]
+\label{lem:fm-restricted}
+Let $A\ne0$ be an orthogonal projection, let $0\le K\le I$, and suppose
+\[
+ AKA\ge\kappa A,\qquad 0<\kappa\le1,
+ \qquad B\ge b(I-A),\qquad b>0.
+\]
+Then
+\begin{equation}
+ \Ezero\!\left(\frac{K+B}{2}\right)
+ \ge\frac{1+b-\sqrt{(1+b)^2-4b\kappa}}4
+ \ge\frac{b\kappa}{2(1+b)}.
+ \label{eq:fm-restricted}
+\end{equation}
+No invariance of $\im A$ under $K$ is required. If $A=0$, use the direct
+bound $B\ge bI$ instead; its vacuous compression premise does not restrict
+$\kappa$.
+\end{lemma}
+
+\begin{proof}
+It is enough to lower-bound $K+b(I-A)$. For $0\le\lambda<b$, put
+$a=b-\lambda>0$. Positivity of $aI+K-bA$ follows from
+$bA(aI+K)^{-1}A\le A$. Convexity on $0\le t\le1$ gives
+\[
+ (a+t)^{-1}\le a^{-1}-\frac{t}{a(a+1)}.
+\]
+Functional calculus and the compression hypothesis therefore give
+\[
+ A(aI+K)^{-1}A\le\frac{a+1-\kappa}{a(a+1)}A.
+\]
+The required inequality follows when
+$\lambda(1+b-\lambda)\le b\kappa$. Take the smaller root, treating an
+endpoint by continuity, and divide by two. Rationalization gives the second
+bound. A rank-one $K$ on a two-dimensional space, with squared overlap
+$\kappa$ with $\im A$, attains the first bound when $B=b(I-A)$.
+\end{proof}
+
+The readout premise is a full operator inequality. A statement about one
+honest output, or even a statement only about selected valid computational
+fibers, does not establish it on the entire physical low-fault complement.
+When both $K$ and $B$ are normalized lists of mass one, the factor $1/2$ in
+\eqref{eq:fm-restricted} is their actual combined normalization.
+
+\subsection{Registers, completed filter supports, and exact finite-filter kernels}
+
+For a width-$w$ circuit with $T$ layers, let $c_j$ be the output register after
+layer $j$, with input $c_0$, and let $b_j$ be the input half of resource $j$.
+For a unitary $U_j$ on a $d=2^w$ dimensional register, use the normalized Choi
+vector
+\[
+ \ket{\Gamma_{U_j}}_{b_jc_j}
+ =d^{-1/2}\sum_{x=0}^{d-1}\ket{x}_{b_j}U_j\ket{x}_{c_j}.
+\]
+Raw resource projectors act on disjoint factors. The qubit Bell legs are
+$F_j^a=(c_{j-1}^a,b_j^a)$, with $1\le a\le w$, and their independent filters
+are
+\begin{equation}
+ Q_j^a(z)=\Phi_j^a+z(I-\Phi_j^a),\qquad
+ \Phi=\ket{\Phi}\bra{\Phi},\quad
+ \ket{\Phi}=\frac{\ket{00}+\ket{11}}{\sqrt2},
+ \quad 0<z\le1.
+ \label{eq:fm-leg-filter}
+\end{equation}
+The terminal register $c_T$ is unpaired. Let $Q$ be the product of all these
+disjoint filters.
+
+For a raw accepted projection $C$, the corresponding accepted space is
+$Q\im C$. To obtain its actual local support, include every Bell-leg filter
+meeting the raw support of $C$. Every omitted factor commutes with $C$ and is
+invertible, so it preserves $\im C$. Thus the local completed filter gives
+the same accepted space, tensored with the untouched factors, as the global
+filter. Write $P_C(z)$ for the orthogonal accepted projection and
+$q_C(z)=I-P_C(z)$ for its positive rejection projector.
+
+If the raw constraints have common accepted space $\mathcal S$, then
+\begin{equation}
+ \bigcap_C\ker q_C(z)=Q\mathcal S.
+ \label{eq:fm-finite-kernel}
+\end{equation}
+This follows from invertibility of the same $Q$ before taking the intersection.
+It remains true when the raw constraints are split into commuting Pauli
+checks. It does not justify omitting a filter that fails to preserve a raw
+accepted range.
+
+Throughout this section, $P_C(0)$ denotes the norm limit of the range
+projectors as $z\downarrow0$. Direct substitution of a singular $Q(0)$ into
+$Q(0)\im C$ can lose rank and give a different projector. Intersections of
+the limiting local kernels can also enlarge even when every finite-$z$
+kernel is correct.
+
+\subsection{An identity chain with extensive high-fault energy}
+
+Take $w=1$, $U_j=I$, and leave $c_0$ uninitialized. The physical qubits are
+\[
+ c_0,b_1,c_1,b_2,c_2,\ldots,b_T,c_T.
+\]
+An interior resource uses its two neighboring Bell legs, hence four physical
+qubits. The terminal resource uses one Bell leg and $c_T$, hence three.
+Define
+\begin{equation}
+ H_T(z)=\sum_{j=1}^T q_j(z),\qquad K_T(z)=H_T(z)/T.
+ \label{eq:fm-identity-parent}
+\end{equation}
+There are exactly $T$ unit projector atoms. By
+\eqref{eq:fm-finite-kernel}, the finite-$z$ kernel is the two-dimensional
+filtered input code.
+
+Use Bell labels $a=s+2r\in\{0,1,2,3\}$ with
+$P_a=X^sZ^r$ and $\ket{\Phi_a}=(I\otimes P_a)\ket\Phi$.
+The teleportation expansion has output frame
+$P_{F_T}\cdots P_{F_1}$. A controlled change of output frame transforms the
+raw interior resource into the average of simultaneous translations of
+the adjacent labels in $\mathbb F_2^2$, and the terminal resource into
+single-label averaging. This is a spectral representation, not a claimed
+local implementation of the controlled frame.
+
+The phases are fixed by the physical teleportation convention. Each raw
+stabilizer acts monomially on the Bell labels and fixes the raw code for
+every logical input. After removing the output frame, it fixes the uniform
+label vector tensored with every logical vector. A monomial action has one
+preimage per label, so its remaining logical action and phase must be the
+identity label by label. There is no inference from diagonal probabilities
+alone.
+
+For a pair orbit with fixed label difference, the filtered accepted vector
+has amplitudes $q(a)q(b)$, where $q(0)=1$ and $q(a\ne0)=z$. Its limiting
+projection is
+\begin{equation}
+ P_{j,0}=\ket{00}\bra{00}
+ +\frac12\sum_{a\ne0}
+ (\ket{0a}+\ket{a0})(\bra{0a}+\bra{a0}).
+ \label{eq:fm-pair-limit}
+\end{equation}
+Writing $n_j=I-\ket0\bra0$ on a label site, the complement is
+\begin{equation}
+ q_{j,0}=\frac{n_j+n_{j+1}}2
+ -\frac12\sum_{a\ne0}
+ (\ket{0a}\bra{a0}+\ket{a0}\bra{0a}),
+ \qquad q_{T,0}=n_T.
+ \label{eq:fm-hardcore}
+\end{equation}
+Every pair with two nonzero labels has energy one. Omitting that diagonal
+term changes the model and permits additional low-energy sectors; it would
+invalidate the following hard-core spectrum.
+
+\begin{proposition}[Exact fault-sector spectrum]
+\label{prop:fm-chain-spectrum}
+Let $F=\sum_jn_j$. In a sector with $k$ faulty labels, each fixed ordered
+word of their nonzero colors gives the spinless hard-core $k$-particle
+position Hamiltonian. Its lowest energy is
+\begin{equation}
+ E_k(T)=\sum_{m=1}^k\left(1-\cos\frac{(2m-1)\pi}{2T}\right)
+ =k-\frac{\sin(k\pi/T)}{2\sin(\pi/(2T))}.
+ \label{eq:fm-chain-sector}
+\end{equation}
+For $k\ge1$,
+\begin{equation}
+ \frac{E_k(T)}T
+ \ge\frac{k(4k^2-1)}{6T^3}
+ \ge\frac12\left(\frac{k}{T}\right)^3.
+ \label{eq:fm-chain-density}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Nearest-neighbor hopping into a vacancy preserves the order of the colors.
+For a fixed color word, the one-particle matrix has off-diagonal entries
+$-1/2$ and diagonal $(1/2,1,\ldots,1,3/2)$; when $T=1$ it is $(1)$.
+Its eigenvalues are those in \eqref{eq:fm-chain-sector}. In ordered
+particle positions the hopping matrix is the exterior-power matrix: a
+one-step hop crosses no intervening particle, so no extra fermionic sign
+appears. Its ground energy is the sum of the first $k$ one-particle
+eigenvalues. Summing the cosines gives the second expression. Finally use
+$1-\cos\theta\ge2\theta^2/\pi^2$ on $[0,\pi]$ and the sum of the first
+$k$ odd squares.
+\end{proof}
+
+Let $A_\rho$ project onto $F\ge\lceil\rho T\rceil$, with $0<\rho\le1$.
+Then $A_\rho K_T(0)A_\rho\ge(\rho^3/2)A_\rho$. By contrast,
+\begin{equation}
+ \operatorname{gap}H_T(0)=\Theta(T^{-2}),\qquad
+ \operatorname{gap}K_T(0)=\Theta(T^{-3}).
+ \label{eq:fm-full-v-restricted}
+\end{equation}
+The extensive-energy compression and the full normalized gap are different
+quantities. The terminal boundary removes all nonvacuum label zero modes,
+so this uninitialized chain has no global kernel-dimension jump: its
+logical kernel remains two-dimensional in the limit.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.95\linewidth]{figures/fault_sector_scaling.pdf}
+\caption{Exact strong-filter-limit energies for the uninitialized identity
+chain. The full parent gap divided by its actual mass \(T\) decays as
+\(T^{-3}\). The minimum energy divided by \(T\) among sectors with at
+least \(\lceil T/2\rceil\) faults stays above the proved bound \(1/16\).
+These are different spectral questions; the restricted bound alone does
+not certify a logical readout. The curves use
+\eqref{eq:fm-chain-sector}, not fitted numerical spectra.}
+\end{figure}
+
+For $z\le1/\sqrt3$, direct angles in the pair orbits give
+$\norm{P_j(z)-P_{j,0}}\le z$ for $j<T$ and
+$\norm{P_T(z)-P_{T,0}}\le\sqrt3z$. Summing the actual $T$ atoms yields
+\begin{equation}
+ \norm{K_T(z)-K_T(0)}
+ \le\frac{T-1+\sqrt3}{T}z\le\sqrt3z,
+ \qquad
+ A_\rho K_T(z)A_\rho
+ \ge(\rho^3/2-\sqrt3z)A_\rho.
+ \label{eq:fm-finite-chain}
+\end{equation}
+The unnormalized perturbation is of order $Tz$; division by the emitted
+mass accounts for it.
+
+There is also a fully local positive readout control. Set
+$B_T=T^{-1}\sum_j\ket0\bra0_{F_j}=I-F/T$. Each atom is a two-qubit
+good-Bell projector, and the readout has mass one. On a $k$-fault sector,
+\[
+ \Ezero\bigl((K_T(0)+B_T)|_{F=k}\bigr)
+ =1-\frac{\sin(k\pi/T)}{2T\sin(\pi/(2T))}.
+\]
+For $T\ge2$, the denominator is at least $2\sqrt2$; for $T=1$ the sum is
+$I$. Hence
+\begin{equation}
+ \Ezero\!\left(\frac{K_T(1/64)+B_T}{2}\right)
+ \ge\frac{1-1/(2\sqrt2)-\sqrt3/64}{2}>\frac3{10}.
+ \label{eq:fm-local-positive-control}
+\end{equation}
+This ordinary-energy bound holds on the full physical space. Its readout
+tests Bell-label goodness, not an arbitrary source Hamiltonian, so it is a
+positive control family rather than a hardness construction.
+
+\subsection{Connected graphs with the literal double-fault penalty}
+
+The limiting pair projector also gives a less sharp graph theorem. Let
+$G=(V,E)$ be connected, with $N$ vertices and maximum degree $\Delta\ge2$.
+Put a vacuum and any number of colors at each vertex, and use the complement
+of \eqref{eq:fm-pair-limit} on every edge. Normalize by $|E|$.
+
+On a connected block of at most $s$ vertices, a zero vector has zero
+amplitude on every configuration containing an occupied adjacent pair.
+Hopping equalities propagate this zero: from any configuration with at
+least two particles, choose a closest occupied pair and a shortest path
+between them. Its interior is empty. Moving one particle along the path
+reaches an adjacent pair. Thus every zero vector has at most one particle.
+The vacuum and, for each color, the uniform one-particle vector exhaust
+the block kernel.
+
+Fix a multiset of colors and vacancies. Its configuration graph has at most
+$s!$ vertices. On each component the block operator is one-half the graph
+Laplacian plus the diagonal number of occupied adjacent edges. Every
+component with at least two particles has a vertex where this potential
+is at least one. A path to that vertex and Cauchy--Schwarz give the
+conservative bound
+\begin{equation}
+ H_S(0)\ge\frac1{4(s!)^2}\Pi_{F_S\ge2}.
+ \label{eq:fm-block-pinning}
+\end{equation}
+The constant does not depend on the total color alphabet: a fixed multiset
+uses only the colors that occupy the block.
+
+Set
+\[
+ \ell=\lceil4/\rho\rceil,\qquad
+ s=1+\Delta(\ell-1),\qquad N\ge4/\rho.
+\]
+Repeatedly removing a minimal rooted subtree of size at least $\ell$
+partitions a spanning tree into connected blocks of size between $\ell$
+and $s$, with at most one smaller remainder. There are at most
+$N/\ell+1\le\rho N/2$ blocks. Discarding edges between blocks only
+decreases the Hamiltonian, and
+$\sum_S\Pi_{F_S\ge2}\ge(F-\#\text{blocks})/s$. Using
+$|E|\le\Delta N/2$ gives
+\begin{equation}
+ A_\rho K_G(0)A_\rho\ge\kappa_0A_\rho,
+ \qquad
+ \kappa_0=\frac{\rho}{4s\Delta(s!)^2}.
+ \label{eq:fm-graph-density}
+\end{equation}
+The constants are coarse; they are positive for fixed density and degree.
+
+For four-state labels in $\mathbb F_2^2$, a finite-filter realization uses
+the raw edge average $C_e=\frac14\sum_aT_a^{(u)}T_a^{(v)}$ and the local
+diagonal filter $\ket0\bra0+z(I-\ket0\bra0)$. The same pair calculation
+gives $\norm{K_G(z)-K_G(0)}\le z$ for $z\le1/\sqrt3$. The high-fault
+bound is therefore $\kappa_0-z$. On a connected graph, the raw translation
+orbits are indexed by total XOR. Their four weighted finite-$z$ ground
+vectors limit to the vacuum and three uniform one-color one-particle
+vectors, so the global kernel dimension remains four.
+
+This is the literal filtered translation model just defined. A multiwire
+Clifford resource can have different Pauli coset leaders. Locality, small
+honest fault probability, or connectedness alone does not transfer
+\eqref{eq:fm-graph-density} to its parent.
+
+\subsection{An initialized CNOT trap with exact local costs}
+
+Now use two wires, initialize $\ket{00}$, and apply CNOT from the first wire
+to the second in every layer. Keep the independent leg filters
+\eqref{eq:fm-leg-filter}. Use one full Choi-resource projector per layer
+and two separate input projectors. Completed interior terms are eight-local,
+the terminal term is six-local, and input terms are two-local. The mass is
+$T+2$, and the finite-$z$ common kernel is the unique state
+$Q(\ket{00}\otimes\bigotimes_j\ket{\Gamma_{\rm CNOT}})$.
+
+In Bell labels the CNOT Pauli action is
+\[
+ (x_c,z_c;x_t,z_t)\longmapsto
+ (x_c,z_c\mathbin\oplus z_t;x_t\mathbin\oplus x_c,z_t).
+\]
+An interior resource has sixteen signed rank-one cosets, each containing
+sixteen four-leg configurations. The relevant fault-weight enumerators are
+\begin{align*}
+ \text{zero configuration:}&\quad 1+2u^2+8u^3+5u^4,\\
+ \text{input or output control-X:}&\quad
+ u+3u^2+7u^3+5u^4.
+\end{align*}
+The selected one-fault configurations are unique minimum-weight coset
+representatives. Weighting by $z^{\wt(F)}$ gives their exact rejection costs
+\begin{align}
+ A(z)&=1-\frac1{1+3z^2+7z^4+5z^6},&
+ B(z)&=1-\frac1{1+2z^4+8z^6+5z^8},\nonumber\\
+ C(z)&=1-(1+3z^2)^{-2},&
+ D(z)&=\frac{z^2}{1+z^2}.
+ \label{eq:fm-cnot-costs}
+\end{align}
+Here $C$ is the terminal zero-label cost and $D$ is one input cost. The
+terminal zero-label block is proportional to the entire output identity,
+so its expression holds for the wrong output as well.
+
+For $T=4r$, put a control-X Bell fault at cuts $2,4,\ldots,T-2$ and zero
+labels elsewhere. There are $k=T/2-1$ faults, an odd number, and density
+$k/(2T)\ge1/8$. A fault before the even gate $j$ propagates through the
+odd number $T-j+1$ of remaining CNOTs and becomes $X_cX_t$. The total
+output is therefore $\ket{11}$. Use this actual propagated output in the
+physical product of Bell-record states. The state has a fault-consistent
+initialized interpretation.
+
+Exactly $T-2$ interior tests see one selected fault, one interior test sees
+zero, and the two input and terminal costs remain. Thus
+\begin{equation}
+ \langle K_T(z)\rangle_{\rm trap}
+ =\frac{(T-2)A(z)+B(z)+C(z)+2D(z)}{T+2}
+ \le15z^2.
+ \label{eq:fm-cnot-trap}
+\end{equation}
+For the terminal rejecting readout $B_{\rm out}=\ket0\bra0$ on the control,
+the trap has readout zero. On the exact normalized code state, orthogonal
+Bell records give independent Pauli channels. Every CNOT fixes $Z_c$ in
+the Heisenberg picture. A control-leg channel scales it by
+$\eta(z)=(1-z^2)/(1+3z^2)$, while target-leg channels leave it unchanged.
+Consequently
+\begin{equation}
+ \langle B_{\rm out}\rangle_{\rm code}
+ =\frac{1+\eta(z)^T}{2}\ge\frac12,
+ \qquad
+ \Ezero\!\left(\frac{K_T(z)+B_{\rm out}}2\right)
+ \le\frac{15z^2}{2}.
+ \label{eq:fm-cnot-readout}
+\end{equation}
+At $z=1/T$, the code readout tends to one and the variational bound is
+inverse square. All local matrices have fixed size and rational functions
+of $z$ in this Clifford example; $z=1/T$ has $O(\log T)$ parameter bits.
+
+There is also an elementary output bottleneck that limits the significance
+of an ordinary-energy claim in this example. Only the terminal resource
+term meets the output control. Resetting that qubit in any exact ground
+state to make the readout zero changes at most one parent expectation.
+Therefore, for every $z$,
+\begin{equation}
+ \Ezero\!\left(\frac{K_T(z)+B_{\rm out}}2\right)
+ \le\frac1{2(T+2)}.
+ \label{eq:fm-output-reset}
+\end{equation}
+The alternating trap adds an extensive number of faults, a consistent
+propagated output, and the sharper small-$z$ bound. It does not remove the
+need for a protected, distributed source readout in a hardness construction.
+
+\subsection{Whole-register filtering gives a different positive control}
+
+Replace the product of $w$ qubit-leg filters at a cut by one isotropic
+register filter
+\[
+ Q^{\rm reg}(z)=\Phi_d+z(I-\Phi_d),\qquad d=2^w.
+\]
+For arbitrary layer unitaries, set $R_0=I$ and
+$R_j=R_{j-1}U_j^\dagger$. Act with $R_j$ on $c_j$ and
+$\overline{R_{j-1}}$ on $b_j$. Each register Bell filter is invariant, and
+the Choi unitary becomes
+$R_jU_jR_{j-1}^\dagger=I$. Thus the entire uninitialized resource parent
+is unitarily equivalent to the register identity chain.
+
+There are $d^2-1$ nonzero colors. The position spectrum and the bound
+\eqref{eq:fm-chain-density} are unchanged. If the grouped injectivity is
+$\delta=\sqrt{d^2-1}\,z$, each local accepted projection differs from its
+strong-filter limit by at most $\delta$, so the normalized high-fault
+compression is at least $\rho^3/2-\delta$.
+
+Here one fault means one nonidentity \emph{whole-register} Bell label.
+It may affect all $w$ qubits. Interior physical support is $4w$, and
+terminal support is $3w$. The theorem is useful for fixed width; it does
+not give qubit locality independent of a growing width or an independent
+qubit-fault interpretation.
+
+\subsection{Batching independent-leg resources: a positive high-fault estimate}
+
+Return to independent leg filters and allow arbitrary width-$w$ unitary
+layers. Replace each interior resource check by the product of $\ell$
+consecutive raw resources. Its completed patch contains $\ell+1$ Bell
+layers, hence $2w(\ell+1)$ physical qubits, and its raw accepted rank is
+$d^2$, for the two free boundary registers.
+
+Project the last $\ell$ Bell layers to all-good labels. On the raw accepted
+space this boundary teleportation map has every singular value $d^{-\ell}$.
+Let $S$ project onto at least $w+1$ faulty legs within the patch. On a raw
+vector $\psi$, filtering gives
+\[
+ \norm{S Q\psi}\le z^{w+1}\norm\psi,
+ \qquad
+ \norm{Q\psi}\ge z^w d^{-\ell}\norm\psi.
+\]
+The second estimate retains the first Bell layer, whose smallest filter
+singular value is $z^w$. Therefore
+\begin{equation}
+ \norm{S P_{\rm block}(z)}\le d^\ell z=:\varepsilon.
+ \label{eq:fm-block-angle}
+\end{equation}
+When $\varepsilon<1$, projecting the accepted space into $\ker S$
+preserves its rank. Its largest principal-angle sine is exactly
+$\norm{SP_{\rm block}}$. Comparing with that low-fault subspace gives
+$q_{\rm block}\ge S-\varepsilon I$. If $\varepsilon\ge1$, the same
+inequality is trivial.
+
+Take all $L=T-\ell$ sliding interior blocks, one terminal resource term,
+and one joint input term, with $T>\ell$. Their mass is $L+2$. The windows
+have $\ell+1$ Bell layers each; their total multiplicity deficiency from
+$\ell+1$ is $\ell(\ell+1)$ layers. Using
+$S\ge(F_{\rm window}-w)/(w\ell)$ and the actual normalization yields
+\begin{equation}
+ \begin{split}
+ A_\rho K_{\rm batch}(z)A_\rho\ge
+ \left[
+ \frac{((\ell+1)\rho-1)T-\ell^2}{\ell(T-\ell+2)}
+ -\frac{T-\ell}{T-\ell+2}d^\ell z
+ \right]A_\rho,
+ \end{split}
+ \label{eq:fm-batch-bound}
+\end{equation}
+where $A_\rho$ selects at least $\rho wT$ faulty legs. For fixed $w,\ell$,
+$\rho>1/(\ell+1)$, and sufficiently small positive $z$, this is positive
+for all sufficiently large $T$. All raw resources are still covered, so
+the correct initialized finite-$z$ kernel is retained.
+
+This is an all-state high-fault compression bound for arbitrary unitary
+layers. It charges the larger physical support, the number of block tests,
+and the factor $d^\ell$. None may be treated as a constant when width or
+block length grows with the instance.
+
+\subsection{A zero-fault wrong-output vector survives fixed-length batching}
+
+The preceding theorem does not supply low-fault source-readout domination.
+Let $C$ be a raw $\ell$-resource block projector and $v$ its normalized
+all-good Bell vector. Boundary teleportation gives
+$\bra v C\ket v=d^{-2\ell}$. Put $a=d^{-\ell}$ and $\psi=Cv/a$.
+Then $\psi$ is normalized and its vacuum coefficient is $a$.
+
+Moreover, $\psi$ has no one-fault Bell component. Contracting a Bell
+configuration $F$ with the raw resources leaves $d^{-\ell}$ times the
+normalized Choi vector of a unitary $M_F$, so
+\[
+ \bra F C\ket0=d^{-2\ell-1}\Tr(M_F^\dagger M_0).
+\]
+For a single nonidentity qubit Pauli, the relative unitary is a conjugate
+of a traceless Pauli, and its trace is zero. This proof does not require
+Clifford gates.
+
+After filtering, $Q\psi=av+r$ with
+$\norm r^2\le z^4(1-a^2)$. Since $q_{\rm block}(z)Q\psi=0$,
+\begin{equation}
+ \bra v q_{\rm block}(z)\ket v
+ \le(d^{2\ell}-1)z^4.
+ \label{eq:fm-zero-fault-block}
+\end{equation}
+Now use all-good Bell labels globally and choose an output orthogonal to
+the honest output. This is a physical vector, although it is not a valid
+faulted initialized computation. The terminal resource costs at most
+$3wz^2$, and the joint zero-input test costs at most $wz^2$. Thus
+\begin{equation}
+ \langle K_{\rm batch}(z)\rangle
+ \le\frac{L(4^{w\ell}-1)z^4+4wz^2}{L+2}.
+ \label{eq:fm-zero-fault-global}
+\end{equation}
+At fixed $w,\ell$ and $z=1/T$, this is $O(T^{-3})$, while an honest-output
+projector readout is zero on the chosen output. In the CNOT example, the
+one-qubit control readout suffices by choosing $\ket{11}$.
+
+Initialization is responsible for a relevant kernel-limit distinction.
+The uninitialized identity chain has dimension-two kernel before and after
+the limit. An initialized finite-$z$ circuit has a unique code vector, but
+the strong-filter local kernels contain all-good Bell labels tensored with
+every terminal output. Their common limiting kernel has dimension at least
+$d$. Fixed-length batching leaves these vectors. This does not invalidate
+the finite-$z$ kernel theorem; it explains why a high-fault estimate alone
+does not control the entire low-fault physical space.
+
+\subsection{A fanout family against a prescribed bounded patch radius}
+
+Fix an integer $R\ge1$. Use $L=2R+2$ targets and $w=L+1$ wires. One period
+applies CNOT from a common control to targets $t_1,\ldots,t_L$ in order.
+Repeat an odd number $S$ of periods, so $T=SL$, with zero initialization.
+Put one control-X Bell fault before gate $sL+R+2$ in each period and no
+other faults. The density is
+\begin{equation}
+ \rho_R=\frac1{wL}=\frac1{(2R+3)(2R+2)}.
+ \label{eq:fm-fanout-density}
+\end{equation}
+The first $R+1$ and last $R$ Bell layers are clear. The control flips an odd
+number of times, so the actual propagated output has control one.
+
+Any interior window of $\ell\le R$ resource layers contains at most one
+trap. Moving its control-X to any other cut in that window crosses distinct
+fresh targets and produces weight at least two. Thus it is the unique
+one-fault coset representative. A full-width block coset has
+$4^{w\ell}$ configurations, so its rejection is at most
+$(4^{w\ell}-1)z^2$. A zero-fault window has the stronger
+\eqref{eq:fm-zero-fault-block} bound.
+
+An initialized prefix of $\ell\le R$ resources has a normalized raw
+witness with all-good amplitude $d^{-\ell-1/2}$. Its rejection is at most
+$d^{2\ell+1}z^2$. A terminal suffix of $\ell$ resources has accepted
+zero-label diagonal $(1+3z^2)^{-w\ell}I_{\rm out}$, so its rejection is
+at most $3w\ell z^2$. The deliberately coarse constant
+\begin{equation}
+ C_R=2^{w(2R+1)}
+ \label{eq:fm-fanout-constant}
+\end{equation}
+therefore controls every such interior, prefix, and suffix by $C_Rz^2$.
+
+A connected set of at most $R$ primitive resource/input constraints spans
+at most $R$ time layers in the actual circuit-resource graph. Complete it
+to the full-width interval and add initialization if needed. The completed
+raw accepted space is smaller. Applying the same global invertible filter
+preserves that inclusion, hence
+\[
+ q_{\rm primitive\ subset}(z)\le q_{\rm completed\ interval}(z).
+\]
+Every positively weighted list of these bounded patches has normalized
+trial energy at most $C_Rz^2$; the full coefficient sum is divided out.
+
+There is a separate extension to arbitrary positive local terms, including
+nongeometric supports.
+
+\begin{proposition}[Positive parents of the same exact filtered state]
+\label{prop:fm-same-state}
+Let $0\le h\le I$ act on at most $R$ physical qubits, and suppose it
+exactly annihilates this fanout state's finite-$z$ code vector $\Psi_z$.
+Then its expectation on the same global fault-consistent trap obeys
+\begin{equation}
+ \langle h\rangle_{\rm trap}\le R C_Rz^2.
+ \label{eq:fm-same-state-bound}
+\end{equation}
+The bound also holds for the normalized mean of any nonnegative weighted
+list of such terms.
+\end{proposition}
+
+\begin{proof}
+Complete every touched qubit to its whole width-$w$ Bell time layer, and
+complete any touched output qubit to the terminal register. There are at
+most $R$ selected factors. The global filter factors across this region
+and its complement. If $M$ is the raw Schmidt coefficient matrix, filtering
+changes it to $Q_{\rm region}M Q_{\rm outside}^{T}$. Right multiplication
+by an invertible matrix does not change the column span. Thus the local
+filtered support is exactly $Q_{\rm region}\supp\rho_{\rm raw,region}$.
+
+A partially included full-width unitary Choi resource contributes one
+complete boundary half, whose marginal is full rank. The only support
+constraints are the fully included raw resources and any included input.
+Therefore the support factors over consecutive runs of selected layers.
+Each run is one of the interior or boundary accepted spaces above and
+contains at most $R$ resources. An isolated output register has full
+support and gives no constraint. This is factorization of supports, not
+necessarily of the reduced density matrix.
+
+Let $P_{\rm region}$ be the local support projection. Positivity and
+$h\Psi_z=0$ imply that $h$ annihilates its entire range. Since $h\le I$,
+\[
+ h\le I-P_{\rm region}\le\sum_{\rm runs}q_{\rm run}.
+\]
+There are at most $R$ runs, each costing at most $C_Rz^2$ on the trap.
+\end{proof}
+
+The exact code readout is again $(1+\eta(z)^T)/2$, while the trap readout
+is zero. At fixed $R$ and $z=1/T$, these parents have a vanishing
+ordinary-energy trial despite code readout tending to one. The quantifier
+is important: $R$ is prescribed first, and the width and fault density
+depend on it. In particular $\rho_R<1/(R+1)$, so this construction is
+compatible with the positive batching bound
+\eqref{eq:fm-batch-bound}. It does not exclude choosing a larger batch
+radius after a desired fault threshold is fixed.
+
+Proposition~\ref{prop:fm-same-state} requires exact termwise annihilation
+of the same state. It does not address a frustrated baseline, approximate
+annihilation, or a changed encoding. Its locality parameter counts physical
+qubits: a one-player term on a growing register does not satisfy a fixed-$R$
+premise merely because its player locality is one.
+Section~\ref{sec:frustrated-parents}
+tests that distinction explicitly rather than extending the theorem by
+assumption.
+
+\subsection{An explicit six-local parent with degree five and a uniform cost}
+
+The fanout state has a particularly economical base parent. Split each
+CNOT Choi projector into its four independent positive-sign Pauli checks:
+\begin{align*}
+ X_{b_c}X_{c_c}X_{c_t},\qquad& Z_{b_c}Z_{c_c},\\
+ X_{b_t}X_{c_t},\qquad& Z_{b_t}Z_{c_c}Z_{c_t}.
+\end{align*}
+Here $b_c,b_t$ are input resource halves and $c_c,c_t$ are output halves.
+For each generator $S$, take the rejection projector of the completed
+filtered range of $(I+S)/2$. Split each idle-wire resource into its XX
+and ZZ checks, and use one Z check for each zero input. The raw common
+kernel and hence the finite-$z$ filtered common kernel are unchanged.
+
+Each raw generator meets at most three physical qubits, and completion
+uses at most six. A $b$-half occurs in two raw checks, while the preceding
+$c$-half occurs in at most three. Their Bell pair therefore meets at most
+five completed terms. Boundary incidences are smaller. There are exactly
+\begin{equation}
+ M_{\rm split}=2wT+w
+ \label{eq:fm-split-mass}
+\end{equation}
+unit projector atoms: four for each CNOT, two for each of $w-2$ idle wires
+per layer, and $w$ input checks.
+
+In the interior Bell basis, every generator acts as a signed two-element
+permutation. If its selected configuration has smaller fault weight than
+its partner by $\Delta\ge1$, its exact rejection is
+$z^{2\Delta}/(1+z^{2\Delta})$. The unique-coset-leader argument supplies
+this inequality on the fanout trap. A zero configuration has $\Delta\ge2$.
+Every terminal generator contains exactly one input-half Pauli, so the
+zero-label rejection is $z^2/(1+z^2)$ times the output identity. Input
+checks have the same scalar cost. Therefore
+\begin{equation}
+ \langle K_{\rm split}(z)\rangle_{\rm trap}
+ \le\frac{z^2}{1+z^2},\qquad
+ \Ezero\!\left(\frac{K_{\rm split}(z)+B_{\rm out}}2\right)
+ \le\frac{z^2}{2(1+z^2)}.
+ \label{eq:fm-split-trap}
+\end{equation}
+This particular base-parent bound is uniform in $R$ and $w$. Arbitrary
+additional $R$-local positive same-state terms retain the coarse constant
+$R C_R$ from Proposition~\ref{prop:fm-same-state}.
+
+The degree-five statement applies to the parent list. Giving one terminal
+readout the same total mass as that list requires coefficient
+$M_{\rm split}$ on that readout, or $M_{\rm split}$ repeated unit tests.
+The latter has growing incidence on the output qubit. If instead one
+emits only a single unit readout, its fraction of the combined mass is
+$1/(M_{\rm split}+1)$. Thus these examples do not claim simultaneous
+constant readout mass and bounded degree on a fixed number of terminal
+qubits. This is another concrete reason that protected distributed
+readout is a separate design requirement.
+
+\subsection{Verification, precision, and the unresolved interface}
+
+Independent controls built the literal physical matrices from their
+register definitions, without importing the construction scripts. They
+checked nine identity-chain gauge/kernel cases; fourteen complete colored
+fault-number spectra; exact signed CNOT resource and terminal projectors
+of dimensions 256 and 64; four finite-filter local CNOT comparisons; six
+full finite-circuit normalization/readout calculations; and five exact
+rational initialized-trap families. Five graph shapes supplied 1,320
+configuration components with the required pinning and kernel structure.
+Four arbitrary-unitary block tests included a twelve-qubit patch.
+
+Exact fanout checks for six radii covered 231 trap-containing windows and
+37,989 one-fault candidates. Seven fourteen-qubit Schmidt-support controls
+included disconnected regions and both boundaries. Exact integer Pauli
+calculations verified the split generators, their Bell-basis involutions,
+and the terminal one-fault blocks; separate incidence counts attained
+support six and degree five. The analytic arguments above give the general
+statements. Floating-point residuals are diagnostics rather than rigorous
+numerical lower-bound certificates or formal proofs.
+
+For fixed width and patch size, the Clifford filtered range matrices have
+constant dimension and exact rational dependence on $z$. Choosing
+$z=1/T$ therefore has polynomial representation precision. Allowing width
+or patch size to grow changes matrix dimension, support, and constants;
+none is omitted from the stated bounds.
+
+The positive results show that a restricted high-fault estimate can avoid
+the need for a uniform full-parent gap. The negative controls show why
+that estimate must be paired with an actual source-sensitive inequality
+on every remaining physical sector. A successful QPCP use still needs
+that inequality for its own fault-tolerant resource parent, together with
+bounded locality, controlled alphabet, retained baselines, and a charged
+mass budget that preserves sufficient amplification. The models proved
+here do not supply that final combination.

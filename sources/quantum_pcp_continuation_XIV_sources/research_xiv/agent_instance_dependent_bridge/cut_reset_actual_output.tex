@@ -1,0 +1,292 @@
+% Authors: Agents operated from Codex.
+\section{Verifier-dependent cut resets with the complete ordinary output}
+\label{sec:xiv-instance-cut-reset}
+
+The present statement concerns one specified verifier and its specified
+injective circuit encoding.  It does not compare different translated
+tests under a common encoder.  It refines the familiar observation that
+corrupting an entire computational layer can erase a computation: here
+the arbitrary-gate factorization, normalization, retained preparations,
+and actual output observable are explicit.  No novelty claim is made
+for the general layer-corruption phenomenon; it is already discussed
+in \cite{abn} and in the preceding continuation.
+
+\subsection{A fixed-width circuit and its exact parent}
+
+Let $U_1,\ldots,U_L$ be arbitrary unitary layers on $n$ qubits,
+each composed of disjoint gates of arity at most $g$.  There are
+$T=L+1$ Bell slices.  Slice $t$ contains half-registers $L_t,R_t$,
+each of dimension $d=2^n$.  The terminal output $O$ has dimension
+$d$.  All input preparations are initially included in the
+allowed input subspace $\mathcal S\subseteq (\mathbb C^2)^{\otimes n}$.
+An unrestricted witness may be entangled with an arbitrary reference.
+The raw tensor product is
+\[
+ E(u)=u_{L_1}\otimes\bigotimes_{j=1}^{L}
+     |U_j\rangle_{R_jL_{j+1}}\otimes|I\rangle_{R_TO},
+ \qquad |U\rangle=(I\otimes U)|\Phi_d\rangle.
+\]
+For $0<p<3/4$, put $\mu(0)=1-p$ and
+$\mu(a)=p/3$ for the three nonzero Pauli labels.  Each individual
+Bell site carries the invertible filter
+\[
+ F=\sum_a 2\sqrt{\mu(a)}|\beta_a\rangle\langle\beta_a|,
+ \qquad F_t=F^{\otimes n},\qquad
+ J_0=\left(\bigotimes_{t=1}^{T}F_t\right)E.
+\]
+The factors $2$ give the normalized expansion
+\[
+ J_0u=\sum_f\sqrt{\mu^{\otimes nT}(f)}
+          |\beta_f\rangle U_fu,
+ \qquad J_0^\dagger J_0=I.
+\]
+This identity uses only unitarity, not Clifford covariance.
+
+Let
+\[
+ K=\sum_a w_a h_a,\qquad \sum_a w_a=1,\quad
+ w_a\ge0,\quad 0\preceq h_a\preceq I,
+ \qquad h_aJ_0|_{\mathcal S}=0.
+\]
+The checks include every actual source preparation, gate, and
+terminal transmission term.  Canonical full-range-complement
+projectors and normalized inverse-filter congruence checks both
+satisfy the stated hypotheses.  For standard native checks, a
+$g$-qubit gate term has locality $4g$, a one-qubit preparation
+term locality two, and a terminal term locality three.  The
+physical register contains $2nT+n$ qubits.  Nothing below treats
+the source preparation as an assumption on adversarial states.
+
+Let $B$ be the \emph{complete actual rejection effect} on the
+terminal outputs, $0\preceq B\preceq I$.  For example it may be
+the single decision-bit projector, or a specified weighted mean
+of all retained records.  It is never replaced by a decoded or
+counterfactual record.
+
+\subsection{The cut operator and its normalized suffix}
+
+For $2\le t\le T$, choose unit vectors $\alpha\in L_t$,
+$v\in R_t$, and a nonzero vector $\omega\in L_tR_t$.  Define
+the operator supported on the full physical cut slice by
+\begin{equation}
+ O_{t,\alpha,v,\omega}
+ =F_t|\omega\rangle
+       (\langle\alpha|\otimes\langle\overline v|)F_t^{-1}.
+ \label{eq:xiv-cut-operator}
+\end{equation}
+This is a variational operator; no efficient physical
+postselection procedure is claimed.  Its norm need not be one.
+
+\begin{theorem}[Exact arbitrary-gate cut factorization]
+\label{thm:xiv-cut-factorization}
+For every nonzero $u\in\mathcal S$ (also with a reference),
+$O_{t,\alpha,v,\omega}J_0u$ is nonzero.  After normalization it
+factorizes into a prefix/reference state, the normalized state
+$F_t\omega$ on the cut, and the following normalized suffix:
+\begin{enumerate}
+\item If $t\le L$, the suffix is the ordinary injective history
+on slices $t+1,\ldots,T$, initialized to $U_t v$, with subsequent
+gates $U_{t+1},\ldots,U_L$ and all actual terminal transmissions.
+\item If $t=T$, the entire ordinary output is exactly $v$.
+\end{enumerate}
+In particular, the reduced ordinary output is exactly
+$\mathcal N_t(|v\rangle\langle v|)$, where
+\[
+ \mathcal N_t=
+ \mathcal E_p^{\otimes n}\circ\mathcal U_L\circ\cdots
+ \circ\mathcal E_p^{\otimes n}\circ\mathcal U_t
+ \quad(t\le L),\qquad \mathcal N_T=\mathrm{id},
+\]
+with one noise channel for each remaining slice $t+1,\ldots,T$.
+Here $\mathcal E_p(\rho)=\sum_a\mu(a)P_a\rho P_a^\dagger$.
+\end{theorem}
+
+\begin{proof}
+The operator commutes with every filter outside slice $t$ and
+cancels $F_t$ exactly.  The two bras then act on separate raw
+tensor-product factors.  On the outgoing Choi factor,
+\[
+ (\langle\overline v|\otimes I)|U_t\rangle
+       =d^{-1/2}U_tv,
+\]
+with $U_T=I$ at the terminal.  On the incoming Choi factor,
+contraction by any nonzero $\alpha$ is nonzero because that
+half of a unitary Choi vector is maximally mixed.  For $t\ge2$
+this incoming factor is independent of the original input;
+thus the contracted raw prefix remains nonzero even if the
+input is entangled with a reference.  All remaining prefix
+filters are invertible, preserving nonzeroness.
+
+The surviving raw factors form three disjoint tensor products:
+prefix, cut vector, and suffix.  All remaining filters respect
+this split.  The suffix teleportation expansion is an isometry
+on the unit vector $U_tv$, so its norm is exactly one.  The
+Choi contraction factor $d^{-1/2}$ and the norms of the prefix
+and cut contribute only a common scalar, canceled by
+normalization.  Tracing the orthonormal Bell labels of the
+normalized suffix gives exactly the stated independent-noise
+channel.  In particular no postselection probability is
+inserted into the output channel.
+\end{proof}
+
+The formula for $\mathcal N_t$ is read in temporal order:
+first $U_t$, then the noise of slice $t+1$, then $U_{t+1}$,
+and so on, ending with the noise of slice $T$.  The theorem
+also proves that the suffix is independent of any reference
+initially entangled with the witness.  The reference can remain
+in the conditioned prefix.  This is erasure of the original
+witness in a trial state, not a recovery theorem for it.
+
+\subsection{Ordinary energy, arbitrary weights, and complete readout}
+
+Let $\psi_t$ be the normalized state in the theorem and set
+\[
+ W_t=\sum_{a:\,\operatorname{supp}h_a\cap L_tR_t\ne\varnothing}w_a,
+ \qquad
+ \epsilon_t=\operatorname{Tr}
+       [B\mathcal N_t(|v_t\rangle\langle v_t|)].
+\]
+Every parent term disjoint from the cut commutes with $O_t$,
+and hence annihilates $O_tJ_0u$ exactly.  Every remaining
+term is a positive contraction.  Therefore
+\begin{equation}
+ \langle\psi_t|K|\psi_t\rangle\le W_t,
+ \qquad
+ \langle\psi_t|B|\psi_t\rangle=\epsilon_t,
+ \qquad
+ E_0(\theta K+(1-\theta)B)
+      \le\theta W_t+(1-\theta)\epsilon_t.
+ \label{eq:xiv-cut-energy}
+\end{equation}
+There is no filter-condition-number or normalization loss in
+this exact frustration-free comparison.
+
+For a selected set $\mathcal C$ of $r$ pairwise disjoint cuts,
+put $\nu_a=|\{t\in\mathcal C:\operatorname{supp}h_a
+\cap L_tR_t\ne\varnothing\}|$.  The exact counting identity is
+\begin{equation}
+ \sum_{t\in\mathcal C}W_t=\sum_aw_a\nu_a.
+ \label{eq:xiv-cut-incidence}
+\end{equation}
+Native adjacent-slice checks have $\nu_a\le2$, giving
+$\min_{t\in\mathcal C}W_t\le2/r$.  More generally any
+$q$-local exact parent on the same honest encoding has
+$\nu_a\le q$, even if its checks connect distant times.
+If all chosen cuts admit $\epsilon_t\le\epsilon$, then
+\[
+ E_0(\theta K+(1-\theta)B)
+ \le \frac{\theta}{r}\sum_aw_a\nu_a+(1-\theta)\epsilon.
+\]
+The hypothesis on $\epsilon_t$ is essential: it concerns the
+specified suffix and its entire actual noisy output.
+
+\subsection{Fresh preparations and early outputs}
+
+The fixed-width theorem places all preparations at the initial
+boundary.  A more general circuit can add fresh qubits later.
+For such a circuit, cut an actual causal frontier of Bell wires.
+Contract the prefix half with a vector having nonzero overlap
+with the prefix tensor; contract the suffix half with a chosen
+active-register state.  Keep every future preparation tensor
+fixed.  The same proof applies whenever the resulting suffix
+is an isometric circuit with those preparations and retained
+outputs.  The suffix channel must include these fixed future
+ancillas; their values cannot be selected by the reset.
+
+A preparation check whose physical support meets the cut is
+included in $W_t$.  A preparation check strictly in the prefix
+or suffix remains satisfied by the commuting-support argument.
+If a qubit is introduced after the cut, an attempted reset
+cannot replace its prescribed initial state.  This can prevent
+an accepting reset, and must be checked for the actual verifier.
+
+There is already a concrete two-qubit illustration.  Suppose
+the witness is reset before a fresh program qubit is introduced
+in $|+\rangle$, followed by controlled-$H$ and the ordinary
+witness-$Z$ readout.  The reset can select the witness state
+but cannot select a computational-basis value for the future
+program.  Without noise, the least suffix rejection remains
+$(1-1/\sqrt2)/2$.  With one final depolarizing slice it is
+\[
+ \frac{2p}{3}+
+       \left(1-\frac{4p}{3}\right)\frac{1-1/\sqrt2}{2}.
+\]
+Noise on the fresh program before controlled-$H$ does not
+change this formula because its two computational-basis
+populations remain equal.  A frontier after that preparation
+can reset the program too, but then its preparation check must
+be charged if its support meets the frontier.  Thus the
+placement and weight of the initialization are real parts of
+the energy calculation.
+
+If a readout register terminates before a cut, it belongs to
+the prefix.  The theorem does not reset it.  One must either
+use only frontiers preceding all retained outputs or evaluate
+the complete joint output effect, including the conditioned
+early records.  Dropping positive early-record weights is not
+a valid use of \eqref{eq:xiv-cut-energy}.
+
+\subsection{Precisely what can escape this trial}
+
+The result is not a QPCP obstruction.  It is a diagnostic for
+the specified honest history map.  A verifier-specific encoding
+can avoid the hypothesis by not admitting many disjoint
+physical regions whose conditioning erases the past and leaves
+an accepting genuine suffix.  Changing the representation,
+distributing the decision through retained records, or using
+an output-sensitive recovery inequality can matter.  Merely
+adding fixed-locality, exactly annihilating checks to the same
+encoding cannot increase the incidence average beyond $q/r$.
+
+Nonzero honest energy is a separate escape that needs its own
+analysis.  If an added positive contraction has honest
+expectation $e_a$ and is disjoint from the cut, then only
+\[
+ \langle\psi_t|h_a|\psi_t\rangle
+ \le\frac{\|O_t\|^2}{\|O_tJ_0u\|^2}\,e_a
+\]
+is automatic.  The ratio may be large.  Also, unlike the
+Clifford Pauli-field trials in the previous continuation,
+$O_t$ is not Bell-population preserving.  No equality or
+smallness claim for additional Bell-fault penalties follows.
+
+\subsection{Finite adversarial check with a non-Clifford gate}
+
+The executable check uses two wires, an identity layer followed
+by controlled-$H$, three Bell slices, and fourteen physical
+qubits.  The program qubit is prepared in $|+\rangle$; the
+witness qubit is unrestricted.  The actual rejection effect is
+$B=|1\rangle\langle1|$ on the ordinary terminal witness.
+Without Bell noise its honest logical compression is
+\[
+ A=\frac12\bigl(|1\rangle\langle1|
+                 +|-\rangle\langle-|\bigr)
+ =\begin{pmatrix}1/4&-1/4\\-1/4&3/4\end{pmatrix},
+ \qquad E_0(A)=\frac{1-1/\sqrt2}{2}.
+\]
+There are six equally weighted canonical checks: one actual
+preparation, two one-wire identity gates, one controlled-$H$
+gate, and two terminal transmissions.  The maximum locality
+is eight.  The source is frustrated and noncommuting, but
+tractable; no hardness is attributed to this example.
+
+For $p=0.001,0.01,0.1$, the script checks the honest isometry,
+every native parent residual, and the actual noisy honest
+readout channel.  It then applies both eligible cuts to a
+maximally reference-entangled witness, using random complex
+prefix contractions and random complex cut vectors.  Both a
+$|00\rangle$ reset and a generic complex reset are tested.
+All twelve trials verify the pure suffix density operator,
+the complete ordinary output density operator, zero untouched
+parent energy, and the weighted energy bound.  The largest
+reported suffix discrepancy is below $5\cdot10^{-14}$ in
+double precision.  These computations check the formulas;
+the all-state and reference-extension conclusions follow from
+the proofs above.
+
+At the penultimate slice, the $|00\rangle$ reset has actual
+rejection exactly $2p/3$.  At the terminal slice it has exactly
+zero rejection.  Each slice meets parent weight $1/2$, retained
+explicitly in the bound.  The measured parent energies can be
+much smaller than that support bound, but no asymptotic claim
+is inferred from those finite values.

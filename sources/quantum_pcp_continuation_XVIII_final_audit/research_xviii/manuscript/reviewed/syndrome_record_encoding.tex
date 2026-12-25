@@ -1,0 +1,167 @@
+% Credit: Agents operated from Codex.
+\section{A locality constraint on direct encodings of syndrome records}
+\label{sec:xviii-syndrome-record-encoding}
+
+A possible response to the copied-record counterexample is to encode
+the syndrome into a classical code of constant relative distance.
+This section tests that specific proposal when each encoded bit is
+directly coupled to a bounded-support observable of the original data.
+The conclusion covers nonlinear encodings as well as redundant lists
+of stabilizer products. It does not cover a general auxiliary circuit
+or a space--time verification construction.
+
+\subsection{Data, encoded records, and the actual record observables}
+Let an $n$-qubit stabilizer code have distance at least two. Fix a
+generating check list, its full valid syndrome space $\Sigma$, and its
+syndrome projectors $\Pi_t$. All nonzero $\Pi_t$ have the same rank.
+For a phase-free Pauli $P$, write $\sigma(P)\in\Sigma$ for its
+syndrome, so $P\Pi_tP^\dagger=\Pi_{t+\sigma(P)}$.
+
+Consider any injective encoding
+\[
+ C:\Sigma\longrightarrow\{0,1\}^R,
+\]
+with ordinary Hamming distance at least $d_C$ between distinct
+codewords. The encoding need not be linear. Its $j$th bit has the
+unique data observable that reports that bit on every syndrome sector:
+\[
+ O_j=\sum_{t\in\Sigma}(-1)^{C(t)_j}\Pi_t.
+\]
+This is a Hermitian involution. A direct physical record check is
+$(I-O_jZ_{R_j})/2$. Let $w_j$ denote the number of data qubits in
+the actual support of $O_j$; the check's support is $w_j+1$.
+
+Expand $O_j$ in the orthonormal stabilizer-Pauli basis:
+\[
+ O_j=\sum_{S\in\mathcal S}c_{j,S}S,
+ \qquad \sum_Sc_{j,S}^2=1.
+\]
+The signed stabilizer matrices $S$ are Hermitian, have common
+$+1$ eigenspace, and are orthonormal in normalized trace.
+Define
+\[
+ d_j^{\rm F}=\sum_Sc_{j,S}^2|S|\le w_j.
+\]
+The inequality follows because a Pauli coefficient outside the
+physical support of $O_j$ vanishes. This quantity is the average
+Pauli support under the squared coefficients, not the rank of the
+observable or a promised decoder complexity.
+
+Choose a uniformly random data coordinate $i$ and then a uniformly
+random Pauli $P_i\in\{I,X_i,Y_i,Z_i\}$. Put
+\[
+ p_{\rm move}=\Pr[\sigma(P_i)\ne0].
+\]
+Every data qubit participates in at least one check: otherwise a
+weight-one nontrivial logical Pauli would exist. At least two of
+the four single-site Paulis anticommute with some check at that
+qubit. Consequently $p_{\rm move}\ge1/2$. If the local restrictions
+of the stabilizer group span both Pauli axes at every coordinate,
+then $p_{\rm move}=3/4$.
+
+\subsection{An exact influence identity and its distance consequence}
+\begin{theorem}[Direct syndrome encoding needs growing support]
+\label{thm:xviii-direct-record-support}
+For the preceding encoding and actual observables,
+\[
+ \boxed{\quad
+ \sum_{j=1}^R d_j^{\rm F}\ge2n p_{\rm move}d_C,
+ \qquad
+ \frac1R\sum_j w_j\ge\frac{nd_C}{R}.
+ \quad}
+\]
+Thus constant relative classical distance $d_C/R\ge\delta>0$
+requires average data support at least $\delta n$ in these direct
+record checks. A uniform support bound $w$ instead implies
+$d_C/R\le w/n$.
+\end{theorem}
+\begin{proof}
+Because the syndrome projectors have equal rank, uniform averaging
+over $t\in\Sigma$ equals normalized trace for functions of the
+syndrome. For a fixed $P$,
+\[
+ \Pr_t[C(t)_j\ne C(t+\sigma(P))_j]
+ =\frac12\left(1-2^{-n}\operatorname{Tr}(O_jPO_jP^\dagger)\right).
+\]
+Averaging conjugation over the four Paulis at a uniformly random
+coordinate multiplies a Pauli string $S$ by $1-|S|/n$.
+Orthogonality and $\sum_Sc_{j,S}^2=1$ therefore give the exact identity
+\[
+ \mathbb E_{i,P_i,t}
+    \mathbf1\{C(t)_j\ne C(t+\sigma(P_i))_j\}
+ =\frac{d_j^{\rm F}}{2n}.
+\]
+For every nonzero syndrome shift and every $t$, injectivity and the
+minimum-distance assumption give at least $d_C$ changed encoded
+bits. Sum the identity over $j$ to obtain
+\[
+ \frac1{2n}\sum_jd_j^{\rm F}
+ =\mathbb E_{i,P_i,t}|C(t)+C(t+\sigma(P_i))|
+ \ge p_{\rm move}d_C.
+\]
+The support inequality and $p_{\rm move}\ge1/2$ prove the theorem.
+\end{proof}
+
+For a linear encoding every $O_j$ is a stabilizer product, up to an
+irrelevant bit-offset sign. Then $d_j^{\rm F}=|O_j|$, and the first
+bound is an exact statement about the weights of the newly listed
+checks. Adding many redundant low-weight stabilizers cannot turn
+the full valid syndrome space into a classical code of constant
+relative distance. A nonlinear encoding does not avoid the bound
+if its individual encoded-bit observables still have bounded support.
+
+There is also a weighted version. Give record bits arbitrary
+weights $\mu_j\ge0$, and let $d_\mu$ be the minimum weighted
+distance between distinct codewords. The same calculation gives
+\[
+ \sum_j\mu_jd_j^{\rm F}\ge2n p_{\rm move}d_\mu.
+\]
+In particular, if $\sum_j\mu_j=1$ and $w_j\le w$, then
+$d_\mu\le w/n$. Thus reweighting the direct bounded-support record
+checks does not supply a constant weighted distance either.
+
+\subsection{Scope and one predeclared exact control}
+This is a direct-record locality statement. It does not exclude
+classical encodings whose bits are computed through auxiliary
+variables and separately checked gates. Such a proposal would need
+to analyze its actual coherent parent, auxiliary states, and
+normalized recovery inequality. It also does not exclude a joint
+decoder that reconciles the original records. Neither an arbitrary
+classical circuit nor an arbitrary quantum PCP reduction satisfies
+the direct-observable hypothesis by definition.
+
+The proof uses only normalized trace and Pauli orthogonality;
+quantum Boolean Fourier analysis provides related background
+\cite{xviii-mo-hypercontractive}. No new external coding theorem is
+assumed in this result.
+
+The argument was frozen at 12:51:21 UTC. The exact convention check
+used the four-qubit CSS checks $X_1X_2$, $X_3X_4$, and
+$Z_1Z_2Z_3Z_4$. It encoded their three syndrome bits by all seven
+nonzero linear forms. The resulting classical simplex code has
+distance four. It enumerated all eight syndromes and all sixteen
+coordinate-Pauli choices. The verified $p_{\rm move}$ was $3/4$,
+the total physical check weight is 24, and the first theorem bound
+is saturated: $24=2\cdot4\cdot(3/4)\cdot4$.
+As a nonlinear convention check, it appended the bit $t_1t_2$.
+Its observable is $(I+S_1+S_2-S_1S_2)/2$, with Fourier support
+average two and mean flip probability $1/4$. This finite example
+checks the identity, including its nonlinear normalization; it is
+not evidence for an asymptotic support conclusion beyond the proof.
+
+
+The exact diagnostic passed at 12:51:57 UTC. It also checked the
+nonlinear observable's involution property and every $16\times16$
+matrix-trace identity, obtaining mean encoded distances $3$ and
+$13/4$ before and after the appended bit. Independent review
+accepted the theorem at 12:55:00 UTC without a numerical rerun.
+It gives the exact local-rank expression
+\[
+ p_{\rm move}=\frac1n\sum_i(1-2^{-r_i}),
+\]
+where $r_i$ is the binary dimension of the stabilizer restrictions
+at site $i$. Distance at least two excludes $r_i=0$; a weight-one
+stabilizer can give $r_i=1$, so the lower bound $1/2$ must not be
+replaced unconditionally by $3/4$. The theorem requires the
+encoded-bit observable to report its value on each entire syndrome
+sector, not just on selected states or a promised subset of syndromes.

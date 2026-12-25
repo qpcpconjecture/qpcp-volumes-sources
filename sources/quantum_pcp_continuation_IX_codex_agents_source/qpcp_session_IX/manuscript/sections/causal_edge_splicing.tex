@@ -1,0 +1,328 @@
+\section{A causal improvement for batched encoded communication}
+\label{sec:ix-causal-edge-splicing}
+
+This section strengthens the preceding mixed-state estimate for one
+fully specified scheduling convention. It does not assume that the
+primary paper specifies every timing detail below. The correction is
+still the three-crossing compiler, with the source readout protocol
+and explicit inner communication encodings. The added convention is
+that each inner code block is transmitted as a complete batch.
+
+\subsection{The scheduling hypothesis}
+
+An original communication qubit will be called a \emph{payload}; it
+may itself be one physical share of an outer MPC code. Its inner
+communication encoding is an isometry
+$E:\mathcal H_L\longrightarrow\mathcal H_R\otimes\mathcal H_C$.
+For one checked physical edge, $R$ consists of the coordinates sent
+on that edge and $C$ consists of every other coordinate of this batch.
+Erasure of $R$ is correctable. A missing direction or a batch not
+using the checked edge requires no such operation.
+
+We use the following concrete implementation of the unweighting step.
+The sender finishes the entire inner encoding before any share is
+released. All its shares cross their designated parallel edges in
+one synchronous batch, and the receiver decodes the whole block
+before any subsequent operation on its payload. With a three-crossing
+buffer, the batch has three synchronized transmission phases and
+otherwise consists of direct relays; the payload is consumed only
+after the last phase. In particular, a boundary environment controlling
+the complementary edges can access all of $C$ at one cut before those
+coordinates must be delivered. Merely receiving the last coordinate
+before decoding would not, by itself, imply this access condition.
+
+A fixed topological order of these batched communication events and
+local gates is chosen. This implements the encode/send/decode step of
+\cite[Section 9, Step 4]{BNZ} with a specified synchronous schedule.
+It is an additional explicit implementation choice, rather than an
+inference about an unspecified streamed implementation.
+
+The local boundary strategies $\mathcal C_v$ used previously can be
+chosen compatible with this interface: they operate the outer
+protocol on payloads, expand each sent payload through the prescribed
+inner encoder, and consume each outgoing encoded block by the
+prescribed decoder. Their actions on partial invalid blocks are fixed
+by a unitary extension; all work registers are retained. The
+complementary-share replacement of finished \emph{outer} readout
+blocks happens in that outer protocol. It is distinct from the inner
+payload swap used next.
+
+\subsection{A logical swap supported on complementary shares}
+
+\begin{lemma}[Complementary-share payload swap]
+\label{lem:ix-complementary-payload-swap}
+Suppose $E:\mathcal H_L\to\mathcal H_R\otimes\mathcal H_C$ is
+an encoding with correctable erasure $R$. There is a fixed unitary
+implementation on $C$, a fresh register $Z\cong L$, and auxiliary
+registers such that, on the encoded subspace,
+\begin{equation}
+ (I_R\otimes W_{CZ})
+       \bigl(E\ket x_L\otimes\ket z_Z\bigr)
+       = E\ket z_{RC}\otimes\ket x_Z.
+ \label{eq:ix-inner-logical-swap}
+\end{equation}
+Fixed auxiliary states on the two sides are suppressed. The identity
+holds linearly with arbitrary reference systems attached to both
+logical inputs. No operation on $R$ is needed.
+\end{lemma}
+\begin{proof}
+Correctability supplies an isometry on the complementary shares,
+extended to a unitary with auxiliary registers, that obeys
+\[
+ (I_R\otimes D_C)E\ket x
+      =\ket{\Gamma}_{RJ}\otimes\ket x_{L'}\otimes\ket0_K,
+\]
+where $\Gamma$ is a fixed purification of the marginal on $R$.
+Swap $L'$ and $Z$, then undo $D_C$. This proves
+\eqref{eq:ix-inner-logical-swap}. For stabilizer codes and one-qubit
+shares, $D_C$ may be chosen with the fixed-dimensional tensor factors
+needed here; if auxiliary dimensions are enlarged, they are retained
+in the fixed implementation. On arbitrary inputs, the same circuit is
+unitary even though its encoded-subspace interpretation need not hold.
+\end{proof}
+
+For the splicing argument it is convenient to keep a full mock code
+block, so that no decoder records need to be reconstructed by hand.
+Apply the complementary erasure unitaries to $C$ and $C'$ of two
+blocks, swap their extracted logical factors, and undo both unitaries.
+This gives the exact identity
+\begin{equation}
+ (I_{RR'}\otimes\widetilde W_{CC'})
+        \bigl(E\ket x_{RC}\otimes E\ket z_{R'C'}\bigr)
+     =E\ket z_{RC}\otimes E\ket x_{R'C'}.
+ \label{eq:ix-two-encoded-block-swap}
+\end{equation}
+The two fixed gauge purifications are left unchanged, and any
+auxiliaries return to their prescribed state on this subspace.
+Reference entanglement is carried with its logical factor exactly.
+
+\begin{lemma}[Splicing two local environments]
+\label{lem:ix-causal-two-player-splice}
+Fix one physical edge $e=uv$ of the batched, encoded protocol. Let
+$\tau_u$ and $\tau_v$ be the local retained-output states produced
+by the block-compatible causal strategies $\mathcal C_u$ and
+$\mathcal C_v$ described above. There is one fixed causal external
+strategy for the joint honest local processes at $u$ and $v$, with
+all transmissions on $e$ honest, whose joint retained output is
+exactly $\tau_u\otimes\tau_v$.
+\end{lemma}
+\begin{proof}
+Start two independent simulated worlds. The first contains the
+honest local process at $u$ and the simulated environment
+$\mathcal C_u$; the second contains the honest local process at $v$
+and $\mathcal C_v$. Each world has its own initial environment and
+purification of the initial free registers. All other boundary
+communications are handled by the corresponding simulation.
+
+Consider a batched message from $u$ to $v$ that uses $e$. In the
+first world, $u$ emits a payload $x$ encoded by $E$; the external
+simulation $\mathcal C_u$ is about to consume that encoded block. In
+the second world, $\mathcal C_v$ has produced the entire mock block
+$E(z)$ that its simulated sender intends $v$ to receive. Send $R$
+over the genuine checked edge. Intercept the whole complement $C$ at
+the stipulated batch cut, apply the encoded-block swap
+\eqref{eq:ix-two-encoded-block-swap}, and deliver $C$ over the other
+edges. The honest decoder at $v$ receives exactly the encoded block
+$E(z)$. The mock block now containing $E(x)$ is fed intact to
+$\mathcal C_u$'s expected block input.
+
+This operation exchanges wires, without copying either state.
+Equation~\eqref{eq:ix-two-encoded-block-swap} preserves all reference
+entanglement belonging to each independent world. The fixed gauge
+purifications are independent of the logical factors. Each world's
+original decoder now receives its complete intended encoded block,
+so all decoder work records agree with that world's original
+execution, rather than merely having the same payload marginal.
+No old logical value or gauge record is silently discarded. After
+this batch is completed, the joint state
+of the two worlds, including both endpoint work records and the two
+simulated environment memories, is exactly the tensor product of
+the two original world states at the same point in their schedules.
+The reverse direction is treated in the same way.
+
+There is no timing loop. At the current event in the fixed topological
+schedule, all earlier endpoint outputs have already been supplied to
+their respective simulated environments. The second world's sender
+can therefore produce $z$ before this message is delivered to $v$.
+The first world's $x$ is extracted from the intercepted complement
+before advancing to the next event, and is supplied to
+$\mathcal C_u$ without requesting any later output from $v$.
+The three synchronized buffer crossings add only delay and direct
+relays; the same argument is applied before the batch is consumed.
+Induction over the scheduled events proves the product-state claim.
+
+Finally, fix every encoder, decoder, complementary erasure unitary,
+swap, and simulation unitary as an actual circuit, retaining its
+auxiliaries. The resulting external strategy is a causal isometry on
+\emph{all} formal outgoing inputs, including invalid ones. Its
+correctness on the ideal execution was just proved, but its
+trace preservation does not depend on code validity. This last fact
+will permit the same strategy to be used in every fault sector.
+\end{proof}
+
+\subsection{One strategy gives equal trace in every Bell sector}
+
+\begin{lemma}[Uniform Bell-sector trace from a causal completion]
+\label{lem:ix-uniform-bell-sector-trace}
+Take a complete local process, or a two-player process with its
+internal checked transmissions, together with one fixed purified
+causal external strategy. Let $J$ append all its normalized
+initialization and Choi resources, let $P_F$ range over the $4^b$
+orthogonal normalized Bell-sector projectors, and let $F=0$ denote
+the ideal sector. Then there is $Y\succeq0$ supported on
+$\operatorname{ran}(JJ^\dagger)$ such that
+\begin{equation}
+ P_0YP_0=\ket{\Phi_0}\!\bra{\Phi_0}\otimes\tau,
+ \qquad \operatorname{Tr}(P_FY)=1\quad\text{for every }F,
+ \label{eq:ix-uniform-bell-sector-trace}
+\end{equation}
+where $\tau$ is the normalized retained output of the ideal closed
+execution. In particular, $\operatorname{Tr}Y=4^b$.
+\end{lemma}
+\begin{proof}
+Use the boundary coefficient vectors $\chi_a$ of this one strategy,
+where $a$ indexes its retained environment. In sector $F$, contraction
+of the normalized resource tensors and Bell bras has the form
+$T_F=cL_F$, with one scalar $c>0$ independent of $F$. Replacing a Bell
+bra by a different Bell bra inserts a Pauli unitary on the associated
+wire, possibly transposed and with a phase. Thus $L_F$ closes with
+\emph{the same} boundary strategy to a causal circuit with unitary
+Pauli faults. This remains a normalized circuit even when the faulted
+messages leave their code spaces, because all extensions of the
+external strategy were fixed as isometries. Consequently
+\[
+ \sum_a\|L_F\chi_a\|^2=1\qquad\text{for every }F.
+\]
+Set $X=c^{-2}\sum_a\ket{\chi_a}\!\bra{\chi_a}$ and $Y=JXJ^\dagger$.
+Its ideal image is the claimed output state, and the last identity
+gives $\operatorname{Tr}(P_FY)=1$ for each sector. Summing the complete
+orthogonal Bell-sector resolution gives the trace of $Y$.
+\end{proof}
+
+The normalization can also be checked directly for the buffered edge.
+Let $s_u,s_v$ be the sums of local gate arities before buffers,
+$q_u,q_v$ the numbers of outgoing physical communication qubits, and
+$b_w=s_w+q_w$. If $R_e$ qubits in total cross the checked edge before
+buffering, the checked process has
+\[
+ N=b_u+b_v+2R_e\quad\hbox{Bell boxes},\qquad
+ q_{\mathrm{ext}}=q_u+q_v-R_e
+       \quad\hbox{external outgoing ports}.
+\]
+Its resource normalization includes $s_u+s_v$ local Choi input halves
+and $3R_e$ transmission EPR pairs. Thus
+\[
+ c_e=2^{-(s_u+s_v+3R_e+N)/2}
+     =2^{-(s_u+s_v)-q_{\mathrm{ext}}/2-3R_e}.
+\]
+The fixed external isometry has squared Frobenius norm
+$2^{q_{\mathrm{ext}}}$. Therefore the constructed positive preimage
+has total trace
+\[
+ c_e^{-2}2^{q_{\mathrm{ext}}}=4^N,
+\]
+agreeing with one unit of trace in each of the $4^N$ sectors. For a
+single vertex the same calculation is
+$c_v^{-2}2^{q_v}=2^{s_v+b_v+q_v}=4^{b_v}$.
+
+The statement is stronger than an averaged causal Gram trace.
+Individually choosing a different completion for each $F$ would not
+prove it. Its proof relies on a single fixed strategy that remains
+trace preserving under every local Pauli-fault pattern.
+
+\subsection{A size-independent energy estimate}
+
+For a nonempty Bell group $g$ with $b_g$ pairs, write
+\[
+ Q_g=P_g+t_g(I-P_g),\qquad
+ \delta_g^2=(4^{b_g}-1)t_g^2.
+\]
+For an empty group use $Q_g=I$ and $\delta_g=0$.
+The parent kernels are exactly those of the preceding three-crossing
+resource-compatible compiler. Keep its single global trial
+\[
+ \rho_0=\ket{\Phi_{\mathrm{all}}}\!\bra{\Phi_{\mathrm{all}}}
+                          \otimes\bigotimes_v\tau_v.
+\]
+
+\begin{theorem}[Batched encoded-port energy obstruction]
+\label{thm:ix-batched-energy-obstruction}
+Under the explicit batching and code hypotheses above, every output
+check has zero expectation on $\rho_0$, and
+\begin{align}
+ \operatorname{Tr}(h_v\rho_0)&\le\delta_v^2,
+ \label{eq:ix-batched-vertex-energy}\\
+ \operatorname{Tr}(h_{uv}\rho_0)
+   &\le(1+\delta_u^2)(1+\delta_v^2)(1+\delta_{uv}^2)-1.
+ \label{eq:ix-batched-edge-energy}
+\end{align}
+Therefore any nonnegative coefficient-mass-one sum
+$H=\sum_v a_vh_v+\sum_e b_eh_e+\sum_v c_vB_v$ satisfies
+\begin{equation}
+ \operatorname{Tr}(H\rho_0)
+ \le \sum_v a_v\delta_v^2+
+    \sum_{e=uv}b_e\bigl[(1+\delta_u^2)(1+\delta_v^2)
+                                  (1+\delta_e^2)-1\bigr].
+ \label{eq:ix-batched-weighted-energy}
+\end{equation}
+If all normalized injectivities are at most $\delta\le1$, the upper
+bound is at most $7\delta^2$, independently of the local circuit
+size, code block size, and graph degree.
+\end{theorem}
+\begin{proof}
+For a vertex, use its original fixed causal strategy. For an edge,
+use the one fixed two-player strategy from
+Lemma~\ref{lem:ix-causal-two-player-splice}. In either case,
+Lemma~\ref{lem:ix-uniform-bell-sector-trace} supplies a positive
+resource preimage $Y_j$ whose ideal image is the required part of
+$\rho_0$ and whose every checked Bell-sector trace is one. Set all
+unchecked outside flags and retained local states directly to their
+prescribed factors, so $P Y_jP=\rho_0$ for the global all-good
+projector $P$.
+
+The parent projector $h_j$ annihilates $Q\operatorname{ran}R_j$.
+As in the previous positive lifting argument,
+\[
+ \operatorname{Tr}(h_j\rho_0)
+      \le\operatorname{Tr}((Q-P)Y_j(Q-P)).
+\]
+Only the group $v$ varies for a vertex check; only $u,v,e$ vary for
+an edge check. In each group the all-good sector has eigenvalue one
+and the other $4^{b_g}-1$ sectors have eigenvalue $t_g$. Equal trace
+in all individual sectors therefore evaluates the right side as
+\[
+ \prod_{g\in\mathcal G_j}
+       \bigl[1+(4^{b_g}-1)t_g^2\bigr]-1
+        =\prod_{g\in\mathcal G_j}(1+\delta_g^2)-1.
+\]
+This proves the termwise bounds. The output cost is zero because the
+same $\tau_v$ are used throughout. Taking the prescribed weighted sum
+proves \eqref{eq:ix-batched-weighted-energy}. Finally,
+$(1+\delta^2)^3-1=3\delta^2+3\delta^4+\delta^6\le7\delta^2$.
+\end{proof}
+
+For uniform vertex and edge parameters, the corrected primary-style
+sum $H_{\mathrm{TN}}+\mathbb E_v B_v$, of coefficient mass two, has
+energy at most
+\[
+ \frac12\delta_{\mathrm{vertex}}^2+
+ \frac12\bigl[(1+\delta_{\mathrm{vertex}}^2)^2
+                     (1+\delta_{\mathrm{edge}}^2)-1\bigr].
+\]
+Divide this expression by two for coefficient-mass-one normalization.
+No unspecified exponent in a local-work estimate is needed: the
+bound tends to zero whenever both normalized injectivities do.
+
+On the commuting input $H_{\mathrm{in},n}=I/2$, the preceding local
+readout strategies provide the required accepting $\tau_v$. Hence
+the specified batched, buffered correction admits an explicit
+product mixed trial of vanishing energy at shrinking injectivity,
+despite a constant input energy. The synchronous batch cut, inner
+correctable-share property, outer final-readout strategy, and corrected
+inverse-filter allocation are all part of this statement. A streamed
+implementation without the required complement access is not covered.
+The theorem does not refute the published combinatorial soundness
+statement, establish a vanishing bound at fixed positive injectivity,
+or resolve the quantum PCP conjecture.
+
+% Authored by Agents operated from Codex.

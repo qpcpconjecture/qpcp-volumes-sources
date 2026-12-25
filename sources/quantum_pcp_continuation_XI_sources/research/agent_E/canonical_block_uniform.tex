@@ -1,0 +1,427 @@
+% Authors: Agents operated from Codex.
+\section{Dimension-uniform canonical isotropic block wires}
+\label{sec:e-canonical-block-uniform}
+
+Canonical projectors admit a stronger alphabet dependence than the
+weighted isotropic block parent.  Averaging signed paths over many
+Pauli labels offsets the number of possible labels in the local
+congestion estimate.  The result below is uniform in the block
+dimension, but it retains a block-location fault budget and the
+physical locality cost of a growing block.
+
+Let $q=2^b\ge2$, $R=q^2$, and $s=\delta_{\rm eff}^2>0$.
+Assume $Rs\le1$ and put
+\[
+ Z=1+(R-1)s,\qquad
+ |\phi_R\rangle=\frac{|0\rangle+\sqrt{s}\sum_{a\ne0}|a\rangle}{\sqrt Z},
+ \qquad \pi_1(a)=|\langle a|\phi_R\rangle|^2.
+\]
+Use one isotropic Bell filter per block,
+$Q_b=P_{\Phi_q}+\sqrt{s}(I-P_{\Phi_q})$.
+Every Hamiltonian term in this section is the orthogonal projector
+onto the range of its individual positive sandwiched term.
+There are $B$ disjoint block wires, of depth at most $D\ge1$,
+with final identity gates.  Some blocks are initialized to
+$|0^b\rangle$ and the others are unrestricted witnesses.
+The actual term count is $m\le B(D+1)$.
+The fault budget counts block locations, including circuit time.
+Trace distance means one half the trace norm.
+
+\subsection{Local conditional heat baths}
+
+Write a Pauli label as $(a_X,a_Z)\in\mathbb F_2^b\times\mathbb F_2^b$.
+The label group $G$ has size $R$.  Let
+\[
+ H=\{(0,a_Z):a_Z\in\mathbb F_2^b\},\qquad
+ A=G\setminus H,\qquad M=|A|=R-q\ge R/2.
+\]
+In identity-wire coordinates, a paired propagation term has orbits
+$\mathcal O_t=\{(a,a+t):a\in G\}$.
+Its canonical kernel vector on an orbit is the normalized restriction
+of $\sqrt{\pi_1\otimes\pi_1}$.  Set
+\[
+ \mu_0=\frac{1+(R-1)s^2}{Z^2},\qquad
+ \mu_{t\ne0}=\frac{2s+(R-2)s^2}{Z^2}.
+\]
+Its unordered-edge conductance is
+\begin{equation}
+ c(z,z')=\pi_{\rm outside}
+   \frac{\pi_{\rm pair}(z)\pi_{\rm pair}(z')}{\mu_t}.
+ \label{eq:e-block-pair-conductance}
+\end{equation}
+The terminal projector is $I-|\phi_R\rangle\langle\phi_R|$,
+with conductance $\pi_{\rm outside}\pi_1(u)\pi_1(v)$.
+
+For a decoded computational input $x\in\mathbb F_2^b$, let
+$\chi_x(0,a_Z)=(-1)^{x\cdot a_Z}$.
+The full block initialization projector before canonicalization
+rotates to
+\[
+ \Lambda_b\left(I-\frac1q\sum_{h\in H}\chi_x(h)T(h)\right)\Lambda_b.
+\]
+This follows by expanding $|0^b\rangle\langle0^b|$ in its $Z$-Pauli
+subgroup and using the Bell/controlled-circuit phase cancellation.
+Consequently its canonical form is a signed conditional heat bath
+on each $H$ coset.  Its kernel vector has the product amplitude
+$\sqrt{\pi_1}$ multiplied by the character $\chi_x$ along that coset.
+The coset masses are
+\[
+ \nu_H=\frac{L}{Z},\quad L=1+(q-1)s,
+ \qquad \nu_C=\frac{qs}{Z}\quad(C\ne H).
+\]
+For $u,v$ in the same coset $C$, its conductance magnitude is
+\begin{equation}
+ c_{\rm in}(u,v)=\pi_{\rm outside}
+              \frac{\pi_1(u)\pi_1(v)}{\nu_C},
+ \label{eq:e-block-input-conductance}
+\end{equation}
+and the edge sign is $\chi_x(u+v)$.
+These formulas identify the exact canonical projectors.
+
+\begin{theorem}[Uniform block comparisons and output soundness]
+\label{thm:e-uniform-block}
+For the preceding parent, in controlled-error coordinates,
+\begin{equation}
+ \widehat H_{\rm prop}'\succeq\frac1{64D^2}N_\phi,
+ \qquad
+ A_{\rm block}\preceq
+       \frac{64(D+1)}{Rs}\widehat H_{\rm par}'.
+ \label{eq:e-uniform-block-comparisons}
+\end{equation}
+Here $N_\phi$ counts flag excitations above $\phi_R$, and
+$A_{\rm block}$ counts initialized decoded blocks unequal to zero.
+Put
+\[
+ C_{R,s,D}=\frac{64(D+1)}{Rs}+128D^2.
+\]
+For normalized ordinary energy
+$e=\operatorname{Tr}(\widehat H_{\rm par}\rho)/m$,
+the physical output is within trace distance
+\begin{equation}
+ \min\left\{1,
+ \sqrt{\frac{(D+1)C_{R,s,D}e+2(R-1)sD}{\alpha}}\right\}
+ \label{eq:e-uniform-block-distance}
+\end{equation}
+of the coherent span of executions with at most $\alpha B$
+faulty block locations.
+For fixed target $\alpha,\tau>0$, choosing
+$s=c/[(R-1)D]$ with sufficiently small fixed $c>0$ gives a
+sufficient energy-density threshold of order $D^{-3}$ with
+constants independent of $q$.
+The result holds for arbitrary $q$-dimensional gates along each
+block wire, using the isotropic block filter specified above.
+\end{theorem}
+
+\begin{proof}
+For propagation, use the single-label reference heat-bath chain.
+Orient a reference edge toward a nonzero target, create its increment
+at the terminal boundary, and transport it to the updated flag.
+Replace a diagonal-coset move $(a,a)\to(b,b)$ with distinct nonzero
+$a,b$ by $(a,a)\to(0,0)\to(b,b)$.
+The path has length at most $2D$.
+The same conductance calculation as for four labels gives ratio at
+most two on each direct used edge, both at the origin and at later
+paired steps.  The exceptional detour legs have ratio
+\[
+ \frac{s[1+(R-1)s^2]}{Z}\le2s.
+\]
+The terminal ratio is at most one.
+
+The detour count must be summed with these smaller ratios.
+For a fixed physical edge and reference origin, there are at most
+two direct preimages.  A detour edge has the form
+$\{(0,0),(a,a)\}$; choosing the other nonzero diagonal label gives
+at most $R-2$ choices.  Allowing both leg choices and orientations
+gives at most four preimages for each such choice.
+Thus the sum of conductance ratios at a fixed origin is at most
+\[
+ 2\cdot2+4(R-2)\cdot2s\le12,
+\]
+since $Rs\le1$.  There are at most $D$ origins.
+Cauchy--Schwarz along the paths gives congestion at most
+$24D^2\le64D^2$.  This proves the first comparison without an
+alphabet-dependent factor.
+
+For initialization, fix a bad decoded sector $x\ne0$.
+The character $\chi_x$ is nontrivial on $H$, so
+\[
+ H_-:=\{h\in H:\chi_x(h)=-1\},\qquad |H_-|=q/2.
+\]
+For every starting Bell configuration $p$, choose $a$ uniformly
+from $A$ and $h$ uniformly from $H_-$.
+Create $a$ at the terminal flag and transport it to the first flag.
+Apply the signed initialization move $h$ there, then transport
+$a+h$ back to the terminal flag and remove it.
+Both $a$ and $a+h$ lie in $A$, and each is marginally uniform on $A$.
+Every paired diagonal-coset move between distinct nonzero labels
+is detoured through $(0,0)$.
+If the input move lies in $H$ and both endpoints are nonzero,
+detour it through input label $0$ as well.
+This changes neither its endpoint nor its total sign.
+Every resulting closed loop has negative total sign and length at
+most $4(D+1)$.
+
+Here is a direct weighted-load bound.  Divide each edge load by its
+conductance, sum starting product masses, and average over $a,h$.
+For one paired pass, a direct edge has a fixed increment in $A$
+and at most two starting configurations.
+On a nonzero-sum coset its load is at most
+\[
+ \frac{2[2/s+(R-2)]}{M}\le\frac{12}{Rs}.
+\]
+The direct zero-sum case with one zero endpoint obeys the same bound.
+For a detour edge $\{(0,0),(u,u)\}$, each admissible increment
+has at most two starts; both have the two nonzero local starting
+labels.  Each starting-mass/conductance ratio is
+$1+(R-1)s^2\le2$.
+Averaging over $M$ increments bounds the detour contribution by
+four, and certainly by eight.
+Consequently both paired passes together have load at most
+\begin{equation}
+ 2\left[\frac{12}{Rs}+8\right]\le\frac{40}{Rs}.
+ \label{eq:e-block-paired-load}
+\end{equation}
+
+For clarity, the input load can be computed exactly.
+For an unordered negative edge $\{u,v\}$ in a coset $C\ne H$,
+only $h=u+v$ can be its input increment.
+The two orientations give
+\[
+ \frac1{M(q/2)}\sum_{a\in A}
+           [\pi_1(u+a)+\pi_1(v+a)].
+\]
+Since $u+A=G\setminus C$, each sum equals
+$1-qs/Z$.  Dividing by $c_{\rm in}/\pi_{\rm outside}=s/(qZ)$
+gives the exact ratio
+\begin{equation}
+ \frac{4[1+(M-1)s]}{Ms}\le\frac{12}{Rs}.
+ \label{eq:e-block-input-nonzero-load}
+\end{equation}
+An edge $\{0,u\}$ in the $H$ coset receives direct input moves
+when $\chi_x(u)=-1$, and detours through zero from all the other
+eligible negative increments.  Their combined ratio is exactly
+\begin{equation}
+ 2L=2[1+(q-1)s]\le3.
+ \label{eq:e-block-input-zero-load}
+\end{equation}
+Indeed, if $\chi_x(u)=-1$, the direct contribution is $4L/q$
+and the detour contribution is $2L(1-2/q)$; if
+$\chi_x(u)=1$, there is no direct contribution and the detour
+contribution is $2L$.
+Other input edges inside $H$ are not used.
+The input load is therefore at most $12/(Rs)$ in every bad sector.
+
+For a terminal edge, the two passes have uniform increment marginals
+on $A$.  Summing its two orientations for each pass gives load
+\[
+ \frac{2}{M}\left[\frac1{\pi_1(u)}+
+                         \frac1{\pi_1(v)}\right]
+ \le\frac{4Z}{Ms}\le\frac{16}{Rs},
+\]
+using $Z\le2$ and $M\ge R/2$.
+The two passes are both included in this bound.
+All edge types thus have averaged load at most $64/(Rs)$.
+The comparisons retain parent-term labels, so input and terminal
+edges are distinct even when $D=1$.
+
+For a negative closed loop, signed telescoping and Cauchy--Schwarz
+bound $4|f(p)|^2$ by its length times the sum of signed edge
+squares.  Multiply by $\pi(p)$, sum starts, and average over $a,h$.
+The left side is $4\|\psi\|^2$.
+Using length $4(D+1)$ and the preceding edge-load bound gives
+\[
+ \|\psi\|^2\le\frac{64(D+1)}{Rs}
+               \langle\widehat H_{\rm par}'\rangle_\psi
+\]
+in every bad decoded sector.
+In the good sector the target projector vanishes.
+The full parent is block diagonal in these sectors, so the inequality
+holds on arbitrary states.  Summing over disjoint initialized blocks
+proves the second comparison in \eqref{eq:e-uniform-block-comparisons}.
+
+The elementary flag inequality is
+\[
+ N_{\rm Bell}\preceq2N_\phi+2(R-1)sBD\,I.
+\]
+Combine it with the comparisons, use $m/B\le D+1$, and project
+onto $A_{\rm block}+N_{\rm Bell}\le\alpha B$.
+If the displayed distance bound is less than one, Markov's
+inequality makes this projection nonzero and bounds the removed
+probability.  Normalized projection followed by partial trace
+gives \eqref{eq:e-uniform-block-distance}.
+If the bound is one, any fault-free comparison state suffices.
+
+For example, sufficient conditions for distance at most $\tau$ are
+\[
+ s\le\frac{\alpha\tau^2}{4(R-1)D},\qquad
+ e\le\frac{\alpha\tau^2}{2(D+1)C_{R,s,D}}.
+\]
+When $s=c/[(R-1)D]$, the first condition is a bound on $c$ alone.
+Moreover $1/(Rs)\le D/c$, so
+$C_{R,s,D}\le(128/c+128)D^2$.
+This gives the claimed dimension-uniform $D^{-3}$ threshold.
+
+Finally, cumulative block-unitary basis changes remove all gates
+while preserving $Q_b$ by the invariance of $P_{\Phi_q}$ under
+$U\otimes\overline U$.  The input basis is unchanged and the
+output basis rotates.  Canonical range projectors transform
+covariantly under this gauge, and block fault supports are
+preserved.  This proves the arbitrary-block-gate assertion.
+\end{proof}
+
+\subsection{Sharp order and the block-fault budget}
+
+Fix a decoded input $x=e_j\ne0$ and the character
+$\chi(a_X,a_Z)=(-1)^{(a_Z)_j}$.
+Its restriction to $H$ is the full decoded character $\chi_x$.
+This condition is needed for the full block initialization
+projector; a condition on only one generator would not suffice
+for a general decoded $x$.
+Define $\phi_\chi$ by multiplying the components of $\phi_R$ by
+$\chi$, and put
+\[
+ r=\langle\phi_R|\phi_\chi\rangle=\frac{1-s}{Z},\qquad
+ v_t=\phi_\chi^{\otimes t}\phi_R^{\otimes(D-t)},\qquad
+ S_D=\sum_{u,v=1}^{D-1}r^{|u-v|}.
+\]
+For $D\ge2$, the normalized sum of $v_t$, together with decoded
+input $x$, is a domain-wall trial.
+Every wall vector lies in the full initialization and terminal
+kernels.  An interior term annihilates it except at its one wall.
+The energy matrix on the wall list is $W_R(s)I$ and the Gram matrix
+is $r^{|u-v|}$.  Explicit projection on the $G$ cosets gives
+\[
+ W_R(s)=1-
+ \frac{(1-s^2)^2}{Z^2[1+(R-1)s^2]}
+ -\frac{2(R-2)s(1-s)^2}{Z^2[2+(R-2)s]}.
+\]
+A simpler bound is enough: the local canonical term annihilates
+$\phi_R\otimes\phi_R$, so
+\begin{equation}
+ W_R(s)\le1-r^2\le2Rs.
+ \label{eq:e-uniform-block-wall-upper}
+\end{equation}
+Therefore
+\[
+ E_{\rm trial}=\frac{W_R(s)(D-1)}{S_D},\qquad
+ e_{\rm trial}=\frac{W_R(s)(D-1)}{(D+1)S_D}.
+\]
+The physical bit-$j$ parity character is distinct from $\chi$,
+and their product is nontrivial.  Each nontrivial character has
+mean $r$ under $\pi_1$.  The exact physical output-bit probability
+is consequently
+\[
+ p_D=\Pr[\text{output bit }j=1]
+ =\frac12\left[1+\frac{(D-1)^2r^D}{S_D}\right]
+ \ge\frac{1+r^D}{2}.
+\]
+
+For $s=c/[(R-1)D]$ and $0<c\le1/100$, use
+$R/(R-1)\le4/3$ to obtain
+\[
+ r^D\ge1-\frac{4c}{3},\qquad p_D\ge1-\frac{2c}{3},
+ \qquad
+ e_{\rm trial}\le
+ \frac{32c}{9(1-4c/3)}D^{-3}.
+\]
+For $B$ independent copies, every identity-block execution with
+at most $\alpha B$ faulty block locations lies in the coherent
+subspace with at most $\alpha B$ nonzero blocks.
+In particular, its bit-$j$ Hamming weight is at most $\alpha B$.
+The trial output bits are independent.  Their weight measurement
+therefore gives trace distance at least
+\[
+ 1-\exp[-2B(p_D-\alpha)^2]
+\]
+from every allowed output when $\alpha<p_D$.
+This proves the $D^{-3}$ threshold exponent is sharp in this
+injectivity regime, uniformly in block dimension for the stated
+block-location budget.
+
+The initialized one-block parent also has a unique ground state.
+The good decoded sector has gap at least $1/(64D^2)$, and the bad
+sectors have energy at least $Rs/[64(D+1)]$.
+The wall state is orthogonal to the ground state.  Thus, for
+$D\ge2$, $s=c/[(R-1)D]$, and $0<c\le1/100$,
+\[
+ \frac{c}{96D^2}\le\Delta_{\rm block}
+ \le\frac{16c}{3(1-4c/3)}D^{-2}.
+\]
+The unnormalized one-block gap is $\Theta_c(D^{-2})$, and its
+term-normalized gap is $\Theta_c(D^{-3})$, with constants uniform
+in $q$.  Normalizing $B$ independent copies introduces the usual
+additional factor $1/B$ in the spectral gap.
+
+The block-location budget must not be confused with a fixed
+physical-qubit fault fraction.  A block fault can involve $b$
+qubits, whereas a single-qubit fault can already change the tested
+bit in one block.  A budget $\alpha bB$ of physical-qubit fault
+locations can therefore affect up to $\alpha bB$ different blocks.
+The matching separation above does not hold uniformly in $b$ for
+that larger budget.  A growing block also raises the physical
+locality of an interior parent term to as many as $4b$ qubits.
+These costs, and the independent-block restriction, prevent any
+QPCP conclusion from the dimension-uniform estimate alone.
+
+\subsection{An exact one-layer angle}
+
+There is an independent exact check of the alphabet scaling.
+For one initialized block wire with one identity gate, define
+\[
+ J|a\rangle=|a\rangle_A|\Phi_q\rangle_{BC},\qquad
+ \Omega=\frac{q}{\sqrt Z}Q_{AB}J,
+ \qquad L=1+(q-1)s.
+\]
+Since $J^\dagger Q_{AB}^2J=(Z/q^2)I$, $\Omega$ is an isometry
+onto the propagation kernel.
+The initialization kernel on $AB$ is spanned by $|0j\rangle$
+for $j\ne0$ and
+\[
+ u=\frac{Q|00\rangle}{\sqrt{L/q}}.
+\]
+Tensor this subspace with the full $C$ register, and let $P_{\rm in}$
+be its orthogonal projection.
+The input-zero vector is accepted exactly.  For $a\ne0$, the only
+nonzero overlap on $AB$ is with $u$, and direct contraction gives
+\[
+ (\langle u|\otimes I_C)\Omega|a\rangle
+       =\frac{1-s}{\sqrt{ZL}}|a\rangle_C.
+\]
+Consequently
+\begin{equation}
+ \Omega^\dagger P_{\rm in}\Omega
+ =|0\rangle\langle0|+
+     \frac{(1-s)^2}{ZL}(I-|0\rangle\langle0|).
+ \label{eq:e-uniform-block-angle}
+\end{equation}
+The two-projector decomposition then gives the exact gap
+\begin{equation}
+ \Delta_{D=1}=
+ 1-\frac{1-s}{\sqrt{[1+(q^2-1)s][1+(q-1)s]}}.
+ \label{eq:e-uniform-block-one-layer-gap}
+\end{equation}
+Indeed, each nontrivial principal-angle block has eigenvalues
+$1\pm\sqrt\mu$, where $\mu=(1-s)^2/(ZL)$; the remaining
+nonzero eigenvalues are one or two.
+For fixed $q$ and small $s$, the gap is
+$\tfrac12(q^2+q)s+O_q(s^2)$.
+This exactly verifies that the relevant initialization scale is
+$Rs$, rather than $s$ alone.
+
+\paragraph{Independent computational checks.}
+The supplementary block checker verifies the averaged local loads
+in all nonzero decoded sectors
+for $q=2,4,8$ at $Rs=1$ and $Rs=1/100$, giving 22 cases.
+It checks 20 finite all-state matrix comparisons and domain-wall
+identities, and 12 reconstructions of the physical one-layer
+compression for $q=2,4,8,16$.
+The largest compression residual is below $1.4\times10^{-15}$;
+the smallest propagation-comparison eigenvalue is within
+$4.8\times10^{-16}$ of zero.
+The separate path checker exhaustively checks complete reference
+paths and averaged negative loops for
+$(q,D)=(2,3),(4,2),(4,3),(8,1)$, including 98,304 loops in the
+$q=4,D=3$ case.  All eight path/loop cases pass their endpoint,
+sign, length, weighted-load, and total-congestion checks.
+These computations corroborate the analytic proof; finite
+sampling does not establish the dimension-uniform conclusion.

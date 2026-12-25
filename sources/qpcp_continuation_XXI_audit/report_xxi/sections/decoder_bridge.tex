@@ -1,0 +1,235 @@
+% Credit: Agents operated from Codex.
+\section{Constructive decoding and the remaining interaction interface}
+\label{sec:decoder-bridge}
+
+\status{Independently reviewed deductions from explicit external structural hypotheses}
+The recent good-qLTC manuscript is used here through its local descent,
+bounded homotopy, and effective finite construction assertions. Its entire
+proof chain has not been independently certified in this continuation.
+The deduction below supplies a syndrome-only decoder with the quantitative
+property needed by the interactive protocol. It does not remove interaction.
+
+\subsection{Local descent gives an effective correction}
+Work over a fixed finite field of characteristic two, with all coordinates
+partitioned into bounded-dimensional blocks. Let $|x|_b$ count nonzero
+blocks. Field size, local-star size, stalk dimension and incidence degree
+are fixed constants. The matrices and charts are supplied in polynomial time.
+
+For a cochain complex $(D^j,\delta^j)$, suppose every nonzero cocycle $b$ in
+degree $j+1$ with $|b|_b<\theta Z_{j+1}$ has a move $y\in D^j$, supported
+on one of the specified bounded stars, such that
+\[
+ |b+\delta^j y|_b<|b|_b,\qquad |y|_b\le S_j.
+\]
+There are polynomially many stars and only a constant number of vectors
+on each star. They may therefore be enumerated deterministically, with a
+fixed lexicographic tie-break. The enumeration constant may be large; it
+does not grow with the input.
+
+Given only a valid syndrome $\sigma=\delta^j x$ in this range, initialize
+$b=\sigma,c=0$. Repeatedly find an improving move and replace
+$b\leftarrow b+\delta^j y$ and $c\leftarrow c+y$. Every intermediate vector
+remains a cocycle and its integer weight decreases. After at most
+$|\sigma|_b$ steps,
+\begin{equation}
+ \delta^j c=\sigma,\qquad |c|_b\le S_j|\sigma|_b.
+ \label{eq:xxi-effective-descent}
+\end{equation}
+The unknown error $x$ is never used. For larger valid syndromes, Gaussian
+elimination supplies an arbitrary correction. Returning zero on zero
+syndrome makes the algorithm total on the syndrome image. Bare numerical
+local testability, without the stated effective local moves, would not
+by itself justify this algorithm.
+
+\subsection{Transfer through bounded chain homotopy}
+Let $(C_p,\partial_p)$ be a chain complex with efficiently computable maps
+\[
+ \phi_p:C_p\to D^{t-p},\qquad
+ \psi_p:D^{t-p}\to C_p,\qquad h_p:C_p\to C_{p+1}.
+\]
+Suppose their block norms are at most $M$, and
+\begin{align*}
+ \delta\phi_p&=\phi_{p-1}\partial_p,\\
+ \partial_p\psi_p&=\psi_{p-1}\delta,\\
+ \psi_p\phi_p+I&=\partial_{p+1}h_p+h_{p-1}\partial_p.
+\end{align*}
+The plus signs use characteristic two. For $\sigma=\partial_p x$, repair
+$\phi_{p-1}\sigma$ by the preceding descent, assuming
+$M|\sigma|_b<\theta Z_{t-p+1}$. If $\delta y=\phi_{p-1}\sigma$, put
+\[
+ c=\psi_p y+h_{p-1}\sigma.
+\]
+Since $\partial_{p-1}\sigma=0$, the degree-$(p-1)$ homotopy equation gives
+\[
+ \partial_pc=
+ \psi_{p-1}\phi_{p-1}\sigma+\partial_ph_{p-1}\sigma=\sigma.
+\]
+Moreover,
+\begin{equation}
+ |c|_b\le(M^2S_{t-p}+M)|\sigma|_b.
+ \label{eq:xxi-homotopy-correction}
+\end{equation}
+Thus the transfer preserves an effective small-syndrome correction,
+with explicit constants, rather than merely a distance estimate.
+
+\subsection{The binary codeword-decoder inequality}
+Use trace-dual binary bases in the transpose sector. For either CSS
+check matrix $H_W$, suppose the converted correction obeys
+\[
+ H_Wc_W(\sigma)=\sigma,
+ \qquad |c_W(\sigma)|\le C_W|\sigma|
+ \quad\text{if }|\sigma|<\theta_W N.
+\]
+Let $E_W$ be a full-rank generator matrix for $\ker H_W$, and define
+\[
+ D_W(x)=E_W^{-1}\bigl(x+c_W(H_Wx)\bigr).
+\]
+The inverse denotes codeword coordinates, obtained by Gaussian elimination.
+The large-syndrome branch uses the total correction already specified.
+Let $w_W\ge1$ bound the column weight of $H_W$, and let $d_{q,W}$ denote
+the relevant CSS logical distance. Choose
+\[
+ 0<\eta_W\le\min\left\{
+ \frac{\theta_W}{2w_W},\frac1{2(1+C_Ww_W)}\right\}.
+\]
+For every codeword $E_Wz$ and every $|e|<\eta_Wd_{q,W}$,
+$|H_We|\le w_W|e|<\theta_WN$. Consequently
+\begin{align}
+ |E_Wz+E_WD_W(E_Wz+e)|
+ &=|e+c_W(H_We)|\nonumber\\
+ &\le(1+C_Ww_W)|e|\le |e|/\eta_W<d_{q,W}.
+ \label{eq:xxi-codeword-decoder}
+\end{align}
+The displacement is a codeword below the logical distance and hence
+logically trivial. The quantitative displacement bound is the additional
+decoder interface required by Sun--Vidick; it is not an assumption about
+an arbitrary closest-codeword algorithm.\cite{SV}
+
+For example, if $q_k$ bounds the number of binary coordinates in an error
+block, sufficient converted constants are
+\[
+ C_X=q_kS_k,\quad C_Z=q_k(M^2S_{t-k}+M),
+ \qquad
+ \theta_X=\frac{\theta Z_{k+1}}N,
+ \quad\theta_Z=\frac{\theta Z_{t-k+1}}{MN}.
+\]
+These are fixed positive constants for the fixed-degree, fixed-field
+construction under consideration.
+
+\subsection{External dependence and admissible code lengths}
+The application to Gay--Jeronimo v2 uses the local descent in the proof of
+Theorem 8.2, the homotopy maps of Proposition 9.5, the binary conversion in
+Lemma 10.1, and the explicit finite construction data in Lemma 14.2.\cite{GJ}
+Local complements can be selected by Gaussian elimination on bounded
+spaces; bounded compositions of their assembled maps are effective.
+
+There is also a useful size-padding deduction. In that construction,
+$N_\nu=N_*|Q_\nu|$, where $Q_\nu$ is the image of the fixed group under
+reduction modulo $3^\nu$ in an integral order of rank $4D$. Reduction
+$Q_{\nu+1}\to Q_\nu$ is surjective because both are images of the same
+group. Its kernel embeds in the $3^{4D}$ possible residues
+$1+3^\nu a$ modulo $3^{\nu+1}$. Hence
+\[
+ N_{\nu+1}/N_\nu\le3^{4D}.
+\]
+Using the construction's unbounded sizes and fixed positive rate, the
+first code with enough logical coordinates has length within a fixed
+factor of the desired size. This closes a padding obligation; it does
+not certify the external expansion theorem.
+
+For a protocol requiring exactly $R$ equal blocks, where $R$ is constant,
+append fewer than $R$ qubits fixed to $|0\rangle$ and divide the enlarged
+register evenly. Add their one-qubit stabilizer checks and decode them by
+zeroing them. Rate, relative distance, check bounds and testability remain
+constant after decreasing public constants if necessary. This small
+divisibility adjustment is part of the resource accounting.
+
+\subsection{What the interactive specialization establishes}
+Conditional on the structural code assertions, rate, relative distance,
+test soundness, check weight and $\eta_q=\min\{\eta_X,\eta_Z\}$ are all
+constant. Choose a constant number $R$ of blocks, each of size
+$m\le\eta_qd_q/2$. The parameter expressions in Sun--Vidick's protocol
+then have the form
+\begin{align*}
+ \kappa&=\Theta\!\left(\frac{R^2(s+\epsilon)N}{\eta_qd_q-m}\right)=O(1),
+ &Q_{\rm LTC}&=O(\kappa/\rho)=O(1),\\
+ Q_{\rm PCPP}&=O\!\left(\frac{\log s}
+ {\log(1-\Omega(\delta_P))}\right)=O(1).
+\end{align*}
+with suitable fixed proximity and error constants.\cite{SV}
+The resulting specialization has constant rounds and constant inspected
+qubits or bits, with polynomial total communication. It still returns
+quantum blocks to the prover and uses hidden verification choices.
+A static list of branch answers has not thereby become one causal strategy.
+
+\subsection{A sufficient all-state causal-rounding compiler}
+Suppose an interactive verifier has honest rejection at most $a(n)$ and
+NO rejection at least $b>0$ for every admissible causal strategy. A
+polynomial-time compiler must explicitly list fixed-locality positive
+contractions, of fixed local dimension, forming separately normalized
+averages $C_x$ and $R_x$. All weights, local matrices and site counts must
+have polynomial descriptions. An efficient sampler alone does not meet
+this explicit-list requirement.
+
+Assume, for every physical state $\rho$, that there exists a valid causal
+strategy $S_\rho$ satisfying
+\begin{equation}
+ \operatorname{Reject}_x(S_\rho)
+ \le\Tr(R_x\rho)+C[\Tr(C_x\rho)]^\gamma+\varepsilon(n),
+ \label{eq:xxi-causal-rounding}
+\end{equation}
+where $C,\gamma>0$ are fixed constants. The rounding is existential in
+soundness; the output-list compiler must be efficient. Completeness must
+supply a static state with
+\[
+ \Tr(C_x\rho_{\rm yes})\le u(n),\qquad
+ \Tr(R_x\rho_{\rm yes})\le a(n)+v(n).
+\]
+For fixed rational $0<t<1$, define
+$H_x=(1-t)C_x+tR_x$, of charged mass one. Put
+\[
+ b_0=b-\varepsilon(n)>0,\qquad
+ z_* =\min\{1,(b_0/(2C))^{1/\gamma}\}.
+\]
+If $\Tr(C_x\rho)\ge z_*$, the consistency energy is at least
+$(1-t)z_*$. Otherwise \eqref{eq:xxi-causal-rounding} forces payoff at
+least $b_0/2$. Therefore
+\begin{align}
+ E_0(H_x)&\ge\min\{(1-t)z_*,tb_0/2\}
+ &&\text{on NO instances},\label{eq:xxi-causal-no}\\
+ E_0(H_x)&\le(1-t)u(n)+t[a(n)+v(n)]
+ &&\text{on YES instances}.\label{eq:xxi-causal-yes}
+\end{align}
+Fixed constants and sufficiently small honest errors give an ordinary
+constant gap. Exact floor/residual conversion loses only its charged
+factor $1+\xi$ and preserves any strict separation for small fixed $\xi$.
+
+The missing construction is precisely an efficient local compiler
+satisfying \eqref{eq:xxi-causal-rounding} and its completeness embedding.
+Neither the code theorem nor the decoder deduction establishes it.
+
+\subsection{Two restricted causal-consistency obstructions}
+A normalized channel Choi state $J$ satisfies
+$\Tr_BJ=I_A/d_A$. This set contains the strictly positive state
+$J_*=I_{AB}/(d_Ad_B)$. If a Hermitian direct-register penalty $K$ has
+every valid channel state at its minimum $e$, then $K-eI\succeq0$ and
+$\Tr[(K-eI)J_*]=0$, forcing $K=eI$. Thus a universal direct-Choi
+ground-space penalty of this kind cannot test causality. Changed
+encodings, restricted honest families and approximate rounding are
+outside this argument.
+
+Separately, encode each of two logical qubits with distance greater than
+a tester locality $k$, and allow an additional register $Z$. For every
+$k$-local physical operator $h$, error detection gives
+\[
+ (V_A^\dagger\otimes V_B^\dagger\otimes I_Z)
+ h(V_A\otimes V_B\otimes I_Z)=I_{AB}\otimes h_Z.
+\]
+Expand $h$ into tensor factors and apply scalar code compression to each
+code factor to prove the identity. Such terms cannot distinguish an
+encoded Bell state, a valid channel Choi state, from encoded
+$|00\rangle\langle00|$, whose input marginal differs from $I/2$ by
+trace norm one, when the ancillary marginal is held fixed. Correlations
+with $Z$ do not change this conclusion. This excludes only the stated
+direct exact encoding and local tester form; it is not a no-go theorem
+for every causal-rounding compiler.

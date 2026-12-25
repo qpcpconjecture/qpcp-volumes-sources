@@ -1,0 +1,288 @@
+\chapterx{The requested polar transform}{What three sites can certify after the actual polar transform}
+\label{sec:polarsub}
+\tagline{C817--C818 \quad A single stabilizer mixture for all observed supports}
+
+The prescribed matrix does not have the private coordinates of
+C813. There is another way to obtain commuting noise: two copies
+with the \emph{same mixed} mask can be measured jointly. We use
+this to analyze an honest state with all original qubits present,
+including data, clocks, helpers and unused registers. The copies
+are independent and identical. The calculation does not restrict
+the state within a copy.
+
+Let $F=\left(\begin{smallmatrix}1&0\\1&1\end{smallmatrix}\right)^{\otimes6}$
+over $\mathbb F_2$. For an arbitrary density $\rho$ on $n\ge1$ qubits
+let $\Omega=U_F\rho^{\otimes64}U_F^*$.
+
+\begin{theorem}[C817]\label{thm:polar}
+For $0<\theta\le1/[64(n+1)]$, one mixture $\Sigma$ of pure
+stabilizer states on the $64n$ output qubits satisfies, simultaneously
+for every positive contraction $E$ on at most three qubits,
+\[
+       \tr(E\Sigma)\ \le\
+         (8192/\theta)^6\,\tr(E\Omega)+512\sqrt{n\theta}.
+\]
+For any fixed positive-total list, some pure stabilizer state attains
+the corresponding mean bound. If the mean on $\Omega$ is zero, a
+single pure stabilizer passes all the positive-price rows exactly.
+\end{theorem}
+
+This is a comparison to a power of one actual state. Its hypothesis
+is different from requiring an effect to vanish on the whole passing
+range of one sampled tuple. The conclusion about a pure component
+is for one weighted mean. We make no assertion of simultaneous
+per-effect domination by a single \emph{pure} component at positive
+cost.
+
+\subsection{A finite lemma on masks}
+
+Index copies by six-bit subsets. For an observed set $S$ of
+nonempty size at most three, write $T$ for its distinct output rows,
+$s_p$ for the number of qubits observed at row $p$, and $W$ for
+the union of the underlying old wire names. The binary transform
+is its own inverse. The pullback of an output $X$ at $p$ uses
+the old $X$ at $i$ when $p\subseteq i$, and that of $Z$ uses the
+old $Z$ when $i\subseteq p$. Thus the joint type of input $i$ is
+\[
+  m_i=(a_i,b_i),\qquad
+  a_i(p)=1_{\{p\subseteq i\}},\quad b_i(p)=1_{\{i\subseteq p\}}.
+\]
+Let $\nu(m)$ count the input copies of a given type. A pure type
+has a zero half. Give each of the two bit positions at $p$ weight
+$s_p$; write $\lvert m\rvert_s$ for the resulting Hamming weight.
+
+\begin{lemma}[C818; finite coverage]\label{lem:polarmasks}
+Start a binary span $V$ with the pure types satisfying
+$\lvert m\rvert_s\le\nu(m)$. Enlarge it by mixed types $m$ for which
+some $u\in V$ has $2\lvert m+u\rvert_s\le\nu(m)$, until stable.
+For every $i$ of weight at most three, $a_i$ belongs to the first
+projection of $V$; for every $i$ of weight at least three, $b_i$
+belongs to its second projection.
+\end{lemma}
+
+\begin{proof}[Proof by finite certificate]
+If fewer than three sites are observed, increase a positive $s_p$
+to give total three. This only makes admissions harder. With total
+three, the support patterns number
+\[
+ \binom{64}1+2\binom{64}2+\binom{64}3=45760.
+\]
+The accompanying \texttt{roles/root/r38\_bases.bin} gives an
+ordered basis certificate per pattern. Enumerate by increasing
+$|T|$, then in lexicographic order of the rows and the cut positions
+of a positive composition of three. Write $a$ in the low $|T|$
+bits and $b$ in the next $|T|$, increasing $p$ from least
+significant bit in each half. The first byte of each record is its
+rank $d$, followed by $d$ byte triples $(m,u,v)$.
+
+Starting with the set $\{0\}$, require $m$ outside, $u$ inside
+and $v=\nu(m)>0$. For a pure $m$ check $u=0$ and
+$\lvert m\rvert_s\le v$; otherwise check $2\lvert m+u\rvert_s\le v$.
+Adjoin the translate of the set by $m$. Finally test the two
+projected memberships for all 64 input rows, including both
+directions at weight three. These operations are monotone, so a
+certified span is contained in the closure. The ranks $1$ through
+$6$ occur respectively
+\[
+         16,\ 404,\ 4320,\ 13910,\ 19070,\ 8040
+\]
+times. The two enumerations cover all patterns; the separate decoder
+verified all $213014$ additions and both membership predicates on
+every pattern. The binary certificate has 684802 bytes, exactly
+$45760+3\cdot213014$. A more restrictive discovery criterion had
+uncovered cases on the middle layer. Only the displayed weighted
+distance rule is being certified.
+\end{proof}
+
+\subsection{One channel chosen before the local support}
+
+A label $(x,z)$ denotes the Hermitian Pauli
+$i^{x\cdot z} X^x Z^z$, using the integer overlap for the phase.
+Symplectic orthogonality is commutation; ordinary binary dot
+products will be used for outcome parities. A twirl by a Pauli
+space is the uniform average of conjugations.
+
+For each Pauli of weight at most three on the original $n$ wires,
+retain its sign if one outcome has failure probability at most
+$\theta$ on $\rho$. Let $K$ be the binary span of the retained
+labels. Any two commute: anticommuting Hermitian Paulis have
+expectations $a,b$ satisfying $a^2+b^2\le1$, by squaring their
+linear combination with coefficients $a,b$. Here each magnitude
+is at least $1-2\theta$. Thus $K$ is isotropic. Choose a basis of at
+most $n$ from the retained labels. The signed joint sector has
+probability at least $1-n\theta$ by the commuting union bound.
+Every other retained sign agrees there; otherwise that sign would
+fail on the entire sector.
+
+Let $\mathcal Z,\mathcal X$ denote the two pure-axis spaces. The
+spaces
+\[
+   L_Z=K+(\mathcal Z\cap K^{\perp_s}),\qquad
+   L_X=K+(\mathcal X\cap K^{\perp_s})
+\]
+are maximal commuting, with $\perp_s$ symplectic. For example, when
+the $x$ projection of $K$ has rank $d$, the added space in $L_Z$
+has dimension $n-d$ and intersects $K$ in dimension $\dim K-d$.
+This gives dimension $n$. The other computation interchanges axes.
+
+Independently on each input copy of weight at most three, twirl by
+$\mathcal Z\cap K^{\perp_s}$; on the others use
+$\mathcal X\cap K^{\perp_s}$. Recode and call the result $\Omega_1$.
+In addition twirl by $K$ on each input before recoding, to define
+$\Sigma$. This construction uses the whole input and the threshold,
+but no local support. Conjugation channels by Paulis commute, so the
+$K$ twirl can be taken first. The total twirl is dephasing in a
+maximal commuting eigenbasis, whose rank-one eigenprojections are
+pure stabilizer states. The binary mixing is Clifford.
+
+Every signed product from $K$ has expectation at least $1-2n\theta$.
+Its action on a purification changes the vector by at most
+$2\sqrt{n\theta}$ in norm and hence the reduced state by at most
+$4\sqrt{n\theta}$ in trace norm. Average over the products and
+telescope the 64 input changes. Contraction gives
+\begin{equation}
+             \norm{\Sigma-\Omega_1}_1\le256\sqrt{n\theta}.
+             \label{eq:polartrace}
+\end{equation}
+This error will be added \emph{after} the main comparison.
+
+\subsection{Paired measurements supply local noise}
+
+Fix $S$. For $m=(a,b)$ and a binary outcome word
+$d=(d_X,d_Z)$ on $W$, define a noise label $L_m d$ at each
+observed $(p,w)$ by
+\[
+       (L_m d)_Z(p,w)=a(p)d_X(w),\qquad
+       (L_m d)_X(p,w)=b(p)d_Z(w).
+\]
+It is linear in either argument with the other fixed. A pure type
+on one input has commuting restrictions of the $S$-Pauli generators.
+On two copies with identical mixed type, the restrictions on the
+\emph{pair} commute: they use $X_w\otimes X_w$ and
+$Z_w\otimes Z_w$. This remains true for coincident old wire names.
+
+Select any disjoint collection of such singletons and pairs.
+Deleting these factors from the pulled-back local generators
+gives a representation of the $S$ Pauli algebra: every generator
+is still a Hermitian involution, with all pairwise commutation signs
+unchanged. Ordered monomials therefore define a unital star
+homomorphism on the full matrix algebra. The remaining inputs
+restricted to that algebra give a state $\sigma_S$. The original
+marginal $\Omega_S$ is an average of conjugates of this one state
+by the sum of the independent $L_m d$.
+
+Indeed measure all the relevant $X$ or $Z$ on $W$ for a singleton,
+with the unused outcome half set to zero. For a pair measure all
+$X_w\otimes X_w$ and $Z_w\otimes Z_w$ on $W$. A minus sign is
+encoded by one. On every ordered monomial the deleted restrictions
+supply exactly the characters of those conjugations. This proves the
+identity with the correct phases. There is no independence assumption
+on the wires of $W$.
+
+\subsection{Likely directions and the multiplicity budget}
+
+Put $\delta=\theta/1024$. In the paired law retain atoms of probability
+at least $\delta$, with set $A$. This law is common to all masks
+because it uses the whole $W$. Let $D$ be the binary difference
+span of $A$. The omitted probability is at most $64\delta$.
+Any parity $(u,v)$ orthogonal to $D$ under the ordinary dot product
+is constant on $A$. Its expectation has magnitude at least
+$1-128\delta$. On the other hand the paired measurement gives
+exactly
+\[
+ \left|\E(-1)^{u\cdot d_X+v\cdot d_Z}\right|
+        =\left|\tr\bigl(\rho\,i^{u\cdot v}X^uZ^v\bigr)\right|^2 .
+\]
+The possible sign from the Hermitian representative cancels in
+the absolute value. The old Pauli has one sign with failure
+at most $64\delta\le\theta$ and hence belongs to $K$ after extension
+by identities. By duality,
+\[
+ \begin{array}{ll}
+       (z|_W,0)\in D &\text{if } Z(z)\text{ commutes with }K,\\
+       (0,x|_W)\in D &\text{if } X(x)\text{ commutes with }K.
+ \end{array}
+\]
+
+For each singleton retain outcomes of probability at least
+$\delta/8$. The relevant projection of $D$ is contained in the
+one-axis difference span. To see this for $X$, its paired marginal
+is the XOR of two independent readings from the single-copy $X$
+law on $W$. A retained paired atom has an $X$ marginal of probability
+at least $\delta$. Its XOR has at most $2^{|W|}\le8$ contributing
+products. One has both factors at least $\delta/8$, so this XOR
+belongs to the single-axis difference span. Take differences and
+then the span. The $Z$ calculation is identical. Every selected
+block discards mass at most $64\delta$.
+
+Construct a local binary Pauli subgroup $G$ on $S$, initially zero.
+Follow the certified order in Lemma~\ref{lem:polarmasks}. Keep the
+invariant $L_mD\subseteq G$ for every mask in the current span.
+
+\begin{enumerate}
+\item At a starting pure type, add the image under $L_m$ of the
+single-axis difference span. If the rank rises by $q$, then
+$q\le |m|_s\le\nu(m)$. Choose a retained reference atom and
+$q$ differences from it giving a basis of the new quotient.
+Allocate one fresh input of the type to each such difference.
+The preceding projection argument proves the invariant.
+\item At a mixed type choose the certified $u$ already in the span.
+For $d\in D$, $L_m d$ equals $L_{m+u}d$ modulo the current group.
+Its rank increment is at most $|m+u|_s$: each changed mask bit
+uses at most $s_p$ Pauli coordinates. Thus the increment is at
+most $\lfloor\nu(m)/2\rfloor$. Add $L_mD$, again choosing actual
+differences from a fixed retained reference for a basis of the
+quotient. Use one fresh pair of this type per basis element.
+\end{enumerate}
+
+Linearity in the mask propagates the invariant to every new linear
+combination. Each type is needed at most once. Zero increments cost
+no copies. The total number of selected blocks is $\dim G\le2|S|\le6$.
+
+For each low input index $i$ the first mask $a_i$ occurs as the
+first half of a covered combination. The required noise from an
+old $Z(z)$ in the twirl uses $(z|_W,0)\in D$; hence the other mask
+half is irrelevant. The high indices use the second half and
+$X(x)$ instead. The binary duality with the generator pullback gives
+exactly these restricted conjugations. Thus $(\Omega_1)_S$ is an
+average of $G$-translates of $\Omega_S$, although the global twirl
+was specified before the local certificate.
+
+\subsection{A positive comparison with the discarded probability charged once}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:polar}]
+All retained choices lie in one translated coset of $G$. Every
+point of that coset occurs with probability at least
+$(\delta/8)^6$: independently choose the reference or the designated
+alternative on each selected block. This spans the entire coset by
+the basis construction. The probability outside is at most
+$6\cdot64\delta$. Each shift in $G$ permutes the coset. Compare
+the coefficient of each conjugate of $\sigma_S$ separately after
+shifting. Positivity bounds the shifted in-coset part by
+$(8/\delta)^6\Omega_S$. The remaining part costs at most
+$384\delta$ against a positive contraction. Average over the actual
+shifts and then add \eqref{eq:polartrace}:
+\[
+ \tr(E\Sigma)\le(8/\delta)^6\tr(E\Omega)
+            +384\delta+256\sqrt{n\theta}.
+\]
+This implies the asserted bound. In particular the small discarded
+mass is never multiplied by the large inverse probability.
+For the empty support the result is immediate.
+
+Average at the actual nonnegative prices; one component stabilizer
+does no worse. At zero mean take $\theta$ down to zero. There are
+finitely many pure stabilizer rays at fixed $n$ and $R$, so their
+minimum must be zero. Positivity gives a simultaneous zero on all
+positive-price rows.
+\end{proof}
+
+For polynomial $n$ and honest energy at most a polynomial times
+$2^{-N}$, take $\theta=2^{-N/8}$ eventually. The first term costs
+at most a polynomial times $2^{78-N/4}$; the second is at most
+$512\sqrt n\,2^{-N/16}$. With an efficient description and an
+inverse-polynomial NO lower on the full space, the tableau
+verification of C813 therefore gives a classical nondeterministic
+certificate. This is conditional on the specified honest trial.
+It is not an unconditional separation or an argument against a
+general minimum-only construction with a different honest state.

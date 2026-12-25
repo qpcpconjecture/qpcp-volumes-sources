@@ -1,0 +1,567 @@
+\clearpage
+\section[Exact rational input reduction]{A universal rational projection list for real positive energies}
+\label{sec:pairs-extra}
+
+We now remove the dependence of the local catalogue and occurrence
+bound on the original effects.  Two further issues arise when an input
+matrix has very small nonzero eigenvalues.  Rounding can destroy its
+kernel, and a naive amplitude encoding can use time exponential in
+the number of bits of a coefficient.  We keep the kernel exactly at
+the circuit stage and account for the scalar success factor of each
+circuit in its price.
+
+\begin{theorem}[C666]
+Let $H$ be a list of $m\ge1$ real rational positive contractions on
+qubits with positive rational prices summing to $W$.  Use explicit
+dense local tables.  Let $k$ be the maximum arity, $\Delta$ the maximum
+site occurrence, each raised to one if necessary, $d=2^k$, and $h\ge1$
+a bound on the bit lengths of local entry numerators and denominators.
+For rational $0<\varepsilon\le1/2$ there is a deterministic map to a
+single list $F$ of rank-one projectors on at most three qubits, with
+one isometry $J$ and one channel $\Lambda$, satisfying
+\begin{align*}
+ W&\le W'\le\poly(d+h+\Delta)\,W/\varepsilon,\\
+ F&\ge(1-\varepsilon)\Lambda^*(H),\qquad
+ J^*FJ\le H,\qquad \Lambda(J\rho J^*)=\rho .
+\end{align*}
+The occurrence bound is absolute and the projector tables are drawn
+from an absolute fixed finite real rational catalogue.  The actual
+prices are positive rationals.  Rows and nonspectator sites number
+at most $m\poly(d+h+\Delta)$ independently of $\varepsilon$.
+Bit time is polynomial in the explicit input and $1/\varepsilon$.
+Price bit lengths enter the calculation time and description lengths.
+The polynomial mass and count bounds do not depend on price ratios.
+\end{theorem}
+
+In particular at fixed arity, bounded occurrence and
+$h=\polylog(2m)$ the count is at most $m\polylog(2m)$ and the
+mass ratio is at most $\polylog(2m)/\varepsilon$.  Normalization of
+the output still divides by $W'$.  We prove the theorem in stages,
+using the already established C653, C656, C657 and C661 clock and
+gate comparisons.
+
+\subsection{Promoting private inputs and paying for their initialization}
+
+\begin{proposition}[C662]
+Consider an explicit list of initialized real circuit effects at mass
+$W$ in the C661 gate model.  Each circuit, called a home, has at most
+$B$ declared inputs and at most $B$ instructions, $B\ge2$.  Permit
+arbitrarily many initialized inputs within this bound.  Old data sites
+are in at most $\Delta$ homes each.  Additional private dirty inputs
+are allowed if the effect with the demanded inputs initialized is
+$h_e\otimes I_{\rm dirty}$ in home $e$.  Then the raw inequalities
+of C666 hold with $W'\le\poly(B+\Delta)W/\varepsilon$, occurrence
+$O(\Delta+1)$, and $m\poly(B+\Delta)$ rows and nonspectator sites.
+Here the finite rational projection catalogue and polynomial constants
+may depend on the original fixed instruction catalogue and prefix
+scale bounds.
+\end{proposition}
+
+\begin{proof}
+Take all original private inputs as additional data, including the
+formerly arbitrary ones.  Write $R_e$ for the effect of the given
+program on unrestricted inputs, and $\Pi_e$ for the projection making
+the required private bits zero.  With omitted identities understood,
+$\Pi_e R_e\Pi_e=\Pi_e h_e\Pi_e$ and $h_e$ commutes with $\Pi_e$.
+Set $\xi=\varepsilon/2$.  Comparing
+$\|\sqrt{R_e}\Pi_e\psi\|^2$ with the actual energy by the squared
+triangle inequality yields
+\[
+ R_e\ge\frac{h_e}{1+\xi}
+       -\left(\frac1{1+\xi}+\frac1\xi\right)(I-\Pi_e).
+\]
+In fact the projection residual after division by $1+\xi$ costs
+$1/\xi$ and the omitted complementary part of $h_e$ costs at most
+$1/(1+\xi)$.  For each demanded bit add a one-bit rejection home
+on value one at price $(1+1/\xi)w_e$.  With $P$ their sum and
+$L=\sum_e w_e R_e$, the commuting one-bit violations dominate
+$I-\Pi_e$, so
+\[
+ L+P\ge(1-\xi)(H\otimes I_{\rm private}),\qquad
+ W_P\le B(1+1/\xi)W .
+\]
+The embedding $J_0$ appending zeros has $J_0^*LJ_0=H$ and $PJ_0=0$.
+The new circuit list requires no internal scratch pins.
+
+Each promoted data bit meets at most $\Delta'=\max(2,\Delta)$ homes,
+including the new single-bit programs.  A closed conflict neighborhood
+has size at most $1+B\Delta'$.  Use C661's expansion and dirty swaps
+inside each program.  Its extra wires are private to that home, its
+terminal effect on those inputs is the required identity extension,
+and each physical work bit now participates in $O(\Delta'+1)$
+instructions.  These statements follow before any scheduling and use
+no bound on neighborhood size.
+
+For the C657 clock the growing number of external conflicts also
+preserves bounded occurrence per clock bit.  Each conflict receives
+a distinct cut $c$ on that home's first clock.  The address $c$ is
+used once for its forbidden rectangle and $c-1$ once for the opposing
+guard, with at most two such uses at any fixed unary address.
+Each guarded crossing, padding step and entry uses its own triplet
+transition pair.  Inside the program each address occurs in a bounded
+number of adjacent squares of width at most seven.  There is one
+terminal reading and no internal pin.  C656 already counts the native
+format incidence.  Hence the occurrence bound follows even for a
+growing program and conflict graph.
+
+\paragraph{Two prices on the same clock geometry.}
+Use C657 first on $L$ with distortion $\xi$ and zero weights on pin
+homes, then on $2P$ with distortion $1/2$ and zero weights on the
+original homes.  The original inputs, padding, program lengths,
+conflicts and exact legal distribution are identical in these two
+calculations.  All local comparisons before summation hold for every
+home independently of its price.  Zero weights are consequently
+permitted in either partial calculation.  Add the corresponding
+prices on one set of projectors.  The one-sided marginal estimates
+can differ.  The isometry $J_1$ and decoder $\Lambda_1$ are the same.
+
+For later use write $\mathcal M(\varepsilon,w)$ for the exact C662
+mass at this topology.  For pass $j$ take weight vector $u^{(j)}$
+as above and $\rho_1=\varepsilon/64$, $\rho_2=1/64$.  In C653 and
+C657 notation take
+\[
+ y_e^{(j)}=\frac{4 B_e u_e^{(j)}}{c_e^2 q_e^{(j)}},\qquad
+ a_f^{(j)}=\frac{2C_2(Ku^{(j)})_f}{\rho_j}.
+\]
+Here $c_e$ is the actual terminal multiplier, $B_e$ the squared
+history norm, $q_e^{(j)}$ the one-sided activation estimate and $K$
+the inverse used for the influence bounds.  Before splitting ranks
+use price $p_l^{(j)}$ equal to $y_e^{(j)}$ on outputs,
+$a_f^{(j)}$ on each internal or prefix row of $f$, and
+$4(a_f^{(j)}+a_g^{(j)})$ on a conflict.  Each format projector at
+clock $c$ uses price
+% Per clock, with gap bound as in C653
+\[
+ r_c^{(j)}=\kappa_c^{-1}\left[
+ 2\!\!\sum_{\text{auxiliary using }c} p_l^{(j)}
+ +(1+1/\rho_j)\!\!\sum_{\text{output using }c}p_l^{(j)}
+ \right].
+\]
+Here $\kappa_c$ is the lower bound on the format gap for clock $c$. Include those format prices in the index $l$ for the final sum.  With
+$Q_l$ the nonzero physical projectors the actual mass is
+\[
+ W'=\mathcal M(\varepsilon,w)
+     =\sum_l\operatorname{rank}(Q_l)(p_l^{(1)}+p_l^{(2)}).
+\]
+The rank factor comes from printing each rational rank-one piece at
+the original price.  This is between $W$ and
+$\poly(B+\Delta)(W/\xi+4W_P)$ by C657.  Only the original light
+programs pay the variable inverse accuracy.  The pin prices were
+already large.  Counts follow from at most $m(1+B)$ homes and the
+polynomial padding, with each rank at most eight.  All weight
+computations and program sizes obey the C657 joint polynomial bound.
+
+On the entire output
+$F\ge\Lambda_1^*((1-\xi)L+P)\ge(1-\xi)^2
+\Lambda_1^*(H\otimes I_{\rm private})$.
+Also $J_1^*FJ_1\le L+2P$.  Compose $J_1$ with $J_0$ and follow
+$\Lambda_1$ by tracing out the promoted inputs.  The resulting maps
+give the claimed factor, the upper bound and exact recovery.
+\end{proof}
+
+\subsection{Testing a prescribed rational direction}
+
+A real rational rank-one projector is $P_v=vv^\top/\|v\|^2$ for a
+nonzero integer column $v$.  Clear the denominators of one nonzero
+column to see this.  Let $k\ge1$ be its number of qubits,
+$V=\max_x|v_x|$, $h=\max(1,\lceil\log_2 V\rceil)$ and $d_0=k+h$.
+We first give a construction adequate for a fixed finite family.
+Its use in the next reduction is confined to such a family.
+
+\begin{lemma}[C663]
+An initialized real circuit with one rejection bit has effect
+$\eta P_v$ for the positive rational number
+\[
+ \eta=2^{-k-2h}\|v\|^2 s_{d_0}^2 s_{d_0+1}^2,\qquad
+ s_j=\sin(2^j\theta),\qquad
+ \cos\theta=2/\sqrt5,\quad \sin\theta=1/\sqrt5.
+\]
+The circuit and $\eta$ cost polynomial time in $2^k$ and $V$.
+Its elementary gate alphabet is absolute.
+\end{lemma}
+
+\begin{proof}
+Use $R(u)$ for the ordinary real plane rotation through $u$.
+On a separate target let $W_1$ apply $R(2\theta)$ controlled by the
+first bit.  Given $W_j$, perform $W_j$, then $X$ controlled by the
+next bit, the inverse $W_j^{-1}$ and the same controlled $X$.
+If any control fails the result is identity.  Otherwise
+$XR(-u)XR(u)=R(2u)$ doubles the angle.  This gives $W_{j+1}$.
+For negative controls conjugate the control by $X$.  The inverse
+word gives the opposite angle.  No extra workspace is needed in
+these $O(2^j+j)$ gates.
+
+The sines and cosines are rational by repeated squaring of
+$z=(3+4i)/5=(2+i)/(2-i)$.  If $s_j=0$ then $z^{2^j}=1$.
+Clearing denominators and reducing Gaussian integers modulo five
+with $i$ sent to $2$ would equate a nonzero power of four to zero.
+Thus every $s_j$ is nonzero.
+
+Use $h$ zero path bits and two zero flag bits $f,o$.  Prepare a
+uniform path superposition by Hadamards.  For each pair $(x,t)$ with
+$0\le t<|v_x|$, on data address $x$ and path address $t$ use the
+$d_0$-control word on $f$, choosing its angle sign to match $v_x$.
+There is at most one triggered word per full address.  Apply Hadamards
+to the $d_0$ data and path positions.  Finally apply $W_{d_0+1}$ on
+$o$ conditioned on those positions being zero and $f=1$.
+Reject exactly on $o=1$.
+
+For input $\sum_x\ket{x}\psi_x$ with arbitrary complex external
+vectors, the $f=1$ component before the last Hadamards is
+\[
+ 2^{-h/2}s_{d_0}\sum_x\operatorname{sgn}(v_x)
+           \sum_{t<|v_x|}\ket{x,t}\psi_x .
+\]
+The coefficient at zero data and path after the Hadamards is
+$2^{-k/2-h}s_{d_0}\sum_x v_x\psi_x$.  Only this coefficient can
+reach rejection and it is multiplied by $s_{d_0+1}$.  Squaring proves
+the exact effect, including its kernel, with no intermediate
+measurement.  The elementary gates are $X$, CNOT, controlled
+$\pm2\theta$ rotations and ordinary Hadamards.  Scale the Hadamards
+in order by $\sqrt2$ and $1/\sqrt2$ alternately as allowed by C661.
+The other logical scales are one.
+
+There are at most $2^k V$ patterns and $2^{d_0}\le2^{k+1}V$.
+Repeated squaring for $s_j$ uses $O(2^j)$ bits.
+This establishes the magnitude-dependent bound.  At a fixed finite
+family all lengths and all $1/\eta$ are therefore bounded constants.
+A row of price $w$ becomes the computed circuit at price $w/\eta$.
+\end{proof}
+
+\subsection{An absolute occurrence bound without another inverse accuracy loss}
+
+\begin{proposition}[C664]
+For the C662 circuit input, the same conclusion holds with absolute
+bounded occurrence and one absolute fixed finite rational projection
+catalogue, independently even of the original fixed gate catalogue.
+The polynomial factors in size and mass may depend on that original
+catalogue.
+\end{proposition}
+
+\begin{proof}
+Use $\xi=\varepsilon/3$.  At each transformation distinguish the
+rows that can cost on the common embedded image, called light,
+from the remaining rows, called heavy.  Heavy rows will have exactly
+zero cost on that image.  Their prices can already be large.
+
+\paragraph{First list.}
+Use C662 with distortion $\xi$, providing $F_1=L_1+H_1$ of mass
+$W_1=\mathcal M(\xi,w)$.  Take only the split terminal readings on
+original program homes as $L_1$.  Their total weight is at most
+$\poly(B+\Delta)W$, since each $1/q_e^{(j)}$ and $B_e/c_e^2$ is
+polynomially bounded and the rank factor is at most eight.  All
+internal, conflict and format checks vanish on the common embedding,
+and so do the terminal checks of initialization pins.  This statement
+passes to every rank-one piece by positivity.  Thus
+\[
+ F_1\ge(1-\xi)\Lambda_1^*(H),\qquad
+ J_1^*L_1 J_1\le H,\qquad H_1J_1=0 .
+\]
+
+\paragraph{One carrier per incidence.}
+Use the C631 paths on this whole topology.  For a ranked row $e$
+of price $v_e$ write $D_e=\prod_{i\in S_e}d_i$ for the product of
+actual site occurrences in its support.  Take
+$(\delta_e,t_e)=(\xi,1)$ on $L_1$ and $(1,2)$ on $H_1$.
+Apply the C631 projected contact estimate separately with input
+weight $t_e v_e/(1+\delta_e)$ and parameter $\delta_e$.
+The exact price before splitting ranks is
+\[
+ W_{2,0}=\sum_e t_e D_e v_e+
+ \sum_{i:d_i\ge2}(3d_i-3)d_i^2
+      \sum_{e\ni i} t_e v_e
+       \left(\frac1{1+\delta_e}+\frac{D_e}{\delta_e}\right).
+\]
+The first sum pays contacts.  The second pays each of $3d_i-3$
+path rows at the indicated common price.  Summing the local projection
+residuals on those paths gives
+\[
+ F_2\ge(1-\xi)\Lambda_2^*(F_1),\qquad J_2^*F_2 J_2=L_1+2H_1 .
+\]
+Here $d_i=O(\Delta+1)$ and each $D_e$ has at most three factors.
+So $W_1\le W_{2,0}\le\poly(B+\Delta)W/\xi$.  The new inverse $\xi$
+appears only on the light residuals.
+
+Every row $R_j$ in $F_2$ at its price $z_j$ is a rational projector.
+A contact uses a projector and disjoint wall tests.  The remaining
+terms are diagonal rejections and guarded SWAP difference projectors.
+Their ordered tables belong to a fixed finite family.  Rational column
+orthogonalization and division of each outer product by its squared norm
+give rational rank-one pieces.  Keep $z_j$ on each.  The new mass
+$W_2=\sum_j z_j\operatorname{rank}(R_j)$ is between $W_{2,0}$
+and $2^9 W_{2,0}$.  C631 gives arity and occurrence at most nine before
+splitting, hence occurrence at most $9\cdot2^9$ afterwards.
+Retain as $L_2$ only the split contacts of $L_1$.  Their total weight
+is at most $\poly(B+\Delta) W$ and $J_2^*L_2J_2=L_1$.  All terms in
+$H_2=F_2-L_2$ annihilate $J_2J_1$.
+
+\paragraph{Final common topology.}
+For each split projector use C663 at the actual adjusted weight
+$z_j/\eta$.  The circuit effects at these weights give exactly
+$L_2,H_2$ on the earlier space.  The integer direction magnitudes
+are bounded for this fixed family.  Thus the light and heavy
+circuit weights $U_L,U_H$ are respectively at most
+$\poly(B+\Delta)W$ and $\poly(B+\Delta)W/\xi$.
+Use one full C662 topology with the light vector $v_L$ zero on
+the heavy homes and vice versa for $v_H$.  The literal final mass is
+\[
+ W'=\mathcal M(\xi,v_L)+\mathcal M(1/2,2v_H).
+\]
+This includes the pin prices of each pass.  It is at least
+$U_L+2U_H\ge W_2\ge W$ and at most $\poly(B+\Delta) W/\varepsilon$.
+The C662 maps use identical histories, pins, conflicts, splits and
+decoding in both calls.  They satisfy
+\[
+ F\ge\Lambda_3^*((1-\xi)L_2+H_2),\qquad J_3^*FJ_3\le L_2+2H_2 .
+\]
+Thus $J=J_3J_2J_1$ has upper compression at most $H$ and is inverted
+by the corresponding composed channel.  Its full-space lower factor
+is $(1-\xi)^3\ge1-\varepsilon$.  Only the C663 alphabet enters the
+last C662 compilation.  The incidence bound uses the absolute
+$9\cdot2^9$ input bound even if those programs are very long.
+All enumerations and pricing computations have the C662 polynomial
+bounds, with counts independent of $\varepsilon$.
+\end{proof}
+
+\subsection{Using coefficient bit length and keeping exact zeros}
+
+C663 uses a separate rotation for each successful path address and
+gives no lower bound on the size of a nonzero sine.  To obtain
+polynomial bit complexity we need to address both issues.  Two
+independent lines of work here led to the same idea of a balanced
+commutator on three target states and binary prefixes.  We give the
+C665 construction with the explicit finite choices of C680.
+C646 develops an additional matched-phase amplification.
+
+\begin{lemma}[C665 and C680]
+For the above $v,k,V,h,d_0$, there is a single-bit initialized
+rejection circuit with effect $\eta P_v$, where $\eta$ is rational
+and
+\[
+ 2^{-k-6}\le \eta\le1 .
+\]
+It uses $h+4$ initialized bits and
+$O(2^k(h+1)(k+h)^2)$ elementary gates in an absolute finite alphabet.
+The circuit and $\eta$ can be computed in bit time polynomial
+in $2^k$ and $h$.
+\end{lemma}
+
+\begin{proof}
+Our first task is to trigger a large rotation on any conjunction of
+$j\ge1$ bit requirements.  The target has two bits, with ordered
+coordinates $e_1=00$, $e_2=10$, $e_3=01$ on a real three-space.
+The complete word fixes $11$ and preserves all controls.  On failure
+it acts as identity on every target state.  On success it acts on the
+three-space as a common $U_j\in SO(3)$ with
+\[
+ u_j=\bra{10} U_j\ket{00}\ge1/2.
+\]
+The same $U_j$ must work for every choice of addresses and signs of
+the $j$ requirements.
+
+\paragraph{Elementary rotations and the leaf.}
+Angles $\pm2\theta$ in planes $1,2$ and $1,3$ are available by
+rotating one target bit controlled on the other being zero.
+To access plane $2,3$, a CNOT from the first to the second bit
+carries $10,01$ to $11,01$.  Between that CNOT and its inverse use
+the opposite signed rotation on the first bit controlled on the second
+being one, accounting for the reversed order.  Transpositions of
+$00$ with $10$ or $01$ are negative-control CNOTs and generate all
+permutations of the three coordinates.
+
+Use the C663 doubling word with the external literal as first
+control, the target's second bit being zero as the next requirement,
+and the first target bit as the rotating bit.  Repeat the word twice.
+It implements $8\theta$ in plane $1,2$ if the literal is true and
+the identity otherwise.  On success the trace on the three-space is
+$1+2\cos(8\theta)=1-1054/625<0$.
+
+\paragraph{Three choices per internal node.}
+Pad to a power of two by repeating one requirement.  Use a complete
+binary tree and make common choices at each height.  Both children
+then have the same success rotation $U$, of trace at most zero.
+Use the commutator of the first child and a $Q$-conjugate of the
+second.  If either fails the entire word is identity, even for
+overlapping requirements since the controls are preserved.  If both
+succeed the new rotation is
+\[
+ U(QUQ^\top)U^\top(QU^\top Q^\top).
+\]
+Let $u$ be a unit axis of $U$ with principal angle
+$\alpha\in[2\pi/3,\pi]$, using the trace bound.  This commutator has
+trace $4s^2-1$ with
+\[
+ s=1-2\sin^4(\alpha/2)\bigl(1-(u^\top Qu)^2\bigr).
+\]
+Indeed, write a unit quaternion as $(a,x)$ with
+$a^2+\|x\|^2=1$.  Multiplication is
+$(a,x)(b,y)=(ab-x\cdot y,ay+bx+x\times y)$.
+Conjugation on pure vectors has action
+\[
+ y\longmapsto (a^2-\|x\|^2)y+2(x\cdot y)x+2a\,x\times y .
+\]
+It has trace $4a^2-1$ and gives $U$ for
+$(a,x)=(\cos(\alpha/2),u\sin(\alpha/2))$.
+Conjugating the quaternion for $QUQ^\top$ by that for $U$ sends
+its axis $v=Qu$ to $Uv$.  Multiplying by its former inverse gives
+scalar $\cos^2(\alpha/2)+\sin^2(\alpha/2)\langle Uv,v\rangle$,
+which expands as asserted.
+
+Choose, for the existence argument, the rotation through $2\theta$
+about the coordinate axis $i$ minimizing $|u_i|$.  Then
+\[
+ \frac35\le u^\top Qu=\frac35+\frac25u_i^2\le\frac{11}{15}.
+\]
+It follows that
+\[
+ \frac{13}{50}\le
+ \sin^4(\alpha/2)\bigl(1-(u^\top Qu)^2\bigr)
+ \le\frac{16}{25},\qquad |s|\le\frac{12}{25}<\frac12.
+\]
+Thus at each height test the three positive plane rotations in a
+fixed order and keep the first giving trace at most zero.  All tests
+use rational products.  We need no algorithm for determining an axis.
+
+\paragraph{Seven choices at the root.}
+Conjugating a successful rotation to have axis $w$ makes its
+symmetric part $\cos\alpha\, I+(1-\cos\alpha)ww^\top$.  When two
+absolute components of $w$ have product at least $1/3$, at least one
+of the two directed off-diagonal entries has absolute value
+$\ge(1-\cos\alpha)/3\ge1/2$.
+
+Write $a\ge b\ge c\ge0$ for the sorted absolute coordinates of the
+original root axis.  Use the identity if $ab\ge1/3$.  Otherwise
+$1<a^2+2/(9a^2)$, and $a^2\ge1/3$ forces $a^2>2/3$ by the two
+roots of $x^2-x+2/9$.  Hence $b/a<1/2$.  Rotate the largest
+and smallest coordinates through one of $\pm2\theta$ so that their
+new absolute values are $(3a+4c)/5$ and $(4a-3c)/5$.  Their product
+is $a^2(12+7t-12t^2)/25$, with $t=c/a\in[0,1/2)$.  It is at least
+$1/3$ because $1\le a^2(5/4+t^2)$ and
+\[
+ 3(12+7t-12t^2)-25(5/4+t^2)
+   =19/4+21t-61t^2\ge0
+\]
+by concavity and the two endpoint values.  Thus it suffices to
+test the identity and six signed plane rotations for a suitable
+entry.  Permute it into position $(2,1)$ and conjugate by $Z$ on
+the first bit if the entry is negative.
+
+Each of these orientation choices has constant word length.
+The lengths at successive heights satisfy
+$L_{l+1}\le4L_l+O(1)$, giving $O(j^2)$ gates, including restoration
+of any negated controls.  A fixed common denominator per symbol
+and unit norm of the partial products give polynomial bit lengths.
+In particular the discrete choice of successful word at each height
+is exactly reproducible.
+
+\paragraph{Binary prefixes and the measured amplitude.}
+Take $h$ zero path bits and two fresh two-bit targets, initially
+$00$.  Use a uniform path superposition as in C663.
+For each $x$ the interval $0\le t<|v_x|$ is a disjoint union of
+at most $h+1$ binary prefixes.  For a proper nonempty interval,
+partition by the highest differing bit, a zero of $t$ opposite a
+one of $|v_x|$.  The whole interval uses the empty prefix.
+For each combined pattern of $x$ and a prefix, trigger the word
+on the first target, padding to exactly $d_0$ requirements by
+repetition of a data requirement.  This uses $k\ge1$.
+Conjugate the target by $Z$ on its first bit for negative $v_x$.
+Each $(x,t)$ triggers at most one pattern.  Thus the amplitude
+from $00$ to $10$ on the first target is precisely
+$\operatorname{sgn}(v_x)u_{d_0}$ on the selected addresses, zero
+elsewhere.  No complete word sends any amplitude from the three-space
+to $11$.
+
+Apply Hadamards to the $k+h$ data and path bits.  Trigger the second
+word on all these bits being zero and the first bit of the first
+target being one.  This is exactly the required first-target $10$
+condition on the available state.  Reject on the first bit of the
+second target being one.  The same amplitude calculation as before
+gives the sole rejection component and its price factor
+\begin{align*}
+ &2^{-k/2-h} u_{d_0}u_{d_0+1}\sum_x v_x\psi_x,
+ \\
+ &\eta=2^{-k-2h}\|v\|^2u_{d_0}^2u_{d_0+1}^2 .
+\end{align*}
+It obeys the claimed bounds since
+$V^2\le\|v\|^2\le2^k2^{2h}$ and $2^h\le2V$.
+All unselected amplitudes remain present.  Use the C663 Hadamard
+scales and the additional $Z$ symbol at scale one.  The number of
+patterns and the quadratic word bound now give the asserted size
+and bit time.
+\end{proof}
+
+\subsection{From the dense matrix to the physical list}
+
+\begin{proof}[Proof of C666]
+For an effect $A$ of local dimension $p\le d$ start with $M=A$.
+While $M\ne0$ take the first index $i$ with $M_{ii}>0$.
+Put $u=M e_i$ and subtract $uu^\top/M_{ii}$ from $M$.
+Cauchy--Schwarz in the nonnegative form of $M$ shows both that the
+residual stays positive semidefinite and that a positive pivot
+exists unless $M=0$.  The selected row and column vanish and never
+reappear.  This also handles singular and zero effects.  We get
+at most $p$ rational terms
+\[
+ A=\sum_j\mu_j P_j,\qquad
+ \mu_j=\frac{u_j^\top u_j}{M_{i_j i_j}},\qquad
+ P_j=\frac{u_j u_j^\top}{u_j^\top u_j},\qquad
+ \sum_j\mu_j=\Tr A\le p ,
+\]
+where the denominator in $\mu_j$ uses the current pivot at step $j$.
+
+For an explicit bit bound, take $q$ the product of all local entry
+denominators and $Z=qA$.  For ordered pivot set $S$ already removed,
+the remaining block is the Schur complement of $A_{S,S}$.
+The pivot determinants are nonzero by the positive pivots.  For
+surviving $i,j$,
+\[
+ M_{ij}=\frac{\det Z_{(S,i),(S,j)}}{q\det Z_{S,S}} .
+\]
+This follows by eliminating the last row against the pivot rows in
+the bordered determinant, with empty determinant one.  The integer
+entries of $Z$ have $O(p^2h+h+1)$ bits.  The determinant expansion
+bounds the integer bit lengths by $O(d^3h+d\log(2d))$.
+Reduced fraction elimination has polynomial bit cost on these
+values.  The common column numerator gives a suitable integer
+direction with zeros at earlier pivots.  No lower bound on a
+nonzero eigenvalue or a pivot is used.
+
+For each direction of row $e$ use C665 with its own initialized
+bits and give it price $w_e\mu_j/\eta_{ej}$.  Here $h$ of C665
+is computed from that integer direction.  It is polynomially
+bounded in $d+h$ of C666.  The exact weighted effect is
+$w_e\mu_jP_j$ and $\eta_{ej}\ge1/(64p)$.  An arity-zero positive
+scalar is handled with a zero input, one $X$, rejection on one
+and success factor one.  Add a disjoint data bit $y$ with one
+extra identity program rejecting value one at price $W$.
+Thus the exact circuit input and its mass are
+\begin{align*}
+ H_c &=H\otimes I_y+W\ket{1}\bra{1}_y,\\
+ W_c &=W+\sum_{e,j}\frac{w_e\mu_j}{\eta_{ej}},
+ & W&\le W_c\le(1+64d^2)W .
+\end{align*}
+This includes the all-zero input case.  At most $1+md$ programs
+occur, of size and width polynomial in $d+h$, with site occurrence
+at most $d\Delta$ and absolute gate catalogue.
+
+Apply C664 to this specific circuit list with accuracy
+$\varepsilon$.  Its actual mass formula includes all earlier price
+adjustments through the light and heavy weights of the last
+application.  It gives
+\[
+ W_c\le W'\le\poly(d+h+\Delta)W_c/\varepsilon
+             \le\poly(d+h+\Delta)W/\varepsilon .
+\]
+In particular the magnitude-dependent C663 step of C664 is now
+on a fixed finite family.  The input's variable matrix entries
+were compiled before that step.  The row and bit bounds follow
+from those for C664, and the dimension of every local table is
+polynomial in the explicitly listed input length.
+
+Initialize $y$ to zero before the C664 embedding and discard it
+after the C664 decoder.  The new $y$ term then vanishes on the
+embedding.  On arbitrary inputs, positivity of the decoder adjoint
+and $H_c\ge H\otimes I_y$ give precisely the required lower bound.
+The composed channel recovers all states on the embedded image,
+including with arbitrary spectators, as claimed.
+\end{proof}

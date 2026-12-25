@@ -1,0 +1,139 @@
+\section{One programmable register per height}\label{sec:stack}
+
+\begin{theorem}[Circuit Acceptance, C162 and C163]\label{th:stack}
+Use an explicit binary list of $G_0\le N$ gates over a fixed finite algebraic alphabet of arity at most three, with effective isolations, initialized work, an arbitrary witness and one output tested for one. Retain $w_0\ge1$ used wires including the output. Assume $G_0\lceil\log_2 w_0\rceil\le N$. For acceptance at least $2/3$ versus at most $1/3$ there is a deterministic polynomial reduction to positive real rational effects of arity at most $\max(19,q+10)$, on $O(N+2)$ qubits with $O((N+2)^2)$ occurrences. Here $q$ is a fixed catalogue width defined below. Put
+\[
+ \begin{aligned}
+ r&=1081,\qquad F=64(r^2+r+1),\quad f=\lceil\log_2 F\rceil,\\
+ S&=2^{12} F(q+f+16)(N+2),\quad \bar m=\lceil\log_2 S\rceil,\\
+ \bar Y&=S(\bar m+1),\qquad\bar W=512(\bar m+1),\quad Q=\bar W\bar Y^2,\quad e=2^{-36}/Q .
+ \end{aligned}
+\]
+With literal mass $2\bar W$ the normalized minimum lies in the following intervals, enlarged by $2e$ at each end for rational output,
+\[
+ \begin{array}{rcl}
+ \mathrm{YES}&\quad&[1/2,\ 1/2+2^{-32}/Q],\\
+ \mathrm{NO} &&[1/2+2^{-24}/Q,\ 1/2+1/(2Q)].
+ \end{array}
+\]
+In particular the separation is at least $2^{-25}/Q$. Without the address convention use effective length $N'=N+G_0\lceil\log_2 w_0\rceil$, or the uncapped construction below for thresholds depending on $N$ alone.
+\end{theorem}
+
+The two sides of this theorem have different interpretations. The lower estimate supplies a complete physical reduction at a vanishing gap. The upper endpoint on NO is attained as an upper bound by a trial valid on every input. It identifies a limitation of the actual list even after optimizing over work, clocks and programming degrees of freedom.
+
+\subsection{Making a programmable circuit}
+
+Use $r$ separate runs and a reversible strict majority, retaining all work. The predicates that at least $j$ of the first $i$ outputs passed obey the recurrence
+\[
+ m_{i,j}=m_{i-1,j}\lor (b_i\land m_{i-1,j-1}).
+\]
+Compute the AND into zero and the OR by two controlled NOTs and a Toffoli into a second zero. Use separate constants for boundary values. At most $16(r+1)^2$ extra wires and gates each suffice, including fillers. In an eigenbasis of the initialized acceptance effect the repeated acceptance probabilities are those of independent Bernoulli trials, possibly with different parameters. Thus entanglement cannot increase the largest NO eigenvalue above the classical tail bound. For YES take $r$ copies of a good witness. The expectation of two to the number of errors is at most $(4/3)^r$, so either error is at most $(2\sqrt2/3)^r\le2^{-30}$.
+
+Take three distinct ports per gate, appending identities on reusable arbitrary filler wires. With $G,w$ gates and wires including majority and fillers, $w\ge3$, $G,w\le F(G_0+1)$ and $w\le F(w_0+1)$. Put $A=2^b$ least dyadic at least $2w$, and $L=2^m$ least dyadic at least $\max(A,2G)$. In each interval of length $A$ use the next at most $A/2$ gates. In the reserved half put one identity for each wire together with two distinct partners. Fill all remaining positions with identities. Every wire now appears in every base interval. Let $q\ge1$ bits index the finite gate catalogue including all permutations of the three input and three output ports, with unused codes giving identity.
+
+\method{Wiring.} Join consecutive uses of each wire by an edge directed forward, including separate external vertices for its input and output. Simultaneously assign labels to all edges between blocks at a given height, equal at both ends, distinct on incoming edges and distinct on outgoing edges at a block. At the leaves use three colors in the bipartite graph of source and destination copies. For height $h=1,\ldots,b$, drop edges internal to a new block. For each old label $a$ the new bipartite degree is at most two. Color that graph with labels $a,a+s_h$ where $s_h=3\cdot2^{h-1}$. Both coloring procedures are deterministic polynomial algorithms. Balance the two sides, pad deficits by dummy edges to regularity and remove perfect matchings successively. Counting incident edges verifies Hall's condition at each removal. Alternating path augmentation with fixed tie breaking finds the matchings.
+
+At each height $h$ allocate just one register, called a slot, of size
+\[
+ d_h=\begin{cases}
+ 2^h(3+q+9h/2),&h\le b,\\
+ 3A+2^{h-b}(d_b-3A),&h>b .
+ \end{cases}
+\]
+There are $3\min(2^h,A)$ data bits and the rest are program bits. The leaf applies its programmed gate. Up to height $b$ the two child programs reside separately in the parent, together with three rows of $s_h$ switch bits. Each row controls disjoint Fredkin gates on pairs $(a,a+s_h)$.
+
+\begin{enumerate}[leftmargin=*]
+\item Row 1 puts each incoming packet at its old label in the half for its destination child. No two demands for a label go to the same half.
+\item Exchange the left half and program with the entire slot at height $h-1$. Run that child and exchange back.
+\item Row 2 swaps precisely those pairs with an edge from the left child to the right. Its target was free of incoming external packets.
+\item Repeat the child operation with the right half and its own program. Row 3 moves the outgoing packets into their assigned labels.
+\end{enumerate}
+
+Inductively, for its specified program a block realizes the gate sequence on named wires, fixes the program and lower slots, and permutes unused inputs to unused outputs. Indeed the two exchanges conjugate the child action onto just the required parent factors. The original lower slot is restored even on entangled garbage. This is an identity on tensor factors, with no assumption of clean lower slots.
+
+\method{Stopping the switches.} At height $b$ exactly $w$ edges enter and leave each interval. Across a boundary each wire has a single edge from the preceding interval into the next. Its two ends already have the same label. Thus the next interval wants the same set of unused positions as well. Above $b$ both child calls use the \emph{same} $3A$ parent data bits. Exchange these and the respective program with the lower slot in each call. No routing bits are needed. The program doubles on a merge, giving the second formula for $d_h$. Retain the three row operations with two empty factors each, $s_h=2$, to keep the clock uniform.
+
+\subsection{The physical list}
+
+Use six clock bits at every height. At each nonleaf there are 62 valid labels consisting of a vacancy, two holds $H_l,H_r$, ten active endpoints $a_0,\ldots,a_9$, and seven private active labels on each of seven broad edges. A leaf has a vacancy and $a_0,a_1$. Use one unit rejection per height for an invalid label, also forbidding a vacant root, and one per adjacent pair for invalid types. In order from root to leaf the allowed pairs are hold--hold, hold--active, active--vacant and vacant--vacant. Legal strings have exactly one active height.
+
+For a nonleaf use Lemma~\ref{lem:spin} with a private bank on each of the following seven moves. Both scales are identity, off labels use zero pins and all weights are multiplied by $d_h^{-2}$. For a nonempty layer pad its factor count up to even. The Fredkin case uses the same dressing because disjoint controls cancel outside the three touched bank positions. Each of the remaining factors uses at most three payload bits. Two empty factors implement identity by the same proof.
+\[
+\begin{array}{c|ccccccc}
+ \text{move} &0\to1&1\to2&3\to4&4\to5&5\to6&7\to8&8\to9\\ \hline
+ \text{layer}&\text{row 1}&\text{load L}&\text{return L}&\text{row 2}&
+       \text{load R}&\text{return R}&\text{row 3}
+\end{array}
+\]
+Leave all ancestor labels untouched. With $I_v$ the vacancy and $a_f$ the child's last label, the four parent--child connectors are
+\[
+ (a_2,I_v)\to(H_l,a_0),\quad(H_l,a_f)\to(a_3,I_v),\qquad
+ (a_6,I_v)\to(H_r,a_0),\quad(H_r,a_f)\to(a_7,I_v).
+\]
+Use weight $d_h^{-2}$ per connector. Give a canonical endpoint at height $j$ amplitude $\alpha=\sqrt{d_j}$. For amplitudes $\alpha,\alpha'$ use the projection with quadratic form
+\[
+             \frac{\|\alpha' v-\alpha U^\ast v'\|^2}{\alpha^2+(\alpha')^2}
+\]
+on the indicated label slices, zero elsewhere. Take $U=I$ for connectors. At the leaf move $a_0\to a_1$ use the programmed gate for $U$ and unit weight.
+
+Finally put $Y=\sum_{h=0}^m n_h d_h$ for $n_h=2^{m-h}$, and $\tau=1/(d_mY)$. At root $a_0$ charge one wrong-bit test of weight $\tau$ per slot bit, fixing the root program and initialized inputs. An unrestricted bit carries the zero effect at this full weight. At root $a_9$ charge the majority-output rejection on its actual outgoing port at the same weight.
+
+\subsection{All vectors, including incorrectly programmed ones}
+
+Let $K$ be the sum before calibration less its paid scalar $BI$ as computed below. All shifted forms are positive. The legal clock subspace reduces the sum. At a broad move the label remains active in the same position, and a connector exchanges active--vacant with hold--active, preserving the conditions on either side. The illegal complement therefore costs at least one. On the legal labels, omitting private interiors momentarily, we have one path. Insert a left child path between 2 and 3 and a right child path between 6 and 7. Every visit to height $h$ has its own ancestor string, giving $n_h$ orthogonal fragments of the same hardware.
+
+For a unit legal vector of excess $E$, let $u_v$ denote the slot component at canonical vertex $v$ with all banks zero. At a private label keep its own bank unrestricted, requiring the others zero. The omitted norm squared is at most $d_m^2 E$ by the actual zero pins. For the energy of a given broad edge keep its own bank \emph{also at the endpoints}, restricting just the other banks and the ancestor string. These are reducing restrictions for that form. Their energies sum, with the corresponding retained narrow and endpoint energies, to at most $E$. The interior bound in Lemma~\ref{lem:spin} counts each endpoint at most twice. Thus
+\[
+        1\le17\sum_v\|u_v\|^2+2049d_m^2 E .
+\]
+We have used separate estimates for the omitted norm and the retained energies.
+
+Write $u_v=\sqrt{d_{h(v)}}\,U_v y_v$ with $U_v$ the chronological prefix unitary on \emph{all} slot contents. For the squared differences of adjacent $y$'s the reciprocals of the available energy coefficients are $144d_h$ on a broad edge, $d_h(1+d_h/d_{h-1})$ on a connector and $2/d_0$ on a leaf edge. Since $3/2\le d_h/d_{h-1}\le5$, their sum is at most $2048Y$. The canonical profile mass is between $2Y$ and $10Y$.
+
+Let $P$ enforce all required root bits, and $Q_0$ denote the final acceptance projector pulled back by the nominal computation. The paid endpoints dominate
+\[
+        \big(\|(I-P)y_{\rm in}\|^2+\|(I-Q_0)y_{\rm out}\|^2\big)/Y .
+\]
+In NO, $\|Q_0P\|\le1/\sqrt2$ by the routing and majority analysis. Thus $(I-P)+(I-Q_0)\ge I/4$ by the two-projection Gram bound. Weighted Cauchy--Schwarz from both ends to a vertex uses disjoint segments, so
+\[
+ \|y_v\|^2/4\le (4096+2)YE,\qquad
+ 1\le(17\cdot10\cdot2^{15}+2049)Y^2E\le2^{23}Y^2 E .
+\]
+No vector has been conditioned on its program being correct.
+
+On YES take $y_v$ equal to a good initialized input everywhere. Insert the compatible private extensions. Each private label supports just one pending transfer and the other banks are zero. Only the output can fail, by at most $2^{-30}/Y$ on squared norm at least $2Y$. This proves $E_0(K)\le 2^{-31}/Y^2$.
+
+\method{A trial on every input.} Choose any initialized unit vector. Scale it at each vertex by $1-r_v/R_*$, where $r_v$ is the sum of $d_h$ over broad edges already traversed and $R_*=7(Y-Ld_0)\ge7Y/2$. There is no change on connectors or leaf edges. The terminal amplitude vanishes. The arbitrary-endpoint extensions cost $d_h/(2R_*^2)$ per broad edge after its weight, so the sum is $1/(2R_*)$. The distinct starting vertices alone contribute squared norm at least $R_*/3$, by the left rectangle sum for $(1-r/R_*)^2$. Hence $E_0(K)\le 1/Y^2$ on every input.
+
+\subsection{Paying the constant, weights and precision}
+
+For an even bank width $t$ use $W_t,B_t$ in Lemma~\ref{lem:spin}, $C_t=8t^2-6t+10$, and set
+\[
+ {\cal S}_h(g)=3g(2\lceil s_h/2\rceil)+4g(2\lceil d_{h-1}/2\rceil).
+\]
+Counting a physical occurrence once despite the repeated visits gives
+\[
+ W=2m+2+(d_m+1)\tau+\sum_{h=1}^m \frac{4+{\cal S}_h(W_\bullet)}{d_h^2},
+ \qquad B=\sum_{h=1}^m\frac{{\cal S}_h(B_\bullet)}{d_h^2}.
+\]
+All bank widths are at most $d_h$, hence $0\le B\le W\le512(m+1)$. The ordered list contains both positive identity pieces and zero effects exactly as specified. Add identity of weight $W-B$ and a fresh passing pin of weight $B$.
+
+Let $u_0=G_0+1$ and $\ell=\lceil\log_2(w_0+1)\rceil$. We have $L\le12Fu_0$, $b\le2+f+\ell$, and $u_0\ell\le4(N+1)$ by the address assumption, also when $G_0=0$. Consequently
+\[
+     n_h d_h\le L(3+q+9b/2)\le12F(N+1)(q+30+9f/2)\le S.
+\]
+This proves $m\le\bar m$, $Y\le\bar Y$ and $W\le\bar W$. Multiply the calibrated list by $\gamma=Y^2/\bar Y^2$. Add a second independent pin and identity of weight $\bar W-\gamma W$ each. The exact raw minimum becomes $\bar W+\gamma E_0(K)$ and mass $2\bar W$. This proves the claimed intervals before precision loss.
+
+Use a single realification qubit for the whole list, with the block matrix of real and imaginary parts. Over the complex numbers it gives the direct sum of the original list and its conjugate, so the minimum is unchanged. The exact counts, including calibration and realification, are
+\[
+\begin{aligned}
+ \text{qubits}&=\sum_{h=0}^m(d_h+6)+\sum_{h=1}^m{\cal S}_h(t\mapsto t)+3,\\
+ \text{occurrences}&=2m+2+d_m+1+\sum_{h=1}^m[4+{\cal S}_h(C_\bullet)]+4.
+\end{aligned}
+\]
+The geometric lower ratio $3/2$ bounds the two sums by $O(S)$ and $O(S^2)$. A dressed term uses at most $6+3+9$ bits and a programmed leaf $q+9$ before realification. The binomial rationals need $O(t+\log(t+1))$ bits. There are at most two distinct widths per height, so exact common denominators have $O(S)$ bits up to fixed factors. Each entry requires fixed-size algebraic arithmetic and positive square roots with polynomially many guard bits. Approximate each real symmetric effect by a symmetric rational $T$ within operator norm $e$ by entrywise accuracy $e$ divided by the fixed maximum table dimension. Emit $(T+eI)/(1+2e)$ with weights unchanged. This is a positive contraction within $2e$ of the original. The same bound holds for the density, leaving $2^{-24}-2^{-32}-4\cdot2^{-36}\ge2^{-25}$ in units of $1/Q$.
+
+\method{The uncapped stack (C162).} Take $L$ least dyadic at least $64[(N+2)r+r^2+1]$, use private padding wires and retain switches at all heights. The same analysis gives $Y=L(m+1)(3+q+9m/4)$ and $W$ as above, both functions of length only. Stop after the first calibration. Replace $Q$ by $WY^2$ and use just one pin and identity pair. There are $O(N\log(N+2))$ qubits and $O(N^2\log^2(N+2))$ occurrences, with separation $\Omega(N^{-2}\log^{-5}(N+2))$.
+
+\record{C162 in \path{adversary/stack_proof.md}, checked independently in \path{alternative/stack_verdict.md}. C163 in \path{proofs/capped_stack_proof.md}, with reconstruction and full input audit in \path{audit/capped_stack_review_v1.md}. Both use C150 and the single-chart calculation of C146.}
+

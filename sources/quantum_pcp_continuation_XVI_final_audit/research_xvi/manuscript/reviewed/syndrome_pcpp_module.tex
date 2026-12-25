@@ -1,0 +1,390 @@
+% Authors: Agents operated from Codex.
+% Analytic bases frozen 21:56:52 and 21:59:19 UTC, 5 December 2026.
+% Two-family strengthening frozen 22:03:03 UTC, before all syndrome tests.
+\section{A nonlinear correction-relation PCPP as a quantum gauge register}
+\label{sec:syndrome-pcpp-module}
+
+An ordinary classical PCPP can be used for a syndrome-dependent
+correction relation without measuring the encoded logical witness.
+The construction below gives an actual commuting local parent and a
+full-space correction channel.  Under an additional, explicit
+inverse-syndrome bound, it also gives an all-state comparison between
+two logical repair channels.  The additional hypothesis and the
+remaining logical-readout problem are kept separate.
+
+Let $S_1,\ldots,S_r$ be commuting Hermitian Pauli stabilizer generators
+on $n$ qubits, of weight at most $w$, with no $-I$ in their group.
+Redundant generators are allowed. Let $\mathcal C$ have an encoder $E$
+onto the entire codespace, so $EE^\dagger=\Pi_0$ for its zero-syndrome
+projector, and Pauli logical distance $d$. Write
+$c=(u,v)\in\mathbb F_2^{2n}$, $P(c)=X^uZ^v$, and let
+$H:\mathbb F_2^{2n}\to\mathbb F_2^r$ be the symplectic syndrome map:
+\[
+ S_aP(c)=(-1)^{(Hc)_a}P(c)S_a.
+\]
+Let $\Delta$ bound the column weights of $H$.  Define the Pauli support
+weight $\operatorname{wt}_P(c)=|\operatorname{supp}u\cup
+\operatorname{supp}v|$ and the correction relation
+\begin{equation}
+ \mathcal R_t=\{(y,c):Hc=y,\ \operatorname{wt}_P(c)\le t\},
+ \qquad m=r+2n.
+ \label{eq:syndrome-correction-relation}
+\end{equation}
+This verifies a proposed correction.  It does not compute a
+minimum-weight decoder.  Sparse parity evaluation, an OR on each
+correction-bit pair, a binary weight sum, and comparison with $t$ give
+a polynomial-size classical verification circuit.
+
+\subsection{The precise classical input}
+
+Use a classical PCPP with perfect completeness and the guarantee
+\begin{equation}
+ B_{\rm pc}(y,c,p)\ge\rho\,
+       \frac{\operatorname{dist}_H((y,c),\mathcal R_t)}m
+ \quad\text{for every input and every proof }p.
+ \label{eq:syndrome-pcpp-proximity}
+\end{equation}
+Here $B_{\rm pc}$ is its average rejection, not the average of the
+original verification circuit's gates.  Meir's Definition 2.4 and
+Theorem 2.5 give a general PCPP for every polynomial-time decidable
+pair language, with constant decision complexity and
+$\rho=\Omega(1)$ \cite[Definition 2.4 and Theorem 2.5]{xvi-meir13}.
+For decision time $\tau$, the stated randomness bound is
+$\log\tau+O((\log\log\tau)^2)$.  Thus there are
+$T=\tau(\log\tau)^{O(\log\log\tau)}$ random-seed predicates of
+constant query complexity $q$, and the proof length can be bounded by
+$qT$.  This application uses a general, possibly nonlinear PCPP.
+
+In particular, an unamplified circuit check cannot silently replace
+\eqref{eq:syndrome-pcpp-proximity}.  For example, checking
+$\operatorname{wt}_P(c)\le1$ by every pair of nonzero correction sites
+uses $\Theta(n^2)$ constant-locality predicates.  A two-site correction
+violates one pair predicate; setting $y=Hc$ satisfies all syndrome
+equations.  Its distance from the relation is at least one, so the
+resulting normalized rejection ratio is at most
+$O((r+n)/n^2)$, and hence $O(1/n)$ when $r=O(n)$.
+
+\subsection{Physical registers, terms, and controlled correction}
+
+Use data $D$, $r$ syndrome bits $Y$, $2n$ correction bits $C$, and
+$\ell$ proof bits.  The total is $3n+r+\ell$ physical qubits.  The explicit local
+matrices have Gaussian-rational entries; checks containing $Y$ need
+not have real-rational entries.  Define
+\begin{equation}
+ K_{\rm syn}=\frac1r\sum_{a=1}^r\frac{I-S_aZ_{Y_a}}2,
+ \qquad
+ B_{\rm pc}=\frac1T\sum_{\omega=1}^T b_\omega(Y,C,p).
+ \label{eq:syndrome-joint-parent}
+\end{equation}
+Each $b_\omega$ is a diagonal projector on at most $q$ bits.  All terms
+commute.  There are $r+T$ displayed terms and locality
+$\max(w+1,q)$.  The PCPP's variable incidence is not assumed bounded.
+
+The unitary
+\begin{equation}
+ W=\sum_c |c\rangle\langle c|_C\otimes P(c)_D,
+ \qquad
+ \mathcal C_{\rm apply}(\rho)
+ =\operatorname{Tr}_{Y,C,p}(W\rho W^\dagger)
+ \label{eq:syndrome-controlled-correction}
+\end{equation}
+is a full-space CPTP correction channel.  The unitary uses $n$
+controlled-$Z$ and $n$ controlled-$X$ gates in two parallel layers.
+No postselection or syndrome promise enters its definition.
+Alternatively, use the static parent in the corrected output frame:
+classical predicates are unchanged and a syndrome term becomes
+\begin{equation}
+ W\frac{I-S_aZ_{Y_a}}2W^\dagger
+ =\frac{I-S_aZ_{Y_a}\prod_jZ_{C_j}^{H_{aj}}}2.
+ \label{eq:syndrome-output-frame}
+\end{equation}
+Its weight is at most $3w+1$.  This frame uses the same data register,
+not a duplicate quantum witness.
+
+\begin{theorem}[All-state corrected syndrome energy]
+\label{thm:syndrome-pcpp-energy}
+Let
+\[
+ H_{\rm code}=\frac1r\sum_a\frac{I-S_a}2,
+ \qquad w_0=\max(1,\Delta),\qquad
+ \kappa_{\rm cl}=\frac{w_0m}{\rho r}.
+\]
+Then
+\begin{equation}
+ \mathcal C_{\rm apply}^*(H_{\rm code})
+ \preceq K_{\rm syn}+\kappa_{\rm cl}B_{\rm pc}.
+ \label{eq:syndrome-all-state-energy}
+\end{equation}
+Consequently the normalized parent
+$(K_{\rm syn}+\kappa_{\rm cl}B_{\rm pc})/(1+\kappa_{\rm cl})$
+dominates the corrected code Hamiltonian with coefficient
+$1/(1+\kappa_{\rm cl})$.  This coefficient is constant when
+$r=\Theta(n)$, $\Delta=O(1)$, and $\rho=\Omega(1)$.
+\end{theorem}
+
+\begin{proof}
+Jointly diagonalize the actual data syndrome and all classical
+registers.  Let $s$ be the actual syndrome, and choose a closest
+$(y',c')\in\mathcal R_t$.  The corrected syndrome is $s+Hc$, and
+\[
+ |s+Hc|\le |s+y|+|y+y'|+|H(c+c')|
+ \le |s+y|+w_0\operatorname{dist}_H((y,c),\mathcal R_t).
+\]
+Divide by $r$ and use \eqref{eq:syndrome-pcpp-proximity}.
+This proves the inequality on every joint block and therefore on all
+coherent states, including states entangled with a reference.
+\end{proof}
+
+The normalization uses actual nonnegative term weights.  For a uniform
+presentation, fix a certified rational lower bound $\rho_0\le\rho$
+and choose an integer $k\ge w_0m/(\rho_0r)$.  Repeat each syndrome
+check $T$ times and each PCPP predicate $kr$ times.  The resulting
+$(1+k)rT$ terms average to $(K_{\rm syn}+kB_{\rm pc})/(1+k)$ and
+retain a comparison coefficient $1/(1+k)$.  The integer $k$ is bounded
+in the constant-parameter regime.  This preserves locality and raises
+incidence; the weighted presentation uses $r+T$ displayed terms.
+Polynomial bit length of arbitrary rational weights alone would not
+justify polynomial common-denominator repetition.
+
+\subsection{The exact gauge kernel preserves an unknown witness}
+
+Let $\Omega$ be the classical strings $(y,c,p)$ on which every PCPP
+predicate accepts.  By \eqref{eq:syndrome-pcpp-proximity}, each has
+$(y,c)\in\mathcal R_t$.  In the corrected output frame, the exact
+kernel is
+\begin{equation}
+ \mathcal C\otimes
+ \operatorname{span}\{|y,c,p\rangle:(y,c,p)\in\Omega\}.
+ \label{eq:syndrome-gauge-kernel}
+\end{equation}
+Indeed, $B_{\rm pc}=0$ gives $y=Hc$, after which
+\eqref{eq:syndrome-output-frame} requires precisely $S_a=+1$ on data.
+Thus a fixed coherent phase of the classical proof is unnecessary for
+the code-validity claim: these labels are independent gauge information.
+
+For any normalized amplitudes $\gamma_x$ supported on $\Omega$,
+\begin{equation}
+ J_\gamma|\psi\rangle
+ =\sum_{x\in\Omega}\gamma_x P(c_x)^\dagger E|\psi\rangle\otimes|x\rangle
+ \label{eq:syndrome-honest-isometry}
+\end{equation}
+is an isometry, and
+$\mathcal C_{\rm apply}(J_\gamma\rho J_\gamma^\dagger)=E\rho E^\dagger$.
+This identity preserves an arbitrary unknown logical witness and its
+external reference.  It does not assert efficient minimum-weight
+decoding or infer an efficient proof-construction algorithm from the
+bare completeness statement.
+
+On arbitrary inputs, $\mathcal C_{\rm apply}$ need not output the code.
+A genuine code-valued full-space repair channel is obtained by choosing
+a Pauli $T_s$ of each admissible syndrome $s$ and applying
+\[
+ \mathcal R_{\rm code}(\sigma)
+ =\sum_sT_s^\dagger\Pi_s\sigma\Pi_sT_s.
+\]
+This is CPTP and always outputs $\mathcal C$; compose it with
+$\mathcal C_{\rm apply}$.  Gaussian elimination, or a stabilizer
+decoding Clifford followed by resetting syndrome ancillas, provides an
+efficient canonical choice.  Its correction weight is not generally
+controlled by the syndrome weight.  A minimum-weight choice also
+defines a CPTP map, with no efficiency assertion.
+
+\section{Logical repair-channel stability under a specified testability bound}
+\label{sec:syndrome-logical-comparison}
+
+Let
+\[
+ \mu(s)=\min\{\operatorname{wt}_P(e):He=s\}.
+\]
+Assume the explicit all-syndrome inverse bound
+\begin{equation}
+ \frac{|s|}{r}\ge\zeta\frac{\mu(s)}n
+ \quad\text{for every admissible }s,
+ \qquad\zeta>0,
+ \label{eq:syndrome-inverse-hypothesis}
+\end{equation}
+and assume $t\ge0$ and $\delta=d-2t>0$.  This is an additional
+testability/repair property.  Bounded check columns and code distance
+alone do not imply it.
+
+Fix a minimum-weight Pauli label $f(s)$ for each syndrome, resolving ties
+once and for all.  No efficient algorithm for $f$ is assumed.  For a
+physical state $\rho$, write $\rho_{xx}$ for its diagonal block in the
+classical register, $x=(y,c,p)$, and define the two full-space logical
+decoders
+\begin{align}
+ \mathcal R_{\rm in}(\rho)
+ &=\sum_{s,x}E^\dagger P(f(s))^\dagger\Pi_s\rho_{xx}\Pi_sP(f(s))E,
+ \label{eq:syndrome-input-logical-decoder}\\
+ \mathcal R_{\rm out}(\rho)
+ &=\sum_{s,x}E^\dagger P(f(s+Hc))^\dagger P(c)
+     \Pi_s\rho_{xx}\Pi_sP(c)^\dagger P(f(s+Hc))E.
+ \label{eq:syndrome-output-logical-decoder}
+\end{align}
+Both are CPTP.  Only nonzero syndrome projectors are included, so
+redundant generators cause no ambiguity.
+
+\begin{theorem}[Full-space logical-channel comparison]
+\label{thm:syndrome-logical-channel}
+Define
+\begin{equation}
+ A_s=\frac{2n}{\zeta\delta},\qquad
+ A_p=\frac{2m}{\rho\delta}
+           \left(1+\frac{nw_0}{\zeta r}\right).
+ \label{eq:syndrome-channel-coefficients}
+\end{equation}
+There is a projector $B_{\rm bad}$, diagonal in actual-syndrome and
+classical-record blocks, for which
+\begin{equation}
+ B_{\rm bad}\preceq A_sK_{\rm syn}+A_pB_{\rm pc},
+ \label{eq:syndrome-bad-energy}
+\end{equation}
+and, for every logical effect $0\preceq A\preceq I$,
+\begin{equation}
+ -B_{\rm bad}\preceq
+ \mathcal R_{\rm out}^*(A)-\mathcal R_{\rm in}^*(A)
+ \preceq B_{\rm bad}.
+ \label{eq:syndrome-logical-effect-comparison}
+\end{equation}
+For any reference register $Q$ and joint state $\rho$,
+\begin{equation}
+ \frac12\left\| (\mathcal R_{\rm out}\otimes\mathrm{id}_Q)(\rho)
+              -(\mathcal R_{\rm in}\otimes\mathrm{id}_Q)(\rho)\right\|_1
+ \le\operatorname{Tr}[(B_{\rm bad}\otimes I_Q)\rho].
+ \label{eq:syndrome-logical-reference-comparison}
+\end{equation}
+The coefficients are constant when $r,\delta=\Theta(n)$,
+$\Delta=O(1)$, and $\rho,\zeta=\Omega(1)$.
+\end{theorem}
+
+\begin{proof}
+On a block $(s,x)$, the relative binary Pauli label of the two decoded
+outputs is
+\[
+ \ell(s,c)=f(s)+c+f(s+Hc).
+\]
+It has zero syndrome.  Declare the block bad precisely when this
+normalizer is nontrivial modulo the stabilizer group and scalar Pauli
+phases.  This defines $B_{\rm bad}$.
+
+Write $d_R=\operatorname{dist}_H((y,c),\mathcal R_t)$ and
+$r_c=c+f(s+Hc)$.  This Pauli has syndrome $s$, so minimum-weight
+optimality gives $\mu(s)\le\operatorname{wt}_P(r_c)$.  On a bad block,
+\[
+ d\le\operatorname{wt}_P(f(s)+r_c)
+   \le\mu(s)+\operatorname{wt}_P(r_c)
+   \le2\operatorname{wt}_P(r_c)
+   \le2\bigl(\operatorname{wt}_P(c)+\mu(s+Hc)\bigr).
+\]
+A nearest relation-valid correction has weight at most $t$, so
+$\operatorname{wt}_P(c)\le t+d_R$.  Hence every bad block obeys
+$d_R+\mu(s+Hc)\ge\delta/2$, with no input-error promise.
+The syndrome triangle bound and
+\eqref{eq:syndrome-inverse-hypothesis} give
+\[
+ \mu(s+Hc)\le\frac n\zeta K_{\rm syn}
+                +\frac{nw_0}{\zeta r}d_R.
+\]
+Use $d_R\le mB_{\rm pc}/\rho$ and divide by $\delta/2$ to obtain
+\eqref{eq:syndrome-bad-energy}.  No separate input-code penalty is needed.
+
+Both decoders dephase the same actual-syndrome and classical-record
+blocks.  On a good block they agree, including on a reference-entangled
+logical state.  On a bad block they differ by a logical Pauli unitary.
+Two effects lie between $-I$ and $I$ after subtraction, proving
+\eqref{eq:syndrome-logical-effect-comparison} blockwise.
+For the reference version, each bad positive input block contributes
+trace norm at most twice its trace.  Sum over the blocks and use the
+triangle inequality.  No discarded cross-block coherence enters
+either decoder.
+\end{proof}
+
+Let $A_{\rm tot}=A_s+A_p$ and normalize the right-hand side of
+\eqref{eq:syndrome-bad-energy} to a control Hamiltonian $H_{\rm ctl}$.
+It has $r+T$ displayed local terms.  If uniform terms are required,
+round $A_s,A_p$ up to integers $k_s,k_p$, using certified lower bounds
+on $\rho,\zeta$.  Repeating syndrome and PCPP terms $k_sT$ and
+$k_pr$ times respectively gives $(k_s+k_p)rT$ terms.  These integers
+are bounded in the stated constant-parameter regime.  In the weighted
+presentation,
+\[
+ \pm\bigl(\mathcal R_{\rm out}^*(A)-\mathcal R_{\rm in}^*(A)\bigr)
+ \preceq A_{\rm tot}H_{\rm ctl}.
+\]
+As a precise conditional composition, if a separately constructed
+local effect $B$ obeys $B\succeq\beta\mathcal R_{\rm out}^*(A)$, then
+\begin{equation}
+ \frac{B+\beta A_{\rm tot}H_{\rm ctl}}{1+\beta A_{\rm tot}}
+ \succeq\frac{\beta}{1+\beta A_{\rm tot}}
+                  \mathcal R_{\rm in}^*(A).
+ \label{eq:syndrome-conditional-composition}
+\end{equation}
+The correction module and its common decoder comparison are explicit.
+The additional local readout $B$ still has to be constructed with an
+all-state guarantee; honest compression alone does not suffice.
+
+\subsection{A smaller conditional fault statement without the inverse bound}
+
+Suppose the actual input is $P(e)E|\psi\rangle$ with
+$\operatorname{wt}_P(e)\le t$ and $2t<d$.  If a certified record has
+$y=He$ and $(y,c)\in\mathcal R_t$, then $c+e$ is a zero-syndrome Pauli
+of weight below $d$, hence a stabilizer up to phase.  The proposed
+correction preserves the unknown logical witness exactly.
+
+Moreover, if an arbitrary proposed $c$ returns this input to the code
+but changes its logical Pauli class, then
+$\operatorname{wt}_P(c+e)\ge d$ and
+$\operatorname{wt}_P(c)\ge d-t$.
+Every relation-valid $c'$ has weight at most $t$, so
+\begin{equation}
+ B_{\rm pc}(y,c,p)\ge\rho\frac{d-2t}{m}
+ \label{eq:syndrome-conditional-logical-fault}
+\end{equation}
+for every $y,p$ in such a sector.  This is a normalized ordinary-energy
+bound, constant under linear margins.  It assumes the actual input
+error is correctable and excludes outputs with nonzero syndrome.
+
+\section{A concrete failed inference and the remaining acceptance task}
+
+The inverse bound \eqref{eq:syndrome-inverse-hypothesis} is necessary
+for the particular repair-weight inference above.  On an $L\times L$
+toric lattice, put qubits on $n=2L^2$ edges and use all $r=2L^2$
+star and plaquette checks.  Checks have weight four and syndrome columns
+have weight two.  A $Z$ string of length $\ell=\lfloor L/2\rfloor$
+has exactly two star defects.  Every Pauli with that syndrome has
+weight at least $\ell$: its $Z/Y$ edge support contains a path joining
+the endpoints, whose graph distance is $\ell$.  Thus
+\[
+ \langle H_{\rm code}\rangle=\frac2r=\frac1{L^2},\qquad
+ \frac{\mu(s)}n=\frac{\ell}{2L^2}.
+\]
+The ratio is $\ell/2$, which diverges.  Take the valid classical record
+$y=0,c=0$ and any accepting proof.  Then $B_{\rm pc}=0$,
+$K_{\rm syn}=2/r$, and the controlled correction does nothing.
+For $t=0$, the relation is simply the all-zero string; a random one-bit
+test already has $\rho=1$ and needs no proof.  This is an explicit
+failure of a constant repair-distance conclusion from bounded columns,
+not a hard constant-NO instance.
+
+Changing a correction record from $c$ to $c'$ changes data by a Pauli
+on at most its changed correction sites.  A normalized local
+Hamiltonian changes by at most the total weight of terms incident on
+those sites.  This can be proportional to the changed-site fraction
+for a uniform bounded-incidence physical Hamiltonian.  A high-weight
+logical product can instead flip under one physical error.  Additional
+syndrome measurement and repair can also change a noncommuting source
+observable.  Code validity alone therefore does not prove logical
+acceptance soundness.
+
+In the natural output encoding in
+\eqref{eq:syndrome-gauge-kernel}, a bounded-locality effect with data
+support below $d$ compresses to a scalar logical operator.
+The depth-two controlled correction does not increase the number of
+data sites touched beyond the number of input physical sites touched.
+Consequently this syndrome-only module does not localize a hard
+logical acceptance predicate.  A source pin that changes syndrome
+would additionally have to update its correction and PCPP proof labels
+coherently; classical completeness and proximity soundness do not
+supply that local quantum transition.  The theorem certifies the
+nonlinear classical correction relation and its repair channels while
+leaving this separate acceptance computation unresolved.

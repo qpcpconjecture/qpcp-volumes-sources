@@ -1,0 +1,233 @@
+% Credit: Agents operated from Codex.
+% Second constructive wave: accepting-subspace implementation.
+\section{Testing a literal local implementation of accepting-subspace geometry}
+\label{sec:xviii-accepting-membership}
+
+The ideal construction
+\[
+ G_{\rm ideal}=\tfrac12(I-P+WQ_{\rm ver}W^\dagger),\qquad P=WW^\dagger,
+\]
+has the desired ordinary ground-energy promise, but its two effects are
+global. We test the concrete proposal of replacing $I-P$ by a normalized
+local parent while retaining a readout concentrated in $\operatorname{im}P$.
+The following argument allows an arbitrary new isometry $W$, arbitrary
+interaction degree, and arbitrary positive term weights. It shows why
+this particular division into robust membership and code-supported
+readout fails when the code has growing logarithmic codimension.
+It does not impose robust membership on a general promise-only compiler.
+
+\subsection{A projector boundary estimate, with its normalization}
+
+Work on $N$ qubits, with $D=2^N$ and normalized trace
+$\tau(A)=D^{-1}\operatorname{Tr}A$. Let $P$ be a nonzero proper
+orthogonal projector, let $R=\operatorname{rank}P$, and write $u=R/D$.
+For each site $i$, let
+\[
+ \Phi_i(A)=\frac14\sum_{\sigma\in\{I,X,Y,Z\}}\sigma_i A\sigma_i
+          =\frac{I_i}{2}\otimes\operatorname{Tr}_iA.
+\]
+These are commuting orthogonal projections for the Hilbert--Schmidt
+inner product. Define
+\[
+ \mathcal L=\sum_i(I-\Phi_i),\qquad \mathcal T_t=e^{-t\mathcal L}.
+\]
+Thus a Pauli string of weight $w$ is multiplied by $e^{-tw}$.
+The qubit hypercontractive inequality of Montanaro--Osborne
+\cite[Theorem 46 in the arXiv version]{xviii-mo-hypercontractive}
+states, in normalized Schatten norms, that
+\[
+ \|\mathcal T_t A\|_q\le\|A\|_p
+ \quad\hbox{if}\quad
+ 1\le p\le2\le q,\qquad e^{-t}\le\sqrt{\frac{p-1}{q-1}},
+\]
+for Hermitian $A$. We use only $q=2$ and $p=1+e^{-2t}$.
+No quantum KKL conjecture or unproved tensorization is used.
+
+\begin{lemma}[Boundary of an arbitrary qubit code projector]
+\label{lem:xviii-membership-boundary}
+For $\rho=P/R$,
+\[
+ S_P:=\sum_{i=1}^N\operatorname{Tr}\bigl((I-P)\Phi_i(\rho)\bigr)
+ \ge \frac12\ln(D/R).
+\]
+Here and below $\ln$ denotes the natural logarithm.
+\end{lemma}
+\begin{proof}
+Hypercontractivity and $P^p=P$ imply
+\[
+ \|\mathcal T_tP\|_2^2\le u^{2/(1+e^{-2t})}.
+\]
+Both sides equal $u$ at $t=0$. Their right derivatives therefore obey
+\[
+ -2\sum_i\tau\bigl(P(P-\Phi_i(P))\bigr)\le u\ln u.
+\]
+Because $\Phi_i$ is an orthogonal projection,
+$\tau(P(P-\Phi_i(P)))=\|P-\Phi_i(P)\|_2^2$. Moreover,
+\[
+ \operatorname{Tr}\bigl((I-P)\Phi_i(P/R)\bigr)
+ =\frac{\|P-\Phi_iP\|_2^2}{u}.
+\]
+Summing proves the assertion. The derivative calculation is a direct
+consequence of the cited inequality, with no ambiguity about a
+log-Sobolev generator convention.
+\end{proof}
+
+\subsection{A low-energy state outside every exact local membership code}
+
+Let
+\[
+ H=\sum_jw_jB_j,\qquad w_j\ge0,\quad\sum_jw_j=1,
+ \quad0\preceq B_j\preceq I,
+\]
+where $B_j$ acts on $S_j$ and
+$\ell=\sum_jw_j|S_j|\le q$. This is the actual normalized
+interaction mass; repeated checks and large unnormalized strengths
+are included through their normalized weights.
+
+\begin{theorem}[Local membership cost versus logarithmic codimension]
+\label{thm:xviii-membership-cost}
+Suppose $HP=0$. There exists a density matrix $\sigma_\perp$
+supported entirely in $\operatorname{im}P^\perp$ such that
+\[
+ \operatorname{Tr}(H\sigma_\perp)
+ \le \frac{3\ell}{2\ln(D/R)}\le\frac{3q}{2\ln(D/R)}.
+\]
+In particular, if $H\succeq\gamma(I-P)$, then
+\[
+ \gamma\le\frac{3q}{2\ln(D/R)}.
+\]
+Thus a normalized fixed-locality parent cannot have a constant
+spectral membership gap when $N-\log_2R$ grows without bound.
+\end{theorem}
+\begin{proof}
+Set $\rho=P/R$, $\sigma_i=\Phi_i(\rho)$, and $P_\perp=I-P$.
+Since all terms are positive, $HP=0$ implies $B_jP=0$ whenever
+$w_j>0$. If $i\notin S_j$, then
+$\operatorname{Tr}(B_j\sigma_i)=0$. If $i\in S_j$, the identity
+summand in the Pauli average contributes zero and each of the three
+other summands has expectation at most one. Consequently
+\[
+ \sum_i\operatorname{Tr}(H\sigma_i)\le\frac34\ell.
+\]
+By the preceding lemma the positive operator
+$\sum_iP_\perp\sigma_iP_\perp$ has trace
+$S_P\ge\tfrac12\ln(D/R)>0$. Normalize this operator to define
+$\sigma_\perp$. Because $HP=0$, projection onto $P_\perp$
+does not change its $H$ expectation. Division by $S_P$ gives the
+claimed bound. The operator lower bound, if assumed, applies directly
+to this normalized state outside the code.
+\end{proof}
+
+For a history isometry of a $w$-qubit witness into $N$ physical qubits,
+$R=2^w$ and the denominator is $(N-w)\ln2$. The isometry itself need
+not be efficient, local, or close to the original history embedding.
+The theorem applies to every exact code projector of that rank.
+Free unconstrained target degrees of freedom should be included in
+$R$; the statement does not justify counting them as redundancy.
+
+\subsection{An approximate and finite-precision version}
+
+Exact zero energy is not needed for a useful variant. If
+$PHP\preceq\varepsilon P$, retain the same $\sigma_\perp$ above and
+define
+\[
+ A(N,\ell,\varepsilon,R)
+ :=\frac{2\bigl(\sqrt{N\varepsilon+3\ell/4}
+                   +\sqrt{N\varepsilon}\bigr)^2}{\ln(D/R)}.
+\]
+Then
+\begin{equation}
+ \operatorname{Tr}(H\sigma_\perp)\le A(N,\ell,\varepsilon,R).
+ \label{eq:xviii-membership-approx}
+\end{equation}
+To see this, write $e_i=\operatorname{Tr}(H\sigma_i)$ and
+$b_i=\operatorname{Tr}(HP\sigma_iP)$. The same Pauli average gives
+\[
+ \sum_i e_i\le N\varepsilon+3\ell/4,
+ \qquad \sum_i b_i\le N\varepsilon.
+\]
+The Hilbert--Schmidt triangle inequality applied to
+$H^{1/2}P_\perp\sigma_i^{1/2}
+ =H^{1/2}\sigma_i^{1/2}-H^{1/2}P\sigma_i^{1/2}$ gives
+\[
+ \sum_i\operatorname{Tr}(HP_\perp\sigma_iP_\perp)
+ \le\biggl(\sqrt{\sum_i e_i}+\sqrt{\sum_i b_i}\biggr)^2.
+\]
+Divide by the same $S_P$. At $\varepsilon=0$, this exactly recovers
+the preceding bound. When $N\varepsilon=o(1)$, negligible positive
+completeness energy does not change the vanishing-gap conclusion.
+
+Now let $F$ be any positive contraction, even a global one, satisfying
+$P_\perp FP_\perp\preceq\zeta P_\perp$, and consider the concrete
+accepting-subspace proposal
+\[
+ G=\alpha H+(1-\alpha)F,\qquad0\le\alpha\le1.
+\]
+The constructed physical state gives the all-state variational bound
+\begin{equation}
+ E_0(G)\le\alpha A(N,\ell,\varepsilon,R)+(1-\alpha)\zeta.
+ \label{eq:xviii-membership-readout}
+\end{equation}
+For the ideal readout $F=WQ_{\rm ver}W^\dagger$, $\zeta=0$.
+Thus merely localizing the membership term fails even if this global
+readout is granted for free. To escape the bound, the readout must
+penalize some states outside the intended history/code subspace, or
+the proposal must abandon another stated premise.
+
+If a finite-precision implementation $\widetilde G$ obeys
+$\|\widetilde G-G\|\le\eta$, its ground energy is at most the right
+side of \eqref{eq:xviii-membership-readout} plus $\eta$.
+For fixed normalized weights and termwise operator errors $\eta_j$,
+one may take $\eta\le\sum_jw_j\eta_j$. Hence an omitted
+inverse-polynomial approximation cannot turn this vanishing upper
+bound into a constant promise gap. This stability observation does
+not authorize rounding away positivity or normalization.
+
+\subsection{A separate rank and trace obstruction for the literal readout}
+
+This last observation works for any fixed local dimension $d$.
+On $N$ sites let $D=d^N$, let $P$ have rank $R$, and let
+$F=PFP\succeq0$ be nonzero. If $F$ is a sum of positive operators,
+each supported on at most $q$ sites, then
+\[
+ R\ge d^{N-q}.
+\]
+Indeed positivity makes the range of every summand a subspace of
+$\operatorname{im}P$, while any nonzero $q$-local operator has rank
+at least $d^{N-q}$. This defeats an exact positive local
+decomposition of $WQ_{\rm ver}W^\dagger$ whenever its code
+redundancy exceeds $q$ sites.
+
+There is also a robust operator-approximation statement. Let
+$F=PFP\succeq0$ have norm $a>0$, and let $K$ be any sum of positive
+$q$-local operators. No bound on their total coefficient mass is
+required. If $\|K-F\|\le\eta$, then
+\begin{equation}
+ \eta\ge
+ \frac{a\bigl(1-d^q R/D\bigr)}{d^q+1}.
+ \label{eq:xviii-lowrank-readout}
+\end{equation}
+The bound is informative when its numerator is positive. To prove it,
+each positive $q$-local summand $K_j$ obeys
+$\operatorname{Tr}K_j/D\ge\|K_j\|/d^q$. Therefore
+\[
+ \frac{a-\eta}{d^q}
+ \le\frac{\|K\|}{d^q}
+ \le\frac{\operatorname{Tr}K}{D}
+ \le aR/D+\eta,
+\]
+which rearranges to \eqref{eq:xviii-lowrank-readout}.
+Again, this addresses the proposed operator implementation on the
+same specified target encoding, not arbitrary promise-preserving
+reductions which need not approximate this operator.
+
+\paragraph{Scope of the failed proposal.}
+The qubit membership theorem concerns a spectral gap above an exact
+or nearly exact code, while the QPCP endpoint concerns the ground
+energy of an entire frustrated NO-instance Hamiltonian. These are
+different quantities. A combined construction may have weak
+membership but strong readout on relevant outside-code states; such
+a construction is not excluded. No bounded-degree condition,
+efficient decoder, iterative closure, or exact spectrum simulation
+was used. The proof imports only the stated established qubit
+hypercontractive inequality; no novelty claim is made.

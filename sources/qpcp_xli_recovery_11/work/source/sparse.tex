@@ -1,0 +1,355 @@
+\chapter{How many discrepancy layers are needed?}\label{ch:sparse}
+\topicline{C972, sparse layers and two limits on their use}
+\begingroup
+\newcommand{\xic}{\bar\xi}
+\newcommand{\Om}{\Omega}
+\newcommand{\E}{\mathbb E}
+
+The paired estimate uses a maximum over all odd weights.
+It is enough to know $4D$ carefully chosen layer costs,
+without assuming the cost at a singleton. We give a
+deterministic integer construction and two limits. One
+concerns \emph{where} to measure, the other \emph{how many}
+measurements are necessary in a specified access model.
+The measurements here are mathematical upper bounds on
+expectations. No access to them is given to the physical
+generator.
+
+\section{A sufficient grid of interior odd weights}
+
+Use all hypotheses and notation of
+Theorem~\ref{thm:paired}. For an integer $m$ with
+$32D^2\le m\le L$, define for $1\le j\le4D$
+\[
+  \theta_j=\frac{(2j-1)\pi}{8D},\qquad
+  k_j=\operatorname{round}\big(m\sin^2(\theta_j/2)\big),
+  \qquad w_j=1+2k_j.
+\]
+Put $E_*=\max_j U(w_j)+2\xic$.
+
+\begin{theorem}[C972-SB]\label{thm:sparse}
+The $w_j$ are distinct and strictly between $1$ and $1+2m$.
+In \eqref{eq:paired} and \eqref{eq:paired2} one can take
+$t=D/\sqrt m$ and $V=3E_*/2$. In particular
+\begin{equation}\label{eq:grid}
+ \operatorname{Tr}(H^-\Om)
+ \le x_0+\frac{2D_0Ma}{\ell}+4\xic+
+                \frac{3(49c^2+4c)D^2}{2m}E_* .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+\leadtext{Integer grid}
+Let $x_j=m\sin^2(\theta_j/2)$. By the strict chord
+inequality $x_1>m/(64D^2)\ge1/2$; reflection handles the
+last point. For $1\le j<4D$ the spacing is
+\[
+ x_{j+1}-x_j=m\sin(j\pi/(4D))\sin(\pi/(8D))
+                  \ge m/(8D^2)\ge4.
+\]
+Rounding preserves distinctness and
+$\min(k_j,m-k_j)\ge m/(128D^2)$, since a nearest integer
+to $x>1/2$ is at least $x/2$.
+
+For an exact implementation take $T_n(\cos\theta)=
+\cos(n\theta)$. The $\cos\theta_j$ are the simple roots of
+$T_{4D}$. None is rational: $2T_n(X/2)$ is monic integral
+for $n\ge1$ by its recurrence. A rational root of $T_{4D}$
+could therefore only be $0,\pm1/2,\pm1$, and substitution
+rules out all five. Hence there are no rounding ties.
+At $r_k=1-(2k+1)/m$, $0\le k<m$, evaluate the signs of
+$T_{4D}(r_k)$ using $R_n=m^nT_n(r_k)$:
+\[
+ R_0=1,\quad R_1=m-2k-1,\quad
+ R_{n+1}=2(m-2k-1)R_n-m^2R_{n-1}.
+\]
+A sign change from $k-1$ to $k$ selects $k$. Each cell
+has at most one root and the outer half cells contain none.
+This takes $O(mD)$ integer steps with $O(D\log(m+1))$ bits.
+
+\leadtext{An absolute norm between the nodes}
+Write $Q_r(y)=\sum_S a_{r,S}\prod_{i\in S}y_i$ and form
+\[
+ G(k)=\sum_r p_r\sum_S a_{r,S}
+       \frac{\binom{1+2k}{|S|}}{\binom M{|S|}} .
+\]
+This has degree at most $D$, $G(0)=A$, and
+$U(1+2k)\le G(k)\le U(1+2k)+2\xic$ at integers $0\le k\le m$.
+In particular $0\le G(k_j)\le E_*$. Between the integers
+there is no assumed sign.
+
+Let $g(\theta)=G(m(1-\cos\theta)/2)$ and
+$S_*=\|g\|_\infty$ over all angles. As in the even-average
+step of Theorem~\ref{thm:paired},
+$\|g''\|_\infty\le D^2 S_*$. Explicitly, interpolate the
+even average at any base point using the nodes
+$\cos(i\pi/D)$, $0\le i\le D$. The derivatives at $1$ of
+their cardinals have signs $(-1)^i$ by the product formula.
+Their absolute sum therefore equals $T_D'(1)=D^2$, which
+bounds the angular second derivative after multiplying by
+$S_*$.
+
+Write $\theta'_j=\arccos(1-2k_j/m)$. For $a,b\in[0,\pi]$,
+\begin{align*}
+ |\sin^2(a/2)-\sin^2(b/2)|
+ &=\sin((a+b)/2)\sin(|a-b|/2)\\
+ &\ge\sin^2(|a-b|/2)\ge(|a-b|/\pi)^2 .
+\end{align*}
+It follows that $|\theta'_j-\theta_j|\le\pi/\sqrt{2m}\le
+\pi/(8D)$. The midpoint mesh has covering radius
+$\pi/(8D)$, so the rounded mesh covers within $\pi/(4D)$.
+At a maximizer of $|g|$ on $[0,\pi]$ the first derivative
+vanishes, including at the endpoints by symmetry. The
+second derivative estimate and Taylor's formula at the
+nearest rounded node give
+\[
+ S_*\le E_*+\pi^2 S_*/32,\qquad S_*\le 3E_*/2 .
+\]
+This argument covers a negative extremum too.
+
+\leadtext{Only activate the first $m$ pairs}
+Use the pivot and uniform order of Theorem~\ref{thm:paired}
+but leave all positions after the first $2m$ unused.
+Each used pair is still uniform off the pivot, and given $k$
+active pairs the set is still uniform of size $1+2k$.
+Hence the aggregate is now
+\[
+ R(v)=\sum_{k=0}^m \binom mk v^k(1-v)^{m-k}G(k),
+       \qquad 0\le R(v)\le 3E_*/2\quad(0\le v\le1).
+\]
+It has degree at most $D$ by the restricted cube description.
+All the complex weights have their former common absolute
+tilt with $m$ replacing $L$; the derivative is $\sqrt m J$
+because each marginal triple is unchanged. The rest of the
+paired argument, including the matched cost, gives the result.
+\end{proof}
+
+At fixed coverage fraction, $m=\Theta(M)$, errors
+$x_0,D_0Ma/\ell,\xic=o(b_{\min}/M)$ and
+$\max_j U(w_j)=o(b_{\min}/D^2)$ suffice to obtain
+$o(b_{\min}/M)$. Here $D^2/m\le1/32$ also controls the
+scaled error. At the two actual zero-work charts all these
+layer values are explicit. Thinning to a constant matching
+fraction keeps the same injections and gives a charge
+$O(\bar c/M)$ at fixed $D$ using the exact $B_Q=0$.
+The finite guard matters: $m=\lfloor M/16\rfloor$ requires
+$M\ge512D^2$.
+
+\section{Where the sampled weights must lie}
+
+Here and in the count example below, the input edge words
+are those of the historical graph. The \emph{output lists}
+are controls for the comparison hypotheses. They are not
+claimed to encode a hard verifier.
+
+Use the $M$ discrepancy projectors $B_i$ at price $1/M$
+on the original edge qubits. The minimum is $1/M$ by
+diagonality, parity and attainability of a singleton. At
+neighbor $v$ retain the price but replace its own projector
+by zero. Write $\rho_y$ for the uniform output density on
+the discrepancy fiber $y$.
+
+\begin{proposition}[C972-CL3]\label{prop:critical}
+Let $t\ge2$ be an integer, $M\ge8t^2$ and
+$D=\lfloor3(2t-1)/h\rfloor$. There is a common family
+with $a=x_0=\xic=0$, $D_0=1$, $\ell=M-1$, singleton cost
+$1/M$, and, for $x_w=t^2w/M$,
+\begin{equation}\label{eq:critical}
+ t^2 U(w)\le\min\{x_w,t^2/M+1/x_w\},\qquad
+ \max_{1/2\le x_w\le1}t^2 U(w)\ge 2/9 .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For input $x$ let $y=b(x)$ and $w=|y|\ge1$. Given a rational
+polynomial $P$ of degree at most $2t-2$ with $P(0)=1$ and
+$0\le P(w)\le1$ on the odd domain, use
+\[
+ \sigma_x=P(w)\rho_y+(1-P(w))\,\frac1w
+                         \sum_{i:\,y_i=1}\rho_{e_i}.
+\]
+This is a state on the very same physical qubits.
+Each discrepancy expectation equals
+$y_i[P(w)+(1-P(w))/w]$. The apparent division cancels
+because $P(0)=1$; no density at $w=0$ is needed. Thus
+degree in $y$ is at most $2t-1$ and exact edge degree is
+at most $3(2t-1)$. At singleton $v$ the state is
+$\rho_{e_v}$ on every word of that fiber. Use this also
+at neighbor $v$; all indexed occurrences other than its
+own match injectively at equal prices and zero cost.
+The paid mean is
+\[
+                    U(w)=[1+(w-1)P(w)]/M .
+\]
+
+Set $\cos\theta=1-2w/M$, $P(w)=K_t(w)^2$, with
+\[
+ K_t(w)=\frac1{t^2}\left|\sum_{a=0}^{t-1}e^{\mathrm i a\theta}\right|^2
+ =\frac{t+2\sum_{d=1}^{t-1}(t-d)T_d(1-2w/M)}{t^2}.
+\]
+This has $K_t(0)=1$, lies in $[0,1]$ and is a rational
+polynomial of degree at most $t-1$. The geometric sum
+gives $K_t(w)\le1/x_w$ for $w>0$, proving the upper in
+\eqref{eq:critical}. Also $1-\cos(d\theta)\le
+d^2(1-\cos\theta)$ and
+$\sum_{d=1}^{t-1}(t-d)d^2=t^2(t^2-1)/12$, so
+$1-K_t(w)\le(t^2-1)w/(3M)$. At the largest odd
+$w\le M/t^2$, we have $x_w\ge1/2$, $P(w)\ge4/9$.
+Use $U(w)\ge wP(w)/M$ for the lower.
+\end{proof}
+
+Suppose $t\to\infty$, $t^2=o(M)$, with fixed expansion
+bound $h>0$. Consider a proposed comparison
+$\lambda_{\min}(H^-)\le C D^2\mathcal B/M$ with fixed
+$C>0$, using a nonempty maximum or probability mean of
+layer costs $\mathcal B$. Write $\beta=\min(1,h^2/(36C))$.
+The true minimum and $D\le6t/h$ require $t^2\mathcal B\ge
+\beta$. For all sufficiently large sizes the envelope is
+at most $\beta/2$ outside
+\[
+  \frac{\beta}{4}\le\frac{t^2w}M\le\frac4\beta,
+\]
+and at most two everywhere. Thus a maximum must include a
+weight in this interval and a probability mean must put
+mass at least $\beta/4$ there. This remains necessary for
+a choice made after seeing the family. At fixed $h$ these
+are weights of order $M/D^2$.
+
+Uniform weights on the odd integers give this interval
+mass $O(1/t^2+1/M)$. A uniform edge word gives uniform
+odd discrepancy, with pairwise independent fair bits for
+$M>2$, so the weight has mean $M/2$ and variance $M/4$.
+When the interval ends below $M/4$, its mass is at most
+$4/M$ by Chebyshev's inequality. Even a maximum over all
+weights above a fixed positive fraction of $M$ misses it
+eventually. None of these replacements works. Nor is a
+single weight in the interval proved sufficient. The
+first node of the sparse grid does have the required
+order when $m=\Theta(M)$.
+
+\recordnote{The first construction CL0--2 used the kernel
+based at $w=1$ and a positive floor, with leakage
+$t^4/(M-1)$ in the scaled estimate. CL3 replaces that
+leakage by $t^2/M$ and is the selected version. Both
+statements, proofs and independent verdicts are retained.}
+
+\section{An order-matching count in an exact access model}
+
+Fix the graph, physical lists, positive trials and public
+parameters. A deterministic procedure can choose odd
+weights using those data and exact answers to previous
+$U(w)$ queries. It must give a comparison
+\begin{equation}\label{eq:access}
+ \lambda_{\min}(H^-)\le C(D^2/M)\,\mathcal B
+\end{equation}
+where $\mathcal B$ is the maximum or a probability mean
+on a nonempty set of queried weights. It cannot inspect the
+particular negative family $\sigma_x$ by other means.
+This includes a predetermined grid.
+
+\begin{theorem}[C972-SC]\label{thm:count}
+Let $k\ge1$ be integral, $K\ge3(2k+1)$,
+$D=\lfloor K/h\rfloor$ and $CD^2/M<1$. In this model
+$k$ queries cannot suffice for all comparisons with
+$\ell=M-1$, $D_0=1$, $a=x_0=\xic=0$, even with rational
+rank-one three-qubit rows and incidence at most eight.
+When $h$ is fixed, $K\to\infty$, $D^2=o(M)$, the lower
+count is $\Omega_h(D)$ and a fixed grid of $4D$ suffices
+for an absolute $C$.
+\end{theorem}
+
+\begin{proof}
+\leadtext{Lists fixed before any queries}
+On an output $M$-cycle use one qubit per edge and a private
+flag at each vertex, $2M$ sites in all. Choose an odd target.
+Let $C_{i,0},C_{i,1}$ be the two rank-one pattern projectors
+for violation at $i$. They are complementary bit strings,
+and sum to that discrepancy projector $B'_i$. Set
+\[
+ R=M^{k+1},\quad \gamma=(1+R^2)^{-1},\quad
+ P_\pm=\gamma\begin{pmatrix}1&\pm R\\ \pm R&R^2\end{pmatrix}.
+\]
+Print all $4M$ rows $C_{i,a}\otimes P_\pm$ at price
+$1/(4M)$. A flag meets four, an edge eight. Their entries
+have $O((k+1)\log M)$ bits. At neighbor $v$ use the two
+patterns of the opposite parity only at $v$, with the same
+flags, signs and prices. On summing signs the negative
+Hamiltonian is diagonal:
+\[
+ H^-=\frac1{2M}\sum_i B'_i\otimes
+                   \operatorname{diag}(\gamma,1-\gamma)_i .
+\]
+Every cycle word has at least one discrepancy and singletons
+are possible. A singleton with active flag zero attains
+$\gamma/(2M)$, the full-space minimum. This spectral
+calculation does not merge any individual row for matching.
+
+\leadtext{One family for the entire transcript}
+Given any nonempty set $S$ of at most $k$ queried odd
+weights, put
+\[
+ p(w)=\prod_{u\in S}(1-w/u)^2,\qquad
+ \eta(w)=\frac{(w-1)p(w)}{R^2-1},\qquad
+ A(w)=\gamma[1+(w-1)p(w)] .
+\]
+On $1\le w\le M$, $(w-1)p(w)\le(M-1)M^{2k}\le R^2-1$.
+Thus $\eta$ is a probability, even though $p$ need not be.
+On the flag state $\tau_w=\operatorname{diag}(1-\eta,\eta)$
+each sign costs $\gamma+(1-2\gamma)\eta=A(w)$.
+Let $\rho'_i$ be the uniform output cycle fiber with
+singleton at $i$. Use for $y=b(x)$, $w=|y|$,
+\[
+     \sigma_x=\left(\frac1w\sum_{i:\,y_i=1}\rho'_i\right)
+                         \otimes\tau_w^{\otimes M}.
+\]
+The two cycle words in this fiber complement every edge;
+each of the two local violating patterns occurs half the
+time at the active site. Thus each individual row indexed
+by $i,a,\pm$ costs $y_i A(w)/(2w)$. The identity
+\[
+ A(w)/w=\gamma\,[p(w)+(1-p(w))/w]
+\]
+is polynomial of degree at most $2k$ by $p(0)=1$. Hence
+every row has exact representation of edge degree at most
+$3(2k+1)$, on every original edge word.
+
+At neighbor $v$ take the trial $\rho'_v$ with all flags
+zero. It has zero energy and is independent of $S$. On the
+whole input singleton fiber of $v$ the negative state equals
+it. Every row at a different vertex matches its own index
+at zero cost. All the stated comparison data follow.
+Moreover $U(w)=A(w)/(2M)$, which equals the strictly positive
+minimum at $w=1$ and every $w\in S$.
+
+\leadtext{Adaptation}
+Answer every query with $\gamma/(2M)$. Each nonempty
+prefix of length at most $k$ is realizable, so even a query
+cap promised only on admissible families must hold on this
+transcript. At termination use the single family for all
+distinct queried weights. Determinism reproduces the entire
+transcript against that fixed family. The allowed budget
+equals the true positive minimum, contradicting
+\eqref{eq:access}.
+
+For growing $K$ choose $k=\lfloor(K-3)/6\rfloor$. Then
+$k+1>(K-3)/6\ge(hD-3)/6$. Conversely take $m=L\ge M/4$
+in Theorem~\ref{thm:sparse}; eventually $32D^2\le m$.
+Since $c\le3/2$, the coefficient
+$(3/2)(49c^2+4c)M/m$ is at most $697.5$. Thus $C=698$
+suffices with the prescribed $4D$ grid.
+\end{proof}
+
+The lower instance can have extremely small energy.
+An additive allowance, arbitrary functionals of the answers,
+direct inspection of the negative family, or randomized
+success guarantees are outside this theorem. The examples
+do not show any difficulty in computing their spectra.
+
+\recordnote{The four C972 supplementary proof sets are
+in \FileRef{reviews/source/} under the stems
+\FileRef{C972_sparse_bulk}, \FileRef{C972_critical_layers},
+\FileRef{C972_critical_layers_extension} and
+\FileRef{C972_sampling_count}. Each has a separate
+precomparison derivation and matched verdict in
+\FileRef{reviews/}.}
+\endgroup

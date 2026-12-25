@@ -1,0 +1,321 @@
+% Independently reviewed copy; immutable author snapshot preserved.
+% Credit: Agents operated from Codex.
+% Exact construction frozen before controls in MONOTONE_ANALYTIC_FREEZE_02.
+\section{An exact decoder-adjoint compiler for overlapping monotone formulas}
+\label{sec:xvii-proof-monotone-exact}
+
+A one-sided repair can handle several overlapping formula readouts
+simultaneously.  More strongly, the explicit decoder has local
+adjoints on bounded-local quantum terms.  Using those adjoints
+gives exact ground-energy preservation without a consistency
+penalty or eraser attenuation.  The support bound is logarithmic
+under bounded feature membership, and the bottom features remain
+disjoint data blocks.
+
+\subsection{Source class, common flags, and full-space proof operators}
+
+Partition $k=2m$ data qubits into disjoint pairs with features
+$f_j(x)=x_{2j-1}x_{2j}$.  A family of read-once binary formulas
+uses overlapping subsets of these common features.  Each upper
+gate is AND or OR, and each root rejects output one.  Formula
+$a$ has $t_a$ leaves and maximum depth $D_a$ above the common
+bottom flags.  A flag occurs at most once in each formula.
+Write $\Delta_j$ for the number of formulas containing $j$ and
+$\Delta=\max_j\Delta_j$.
+
+The proof stores the $m$ bottom flags once and every formula's
+$t_a-1$ upper outputs, using
+\begin{equation}
+ G=m+\sum_a(t_a-1)
+ \label{eq:xvii-proof-monotone-proof-size}
+\end{equation}
+proof qubits.  Coherent evaluation gives the graph isometry
+$J|x\rangle=|x\rangle|f_{\rm joint}(x)\rangle$.
+For every physical proof word $p$, let $b$ denote its bottom
+flags and let $e$ contain every upper gate syndrome
+$e_v=p_v\oplus g_v(\text{its supplied inputs})$.
+The coordinate map $W:|p\rangle\mapsto|b,e\rangle$ is a
+permutation.  The upper flags can be recovered recursively from
+$(b,e)$, including illegal records.
+
+Define the actual proof operator
+\[
+ U_j=W^\dagger X_{b_j}W.
+\]
+It flips the common bottom flag and recomputes the affected
+ancestor paths at fixed upper syndromes.  There is a local
+description without applying the global permutation: at an AND
+gate a change propagates precisely when the off-path sibling is
+one; at an OR gate it propagates precisely when that sibling is
+zero.  Flip an ancestor conditionally on the product of those
+derivatives along its path.  The controls are off-path flags,
+so these controlled flips commute for fixed $j$ and give the
+same Hermitian involution on every proof word.
+
+Let $V_j$ project onto zero syndrome on all ancestor paths from
+$j$ through all formulas containing it.  Both $U_j$ and $V_j$
+are supported on the common flag and the union of those paths
+and their sibling roots.  In particular,
+\begin{equation}
+ |\operatorname{supp}(U_j,V_j)|
+ \le1+2\sum_{a\ni j}D_a\le1+2\Delta_jD_{\max}.
+ \label{eq:xvii-proof-monotone-path-support}
+\end{equation}
+All $U_j$ commute with one another and preserve every upper
+syndrome.  Thus all $V_j$ commute with the represented bottom
+Pauli algebra, whose generators are
+\begin{equation}
+ W^\dagger X_{b_j}W=U_j,\qquad
+ W^\dagger Z_{b_j}W=Z_j,\qquad
+ W^\dagger Y_{b_j}W=iU_jZ_j.
+ \label{eq:xvii-proof-monotone-Pauli-representation}
+\end{equation}
+Here $Z_j$ acts on the physical common bottom flag.
+
+\subsection{The one-sided decoding channel}
+
+On one data pair and its flag, let $f(x)=x_1x_2$ and define a
+channel $\mathcal C_1$ by Kraus operators
+\[
+ L_0=\sum_x|x\rangle\langle x,f(x)|,
+ \qquad
+ L_x=|r_{1-f(x)}\rangle\langle x,1-f(x)|,
+ \qquad r_0=00,\quad r_1=11.
+\]
+They satisfy $\sum_\alpha L_\alpha^\dagger L_\alpha=I$.
+The channel is a coherent inverse on the honest pair graph,
+and its adjoint sends the source AND projector to the supplied
+flag projector.  Let
+$\mathcal C_0(\rho)=\operatorname{Tr}(\rho)|00\rangle\langle00|$.
+
+The global decoder first applies $W$ to the proof and measures
+$e$.  In that sector, set $g_j(e)=1$ if all of pair $j$'s upper
+paths are valid, and $g_j(e)=0$ otherwise.  Apply the tensor
+product of the channels $\mathcal C_{g_j(e)}$ to the disjoint
+data/flag triples and discard the remaining syndrome record.
+This defines a polynomial-circuit CPTP channel $\mathcal D$.
+On the honest image $e=0$, every pair uses $\mathcal C_1$, so
+\begin{equation}
+ \mathcal D(J\rho J^\dagger)=\rho
+ \label{eq:xvii-proof-monotone-left-inverse}
+\end{equation}
+for every source state and every reference extension.
+
+\begin{lemma}[Simultaneous one-sided root repair]
+\label{lem:xvii-proof-monotone-root-domination}
+Let $F_a$ be a source formula's rejection projector and let
+$\widehat F_a$ be its physical root-one projector.  Then
+\begin{equation}
+ \mathcal D^*(F_a)\preceq\widehat F_a
+ \label{eq:xvii-proof-monotone-root-inequality}
+\end{equation}
+simultaneously for every formula.
+\end{lemma}
+
+\begin{proof}
+In a fixed syndrome sector, each source bottom feature pulls
+back to $b_j'=b_j$ on a good pair and to zero on a bad pair.
+Because the pair channels are a tensor product and the feature
+projectors belong to disjoint blocks, a Boolean truth-table
+expansion shows that the formula pulls back exactly to
+$F_a(b')$.  This statement accounts for arbitrary quantum
+coherences; it is an operator identity on the bottom-flag algebra.
+
+Compare this honest evaluation with the supplied physical flags.
+At a bottom node $b_j'\le b_j$.  At a faulty upper node, all its
+descendant pairs are bad, so its honest decoded subtree has all
+zero inputs and hence output zero, bounded by either supplied
+flag value.  At a consistent upper node, monotonicity of AND
+or OR propagates the inequalities of its children.  Induction
+to each root proves the claim in every sector, hence globally.
+\end{proof}
+
+Exact preservation of an arbitrary physical root vector is not
+required.  A nonnegative weighted average
+$R=\sum_a\lambda_aF_a$, $\sum_a\lambda_a=1$, satisfies
+$\mathcal D^*(R)\preceq\widehat R
+=\sum_a\lambda_a\widehat F_a$.
+
+\subsection{Why the quantum adjoints are actually local}
+
+\begin{lemma}[Local decoder-adjoint representation]
+\label{lem:xvii-proof-monotone-local-adjoint}
+Let $0\preceq h\preceq I$ touch $q$ source data sites and let
+$S$ be the set of its $r\le q$ touched pairs.  Then
+$\mathcal D^*(h)$ is a positive contraction supported on at most
+\begin{equation}
+ s\le3r+2\sum_{j\in S}\sum_{a\ni j}D_a
+       \le3r+2r\Delta D_{\max}
+ \label{eq:xvii-proof-monotone-adjoint-support}
+\end{equation}
+physical sites.  It has an explicit construction from the local
+matrices of the pair channels and the path operators
+\eqref{eq:xvii-proof-monotone-Pauli-representation}.
+\end{lemma}
+
+\begin{proof}
+Include the unused partner of each touched data qubit, giving
+at most $2r$ data sites.  For $g\in\{0,1\}^r$, put
+\[
+ M_g=\left(\bigotimes_{j\in S}\mathcal C_{g_j}\right)^*(h),
+ \qquad
+ P_g=\prod_{j\in S}V_j^{g_j}(I-V_j)^{1-g_j}.
+\]
+The operator $M_g$ is a positive contraction on those $2r$
+data sites and $r$ bottom flags.  Channels outside $S$ send
+identity to identity in the adjoint, even for correlated input
+states.  Hence the globally measured decoder has the exact
+full-space adjoint
+\begin{equation}
+ \mathcal D^*(h)
+ =\sum_g P_g\,W^\dagger(M_g\otimes I_{\rm other})W.
+ \label{eq:xvii-proof-monotone-adjoint-formula}
+\end{equation}
+To justify the regrouping, before conjugation the decoder
+adjoint is block diagonal in every syndrome $e$, with block
+$M_{g_S(e)}\otimes I_{\rm other}$.  Blocks having the same
+local good/bad pattern can be summed.  Their syndrome
+projector is precisely $P_g$ after conjugation.  No other
+measured syndrome bit remains in the local channel matrix.
+
+Expand $M_g$ in Paulis on its $3r$ local input sites.  Data
+Paulis are unchanged by $W$.  Every bottom-flag Pauli has the
+explicit representation \eqref{eq:xvii-proof-monotone-Pauli-representation}.
+Its support, and that of $P_g$, lies in the same union of paths
+and sibling roots.  Including the $2r$ data sites gives
+\eqref{eq:xvii-proof-monotone-adjoint-support}.
+All $P_g$ commute with these represented matrices and form
+orthogonal sectors summing to identity.  Positivity and the
+upper bound by identity therefore hold on the full physical
+space, including illegal records.
+\end{proof}
+
+The unused partner qubits in this proof matter: a pair-channel
+adjoint can depend on both data qubits even when the original
+term touches one.  The global syndrome measurement also matters:
+locality follows from the exact regrouping
+\eqref{eq:xvii-proof-monotone-adjoint-formula}, rather than from
+assuming that a measured syndrome is a local object.
+
+For fixed $q$, the channel matrices and Pauli expansions have
+constant size before the proof-path substitution.  Dense
+local-term materialization is polynomial in the input size when
+$s=O(\log N)$, in particular for bounded $q$, bounded membership
+$\Delta$, and logarithmic formula depth.  With growing membership
+or source support, the displayed support and circuit description
+remain explicit, but polynomial dense output size is not inferred.
+
+\subsection{Exact ground-energy preservation}
+
+\begin{theorem}[Exact one-sided formula compiler]
+\label{thm:xvii-proof-monotone-exact-energy}
+Under the stated shared-feature and monotone-root hypotheses,
+let
+\[
+ H_Q=\sum_b w_bh_b,\quad w_b\ge0,\qquad
+ 0\preceq h_b\preceq I,\quad \sum_bw_b=1,
+ \qquad H=\frac{H_Q+R}{2}.
+\]
+The quantum terms may be arbitrary complex bounded-local
+operators.  Define the actual target terms
+$\widetilde h_b=\mathcal D^*(h_b)$ by
+\eqref{eq:xvii-proof-monotone-adjoint-formula}, and set
+\begin{equation}
+ T=\frac12\left(\sum_bw_b\widetilde h_b+\widehat R\right).
+ \label{eq:xvii-proof-monotone-exact-target}
+\end{equation}
+Then
+\begin{equation}
+ T\succeq\mathcal D^*(H),\qquad
+ J^\dagger TJ=H,\qquad E_0(T)=E_0(H).
+ \label{eq:xvii-proof-monotone-exact-comparison}
+\end{equation}
+The target has $k+G$ qubits and locality bounded by
+\eqref{eq:xvii-proof-monotone-adjoint-support}, together with
+one-local root terms.  Its terms remain positive contractions
+with the specified source weights.  No consistency parent is used.
+\end{theorem}
+
+\begin{proof}
+Lemma~\ref{lem:xvii-proof-monotone-root-domination} gives
+$T-\mathcal D^*(H)=(\widehat R-\mathcal D^*(R))/2\succeq0$.
+The left-inverse identity and the honest root computation give
+$J^\dagger TJ=H$.  If $\lambda=E_0(H)$, unitality of the
+adjoint gives $\mathcal D^*(H)\succeq\lambda I$, hence
+$E_0(T)\ge\lambda$.  Encoding a source ground state gives
+the opposite inequality.
+\end{proof}
+
+For uniform quantum and root lists of lengths $M,N$, respectively,
+an exact uniform target list has $2MN$ terms: repeat every
+compiled quantum term $N$ times and every root term $M$ times.
+The proof incidence can be large.  A root flag can occur in the
+compiled adjoint of every quantum term touching a leaf of its
+formula.  Bounded formula membership therefore does not establish
+bounded physical degree.
+
+The exact compiled readout may contain several data/proof operator
+products.  Its exact honest compression falls outside the earlier
+single-product eraser hypothesis.  The construction also permits
+invalid physical proof records: they are decoded by the explicit
+channel, and the operator inequality controls their energy.
+
+\subsection{Scope, a counted prototype, and controls}
+
+The conclusion is exact preservation, not amplification.  It
+requires disjoint bottom-feature blocks and a common zero
+acceptance polarity for the monotone formula rejections.
+It does not localize an arbitrary wide complementary quantum
+term with a bounded value of $r$.  No constant-locality,
+bounded-degree QPCP reset or compatible amplified hard-source
+interface is established.
+
+The polarity condition has an explicit failure for this decoder.
+For an OR root with all bottom flags zero and a faulty physical
+root equal to one, reset-to-zero makes the decoded root zero.
+An accept-one source test then rejects with value one while the
+physical accept-one readout is zero.  This diagnoses the stated
+channel inequality; it does not exclude a different decoder.
+
+For comparison, retaining the previous additive-$X$ readout and
+a uniform parent with all $G$ gate checks gives a separate
+constant-loss prototype.  Each common bottom gate is counted
+once.  With $\eta=\min(1,k/G)$, its local pair estimates give
+\[
+ \frac K2+\frac{B_X'}4+\frac{\widehat R}4
+ \succeq\frac\eta{12}\mathcal D^*\!\left(\frac{H_X+R}{2}\right).
+\]
+Here $G\le m(1+\Delta)$, and the support is at most
+$\max\{3,2+2\Delta D_{\max}\}$.
+Its source Hamiltonian $(H_X+R)/2$ is stoquastic in the displayed basis.
+The exact theorem imposes no such matrix-sign restriction on
+$H_Q$; its remaining structural assumptions are still substantial.
+
+\paragraph{Controls.}
+The exact proposal was frozen before numerical execution.
+Two independent constructions are compared: the global
+syndrome-measurement channel adjoint, and the physical Pauli
+formula using locally controlled ancestor flips.  With complex
+one-pair and two-pair terms on overlapping nonlaminar scopes,
+the largest discrepancy is below $2.7\times10^{-15}$.
+Every compiled term commutes with $X$ and $Z$ on every site
+outside its charged support, including remote proof sites
+carrying invalid syndromes.  Full physical dimension reaches
+2048 for these checks.
+
+A positive-gap source and its complete target have ground
+energies $0.04393398282201816$ and $0.043933982822017756$.
+A coherent YES control uses $(|00\rangle+i|11\rangle)/\sqrt2$
+on one pair, a second pair in $00$, the AND of their two flags,
+and the complement of the complex Bell projector as $H_Q$.
+Its encoded energy is below $4\times10^{-17}$ and its proof
+reduced purity is $1/2$.  The additive prototype passes all
+16 syndrome sectors of an overlapping four-formula example
+with $G=7,k=6$, giving coefficient $1/14$.
+
+As a negative control, omitting the invalid-sector protection
+from a product-form readout, while retaining no upper parent,
+allows a source with minimum $1/4$ to have an explicit false
+zero.  The exact decoder-adjoint readout assigns that trial
+energy $1/2$.  This verifies why specifying the entire physical
+operator, including invalid proof records, is necessary.

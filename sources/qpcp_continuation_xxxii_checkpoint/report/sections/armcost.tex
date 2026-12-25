@@ -1,0 +1,76 @@
+\section{The literal resource bill}\label{sec:armcost}
+\record{C369. All resources below are for the same native list. The auxiliary scalar graph in \eqref{eq:sparseform} does not supply any physical terms.}
+
+Write $\ell=1$ at the root switch and $ds$ otherwise, $R=r+1$, $\epsilon_i=\one_{i=m-1}$ and $l_i=d$ except $l_{m-1}=2$. Each level-$i$ switch has
+\[
+ H_i=2\ell r\sum_{k=1}^s [1+2(k-1)]=2\ell r s^2
+\]
+exchange systems. In addition to $tw$ root data qubits, the number of binary sites per switch before the two common qubits is given below.
+
+\begin{center}
+\begin{tabular}{@{}l l@{}}
+\toprule
+Registers & Sites per switch\\
+\midrule
+Output data and reserves & $2D_i r s$\\
+Input and terminal roles & $(d+1)\ell+3\epsilon_i r s$\\
+Assignments & $\ell r s$\\
+Live, total wait, separate wait and size counters & $(2+R)\ell+rs$\\
+Orientation bits & $\ell+\epsilon_i r s$\\
+Idle bits and eligible counts & $r+rs$\\
+Marker and bank systems & $(D_i+4)H_i$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Sum these counts with multiplicities $N_i$. An output already supplies its next input data. The final conversion adds one common realification qubit and one calibration qubit.
+
+\subsection{Expanding the format checks}
+
+For sums of $a'$ and $b'$ Boolean indicators on the two sides of an equality, expand the square of their difference. A constant one counts as one indicator. Each single indicator has coefficient one, each pair on the same side coefficient two, and each cross pair uses twice the complement of the product. The result above scalar $2a'b'$ is the desired square. Thus each triple $(a',b',\text{multiplicity})$ contributes price $u(a'+b')^2$, shift $2ua'b'$ and $(a'+b')(a'+b'+1)/2$ printed terms per copy. This counts repetitions and even constant outcomes. Use the following multiset per switch, in order of the equations.
+\begin{align*}
+ &(d+1,1,\ell),\quad(3,1,\epsilon_i rs),\quad(s,1,\ell r),\quad(\ell,l_i,rs),\\
+ &(\ell,d\ell,1),\quad(\ell,R\ell,1),\quad(\ell,\ell,R),\quad(s,\ell,r),\\
+ &(l_i,1,rs),\quad(s,2\ell s,r),\quad(1+18\ell s^2,1,r).
+\end{align*}
+The last line is the prefix condition, \eqref{eq:nu}, and the idle equation. Add
+\[
+       \one_{i=0}\ell+(2+R)(\ell-1)+2r(s-1)+9H_i
+\]
+single price-$u$ terms, with no scalar. This includes the new unary registers and all nonoff implications.
+
+\subsection{Remaining terms}
+
+For each system in every arm use $(W_{D_i},B_{D_i},N_{D_i})$ from \eqref{eq:spincost} multiplied in its first two coordinates by \eqref{eq:taper-price}. For each retained selector of a reservation, flip, gate, idle or meeting comparison add the stated single price and one occurrence, with no shift. Use the Cartesian enumeration in Section~\ref{sec:arms}, so even a formally consistent selector unreachable in the legal global graph is counted. This is a finite summation algorithm for the exact price, count and scalar, without a reachability oracle.
+
+Add one output term and one per actual initialization bit per root at $\tau$. Add the early terms with their own prices. Their total count is
+\[
+ r\sum_{i<a} N_i+N_a(1+\max(0,ds-T)).
+\]
+Denote by $W,Z$ the sums of the literal prices and included scalars. Each grouped scalar is between zero and its price.
+
+The exact table constant in an arm can be computed by
+\[
+ p_j=2^{-D}\binom D{D/2}
+      \frac{\left([z^j](1+z^2)^{D/2}\right)^2}{\binom D j},
+ \qquad
+ \kappa_D=3+4\sum_{j=1}^D p_j/j .
+\]
+Indeed $p_j$ is the squared coefficient of the central symmetric $Y$ vector on the normalized weight-$j$ symmetric word. Expand the balanced product of $1+iz$ and $1-iz$ and symmetrize. The middle and two $y$ templates have unit norm, and the four inverse images in Section~\ref{sec:exchange} contribute by the $\sqrt j$ singular values and reflection $j\leftrightarrow D-j$.
+
+\subsection{Why the large number of alternatives is affordable}
+
+Put $B=2^{100}(d+1)^{30}$. Count flips at the producing switch, including a root's own flip there. At each switch the number of systems and narrow selectors with ordinal bound $b\le l$ is at most $B(l+1)^{20}$ for $l\ge1$. In a reservation there are the owner, the resident owner, $j,k$ and the further occupied slot, plus two earlier wait counts, $\nu_B$ and the three child pre-counts. In a flip there are the port, the preceding owner, the outgoing slot, two call sizes and two eligible counts. For an arm use only the owner, $j,k$ and possibly the eligible count. Group choices are at most $d$ per input. The remaining fixed role, side, orientation, call and stage choices fit the stated constant. A gate uses just its terminal with the gate fixed by position. This overcounts globally impossible contexts.
+
+Removing $\beta_i$, the tapered multipliers cost at most $B\sum_{l\ge1}(l+1)^{-44}\le B$. Thus a switch costs at most $48 B\beta_i D_i^2$ for exchanges and nongate movements. A final switch adds at most $B\beta_m$ for gates. The format counts give at most $A(s+1)^{10}u$ per switch. The monotonicity of $\Theta_i$ and the running maximum give the stated ratio bound on $\beta_i$. Since $D_i\le4\delta_i\theta_i$ decreases with $i$,
+\begin{align*}
+ \sum_{i<m} N_i\beta_i D_i^2
+ &\le\sum_{j<m} b_j\sum_{i\ge j}^{m-1} N_i D_i^2
+ \le2\sum_{j<m}N_j b_j D_j^2\\
+ &\le32t\sum_{j<m}\theta_j^2/\Theta_j\le32 C t h .
+\end{align*}
+The last inequality and the bound $t$ for the early terms are established below independently of the physical lift. The gates cost at most the same estimate with the fixed factor $Bdr$. Since $u=(d/r^2)^m/(dh)$ and $s\le m$ on this branch, all format coefficients together cost at most $t$. Root tests cost at most $2t$. In total,
+\begin{equation}
+                      0\le Z\le W\le C^{100} t h .                   \label{eq:armcost}
+\end{equation}
+
+A flip or reservation reads fewer than twenty unary values or changes of at most three bits, at most two four-bit markers and fewer than sixty other bits. The products in the square expansions use at most two indicators, each on at most four bits. The spin systems and terminal data gates are of fixed width. The bound 2048 includes the rail and permits all controls. There is no atomic word operation.

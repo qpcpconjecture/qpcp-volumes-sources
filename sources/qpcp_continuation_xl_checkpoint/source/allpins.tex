@@ -1,0 +1,605 @@
+\chapterx{Arbitrary initialization}{Two sweeps with any number of initialized qubits}
+\label{sec:allpins}
+\begingroup
+\clubpenalty=5000 \widowpenalty=5000 \displaywidowpenalty=5000
+\tagline{C929 \quad Four real directions per block at the first visit}
+
+At the turn between the sweeps, a private position initialized
+at zero may have become entangled with the rest of the computer.
+The calculation with $s$ pins in C928 keeps the images of all
+$s$ initialization projectors. There is a different way to use
+the same promise. Return to the input of each block in the
+\emph{first} sweep. The bus can leave that block with just two
+real coordinates in the mode description. The final observation
+after the \emph{second} sweep requires just two more real
+directions in the block. All four can be pulled back to an input
+where the zero positions are still known.
+
+One must still account for signs. A large set of modes can be
+orthogonal to all four directions and still change a transverse
+observable of the bus. Its parity can matter even when the
+second sweep reverses every contact. We shall retain this parity
+on an unrestricted witness qubit whenever both of its values
+are possible.
+
+\begin{theorem}[C929]
+Take a private group of $k\ge1$ qubits, a single exterior bus
+qubit $B$ and two visits as in C928. The first visits the
+private positions in list order. Partition that list into $a$
+nonempty contiguous blocks. The second visits the blocks in
+any permutation, traversing each in its original order or the
+reverse independently. Every contact must satisfy the two-mode
+test of C927 in the indicated moving order. The $s$ private
+zero inputs may be placed arbitrarily, $0\le s\le k$. All
+other private inputs are unrestricted witnesses.
+
+There is an exact substitution using at most
+\[
+            10a\ \text{private qubits},\qquad
+            10000a\ \text{one- or two-qubit gates}
+\]
+across the two visits. Fixed channels on the private witness
+inputs in both directions preserve the reduced exterior process
+after each completed visit, including with arbitrary references.
+Exterior operations between visits may act on $B$ without any
+parity condition. The result holds simultaneously for disjoint
+private groups with disjoint visit intervals, allowing shared
+buses and an arbitrary exterior computation. The initialized
+optimum is preserved.
+
+With the original algebraic catalogue, public syntactic choices
+and charged input of length $N$, the selection and generation
+are deterministic polynomial bit computations. The exact
+intermediate gates admit uniform evaluation at any polynomial
+bit precision. Use the two original count guards and the
+unchanged word as fallback.
+\end{theorem}
+
+\subsection{The information coming back from the second visit}
+
+Use $S$ for ordinary swap. The actual contact $M$ acts in
+fixed bus-and-name order. The increasing walk uses $SM$
+between its moving tensor orders and the decreasing walk uses
+$MS$. Each of these matrices in its own test must commute
+with $ZZ$ and act by a real special orthogonal matrix on the
+span of $XI,YI,ZX,ZY$. A constant-size exact implementation
+may be checked as a whole under the same rule. All gate and
+address costs of the original word remain charged.
+
+For a qubit order use the Majorana generators
+\[
+ c_{j,X}=\left(\prod_{i<j} Z_i\right)X_j,\qquad
+ c_{j,Y}=\left(\prod_{i<j} Z_i\right)Y_j,\qquad
+ c(x)=\sum_{j,b}x_{j,b}c_{j,b}
+\]
+for real vectors $x$. Each contact preserves the parity of the
+two crossed sites, so generators farther along the order retain
+their full preceding string. The contact test therefore gives
+the orthogonal action on the full ordered set of generators.
+Use the corresponding forward action on coefficients for
+conjugation by a visit, and its transpose for pulling an
+observable back.
+
+At the end of the first visit the order is the private list
+followed by $B$. At the beginning of the second use the reverse
+of its chronological list followed by $B$, since this time $B$
+walks to the left. These are two descriptions of one physical
+state. Between them no assumption about an orthogonal action
+of qubit permutations is permissible. In particular, for a
+second traversal in the very same chronological order as the
+first, the two descriptions of a block at the turn have
+\emph{opposite} orders.
+
+\capproof{Putting the block parities back into the operators}\nopagebreak[4]
+Let $E$ be the second visit alone. Since the bus exits at the
+left, pull back its bare $X_B,Y_B$ through $E$ to get an
+orthonormal pair of real coefficient vectors in the second
+turn order. Denote the two operators by $R_1,R_2$.
+For block $h$ let $P_h$ be its product of $Z$'s and $c_h$ its
+internal generators in first order, without any earlier block
+strings. Write $j\prec_2 h$ for earlier blocks in the second
+turn order. There are real coefficients $b_{rX},b_{rY}$ and
+real vectors $f_{hr}$ such that
+\[
+\begin{aligned}
+ R_r&=\left(\prod_hP_h\right)(b_{rX}X_B+b_{rY}Y_B)
+       +\sum_h\left(\prod_{j\prec_2 h}P_j\right)D_{hr},
+             \qquad r=1,2,\\
+ D_{hr}&=\begin{cases}
+      c_h(f_{hr})&\text{if the two internal turn orders agree},\\
+      iP_h c_h(f_{hr})&\text{if the two internal turn orders differ}.
+          \end{cases}
+\end{aligned}
+\]
+For the second case the generators at the same physical name,
+now indexed in the opposite order, satisfy
+\[
+ c'_{j,X}=iP_h c_{j,Y},\qquad
+ c'_{j,Y}=-iP_h c_{j,X}
+\]
+inside the block. Indeed $ZY=-iX$, $ZX=iY$, and multiplication
+by $P_h$ removes the left string and leaves a right string.
+Thus the reversed pair of coefficients $(x,y)$ enters $f_{hr}$
+as $(-y,x)$ at the indicated name. This is a real isometry.
+In the operator formula keep $iP_h$ on the left. Commuting it
+to the other side of its own generator would change a sign.
+
+The remaining bus observable at the exit is $-iR_1R_2$ after
+pullback. Arbitrary exterior changes can insert bare bus matrices
+at the turn, even between other factors when a probability is
+computed on a superposition. We shall match the entire algebra
+of the displayed operators and the bare bus matrices. The
+number of real directions $f_{h1},f_{h2}$ coming from each
+block is independent of the number of other blocks preceding
+it in either order.
+
+\subsection{Choosing the private input modes}
+
+Fix one block of $p$ positions. Drop $h$ for this local calculation.
+Its first passage has a real orthogonal matrix $O$ of determinant
+one from the coordinates of $(B,\text{block})$ to those of
+$(\text{block},B)$. This is the forward conjugation matrix.
+Full preceding strings on both sides of the passage are
+unchanged and may be suppressed locally. Write $\pi_B$ and
+$\pi_D$ for projection to the two outgoing bus coordinates
+and to the $2p$ private output coordinates respectively.
+
+For an input vector $x$ on just the private coordinates define
+the real map
+\[
+  A x=\left(
+     \pi_B O(0,x),\
+     \langle f_1,\pi_D O(0,x)\rangle,\
+     \langle f_2,\pi_D O(0,x)\rangle
+       \right)\in\Reals^4 .
+\]
+The first two entries describe what the bus can carry to the
+next block. The other two describe the internal directions that
+will occur in the two $R_r$'s. For example, even a block whose
+two $f_r$ vanish can transmit information to the next block.
+Keeping only the last two entries of $A$ would miss that effect.
+
+\capproof{Separating witnesses and initialized positions}\nopagebreak[4]
+Identify an $X,Y$ pair of coefficients with $x_X+i x_Y$ and
+write $J$ for multiplication by $i$ in these coordinates.
+Use the witness and initialized coordinate spaces separately.
+In each of them take the inactive space to consist of the $x$
+satisfying
+\[
+                       Ax=0,\qquad AJx=0 .
+\]
+This is a complex subspace of codimension at most four in
+that sector. Indeed for one row of $A$ the two real equations
+give the real and imaginary parts of one complex orthogonality
+condition. Its complex orthogonal complement is the span of
+the projected row vectors regarded as complex columns. Choose
+that complement as active. If both active spaces vanish,
+retain one coordinate in any nonempty sector as active.
+With $u$ the number of active private modes in this block,
+\[
+                          1\le u\le\min(8,p).
+\]
+Complete the bases separately in the two sectors and put active
+modes first within the block.
+
+This input change is a unitary correspondence of the private
+spaces. To recall the reason, the operators
+$(c_{j,X}+i c_{j,Y})/2$ annihilate the common vacuum.
+A complex orthonormal change of these operators preserves their
+anticommutators. Ordered products of the transformed creation
+operators on that vacuum form an orthonormal basis by those
+relations. Their particle counts, and hence parity, agree
+with the new occupation labels. The common kernel of the
+initially required annihilators is exactly the subspace with
+all the new initialized modes at zero, since their complex span
+was changed only within their own sector. Arbitrary witness
+states, including superpositions of different occupations, are
+therefore allowed in both directions. This argument treats
+interleaved input types and includes the signs of reordering
+occupied modes. The bus generators at the input are unchanged.
+The comparison acts on the private input independently of the
+entering bus.
+
+
+\subsection{The first passage on the reduced modes}
+
+The image under $O$ of the inactive input directions is entirely
+private. It is orthogonal to both $f_1,f_2$ by the definition
+of $A$. Take those images, in corresponding input order, as
+the last $2(p-u)$ real basis vectors of the private block at
+the turn. Take an orthonormal complement in that private space
+as the first $2u$ vectors. There is at least one such vector
+whose sign we can adjust. Choose the private output basis to
+have determinant one. This need only be a real change of basis.
+As in C927, a product of plane rotations of the generators
+implements it by a parity-preserving unitary on this private
+block. It therefore preserves all outside strings containing
+the entire block and acts trivially on the bare bus.
+
+\capproof{The small orthogonal matrix}\nopagebreak[4]
+Let $U$ have as columns the active private input axes and $V$
+the first $2u$ output axes just chosen, each in its original
+private coordinates. Write $U_\perp$ for the other input axes.
+Then the remaining output axes are the columns of
+$V_\perp=\pi_D O(0,U_\perp)$, where the notation acts on each
+column. The required active matrix is
+\[
+       O_{\rm act}
+       =
+       \begin{pmatrix} V^{\mathsf T}&0\\0&\Id_2\end{pmatrix}
+       O
+       \begin{pmatrix} \Id_2&0\\0&U\end{pmatrix}.
+\]
+In this formula the input order is bus then active and the
+output order is active then bus. The image of the bus and active
+inputs is the entire orthogonal complement of $(V_\perp,0)$
+because $O$ is orthogonal. In particular it contains the full
+outgoing bus. This proves that $O_{\rm act}$ is orthogonal
+and that the bus axes are those needed by the next block.
+
+To check the determinant, first include all inactive coordinates.
+In the new bases the matrix sends these identically from
+$(B,\text{active},\text{inactive})$ to
+$(\text{active},\text{inactive},B)$.
+Removing their identity carries the bus across an even number of
+real coordinates, with positive permutation sign. The full input
+basis has real determinant one by complex unitarity. Consequently
+the sign of the determinant of $O_{\rm act}$ before adjustment
+is exactly the orientation sign of the private output basis.
+One may choose the required sign by computing just this small
+determinant. This verifies existence and gives a procedure that
+never needs to generate $U_\perp$ or $V_\perp$.
+
+\capproof{What the circuit retains}\nopagebreak[4]
+Keep the $u$ active qubits with their input types. If any inactive
+witness exists in this block, add one unrestricted witness qubit
+after the active ones to represent the total inactive witness
+parity. If all inactive positions are initialized, omit that qubit.
+Denote its presence by $\epsilon_h\in\{0,1\}$. The shortened
+block has $u+\epsilon_h\le9$ private positions.
+
+Use $O_{\rm act}$ and an identity on the two axes of the
+parity qubit when present, with the bus entering first and
+leaving last. Implement this complete special orthogonal
+transformation between the two moving orders. In particular
+the identity here transfers two \emph{Majorana coordinates}.
+An ordinary exchange of qubits with the outgoing bus can have
+a different action on the strings. Both the rotation gates
+and the physical tensor order changes are included in the
+gate count below.
+
+At the turn the projected internal directions are now
+$V^{\mathsf T} f_1,V^{\mathsf T} f_2$, with two zeros appended
+when there is a parity bit. This projection preserves the
+Gram matrix of the pair even if it has rank zero or one.
+Restore the second turn order by the inverse of the signed
+reindexing in each reversed block, this time on the actual
+shortened positions. Arrange the blocks in the second turn
+order and retain the original bus components $b_{rX},b_{rY}$.
+Summing the block Gram matrices and the bus contribution shows
+that the resulting two global rows are orthonormal. Implement
+them as the backward images of the two exit bus generators by
+the two-row construction of C927. Other private outputs of
+the second sweep are unrestricted.
+
+\subsection{The comparison with entangled witnesses}
+
+It remains to justify replacement of a large quantum register by
+its parity in the first passage. In general the state at the turn
+need not factor across the chosen active and inactive modes.
+Instead we compare expectations of whole operator products.
+
+At each junction of the first sweep use the input basis in
+blocks yet to be visited and the output basis in the others.
+Write $P_h^{\rm inact}$ for the parity of the inactive part of
+block $h$. Its initialized modes are still at zero at the
+junctions. Before their block is visited this is the input
+condition. During the step through that block both real axes
+of each inactive mode are sent to their corresponding axes,
+so $Z=-i c_Xc_Y$ is transported exactly. This statement is
+about the initialized verifier before its conversion to
+a Hamiltonian.
+
+At a junction take the algebra generated by the bus and active
+Majoranas in the full moving order and the operators
+$P_h^{\rm inact}$. Restrict to the fixed inactive zero factors.
+In this order the bus is between whole blocks, and the active
+positions of a block precede all its inactive ones. Thus the
+inactive factors in any string ending at the bus or an active
+mode are products of complete inactive parities. Conversely,
+by multiplying by those parities and the preceding active
+$Z$'s we obtain every bare active or bus $X,Y$. Thus the
+algebra is precisely the full matrix algebra on the active
+qubits and $B$, together with the commuting parity algebra on
+the inactive witness groups. A block with no inactive witness
+has constant inactive parity $+1$.
+
+Identify each surviving inactive parity with $Z$ of its new
+witness qubit. The two input channels realizing this
+identification are explicit.
+\begin{itemize}
+ \item In the forward direction use the private input basis
+       change, measure the joint parity of the inactive witnesses
+       in each block, keep the outcome on its indicated qubit
+       and trace out those inactive witnesses.
+ \item In reverse dephase each such qubit and choose an inactive
+       witness string of the specified parity. Both parities
+       occur whenever the qubit was introduced. Supply the
+       original inactive vacuum and undo the private basis
+       change.
+\end{itemize}
+On the legal input spaces all required zero factors are
+prescribed, so this defines channels on the unrestricted
+witness spaces alone. They preserve every joint expectation
+on the indicated algebra with arbitrary reference coefficients.
+Indeed operators on a discarded part enter only through its
+two parity projections. Their expectations against all active
+operators are exactly the two unnormalized conditional active
+states retained by the corresponding channel. Measuring the
+parity of the \emph{whole} block could instead remove coherences
+of the active modes.
+
+In the first sweep each pair of corresponding block operations
+acts by the same $O_{\rm act}$ on the bus and active generators
+and identically on the corresponding inactive parity. Generators
+in later blocks have identical earlier products since the
+traversed interval preserves total parity. Earlier blocks have
+no strings reaching the current one. Conjugation therefore
+intertwines the product algebras at successive junctions.
+Induction transports all the required expectation identities
+to the turn.
+
+There $P_h$ is the product of its active parity and
+$P_h^{\rm inact}$. To obtain an internal first-order generator
+from a full generator multiply by the earlier whole-block
+parities of the first order. To use it in $R_r$, multiply by
+the required prefixes of the second order, also including
+$iP_h$ on the left for an internally reversed block.
+Every factor is in the matched algebra. Thus both $R_r$ and
+their products with arbitrary bare bus matrices correspond
+exactly, for any number of inversions of the blocks.
+
+For an exterior operation between visits expand on the four
+matrix units of $B$, keeping its other coefficients as
+operators on the exterior. A final observation pulled to the
+turn involves only these matrices and the two $R_r$ and their
+products. This proves equality of the reduced exterior
+processes after both completed visits, with environments
+retained if desired. Substitute disjoint groups one at a time,
+treating the others as exterior systems. The input channels
+of different groups act on disjoint private witnesses and
+require no access to the initial bus. Each direction applies
+to every input witness, so the optimized acceptance is equal.
+
+
+\subsection{Synthesis costs when the number of blocks grows}
+
+Each first passage on the shortened block has at most $20$
+real coordinates including the bus. Eliminate columns from
+the bottom by adjacent plane rotations, choosing positive
+diagonal entries whenever a nonzero pivot is available.
+At most $190$ rotations suffice for elimination. Allow $20$
+additional adjacent half-turns for paired signs and $20$
+physical exchanges per block for changes of tensor order.
+By the Majorana formulas an adjacent plane rotation is
+implemented by the exponential of a signed half-angle times
+$c_i c_{i+1}$. Its earlier strings cancel, leaving a gate
+on at most two qubits. The second visit uses fewer than
+$8(9a+1)$ rotations and at most $2(9a+1)$ transpositions.
+An arbitrary permutation of named tensor positions can be
+implemented by fewer transpositions than the number of
+positions. This count does not require geometrically local
+gates. Thus even the sum of these allowances is within
+$10000a$ gates and the total private count is at most $9a$.
+There are no parity-computation work bits.
+
+\capproof{Explicit arithmetic for one block}\nopagebreak[4]
+Let $K$ be a fixed effective real number field containing
+the real and imaginary parts needed for the catalogue,
+its conjugations and the contact test. The original products
+for $O$ and $R_1,R_2$ have coefficients in $K$ with polynomial
+bit length. For example clear the fixed denominators of local
+entries before each multiplication. The growth in numerator
+size is at most exponential in a polynomial in $N$, by the
+product length and intermediate dimensions.
+
+For each input type select independent columns in the complex
+span of the four functionals. Project a selected column off
+its predecessors using the inverse Gram matrix of those
+\emph{original} independent columns. Normalize the residual
+only after this projection. Each real column of $U$ then has
+coefficients in $K$ divided by one common positive square root
+over $K$. In the zero-rank case one can use a standard column.
+The squared denominators in $UU^{\mathsf T}$ put this projector
+back in $K$. In particular the active private projector at
+the turn is
+\[
+ VV^{\mathsf T}
+   =\pi_D O
+       \begin{pmatrix}\Id_2&0\\0&UU^{\mathsf T}\end{pmatrix}
+           O^{\mathsf T}\pi_D^{\mathsf T}.
+\]
+The full image contains both outgoing bus axes. Thus the
+displayed compression is a projector of rank exactly $2u$.
+Select independent columns of this projector and normalize
+their successive orthogonal residuals against original
+columns as before. Each column of $V$ has a common positive
+square-root denominator. All Gram choices and rank decisions
+so far use $K$ or its fixed complexification.
+
+The sign of the small determinant, all entries of
+$O_{\rm act}$ and the elementary rotations for this first
+block use a bounded number of radicals. In each inner product
+the denominators are constant down the relevant columns.
+All basis computations have polynomial bit length by determinant
+bounds after clearing denominators. For the bounded number of
+subsequent roots and field operations, signs can be determined
+recursively by comparing squares with the signs retained.
+The degree and the number of such operations per gate are
+bounded independently of $k,a,s$.
+
+\capproof{A single second visit across all the blocks}\nopagebreak[4]
+The second circuit has a growing number of modes. Its two
+rows are computed directly from the original $f_{hr}$ and
+columns of $V$, without multiplying synthesized gate entries.
+In particular, in each real coordinate $i$ the pair of row
+entries has the form
+\[
+             x_i=X_i/\sqrt{d_i},\qquad y_i=Y_i/\sqrt{d_i},
+        \qquad X_i,Y_i,d_i\in K,\quad d_i>0.
+\]
+Changing a sign or the internal order carries the same
+denominator in both rows. Thus $x_i^2,y_i^2,x_i y_i$ belong
+to $K$.
+
+For clarity, when eliminating the first row from the end,
+suppose the suffix to the right already has squared norm
+$F=\sum x_j^2>0$ and dot product $D=\sum x_j y_j$.
+Its surviving entries are $\sqrt F,D/\sqrt F$.
+After adjoining coordinate $i$ the new squared norm and dot
+product are $F+x_i^2,D+x_i y_i$. The second-row entry left
+behind at this operation is, up to a sign,
+\[
+             \frac{x_iD-F y_i}{\sqrt{F(F+x_i^2)}} .
+\]
+Its square belongs to $K$ by the common denominator.
+On a zero suffix use identities until a nonzero pivot is
+encountered, keeping the original second-row component and
+its possible sign change there. The second row can now be
+eliminated with cumulative squares still in $K$. Reversing
+the sweep reverses the roles of prefixes and suffixes in
+this calculation. Elementary rotation entries use half-angle
+square roots with the sign determined by the original sine,
+including a separate exact half-turn for cosine $-1$.
+
+Each requested gate therefore has bounded algebraic degree
+over polynomial-bit data. For a nonzero scalar the norm
+after clearing denominators is nonzero, while all conjugates
+are bounded by $2^{\poly(N)}$. This gives a lower separation
+$2^{-\poly(N)}$ for each required nonzero divisor or root
+argument. Polynomial guard bits suffice at every requested
+polynomial output precision. No common field generated by
+all the radical entries of the different blocks is needed.
+This finishes the construction and proof of C929.
+
+\subsection{Which physical prices result?}
+
+Use the original charged addresses, test polynomially supplied
+layouts deterministically and use a fixed tie rule. Select
+a group only when the original pruned private count covers
+$10a$ and its original gate count covers $10000a$. Keep all
+outside gates, every actual retained or introduced position
+and the measured name, deleting unused positions. Use the
+actual shortened gate count $G'$ and width $w'$. They do
+not exceed their respective original pruned counts and
+$w'\le3G'+1$. The comparison changes the verifier before
+amplification. It supplies no smaller price for a physical
+operation on the literal unreplaced word.
+
+Use the genuinely mixing C927 example with odd-sector cosine
+$3/5$ and sine $\pm4/5$, including its order-specific physical
+swap. Allow any subset of the $k$ private positions to be
+initialized. One block permits two wholly forward traversals.
+Partitioning into many blocks permits an arbitrary block
+permutation with alternating internal orientations. At least
+the first half of the names have linear separation from their
+second contacts. As in C928 one can preserve a separate
+promised computation by a final exchange of its answer into
+the measured $B$, retaining both supports. The examples use
+$N=\Theta(k\log k)$ with the original binary addresses.
+
+For each physical branch use its own prices, private histories
+and paid final correction from the full calculation later in
+this report. With $T$ the last native scale and $W$ the
+corresponding total price, $Q=W/T$. The following table
+summarizes the three separate applications.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+Rule & Retained exterior and block counts & Resulting scale\\
+\midrule
+C896 & Both polylogarithmic in $k$ &
+ $\log_2 Q=\sqrt{8d_*\log_2 N}+O(\log\log N)$\\
+C875 with C860 & Both of order $\sqrt{k}$ &
+ $Q=\Theta((N/\log N)^2)$\\
+C880 with C860 & Both of order $\sqrt{k}$ &
+ $Q=\Theta(k\log^2 k)$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\capproof{The short address test and the physical old stop}\nopagebreak[4]
+Take $a$ polylogarithmic in $k$ and keep a polylogarithmic
+exterior gate count as well as width. Include
+$\lceil\log_2(k+1)\rceil^2$ distinct exterior names touched
+by actual controlled gates from $B$ after the visits. A
+controlled sign with a fresh zero input, for example, retains
+both sites in the syntactic backwards scan. Thus $G',w'$ stay
+polylogarithmic while $w'>\lceil\log_2 L\rceil$ eventually
+on the C896 branch. With its actual $R=2^{H_*}$ and $n=16R$,
+the test $(G'+1)\lceil\log_2(2w')\rceil\le R$ holds because
+$H_*=\Theta(\sqrt{\log N})$. Impose the finite and large-size
+guards. C896 uses its modified successor charges, with both
+physical counts at most $N^{1.268641+o(1)}$ and its stated
+coefficient $d_*$.
+
+For a transfer beginning at the old C832 stop, regenerate
+that stop on the original unshortened input. Its C831 width
+and height remain physical. Both of its actual counts are at
+least $P_{3,B}t_B=N^{1+\log_r d+o(1)}$ by C897, exceeding
+the two new bounds. Here $d=2r+1$ is the branching number.
+For $d_{\rm new}=\eta/(2Q)$, one has $d_{\rm new}\to0$
+and $d_{\rm new}/d_B=N^{2-o(1)}$ against the old scale $d_B$.
+Under the full C883 and C897(A) guards this gives
+$(2+o(1))\log_g N$ further steps with $g=1879/250$.
+Use the actual old sampler, positive scalar, additional OR
+and its fixed wider support during entry. Any narrow entry
+has its separate mass guard.
+
+\capproof{Two larger address choices on the same example}\nopagebreak[4]
+Now take $a=\lfloor\sqrt{k}\rfloor$ and retain that many
+additional distinct exterior positions, each touched by
+one controlled gate from $B$. Otherwise use polylogarithmically
+many exterior positions and gates. With the indicated group
+as the candidate, both original count guards pass eventually.
+The extra positions force $G',w'=\Theta(\sqrt{k})$ even
+when every private input is initialized. Both choices below
+pass their physical width and height tests eventually.
+
+\begin{itemize}
+\item C875 keeps $n=\Theta(N)$ with $n\ge4N$. Its measured
+      padding alone forces $L=\Omega(N/\log N)$.
+      The actual C860 local width sum satisfies
+      \[
+         L\le L l=O(N/\log N+G'\log(2w'))=O(N/\log N).
+      \]
+      Use its three private stages and the original $n$ in
+      the positive-error exponent.
+\item C880 with $\delta=1/4$ instead uses
+      \[
+        n=16\max\bigl(\lceil N^{1/4}\rceil,
+               (G'+1)\lceil\log_2(2w')\rceil,2\bigr)
+               =\Theta(\sqrt{k}\log k).
+      \]
+      Its padding and gate count have order $\sqrt{k}$,
+      giving $L=\Theta(\sqrt{k})$. The union of touched names
+      at each internal depth contains all the extra exterior
+      positions. Thus $L l=\Omega(\sqrt{k}\log k)$ by the
+      C860 sum, with matching upper $O(n)$. Use C880's
+      small-$n$ stage cap $11$, its actual dyadic split
+      through the selected $J$ and its $4N$ exponent.
+\end{itemize}
+Both larger address choices have $Q=\Theta((L l)^2)$ with
+their own $L,l$. The corrected whole-space $\noo$ floor
+$\eta/(2Q)$ and the all-input minimum upper $5/Q$ give
+respective orders $\log^2 N/N^2$ and $1/(N\log N)$ on
+rejecting inputs. In each of the three applications one
+initialized $\yes$ trial costs at most
+$\eta2^{-4N}/(64Q)$, and both physical counts and the
+weighted arity $2048$ retain their corresponding guards.
+There is no remaining restriction on the placement or number
+of private initializers. The bounds still charge the number
+of blocks, so a number of blocks comparable with $k$ need
+not yield a growing saving.
+\endgroup

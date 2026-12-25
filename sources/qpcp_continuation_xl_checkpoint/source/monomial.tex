@@ -1,0 +1,62 @@
+\chapterx{Counting with orientation}{Exact visits in a moving basis}
+\pin{C920 \quad An unrestricted count register with no invalid values}
+
+A product acting simultaneously on many qubits need not generate a small algebra. One can sometimes compress the action exactly by remembering one orientation and a count of the bits that differ from it. The orientation remains a quantum bit.
+
+Consider a group of \(k\) private witness qubits, occurring only at \(v\) visits. An exterior bit \(y\), unchanged in its computational basis during a visit, controls a product of one-qubit unitaries. The two branches at a site are fixed-catalogue matrices \(U_s^0,U_s^1\) for visit \(s\), with identity for an absent site. A site has one pair per visit. The order of the sites can change arbitrarily between visits. Other exterior gates between visits are unrestricted. Distinct groups may interleave at completed visits and may share exterior controls. All these private qubits are unrestricted, with no independence requirement.
+
+Group sites by identical chronological lists of pairs, including absences. For each resulting type set
+\[
+                B_0=I,\qquad B_s=U_s^0 B_{s-1},\qquad
+                R_s=B_s^* U_s^1 B_{s-1}.
+\]
+Require one basis of this type in which all \(R_s\) are monomial, that is, permutations with phases. The basis can differ between types.
+
+\begin{theorem}[C920]
+For multiplicities \(m_t\), set \(b_t=\lceil\log_2 m_t\rceil\) and \(W=\sum_t(1+b_t)\). A passing group uses at most \(W\) private witness qubits, no additional initialized bits and at most \(4vW\) elementary gates of arity at most three. Fixed input channels in the two directions preserve every reduced exterior process at completed visits, and hence the initialized optimum. The test and table generation take polynomial bit time. Select a group only for \(4vW\) strictly below its original gate count and retain the original as a public fallback.
+\end{theorem}
+
+\subsection{Finding a basis by three-dimensional linear algebra}
+
+Express the private input of visit \(s\) in the frame \(B_{s-1}\) and undo \(B_s\) analytically at its output. Branch zero acts identically and branch one acts by \(R_s\). Successive frames cancel through all exterior operations. The last change acts only on discarded data.
+
+A two-dimensional unitary is monomial in a basis precisely when conjugation sends the traceless difference of the basis projections to itself or its negative. Work in the real space of traceless Hermitian matrices with inner product half the trace of the product, in coordinates \(X,Y,Z\). Start with this whole space. For each adjoint intersect every surviving subspace with the \(+1\) and \(-1\) eigenspaces separately and discard zeros. Different sign histories give orthogonal subspaces, since the two eigenspaces are orthogonal at their first differing sign. There are at most three nonzero subspaces. One may solve their stacked sign equations afresh with just three columns. This test does not assume commuting rotations.
+
+A surviving unit vector gives a traceless matrix \(D\) with \(D^2=I\). Obtain the basis by normalizing a nonzero column of each of \((I\pm D)/2\), using fixed ties. For two Hermitian involutions up to phase there is always a common line. Take any direction perpendicular to both nonscalar axes. Conjugation by a nonscalar involution reverses it by anticommutation and a scalar leaves it unchanged.
+
+The products \(B_s\) have polynomial height in the fixed field closed under complex conjugation, with \(i\) adjoined if necessary. The sign equations are over its real part. Only a bounded number of square roots per type is needed for the unit direction and the two columns. A zero column is detected by its diagonal entry in the projector. The flip is already specified by the sign. Powers with exponent at most \(k\) have polynomial height in this bounded-degree extension and can be evaluated to polynomial precision. Clearing denominators and taking the algebraic norm bounds nonzero normalizers away from zero by an inverse exponential in a polynomial. There is no need to combine fields of different types in one table.
+
+\subsection{Every binary word must have a meaning}
+
+At one visit of one type write the action on its chosen basis as
+\[
+                \ket p\longmapsto\lambda_p\ket{p\oplus f},
+                      \quad p=0,1 .
+\]
+Let \(p\) be the first bit of a string of length \(m\). Write \(u\) for the \(m-1\) differences of the other bits from \(p\), and \(h=|u|\). This is a bijective description. At this visit the whole action is
+\[
+          \ket{p,u}\longmapsto
+             \lambda_p^{m-h}\lambda_{1-p}^{h}\ket{p\oplus f,u}.
+\]
+The invariant \(u\) is the same throughout all visits. A subsequent exterior experiment sees no off-diagonal block between distinct \(u\) after the private trace. But it may detect phase coherence within the \(p\) qubit.
+
+With \(b=\lceil\log_2 m\rceil=0\) take \(h=0\). Otherwise use \(b\) bits with weights
+\[
+           \{2^i:0\le i<b-1\}
+          \quad\text{and a final weight}\quad m-2^{b-1} .
+\]
+Use the indicated multiset, including repetitions. The sum is \(m-1\). The last weight lies between one and \(2^{b-1}\). The first \(b-1\) bits cover an interval from zero to \(2^{b-1}-1\), and translating by the last weight leaves no gap. Every \(h\) is obtained and there is no value above \(m-1\). For example at \(m=6\) the weights are \(1,2,2\). A naive binary counter with values six and seven would give a larger verifier domain.
+
+From an old input, change basis and coordinates, measure \(u\) and produce one fixed word representing its weight, leaving \(p\) with all conditional correlations. From a new input measure its count word, produce one \(u\) of that weight, and undo the bijection and basis change. The two systems have identical actions in every represented sector at every later visit. Duplicated representations do not matter because the words never change and are traced out. Apply the channels locally to the private sectors of each group with identities on the entire exterior. This establishes preservation in both directions, including arbitrary joint witnesses and reference systems. Neither input channel must be executed on an unknown input by the generator.
+
+\subsection{Printed operations}
+
+Print a diagonal with value \(\lambda_p^m\) controlled on \(y=1\). For each count bit of weight \(w\) print a diagonal with value \((\lambda_{1-p}/\lambda_p)^w\) controlled by \(y=1\) and that bit being one, indexing by \(p\). Apply a controlled flip to \(p\) when \(f=1\). The phases, including the scalar phase under a coherent control, are part of these tables. There are at most \(b+2\) operations per type per visit before any explicit supporting identities. Even allowing identities to keep named supports, \(4vW\) suffices and \(1+\lceil\log_2 m\rceil\le m\). Use the actual selected counts, leaving exterior names and the designated measured bit. No comparison, arithmetic scratch or filtering of count words is required.
+
+\subsection{One type with growing algebra}
+
+Take identity on branch zero, \(Z\) in the first one branch and \(H_1=(3Z+4X)/5\) in the second. Apply each controlled matrix on all \(k\) members, in either permutation. The product \(H_1Z\) has eigenvalues \(\xi,\bar\xi\) with \(\xi=(3+4i)/5\). Since \(\xi+\xi^{-1}=6/5\) is rational and nonintegral, \(\xi\) is not a root of unity. A root of unity and its inverse would have an algebraic integer as their sum. Comparing the both-zero and both-one transcripts gives a Gram generator with the \(k+1\) distinct eigenvalues \(\xi^{k-2j}\), \(0\le j\le k\). Its first \(k+1\) powers are independent. This large group fails the C918 size guard. Here both local relatives are involutions, so one type uses at most \(8(1+\lceil\log_2 k\rceil)\) gates. Conjugating the control flip through the second gate gives \(X\otimes H_1\), which is not a single spin product.
+
+One can keep an arbitrary polylogarithmic exterior core. Include \(\lceil\log_2(k+1)\rceil^2\) further distinct names with controlled \(Z\)'s from the measured bit. This ensures the literal support scan keeps the named width. For promised examples take the control initially zero, leave it zero through the visits and these tests, and copy a separate core answer to it at the end. An exterior intervention can instead use the control coherently, subject to the actual promise. Both counts after the group choice are polynomial in \(\log N\), \(N=\Theta(k\log k)\), and the width exceeds \(\lceil\log_2 L\rceil\) on the short physical choice eventually. These are the short application and wide-entry hypotheses checked later. No reduction in the complexity of an arbitrary exterior core is inferred.
+
+For a separate direct calculation, if the entire new width is at most \(c_0\lceil\log_2(2N)\rceil\) for fixed public \(c_0\), the matrix dimension is polynomial. Approximate each gate to \(1/[256(G'+1)]\) in operator norm. Telescoping with approximate norms at most \(1+1/[256(G'+1)]\) gives product error below \(1/200\), hence acceptance effect error below \(1/24\) after compression to initialized inputs. Test positive definiteness of \(I/2\) minus that rational Hermitian matrix by leading minors. The promise gives a strict distinction. Print a weight-one identity on NO and zero on YES. Clearing denominators gives polynomial bit sizes for products and minors. This optional scalar procedure carries no physical-stop admission by itself.

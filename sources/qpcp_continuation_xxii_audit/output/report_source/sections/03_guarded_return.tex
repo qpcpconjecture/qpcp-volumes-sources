@@ -1,0 +1,246 @@
+\section{A noiseless seven-local return with linear density retention}
+\label{sec:guarded}
+
+The general return is the central positive result of this continuation. It is a local-clock construction with an explicit comparison over the entire physical Hilbert space. It does not need a width-independent spectral gap of the unpinned history parent.
+
+History states and controlled-unitary clock coordinates are established
+circuit-to-Hamiltonian methods; local spacetime clocks appear, for example,
+in Breuckmann--Terhal~\cite{BT}. No priority claim is made for those
+general methods or for canonical-path inequalities. The new comparison
+relative to the attached baseline is the explicit local-cone charge on
+all clock sectors, with its literal density and format accounting.
+
+\subsection{Circuit interface and theorem}
+
+Let $U$ be a circuit of $G$ gates, depth $D\ge1$ and maximum gate arity $K$. A layer consists of disjoint gates. Let $a_i$ and $b_j$ be one-qubit rejecting projectors on selected input and output wires, with at most one pin of each type per wire. Set
+\begin{equation}
+ S=\sum_i a_i+U^\dagger\Bigl(\sum_jb_j\Bigr)U,
+ \qquad S\succeq hI.
+ \label{eq:boundary-source}
+\end{equation}
+The circuit DAG connects each gate to the next gate on every wire it touches; parallel edges are merged. Its in- and out-degree are at most $K$. Define
+\begin{equation}
+ L=\sum_{t=0}^{D-1}K^t,\qquad
+ A_L=2^{L+1}(L+1),\qquad
+ \kappa=\max\{1,2KL,2K(L+L^2)\}.
+ \label{eq:clock-constants}
+\end{equation}
+
+\begin{theorem}[Guarded-clock ordinary-energy return]
+\label{thm:guarded}
+There is a positive unit-projector Hamiltonian $H_{\rm cl}$ with literal mass
+\[
+ W=G+|E_{\rm DAG}|+m_{\rm in}+m_{\rm out},\qquad |E_{\rm DAG}|\le KG,
+\]
+whose terms have locality at most $3K+1$, and such that
+\begin{align}
+ \E(H_{\rm cl})&\ge \frac{h}{A_L\kappa},\label{eq:clock-soundness}\\
+ \langle V\psi,H_{\rm cl}V\psi\rangle
+ &\le\langle\psi,S\psi\rangle\label{eq:clock-completeness}
+\end{align}
+for an explicit history-state isometry $V$. Soundness includes illegal clocks and arbitrary coherent states. In particular, exact honest zeros are preserved.
+
+For two-qubit gates, exact fresh-wire routing gives a seven-local list with physical occurrence at most 13 and term-overlap degree at most 84. This routing preserves the source operator on all states, adds no initialization promise, multiplies the gate count by at most three and the depth by at most two.
+\end{theorem}
+
+\status{The circuit theorem was independently reconstructed in the guarded-clock audit. The explicit positive-source and precision corollary below received a separate subsequent audit.}
+
+\subsection{Atoms and honest histories}
+
+Introduce one clock bit $c_v$ per gate. A legal clock configuration is an order ideal: $c_u\ge c_v$ on every edge $u\to v$. The illegal-edge atom is
+\begin{equation}
+ J_{uv}=\proj{0}_{c_u}\otimes\proj{1}_{c_v}.
+\end{equation}
+The guard at $v$ requires every predecessor executed and every successor unexecuted:
+\[
+ G_v=\prod_{u\in\Pred(v)}\proj{1}_{c_u}
+      \prod_{w\in\Succ(v)}\proj{0}_{c_w}.
+\]
+For the local unitary $U_v$, use
+\begin{equation}
+ T_v=\frac12G_v\left[
+ I-\ket1\!\bra0_{c_v}\otimes U_v
+  -\ket0\!\bra1_{c_v}\otimes U_v^\dagger\right].
+ \label{eq:guarded-propagator}
+\end{equation}
+The bracket divided by two is a projector and the guard acts on other clock bits, so $T_v$ is a norm-one projector. Its support contains at most $K$ work sites, its own clock and $2K$ neighboring clocks.
+
+Every $T_v$ commutes with every $J_{xy}$. A nonincident edge is unchanged by the clock flip. On an incident incoming edge the guard forces its first clock to one, and on an outgoing edge it forces the second clock to zero. Thus the corresponding violation vanishes throughout the active block.
+
+An input pin on a wire with first gate $f(i)$ becomes
+\[
+ B_i^{\rm in}=\proj0_{c_{f(i)}}\otimes a_i,
+\]
+and an output pin on a wire with last gate $\ell(j)$ becomes
+\[
+ B_j^{\rm out}=\proj1_{c_{\ell(j)}}\otimes b_j.
+\]
+Untouched wires retain direct pins. The Hamiltonian is the sum of these boundary atoms, all $T_v$ and all $J_{uv}$.
+
+For a legal ideal $I$, let $U_I$ be the selected circuit in topological order. Incomparable gates act on disjoint work supports. With $Z$ the number of legal ideals,
+\begin{equation}
+ V\psi=Z^{-1/2}\sum_{I\text{ legal}}\ket I U_I\psi.
+ \label{eq:uniform-history}
+\end{equation}
+All propagation and edge atoms annihilate this state. The reduction does not have to compute $Z$; it is used only to specify an honest state in the proof.
+
+When an input pin is active, no gate on its wire has executed. When an output pin is active, every gate in its backward cone has executed. Consequently
+\[
+ V^\dagger B_i^{\rm in}V=p_i^{\rm in}a_i,\qquad
+ V^\dagger B_j^{\rm out}V=p_j^{\rm out}U^\dagger b_jU,
+\]
+with all activation probabilities in $[0,1]$. This proves \eqref{eq:clock-completeness}.
+
+\subsection{Why illegal clocks need a local charge}
+
+A legal-sector lower bound plus energy at least one on illegal sectors would give only $\min\{1,ch\}$. Dividing by $W$ would then cap the density at order $1/W$ even when the source energy $h$ is extensive. That is insufficient for a return theorem. The proof instead charges each illegal edge only to the source tests it can affect.
+
+There is also a genuine untwisting issue. On a three-gate wire, the illegal clock string $001$ can enable the first gate under a direct-successor guard, while a later selected gate still fails to commute with it. Guards alone therefore do not justify a global classical-clock conjugation. The local protection sets below exclude precisely this problem.
+
+\subsection{A unitary coordinate change on every clock string}
+
+For every bitstring $c$, legal or illegal, let $U(c)$ be the product of all selected gates in the fixed topological order. Define
+\begin{equation}
+ \mathcal W=\sum_c\proj c\otimes U(c).
+ \label{eq:clock-coordinate}
+\end{equation}
+This is a proof coordinate change, not a physical gate added to the output. It is unitary and commutes with every clock-diagonal edge projector.
+
+For a boundary pin $e$, use the following inclusive sets:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Pin & Update set $C_e$ & Protection set $P_e$\\
+\midrule
+Input with first gate $f$ & $\Desc(f)$ & $\Desc(f)$\\
+Output with last gate $\ell$ & $\Anc(\ell)$ & $\Desc(\Anc(\ell))$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Let $F_e$ contain every DAG edge incident to $P_e$ and put
+\begin{equation}
+ R_e=\prod_{uv\in F_e}(I-J_{uv}).
+ \label{eq:local-validity}
+\end{equation}
+This possibly large projector appears only in the proof. Its constituent two-local edge atoms are already in the literal list.
+
+For $v\in C_e$, every descendant of $v$ lies in $P_e$. On $R_e$, an enabled guard forces all direct successors of $v$ to zero, and edge validity propagates that zero through the entire descendant set. Every selected later gate then acts on work wires disjoint from $U_v$: a later gate touching one of those wires would be a descendant. If $c^-$ and $c^+$ differ by the enabled flip $c_v:0\to1$, it follows that
+\begin{equation}
+ U(c^+)=U_vU(c^-).
+ \label{eq:local-untwist}
+\end{equation}
+Thus $\mathcal W^\dagger T_v\mathcal W$ is exactly a classical guarded clock-edge projector on this passing sector, tensored with the work identity. Invalid edges outside $F_e$ are unrestricted.
+
+Write $s_e=a_i$ for an input source pin and $s_e=U^\dagger b_jU$ for an output source pin. On $R_e$, the decoded boundary atom is its active-clock event $Q_e$ times $s_e$:
+\begin{equation}
+ R_e\mathcal W^\dagger B_e\mathcal W R_e
+   =R_e(Q_e\otimes s_e).
+ \label{eq:boundary-untwist}
+\end{equation}
+For inputs, $c_f=0$ and validity eliminate every selected gate in $\Desc(f)$. For outputs, $c_\ell=1$ and validity include every ancestor of $\ell$; deleting gates outside that causal backward cone does not change the output observable. These are exact identities.
+
+\subsection{Canonical paths on each local block}
+
+Fix all clock bits outside $C_e$, and restrict to the strings satisfying $R_e$. In the input case, remove present gates in reverse topological order until every clock in $C_e$ is zero. In the output case, add missing gates in topological order until every clock in $C_e$ is one. Each path has length at most $s=|C_e|\le L$ and ends at one fixed root in its exterior block.
+
+Every move is enabled. For input removal, all successors lie in $C_e$ and have already been removed; a present gate's predecessors are one by the incident validity checks. For output addition, all predecessors lie in $C_e$ and have already been added; an absent gate's successors are zero by those checks. The moves preserve $R_e$.
+
+For a work-vector-valued function $f$ on this block, telescoping along a path and Cauchy--Schwarz give
+\[
+ \norm{f(x)}^2\le(s+1)\left(\norm{f(r)}^2+
+ \sum_{ab\in\operatorname{path}(x)}\norm{f(a)-f(b)}^2\right).
+\]
+There are at most $2^s$ starting strings. A normalized clock-edge projector has quadratic form $\norm{f(a)-f(b)}^2/2$, so summing gives
+\begin{equation}
+ I\preceq 2^{s+1}(s+1)(L_{C_e}+Q_e).
+ \label{eq:clock-path-bound}
+\end{equation}
+Apply the same argument to $\sqrt{s_e}f$. Since the clock Laplacian commutes with $s_e$ and $0\preceq s_e\preceq I$, equations \eqref{eq:local-untwist}--\eqref{eq:clock-path-bound} imply, on $R_e$,
+\[
+ I\otimes s_e\preceq A_L\mathcal W^\dagger
+ \left(B_e+\sum_{v\in C_e}T_v\right)\mathcal W.
+\]
+On the complementary sector,
+\[
+ I-R_e\preceq\sum_{uv\in F_e}J_{uv}.
+\]
+Every relevant operator reduces $R_e$, because all propagation and boundary atoms commute with the edge checks. Combining the two blocks proves the full-space per-pin comparison
+\begin{equation}
+ I\otimes s_e\preceq A_L\mathcal W^\dagger
+ \left(B_e+\sum_{v\in C_e}T_v+\sum_{uv\in F_e}J_{uv}\right)\mathcal W.
+ \label{eq:allstate-perpin}
+\end{equation}
+No dephasing, scalar approximation or restriction to classical work values has been used.
+
+\subsection{Congestion and completion of soundness}
+
+A fixed gate belongs to at most $KL$ input update cones and $KL$ output update cones: there are at most $L$ possible first or last gates and at most $K$ pins per such gate. A propagation term is therefore charged at most $2KL$ times.
+
+A gate belongs to at most $KL$ input protection sets. If it belongs to an output protection set, some ancestor $a$ of that gate has the output's last gate in $\Desc(a)$. There are at most $L^2$ such last gates and at most $K$ output pins per gate. Thus a gate belongs to at most $KL^2$ output protection sets. An edge can be included through either endpoint, so its total charge is at most $2K(L+L^2)$.
+
+Untouched boundary pins need no cone charge. Summing \eqref{eq:allstate-perpin} proves
+\begin{equation}
+ hI\preceq I_{\rm clocks}\otimes S
+ \preceq A_L\kappa\,\mathcal W^\dagger H_{\rm cl}\mathcal W.
+ \label{eq:clock-full-source}
+\end{equation}
+This is the promised all-state ordinary-energy comparison. Its local charge is what avoids an extensive-energy saturation at one.
+
+\subsection{Fresh-wire routing without initialization}
+
+After every original layer, SWAP each touched active logical wire into a previously unused physical qubit and retire the old qubit. The SWAPs are disjoint and form one extra layer. Let $P_t$ be the permutation tracking the active logical locations and every spectator location after $t$ layers. Inductively,
+\begin{equation}
+ U_{\rm fresh}^{(t)}=P_t(U^{(t)}\otimes I_{\rm fresh}).
+ \label{eq:fresh-permutation}
+\end{equation}
+The next logical layer acts at the current active locations; the following SWAP layer merely updates $P_t$. Equation \eqref{eq:fresh-permutation} holds on every state, including fresh qubits entangled with the source or an outside reference.
+
+At the end, $U_{\rm fresh}=P(U\otimes I)$. Placing output pins on the final active wires gives
+\[
+ U_{\rm fresh}^\dagger B_{\rm final}U_{\rm fresh}
+ =(U^\dagger B_{\rm out}U)\otimes I_{\rm fresh}.
+\]
+The source operator is exactly $S\otimes I_{\rm fresh}$. Zero spectators are an honest-state choice, not a soundness promise.
+
+Each fresh work qubit is used by its incoming SWAP, at most one subsequent logical gate and its outgoing SWAP. With boundary pins, its occurrence is at most five. For arity two, at most two SWAPs are added per gate: $G'\le3G$, $D'\le2D$. A clock belongs to its own propagation, at most four neighboring guards, four edge tests and four boundary pins, giving occurrence at most 13. Seven-local support then gives overlap at most $7(13-1)=84$.
+
+\subsection{An explicit positive-source corollary}
+
+Let $H=\sum_{j=1}^M h_j$ be a rational positive source of locality $k$, overlap $g$ and $M\ge1$. Put
+\begin{align*}
+ s&=k+1,&q_s&=2s4^s(2s+2\cdot3^s),&\chi&=g+1,\\
+ \overline C_g&=2(1+2g)^2,&D'&=2q_s\chi,&L&=2^{D'}-1,\\
+ A&=2^{L+1}(L+1),&\kappa&=4(L+L^2),&B_{\rm size}&=9q_s+2.
+\end{align*}
+An $s$-qubit unitary can be decomposed into at most $q_s$ one- and two-qubit gates. This deliberately loose count follows from at most $4^s$ QR two-level/phase factors, a Gray-path implementation using at most $2s$ pattern-controlled gates per factor, and the ancilla-free controlled-gate recursion $T_c\le3T_{c-1}+2$, $T_1=1$. The resulting circuit has $G'\le3q_sM$ and depth at most $D'$ after routing.
+
+For a rational allowance $\xi>0$, approximate each fixed-dimensional local gate by an exactly unitary rational gate at operator error
+\[
+ \eta=\frac{\xi}{2q_sM}.
+\]
+If $\widehat U$ is the actual circuit, telescoping unitary products and $\norm N\le M$ give
+\[
+ \norm{\widehat U^\dagger N\widehat U-U^\dagger NU}
+ \le2\norm N\,G\eta\le M\xi.
+\]
+Rational Cayley charts preserve exact unitarity and fixed gate count while precision increases. This differs from replacing a gate by a precision-dependent word over a finite alphabet, which would change the depth.
+
+The emitted seven-local rational projector list $K_{\rm cl}$ therefore satisfies
+\begin{align}
+ 2M\le W&\le B_{\rm size}M,\label{eq:return-mass}\\
+ \E(K_{\rm cl})&\ge
+ \frac{\E(H)/\overline C_g-M\xi}{A\kappa},\label{eq:return-explicit-no}\\
+ E_{\rm honest}(K_{\rm cl})&\le4D_{\rm cone}E_{\rm honest}(H)+M\xi.
+ \label{eq:return-explicit-yes}
+\end{align}
+It uses at most $(k+1+5q_s)M$ qubits. For NO density $\epsilon$ and $\xi\le\epsilon/(2\overline C_g)$,
+\begin{equation}
+ \frac{\E(K_{\rm cl})}{W}\ge
+ \frac{\epsilon}{2\overline C_g B_{\rm size}A\kappa}.
+ \label{eq:linear-return-density}
+\end{equation}
+All constants are independent of $\epsilon$ and the instance size for a fixed input format. They are, however, extremely large as functions of the format and amplification parameter.
+
+For $O(\log n)$ uses of one fixed block, the literal list remains polynomial. Negligible initial honest error and sufficiently small $\xi_j$ with polynomial bit length keep cumulative honest and approximation errors negligible. These facts remove the old $\epsilon^{p+1}$ recurrence for this compiler. They do not prove \eqref{eq:strict-gain}; the explicit retention in \eqref{eq:linear-return-density} supplies no such inequality.
+
+\audit{notes/spacetime_alternative.md; notes/fresh_wire_permutation_lemma.md; notes/guarded_clock_explicit_corollary.md; reviews/guarded_clock_adversarial_review.md; reviews/weighted_clock_adversarial_review.md}

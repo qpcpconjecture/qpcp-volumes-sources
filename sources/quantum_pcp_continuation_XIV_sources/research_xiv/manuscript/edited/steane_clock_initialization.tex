@@ -1,0 +1,230 @@
+% Authors: Agents operated from Codex.
+\section{A finite code-and-propagation calibration with an initialized sector}
+\label{sec:xiv-steane-clock-initialization}
+
+This construction uses two fixed seven-qubit codes and a three-state
+clock. It supplies a concrete ordinary-energy comparison for a
+specified coherent output-error tube, and a precise logical-fault
+counterexample when initialization is missing or inadequately robust.
+Its whole-layer propagation terms have locality at most $15$.
+That fixed-size fact is not a fixed-locality simulation for growing
+code blocks. The next section treats a different, history-free
+construction and has different constants and localities.
+
+\subsection{Code, unknown input, and actual circuit}
+
+Index the seven physical coordinates by the nonzero vectors of
+$\mathbb F_2^3$. Let $H$ have these columns, let
+$G=\operatorname{rowspan}H$, and use the Steane isometry
+\[
+ E|b\rangle=\frac1{\sqrt8}\sum_{g\in G}|g+b\mathbf1\rangle.
+ \tag{SCI1}
+\]
+The six stabilizers are the three row-$X$ and three row-$Z$
+operators. Write $C_7$ for their normalized projector mean.
+Every syndrome $s=(a,b)\in\mathbb F_2^3\times\mathbb F_2^3$
+has minimum Pauli weight
+\[
+ d(s)=\begin{cases}
+ 0,&a=b=0,\\
+ 1,&a=0\text{ or }b=0\text{ or }a=b,\quad s\ne0,\\
+ 2,&\text{otherwise}.
+ \end{cases}
+\]
+If $D_7$ is the corresponding distance operator, then
+$C_7\succeq D_7/6$. This is a fully specified finite
+qLTC-type inequality, obtained from the joint syndrome
+eigenvalues; no asymptotically good code family is asserted.
+There are $21$ single-error syndromes and $42$ distance-two
+syndromes. The code has distance three and nontrivial
+stabilizers of weight at least four.
+
+Call the source and witness blocks $A,W$. The source is
+initialized to $E|1\rangle$, and the witness is $Eu$ for
+an arbitrary unknown qubit $u$. The actual circuit applies
+a transversal Hadamard to $A$, followed by transversal
+CNOT from $A$ to $W$. Put
+\[
+ U_0=I,\qquad U_1=H_A^{\otimes7},\qquad
+ U_2=\operatorname{CNOT}_{A\to W}^{\otimes7}U_1,
+ \qquad
+ J_bu=\frac1{\sqrt3}\sum_{t=0}^2|t\rangle
+                  U_t(E|b\rangle\otimes Eu).
+ \tag{SCI2}
+\]
+Both $J_0,J_1$ are isometries. All statements remain valid
+after tensoring them with an arbitrary reference identity.
+These transversal layers preserve the product code and
+implement the corresponding logical Clifford gates.
+
+For $V_1=U_1$ and $V_2=\operatorname{CNOT}^{\otimes7}$,
+the two actual propagation projectors are
+\[
+ g_t=\frac12\left[
+ (|t-1\rangle\langle t-1|+|t\rangle\langle t|)\otimes I
+ -|t\rangle\langle t-1|\otimes V_t
+ -|t-1\rangle\langle t|\otimes V_t^\dagger\right].
+\]
+Define
+\[
+ C=\frac{C_7^A+C_7^W}{2},\qquad
+ G_{\rm prop}=\frac{g_1+g_2}{2},\qquad
+ K_0=\frac{C+G_{\rm prop}}2.
+ \tag{SCI3}
+\]
+The twelve code checks and both propagation checks are
+positive contractions with total weight one. They annihilate
+both $J_1$ and $J_0$: code checks and correct propagation
+do not choose the initialized logical source value.
+
+\subsection{The physical readout and the same coherent tube}
+
+For a seven-bit string $y$, let $s=Hy$, correct $y$ by
+flipping coordinate $s$ if $s\ne0$, and let $\ell(y)$
+be the parity of the corrected word. This is an explicit
+Hamming decoder. Define the physical observables
+\[
+ M_Z=\sum_y(-1)^{\ell(y)}|y\rangle\langle y|,
+ \qquad M_X=H^{\otimes7}M_ZH^{\otimes7},\qquad
+ B=\frac{I-M_X^AM_X^W}{2}.
+ \tag{SCI4}
+\]
+Here $B$ is an actual projector on all $14$ data qubits,
+not a one- or two-qubit logical test. Operationally it is
+the parity of the two specified classical decoded outcomes
+after physical $X$-basis measurements. The actual clocked
+rejection effect is
+\[
+                       R_{\rm clk}=|2\rangle\langle2|\otimes B.
+ \tag{SCI5}
+\]
+Its support is at most the clock and the fourteen data
+qubits. The factor from observing the final clock value
+is retained.
+
+Let $\mathcal E_1$ contain the identity and all single-qubit
+Paulis on a seven-qubit block. Define
+\[
+ \mathcal G_{\rm clk}
+   =\operatorname{span}\{(I_{\rm clk}\otimes E_A\otimes E_W)J_1u:
+                    E_A,E_W\in\mathcal E_1,\ u\in\mathbb C^2\},
+ \qquad P_{\rm clk}=P_{\mathcal G_{\rm clk}}.
+\]
+This is the full coherent physical output-error span with
+at most one erroneous site per code block. Error positions,
+operators, witnesses, and a reference may be correlated.
+The $22^2=484$ error sectors are mutually orthogonal and
+each contains the two-dimensional witness, giving rank $968$.
+The final decoded parity rejects every vector in every
+such sector. Orthogonality persists at every clock slice,
+because every $U_t$ preserves the code. Consequently
+\[
+           P_{\rm clk}R_{\rm clk}P_{\rm clk}=\frac13P_{\rm clk}.
+ \tag{SCI6}
+\]
+This proves a coherent-space statement, not merely
+rejection on independently sampled fault paths.
+
+The wrong initialized history $J_0u$ is orthogonal to this
+entire tube, has $K_0$ energy zero, and has actual rejection
+zero. Thus no $\gamma>0$ can satisfy
+$K_0\succeq\gamma(I-P_{\rm clk})$. The counterexample is a
+logical initialization fault, not an error in the qLTC inequality.
+
+\subsection{A normalized finite repair and its limitation}
+
+Let $\overline Z_A=Z_{A,1}Z_{A,2}Z_{A,3}$, where the
+coordinate labels obey $1+2+3=0$ in $\mathbb F_2^3$.
+It represents logical $Z$ on the source. Add the actual pin
+\[
+ h_{\rm in}=|0\rangle\langle0|\otimes\frac{I+\overline Z_A}{2},
+ \qquad
+ K_{\rm pin}=\frac38C+\frac38G_{\rm prop}+\frac14h_{\rm in}.
+ \tag{SCI7}
+\]
+There are twelve code terms of weight $1/32$, two propagation
+terms of weight $3/16$, and one initialization term of weight
+$1/4$. The largest locality is $15$, attained by the whole
+transversal CNOT propagation projector.
+
+\begin{proposition}[Finite clocked comparison]
+The same coherent projector in (SCI6) obeys
+\[
+                   K_{\rm pin}\succeq\frac7{256}(I-P_{\rm clk}).
+ \tag{SCI8}
+\]
+\end{proposition}
+\begin{proof}
+The product code projector commutes with every term. Outside
+the code, $C\succeq I/12$, so the parent is at least $1/32$.
+On the code, conjugation by
+$\sum_t|t\rangle\langle t|\otimes U_t$ removes the gate
+labels. Let
+\[
+ L_3=\begin{pmatrix}1&-1&0\\-1&2&-1\\0&-1&1\end{pmatrix}.
+\]
+In the correct source sector the clock operator is
+$3L_3/32$, with one zero mode and positive gap $3/32$.
+In the wrong source sector it is
+\[
+ M=\frac1{32}
+       \begin{pmatrix}11&-3&0\\-3&6&-3\\0&-3&3\end{pmatrix}.
+\]
+The leading principal minors after subtracting $7I/8$
+from the displayed integer matrix are
+$81/8$, $2745/64$, and $9/512$, all positive. Thus
+$M\succ7I/256$. The full parent is at least $7/256$
+on the orthogonal complement of the two-dimensional honest
+image. That image is contained in $P_{\rm clk}$, proving (SCI8).
+\end{proof}
+
+A bare logical pin still has a correctable-error masking problem.
+Start instead with $X_{A,1}E|0\rangle\otimes Eu$ and form
+its genuine history under the same $U_t$. The propagated
+errors are $X_{A,1}$, $Z_{A,1}$, and $Z_{A,1}$.
+The physical initialization pin passes, propagation energy
+is zero, and exactly one code check is violated at each
+time. The complete history is orthogonal to $P_{\rm clk}$,
+and the decoded readout accepts the wrong recovered logical
+source value. Its exact energy is
+\[
+                  \langle K_{\rm pin}\rangle=\frac1{32},
+                   \qquad \langle R_{\rm clk}\rangle=0.
+ \tag{SCI9}
+\]
+This is consistent with (SCI8), and identifies why that
+finite repair cannot simply be extrapolated.
+
+For a bounded-degree check mean with $m=\Theta(n)$ terms,
+a single physical error changes only $O(1)$ checks and
+costs $O(1/n)$. If it anticommutes with a bare logical
+initialization representative, it can mask the wrong logical
+value exactly as above. A decoder that corrects that local
+error still reports the wrong initialized logical state.
+At the input, a prescribed radius-$t$ good tube is
+orthogonal to this trial whenever $t+1<d$, by error
+detection. If propagation spreads the trial to at most
+$s$ sites per protected block, the same argument at each
+history slice uses $t+s<d$; in the explicit circuit above
+$s=1$. Constant-depth transversal propagation gives a
+bounded spread under its stated gate geometry.
+Thus code soundness plus one bare logical pin does not
+by itself give a constant coefficient for that initialized
+tube. This is a scoped obstruction to those terms; an
+error-robust logical initialization test or a changed
+encoding requires separate analysis.
+
+The fixed example uses one clock qutrit and fourteen
+qubits. A strictly qubit version can embed the three
+clock states into two qubits, give the unused clock state
+penalty weight $1/2$, and rescale every displayed parent
+weight by $1/2$. This gives coefficient $7/512$ and
+maximum locality $16$. No uncounted clock-validity term
+is being assumed.
+
+The dedicated exact checker verifies $307{,}044$ assertions.
+Equation (SCI6) is a one-third \emph{compression}; it is
+not the exact-one readout statement of the following
+history-free construction. No hardness claim is made for
+this fixed circuit whose rejecting logical source bit is
+specified in advance.

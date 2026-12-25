@@ -1,0 +1,106 @@
+\section{Constructive syndrome repair from local descent}
+\label{sec:constructive-syndrome-repair}
+
+An energy comparison only needs an existing repair channel, but an algorithmic or fault-correction application needs an efficiently specified correction. The following observation isolates the needed constructive hypothesis. Its application to the local-descent machinery of Gay--Jeronimo~\cite{GJ} is stated with the structural data and constants made explicit. This is an inference from those proofs, not a separately claimed theorem of that paper, and does not assert constant-depth or noise-tolerant decoding.
+
+\begin{lemma}[Extending small-syndrome repair]
+\label{lem:complete-syndrome-decoder}
+Let $A:\mathbb F_2^n\to\mathbb F_2^m$ have maximum column weight $\Delta_A$. Suppose a polynomial-time algorithm, on every valid syndrome $s\in\operatorname{im}A$ with $|s|<M$, outputs $x_s$ with
+\[Ax_s=s,\qquad |x_s|\le L|s|.
+\]
+Then a polynomial-time algorithm corrects every valid syndrome with
+\begin{equation}
+ |x_s|\le C|s|\le C\Delta_A d_s,
+ \qquad C=\max\{L,n/M\},\qquad
+ d_s=\min\{|x|:Ax=s\}.
+ \label{eq:all-syndrome-weight}
+\end{equation}
+The statement has the same form for a fixed finite field and bounded-dimensional coordinate blocks, with block support as the weight.
+\end{lemma}
+\begin{proof}
+Use the given algorithm below the threshold. At or above it, solve $Ax=s$ by Gaussian elimination; any solution has weight at most $n\le(n/M)|s|$. The zero syndrome receives the zero correction. Finally $|s|\le\Delta_A d_s$ because each nonzero coordinate of a minimum-weight representative affects at most $\Delta_A$ syndrome coordinates.
+\end{proof}
+
+\begin{lemma}[Enumerated local descent]
+\label{lem:enumerated-local-descent}
+Consider a finite-field cochain complex
+$C^{j-1}\xrightarrow{\delta^{j-1}}C^j\xrightarrow{\delta^j}C^{j+1}$
+with $O(N)$ coordinate blocks of bounded dimension over a fixed finite field. Suppose a list of $O(N)$ local correction spaces is supplied, each supported on at most $\ell$ blocks of $C^{j-1}$, with bounded-dimensional local linear maps. Assume every nonzero cocycle $b\in\ker\delta^j$ of block weight below $M$ admits a correction $y$ in one of these local spaces such that
+\[|b+\delta^{j-1}y|_b<|b|_b.
+\]
+Then every such $b$ has a polynomial-time computable primitive $u$ satisfying
+\[\delta^{j-1}u=b,\qquad |u|_b\le\ell|b|_b.
+\]
+With a naive scan of the local spaces, at most $O(N^2)$ local work is required when all local parameters are fixed.
+\end{lemma}
+\begin{proof}
+Enumerate every vector in each local correction space. The number per space is constant for fixed local parameters. Find a correction strictly decreasing the integer syndrome weight, add it, and repeat. Each new syndrome is still a cocycle, remains below $M$, and has smaller weight. Thus a nonzero syndrome cannot be a stopping point. There are at most the initial $|b|_b=O(N)$ iterations. The negative of the accumulated correction is a primitive, because the final equation is $b+\delta^{j-1}\sum y=0$. Its support is at most the sum of the correction supports, bounded by $\ell|b|_b$. In characteristic two the sign has no effect.
+\end{proof}
+
+\paragraph{Application to the upward maps in the good-qLTC construction.}
+Use the notation of Gay--Jeronimo~\cite{GJ}, Sections~6--7: the cubical dimension is $t\ge4$, the code occupies degree $2\le k\le t-2$, the largest local directional degree is $q$, and $Z_j=|X(j)|$. These are not the number of physical code qubits. The field has characteristic two; the field, $t$, $q$, and all stalk dimensions are fixed as the complex grows. Let
+\[\ell_j^{\mathcal F}=\max_v|X_{\ge v}(j)|.
+\]
+Their Definition~6.1.1 calls a cocycle locally cominimal when no correction supported above one vertex reduces its block support. Thus a lower bound
+$m^{k+1}(\mathcal F)\ge M_+$ is exactly the non-stopping hypothesis of Lemma~\ref{lem:enumerated-local-descent} for a syndrome of $\delta^k$. This is the descent explicitly used in their Lemma~6.4.1. Given the local stars and their linear maps, every small valid syndrome of $\delta^k$ has an efficiently found correction of block weight at most $\ell_k^{\mathcal F}|s|_b$. Lemma~\ref{lem:complete-syndrome-decoder} supplies all syndromes with constant
+\begin{equation}
+ C_+=\max\{\ell_k^{\mathcal F},Z_k/M_+\}.
+ \label{eq:upward-constructive-constant}
+\end{equation}
+In the good-family parameter regime, $M_+=c Z_{k+1}$ and all adjacent face-count ratios are fixed, so $C_+$ is independent of block length.
+
+\paragraph{Making the transpose-side filling constructive.}
+The transpose map is $B_k=(\delta^{k-1})^{\mathsf T}$. The proof of Gay--Jeronimo Proposition~7.3.3 constructs a small-cycle filling using explicit local right inverses and cube contractions, except that its top primitive is chosen to have minimum weight. In the actual good-family hypotheses, this last minimization can be replaced by enumerated local descent.
+
+Here are the parameters of that replacement. Set
+\[A_0=(2tq)^t,\qquad
+ T_0=2\bigl(t^2 2^{2t}q^{t+1}\bigr)^t,
+ \qquad \ell_* = \ell_{t-k}^{\mathcal K},
+\]
+where $\mathcal K$ is the explicitly supplied kernel cosheaf from their Section~7.1. Assume the stronger local-cominimal distance bound
+\[m^{t-k+1}(\mathcal K)\ge M_->0.
+\]
+For a valid transpose syndrome $b\in\operatorname{im}B_k$ of weight $|b|_b<M_-/A_0$, apply the lifting construction of Proposition~7.3.3 to $b$ in degree $k-1$. It produces a top cocycle in degree $t-k+1$ of $\mathcal K$, of block weight at most $A_0|b|_b<M_-$. Lemma~\ref{lem:enumerated-local-descent} finds its primitive with weight at most $\ell_*$ times that top weight. This substitutes for the minimum-weight choice in their equation~(7.9).
+
+All remaining operations in that proof are the local right inverses $S_f^p$ and the explicit cube contractions of Lemmas~7.3.1--7.3.2. The right inverses are obtained by finite-dimensional linear algebra on constant-size stars. The downward recurrence in the proof is unchanged after replacing $\varepsilon^{-1}$ by $\ell_*\ge1$. It therefore returns a correction $z\in C_k$ satisfying
+\[B_kz=b,\qquad |z|_b\le T_0\ell_*|b|_b.
+\]
+There are only the fixed number $t-k+1$ of lifting levels. The resulting algorithm is polynomial in the number of faces; it never solves a global minimum-weight problem. Completing large syndromes by Gaussian elimination gives the constant
+\begin{equation}
+ C_-=\max\{T_0\ell_*,A_0Z_k/M_-\}.
+ \label{eq:transpose-constructive-constant}
+\end{equation}
+The hypotheses of the good-family Corollary~6.3.2 give $M_-=cZ_{t-k+1}$, making this constant independent of block length. This argument specifically uses the local-cominimal bound, not just the weaker assertion that every small cycle is a boundary.
+
+\begin{corollary}[An efficient all-syndrome Pauli repair under the stated structural hypotheses]
+\label{cor:constructive-pauli-repair}
+Suppose both structured maps just described and their constant-size local charts are supplied. After the fixed-dimensional binary conversion, there is a constant $C_{\rm syn}$ and a polynomial-time algorithm returning, for every valid stabilizer syndrome $s$ (that is, one whose joint eigenspace is nonzero), a Pauli $E_s$ of that syndrome with
+\begin{equation}
+ \operatorname{wt}(E_s)\le C_{\rm syn}|s|.
+ \label{eq:constructive-pauli-syndrome}
+\end{equation}
+The zero syndrome receives $E_0=I$. Here $|s|$ is the total number of violated binary checks. If a physical qubit participates in at most $\Delta$ checks, then
+\[\operatorname{wt}(E_s)\le C_{\rm syn}\Delta d_s,
+ \qquad d_s=\min_{E:\,\operatorname{syn}(E)=s}\operatorname{wt}(E).
+\]
+The induced syndrome-measurement and Pauli-correction channel is efficiently implementable. It corrects every Pauli error of weight strictly less than $d/(1+C_{\rm syn}\Delta)$ without changing the encoded logical state, where $d$ is the quantum code distance.
+\end{corollary}
+\begin{proof}
+Repair the $X$- and $Z$-syndrome components with the two algorithms, and combine the resulting $X$- and $Z$-type Paulis. Each nonzero field block becomes at most a fixed number of binary coordinates, while the number of nonzero syndrome blocks is at most the binary syndrome weight. Thus a fixed multiple of $\max(C_+,C_-)$ gives $C_{\rm syn}$. Column sparsity gives $|s|\le\Delta d_s$.
+
+For an actual Pauli error $E$ with syndrome $s$, the residual $E_sE$ has zero syndrome and weight at most $(1+C_{\rm syn}\Delta)\operatorname{wt}(E)$. Below the quantum distance, a zero-syndrome Pauli is a stabilizer up to phase, so it acts trivially on the code's logical subsystem. The syndrome extraction, polynomial-time classical calculation, and final Pauli correction give an efficient channel. Linearity gives the usual correction of coherent superpositions in the same correctable Pauli span. None of these claims bounds the depth of the classical calculation or its response to faulty syndrome measurements.
+\end{proof}
+
+\paragraph{Consequence for the direct energy certificate.}
+For the normalized tester $K=m^{-1}\sum_j(I-S_j)/2$, the algorithmic correction-weight operator satisfies
+\[D_{\rm alg}=\sum_s\operatorname{wt}(E_s)P_s
+ \le C_{\rm syn}mK.
+\]
+The proof of Theorem~\ref{thm:energy-sensitive-syndrome} therefore gives an efficient repair channel with
+\begin{equation}
+ (1+\eta)B+
+ \left[L_c(2+\eta^{-1})+C_{\rm syn}\frac mn L_q\right]K
+ \ge e_{\mathcal C}(B)I.
+ \label{eq:constructive-repair-certificate}
+\end{equation}
+For bounded-degree families with $m=\Theta(n)$, this incurs only a constant coefficient loss. Logical indistinguishability still restricts the objectives for which the code-restricted energy promise is meaningful. Efficient correction alone neither supplies local encoded computational checks nor proves fault tolerance against noise during the repair procedure.

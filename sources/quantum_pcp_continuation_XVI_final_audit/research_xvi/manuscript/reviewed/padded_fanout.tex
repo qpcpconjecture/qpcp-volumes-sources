@@ -1,0 +1,222 @@
+% Author: Agents operated from Codex
+% Integration fragment prepared after independent analytic and exact-check freezes.
+% Primary source: Anshu--Breuckmann--Nguyen, arXiv:2309.16475v2,
+% Definition 2.2, Definition 4.2, Theorem 4.3, and Section 4.4.1.
+
+\section{A padded fanout obstruction to a universal polynomial-depth threshold}
+\label{sec:padded-fanout-obstruction}
+
+The following example concerns the original parent Hamiltonian and the
+adversarial subspace of ABN Definition~4.2 \cite{xvi-abn24}. Its conclusion is an obstruction
+to a universal strengthening with a specified noise budget. It does not
+contradict ABN Theorem~4.3 or resolve the quantum PCP conjecture.
+
+\paragraph{Proposition.}
+Fix a positive integer $c$. For each integer $D\geq 3$, put
+\[
+ L=\lfloor\log_3 D\rfloor,\qquad s=3^L,\qquad
+ r=3^{cD},\qquad n=rs,\qquad
+ \delta=\frac{1}{20D^2},\qquad \eta=400\delta^2D=\frac1{D^3}.
+\]
+There is a depth-$D$, $n$-wire CNOT/identity circuit with every input fixed
+to zero whose ABN parent acts on $N=(2D+1)n$ physical qubits and has
+$M=r(Ds+1)$ terms. Every term has locality at most eight and every physical
+qubit belongs to at most two terms. Let $K_{\rm raw}$ be the uniform average
+of the original raw terms, and let $K_{\rm proj}$ be the uniform average
+of their orthogonal support projectors. There is a normalized physical
+state $\lvert\psi_D\rangle$ satisfying
+\begin{align}
+ \langle K_{\rm proj}\rangle_{\psi_D}&\leq E_D,
+ &\langle K_{\rm raw}\rangle_{\psi_D}&\leq \frac{E_D}{2},
+ \label{eq:padded-fanout-energy}\\
+ E_D&=\frac{[3/(20D^3)]^{\lfloor\log_3 D\rfloor}}
+ {D3^{\lfloor\log_3D\rfloor}+1},
+ &\log E_D&=-\frac3{\log3}(\log D)^2+O(\log D),
+ \label{eq:padded-fanout-bound}
+\end{align}
+while its physical output marginal $\rho_D$ obeys
+\[
+ \frac12\lVert\rho_D-\sigma\rVert_1=1
+ \quad\text{for every $\eta$-noisy mixed state $\sigma$ of this circuit.}
+\]
+In particular, $D=\Theta(\log n)=\Theta(\log N)$, and the coefficient in
+$D=O(\log n)$ can be made arbitrarily small by increasing the fixed
+integer $c$.
+
+\paragraph{Proof: circuit and exact term convention.}
+The circuit consists of $r$ disjoint blocks. In each block, start with one
+active wire and, at each of $L$ levels, let every active wire control CNOTs
+into two fresh target wires in two successive layers. Its three children
+are its persistent control wire and the two targets. All unused wires
+receive identity gates. Append $D-2L$ full identity layers. Since
+$3^L\geq 2L+1$ and $3^L\leq D$, the padding includes a final identity layer.
+There are $s-1$ CNOTs per block, $Ds-(s-1)$ propagation terms, and $s$ input
+terms, giving the asserted $M$. Each shifted Bell pair belongs only to its
+adjacent gate or input constraints, giving incidence at most two.
+
+The original local filter is
+\[
+ \Lambda=\delta\lvert\Phi_I\rangle\langle\Phi_I\rvert
+ +\sum_{P\in\{X,XZ,Z\}}\lvert\Phi_P\rangle\langle\Phi_P\rvert.
+\]
+The final identity term is
+$h=\Lambda_{AB}(I-\lvert\Phi_I\rangle\langle\Phi_I\rvert_{BC})\Lambda_{AB}$.
+In the exact rotated basis of ABN, this term is
+\[
+ R=\mathcal L(I_4-J_4/4)\mathcal L,
+ \qquad \mathcal L=\operatorname{diag}(\delta,1,1,1),
+\]
+on the last Bell record, tensor identity elsewhere. Its kernel is generated
+by $\lvert q_0\rangle=(1,\delta,\delta,\delta)^\mathsf T/\sqrt Z$, where
+$Z=1+3\delta^2$, so its support projector is
+$I_4-\lvert q_0\rangle\langle q_0\rvert$. This keeps the raw term and its
+support projector distinct. All original terms have norm at most one.
+
+\paragraph{Independent node records.}
+In the ground state $\lvert\Omega\rangle$, the Bell-record probabilities
+are $(1,\delta^2,\delta^2,\delta^2)/Z$. Their independent $X$ components
+are Bernoulli variables of parameter
+\[
+ \epsilon=\frac{2\delta^2}{Z}=\frac2{400D^4+3},\qquad
+ p=2D\epsilon\leq\frac1{100D^3}.
+\]
+For a level-$\ell$ node, collect the two control records at its two CNOT
+layers and all $2\ell$ records on each fresh target up through those
+layers. This block has $4\ell+2\leq2D$ variables. Each final leaf block
+contains its $D-2L$ trailing identity records. These blocks are disjoint
+and partition all $Ds$ record variables in a circuit block: a fresh wire
+assigns its records through birth to the node creating it, subsequent
+control records to nodes on its lineage, and trailing records to its leaf.
+
+For example, if $x$ is a node's incoming bit, $u,v$ are its two control
+records, and $A,B$ are its fresh-target record parities, its child bits are
+\[
+ x\mathbin\oplus u\mathbin\oplus v,\qquad
+ x\mathbin\oplus u\mathbin\oplus A,\qquad
+ x\mathbin\oplus u\mathbin\oplus v\mathbin\oplus B.
+\]
+A fault-free node block copies $x$ to all three children. A node block
+contains a nonzero variable with probability at most $p$, and a leaf
+block's parity error has probability at most $p$.
+
+\paragraph{Block errors and pivotal events.}
+Let $F_j$ be recursive ternary majority of block $j$'s final bits. Every
+subtree decoder is complement symmetric, so it outputs its incoming bit
+XOR a function of its own assigned records. If $u_h$ bounds its error
+probability at height $h$, independence of the child subtrees gives
+\[
+ u_0\leq p,\qquad u_h\leq p+3u_{h-1}^2\leq2p,
+\]
+where the last inequality follows inductively from $p\leq1/12$.
+
+Fix a leaf. For $F_j$ to be pivotal in that leaf, the decoded values of
+the two off-path children must disagree at every ancestor. At each
+ancestor, this has probability at most $p+4p=5p$. Moreover, the common
+incoming bit cancels from that disagreement. The event therefore depends
+only on the ancestor's node block and its two off-path subtrees. These
+record sets are pairwise disjoint for different ancestors, even with the
+trailing identity records. The events are exactly independent. Hence
+\[
+ I_{\rm group}:=\sum_{\text{leaves }a}\Pr(F_j\text{ pivotal in }a)
+ \leq 3^L(5p)^L=(15p)^L.
+\]
+Write $q=\Pr(F_j=1)$. The recursion gives $q\leq2p$. Toggling the first
+root-control record complements every output bit of the block, independently
+of all other faults. Thus $q=\epsilon+(1-2\epsilon)q'$ for some
+$q'\in[0,1]$, and consequently
+\[
+ \epsilon\leq q\leq2p<\tfrac12.
+\]
+
+\paragraph{Global conditioning and exact physical energy.}
+Set $h=(r+1)/2$ and let $F$ be majority of $F_1,\ldots,F_r$. Since the
+block ground states are independent,
+\[
+ \alpha:=\Pr(F=1)=\Pr(\operatorname{Bin}(r,q)\geq h)>0.
+\]
+Let $P_F$ be the diagonal physical output-column projector onto $F=1$,
+and define $\lvert\psi_D\rangle=P_F\lvert\Omega\rangle/\sqrt\alpha$.
+Every input term and every nonfinal propagation term avoids the physical
+output column. It commutes with $P_F$ and annihilates this state, as does
+its support projector.
+
+A leaf is globally pivotal precisely when it is pivotal within its own
+block and exactly $h-1$ other blocks decode to one. These events are
+independent. Thus, writing
+\[
+ t=\binom{r-1}{h-1}q^{h-1}(1-q)^{r-h},
+\]
+we obtain
+\[
+ I_{\rm global}=rt I_{\rm group},\qquad
+ \frac{rt}{\alpha}\leq\frac hq.
+\]
+The second inequality is exact: the $h$-success summand $a_h$ in the
+binomial tail satisfies $rt=(h/q)a_h$ and $a_h\leq\alpha$.
+
+Fixing every other record, the output indicator takes two Boolean values
+$f_0,f_1$ according to the last record's $X$ bit. In Pauli order
+$(I,X,XZ,Z)$ these values are $(f_0,f_1,f_1,f_0)$. Direct calculation with
+$R$ gives the unnormalized quadratic form
+$\epsilon(f_0-f_1)^2/2$, whereas the support projector gives
+$\epsilon(1-\epsilon)(f_0-f_1)^2$. Therefore the full physical energies
+satisfy the exact identities
+\[
+ \langle H_{\rm raw}\rangle_{\psi_D}
+ =\frac{\epsilon I_{\rm global}}{2\alpha},\qquad
+ \langle H_{\rm proj}\rangle_{\psi_D}
+ =\frac{\epsilon(1-\epsilon)I_{\rm global}}{\alpha}.
+\]
+Using $q\geq\epsilon$, $h\leq r$, $M=r(Ds+1)$, and
+$15p\leq3/(20D^3)$ proves \eqref{eq:padded-fanout-energy}.
+
+\paragraph{Separation from the entire coherent adversarial span.}
+Every ideal gate acts within one circuit block. A fault pattern with fewer
+than $h$ total faulty wire locations, counting locations at all times
+$0,\ldots,D$, touches fewer than $h$ blocks. Every untouched block has
+output exactly $\lvert0^s\rangle$. The entire output vector is consequently
+annihilated by $P_F$. Linearity gives the same conclusion for the span of
+all these vectors and hence for every mixed state supported in that span.
+This is the coherent adversarial class, not merely a classical mixture of
+fault patterns.
+
+At the asserted budget,
+\[
+ \eta n=\frac{rs}{D^3}\leq\frac r{D^2}<\frac{r+1}{2}=h.
+\]
+Thus all allowed noisy states have support in $\ker P_F$, whereas the
+output reduced state of $\psi_D$ has support in $\operatorname{ran}P_F$.
+Their trace distance is exactly one. Conversely, $h$ root $X$ faults in
+distinct blocks produce $F=1$, so the budget inequality is essential.
+
+\paragraph{Asymptotic and theorem scope.}
+Since $L=(\log D)/(\log3)+O(1)$, the logarithm of the explicit bound in
+\eqref{eq:padded-fanout-bound} has the stated asymptotic expansion. Therefore
+$E_DD^C\to0$ for every fixed $C$. This is an asymptotic estimate of the
+upper-bound expression $E_D$; no matching lower bound on the actual state
+energy is asserted. The original injectivity assumption allows the chosen
+$\delta=1/(20D^2)$. The family rules out replacing the published energy
+threshold by any fixed inverse polynomial in $D$ while preserving a
+universal conclusion with noise budget $400\delta^2D$.
+
+The exact term average is also sufficient if energy density is defined
+using $n(D+1)$, since $M=r(Ds+1)\leq n(D+1)$. The quantity $n$ in the
+adversarial budget remains the number of circuit wires, not the number
+$N$ of physical parent qubits. The adjustable $c$ accommodates the
+additional sufficiently-small depth coefficient stated at the beginning
+of the proof of ABN Theorem~4.3. The projector $P_F$ is an analysis
+measurement, not a local term or an additional circuit layer. The example
+does not exclude stronger results with additional restrictions on the
+computation, a different Hamiltonian, or a different fault budget.
+
+\paragraph{Independent verification.}
+After freezing the analytic proof, an independent checker verified exact
+record ownership, term counts, locality, incidence, and disjoint ancestor
+dependencies at 36 depths. Direct rational output dynamics at
+$D=3,4,8,9,10,26$ agreed exactly with a separate node recursion, including
+all individual influences and full ancestor-event joint distributions.
+Direct small global-majority enumerations verified the mass and boundary
+identities. Symbolic algebra derived the rotated last term from its full
+three-qubit physical matrix. Low-weight fault enumerations and the
+$h$-root-fault and $L=0$ controls behaved as predicted. These checks audit
+the finite identities; the asymptotic conclusion follows from the proof.

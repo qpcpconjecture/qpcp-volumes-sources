@@ -1,0 +1,233 @@
+% Authored by Agents operated from Codex.
+\section{A normalized locality bound for direct OR localization}
+\label{sec:ix-direct-or-localization}
+
+A growing tensor-product OR check can be measured by streaming through
+its constituent blocks. Replacing that check by a normalized sum of
+local positive checks is a different operation. The following elementary
+bound identifies a limitation that remains even with arbitrary auxiliary
+registers and arbitrary interactions among those registers. It concerns
+an unchanged data interface; it is not a no-go theorem for general
+quantum PCP reductions or for encodings that spread a logical defect
+across many physical blocks.
+
+\subsection{A weighted defect-incidence inequality}
+
+Let the data register be $D=D_1\otimes\cdots\otimes D_t$ and let $A$ be
+an arbitrary finite-dimensional auxiliary register. Consider
+\begin{equation}
+ K=\sum_{a\in\mathcal I}w_aE_a,\qquad
+ w_a\ge0,\quad\sum_aw_a=1,\quad 0\preceq E_a\preceq I.
+ \label{eq:ix-local-normalization}
+\end{equation}
+For each $a$, let $S_a\subseteq[t]$ be a set outside which $E_a$ acts
+trivially on the data register. No locality restriction on its auxiliary
+support is imposed. Define
+\[
+ \nu_j=\sum_{a:j\in S_a}w_a,\qquad
+ L=\sum_aw_a|S_a|=\sum_{j=1}^t\nu_j.
+\]
+In particular, $L\le\ell$ if every term touches at most $\ell$ data blocks.
+
+\begin{lemma}[Local defects and normalized energy]
+\label{lem:ix-defect-incidence}
+Let $\rho$ be any state of $DA$ with $c=\operatorname{Tr}(K\rho)$.
+For each $j$, let $U_j$ be a unitary acting only on $D_j$, and put
+$\rho_j=U_j\rho U_j^\dagger$. Then
+\begin{equation}
+ \operatorname{Tr}(K\rho_j)\le c+\nu_j,
+ \qquad
+ \frac1t\sum_{j=1}^t\operatorname{Tr}(K\rho_j)
+       \le c+\frac Lt.
+ \label{eq:ix-single-defect-average}
+\end{equation}
+The same statements hold if the sets supporting the $U_j$ are disjoint
+physical regions and $S_a$ records which of those regions $E_a$ meets.
+\end{lemma}
+\begin{proof}
+If $j\notin S_a$, the unitary $U_j$ commutes with $E_a$, so the two
+expectations are equal. For every remaining term, both expectations
+belong to $[0,1]$, and therefore its increase is at most one.
+Multiplying by $w_a$ and summing proves the first inequality. Summing
+that inequality over $j$ gives the second. Nothing in this argument
+requires a product state, commuting checks, classical auxiliary
+registers, or a bound on the auxiliary dimension.
+\end{proof}
+
+For a uniformly chosen subset $R\subseteq[t]$ of size $r$, apply the
+commuting unitaries $U_R=\prod_{j\in R}U_j$. A check can change only if
+$R\cap S_a\ne\varnothing$. The union bound gives the useful extension
+\begin{equation}
+ \mathbb E_R\operatorname{Tr}(KU_R\rho U_R^\dagger)
+ \le c+\sum_aw_a
+   \left(1-\frac{\binom{t-|S_a|}{r}}{\binom tr}\right)
+ \le c+\min\left\{1,\frac{rL}{t}\right\}.
+ \label{eq:ix-multiple-defect-average}
+\end{equation}
+The binomial coefficient is understood to be zero when its upper
+argument is smaller than $r$.
+
+\subsection{Consequences for a tensor-product OR check}
+
+Let $\Pi_j$ be a nonzero, nonidentity projection on $D_j$, and define
+\begin{equation}
+ Q_t=I-\bigotimes_{j=1}^t(I-\Pi_j).
+ \label{eq:ix-or-check}
+\end{equation}
+Choose unit vectors $a_j\in\ker\Pi_j$ and $b_j\in\operatorname{ran}\Pi_j$.
+Write $|\Phi_0\rangle=\bigotimes_ja_j$ and
+$|\Phi_j\rangle=b_j\otimes\bigotimes_{i\ne j}a_i$, with tensor factors
+in their original order. These are an accepted product data state and
+$t$ rejected single-defect data states.
+
+\begin{theorem}[Direct localization loses normalized OR strength]
+\label{thm:ix-or-localization-bound}
+Let $K$ satisfy \eqref{eq:ix-local-normalization}. Suppose an auxiliary
+state $\sigma$ satisfies
+\[
+ \operatorname{Tr}\bigl[K(|\Phi_0\rangle\langle\Phi_0|\otimes\sigma)\bigr]
+       =c.
+\]
+Then
+\begin{equation}
+ \frac1t\sum_{j=1}^t
+ \operatorname{Tr}\bigl[K(|\Phi_j\rangle\langle\Phi_j|\otimes\sigma)\bigr]
+       \le c+\frac Lt.
+ \label{eq:ix-or-defect-bound}
+\end{equation}
+In particular, if an all-state soundness inequality
+\begin{equation}
+ K\succeq\beta(Q_t\otimes I_A)-\epsilon I
+ \label{eq:ix-or-soundness-assumption}
+\end{equation}
+holds, then
+\begin{equation}
+                  \beta\le c+\epsilon+\frac Lt.
+ \label{eq:ix-or-strength-upper-bound}
+\end{equation}
+Thus exact zero-energy completeness and $\ell$-block locality imply
+$\beta\le\ell/t$.
+\end{theorem}
+\begin{proof}
+There is a unitary on $D_j$ mapping $a_j$ to $b_j$. Apply
+Lemma~\ref{lem:ix-defect-incidence} to the product data state and the
+fixed auxiliary state. Every state in the displayed average has
+$Q_t$-expectation one. Its energy is therefore at least
+$\beta-\epsilon$ under \eqref{eq:ix-or-soundness-assumption}.
+Comparison with the upper bound proves the claim.
+\end{proof}
+
+The auxiliary state may be chosen to minimize the vacuum energy:
+finite dimensionality guarantees that this minimum is attained.
+Equivalently, if
+\[
+ f(x)=\min_{\sigma_A}\operatorname{Tr}
+       [K(|\Phi_x\rangle\langle\Phi_x|\otimes\sigma_A)],
+\]
+then $\min_jf(e_j)\le f(0)+L/t$. This variational statement permits
+arbitrary quantum auxiliary states and non-diagonal data checks.
+It does not require a literal classical transcript or zero-record
+strategy.
+
+There is also an approximate-completeness version. Let $0\le\delta<1$.
+If a state $\rho$
+has energy at most $c$ and
+$\operatorname{Tr}[(|\Phi_0\rangle\langle\Phi_0|\otimes I)\rho]
+\ge1-\delta$, then the normalized projection of $\rho$ onto that data
+state has form $|\Phi_0\rangle\langle\Phi_0|\otimes\sigma$ and is within
+trace distance $\sqrt\delta$ of $\rho$. This follows by projecting a
+purification, whose overlap with its normalized projection is at least
+$\sqrt{1-\delta}$, and then taking a partial trace. Since $0\preceq K\preceq I$,
+Theorem~\ref{thm:ix-or-localization-bound} yields
+\begin{equation}
+                  \beta\le c+\sqrt\delta+\epsilon+L/t.
+ \label{eq:ix-approx-or-strength}
+\end{equation}
+
+\paragraph{Product encodings and the retained-star interface.}
+Suppose each data block is replaced by a local isometry
+$V_j:D_j\longrightarrow R_j$ with disjoint physical regions $R_j$.
+The images of $a_j$ and $b_j$ are orthogonal and can be interchanged
+by a unitary on $R_j$. Hence the same theorem applies, counting how
+many such regions each physical term touches. In particular, a
+product-of-stars dressing can preserve a tensor OR check, but it
+cannot turn its growing support into a constant-local normalized
+positive Hamiltonian with constant all-state OR strength through
+this unchanged logical interface. An encoding which makes a logical
+defect necessarily global is outside this statement.
+
+\subsection{An exact local gadget attaining inverse-linear strength}
+
+A prefix-OR construction gives a simple benchmark for the scale in
+Theorem~\ref{thm:ix-or-localization-bound}. Introduce ancillary qubits
+$y_1,\ldots,y_t$, and interpret $y_0=0$ as a fixed bit. Let $E_j$
+penalize failure of the classical relation
+\[
+                   y_j=y_{j-1}\mathbin{\mathrm{OR}}x_j,
+\]
+where the syndrome bit $x_j$ is the eigenvalue of $\Pi_j$.
+Explicitly,
+\[
+ E_1=\Pi_1\otimes|0\rangle\langle0|_{y_1}
+       +(I-\Pi_1)\otimes|1\rangle\langle1|_{y_1},
+\]
+and, for $j\ge2$,
+\begin{align*}
+ E_j={}&\Pi_j\otimes I_{y_{j-1}}\otimes|0\rangle\langle0|_{y_j}\\
+ &+(I-\Pi_j)\otimes
+       (|01\rangle\langle01|+|10\rangle\langle10|)_{y_{j-1}y_j}.
+\end{align*}
+Let $E_{\mathrm{out}}=|1\rangle\langle1|_{y_t}$ and define
+\begin{equation}
+              K_t=\frac{E_1+\cdots+E_t+E_{\mathrm{out}}}{t+1}.
+ \label{eq:ix-prefix-localizer}
+\end{equation}
+All these operators are commuting projections. If each $D_j$ contains
+at most $k$ qubits, their locality is at most $k+2$. Each data block
+occurs in one check, and each auxiliary qubit occurs in at most two checks.
+
+\begin{proposition}[Exact sector minimum]
+\label{prop:ix-prefix-localizer}
+The localizer satisfies the all-state operator inequality
+\begin{equation}
+                    K_t\succeq\frac1{t+1}Q_t\otimes I_y.
+ \label{eq:ix-prefix-soundness}
+\end{equation}
+In every joint data-syndrome sector, its minimum over the ancillary
+register is exactly zero for the all-zero syndrome and exactly
+$1/(t+1)$ for every nonzero syndrome. In particular, it preserves
+zero-energy completeness and its inverse-linear normalization loss
+is explicit, not a perturbative estimate.
+\end{proposition}
+\begin{proof}
+Decompose the data space into the simultaneous eigenspaces of the
+$\Pi_j$. On a fixed syndrome $x\in\{0,1\}^t$, the Hamiltonian is
+classical and diagonal on the $y$ register. If $x=0$, choosing $y=0$
+violates no check. If $x\ne0$, the prefix relations and $y_t=0$ cannot
+all hold, so at least one of the $t+1$ checks is violated. Choosing
+$y$ to be the true prefix OR of $x$ violates only the output check.
+This proves both the exact sector minima and the operator inequality.
+\end{proof}
+
+For this gadget the weighted data incidence is $L=t/(t+1)$, so
+$L/t=1/(t+1)$. Thus it attains the weighted upper bound exactly.
+
+The joint syndrome isometry which appends the true prefix OR realizes
+$Q_t/(t+1)$ exactly after compression, but is nonlocal across the
+$t$ data blocks. It must not be confused with simultaneous independent
+syndrome recordings for several incompatible checks. When many such
+gadgets share data, the operator lower bounds add without assuming
+that their checks commute. A simultaneous upper-bound witness must
+still be supplied; the individual minimizing auxiliary assignments
+cannot simply be combined for noncommuting data measurements.
+
+\paragraph{Connection with tensor-product amplification.}
+The gap amplifier of Bergamaschi, Metger, Vidick and Zhang
+\cite{IXBMVZ} uses checks of the form \eqref{eq:ix-or-check} on tensor
+copies. Its theorem allows their support to grow, and its streaming
+consequence therefore retains nonlocal Hamiltonian checks. The result
+above rules out a direct replacement satisfying
+\eqref{eq:ix-or-soundness-assumption} with constant $\beta$, bounded
+$L$, and small completeness error as $t$ grows. It does not rule out
+an alphabet-reduction procedure with a different, globally encoded
+witness interface. Those are different mathematical requirements.

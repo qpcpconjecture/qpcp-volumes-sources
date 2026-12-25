@@ -1,0 +1,158 @@
+\section{The ordered four-cell experiment}\label{sec:geometry}
+\record{C288--C290 and C296. See \path{research/matching/geometry_proof.md}, \path{research/adversary/orbit_proof.md}, \path{claims/removal_proof.md} and \path{claims/diagnostic_proof.md}. The independent decisions on the layout and the preparation are in \path{review/geometry_verdict.md} and \path{review/audit/removal_verdict.md}.}
+
+The first location really does move when the code index changes. Nevertheless, the layout of the computation lets us separate almost all the terms into groups that see at most two code indices apiece. Even optimizing the entire quantum state, including the shared qubit, gives a vanishing difference of conditional means on two diagnostic families. A second test of the proposal asks how much of the prescribed honest state one could recognize by any local measurements. That question has a different answer and a wider range of allowed programs.
+
+\subsection{What is sampled}
+
+Use the public declarations of C166 and Section~\ref{sec:source}. For even parity, toggle a zero by $s$ independent NOT or identity choices and complement the output. For NOR, load the switches into separate zeros and complement a reversible OR. For inner product, load two independent strings $x,z$ of length $s$ and toggle an initialized one by the $s$ corresponding Toffolis. The witness may be ignored. Keep both alternatives in the declaration of every switch slot. The number of independent coefficient slots is $s_0=s,s,2s$ respectively. In the last case the strings occupy separate consecutive intervals. Take $q=2^{m_f}$ least with $q\ge 2s_0$. A public ordering of the $q^2$ pairs $(a,b)\in\F_q^2$ gives the code bits
+\[
+        \langle b,p(a)+\textstyle\sum_{r=0}^{s_0-1} z'_r a^r\rangle_{\F_2}
+\]
+in a fixed binary basis, with $z'$ the indicated coefficients and $p$ public. On fixing one string in the inner product test the other still gives independent consecutive coefficients. This step would need justification for arbitrary correlated address fields.
+
+The NOR example tests a particular distinction. At fixed prices, if each occurrence could depend on only $h$ raw bits, the sum of incident prices over all bits would be at most $h$ at mass one. Changing a least-loaded switch of the all-zero program would change the minimum by at most $h/s$ on the common domain. With encoded bits, two messages differ in at least $(q-s_0+1)q/2$ positions by the root bound and linearity of a nonzero functional. Thus the old sparse-change estimate gives no vanishing guarantee for that encoding. We use parity and inner product for the optimized comparisons below.
+
+Pad the original width to $q_w\ge4(s_0+1)+9$ before computing the actual sweep length, rank tests and graph counts. Order the $M_0$ basis factors of each original copy together, separately for $D_0$ and $D_1^*$, before synthesizing. Pad to nine wires inside the copy except for the shared realification wire. Hold this order even when an alternative is identity. In either endpoint first compute the $J$ leaf answers into separate registers with private scratch. Form the actual addressed row ORs. For row flag $f_i$ compute the triangular table in increasing row and threshold order,
+\[
+      c_{i,r}= c_{i-1,r}\ \mathrm{OR}\ (f_i\ \mathrm{AND}\ c_{i-1,r-1}),
+       \qquad 1\le r\le i\le J .
+\]
+Use shared boundary constants for threshold zero and the impossible predecessor, a fresh AND and a fresh OR. Copy the passing flag and run back through the entire computation, using disjoint scratch between endpoints. Include the final AND of flags in the second endpoint. Denote the full reversible gate lists by $E_0,E_1$.
+
+A location is one active clock bit per transition or one declared data port there, including controls. Put the clock before the ports and order by increasing time within each of the three lists. At an endpoint, an arity-$d$ reversible gate has $2d+2$ transfer triples plus its ordinary sign. Including the incoming scalar it costs $8d+10$ times and $6(2d+2)+d$ data ports. The first incoming scalar is already in the $H=2a+1$ initial scalar times, where $a$ now counts zero-work checks. The second endpoint gets its incoming scalar from the end of $V$ and includes the final clock scalar. A pair of nine-wire slots takes $72+74$ times with $117$ data ports per slot. Thus
+\begin{align*}
+ P&=H+\sum_{g\in E_0,E_1}(8d_g+10)+292J\ell,\\
+ G_0&=2a+\sum_{g\in E_0}(21d_g+22),\\
+ G_V&=760J\ell+1,\qquad
+ G_1=\sum_{g\in E_1}(21d_g+22).
+\end{align*}
+Interleave the prefix into the first list only. After nonprefix location $r$ using one-based numbering, include enough prefix clocks in order to have inserted $\lfloor rH/(G_0-H)\rfloor$ in all. Physical time and the actual circuit stay fixed.
+
+Each triangular entry takes four gates of arities $3,2,2,3$ in the forward direction and the reverse four on return, giving $596$ locations. Thus $G_0,G_1\ge298J(J+1)$ and $G_V\ge760J$. The width guard gives $q<4s_0<L_0$. Since $b_0\le1/(16M_0T_0^3)$,
+\[
+ C\ge(384/127)^j\ge M_0 L_0^3/12,\qquad
+ q^2/C=o(1),\qquad 128^j/J\le1/M_0 .
+\]
+All lists have $G\ge q^2$. Before replication assign location $i=0,\ldots,G-1$ to index $\lfloor iq^2/G\rfloor$. Even the shortest block grows. The elementary gate and scratch budget gives $a\le 2^{16}J^2$ and $H/(G_0-H)\le2^{17}$. Removing prefix locations from an interval of length $K$ leaves at least $K/(2+2^{17})-2$ consecutive nonprefix locations. Apart from two partial gate blocks and a possible closing scalar these are blocks of at most $191$ locations with at least six actual transfer ports apiece. Hence a uniform positive proportion of every sufficiently long interval is spent on genuine data operations.
+
+\method{Incidences.}
+Identify transition $t$ with its propagation cell, Walsh for odd $t$ and computational for even $t$. A pair of opposite occurrences of the same variable has exactly $36$ common wire descendants after both splits. In each pair use the first in coordinate order. The two endpoints of that matched bit identify two flat cells. The following rules give both pairs of a location.
+\begin{itemize}
+\item A clock uses $(t,t-1)$ and $(t,t+1)$, taking the existing neighbor twice at an end. Each neighbor uses the active bit as a guard.
+\item An ordinary data port uses its sign and the first opposite-basis departure sign of that wire. On a transfer triple pair either outside sign with the middle and the middle with the first. Repeat this rule at the next chronological use of the same physical wire. At the last use take the preceding sign of its triple.
+\item The logical variant changes the second pair at ordinary ports only. Use the next ordinary sign on that logical wire and its partner. At termination take the first sign of the current departure and its partner.
+\end{itemize}
+The support is the union of these cells and a common qubit. Charge the whole cells even if some entries of the table ignore sites. Merge repeated sites inside an occurrence and keep repeated occurrences. The list has $R(G_0+G_V+G_1)$ positive contractions on $2MD+1$ qubits, arity at most $4D+1$, and price $1/(3RG)$ in its own list. Each list therefore has mass $1/3$. There is no pin on the qubit. The common reset preserves this bill and the allowed minimum. The table may have arbitrary off-diagonal entries and use public data, its assigned bit and bounded raw access. The four incident descriptors themselves need at most four fixed switches. The other programmed connections are unavailable as a global oracle under this access rule.
+
+The source still has $R\delta_s<2^{-100}$ and NO overlap at most $1/16$ at the recomputed parameters. Those estimates price the joint passes. They give no such cost guarantees on this new list. A sorted scan of wire uses suffices for the incidences, with $O(q^2s_0)$ field operations sufficient for all evaluations. Counts and sites are $O(u^6)$, prices and names need $O(\log(N+2))$ bits, and efficient polynomial-bit rational tables retain polynomial generation under the fixed-size reset.
+
+\subsection{Loads and an exact small execution}
+
+For list $g$, write $T_{gi}$ for the set of cell times of its two pairs. With $b$ now an integer index, put
+\[
+ l_{gb}=\lceil bG_g/q^2\rceil,\qquad n_{gb}=l_{g,b+1}-l_{gb},\qquad
+ c_{gbt}=\sum_{i=l_{gb}}^{l_{g,b+1}-1}\one\{t\in T_{gi}\}.
+\]
+The load of index $b$ is $\sum_g n_{gb}/(3G_g)\le 2/q^2$. At cell $t$ of a specified replica the conditional load given $g,b$ is $c_{gbt}/(R n_{gb})$ and the full load is $\sum_{g,b}c_{gbt}/(3RG_g)$. These give every site load, with zero on the other cells and one on the hub. Replacing the indicator by membership of the starting port or of any incidence class gives the corresponding marginal. A first pair stays in its own gate block. Each data role can be used directly, via at most one predecessor in each convention and via at most one terminal in each convention. There are at most $117$ such ports in a block and at most three clock locations seeing a given transition. Thus fewer than $2000$ roles see a cell in a replica. A starting transition has at most ten roles. Even on forgetting the replica, testing membership in the actual start-index relation gives total variation at least $1-20/q^2$ from the product of its marginals. The calculation distinguishes addresses. Two different addresses can still have identical quantum marginals.
+
+\method{Reproduction.}
+The generator \path{research/matching/incidence.py} reads ordered gate and wire declarations, including the inverse, and emits the role, code index, paired times and price, followed by site and conditional loads. In the reduced \path{tiny_layout.json} example $J=4$, $q=2$, $R=7$, $\ell=1$, with tiny lookups and cyclic row ORs. It gives $P=8081$, $(G_0,G_V,G_1)=(8495,3041,8454)$ and $139930$ occurrences of total price one. The first role uses $(128,127),(128,129)$. Role $11$ of the first list starts on port zero at time $132$, costs $1/178395$ and uses $(132,135)$. The physical rule adds $(134,135)$ and the logical rule adds $(3482,3485)$.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Successor & Max.\ roles & Max.\ cell load & Max.\ conditional & Actual cut mass\\
+\midrule
+Physical &21& $1/3041$ & $3/760$ & $125451426391/327592013895$\\
+Logical &30& $10/21287$ & $3/532$ & $41986210817/109197337965$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both runs have at least $432$ transfer roles per index block and ten occupied groups after the cut, each seeing at most two indices. The finite implementation can merge pieces with the same index pair. The exact streams are \path{tiny_physical.jsonl.gz} and \path{tiny_logical.jsonl.gz}. In \path{incidence.json} the corresponding uncompressed record hashes begin \texttt{fce9dc931ee3a794} and \texttt{b138625763ee2427}. That receipt also covers $(J,q)=(8,4),(12,2)$. The five reproduction commands in \path{research/matching/audit.md} reproduced the dependency bindings, certificate, layout and both streams byte for byte during this report check. These are routing and price checks on small instances. The source guards enter the following asymptotic argument.
+
+\subsection{A cut with two indices per group}
+
+Delete occurrences publicly, at their original prices. What remains acts on disjoint sets of whole cells, each together with the common qubit. The total discarded mass is at most
+\[
+ \eta_{\rm geo}=\min\left\{1,\ 2^{24}\left(
+ \frac{128^j+q^2+1}{J}+\frac{q^2}{C}\right)\right\}=o(1).
+\]
+The bound uses the recomputed $j$ and holds also for bounded $S_w$ as the coefficient count grows. Here is why long connections, including those created by reversing the evaluator, fit this price.
+
+\method{Endpoints.}
+Outside the triangular tables keep the prefix clocks. The remaining exterior roles number at most $2^{23}J128^j$ per endpoint, from $4096J$ leaf operations, at most $J128^j$ row operations, the flag logic, reversal and the closing scalar. Cut the prefix path at index changes and its end, losing at most $2(q^2+1)$ roles. Discarding the entire prefix could cost a constant. The propagation cells seen from it exclude the separate pin cells.
+
+Pair each forward gate block of a table with its inverse. In forward order their index sequences have opposite monotonicity. Delete both blocks whenever either straddles an index boundary, costing at most $340q^2$ roles. Break the rest into consecutive intervals of constant index pair, keeping the two halves of each interval together. There are at most $8q^2+1$ pieces including discarded positions. Boundary clocks cost at most $4(8q^2+2)$.
+
+Within either half, at most $8(J+1)$ wires have uses on both sides of a gate cut. The current and preceding rows, a row flag, local temporaries and the two constants suffice. A wire has at most one successive-use junction spanning the cut with at most two outgoing roles. Across the middle, a stored wire with no intervening use joins its last block to its own mirror. The only extractions needing separate payment at the exterior are through the final threshold bit, row flags and constants. Hence a bound on additional lost data roles per table is
+\[
+            4\cdot8(J+1)(8q^2+2)+8(J+3).
+\]
+Counting all registers stored across the middle would give a much larger answer. Only pairs actually used by the list enter this calculation.
+
+\method{Basis changes.}
+Discard the final scalar and pair the original copies in the two colors. Discard both blocks of any copy straddling a boundary in either color. At most $2q^2$ copies are lost, of relative price at most $2q^2/C$ in this list. Group surviving consecutive copies with the same index pair. Only the realification wire links different copies through data successors. Cut its crossing successors and the boundary clocks, including at the color change and outer ends, within $200(q^2+1)$ further roles. All other intercolor edges remain within their copy.
+
+A last use in $V$ can still reach an actual first lookup in $E_1$. Attach the reached lookup cells and their paired partners to the corresponding copy group. Such a gate uses old labels of just that copy. No retained triangular role touches it, since the tally consumes separately computed row flags. This attachment avoids a loss of order $J/G_V$. The counts with the original three prices give the stated bound. The resulting partition concerns operator supports and allows arbitrary entanglement across all groups.
+
+\subsection{The optimized test on the cut list}
+
+We give the C288 comparison at the parameters of this construction. Discard the zero evaluation point at further price at most $2/q$. Every private group now reads at most two nonzero field orbits under $a\mapsto a^2$. Its total price is at most $w=4m_f/q$. If $d_f$ is the price reading orbit $f$, then $\tau^2=\sum_f d_f^2\le2m_f/q$. The bound still holds if the table sees the whole evaluation at its field point. Put $K=\lfloor s/(4m_f)\rfloor$ on the free string of length $s$. For $K\ge1$ there is a fixed run of $4m_f$ consecutive switches for which deleting every term reading one of them raw costs at most $h/K$, where $h$ bounds the price-weighted average number of raw probes. Fix all switches outside that run.
+
+Write $\lambda$ for the original optimized minimum. With $L\ge1$ integral and $0<\epsilon\le1$, define
+\[
+ \mathcal E=\eta_{\rm geo}+2/q+h/K+Lw+
+     \frac3{2\sqrt L}+2\epsilon+(1+2/\epsilon)^{3/2}\tau .
+\]
+The absolute difference of the two parity-conditioned means of $\lambda$ is at most $\mathcal E$. For the two inner-product signs the bound is
+\[
+           \frac{\mathcal E+2\cdot 2^{-4m_f}+2\cdot 2^{-s}}{1-2^{-2s}} .
+\]
+
+\method{Why optimization does not defeat the estimate.}
+Compress to the fixed allowed spaces first if needed. For the remaining sum, minimizing over a product of the qubit and the private groups costs at most $Lw+3/(2\sqrt L)$ above the unrestricted minimum. Indeed, in a conditional minimizing-state ensemble take a group maximizing
+$r=\|\rho_{Aj}-\rho_A\otimes\rho_j\|_1$ for common qubit $A$. Expanding the difference on the three Pauli matrices of $A$ gives a Hermitian coefficient on $j$ of trace norm at least $r/3$ when the expansion carries factor $1/2$. Measuring its sign gives that change in signed mean of one Bloch coordinate. The expected squared change of the Bloch vector is at least $r^2/9$, and the vector is a martingale. Measure new groups adaptively. Its squared length is at most one, so some depth before $L$ has expected maximum remaining distance at most $3/\sqrt L$, setting the distance to zero on exhaustion. The expected cost of unmeasured groups never increases, by positivity of the removed cost and trace preservation on the others. At this depth use conditional products of marginals and pay for measured groups in full. Averaging proves the claim with one common qubit state in each product.
+
+At fixed Bloch vector $v$, minimize each private system and add the costs to obtain $Y(v)$. The run is a uniform binary polynomial of degree below $4m_f$, up to known offsets and a nonzero multiplier at each point. For any two groups the at most four distinct minimal polynomials have product degree at most $4m_f$. Polynomial remaindering therefore gives independent uniform residues across these orbits. Both moments of $Y(v)$ agree with those in the model taking all orbit residues independently. In that model a revealed residue changes a conditional mean across an interval of width at most $d_f$, so $\operatorname{Var}Y(v)\le\tau^2/4$. The centered function is one-Lipschitz by qubit trace distance. An $\epsilon$-net of at most $(1+2/\epsilon)^3$ points bounds the expected uniform fluctuation by $\epsilon+(1+2/\epsilon)^{3/2}\tau/2$. This controls the minimum over $v$.
+
+A nonzero binary linear form of the run has balanced signs, giving twice this last error in comparing the two means. Deletion and the product estimate are one-sided in opposite directions, so their sum bounds the length of the interval of possible corrections. For inner product, the other string vanishes on the chosen run with probability $2^{-4m_f}$ and the unconditional sign mean is $2^{-s}$. Conditioning gives the stated adjustment. Taking $L$ slowly growing and $\epsilon$ slowly decreasing makes both bounds vanish for bounded $h$.
+
+\outcome{Any uniform YES ceiling $a_*$ would force some NO minimum at most $a_*+o(1)$ on these families. This defeats the proposed $1/8,3/8$ thresholds for the whole ordered menu. The comparison already optimizes over arbitrary private payloads, wrong labels in the allowed cells, entangled copies, work errors, invalid clocks and all choices of the shared qubit. It also applies after a change of representation onto the same product domain when the transformed family obeys the same access and cut bounds. No grouping of equal trial marginals is needed.}
+
+\subsection{What an honest history reveals locally}
+
+There are two useful controls from XXXI. The old one-qubit experiment used the opposite-row computational and Walsh failures $F_i,G_j$ in common coordinates. It charged $1/(2M)$ each for
+\[
+ (I-F_i)\otimes K+F_i\otimes K_- ,\qquad
+ (I-G_j)\otimes K+G_j\otimes K_+ ,
+\]
+where $K$ projects onto one and $K_\pm$ onto the two Walsh vectors. The singular pair with qubit zero costs at most $(1-s^2)/2$ in YES, with $s$ here the compact norm. On every input take the Walsh-perfect decreasing ramp of Section~\ref{sec:source} on one side and its normalized computational pass projection on the other. The respective individual failures are at most $20/P^3$ and $\Delta$ in the intended sector. Thus the allowed cost is at most $(20/P^3+\Delta)/4$, even on NO. This calculation uses those specific two tables. New off-diagonal tables need the separate optimized argument above. The long-prefix obstruction C284 also requires its own sampling law.
+
+C285 directly tests trials for any mass-one list on at most $k'$ cells per term. Use product histories over row replicas, the exact encodings, intended extras and an independent common auxiliary. On undoing the normalized pass projections of a projected honest trial before reset, pay $\sqrt{\delta_s}$ per observed seed. At most $k'D$ original variables are seen across both rows. Coherences between times survive exterior trace only when all their differing clock positions are exposed. A run of $d$ exposed positions accounts for at most $d+1$ times. Thus dephasing costs at most $2k'D p_{\max}$ for maximum individual time probability $p_{\max}$, including tapered profiles with their own probabilities. The time mixture is common to all terms. A single time per row replica before reset costs at most the projected uniform YES value plus $k'D(\sqrt{\delta_s}+2/(P+1))$. The remaining payloads can still be quantum. Neither this trial nor a prefix or sparse reset gives an automatic upper bound of the old one-qubit size on changed tables.
+
+\begin{proposition}[C290]\label{prop:synthetic}
+Consider the canonical product of initialized bottom histories with growing sweep count $S_w$, fixed efficient pure product spectator inputs, the complex branch of the synthesis rail, the first pass projection $A_0$, the uniform outer history and separate normalized flat projections. Use private leaf circuits with only their designated answers feeding the tally. There is one state $T_{\rm syn}$ on the exact allowed tensor for every program, independent of the witness. On any $k'$ cells its half trace distance from this honest YES trial is at most
+\[
+ \frac{2k'D}{P+1}+k'D(\sqrt{\delta_s}+100u^{-15})
+             +\frac{10^7(k'D+1)}{\sqrt{S_w-1}} .
+\]
+For fixed $k'$ its marginals are computable in deterministic polynomial time to inverse-polynomial precision.
+\end{proposition}
+
+\method{Constructing the state.}
+In each bottom chain choose a uniform legal configuration and put zero in live subsystems. At $p$ retained sites the fraction of times meeting the moving string or its boundary is at most $5p/(S_w-1)$. A sweep and its transfer stay within the two successive blocks and boundary markers. At all other times the retained symbols are singletons. The exterior contains the distinguishing flag, which also determines which retained symbols are dead or unborn. Distinct good configurations therefore have orthogonal exterior shapes. Removing bad times costs at most the square root of their fraction for the history and their fraction for the mixture. In particular a product comparison on $p$ sites costs at most $5p/\sqrt{S_w-1}$.
+
+For each seed choose a uniform mixed-clock time. Use the appropriate $D_c^*$ coordinates on the bottom mixture. Compute leaf prefixes locally, reset completed designated answers to zero and retain the other scratch. Use the deterministic tally on these answers, its flag copy and inverse, and the corresponding return through the leaf circuits. Use passing flags at completed endpoints. In $V$ use $D_0^*$ followed by the completed exact target factors and the actual prefix of the open factor. Between factors the rail is on its fixed complex branch. Track all displaced outputs by the transfer identity and use actual partial moves and partial Boolean gates. These prescriptions define trace-preserving maps separately at each time. Finish with both splits, balance and intended auxiliary registers, return to the flat coordinates and reset every cell. This defines one state on all inputs even if different time slices fail to propagate.
+
+On the genuine YES product, the sum of probabilities of any failed elementary leaf in the two respective bases is at most $2J\alpha\le u^{-31}$. Every leaf occurs in an addressed OR by positive degree. This uses the total expected count. Projecting for comparison to all leaf passes in a color makes the forced answers exact. Entering and leaving these comparisons, the first low projection and the completed-factor error $2Ju^{-32}$ together cost at most $100u^{-15}$ per observed seed. For $p\ge1$ observed mixed variables, the open factor, at most three disjoint basis layers and private leaf circuits reach at most $8^3(p+12)+8(p+4)\le10^5p$ bottom sites. Enumerate only those chains' times and the mixed time. All remaining quantum calculations have bounded size at fixed $p$ and the tally values are classical at completed gates. This proves efficient local evaluation. Summing the shape, projection, time and synthesis errors over reached seeds gives Proposition~\ref{prop:synthetic}, with no factor of $R$.
+
+Contract each term against this same $T_{\rm syn}$, keeping all prices and just its original auxiliary support. In NO every auxiliary tensored with $T_{\rm syn}$ is an allowed trial, so the contracted minimum is at least the original minimum. In YES the named preparation permits the displayed additive loss uniformly over the independent auxiliary. A rational Hermitian approximation $B$ to a contracted effect within norm $e$ gives the positive contraction $(B+eI)/(1+2e)$ at loss at most $2e$. Thus with $O(\log N)$ extra qubits an effective fixed separation using that preparation would give polynomial-time decision by a polynomial-dimensional eigenvalue test. This implication assumes the preparation and makes no complexity separation assumption.
+
+\method{The inner-product check on arbitrary graphs (C296).}
+Even allowing any observation graph, suppose an occurrence on $k'$ cells uses $h$ XOR-separable program answers with public price, support chosen using those answers, and $c$ extra qubits optimized once. Maintain the public matched declarations, standard spectators and the preceding honest preparation. Sample a contracted operator by its price and the classical simulation times. The two input holders can specify the sample to one of them with $H'=2h+O(k'+1)$ bits. Each answer costs two bits, and the exposed descriptors, paired mates, leaf circuits and single open synthesized factor need boundedly many raw switches per reached cell. The forced broad tally needs no other switches.
+
+For $r$ independent samples the expected norm error of their mean on all $c$ qubits is at most $e_r=\sqrt{2(c+1)\ln(2)/r}$. Indeed a centered increment of norm at most $1/r$ has mean exponential bounded by $\cosh(\theta/r)I$. Successive conditional trace exponential bounds give $2^c\exp(\theta^2/(2r))$ for either sign, and optimizing $\theta$ gives the claim. The smallest eigenvalue has the same error bound. At fixed public coins the transcripts form at most $2^{rH'}$ rectangles. Walsh orthogonality bounds the signed correlation per rectangle by $2^{-s/2}$ even with a bounded output function of the recipient's input. With $\mu=2^{-s}$ the difference of conditional means of the contracted minimum is at most
+\[
+          2e_r+\frac{2(2^{rH'-s/2}+\mu)}{1-\mu^2}.
+\]
+If $(h+k'+1)(c+1)=o(s)$ we can take $r/(c+1)\to\infty$ and $rH'=o(s)$. For fixed $k'$ the mean unrestricted NO minimum is therefore at most the mean optimized cost of the specified YES preparation plus $o(1)$. The same reasoning works for the public backward cones of C296 when $k'/\sqrt{S_w-1}$, $k'/(P+1)$ and $k'u^{-15}$ also vanish. In particular fixed probes and fixed observation size require $c=\Omega(s)$ for a uniform gap on this preparation. The ordered comparison above applies to completely different minimizing states as well, under its more restrictive incidence rules.

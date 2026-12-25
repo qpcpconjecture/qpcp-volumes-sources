@@ -1,0 +1,216 @@
+\section{Limits of positive one-projector ports and Jordan labels}
+\label{sec:coherent-port-limits}
+\status{Proved restrictions on specified reset architectures; no general
+locality-reset impossibility is claimed}
+
+A two-projector Jordan decomposition reduces each irreducible pair block
+to dimension at most two. Turning that observation into a reset requires
+shared-data consistency, ordinary-energy control, and a complete mass
+ledger. The following bounds explain why two direct implementations do
+not retain the gain of the same-register amplifier.
+
+\subsection{A positive one-port bound with a frustrated baseline}
+
+\begin{theorem}[Frozen-coefficient one-port bound]
+\label{thm:cpl-one-port}
+Consider a fixed positive presentation on data and arbitrary shared
+ancillas, with consulted source operators $0\le P_i\le I$,
+\begin{equation}
+ K=\sum_{s=1}^M w_s\big[(I-P_{i(s)})\otimes A_s+
+ P_{i(s)}\otimes B_s\big],
+ \qquad 0\le A_s,B_s\le I,\quad w_s>0,
+ \label{eq:cpl-one-port}
+\end{equation}
+with listed mass $W=\sum_sw_s$. Define
+\begin{equation}
+ F_0=\sum_sw_sA_s,\qquad e_A=\Ezero(F_0),\qquad
+ F_1=\sum_sw_sB_s\le WI.
+ \label{eq:cpl-frozen-baseline}
+\end{equation}
+If a data state $\psi$ obeys
+$\langle\psi,P_{i(s)}\psi\rangle=\epsilon$ at every consulted port, then
+\begin{equation}
+ \Ezero(K)\le e_A+\epsilon(W-e_A),\qquad
+ \frac{\Ezero(K)-e_A}{W}
+ \le\epsilon\left(1-\frac{e_A}{W}\right)\le\epsilon.
+ \label{eq:cpl-bound}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $\sigma_A$ be a ground state of $F_0$. The valid full-space trial
+state $|\psi\rangle\langle\psi|\otimes\sigma_A$ has energy
+\[
+ (1-\epsilon)e_A+\epsilon\Tr(F_1\sigma_A)
+ \le(1-\epsilon)e_A+\epsilon W.
+\]
+The normalized assertion follows. Positivity gives $0\le e_A\le W$.
+\end{proof}
+
+The ancillary operators may be noncommuting, their ground state may be
+entangled, and every term may share the same ancillas. Ancilla-only
+terms are included by $A_s=B_s$. No termwise frustration-free
+assumption is used.
+
+The actual matrices and weights in \eqref{eq:cpl-one-port} are held
+fixed when defining \eqref{eq:cpl-frozen-baseline}, even if they were
+selected using source data. The theorem does not assert that recompiling
+a different instance with $P_i=0$ returns the same coefficients. It
+controls energy above precisely that frozen all-zero-port baseline.
+Each emitted atom must depend on the data only through one original
+$P_i$; joint-data angle operators, different encodings, and unrelated
+baseline choices are outside the statement.
+
+For the same frozen matrices and weights across two inputs, there is
+also a direct continuity bound:
+\begin{equation}
+ \frac{\norm{K(P)-K(Q)}}{W}
+ \le\max_i\norm{P_i-Q_i}.
+ \label{eq:cpl-lipschitz}
+\end{equation}
+Indeed $\norm{B_s-A_s}\le1$. The normalized ground energies obey the
+same bound. This observation does not apply when the ancillary
+coefficients themselves are recompiled between the two inputs.
+
+\subsection{A balanced source with overlapping noncommutation}
+
+For a cycle of $n\ge3$ qubits, set
+\begin{equation}
+ P_{j,\pm}=\frac12[I-cZ_jZ_{j+1}\mp sX_j],
+ \qquad c^2+s^2=1,\quad 0<c<1.
+ \label{eq:cpl-cycle}
+\end{equation}
+Each is a projector, since $Z_jZ_{j+1}$ anticommutes with $X_j$.
+These projectors genuinely fail to commute on overlapping supports.
+Their uniform average is
+\begin{equation}
+ H=\frac1{2n}\sum_{j,\pm}P_{j,\pm}
+ =\frac12I-\frac{c}{2n}\sum_jZ_jZ_{j+1}.
+ \label{eq:cpl-cycle-average}
+\end{equation}
+The product state $|0\rangle^{\otimes n}$ is a ground state, and
+\begin{equation}
+ \Ezero(H)=\epsilon=\frac{1-c}{2},\qquad
+ \langle P_{j,\pm}\rangle=\epsilon
+ \quad\text{for every }j,\pm.
+ \label{eq:cpl-balanced}
+\end{equation}
+The density is arbitrarily small and positive. Rational coefficients
+follow from $c=(1-t^2)/(1+t^2)$ and $s=2t/(1+t^2)$.
+
+The accepted same-register expander amplifier increases this density
+for fixed mixing and sufficiently small $\epsilon$. Any proposed reset
+of the form \eqref{eq:cpl-one-port}, consulting the original projectors
+and using \eqref{eq:cpl-frozen-baseline}, still satisfies
+\eqref{eq:cpl-bound}. It cannot retain a net normalized gain. This
+example supplies active noncommutation and actual shared supports;
+it is a control family, not a QMA-hardness claim.
+
+\subsection{Coherent reflection histories are included}
+
+For a projector $P$, the clock propagation projector for the reflection
+$R_P=I-2P$ on edge $t\leftrightarrow t+1$ is
+\begin{align}
+ \Pi_{P,t}=\frac12\big[&
+ I\otimes(|t\rangle\langle t|+|t+1\rangle\langle t+1|)\nonumber\\
+ &-R_P\otimes(|t\rangle\langle t+1|+
+ |t+1\rangle\langle t|)\big].
+ \label{eq:cpl-history}
+\end{align}
+With $|\pm_t\rangle=(|t\rangle\pm|t+1\rangle)/\sqrt2$, it factors exactly as
+\begin{equation}
+ \Pi_{P,t}=(I-P)\otimes|-_t\rangle\langle-_t|
+ +P\otimes|+_t\rangle\langle+_t|.
+ \label{eq:cpl-history-factorization}
+\end{equation}
+Consequently a positive implementation using only these one-query
+propagation terms, data-independent positive gate or clock penalties,
+and ancillary readout terms falls under Theorem~\ref{thm:cpl-one-port}.
+The clock can be coherent and shared. Propagation, parent, and readout
+masses are all counted. A positive atom jointly depending on several
+original projectors is not covered.
+
+\paragraph{Application to the sharp palindromic family.}
+The line-graph frame of Section~\ref{sec:palindrome-amplification}
+is balanced on its exact source ground vector:
+$\langle\psi_0,P_{ab}\psi_0\rangle=\epsilon$ for every original
+projector. For $0<\epsilon\le1/v$, its tuned palindromic pair list
+at the public threshold $b=\epsilon$ has exact density
+\[
+ R_\mu(\epsilon)=\frac{2\epsilon}{1+\mu+(1-\mu)\epsilon}
+ >\epsilon.
+\]
+Suppose a proposed realization of that pair list retains the original
+data register and emits only atoms of \eqref{eq:cpl-one-port}, each
+consulting one of these original $P_{ab}$. Then
+\[
+ \frac{E_0(K)-e_A}{W}\le\epsilon,
+\]
+so it cannot retain the pair amplifier's net normalized gain above the
+frozen all-accepting ancillary baseline. This includes canonical
+single-query reflection-clock constructions with ancillary readout,
+even with shared clocks, entangled ancillary ground states, and
+frustrated ancillary terms. The baseline is precisely
+$e_A=E_0(\sum_sw_sA_s)$ for the actual fixed matrices and weights;
+using it as a reduction threshold additionally requires that it be
+efficiently known. In a zero-baseline ancillary construction the bound
+is directly $E_0(K)/W\le\epsilon$. Consulting an amplified pair atom
+as one port, using positive atoms that inspect two original projectors
+jointly, changing the data encoding, or selecting a different baseline
+falls outside this corollary. The frame is a sharp control family,
+not a hardness reduction or a general obstruction to locality reset.
+
+\subsection{Why pairwise Jordan labels do not remove shared consistency}
+
+For projections,
+\begin{equation}
+ h(P,Q)=\frac12(P+Q)+\frac12D_{PQ},\qquad D_{PQ}=(P-Q)^2.
+ \label{eq:cpl-angle}
+\end{equation}
+The angle operator commutes with $P,Q$ and equals $(1-c^2)I$ in a
+two-dimensional Jordan block of overlap $c$. Pairwise centrality does
+not make overlapping angle operators commute.
+
+For example, on a qutrit let $P_1=|1\rangle\langle1|$,
+$P_2=|2\rangle\langle2|$, and $P_3=|v\rangle\langle v|$, with
+\[
+ |v\rangle=\frac c{\sqrt2}(|1\rangle+|2\rangle)+s|3\rangle,
+ \qquad c^2+s^2=1,\quad c,s>0.
+\]
+The source sum has spectrum $\{1,1-c,1+c\}$, while
+\begin{equation}
+ [D_{12},D_{23}]
+ =\frac{cs}{\sqrt2}
+ (|1\rangle\langle3|-|3\rangle\langle1|)\ne0.
+ \label{eq:cpl-angle-commutator}
+\end{equation}
+Embedding in four dimensions and adding $|4\rangle\langle4|$ gives
+a two-qubit source with normalized ground energy $(1-c)/4$.
+An isometry $U$ with commuting flag observables satisfying
+$F_{ij}U=UD_{ij}$ would imply $U[D_{12},D_{23}]=0$, contradicting
+\eqref{eq:cpl-angle-commutator}. Thus the labels cannot all be copied
+exactly into simultaneous classical flags in this nondemolition sense.
+
+A separate algebra control shows that no large multiplicity is
+automatically irrelevant. Take $L$ two-dimensional Jordan blocks for
+$P,Q$, with distinct overlaps $c_\alpha\in(0,1)$, and add
+$R=|w\rangle\langle w|$ with a nonzero component in every block.
+Spectral polynomials in $(P-Q)^2$ select the blocks, and the pair
+generates $M_2$ within each block. The operators
+$E_\alpha R E_\beta=|w_\alpha\rangle\langle w_\beta|$ then generate
+every interblock matrix unit. Hence
+\begin{equation}
+ C^*(P,Q,R)=M_{2L}.
+ \label{eq:cpl-full-algebra}
+\end{equation}
+Choosing distinct $1-c_\alpha\in[\varepsilon,2\varepsilon]$ still gives
+$\varepsilon\le\Ezero(P+Q+R)\le2\varepsilon$ for $L\ge2$: the
+$L$-dimensional low-eigenvalue space of $P+Q$ contains a vector
+orthogonal to $w$.
+
+These are precise restrictions on classical angle records, exact
+multiplicity discard, and positive one-projector ports. They leave
+genuinely joint-data positive gadgets and more general quantum
+encodings open. No fixed-locality reset retaining the quadratic
+amplification gain was obtained from the Jordan structure in this round.
+

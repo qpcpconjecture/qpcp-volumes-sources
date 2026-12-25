@@ -1,0 +1,436 @@
+\clearpage
+\section[Rational three-qubit clocks]{From a local verifier to three-qubit projectors}
+\label{sec:clock}
+\tagline{C642, C650--C658 and C661}
+The purpose of this construction is to make a local test physically small without paying an additive error comparable with the energy of the whole list. For instance, it is important to preserve a trial costing much less than the NO floor. The following is the form used in the main result. Price means the coefficient of a positive contraction, including when the contraction is a projection of high rank on the stated support.
+
+\begin{theorem}[Circuit comparison]\label{thm:circcomp}
+Consider $H=\sum_{e=1}^m w_e h_e$ on qubits, $w_e>0$ rational, $W=\sum_e w_e$, $m\ge1$. Each $h_e$ is specified by an explicit real circuit on its declared data, with at most $s$ private initialized bits and one final rejection bit. Arbitrary private dirty inputs are allowed if the implemented effect with clean scratch is $h_e\otimes I_{\rm dirty}$. The permitted gates include $X,Z$, CNOT, controlled $J$, and controlled rotations through $\pm 2\theta$ with either control value, where
+\[
+ J=\begin{pmatrix}0&-1\\1&0\end{pmatrix},\qquad
+ (\cos\theta,\sin\theta)=(2,1)/\sqrt5.
+\]
+Let $B$ bound the listed work names and instruction counts per row, and $D$ bound the number of rows meeting a row, including itself. Take $B\ge2$, $D\ge1$ actual bounds from the lists.
+
+For rational $0<\epsilon\le1/2$ there is a deterministic reduction to a sum $F$ of rank-one projectors, each on at most three qubits, with positive rational prices of sum $W'$. With one channel $\Lambda$ and one isometry $J_0$,
+\begin{align}
+ W\le W'&\le \poly(B+D) W/\epsilon,\qquad
+ \Lambda(J_0\rho J_0^*)=\rho, \label{eq:pricecomp}\\
+ F&\ \ge (1-\epsilon)\Lambda^*(H),\qquad J_0^* F J_0\le H . \label{eq:rawcomp}
+\end{align}
+The tables come from one finite set of real rational projectors. The algorithm uses $m\poly(B+D)$ sites and terms, with the count independent of $\epsilon$, and polynomial bit time in the explicit input and $1/\epsilon$. For fixed $D,s$, occurrence is bounded independently of $m,B,\epsilon$. Unused spectator sites can be omitted or passed through separately.
+\end{theorem}
+
+Two ingredients make the relative comparison possible. At a given clock schedule only disjoint programs need use the same data. A local change of one clock lets us compare the decoded expectations of \emph{every} test to its value after that change. The comparison is paid by the energy of the changed program alone. This permits charging a single row even when the probability that every program is simultaneously well formed is tiny.
+
+\subsection{A clock with rational directions}
+We start with the triplet and unary clock of Gosset and Nagaj, \emph{Quantum 3-SAT is QMA$_1$-complete}, equations (3.11)--(3.38). The amplitudes below differ from the original ones. We give the details so that the rational alphabet, gap and price do not depend on an unproved variant of their clock.
+
+For a nonzero vector $v$ write $[v]=vv^*/\|v\|^2$. Let $N_c\ge3$ be the number of ticks and $n_c=2N_c-1$. Use $n_c$ consecutive triplets and $N_c$ unary bits, hence $7N_c-3$ qubits. Write
+\[
+ a=s_0=3/5,\quad b=d=4/5,\qquad
+ Z_0=\ket{000},\quad A=\ket{110},\quad B_0=\ket{101},\quad
+ T=a\ket{100}+b\ket{011}.
+\]
+The labels here are local to the clock. Use the following unit-price tests before multiplying by the clock's eventual price.
+\begin{enumerate}
+\item On each triplet reject $111,010,001$ and $b\ket{100}-a\ket{011}$. At the first also reject $000$, and at the last reject $100$ and $011$. These are four separate projectors per triplet and three boundary terms. The kernel has the product alphabet $Z_0,A,B_0,T$ with no initial $Z_0$ and no last $T$. The gap is at least one, since the last two extra terms sum to the identity on the corresponding two-dimensional space.
+\item Across each boundary reject any individual one in the next triplet together with any of the following three events in its predecessor. Its last two bits are $10$ or $01$, or its first two bits are $00$. Use nine projectors per boundary. In the preceding kernel these conditions detect $A,B_0,Z_0$ separately. The compressed number of ones on the next triplet is diagonal and at least one away from $Z_0$. Thus the compressed gap is at least one. The joint kernel consists of words $A_i,B_i$ having the indicated active symbol at position $i$, with $T$ before it and $Z_0$ after it, together with $D_i=T^{\otimes i}Z_0^{\otimes(n_c-i)}$, $1\le i<n_c$.
+\item On the last bit of triplet $i$ and the first two of $i+1$ add
+\[
+ [ad\ket{100}-s_0\ket{011}].
+\]
+Write $h^2=(ad)^2+s_0^2$. Only $B_i,A_{i+1},D_i$ contribute in the preceding kernel. The first two leave the same spectator word and have coefficients $ad/h,-as_0/h$. The last leaves first two bits $01$ on triplet $i$ instead of $10$ and contributes $b\,a\,d/h$. These assertions follow by expanding $T$. The coefficient uses the product $b\,a\,d$. Two consecutive $T$'s cannot supply the required two bits on the right. The groups of contributing words at distinct boundaries are disjoint. The compressed gap is therefore at least $\min(a^2,b^2a^2d^2)/h^2$. This step removes the words without an active triplet. The remaining orthonormal basis is
+\[
+ c_1=A_1,\quad c_j=s_0 B_{j-1}+d A_j\ (2\le j\le n_c),\quad c_{n_c+1}=B_{n_c}.
+\]
+\end{enumerate}
+
+To lift each compressed gap, suppose $G\ge g(I-P)$ with $P$ its kernel projection, and $Y\ge0$ of norm at most $M$ has gap $b_0>0$ when compressed to $P$. For a unit vector orthogonal to the common kernel, $P\psi$ is orthogonal to the compressed kernel by positivity. The triangle inequality after $\sqrt Y$ gives
+\[
+ 1\le \|(1-P)\psi\|^2+
+ \frac{2\langle Y\rangle+2M\|(1-P)\psi\|^2}{b_0}.
+\]
+Consequently $[(1+2M/b_0)/g+2/b_0]^{-1}$ is a valid new lower bound. Use the number of added projectors for $M$. We apply this inequality only a fixed number of times.
+
+On unary bits reject all $01$ adjacencies. This independent register has gap one and words $u_\ell=1^\ell0^{N_c-\ell}$. Let $q_1$ detect $10$ on the last two bits of triplet one and $q_j$ detect $01$ there on triplet $j-1$ for $j\ge2$. Their compressions select $c_j$ with weights $1,s_0^2,\ldots,s_0^2,1$. Conditioned on $q_j$, require unary bit $\ell$ to be one and bit $\ell+1$ to be zero for $\ell=\lfloor j/2\rfloor$, omitting nonexistent bits and using separate checks. The compressed gap is at least $s_0^2$ and the kernel has basis $e_j=c_j u_{\lfloor j/2\rfloor}$.
+
+To describe links write $p_i=d$ except $p_1=1$ and $q'_i=s_0$ except $q'_{n_c}=1$. The last two bits of triplet $i$ have amplitude $p_i$ on pattern $10$ from $c_i$ and $q'_i$ on pattern $01$ from $c_{i+1}$, with identical remaining bits in those two components. For an orthogonal $U$ on the work and scale $t>0$, use the physical projector with quadratic form
+\[
+  G_i(t,U)[v]=\frac{\|p_i v_{01}-q'_i t U v_{10}\|^2}{p_i^2+(q'_it)^2}.
+\]
+The row map before normalization times its adjoint is the denominator times identity. Thus $tU$ rational suffices for a rational projector. On the $c$ words the coefficient of the squared difference between successive amplitudes, with transport $tU$, is $p_i^2(q'_i)^2/(p_i^2+(q'_it)^2)$.
+
+For odd $i=2j-1$ use $G_i(1,X)$ with $X$ on unary bit $j$ as the final format check. It joins $e_i$ and $e_{i+1}$, leaving
+\[
+ C_j=(e_{2j-1}+e_{2j})/\sqrt2,\qquad 1\le j\le N_c .
+\]
+The compressed gap is twice the minimum of the preceding coefficients at odd $i$. The gap recursion now gives an explicit inverse-polynomial format bound $\kappa$.
+For even $i=2j$ the unary words in the two relevant components agree. A link has compression
+\begin{equation}\label{eq:ratlink}
+ \lambda(t)\|v_{j+1}-tUv_j\|^2,\qquad
+ \lambda(t)=\frac{d^2s_0^2}{2(d^2+s_0^2t^2)} .
+\end{equation}
+Unary bit $j$ tested for one or zero implements, in compression, the respective closed range $\ge j$ or $\le j$ with weight $1/2$ at equality. We use these half weights throughout. There are
+\[
+ (4n_c+3)+9(n_c-1)+(n_c-1)+(N_c-1)+(4N_c-2)+N_c=34N_c-24
+\]
+format projectors. Each bit occurs in a bounded number of them. Links and range queries cost additional rows. A link can have one work bit, or an external one-bit control on an identity link.
+
+\subsection{Two clocks for one program}
+We describe the programmed part on the two clock kernels. This is an intermediate quadratic form, with the all-space price given below. Let the coordinates be $i,j$. Choose centers starting at $2$, with increments $3$ for a one-bit instruction and $6$ for a special instruction. Put the last center at $n-1$. Use coordinates $1,\ldots,n$ on both axes for now. The following layout follows Gosset and Nagaj, equations (4.2) and (5.8)--(5.9), with altered numerical entries.
+
+At each center $c$ forbid $i\le c-1,j\ge c+1$ and its transpose by products of range checks. Add the horizontal links $c-1\to c$ when $j\le c$ and $c\to c+1$ when $j\ge c$, and their transposes. Use separate terms. The allowed points are the consecutive diagonal squares between centers, including $[1,2]^2$ and $[n-1,n]^2$, meeting at corners. The links preserve this collection, because an edge leaving it across a center has zero guard. In the complement every point costs at least $1/4$ via some forbidden rectangle and the links remain positive. For a one-bit instruction between $c$ and $c+3$, put the scaled gate $tU$ on the internal horizontal step $c+1\to c+2$ and identity on its vertical counterpart. The square then has all nearest-neighbor edges. The amplitude at each point is the incoming amplitude or its image under $tU$, according to the side of the gate line.
+
+For the special instruction label both axes locally from 2 to 8. The synchronization already gives the boundary edges. Write
+\[
+ R=(I+J)/\sqrt2,\qquad H_d=(X+Z)/\sqrt2.
+\]
+For the interior horizontal edges indexed by starting point $i$, use the following rows. A repeated entry denotes two separate terms.
+\begin{center}
+\begin{tabularx}{.92\linewidth}{@{}lX@{}}
+\toprule
+Start & Horizontal action or condition\\ \midrule
+$3,6$ & Identity on control zero and a separate identity conditioned on $j\ge7$\\
+$5$ & Identity for $j\le3$ and a second for $j\ge7$\\
+$4$ & Gate $R$ on the target, with scale $\sqrt2$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+For vertical edges exchange the axes, replace control zero by one, and replace $R$ by $H_d$. Scale the horizontal incoming synchronization $7\to8$ by $1/2$ with its original guard. All other omitted scales are one. These are precisely the ratios of the multiplier
+\[
+ m(i,j)=(\sqrt2)^{[i\ge5]+[j\ge5]}\,2^{-[i=8]}.
+\]
+Division by this positive function restores unitary transport. In particular, the two apparent irrational gates are used only with rational scaled matrices in \eqref{eq:ratlink}.
+
+For control zero the rectangle $[2,5]\times[4,6]$ is a separate connected component. The horizontal links inside it and the vertical links at columns 2 and 3 connect the whole component. The unit square starting at $(4,4)$ forces $H_d Rv=R H_d v$. As $H_d R H_d=R^{-1}$, the difference is invertible with smallest singular value $\sqrt2$. The component must vanish. On the rest the following table gives the product from the initial corner after the division, with latest operator on the left.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+$j$ & $i$ & Product\\ \midrule
+$2,3$ & $2,3,4$ & $I$\\
+$2,3$ & $5,6,7,8$ & $R$\\
+$4$ & $6,7,8$ & $R$\\
+$5,6$ & $6,7,8$ & $H_d R$\\
+$7,8$ & $5,6,7,8$ & $H_d R$\\
+$7,8$ & $2,3,4$ & $R^{-1}H_d R$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These 37 points connect by the displayed edges. Following the horizontal gate backwards in the last two rows accounts for the inverse. For control one transpose the table and interchange $R,H_d$. Both excluded rectangles have the same total $m^2$, since neither reaches column or row 8 and $m^2$ is symmetric on them. Thus the two main components have equal squared mass despite the one-sided exit correction. The controls are orthogonal. The common mass is $159/2$, counting the entering corner. The exit multiplier is one and its operator is $\diag(H_d R,RH_d)$. The rational target correction $(H_d R)^{-1}$ yields a controlled $-J$, changed to controlled $J$ by conjugation with $Z$ on the target. Corrections are separate one-bit instructions.
+
+\subsection{History normalization, scratch and dirty inputs}
+Concatenate the squares, counting the common corner once. At any main vertex use the incoming product of preceding scales and the multiplier within the current square. The sum of squared multipliers, with the control-specific main components just described, is independent of the input state. Call it $B_e$ for program $e$. At $(1,1)$ and $(1,2)$ the data are unchanged. Require each initialized scratch bit zero using its violation projector times both $\le1$ indicators, thus with factor $1/4$ at $(1,1)$. At the final corner use a rejection on the output bit times both last indicators. Write $\tau_e$ for the cumulative exit multiplier. On the normalized history isometry the final row compresses to
+\[
+             \frac{\tau_e^2}{4 B_e}\,h_e .
+\]
+Private dirty inputs are temporarily regarded as extra data. They receive no pins. We will recover $h_e\otimes I_{\rm dirty}$ and discard the dirty factors in the decoder.
+
+The elementary gates above can be realized so all cumulative scales stay between fixed positive bounds. A CNOT on $a,b$ can use an arbitrary dirty bit $c$ with the chronological sequence
+\[
+ CJ(a,c),\quad CJ(b,c),\quad CJ(a,b),\quad CJ(b,c),\quad Z(b).
+\]
+For input bits $a,b$ the action on $c$ is $J^{a+b+(a\oplus b)}=(-I)^{a\lor b}$. The other two phases are $(-1)^{ab}$ and $(-1)^{a\oplus b}$. Their product with the first is $+1$. This identity on $c$ also holds for arbitrary entanglement. For a controlled rotation through $2\theta$ use opposite half rotations interleaved with two CNOTs, since conjugating by $X$ reverses a rotation. Order the signs to obtain the desired direction. Use scales $\sqrt5$ and $1/\sqrt5$, giving rational scaled matrices in both places. Change a zero control by conjugating with $X$.
+
+For repeated inputs route each logical name through a fresh dirty position after each use when another position is needed. An exact SWAP uses three CNOTs. Move live data to its new position and leave the old position with the incoming dirty contents. At the end read the current position of the specified output wire. No final permutation of unused contents changes the effect. Each position now sees at most one incoming transfer, one logical use and one outgoing transfer, besides a possible pin or output. Use fresh temporary dirty bits inside CNOTs. Perform this routing at the level of one-bit gates, CNOT and controlled $J$ after expanding the half rotations, then implement the constant gate patterns. Transfers have unit net scale. This proves the bounded work incidence for C661, and uses only linearly many extra positions in the program length. In particular one never assumes a reusable externally clean register.
+
+The following gap estimate applies before the final reading. Divide legal point amplitudes by the cumulative multipliers, which are bounded above and below. In the resulting unscaled coordinates, in each square $S$,
+\[
+ \sum_{x\in S}\|v_x-U_{S,x}v_{\mathrm{in}(S)}\|^2\le C_0 E_S ,
+\]
+where $U_{S,x}$ is the table map, zero on absent sectors, and $E_S$ is the unitary-link energy in that square with the original unscaled coefficient $1/8$ and applicable guard weights. To see this, transport along paths of length at most 36 in each main component. Each supported link pays at least $1/16$ of its squared difference. On the excluded component transport around the four-link loop to bound the base norm squared by 32 times the loop energy, then extend along paths of length at most 11. Summation on the bounded squares permits $C_0=2^{24}$. The splitting by control is made separately in each square. All exit maps are unitary.
+
+Project the initial amplitude onto clean scratch, paying squared change at most four times pin energy. At each corner the propagated error in norm increases by at most $\sqrt{C_0 E_S}$. Sum along the squares and use Cauchy--Schwarz. Summing the squared errors on all points gives at most a constant times the square of the number of squares times the internal energy. The outside points already pay $1/4$. Returning to the original variables costs at most
+\[
+ \max(1,c_+^2)\max(1,c_-^{-2})\max(1,1/(8\lambda_{\min})),
+\]
+where $0<c_-\le c_+$ bound all multipliers and $\lambda_{\min}$ is the smallest link coefficient before the range condition. We use conservative rational bounds. This gives an effective inverse-polynomial lower gap $\sigma$ above the initialized history space, uniformly over the input dimension. We may decrease $\sigma$ to at most one.
+
+\subsection{Schedules that allow overlapping tests}
+A separate history on every row would try to act on the same data at incompatible times. To prevent this, make a graph of the rows, joining distinct rows whose declared shared data intersect. Write $d_f$ for the number of neighbors of $f$, so $d_f+1\le D$. Increase $B$ by a polynomial factor to bound the actual enlarged programs, $B_e$ and $B_e/\tau_e^2$. Put
+\[
+  R_0=16D(2D+B)(B+D)^3 .
+\]
+Give the first clock of $f$ an earlier strip, with $R_0$ padding ticks ending at $-d_f$, followed by the $d_f$ ticks through zero. These ticks are inactive statuses, one per tick. All first coordinates at least one constitute a single active status. The second clock has no earlier strip. Shift every physical address in the first clock accordingly.
+
+At an inactive tick the first synchronization forbids $j\ge3$. Both $j=1,2$ are available with an identity link and their uniform pair survives. Scratch is pinned at $j=1$ since $i\le1$. Other vertical operations may act on data on malformed states. The internal \emph{kernel} is the identity on data tensored with a uniform two-position state and clean scratch. Its complement is penalized with constant gap by the same two-point estimate. We use the smaller common bound $\sigma$. The fact needed below is disjointness of certain kernel projections, not commutation of all the private Hamiltonians.
+
+Assign each neighbor $g$ of $f$ a distinct threshold $a_{fg}$ from $1-d_f,\ldots,0$ in a fixed order. Print the following physical checks.
+\begin{enumerate}
+\item For each pair $fg$ forbid jointly reaching $a_{fg}$ on $f$ and $a_{gf}$ on $g$, using two range indicators.
+\item For the crossing $a_{fg}-1\to a_{fg}$ use a first-clock identity link conditioned on the other clock being $\le a_{gf}-1$. Include both directed crossings at their respective locations.
+\item Connect the padding by ordinary identity links. Add the unguarded entry $0\to1$ at every program.
+\end{enumerate}
+These terms have arity two or three. In compression the set of violated pairs reduces every term. In fact a crossing affects just one threshold and can move only with the opposite threshold still false. The entry changes no threshold. The guard vanishes already at equality to the opposite threshold. Every violated pair costs at least a quarter of its price.
+
+Call $f$ clear in a schedule $z$ when no violated pair touches it. If active and clear, no neighbor is active. At clear locations let $P_{f,z}$ project onto the private kernel just described, with the active history used when appropriate. For this fixed schedule the projections are disjoint on their nontrivial factors. Define $\Lambda_1$ by measuring $z$, undoing the active history isometries at clear active locations by unitary extensions, and discarding private registers. Do nothing to the work of nonclear homes. No simultaneous projection of all programs is part of this decoder.
+
+Let $s_f(x)=2$ at each inactive status $x$ and $s_f(x)=B_f$ at the active status. On schedules without violations let $\pi$ be the distribution with probabilities proportional to $\prod_f s_f(z_f)$. It is nonempty because every padding tick is safe. Embed one old state coherently with amplitudes $\sqrt{\pi(z)}$ and the respective normalized local embeddings at each $z$. This defines one isometry. The data are recovered exactly by $\Lambda_1$. Internal and forbidden terms vanish. Across an entry, the two $j$ components at the old corner are unchanged, so the normalized contact amplitudes agree after multiplication by $\sqrt{s_f}$. Earlier links have the same property. No term crosses to violating schedules. This one trial pays only the final readings, but each reading is seen only when its program is active. We next control that probability and the cost of a state trying to evade it.
+
+\clearpage
+\section[Charging arbitrary schedules]{Charging arbitrary schedules to the printed tests}
+\label{sec:pressure}
+The previous section built an honest superposition. The issue now is an arbitrary state whose schedule amplitudes have little to do with that superposition. We need a comparison strong enough to be useful even at a positive energy baseline. The argument uses conditional resampling only in the proof. No classical resampling operation is a free physical resource.
+
+\subsection{Calculating the active probability}
+Let $V_e$ be the active indicator and $p_e=\pi(V_e)$. Put
+\[
+ r=\frac{2D+B}{2R_0},\qquad A_{fg}=r\,{\bf 1}_{f\sim g},\qquad
+ K=(I-A)^{-1}=\sum_{j\ge0}A^j,\qquad \rho=\epsilon/32 .
+\]
+The matrix $K$ is symmetric and nonnegative with diagonal at least one and row sums at most two. Given any surrounding statuses, resampling $f$ proportionally to $s_f$ among the values satisfying its incident cuts gives probability at most $r$ outside the padding. In particular under $\pi$ the probability of some nonpadding neighbor of $e$ is at most $Dr$. Hence
+\begin{equation}\label{eq:pe}
+ p_e\ge (1-Dr)\frac{B_e}{2R_0+2D+B}\ge p_*=\frac1{2(2R_0+2D+B)} .
+\end{equation}
+We require a rational upper estimate $p_e\le q_e\le p_e+\rho p_*$. The following truncation proof is given explicitly. It is related to the marginal recursions used by Weitz for independent sets.
+
+In an induced graph with arbitrary upper truncations retaining the padding, group the padding as one status of mass one. Each other allowed status $a$ has relative mass $s_f(a)/(2R_0)$. In the graph with $f$ deleted, multiply this relative mass by the probability of all neighbor truncations imposed by $a$. This gives its unnormalized relative marginal weight. Compute the probability as a product of neighbor probabilities in a fixed order, each conditioned on the previous truncations. The subqueries have one fewer vertex and possibly more upper truncations. They are well defined since all padding remains possible.
+
+The $\ell_1$ discrepancy of the unnormalized weight vectors from two evaluations is at most $rD$ times the largest child total variation error, by telescoping each product of probabilities. The padding mass stays one, so normalization increases the $\ell_1$ estimate by at most two. This gives contraction factor $rD$ in total variation. At depth $j$ substitute point masses on padding and evaluate upwards. Choose the first $j$ with $(Dr)^j\le\rho p_*/2$ and add $\rho p_*/2$ to the estimated active probability. This gives the required $q_e$. The depth is
+\[
+ O\left(1+\frac{\log(1/\epsilon)}{\log(B+D)}\right)
+\]
+since $Dr\le1/[32(B+D)^3]$. Each arithmetic expression branches and repeats children only polynomially in $B+D$. Its unfolded size is polynomial in $B+D$ and $1/\epsilon$ together. Ordinary fraction arithmetic therefore uses polynomial bits. For $K$, clear denominators and use rational elimination with the determinant bounds. There is no need to compute the partition function.
+
+\subsection{A single change of one clock}
+Fix any vector $\psi$ in the compressed physical clocks with arbitrary work and reference registers. For its schedule slices let
+\[
+ \mu(z)=\|\psi_z\|^2,\qquad
+ g_e(z)=\Tr(h_e\,\Lambda_1(\ket{\psi_z}\bra{\psi_z})),\qquad
+ G_e=\sum_z g_e(z).
+\]
+Here and below include the private dirty identities until they are discarded. We have $0\le g_e(z)\le\mu(z)$. Let $I_f,L_f,O_f$ be the energies at unit prices of the internal terms, of the prefix and entry links, and of the final reading respectively. Put
+\[
+ E_f=I_f+L_f,\qquad U_f=\sum_{z:\ f\ \mathrm{not\ clear}}\mu(z).
+\]
+Then
+\[
+ \sum_{z:\ f\ \mathrm{clear}}\|(I-P_{f,z})\psi_z\|^2\le I_f/\sigma .
+\]
+In addition, pricing each forbidden pair $fg$ at $4(a_f+a_g)$ pays for $\sum_f a_f U_f$ for every nonnegative $a$.
+
+Write $g=g_e$ with $e$ arbitrary. Fix all statuses except $f$ to a tuple $v$. Permitted values of $f$ form an initial segment including the entire padding. These are exactly its clear values in the fiber. For neighboring permitted values $x,y$ write
+\[
+ \delta_x=\|(I-P_{f,(v,x)})\psi_{(v,x)}\|^2
+\]
+and let $l_{xy}$ be the actual link contribution in this fiber at unit price. With $L_*=\max(1,1/(8\lambda(1)))$ we have
+\begin{equation}\label{eq:oneslice}
+ \left|\sqrt{\frac{g(v,x)}{s_f(x)}}-\sqrt{\frac{g(v,y)}{s_f(y)}}\right|^2
+ \le128L_*(l_{xy}+\delta_x+\delta_y).
+\end{equation}
+
+To prove this, first project the two amplitudes at $f$ alone and remove the normalized embeddings there. The resulting vectors $u_x,u_y$ have one common domain retaining all other coordinates. On an unguarded entry, the two initial $j$ components both have the unchanged input, so the projected link pays
+\[
+ 2\lambda(1)\|u_x/\sqrt{s_f(x)}-u_y/\sqrt{s_f(y)}\|^2 .
+\]
+On earlier links both components are also present and the guard, if any, is at least $1/2$. At an allowed crossing the opposing location is necessarily an inactive tick. Insert the unprojected vector, using positivity and norm at most one of the actual link, to bound the squared difference by $16L_*(l_{xy}+\delta_x+\delta_y)$.
+
+The other decoded operations coincide on the two vectors, since their set of violations is unchanged. If $f$ can be active, no clear neighbor uses its data actively. If both $x,y$ are inactive, the embeddings at $f$ are private, even when an active neighbor uses its data. Retain discarded registers in a dilation of the decoder. The projected square roots in \eqref{eq:oneslice} are thus norms after one common contraction on the two contact-adjusted vectors. Each square root changes by at most $\sqrt{\delta_x}$ or $\sqrt{\delta_y}$ when removing the projection. This proves the comparison. The proof incurred no error from projecting at $e$ or at any distant program.
+
+Let $P_f$ with one subscript denote the stochastic update of $f$. Resample its status with probabilities $s_f(x)/Z_v$ on the permitted segment, regardless of the previous value. The notation differs from the two-index kernel projection. Put $n_0=R_0+D+2$. Then
+\begin{align}
+ &\sum_{z:\ f\ \mathrm{clear}}\ \sum_{z'}
+  \left(\sqrt{g(z)P_f(z,z')}-\sqrt{g(z')P_f(z',z)}\right)^2
+ \le C_1 E_f,\label{eq:heat}\\
+ &\hspace{16mm}C_1=1024 L_* n_0^3 B^2/\sigma .\notag
+\end{align}
+In one fiber telescope \eqref{eq:oneslice} over at most $n_0$ steps and use Cauchy--Schwarz. Multiply by $s_f(x)s_f(y)/Z_v\le B^2$. There are at most $n_0^2$ ordered pairs, and each projection error occurs at most twice on a given path. Summing gives \eqref{eq:heat}. The restriction to clear sources matters since a forced repair of a faulty coordinate need have no reverse update.
+
+\subsection{A directed resampling bound on all schedules}
+For a function $h$ on the full product of statuses let $\mathrm{osc}_f h$ be its maximum change on varying $f$ alone. The definition includes forbidden schedules. Put $P=m^{-1}\sum_f P_f$. Regarding oscillations as a column, one has
+\[
+ \mathrm{osc}(Ph)\le [(1-1/m)I+A/m]\,\mathrm{osc}(h).
+\]
+When the differing coordinate itself is updated, the two new values can be identical. At a neighbor the two conditional laws have total variation at most $r$, since each contains at least $1-r$ of the same uniform padding law. Couple the same value whenever possible and use the triangle inequality for changes of two coordinates. Nonneighbors give no extra variation. This works even with incompatible surrounding assignments.
+
+The zero-violation law $\pi$ is stationary and the matrix in the last display contracts in maximum row sum. Total oscillation is bounded by the sum of the coordinate oscillations. Thus $P^j V_e$ tends uniformly to $p_e$, and
+\[
+ h=\frac1m\sum_{j\ge0}(P^j V_e-p_e),\qquad
+ \sum_f(I-P_f)h=V_e-p_e,\qquad \mathrm{osc}_f h\le K_{fe}.
+\]
+This is the single-site influence argument underlying Dobrushin comparison. Here it is used for a directed chain acting on a larger space than the support of its stationary measure.
+
+Apply the middle identity to the mass $g=g_e$. At nonclear $f$ use the directed expression $g(z)P_f(z,z')[h(z)-h(z')]$ and bound the total by $K_{fe} U_f$. At clear $f$ both directions remain clear. Antisymmetrize the two flows and factor their difference into a sum and a difference of square roots. The squared sums of square roots total at most $4G_e$. Equation \eqref{eq:heat} and Cauchy--Schwarz now give
+\begin{equation}\label{eq:pressure}
+ \left|\sum_z V_e(z)g_e(z)-p_e G_e\right|
+ \le \sum_f K_{fe}\bigl(U_f+\sqrt{C_1G_e E_f}\bigr).
+\end{equation}
+In particular, a distant violation is charged with its corresponding influence. The proof allows a coherent superposition of incorrect work states. Schedule measurement defines the left side, and only the actual Hamiltonian link energies appear on the right.
+
+On clear active schedules at $e$, project at $e$ only. In that projection the decoded expectation equals $4B_e/\tau_e^2$ times the output-row expectation. For a square norm use
+\[
+ \|x+y\|^2\le(1+\rho)\|x\|^2+(1+1/\rho)\|y\|^2
+\]
+twice, once for the decoded effect and once for the actual output. Allow nonclear schedules their full mass. This gives
+\begin{equation}\label{eq:output}
+ \sum_z V_e(z)g_e(z)\le(1+\rho)^2\frac{4B_e}{\tau_e^2}O_e+
+ \frac{32B}{\sigma\rho}I_e+U_e.
+\end{equation}
+
+\subsection{Pricing the actual list}
+Let $b=K w$, so $b_f\ge w_f$ and $\sum_f b_f\le2W$. In \eqref{eq:pressure} replace $p_eG_e$ by $q_eG_e$ at extra cost $\rho q_eG_e$. Bound
+\[
+ \sqrt{C_1 G_e E_f}\le \rho p_*G_e/2+C_1 E_f/(2\rho p_*).
+\]
+Combine \eqref{eq:pressure} and \eqref{eq:output}, multiply by $w_e/q_e$ and sum using the row sums of $K$. Write
+\begin{align*}
+ G&=\sum_e w_e G_e, & y_e&=\frac{4B_e w_e}{\tau_e^2 q_e},&
+ Y&=\sum_e y_e O_e,\\
+ C_2&=\frac{64B}{\sigma p_*}+\frac4{p_*}+\frac{C_1}{p_*^2},&
+ a_f&=2C_2 b_f/\rho .
+\end{align*}
+We obtain the full compressed-space inequality
+\begin{equation}\label{eq:gcomp}
+ (1-2\rho)G\le(1+\rho)^2Y+(C_2/\rho)\sum_f b_f(E_f+U_f).
+\end{equation}
+Print $y_e$ on each final reading, $a_f$ on every internal, crossing, prefix and entry term, and $4(a_f+a_g)$ on each forbidden pair. Denote the compressed auxiliary sum by $T$, so $T/2$ covers the last term of \eqref{eq:gcomp}. If $n'_f$ is the number of internal terms excluding the final check and clock format, the printed price so far is
+\[
+ W_1=\sum_f [y_f+a_f(n'_f+d_f+R_0)]
+       +\sum_{fg\ \mathrm{edge}}4(a_f+a_g).
+\]
+The prefix has $R_0-1$ padding links, the $d_f$ crossings and one entry. The internal count includes all separate links, rectangle tests and initialized scratch pins. Since $B_e$ includes the terminal vertex, $y_e\ge w_e$. The sum of the $y_e$ is at most $\poly(B+D)W$.
+
+For each physical clock let $\Pi_a$ be the kernel projection. Form a product channel $\Gamma$ that decodes the kernel isometrically, discards its cross terms with the complement and replaces the complement by a fixed tick. For an actual contraction $X$ with compression $X_c$ and $0<\xi\le1$, one has
+\[
+ X\ge\frac{\Gamma^*(X_c)}{1+\xi}
+       -(1+1/\xi)\sum_{a\ {\rm used\ by}\ X}(I-\Pi_a).
+\]
+Indeed compare $\sqrt X$ on the projection into the used kernels with $\sqrt X$ on the original vector. The squared residual coefficient after division is $1/\xi$. The complement block of the adjoint compression contributes at most one more. This step does not assume the physical links preserve the clock kernels.
+
+Let $\kappa_a$ be the explicit format gap lower bound. At each clock $a$ price each format projector at
+\[
+ r_a=\kappa_a^{-1}
+  \left[2\sum_{T\ {\rm rows\ using}\ a}\!\!\mathrm{price}
+       +(1+1/\rho)\sum_{Y\ {\rm rows\ using}\ a}\!\!\mathrm{price}\right].
+\]
+Writing $N_a$ for the number of ticks on that clock, the price before rank splitting is
+\[
+ W_2=W_1+\sum_a r_a(34N_a-24).
+\]
+Only the output readings need the small parameter $\xi=\rho$. All other terms use $\xi=1$, which avoids a second inverse power of $\epsilon$. In operator notation the resulting list obeys
+\[
+ F\ge\Gamma^*\bigl(Y/(1+\rho)+T/2\bigr)
+  \ge\frac{1-2\rho}{(1+\rho)^3}\Lambda^*(H)\ge(1-\epsilon)\Lambda^*(H),
+\]
+where $\Lambda$ is $\Gamma$ followed by $\Lambda_1$ and the indicated discard of private dirty inputs. The last step uses $(1+\rho)^{-3}\ge1-3\rho$. The embedding from the preceding section, with a fixed arbitrary initial dirty word, has compression $\sum_e(p_e/q_e)w_e h_e\le H$. The decoder inverts this embedding exactly.
+
+Finally split each physical projector $P_i$ of price $v_i$ into its orthogonal rank-one directions by subtracting rational projections from its columns in a fixed order, skipping zero remainders. The normalized outer products are rational. The operator stays unchanged and the actual price is
+\[
+ W'=\sum_i v_i\,\mathrm{rank}(P_i),\qquad W_2\le W'\le8 W_2 .
+\]
+All local tables belong to a fixed finite set. Each clock bit is used in its own local format, in adjacent synchronization and gate instructions from bounded squares, or at an individual prefix crossing and its guard. The first and last clock addresses also see initialization and output. For fixed $s,D$ these incidences and the routed data incidences above are bounded. The unbounded circuit lengths affect the number of positions and the price, with the polynomial bounds in Theorem~\ref{thm:circcomp}. This proves that theorem.
+
+\subsection{Checks that distinguish a correct kernel from a correct dimension}
+The diagnostic \texttt{experiments/C656\_pairs.py} solves the format equations directly over rational amplitude ratios. It first discards only fully assigned diagonal violations. A surviving coordinate coupled by a two-pattern equation to a discarded one must vanish. Each remaining component with consistent ratios contributes one dimension. For three ticks a direct scan of all $262144$ basis words agrees with recursive pruning.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+Ticks & Physical bits & After diagonal checks & Nullity & Peak format incidence\\ \midrule
+3 & 18 & 272 & 3 & 20\\
+4 & 25 & 1388 & 4 & 20\\
+5 & 32 & 6632 & 5 & 20\\
+6 & 39 & 30692 & 6 & 20\\ \bottomrule
+\end{tabular}
+\end{center}
+For three ticks, 28 components with 210 coordinates are killed. The surviving lines have supports of sizes $4,18,40$. The diagnostic checks both ranges and 140 full tick and work link compressions over the four sizes. The coefficients for scale $1,\sqrt5,1/\sqrt5$ are $72/625,72/1525,72/445$. Removing the third triplet layer increases nullity to 29. Using $p_1=4/5$ at the first boundary leaves nullity three but changes the initial unary-zero probability from $1/2$ to $16/41$. This falsifies a tempting endpoint simplification. These finite controls do not measure the asymptotic gap.
+
+Separately \texttt{experiments/schedule.py} groups only the identical safe padding choices. It enumerates all labeled graphs on one through five programs under two neighbor orderings. It compares exact active probabilities with the recursive estimates at depths $1,2,3$ and the vertex count, checks the error bound, and verifies every permitted crossing. On five vertices there are 2048 graph and ordering cases, $2114942$ violating grouped statuses and $5395200$ permitted steps. Removing the guards would allow $3898240$ additional crossings changing the set of violations. The test includes the bad configurations and does not simulate the quantum work registers.
+
+\subsection{What changes in other locality reductions}
+The earlier C650 proof uses direct paths and works already with the original clock. In a fixed violation block call $e$ good if every program in its closed neighborhood is clear. Charge the remaining rows to violated pairs using their incident price sums. For a good $e$, reverse its neighbors and itself to their initial idle ticks, then advance $e$ alone. The path is permitted, with all other statuses fixed. A projection onto the private histories in that neighborhood has loss bounded by the sum of local defects. After division by $\prod_{f\in N[e]}\sqrt{s_f(z_f)}$, link differences telescope on one common work space. This proves constant distortion at fixed sizes but the crude bound on starting schedules is exponential in the neighborhood size.
+
+C651 instead clears each program independently to a uniform padding tick. For a visit to a fixed schedule, sum the ratios of squared starting to visiting multipliers, with the path probabilities. Each already cleared coordinate contributes at most
+\[
+ \frac{2(R_0+d_f)+B_f}{2R_0}\le 1+1/D,
+\]
+each pending coordinate contributes one, and the moving one at most $2(R_0+D+B)$. There are at most $D+1$ monotone stages. The product over completed coordinates is bounded by $\exp(1)$. The same estimate applies to the last activation and the two endpoints of any link, with at most a factor $B$ to change endpoint. This replaces exponential congestion by polynomial congestion. The directed comparison above further makes the distortion adjustable.
+
+For complex one-bit instructions one may use the original Gosset--Nagaj clocks, with their Lemma 5 gap $1/2048$, $\lambda=1/8$, and the original special square with $Z$ in place of $H_d$ and all scales one. The same calculation applies to unitary links. At bounded arity complex plane elimination first corrects two phases and then uses a real rotation. Single-address phases can be applied by writing a reversible equality flag, phasing it and uncomputing. Algebraic operations on each fixed-size matrix have bounded degree. This gives the bounded-occurrence comparison C653 for arbitrary fixed-size effects, and its growing-verifier form before the last incidence reduction.
+
+C654 also gives an absolute incidence bound for complex verifier circuits, with algebraic local tables. It is useful to spell out how three steps can keep the single inverse power of $\epsilon$. Use $\delta=\epsilon/3$. In the first comparison call the readings light and every penalty heavy. The light mass is $\poly(B+D)W$ at most and the total is at most $\poly(B+D)W/\delta$. Every heavy term vanishes on the common embedding. Apply the carrier construction C631 to these three-local rows. Use $(\xi_e,v'_e)=(\delta,v_e/(1+\delta))$ on light rows and $(1,v_e)$ on heavy rows. On paths of lengths $d_i$ its price is
+\begin{align*}
+ W_{\rm path}&=\sum_e (1+\xi_e)D_e v'_e\\
+ &\quad+\sum_{i:d_i\ge2}(3d_i-3)d_i^2
+     \sum_{e\ni i}v'_e\left(1+\frac{(1+\xi_e)D_e}{\xi_e}\right),
+ &D_e&=\prod_{i\in S_e}d_i .
+\end{align*}
+The contact inequality is rowwise. The lower factor is at least $1-\delta$, and on the encoding the heavy contacts still vanish. Only the light contacts stay light. Now arity and occurrence are at most nine. Synthesize the local effects exactly and price one last common clock topology twice. Give the light weights parameter $\delta$, the doubled heavy weights parameter $1/2$. Keep \emph{all} programs in both passes and add the prices, including format prices. The decoder and embedding are independent of the price pass. The heavy lower coefficient is $2(1-1/2)=1$. The combined lower coefficient over the three steps is at least $(1-\delta)^3\ge1-\epsilon$. The new total is at most a constant times light mass divided by $\delta$ plus heavy mass. Thus the price estimate survives the absolute occurrence reduction. Rank splitting uses at most eight times this price. This variant is separate from the finite rational construction.
+
+\clearpage
+\section[Finite alphabet and price rounding]{The initialized reduction with finite rational tables}
+\label{sec:c658}
+This section completes C658 from the bounded-occurrence source lemma C640. Its proof, given in the transfer sections of this report, is logically prior to the argument below. We isolate the uniform synthesis step because the target YES energy can be much smaller than the NO floor.
+
+\subsection{Real synthesis with a fixed number of clean inputs}
+Fix $R=\lceil\log_2(2N)\rceil^p$, $p\ge1$ a fixed integer. Use C640 with suppression parameter $R+8$, including that change before its preliminary majority and padding. This constant increase leaves its polynomial bounds and its lower floor scale unchanged. Write $H,W,B_N$ for the resulting rational list, its actual price and its lower floor. We use
+\begin{align*}
+ \YES:\quad &\min H\le 2^{-R-8} W B_N/32,\\
+ \NO:\quad &H\ge W B_N I,\qquad
+ \text{all inputs}:\quad 0\le\min H\le (10/\eta) W B_N .
+\end{align*}
+Here $\min$ denotes the bottom eigenvalue. Each qubit has at most nine occurrences. Every effect is a real rational matrix on at most 2048 qubits, a fixed bound independent of the original catalogue.
+
+For such an effect $h$ use the real orthogonal dilation
+\[
+ \begin{pmatrix}\sqrt{I-h}&-\sqrt h\\ \sqrt h&\sqrt{I-h}\end{pmatrix}.
+\]
+Starting a fresh bit at zero and rejecting its final one implements $h$. The roots commute by spectral calculus, including on singular eigenspaces. Plane elimination writes the dilation as rotations and signs. Bring a chosen pair to adjacent cube addresses by transpositions on a Gray path. A rotation with a Boolean control is a product of rotations with angles given by the ordinary parity expansion of the desired angle function. Compute each parity by CNOTs on clean bits, rotate and uncompute. A one-control rotation uses the half-angle identity above. A sign conditional on a predicate is a rotation by $\pi$ on a spare bit on that predicate. A conditional $X$ follows by combining a conditional $J$ with a sign on the target-one subcase. Thus the required transpositions and signs are available. All control counts here are fixed. The number $G_*$ of one-bit and CNOT instructions and the initialized bit count can be bounded in terms of 2048 alone. This is a finiteness assertion with extremely large constants.
+
+At a fixed dimension the spectral equation and arithmetic on distinct eigenspaces give algebraic entries of bounded degree and polynomial coefficient length. One can compute projections by polynomial interpolation on the distinct eigenvalues, using square-free root isolation for multiplicities. Rotations, signs, half-angle choices and further fixed-order roots are obtained by exact algebraic operations and real comparisons. Zero pivot pairs can be skipped. The resulting sizes are polynomial in the input bit length because the number of successive extensions and comparisons is bounded by a fixed constant. There is no growing exact product of independent algebraic fields.
+
+\subsection{A real commutator recursion with rational arithmetic}
+We supply the numerical details of C655. This is the Solovay--Kitaev recursion of Dawson and Nielsen specialized to a real three-dimensional space. Use two rotations of cosine $3/5$, sine $4/5$ in perpendicular coordinate planes, and their inverses. The angle is irrational in units of $\pi$, since otherwise twice the cosine would be a rational algebraic integer. The powers are dense on the two circles. Three Euler factors give density in $\mathrm{SO}(3)$. For a fixed starting precision $\alpha_0$ mesh those three angles finely enough to lose at most $\alpha_0/8$ and enumerate powers until each mesh rotation is approximated within $\alpha_0/8$. The mesh has algebraic roots of unity, hence these are effective comparisons. A finite product net now suffices for the starting precision.
+
+Define $L(u)x=u\times x$ and the Cayley transform
+\[
+ C(u)=(I+L(u)/2)(I-L(u)/2)^{-1}.
+\]
+It is a real rotation and $C(u)=I+L(u)+E$ with $\|E\|\le |u|^2$ for $|u|\le1/4$ by the geometric series. Given $V\in\mathrm{SO}(3)$ with $\|V-I\|\le\alpha\le2^{-16}$, write $L(v)=(V-V^\mathsf T)/2$. Then $|v|\le\alpha$ and $\|V-I-L(v)\|\le\alpha^2/2$ by orthogonality. For $v\ne0$ choose a unit $u$ perpendicular to $v$ by projecting a least-aligned coordinate axis. Take
+\[
+ a=\sqrt{|v|}\,u,\qquad b=(v\times u)/\sqrt{|v|}.
+\]
+Thus $a\times b=v$ and both lengths are $\sqrt{|v|}$. Use zero vectors when $v=0$. Round them to rational $a',b'$ within absolute error $\alpha$. If $A,B$ are rotations within $\alpha$ of $C(a'),C(b')$, then
+\[
+ \max(\|A-I-L(a)\|,\|B-I-L(b)\|)\le6\alpha,\quad
+ \max(\|A-I\|,\|B-I\|)\le3\sqrt\alpha .
+\]
+Using $[L(a),L(b)]=L(a\times b)$ and
+\[
+ ABA^\mathsf T B^\mathsf T-I=[A-I,B-I]A^\mathsf T B^\mathsf T
+\]
+shows $\|ABA^\mathsf T B^\mathsf T-V\|\le256\alpha^{3/2}$. Indeed the bracket error is at most $2\cdot6\alpha(3\sqrt\alpha+\sqrt\alpha)$ and the final transpose product differs from identity by at most $6\sqrt\alpha$.
+
+Use $\alpha_j=2^{-l_j}$, $l_0=64$, $l_{j+1}=\lfloor3l_j/2\rfloor-8$. To improve an approximation $T$ to $U$ at depth $j$, put $V=UT^\mathsf T$. Use two depth-$j$ syntheses of the rational Cayley matrices and multiply the resulting commutator on the left of $T$. The error is at most $\alpha_{j+1}$. There are three recursive calls and at most fivefold word growth per level. The $l_j$ grow geometrically, so word length and call count are polynomial in the requested precision in bits. Every word product is rational with bit length at most linear in the word length up to constants. The original algebraic target is unchanged in a first subcall and the two other targets are rational Cayley matrices of dyadic inputs. Only a bounded number of algebraic operations on bounded-degree entries intervene per call. The coordinate choice and rounding, even for very small $v$, need only absolute accuracy and exact sign tests. This proves the claimed bit bound.
+
+\subsection{One list and one denominator}
+Up to a fixed reflection $Z$, each old one-bit gate is a rotation. Give each variable rotation one additional clean bit and embed its plane in the three addresses $00,10,01$, fixing $11$. The two generators just used are exactly the controlled rotations of Theorem~\ref{thm:circcomp} with control zero on the complementary bit. Use accuracy
+\[
+ \frac{\zeta}{2G_*},\qquad
+ \zeta=2^{-R}B_N/4096 .
+\]
+The approximant can leave the initial two-dimensional plane. The error estimate telescopes the entire extended circuit against the ideal extended one, then uses the adjoint as well to bound the rejection effect. Thus the implemented list $\widetilde H$ obeys $\|\widetilde H-H\|\le W\zeta$. Use a clean bit per old variable gate, never per generator in an approximating word. The number of initialized inputs and the bound $D\le1+2048\cdot9$ are absolute. The word length parameter $B$ is at most polylogarithmic in $2N$ for fixed $p$ because $\log(1/B_N)=O(\log(2N))$.
+
+Apply Theorem~\ref{thm:circcomp} with $\epsilon=1/4$, writing the actual result as $F_0=\sum_{i=1}^{m_0}v_i P_i$ and $W_0=\sum_i v_i$. We have $W\le W_0\le W\polylog(2N)$ up to fixed factors. Set $T=WB_N$. Unitality of the adjoint channel and the common embedding give
+\begin{align}
+ \NO:\quad F_0&\ge \tfrac34(1-2^{-R}/4096)T I\ge\tfrac23 TI,\notag\\
+ \YES:\quad \text{trial cost}&\le 2^{-R}(1/8192+1/4096)T, \label{eq:preinteger}\\
+ \text{all inputs}:\quad \text{trial cost}&\le(10/\eta+1)T.\notag
+\end{align}
+This is already a list of exact rational rank-one projectors. The other, algebraic version C655 uses C654 in this step. C652 uses the fixed-degree raw comparison with extra preliminary suppression to cover a constant relative loss. Neither alternative is needed for the final alphabet.
+
+For C658 set $\ell_0=T/(16m_0)$. Drop each row with $v_i<\ell_0$. For every retained row find $j_i\ge0$ by
+\[
+ 2^{j_i}\le v_i/\ell_0<2^{j_i+1}.
+\]
+The final list, mass and threshold are given by
+\begin{equation}\label{eq:c658}
+ F=\sum_{i\ {\rm retained}}2^{j_i}P_i,\qquad
+ P=\sum_{i\ {\rm retained}}2^{j_i},\qquad M=\ell_0 P,\qquad
+ b'=\frac{T}{4M}=\frac{4m_0}{P}.
+\end{equation}
+The deleted mass is at most $T/16\le W_0/16$, and hence
+\[
+ \tfrac{15}{32}W_0\le M\le W_0,\qquad
+ \tfrac12(F_0-(T/16)I)\le\ell_0 F\le F_0 .
+\]
+At least one row remains. In NO the coefficient $(2/3-1/16)/2=29/96$ exceeds $1/4$. The YES coefficient relative to $2^{-R}b'$ is at most $4(1/8192+1/4096)<1/32$. The additive loss from deleting small prices is paid entirely on the lower side. This is why no price ratio exponential in $R$ is needed. Equation \eqref{eq:preinteger} gives the all-input ceiling $4(10/\eta+1)b'$. Also $P\le16m_0W_0/T$ is polynomial in $N$. These inequalities give the scale asserted in the opening theorem with the same denominator on each input. Rank refers to the printed local support. Unused sites need no pin. Replacing each retained row by its integer number of unit repetitions gives exactly the same normalized operator, but the occurrence guarantee applies to the weighted version.

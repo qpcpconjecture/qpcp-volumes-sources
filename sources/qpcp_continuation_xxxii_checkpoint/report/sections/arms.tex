@@ -1,0 +1,74 @@
+\section{The actual local list}\label{sec:arms}
+\record{C369. The precise native rules and bill are in \path{review/alternative/orient_statement.md} and \path{review/alternative/orient_bill.md}. The one change to the external payment is the amended cutoff in \eqref{eq:early}.}
+
+\subsection{Registers and equations}
+
+Use one bit per role including vacancy, one assignment bit $x_{vBj}$ per possible input $v$, call $B$ and output index $j$, and unary counters for the number of live inputs, total waiting, every wait count and every call size $k_B$. The first three types have length $\ell$, the last length $s$. To test a specified role read its single positive bit. To change roles clear the previous bit and set the new one, fixing both values on each slice. Likewise read or update individual assignment bits. Count zero through the length of a counter by an initial interval of ones. Forbid $01$ on adjacent bits. With fixed sentinels, testing a value uses a boundary $10$, and an update by one uses at most three consecutive positions. Charge $u$ for each forbidden pattern and the vacancy of a root.
+
+At price unit $u$ enforce the following integer equalities by squared differences. One role per port includes vacancy. The sum of $x_{vBj}$ over $j$ equals the role indicator of call $B$ at $v$. The column sum over $v$ equals both the sum of the nonvacant output roles at $j$ and unary bit $j$ of $k_B$. For the latter equation compare the nonvacant role sum directly to the bit. Equate each counter sum to the sum of its defining role indicators. A terminal has two real roles and vacancy, with no outgoing counts.
+
+Give each port, including vacant positions, roots and terminals, an orientation bit $U(v)$. Value zero means down, one means up. At each call $B$ include an idle bit $I_B$ and one more unary counter $\nu_B$ of length $s$. With $W_e^*(j)$ denoting the first wait for $e=0$ and the last for $e=1$, impose
+\begin{equation}
+ \nu_B=\sum_{v,j,e} x_{vBj} W_e^*(j)(1-U(v))U(j).
+ \label{eq:nu}
+\end{equation}
+A port number such as $j$ always means the physical position in the specified call. Each summand is a single Boolean product. The equality uses its own unary ordering checks.
+
+An \emph{arm} is an alternative route for one reservation, indexed by $\alpha=(v,e,j,k)$, $1\le j\le k\le s$, at the particular call. It is eligible precisely when
+\begin{equation}
+ k_B=k,\qquad x_{vBj}=W_e^*(j)=1,\qquad U(v)=0,\quad U(j)=U(k)=1.
+ \label{eq:elig}
+\end{equation}
+When $j<k$ provide two systems of Section~\ref{sec:exchange}. The first exchanges the whole data arrays $j$ and $k$. The second exchanges the requested owner positions, padded from $j$'s reserve, with array $j$. When $j=k$ provide only the latter system. Each system has its own marker and bank. All pins, scalar shifts and local terms occur on every one, including arms never used by a particular state. Let $H_\alpha=1+\one_{j<k}$.
+
+Equate $I_B$ plus all individual nonoff marker indicators in this call to one. For each of the nine nonoff labels of each marker, forbid that label together with failure of \eqref{eq:elig}. These are single local rejections at $u$. The legal label space imposes no conditions on the qubits inside any data, reserve or bank array.
+
+\subsection{Conditional coordinates of a call}
+
+With $z$ fixed, give all orientations independent fair weights. At a fixed orientation $o$, let $k=k_B$ and $\chi_B=U(k)$ if $k>0$, zero otherwise. Define
+\[
+ q(k)=\frac1{4(k+1)^2},\qquad
+ \lambda_B=1-\chi_B\nu_B q(k),\qquad
+ \xi_\alpha=\frac1{H_\alpha(2+\kappa_{D_i})}.
+\]
+The legal choices of the call are idle with mass $\lambda_B$, or an eligible arm with mass $q(k)$. Exactly $\chi_B\nu_B$ arms are eligible, so the weights sum to one and $\lambda_B\ge3/4$. An arm uses equal mass per stage. An outer start or end of either stage has unconditional mass $q(k)\xi_\alpha$ within the call. Use the ideal spin interior of that stage. The weights of different calls multiply at fixed $(z,o)$.
+
+Two calls cannot simultaneously move the same register. A moving owner is down and any output used, including the displaced resident, is up. A port cannot be an active owner in two calls, since its actual role is unique. Different output groups are disjoint. Within a call the idle equation gives at most one nonoff marker. This also explains why other parts of the displaced job's data can already be in a lower block.
+
+\subsection{Prices and two-slice comparisons}
+
+For two local label patterns $\sigma,\sigma'$ and a prescribed unitary $V$ on the data in the term, use the positive contraction with quadratic form
+\begin{equation}
+ \frac{\norm{\psi_{\sigma'}-\sqrt{R_0}\,V\psi_\sigma}^2}{1+R_0}.
+ \label{eq:twoslice}
+\end{equation}
+Unchanged control bits in the two patterns are tested on both sides. Unspecified coordinates are spectators. The squared ratio $R_0>0$ is given below. The unitary is identity except for an actual terminal gate. All the large swaps are implemented by the spin systems themselves.
+
+In an occurrence let $b$ be the maximum of one, all enumerated port ordinals within their groups on both slices, and all enumerated counter values on the two slices. A root ordinal is one. Count the previous or current assigning owner, every $j,k$, any other resident, any indicated outgoing slot and any selected ranks. For a spin system use just its arm tuple. The role numbers, group labels, exchange sizes and individual bank indices do not enter $b$. The multiplier at index $i$ is
+\begin{equation}
+                         \beta_i/(1+b)^{64}.                       \label{eq:taper-price}
+\end{equation}
+This multiplies the full spin bill, or is the price of one normalized comparison. Orientation changes are priced at the producing switch, index zero for a root and $m-1$ for a terminal. A gate has index $m$. Other comparisons use their call's switch. The format, root and early penalty terms keep their own prices.
+
+\begin{enumerate}
+\item \textbf{Stage change.} If $j<k$, join the first outer end to the second outer start with squared ratio one. Change the first marker to off and the second from off. Require $I_B=0$ and the arm eligible.
+\item \textbf{Idle connection.} Join idle to the outer end of the last stage of an eligible arm with $R_0=q(k)\xi_\alpha/\lambda_B$. Change $I_B$ from one to zero and that marker from off. Read the actual $\nu_B$ by enumerating $1,\ldots,k$.
+\item \textbf{Orientation.} Flip one port $p$ from down to up. If vacant use only its vacancy guard and $R_0=1$. Otherwise keep its role fixed. For its producing call $B_-$, if present, require idle, read the assignment to $p$ and the assigning owner's orientation. If $p$ has a call role $B_+$ require that call idle and read its assignment to output $f$ and the role and orientation there. For these calls read the exact $k_B,\nu_B,\chi_B$. Increase $\nu_{B_-}$ by one just when $p$ is at an extreme wait and its owner is down. Decrease $\nu_{B_+}$ by one just when $f$ is up at an extreme wait. Update $\chi_{B_-}$ through the changed bit if $p$ is its last occupied slot. The other $\chi$ does not change. Use $R_0=\prod_B\lambda_B(\mathrm{new})/\lambda_B(\mathrm{old})$ over those calls, including the empty product.
+\item \textbf{Gate.} Use the actual gate from first to last wait at a live terminal with orientation down, at ratio one. No other guard is necessary. It is absent from every active arm that could use its data.
+\end{enumerate}
+
+\subsection{The reservation and its reverse}
+Enter call $B$ on the specified side from the adjacent wait at $v$. Require $v$ down, $j,k$ up, $k_B=k-1$ and slot $k$ vacant. Change $I_B$ from one to zero and the first marker of $\alpha$ from off to start. Change the role of $v$ to the call, set $x_{vBj}$ to one and place $j$ at the designated extreme wait.
+
+If $j<k$ select the resident's actual assigning input $w'\ne v$ and its old nonvacant role $\rho$ at $j$. Clear $x_{w'Bj}$ and set $x_{w'Bk}$. Place the old role at $k$. When $\rho$ is itself a call $B'$ to slot $f$, also clear $x_{j B'f}$ and set $x_{k B'f}$. This is one simultaneous update. The old assignment to $f$ specifies it uniquely. There is no change to the role at $f$. If $j=k$ omit every resident change.
+
+At the owner decrement total waits and the old wait count, increment the call size. At a nonterminal child increment the live, total wait and entering wait counts. Read old $\chi_B$, using zero if $k=1$, and increment $\nu_B$ by one. Use
+\[
+ R_0=\frac{q(k)\xi_\alpha}{\lambda_B(\mathrm{old})}\rho_e^2
+\]
+from \eqref{eq:insert}. These are the only changes. In particular the narrow comparison itself applies no data swap. The reverse is included in the same Hermitian term. Test every stated role even if it has the same value on both sides.
+
+Enumerate all indicated indices, orientations, role cases, assignments and exact counter values in range. Keep both slices in range, with $0\le\nu_B\le k_B$ on either side of a flip and $0\le\nu_B(\mathrm{old})\le k-1$ on insertion. Combine repeated fields. Omit undefined ratios, contradictory repeated fields and locally impossible unary or one-hot guards. Do not prune remaining alternatives using global consistency. Each choice determines the addresses the term reads.
+
+\subsection{Root and early charges}
+At the first root wait charge a one on each required initialization bit, at $\tau$ each. At the last root wait charge output failure once at $\tau$. For \eqref{eq:early} use one test per full call at $i<a$ and one high-count threshold at each switch at $a$, all priced at $\tau x^{4000}$. For every integer $n>T$ up to $ds$ at such a switch print one exact-count test at price $\tau C^{1000}g^a(2+n)^p$. This completes the native list.

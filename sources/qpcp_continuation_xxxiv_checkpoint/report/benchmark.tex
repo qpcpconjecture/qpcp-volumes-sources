@@ -1,0 +1,909 @@
+\clearpage
+\section[The initialized physical benchmark]{From the circuit to a paid local list}\label{sec:benchmark}
+
+The graph reduction starts with a promise on a local list. Here we return to the acceptance circuit and account for the cost of producing that list. The YES upper bound can be made exponentially smaller than the NO lower bound while retaining an inverse-square additive separation. One can also exhibit low-energy competitors on \emph{every} input. Both observations matter when evaluating a proposed amplification.
+
+\begin{theorem}[Inherited physical comparison, C482 v2]\label{th:paid-circuit}
+Fix a positive integer $p$. Take an initialized verification circuit over the fixed effective finite algebraic catalogue, with measured acceptance at least $2/3$ for some witness in YES and at most $1/3$ for every witness in NO. Use the addressed size $N$ below, put $n=N+2$ and $R=n^p$. There are a fixed positive rational $\eta$ and computable $W_0,Q$ with $Q=\Theta(n^2)$ such that one deterministic polynomial time map gives a list $H_{\rm out}$ of real rational positive contractions on qubits with nonnegative rational prices of sum $W_0$. Its arity is at most $2048$. For $\bar H=H_{\rm out}/W_0$,
+\begin{align*}
+ \YES\qquad &\lambda_{\min}(\bar H)\le\frac{\eta\,2^{-R}}{64Q},\\
+ \NO\qquad &\bar H\ \ge\ \frac{\eta}{2Q}\,I
+                  \quad\text{on the entire emitted space},\\
+ \text{all inputs}\qquad &0\le\lambda_{\min}(\bar H)\le\frac5Q .
+\end{align*}
+A second output format has unit prices and arity at most $4096$, with exactly the same mean operator. Its mass equals the occurrence count of the weighted output.
+\end{theorem}
+
+The ratio of the first two thresholds is $2^{-R}/32$. The last line bounds the minimum by a vanishing quantity, including on NO. No bounded incidence or zero YES energy is implicit here. The polynomial degree can depend on $p$. Even the finite part of the construction has extraordinarily large constants.
+
+\noteheading{Status and reading convention}
+This section restates a historical theorem with its premises. We give the physical comparisons and the accounting, including where we use earlier estimates on the scalar graph and on a recursive clock. File references to C441--C488 below refer to the authenticated XXXIII tree, in \file{claims/} with suffixes \file{_statement.md} and \file{_author_proof.md}. Use the stems \file{C448_v2}, \file{C482_v2} and \file{C488_v2} in the three corrected cases. The older paths are relative to the indicated numbered tree. The accompanying \file{audit_physical/AUDIT.md} specifies which passages and review qualifications were checked. Its \file{bindings.json} identifies the associated receipts and digests. These checks use the accepted component theorems and do not supply a fresh derivation of all of their antecedents.
+
+\subsection{Source, scales and a separate shifted verifier}
+
+Prune unused names while keeping the output. The original gate count $G_0$, active width $w_0$ and $g_0=\lceil\log_2 w_0\rceil$ obey
+\[
+ G_0\le N,\qquad w_0\le3G_0+1,\qquad G_0g_0\le N.
+\]
+If the description omits the address charge, replace its length by $N+G_0g_0$ once and use the enlarged length throughout. The fixed source conventions, including at most three names per gate, are those of XXXII C358, \file{claims/uniform_statement.md}, \file{uniform_proof.md} \S1 and the accompanying note. We use the following constants, with every integral logarithm evaluated by comparisons of powers.
+\begin{align*}
+ r&=2^{409}, & d&=2r+1,& A&=2^{d^4}, & C&=2^{A^{1000}},\\
+ s_0&=A^{100}, & m_0&=C^{1000000},&
+ \eta&=C^{-20000}, & k&=10^7\log_2 C+1,\\
+ F&=64(k^2+k+1),& f&=\lceil\log_2 F\rceil,&
+ B_*&=2^{12}rF(f+8). &&
+\end{align*}
+Write $\ell=\lceil\log_2 n\rceil$. Before majority insert $J_{\rm pad}=\lceil n/\ell\rceil$ identities on the retained output. With $G_1=G_0+J_{\rm pad}$ and $N_1=256n$,
+\[
+ G_1\le3n,\qquad
+ G_1g_0\le N+8n\le N_1
+\]
+by $g_0\le4\ell$. Compute the strict majority of $k$ separate outputs by a reversible triangular Boolean count, retaining all work. The gate count and the resulting width $w$ are each at most $4F(G_1+1)$, with $w\le2F w_0$. The majority acceptance operator on initialized inputs is diagonal in a product eigenbasis of the individual acceptance effects. Thus on NO even entangled witnesses have acceptance at most
+\[
+ e_{\rm src}=(2\sqrt 2/3)^k\le C^{-100000}.
+\]
+Indeed the eigenvalue for independent Bernoulli parameters at most $1/3$ is bounded by the exponential moment at base two. Apply the same estimate to failures of a good product choice in YES. Here $e_{\rm src}$ bounds a squared overlap.
+
+Let $L=r^m$ be the least such power at least $8F(G_1+1)$, and pad the amplified circuit to $L$ steps. Set
+\begin{align*}
+ h&=1+\lceil\log_r(w+1)\rceil,& S&=B_*(N_1+2),\\
+ t&=d^{m-1},& \tau&=(L^2h)^{-1},& u&=t\tau .
+\end{align*}
+There is \emph{one} root per top switch. In particular $t$ contains no factor of the switch capacity. The size checks give
+\[
+ L<32rFn,\qquad Lh\le S,\qquad n\le\ell L .
+\]
+For the middle bound use $L<8rF(G_1+1)$, $h\le4+f+g_0$ and $(G_1+1)g_0\le2N_1$. The last bound uses precisely the inserted identities.
+
+Fix one effective C449 supplier of the commuting transfer specified below. Let $W_{\rm swap}(D)$ be its literal unscaled price on $D$ disjoint swaps. Define
+\begin{align*}
+ \Lambda &= \max\left(\{1\}\cup
+ \left\{\left\lceil W_{\rm swap}(D)/D^2\right\rceil
+          \ \middle|\ 1\le D\le2F(3N_1+1)+2\right\}\right),\\
+ W_0 &= C^{200}\Lambda S,\qquad Q=S W_0 .
+\end{align*}
+The maximum is computed from exact prices. The supplier has a uniform quadratic bound, so $1\le\Lambda=O(1)$. Its price depends only on the batch width for the fixed implementation. The domain also covers the later parallel work widths, as checked below.
+
+\noteheading{Elementary branch}
+Write $v=2p+1$. When $m<\max(m_0,(v+1)^8)$ or $w_0\le\lceil\log_2 L\rceil$, use the original initialized acceptance effect. The former case bounds $G_0$ by a fixed constant and the latter bounds $2^{w_0}$ by $2L$. Approximate each original gate at operator error at most $1/[256(G_0+1)]$. The telescoped product error is at most $\exp(1/256)-1<1/200$, so the initialized acceptance compression has error below $1/24$. Its rational approximation $M$ is Hermitian. Check positive definiteness of $I/2-M$ by exact leading principal minors. This test succeeds on NO and fails on YES. Denominator products and bounds on minors give polynomial bit cost for rational elimination. Print one qubit with one scalar effect of price $W_0$, equal to $(\eta/Q)I$ on success of the test and zero otherwise. Either answer gives the all-input bound. In what follows both elementary triggers are false.
+
+\noteheading{Why the earlier shift cannot be erased}
+See XXXII C370 in \file{claims/inverse_statement.md} and \file{inverse_proof.md}. There $L,h$ are computed for $G_0$ before the extra padding above, the guard uses $m_0$, $S_{\rm old}=B_*(N+2)$,
+$\bar W=C^{200}S_{\rm old}$, $Q_{\rm old}=S_{\rm old}\bar W$ and $\eps_{\rm old}=\eta/(1024 Q_{\rm old})$. The orientation list has native price $W$ and scalar $Z$, with $0\le Z\le W\le C^{100}th$. For example, the two-chart C150 system of XXX, \file{adversary/transfer_statement.md} and \file{transfer_proof.md}, shares a bank between both charts. At even array size $D\ge2$ put $a_D=2^{-D}\binom D{D/2}$, $J_D=(D+1)/a_D+1$. Its literal price and baseline are
+\begin{align*}
+ W_D &= 2\big[3D(D-1)+D(D-2)+2(D-1)(D-2)+2D/a_D+4J_D\big]+2D,\\
+ Z_D &=2\big[D(D-2)+2J_D\big].
+\end{align*}
+All $8D^2-6D+10$ occurrences count, including zero-price cases. The unused sectors still pay the baseline. An integer equality of two Boolean sums of lengths $a,b$ at coefficient $u$ contributes $u(a+b)^2$ of price and $2uab$ of scalar in that verifier. With $\gamma_{\rm old}=L^2 h/(tS_{\rm old})$ one keeps both rows
+\[
+ (\bar W-\gamma_{\rm old}Z)I,\qquad
+ \big[\bar W-\gamma_{\rm old}(W-Z)\big]\ket1\!\bra1_{\rm fresh}.
+\]
+Both prices are nonnegative by $Lh\le S_{\rm old}$. Together with the scaled old rows they give mass $2\bar W$. C370 extends incident invalid binary marker values by identity. Resetting those markers to off cannot increase the minimum since each affected occurrence had cost one and the other occurrences are unchanged. On this branch the resulting minimum is near $1/2$,
+\begin{align*}
+ e_{\YES}&\le\tfrac12+\eta/(32Q_{\rm old})+2\eps_{\rm old},&
+ e_{\NO}&\ge\tfrac12+\eta/(2Q_{\rm old})-2\eps_{\rm old},\\
+ \tfrac12-2\eps_{\rm old}&\le e_{\rm all}\le\tfrac12+1/Q_{\rm old}+2\eps_{\rm old}.
+\end{align*}
+The elementary branch there prints $1/2+\eta/(2Q_{\rm old})$ or $1/2$ at the same mass. Subtracting a scalar from a sum with positive excess gives no decomposition of that excess into the required positive local effects. C482 uses new transfers and new equality checks to obtain its low-energy list.
+
+\subsection{The scalar estimate that has to survive the lift}
+
+We use XXXII C368 with the correction in \file{claims/concentrated_cut_statement.md}. The applicable proof is \file{concentrated_partial.md} through (4), followed by the corrected argument in \file{concentrated_proof.md}. The geometry and the ratio of adjacent weights are important because the physical controls change both assignments and addresses.
+
+Write $x=m+2$, $a=\lceil\log_2 x\rceil$, $s=s_0 a$, $g=d/r$ and $H_s=2+ds$. At level $0\le i<m$ there are $N_i=t g^{-i}$ switches. These correspond to $r^i$ chronological blocks of length $\delta_i=L/r^i$ and groups of $d^i$ roots. At the top a switch has one live input. Subsequently it has $d$ groups of $s$ potential inputs, the output slots from the preceding level. There are $r$ successive calls per switch. Each call has at most $s$ jobs and uses exactly the first $k'$ slots if its load is $k'$. Terminal positions execute individual gates. The $d$ possible live roles are
+\[
+ W_0,\ \mathcal C_1,\ W_1,\ \ldots,\ \mathcal C_r,\ W_r .
+\]
+In role expressions $W_0$ denotes the initial wait. In price expressions it denotes the final mass. A call role has a child position. A terminal has just the two extreme waits. Following parent pointers gives a single job per root, possibly active deep inside its current subblock.
+
+Write $n_b$ for the count at wait $W_b$ and use overlines for rising factorials. For $n'$ named live inputs, the ordered role law has weights
+\[
+ (r+1)^{N_w}
+ \frac{\prod_b s^{\overline{n_b}}}{((r+1)s)^{\overline{N_w}}},
+ \qquad N_w=\sum_b n_b ,
+\]
+normalized over the capacity-constrained choices by a sum $\mathcal Z_{n'}$. Given the roles, use independent uniform permutations inside the occupied prefixes, and fair terminal roles. These conditional probabilities define the canonical law $\mu$ from the top down. Inserting a wait multiplies the role weight by
+$g_b=(r+1)(s+n_b)/((r+1)s+N_w)$, evaluated without that job.
+
+On insertion into a call of size $k'-1$, choose $j\in\{1,\ldots,k'\}$. Move the resident at $j<k'$ to $k'$ with its actual role. If that resident has a further assignment to $f'$, only its owner changes, from $j$ to $k'$. The slot $f'$ and every deeper decision stay fixed. The new job goes to $j$ in the designated extreme wait. In reverse the resident at $k'$ is determined. Thus the permutation weight changes by $(k'-1)!/k'!=1/k'$. For the resulting edge $z\to z'$ the squared ratio is
+\[
+ r_e^2=\frac{\mu(z')}{\mu(z)}
+  =\frac1{k'g_{\rm owner}}
+    \frac{g_{\rm child}\mathcal Z_{n'}}{\mathcal Z_{n'+1}},
+\]
+where the child factor is replaced by $1/2$ at a terminal. The owner weight uses its old wait with the job deleted. There is no further averaging over the resident's future.
+
+Define $\theta_i=\min(1,w/\delta_i)$ for $i<m$, $\theta_m=1$ and
+\[
+ \Theta_i=\begin{cases}
+   \theta_i/H_s^{1026}&i\le a+10,\\
+   \theta_i&i>a+10.
+ \end{cases}
+ \qquad
+ b_i=\frac{(dr)^i}{L^2\Theta_i},\qquad
+ \beta_i^{\rm lev}=\max_{j\le i} b_j .
+\]
+Here $\Theta_{m-1}=\Theta_m=1$. A scalar edge at level $i$ has coefficient $b_e=b_i M_e^{-1024}$, where $M_e$ is two plus the maximum live count at either label within graph distance ten of its switch. The graph joins adjacent switches by calls ignoring ordinals. A terminal edge uses its preceding switch and index $m$. This rank factor belongs to an analysis inequality. No physical row has to compute the neighbourhood maximum.
+
+Let $\mathrm{Bad}$ count full calls at levels $i<a$ and switches at level $a$ with live count $n_b'>ds/4$. Put $T_{\rm cut}=A^{3000}$ and
+\[
+ P(z)=\tau\left[x^{4000}\mathrm{Bad}
+      +C^{1000} g^a \sum_{b\text{ at }a}
+          {\bf1}_{n_b'>T_{\rm cut}}(2+n_b')^{1026}\right].
+\]
+For each symbol string $c\in\{0,1\}^t$ form the cost on amplitudes $y_{z,c}$ by summing $b_e|y_{z',c}-r_e y_{z,c}|^2$ once per insertion, with the same rule and $r_e=1$ on terminal edges. Charge $\tau$ at root $j$ on $W_0$ if $c_j=0$ and on $W_r$ if $c_j=1$. Add $P$ and sum over symbols. The amended C368 estimate for this form is
+\begin{equation}\label{eq:paid-scalar}
+ E_+(y)\ge C^{-1000}u\|y\|^2,\qquad
+ \E_\mu P\le C^{-50000}u,\qquad
+ \sum_{i<m}\theta_i^2/\Theta_i\le Ch .
+\end{equation}
+
+\noteheading{What is used from the occupation argument}
+The scalar lower bound is pointwise in the tested array. To see the distinction from an honest tail estimate, use the C368 pressure cost $\mathcal R$ and its conditional mean $\mathcal G$ just before level $a$. In the notation of that proof, $X_b$ is the sum of squared incoming scores $U_j$ and $u_i$ the value without saturation. With $Y_b=X_b-n_b'u_i^2$, use
+\[
+ \mathcal R=th+x^{2000}\mathrm{Bad}
+   +\sum_{a\le i<m}\theta_i g^i
+           \sum_{b\text{ at }i}\big[(2+n_b')^{1026}+H_s^{1026}Y_b\big].
+\]
+Add the same already measurable $x^{2000}\mathrm{Bad}$ to $\mathcal G$. This covers the early incident cost without changing any centered increments. The conditional estimate used there is
+\[
+ \mathcal G\le C^{300}th+
+ C^{300}h g^a\sum_{b\text{ at }a}
+     (2+n_b')^{1026}{\bf1}_{n_b'>T_{\rm cut}}
+ +x^{3000}\mathrm{Bad}.
+\]
+The factor $h$ on the high-supply term is essential to the bookkeeping. The conditional proof takes deterministic supplies, uses the mixed moment of the entire contribution with a marked contribution, and restores exceptional supplies by the corrected sensitivity estimate on the two score maxima. In particular it does not assume independent descendants at different chronological observations. The cutoff ensures $(A+1)(2+T_{\rm cut})^{1026}\le C$ in the low-supply part of (4). The earlier proposed cutoff failed this check. Conversely above the corrected cutoff $(2+j)^{1026}\le2^{j/2}$, so $\E_\mu 2^{n_b'}\le\exp(1)$ gives an honest tail small even after multiplication by $C^{1000}$.
+
+For clarity, the other two imported estimates are the signed flow divergence and the incident square bound from C368 \S\S4--5. At fixed $c$ let $N_z^{\rm end}$ count charged endpoints, and let $c_e=b_e\mu(z')$ for the inserted end. The flow $F_e$ has
+\[
+ \frac{\operatorname{div}F(z)}{\mu(z)}
+ =t-T_z+\frac{C^{-400}}h(\mathcal R-\mathcal G),\quad
+ 0\le T_z\le3dN_z^{\rm end},\qquad
+ \sum_{e\ni z}\frac{F_e^2}{\mu(z)c_e}\le C^{100}L^2\mathcal R(z).
+\]
+At a deletion there is exactly the factor $1/k'$ from each inverse insertion. Centering depends on roles and travels with logical jobs under their permutation. The square bound counts both ends of every edge. Now write $y_z=\sqrt{\mu(z)}\,y'_z$, test the divergence against $|y'_z|^2$ and multiply by $\alpha\tau$ with $\alpha=C^{-600}$. The product of a difference and a sum across an edge is bounded by the edge energy and, after summation, at most
+$(C^{100}/2)\alpha^2(\tau/h)\sum_z\mu(z)\mathcal R(z)|y'_z|^2$
+of error. This is absorbed by the positive pressure term. The endpoint cost covers $\alpha\tau T_z$. The first term of the $\mathcal G$ bound uses at most $\alpha u/2$ per unit norm, and $P$ pays the last two terms after the division by $h$. Thus $\alpha u/2$ remains. This explains the use of the imported concentration estimates even for a competitor supported at very high loads.
+
+\subsection{A transfer at its actual price}
+
+C441 supplies the activation path argument. C442 and C443 develop the earlier arithmetic and two-chart transfer. The quantitative supplier here is \emph{C447, C448 v2 and C449}. C445 gives the exterior window convention. C446 concerns another circuit construction. We give the needed interface for C449 and the checks that prevent an uncharged auxiliary space.
+
+A batch has $D\ge1$ commuting unitary factors on work, each on at most $g_{\rm w}$ qubits including controls. Pad by identities to $T$, the least $2^{4b}\ge D$ with $b\ge1$. This $T$ belongs to a single transfer. Its bank consists of $T$ activation bits and the program bits of C448 v2. Use seven control labels
+\[
+ z_0,\ w_0,\ y_0,\ z_1,\ y_2,\ w_2,\ z_2
+\]
+and an off sector. Here $w_0$ is a label local to the transfer. Both charts use the same bank. Chart $0$ implements the product $V$, chart $2$ the identity. Unit-price pins enforce bank zero at the outer labels and their $w$ neighbours, all activations one with program reset at $z_1$, and a zero bank on the required off sector. Different sector conditions combine in one pin per bit. The two price-two normalized links join $z_b$ to $w_b$ for $b=0,2$, with identity on the bank. They compare the actual vectors on corresponding coordinates. The endpoint contractions in this application are identities.
+
+\noteheading{Two internal sums}
+The signed dyadic pulses of C447 start and end at $a_0=T^{-1/4}$ with $a_{k'+1}=2^{m_{k'}}a_{k'}$. In a shell of length $n'$ and index $h'$ the completed ranks on both sides of the step obey
+\[
+ |m_{k'}|\le h'/2+12,\qquad
+ \frac{2^{-12}}{\sqrt{T n'}}\le\binom{T}{l}a_l^2
+       \le\frac{2^{12}}{\sqrt{T n'}} .
+\]
+The shells $[n',2n')$, $n'=T/2^{h'}$, their reflections and the two singleton ends are included. A decrease is applied before activation and an increase afterwards. More explicitly the two ordinary pulse ratios are $2^{\min(m_{k'},0)}$ and $2^{\max(m_{k'},0)}$. An ordinary ratio $a'$ gives the squared row \mbox{$\|\psi_{\rm next}-a'\psi_{\rm prev}\|^2/(1+(a')^2)$}. Even a ratio-one pulse is present. Between the pulses, each activation bit $i$ has its own row joining zero to one, with work $U_i$ and denominator two.
+
+C448 v2 splits each shell into blocks of length $2^{J'}$ with $J'=\lfloor(2/3)\log_2 n'\rfloor$. A global program loads each block and invokes its binary traversal. There is one shared child program at each shell and height. A call suspends the parent at a unary boundary while the child runs forward and then returns by an identity sweep. The parent retains the input buffer until the child returns. Local format tests enforce the three status values, the parent and child agreement, unary order, and each retained Boolean scratch result on the forward walk. Inactive scratch and returning scratch must be zero. This explains why the imported structural theorem covers both stale metadata and unused programs.
+
+For a program with $L'$ forward instructions, $q'$ scratch bits, $c'$ direct children, $f'$ calls, $a'$ pulses with alternative counts $u_l'$, and $z'\in\{0,1\}$ data instructions, let $i'$ indicate the global root. Its exact bill before the exterior transfer factors is
+\begin{align*}
+ \text{sites}&=3+L'+q',\\
+ \text{format rows}&=1+i'+(1+L'+q')+(L'-1)+1\\
+ &\quad +(L'+1-f')+(L'+1)c'+2c'+(L'+1)q'+q',\\
+ \text{ordinary rows}&=2L'+1+f'-a'-z'+\sum_l u_l',\qquad
+ \text{data rows}=z'T .
+\end{align*}
+Format rows cost one and root ordinary rows cost $T^{3/2}$. At shell height $j$ ordinary rows cost $T^2/(1+h'+j)^{p'}$, including both call boundaries of calls made there. Each data row costs $T/(1+h')^{p'}$. Fix $p'=e'+5$ with an effective exponent $e'\ge1$ bounding the nonroot ordinary counts, visit lengths and per-block root lengths polynomially in $1+h'+j$. The other alternatives at a one-hot pulse all remain in the bill.
+
+For a legal program phase $p'$ let $k_{p'}$ be the number of activations traversed and $A_{p'}$ its scalar amplitude. Write $b_{p'}^2=\binom{T}{k_{p'}}A_{p'}^2$. For chronological edge $l\to l'$ of price $w_e$ set
+\[
+ R_e=\begin{cases}
+ (b_l^{-2}+b_{l'}^{-2})/w_e&\text{ordinary},\\[2pt]
+ \big[b_l^{-2}/(T-k_l)+b_{l'}^{-2}/(k_l+1)\big]/w_e&\text{data}.
+ \end{cases}
+\]
+The data price is that of \emph{each} activation row. Compute
+\[
+ B_{\rm c}=\sum_{p'} b_{p'}^2,\quad R_{\rm c}=\sum_e R_e,\quad
+ J_{\rm c}=\lceil2+B_{\rm c}+R_{\rm c}\rceil,\quad
+ c_{\rm c}=(16J_{\rm c})^{-1},\quad G_{\rm c}=2^{80}J_{\rm c}^5 .
+\]
+
+The C448 v2 structural premise supplies a reducing legal program, positive tests with unit floor on its complement, and a shared recursive traversal. In the traversal the two depressed phases at a data step can lose $2^{h'+24}$ in squared weight. At height $j$ the count of nonroot traversals in the shell is bounded by $(n'/2^j)$ times a fixed polynomial in $1+h'+j$. The pricing in C448 v2 and $n'2^{h'}\le2T$ give contributions to both sums bounded by
+$\sqrt{n'/T}\,2^{-j}$ times such a polynomial, including the data contribution at height zero. In the data denominator use
+$(T-k_l)b_l^2=(k_l+1)b_{l'}^2$ and $\max(T-k_l,k_l+1)\ge T/2$.
+The root steps, including the return sweep, connect completed phases. Their number is $O(T^{1/3}\operatorname{poly}(1+\log T))$ and the corrected root price is $T^{3/2}$ per rule. Their two sums are $O(T^{-1/6}\operatorname{poly}(1+\log T))$. Thus the finite calibration sums are uniformly bounded. The calculation enumerates phases and uses exact rational squares. The literal clock bill counts each shared physical rule with its prescribed multiplicity.
+
+If $B_c(D)$ is the full bank size and $N_{\rm clk},W_{\rm clk}$ denote the count and price of one internal program, the resulting transfer has
+\begin{align*}
+ N_c(D)&=B_c(D)+2+2(N_{\rm clk}+2T+2),\\
+ W_c(D)&=B_c(D)+4+2G_{\rm c}(W_{\rm clk}+2T^2+2T),\\
+ \kappa(D)&=3+2c_{\rm c}^2 B_{\rm c}\in[3,4].
+\end{align*}
+In addition to the programs, each chart has $2T$ activation tests at its ends and two anchor links at price $G_{\rm c}T$ each. These links compare a chart endpoint with $c_{\rm c}a_0$ times the corresponding exterior coordinate using the fixed root controls. They preserve every untested bit. Consequently $B_c(D)=O(D)$, $W_c(D)=\Theta(D^2)$ and arity is at most the exterior control width plus $\max(24,g_{\rm w}+7)$. The corrected support includes the activation wire. This calculation uses the rational prices without ceiling repetition.
+
+\noteheading{Why arbitrary bank states are covered}
+Undo the product $U_x$ of activated factors in the work frame of the first chart. Commutation makes each data edge a comparison of equal work coordinates. Let $Y_{l,x}$ be the resulting legal vector and divide it by $A_l$ for the path comparison. The offset $a'=k_l-|x|$ is conserved. At fixed offset sample a path by taking the first $k_l-a'$ entries of a uniform permutation of the $T$ positions. Ordinary steps keep the subset and data steps sample uniform oriented activation edges. At zero offset the inverse conductance of this averaged difference is $R_e$. At general offset the relative layer size
+\[
+ M_{a',k'}=\frac{\binom T{k'-a'}}{\binom T{k'}}
+\]
+is nondecreasing toward the last phase for $a'>0$ and toward the first for $a'<0$. At a data edge the conductance ratio is
+\[
+ M_{a',k'}\frac{T-k'+a'}{T-k'}
+    =M_{a',k'+1}\frac{k'+1-a'}{k'+1}.
+\]
+Using the expression corresponding to the direction of travel bounds the conductance below by its zero-offset value times the starting $M$. For phase mass $Q_l$ within that offset, reference phase $s'$ as chosen, and its total unscaled propagation energy $E_{a'}$, the path telescope gives
+\[
+ \sqrt{Q_l}\le b_l\left[
+ \sqrt{M_{a',k_l}/M_{a',k_{s'}}}\,\frac{\sqrt{Q_{s'}}}{b_{s'}}
+       +\sqrt{R_{\rm c}E_{a'}}\right].
+\]
+Every nonzero offset violates an endpoint activation pin at its reference, including the case of no data step. Summation costs $B_{\rm c}$ per offset energy with no extra factor $T$. The orthogonal illegal-program mass is paid by format tests. For zero offset the difference of the two extreme vectors divided by $a_0$ has squared norm at most $R_{\rm c}$ times the chart propagation energy. In the anchor rows keep the squares at the actual legal endpoint words. The other squares are nonnegative, even if the whole anchor does not preserve the legal program.
+
+Thus C449 \S\S2--4 gives the following estimates, with $E$ the full raw transfer energy, $u_0,u_2$ its clean outer vectors and $\mathcal I$ all five interior labels, including dirty banks. There is a linear map $\mathcal T$ with $\mathcal T^*\mathcal T=\kappa I$ such that
+\[
+ \|u_2-Vu_0\|^2\le144 E,\qquad
+ \|\mathcal I\psi-\mathcal T V u_0\|^2\le4096 E,\qquad
+ \|\mathcal I\psi-\mathcal T u_2\|^2\le4096 E .
+\]
+Dirty exterior mass is at most $E$ by its pins. For compatible endpoints the extension with interior $\mathcal T u_2$ costs zero. Its completed data vector is common to every label after applying $V$ on $z_0,w_0$, $V U_x^*$ on $y_0$ and identity elsewhere. These operations describe a unitary change of coordinates for analysis on the entire bank.
+
+\subsection{From prefix assignments to physical comparisons}
+
+The precise selector convention is XXXII C369 in
+\file{review/alternative/orient_statement.md}, \file{orient_bill.md} and \file{orient_lift.md}, with C450's replacements. This is the unary version. A level-$i$ call has $s$ slots, each with $D_i$ data and $D_i$ reserve bits, where $D_i$ is the least even integer at least $\min(w,3\delta_{i+1})$. Use the actual sorted names requested by the subblock, completing the swaps from that output's reserves. The owner and the output are real physical arrays. Each nonterminal output doubles as an input of the next switch and is counted once.
+
+There are one-hot roles including vacancy, assignment bits $x_{v',\mathcal C,j}$ and unary counters for live inputs, total waiting jobs, each wait and each call size. The row and column equations match assignments to call roles and nonvacant outputs. Equating the nonvacant indicator sum in slot $j$ to bit $j$ of the call count enforces compaction. A port has an up bit $U$ in addition to its role. For a call $\mathcal C$ give it an idle bit $I_{\mathcal C}$ and a length-$s$ unary count
+\[
+ \nu_{\mathcal C}=\sum_{v',j,e}
+    x_{v',\mathcal C,j}\,W_e^{\rm ext}(j)
+                    (1-U(v'))U(j),
+ \qquad W_0^{\rm ext}=W_0,\quad W_1^{\rm ext}=W_r
+\]
+where the $W$'s on the right denote role indicators. Put $\chi_{\mathcal C}=U(k')$ when $k'>0$ and zero otherwise. An arm $(v',e,j,k')$ requires this call size, the indicated assignment and child wait, $v'$ down, and $j,k'$ up. There are exactly $\chi_{\mathcal C}\nu_{\mathcal C}$ eligible arms. With fair port orientations, choose conditionally and independently per call
+\[
+ q(k')=\frac1{4(k'+1)^2}\quad\text{per eligible arm},\qquad
+ \lambda_{\mathcal C}^{\rm idle}
+   =1-\chi_{\mathcal C}\nu_{\mathcal C} q(k')\ge3/4
+        \quad\text{for idle}.
+\]
+An arm has $H_{\rm arm}=2$ stages if $j<k'$, exchanging $j,k'$ and then exchanging the owner positions with $j$. If $j=k'$ it has only that last stage. Give the stages equal mass. A stage has one C449 system for its $D_i$ swaps, including its own bank and an eight-valued marker on three bits. The marker is off or one of its seven active labels, so there is no unused binary word. Its outer contact probability relative to the arm is
+\[
+ \xi_{\rm arm}=\frac1{H_{\rm arm}(2+\kappa(D_i))}
+         \in[1/12,1/5].
+\]
+The idle equation sets $I_{\mathcal C}$ plus the sum of the \emph{nonoff} indicators to one. Each fine nonoff code separately implies eligibility. Keep all seven implications per marker, all unary adjacency tests and all other single rejections, including root vacancy. Write $L_{\rm ok}$ for joint passage of those singles and the integer equations. This label space leaves all quantum data and all internal banks unrestricted.
+
+Only a down owner can use a path and only up children can participate as its outputs. Thus simultaneous active paths have disjoint registers even in the presence of deeper assignments. Both $j$ and $k'$ are up at a transposition. The old resident's contribution to $\nu_{\mathcal C}$ is unchanged and it makes zero contribution as the owner of a lower call at either position. The new job adds one. The down owner cannot be a participating child in its own preceding call. Live orientation flips require the actually incident calls idle, including a producing call whose last-slot up bit could affect several arms. Vacant flips do not alter these counts. A terminal gate at a down port changes only its waits and its own work. These checks also hold in reverse. Together with the inverse reservation they give reduction of $L_{\rm ok}$ by each narrow motion. Internal transfer rows preserve off versus nonoff at every marker.
+
+Narrow motions are normalized two-coordinate comparisons. The interstage contact has squared ratio one. The attachment from idle to the last end has ratio $q(k')\xi_{\rm arm}/\lambda_{\mathcal C}^{\rm idle}$. Reservation from idle into the first start multiplies this last expression, using the old idle probability, by $r_e^2$. The physical payload stays unchanged on this row. A flip uses the product of new to old idle ratios for the incident calls. A down terminal gate has ratio one and implements the actual gate. Each stage, narrow motion and gate uses the multiplier
+\[
+ \frac{\beta_i^{\rm lev}}{(1+R_{\rm slot})^{64}} .
+\]
+Use the maximum of one and the ordinal and counter choices on \emph{both} slices, including the resident, its owner, the deeper slot, the ranks and the incoming ordinal within its own group. A flip uses the producing level of the port, index zero at a root and $m-1$ at a terminal. Gates use $m$. Print every Cartesian selector allowed by the local syntax, including globally unreachable ones. For each system retain the off pins and all of its clock rules.
+
+\noteheading{Site and price checks}
+For a switch let $\ell_i=1$ at the top and $ds$ elsewhere, $\delta_i^{\rm last}={\bf1}_{i=m-1}$ and $R_w=r+1$. The number of stages is
+$H_i=2\ell_i r\sum_{k'=1}^s[1+2(k'-1)]=2\ell_i r s^2$.
+Besides $tw$ root data sites, count per switch
+\begin{align*}
+ &2D_i r s+(d+1)\ell_i+\delta_i^{\rm last}3rs+\ell_i r s\\
+ &\quad +(2+R_w)\ell_i+rs+\ell_i+\delta_i^{\rm last}rs
+               +r+rs+(B_c(D_i)+3)H_i .
+\end{align*}
+These are the two output arrays, roles, terminal roles, assignments, old counters, orientations, idle bits, eligibility counters and systems. Each stage adds $N_c(D_i)$ actual occurrences and its multiplier times $W_c(D_i)$. Every selector contributes one narrow row at its multiplier. Every input pin at $W_0$ and final rejection at $W_r$ costs $\tau$ per root and per relevant bit. The diagonal $P$ is counted below. The integer equations will each be included in a private computation, with no scalar from an expansion into squares.
+
+For clarity, the number of single rejections per switch is
+\[
+ {\bf1}_{i=0}\ell_i+(2+R_w)(\ell_i-1)+2r(s-1)+7H_i .
+\]
+To reproduce the equality input lengths, put $h_i'=d$ at nonterminal outputs and $2$ at terminals. The triples of two side lengths and multiplicity, after merging the nonoff query, are
+\begin{align*}
+ &(d+1,1,\ell_i),\quad (3,1,\delta_i^{\rm last}rs),\quad
+   (s,1,\ell_i r),\quad(\ell_i,h_i',rs),\\
+ &(\ell_i,d\ell_i,1),\quad(\ell_i,R_w\ell_i,1),\quad
+   (\ell_i,\ell_i,R_w),\quad(s,\ell_i,r),\\
+ &(h_i',1,rs),\qquad(s,2\ell_i s,r),\qquad(1+2\ell_i s^2,1,r).
+\end{align*}
+The last line adds compaction, eligibility counts and the idle equation to the one-hot, matching and counter rows. The idle length includes \emph{one} nonoff query for each of $2\ell_i s^2$ stage markers in a call. This follows from C369 \file{orient_bill.md} \S3 and the retained lengths of XXXII \file{research/triple/valve_list_bill.md} with the C450 substitutions.
+
+The C369 bill bounds the number of systems and selectors with $R_{\rm slot}\le l$ at one producing switch by $B_{\rm sel}(1+l)^{20}$ with $B_{\rm sel}=2^{100}(d+1)^{30}$. This allows twenty ordinal and rank choices, including the previous owner and its assignment. Summing the attenuated prices costs at most $B_{\rm sel}\sum_{l\ge1}(1+l)^{-44}\le B_{\rm sel}$ in units of the level multiplier. Also
+\begin{align*}
+ \sum_{i<m}N_i\beta_i^{\rm lev}D_i^2
+ &\le \sum_{j<m} b_j\sum_{i\ge j}^{m-1} N_iD_i^2
+ \le 2\sum_{j<m} N_j b_jD_j^2\\
+ &\le32t\sum_{j<m}\theta_j^2/\Theta_j\le32Cth .
+\end{align*}
+Here $D_i\le4\delta_i\theta_i$ and $\beta_{i+1}^{\rm lev}\le dr\beta_i^{\rm lev}$, including the terminal gate charge. One can also compare directly with C369's literal bill. Since $W_D\ge6D(D-1)\ge D^2$ in C150, the price of each replacement stage is at most $\Lambda$ times its previous price. The marker implications decrease in count, the old equality expansions are absent and the ratios in the narrow tables do not affect their prices. C450 \S5 thus bounds the static and unguarded moving mass with singles at $u$ by $C^{100}\Lambda th$. This is purely a price comparison between lists on different spaces.
+
+\noteheading{The legal-space bound, C450 \S\S2--4}
+Complete each active stage in its C449 frame, applying the remaining swap afterwards if it is the first of two. At the first start do the full completion even on a nonzero bank. At an insertion the completed action on payloads at owner, $j,k'$ is $(A',B',C')\mapsto(C',A',B')$ when $j<k'$. The resident's lower positions remain where they are. The interstage frames coincide on every bank word.
+
+Let $\mathcal U$ be that controlled completion. At $z$ transport each root's joint initialization-pass projector to its current named positions by the chronological prefix. Resolve the commuting results jointly as $\Pi_{z,c}$, with $c_j=1$ for passage. For orientations $o$ use
+\[
+ F_{z,o,c}=\|\Pi_{z,c}\mathcal U\psi_{z,o}\|,\qquad
+ y_{z,c}=\Big(\sum_o F_{z,o,c}^2\Big)^{1/2}.
+\]
+The projections precede the norms. This preserves both total norm and the distribution of $z$. Let $E$ be the energy with the original narrow prices, $P$ and all root tests, on a legal unit vector. At each nonoff stage the distance squared to the ideal compatible extension of its \emph{actual zero-bank start} is at most $(1+144+4096)$ times its unscaled energy. This controls all interior errors at once.
+
+For a call at a switch with $n'$ live inputs let $\omega=\beta_i^{\rm lev}/(1+n')^{64}$. Its active contact and transfer prices dominate this multiplier by compaction. Write $F^I,F^{\rm start}$ for the corresponding restrictions and $E_{\mathcal C}$ for that call's stage and attachment costs at fixed $z,o$. With $\lambda=\lambda_{\mathcal C}^{\rm idle}$, the C450 comparison gives
+\[
+ \omega\sum_c\left[(F^I-\sqrt\lambda F)^2+
+     \sum_{\rm eligible}
+       (F^{\rm start}-\sqrt{q(k')\xi_{\rm arm}}F)^2\right]
+ \le 2^{40}E_{\mathcal C}.
+\]
+Indeed the template has squared norm $2+\kappa$ per unit end vector even after the transported projections. Compare the two exterior norms with the stage norm divided by $\sqrt{2+\kappa}$ by reverse triangle. There are at most five successive differences in a two-stage arm, including its actual interstage contact. Comparing to the root mean square of the two middle norms costs at most $2^{28}E_{\rm arm}/\omega$ for the two outer deviations. The last contact then gives a bound $2^{35}E_{\mathcal C}/\omega$ for the summed squared deviations of the arm norms from $\sqrt{q(k')/\lambda}F^I$. The ideal list of these values together with $F^I$ has norm $F^I/\sqrt\lambda$. Reverse triangle and $\sum q(k')/\lambda\le1$ give the displayed estimate. Other idle coordinates can be fixed throughout.
+
+For the remaining summation we use C369, \file{orient_lift.md} \S\S3--5. Its dependency on the transfer is exactly the last estimate, compatible frames and $\xi_{\rm arm}\ge1/18$. At most two incident calls enter a flip. For a live port $p'$ put $D_{p'}=2+\max(n_{\rm previous},n_{\rm current})$ using absent counts zero, and for a vacant one use two plus its ordinal. At weights $\omega_{p'}=\beta_{i(p')}^{\rm lev}D_{p'}^{-68}$ the sum of the down-to-up squared gradients is at most $2^{52}E$. The total weight of the at most $2k'$ live flips using a given call is bounded by $2\omega$. For an insertion keep the actual orientation-dependent $\lambda$ until comparing its restricted norms. Here $q(k')\xi_{\rm arm}\ge1/(72M_e^2)$, $r_e^2\le3/k'$ and its legal price is at least $\beta_i^{\rm lev} M_e^{-64}$. With $b_e$ included, a repeated contact error has a residual inverse power $958$ of $1+n'$ against at most $4(1+n')^2$ uses. Thus the motion comparison restricted to the prescribed orientations costs at most $2^{58}E$.
+
+Clamping at most three coordinates of an orientation array costs at most $24$ times its sum of squared differences on those coordinates, by a three-step path with multiplicity at most eight. For two arrays the resulting full comparison uses coefficients $24$ on the restricted comparison and $256$ on their relevant gradients. The incidence bound $\sum_{e\ni z,\ e\ {\rm uses}\ p'} b_e\le20dr\,\omega_{p'}$ includes the next vacancy, whose ordinal is bounded by the new load. This gives a scalar motion cost at most $2^{72}(dr)^2 E$ with no assumption on the orientation distribution of the tested vector.
+
+The diagonal $P$ transfers exactly. At each extreme root wait no active arm touches that root. At the initial wait the individual pins dominate failure of joint initialization. At the final wait the transported pass space has squared overlap at most $e_{\rm src}$ with acceptance on NO. Splitting a vector by output rejection and acceptance bounds the squared pass component by twice the rejection cost in unit prices plus $2e_{\rm src}$ times the full squared norm. Therefore
+\[
+ C^{-1000}u\le E_+(y)\le C^{100}E+2C^{-100000}u,
+       \qquad E\ge\eta u\quad(\NO).
+\]
+This comparison still assumes the original integer and single equations on the labels.
+
+A common trial takes $\mu$, fair orientations, the conditional call weights and the compatible normalized extensions, with the initialized chronological payload in the completed frame. All unused positions are zero there. The permutation factor, the idle ratios and the identity of the bank coordinates at the contacts make every narrow and internal transfer cost zero. The single and integer checks pass and the initial pins vanish. Only $P$ and the final output checks can cost anything. No conditioning on their passage is used.
+
+\subsection{The parallel private test on the full auxiliary space}
+
+We now give the two comparisons of C478 in their order of use. The first replaces expensive-to-check events on several graphs by actual private computations on the tensor product of their legal spaces. The second enforces the original equations on all labels. Only after both comparisons are complete may the resulting list be used as the input to another layer.
+
+\noteheading{Queries and affected prices}
+C468 supplies commuting projections $X_\alpha$, with original prices $a_\alpha$ and caps $p_\alpha$. Set $n_*=\lfloor ds/4\rfloor+1$.
+\begin{center}
+\begin{tabular}{@{}p{.44\linewidth}ll@{}}
+\toprule
+Event & $a_\alpha/\tau$ & $p_\alpha$\\\midrule
+Full call at $i<a$ & $x^{4000}$ & $3d^{-s}$\\
+Live count at least $n_*$ at $a$ & $x^{4000}$ & $3\cdot 2^{-n_*}$\\
+Exact live count $j$ at $a$, $T_{\rm cut}<j\le ds$ &
+ $C^{1000}g^a(2+j)^{1026}$ & $3\cdot 2^{-j}$\\
+Root at $W_r$ \emph{and} output rejecting & $1$ & $C^{-100000}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are precisely $P$ and the final root penalties. A unary exact count uses bit $j$ equal to one and bit $j+1$ zero, allowing a zero sentinel. The last event reads two bits at the root. Count all indices even for overlapping conditions. Then
+\begin{align*}
+ \#\{\alpha\}&=r\sum_{i<a} N_i+N_a[1+(ds-T_{\rm cut})_+]+t\le m^{5000}t,\\
+ \sum_\alpha a_\alpha&\le m^{5000}u,\qquad
+ \sum_\alpha a_\alpha p_\alpha\le\eta^2 u.
+\end{align*}
+The first three marginal caps hold on the common trial on every input, by the canonical count moments. The last holds there for the good YES choice. The weighted cap sum is a numerical inequality independent of the actual input answers.
+
+Let $K$ retain the singles, transfer systems with their pins, and initialization penalties. Let $M$ consist of the unguarded narrow moves. On $L_{\rm ok}$ the retained terms commute with the individual $X_\alpha$. In particular the only active transfer that could touch a root's output data excludes the $W_r$ condition at that root. This reasoning uses legality. The commutation of all $X_\alpha$ with the Boolean queries of the original equality circuits holds on every label.
+
+For each narrow row include in its affected set every index reading a changed variable, counting all data positions of a gate. An old bit meets at most three of these queries, and $131$ sites suffice for a narrow selector. Hence the set has size at most $393\le512$. Markers, idle contacts and orientation changes do not change the queried counters. A terminal gate acts on its actual terminal slot, disjoint from the physical root. Only reservations at producing level $i<a$ can matter. They change an earlier call size, possibly a level-$a$ child count when $i+1=a$, or a root wait at $i=0$. Transporting the resident changes no deeper count.
+
+With $B$ graph copies write $W_{\rm aff}$ for the total original price of narrow moves with nonempty affected set. The C473 \S4 estimate is
+\begin{equation}\label{eq:paid-aff}
+ W_{\rm aff}\le B t\,m^{6000}/L .
+\end{equation}
+Indeed $dr=2^{819}+2^{409}<2^{820}$, $2^a\le4m$, $H_s\le m^3$ and $\theta_i\ge1/L$. Therefore $(dr)^a\le m^{821}$ and the early $\beta_i^{\rm lev}\le m^{3899}/L$. Sum the selector attenuations with $B_{\rm sel}\le m^{61}$ over fewer than $2t$ switches per graph. This is a bound on actual narrow occurrences including syntactically supplied inactive choices. No array price multiplies those narrow rows.
+
+\noteheading{Private history at given query outcomes}
+Use a circuit on fresh scratch, controlled only by the old commuting queries. Write $n_A\ge1$ for its number of layers, $q_A$ for its zero scratch and $d_i'$ for the number of gates in layer $i$. Gates within a layer commute and successive layers can have arbitrary unitary order. Give the tester $6n_A$ unary clock bits. In the $i$th six-bit window with neighbours one and zero (fixed sentinels at the ends), read prefix lengths $0,\ldots,6$ as
+$z_0,w_0,y_0,z_1,y_2,w_2,z_2$ in that order. Every other local condition is off. Implement a whole C449 transfer with its own bank in every window. Add $6n_A-1$ adjacent $01$ rejections and $q_A$ initial one-rejections guarded by the first outer bit zero, all at unit price. Call this sum $T_A$. Use separately the two-bit output rejection
+\[
+ Y_A={\bf1}_{\text{last outer bit }1}\,{\bf1}_{\text{scratch output }1}.
+\]
+The sites, count, price of $T_A$ and history normalization are
+\begin{align*}
+ s_A&=q_A+6n_A+\sum_i B_c(d_i'),&
+ r_A&=q_A+6n_A-1+\sum_i N_c(d_i'),\\
+ t_A&=q_A+6n_A-1+\sum_i W_c(d_i'),&
+ Z_A&=n_A+1+\sum_i\kappa(d_i')\le6n_A .
+\end{align*}
+
+\begin{lemma}[C478 private gap]\label{lem:paid-private}
+Conditional on joint old outcomes the clean history has one normalized private vector. Let $P_A$ project onto this conditional image with every old degeneracy retained. Then
+\[
+ T_AP_A=0,\qquad T_A\ge\frac{I-P_A}{2^{16}n_A^2},\qquad
+ P_A Y_A P_A=(f_A/Z_A)P_A ,
+\]
+where $f_A$ is the output-one probability of the scratch circuit on those outcomes. First-bit zero on this image selects the all-private-zero component at amplitude $1/\sqrt{Z_A}$.
+\end{lemma}
+
+\begin{proof}
+Use the true chronological prefixes $U_{[i]}$ at lengths $6i$, with every bank zero. At the five intervening positions insert the compatible map $\mathcal T_i$ of the propagated end vector, with every other bank zero. Each shared endpoint occurs once, so the norm squared per unit initial vector is $Z_A$. The terms vanish by compatibility. The last bit one selects the final time with amplitude $1/\sqrt{Z_A}$, giving the output formula. Old query outcomes remain unchanged, so the formula holds as an operator in the presence of coherences.
+
+For a general vector of cost $E$, legal unary prefixes reduce each step and all nonprefix words pay by adjacent tests. Let $x_i$ be its amplitudes at clean endpoints with all banks zero. Restrict step $i$ to its own legal interval and \emph{all other banks zero}, leaving its own bank unrestricted. Only that step has to commute with this projection. Write $E_i$ for its restricted charge and $y_i$ for the full interior there. C449 gives
+\[
+ \|x_i-U_i x_{i-1}\|^2\le144 E_i,\qquad
+ \|y_i-\mathcal T_i x_i\|^2\le4096 E_i .
+\]
+Here $U_i$ is the layer product. Let $P_0$ enforce initial scratch zero and put $x'_i=U_{[i]}P_0x_0$. The initial pins and the selected step costs are from distinct rows, so $E_{\rm pin}+\sum_i E_i\le E$ and $\|(I-P_0)x_0\|^2\le E_{\rm pin}$. Telescoping and Cauchy give
+\begin{align*}
+ \sum_i\|x_i-x'_i\|^2&\le576 n_A^2 E,\\
+ \sum_i\|y_i-\mathcal T_i x'_i\|^2
+       &\le8192 E+8\sum_i\|x_i-x'_i\|^2 .
+\end{align*}
+All remaining squared mass is at most $E$ by malformed unary, off-bank and exterior bank tests. The squared distance to the history built from the $x'_i$ is thus at most $(8193+9\cdot576 n_A^2)E\le2^{16}n_A^2 E$. This proof uses only unitarity on scratch at fixed old outcomes, allowing coherent address operations later.
+\end{proof}
+
+\noteheading{Paying for failed histories}
+The selective comparison in C467, C473 and C478 takes an old retained sum $K$, moves $M=\sum_l a_l' h_l$ and ideal costs $F'=\sum_A w_A f_A$. The $h_l$ are positive contractions. Require $K$ to commute with every individual query and $h_l$ with every query outside testers $S_l$. Use the applicable old space throughout, initially the tensor legal restriction. Print $X_l'$ equal to $h_l$ times first-bit-zero guards on $S_l$. Define
+\begin{align*}
+ p_l'&=\prod_{A\in S_l}Z_A^{-1},&
+ u_A&=w_A+\sum_{l:A\in S_l}a_l',\\
+ \gamma_l&=c_*' a_l'/p_l',&
+ \beta_A&=c_*'Z_A w_A,\\
+ \lambda_A&=2^{16}n_A^2
+       \left[u_A+\rho\left(\beta_A+\sum_{l:A\in S_l}\gamma_l\right)\right].
+\end{align*}
+Here $c_*'=(1-\vartheta)^{-1}$ for $0<\vartheta<1$, and $\rho\ge(1-\vartheta)/\vartheta$. The first application uses $\vartheta=1/2,\rho=1$. Later we use a smaller $\vartheta$ and $\rho=1/\vartheta$.
+
+\begin{lemma}[Selective comparison]\label{lem:paid-selective}
+For the actual sum $H'=K+\sum_l\gamma_l X_l'+\sum_A(\lambda_A T_A+\beta_A Y_A)$ and the simultaneous conditional isometry $V'$,
+\[
+ H'\ge \lambda_{\min}(K+M+F')I,\qquad
+ (V')^*H'V'=K+c_*'(M+F').
+\]
+When hypotheses hold on a reducing old restriction the comparison includes all private registers over that restriction.
+\end{lemma}
+\begin{proof}
+For any positive contraction $X$ and projection $P$, the squared norm estimate on $\sqrt X(P+I-P)$ yields
+\[
+ X\ge(1-\vartheta)PXP-\rho(I-P).
+\]
+Set $Q_l=\prod_{A\in S_l}P_A$. The $P_A$ commute since they have disjoint private registers and the controls are joint query outcomes. Use the inequality on each guarded move with $Q_l$ and on each output with $P_A$. By Lemma~\ref{lem:paid-private}, the actual prices cover all errors since $I-Q_l\le\sum_{A\in S_l}(I-P_A)$. This leaves
+\[
+ H'\ge K+\sum_l(a_l'/p_l')Q_l X_l' Q_l+
+                    \sum_A\big[w_A f_A P_A+u_A(I-P_A)\big].
+\]
+The right side commutes with every $P_A$ by individual query commutation outside $S_l$ and the two projection factors inside it. The physical movements need not preserve their clean images.
+
+Fix a joint block whose failed projections are indexed by $\mathcal D$. Attach only the good histories, leaving the registers of $\mathcal D$ arbitrary. In this pullback $K$ passes unchanged. A move avoiding $\mathcal D$ gives $a_l' h_l$ because the first-bit guards select the common zero-time amplitude $\sqrt{p_l'}$, and the other controls commute. Moves meeting $\mathcal D$ vanish from the comparison. Good outputs recover $w_A f_A$ and the others are absent. The norm of all missing costs is at most
+\[
+ \sum_{A\in\mathcal D}w_A+
+ \sum_{l:S_l\cap\mathcal D\ne\emptyset}a_l'
+       \le\sum_{A\in\mathcal D}u_A .
+\]
+This bound holds before any further restriction on failed private coordinates. The remaining penalties pay it on every block, proving the lower inequality, including for entangled competitors. On the simultaneous clean image one calculates directly $\gamma_l p_l'=c_*'a_l'$ and $\beta_A/Z_A=c_*'w_A$. This proves the second identity on the same physical list.
+\end{proof}
+
+\subsection{The first comparison followed by the integer tests}
+
+Set
+\[
+ B_1=2^{\lfloor409m/2\rfloor-10000\lceil\log_2m\rceil},\quad
+ T_1=B_1u,\quad \xi=\eta/(8m^{5000}),\quad X_1^{\rm tail}=2B_1\xi^2 .
+\]
+Take $B=B_1$ disjoint complete original graphs before equality testing, and raise the price of each single rejection to $T_1$. For each $\alpha$ remove the $B$ old query charges and use the ideal threshold at price $w_\alpha=B a_\alpha$,
+\[
+ N_\alpha=\sum_{i=1}^B X_\alpha^{(i)},\qquad
+ f_\alpha={\bf1}_{N_\alpha>B(p_\alpha+\xi)} .
+\]
+Pointwise $B f_\alpha\ge N_\alpha-B(p_\alpha+\xi)I$, including a vacuous threshold. Therefore on the tensor legal space the old NO floor $\eta T_1$ loses at most $(\eta^2+\eta/8)T_1$, retaining at least $3\eta T_1/4$. No independence is used here.
+
+On the product of the common initialized trials, each fixed $\alpha$ sees independent outcomes over the copies. When the cap holds, its threshold probability is at most $\exp(-X_1^{\rm tail})$. Indeed the second derivative of a Bernoulli log moment generating function is a tilted variance at most $1/4$, and the centered exponential estimate at parameter $4\xi$ gives this bound. No two indices within a graph need be independent. Write $\rho_1=m^{5000}\exp(-X_1^{\rm tail})$. The ideal costs are at most $\rho_1T_1$ in YES and $(1+\rho_1)T_1$ on arbitrary initialized inputs, since all the old final prices sum to $u$ per graph.
+
+\noteheading{How the threshold is computed}
+Use C469's reversible arithmetic with the C478 layering. Copy each query into a separate target in one commuting layer. At height $l$ of the balanced tree add $B/2^l$ pairs of $l$-bit strings, serially in the $l$ columns. Parity is three XORs into a fresh sum bit. The outgoing carry is the XOR of the three pairwise products of the two inputs and incoming carry, into a fresh target. The six controlled gates commute since no changed target is a control at that step. The first carry is a separate zero. For $b=\log_2 B$ and first forbidden integer $h'=\lfloor B(p_\alpha+\xi)\rfloor+1\le B$, add $2^{b+1}-h'$ using $b+1$ bits. The final carry tests exactly $N_\alpha\ge h'$. A vacuous comparison retains all query copies and additions, with an unused fresh zero output. Keep every intermediate bit. The resulting bounds are
+\[
+ n_\alpha\le(b+2)^2,\qquad
+ \sum_i d_i'\le20B,\qquad q_\alpha\le10B+2.
+\]
+Indeed $\sum_l lB/2^l\le2B$ columns suffice before the last comparison. Each gate touches at most three sites including the query support.
+
+Apply Lemma~\ref{lem:paid-selective} over the legal old controls with these testers, $c_*'=2$, $\rho=1$. The physical terms are printed with the actual controls, without a legal-space projection. Their action on that reducing subspace suffices for this first comparison. Its NO lower bound remains $3\eta T_1/4$ there. The clean extension costs at most $2\rho_1 T_1$ in YES and $2(1+\rho_1)T_1$ on all inputs. Individual guarded moves still annihilate this trial by positivity and the compression identity.
+
+\noteheading{Second comparison on unrestricted old labels}
+Now use C444 with one tester per original switch, including each copy. Denote a switch by $b'$. Combine its integer equations into a single failure predicate. In the idle equation request one nonoff bit per marker. Copying all seven fine indicator bits would allow the internal transfer motion to change an individual query. The seven single implications remain separate. All aggregate rows, even on malformed labels, commute with each equality query as their only old controls are diagonal $X_\alpha$. The retained transfer rows preserve every coarse equality indicator. A narrow motion changes queries at no more than $512$ switches since an affected variable is read at its own switch and possibly its producer. Its first set of guards acts on private bits only. These are full-space statements for the second test.
+
+Let $E_{b'}$ count the lengths of the sides of the equalities with repetitions and constants after the nonoff merge. An equality of two counts is tested by adding the first side to the complemented second and comparing with the second length. The triangular threshold recurrence retaining all results uses at most $32(1+E_{b'})^2$ gates and as many scratch bits for the combined test. Use actual counts $n_{b'},q_{b'}^{\rm eq}$ and set
+\[
+ D_{\rm eq}=514+64\max_{b'}(1+E_{b'})^2\le m^{30},\qquad
+ z_{\rm eq}=D_{\rm eq}^{-3}.
+\]
+A private $n_{b'}$-bit unary clock has $n_{b'}-1$ adjacent $01$ checks, $q_{b'}^{\rm eq}$ initial pins at first-bit zero, one failure check at last-bit one, and $n_{b'}$ propagation projections. At step $l$ the neighbours are one and zero and the changed bit selects the endpoints of the row
+\[
+ \frac{\psi_{\rm after}-r_l U_l\psi_{\rm before}}{\sqrt{1+r_l^2}},
+ \qquad r_1=z_{\rm eq},\quad r_l=1\ (l>1).
+\]
+Write $\mathcal S_l$ for a movement's affected equality testers and $\gamma_l$ for its already guarded price. With $D=D_{\rm eq}$ use the actual prices
+\begin{align*}
+ p_l''&=\prod_{b'\in\mathcal S_l}(1+n_{b'}z_{\rm eq}^2)^{-1},\qquad
+ \gamma_l'=\frac{D\gamma_l}{(D-1)p_l''},\\
+ \lambda_{b'}'&=32D^7T_1+
+       8D^2(D-1)\sum_{l:b'\in\mathcal S_l}\gamma_l'(1-p_l'').
+\end{align*}
+Print the movement once with both sets of first-bit-zero guards. Use $\lambda_{b'}'$ on each equality row.
+
+Here is why the biased history allows this pricing. At any old label undo the chronological prefixes on the legal clock, writing the resulting scratch vectors $y_i$. For unscaled cost $E$ and scratch-zero projection $P_0$,
+\[
+ \|(I-P_0)y_0\|^2\le E,\qquad
+ \|y_i-z_{\rm eq}y_0\|^2\le2i E\quad(i>0).
+\]
+Malformed unary clocks are reducing and pay at least one. For a passing label comparison with $P_0y_0,z_{\rm eq}P_0y_0,\ldots$ bounds the squared distance to the history line by $8D^2 E$. On a failing label the pulled-back final rejection dominates $P_0$ since the computation is a classical reversible permutation. Thus
+$z_{\rm eq}^2\|P_0 y_0\|^2\le 6 n_{b'} E$, giving total squared norm at most $32D^7 E$. The first term of $\lambda_{b'}'$ buys the entire floor $T_1$ on any such failure. Together with the raised singles, positivity and reduction of the old legal space, this covers its complement.
+
+On passing labels let $Q_l'$ be the product of affected clean history projections and $A_l$ the projector onto full zero time and zero scratch of those testers. This last projector is smaller than the printed guard. The identical time-zero coefficient gives
+\[
+ Q_l'A_l Q_l'=p_l'' Q_l',\qquad
+ A_l Q_l'A_l=p_l'' A_l,\qquad
+ \|A_l(I-Q_l')\|^2\le1-p_l'' .
+\]
+For a guarded positive motion use this smaller guard in a lower comparison. The squared norm estimate with coefficients $1-1/D$ and $-(D-1)$ gives the desired clean coefficient $\gamma_l/p_l''$ and charges at most
+$(D-1)\gamma_l'(1-p_l'')$ times the sum of the affected failure projections. The clean-label gap $1/(8D^2)$ and the second part of $\lambda_{b'}'$ pay this, leaving at least $T_1$ per failure. The positive compressed motion commutes with the conditional clean projections. Dropping its positive block outside the simultaneous image now proves the whole-space lower comparison. On the clean image the actual movement coefficient is $D\gamma_l/(D-1)$, multiplying a zero cost on our common trial. No scratch initialization check has been hidden in a physical motion guard.
+
+Call this unrounded physical sum $H_1$. It has the full NO floor $3\eta T_1/4$. On the trial only the output rows $Y_{1,\alpha}$ may cost anything. In YES each has expectation at most $\exp(-X_1^{\rm tail})$, since the first history contributes the factor $1/Z_\alpha$ and the equality extension leaves that observable unchanged.
+
+\noteheading{Literal bill of this step}
+Let $W_{\rm ret},N_{\rm ret}$ count retained prices and occurrences after the single changes, deleting the early and final queries and excluding motions. Let $s_{\rm old}$ count every original site in all $B$ graphs. Before any scaling,
+\begin{align*}
+ W_1&=W_{\rm ret}+\sum_l\gamma_l'
+          +\sum_\alpha(\lambda_\alpha t_\alpha+\beta_\alpha)
+          +\sum_{b'}(2n_{b'}+q_{b'}^{\rm eq})\lambda_{b'}',\\
+ l_1&=N_{\rm ret}+\#\{\text{moves}\}
+          +\sum_\alpha(r_\alpha+1)+\sum_{b'}(2n_{b'}+q_{b'}^{\rm eq}),\\
+ s_1&=s_{\rm old}+\sum_\alpha s_\alpha+\sum_{b'}(n_{b'}+q_{b'}^{\rm eq}).
+\end{align*}
+No unused marker, reserve, program or scratch position has been removed. The two sets of guards take the original narrow width to at most $131+512+512$. An aggregate row has width at most $8+\max(24,3+7)=32$. All other widths and one shared realification rail fit $2048$.
+
+Write $W_{\rm move}$ for the original narrow price across the copies and $W_{\rm soft}=\sum_\alpha w_\alpha\le Bm^{5000}u$. We will check below that every tester has $n_\alpha\le m^3$, $Z_\alpha\le m^4$ and $t_\alpha\le\Lambda m^4 B^2$. Hence
+\begin{align*}
+ \sum_l\gamma_l &\le2W_{\rm move}+2m^{2048}W_{\rm aff},&
+ \sum_\alpha\beta_\alpha&\le2m^4W_{\rm soft},\\
+ \sum_\alpha\lambda_\alpha&\le m^{2060}(W_{\rm soft}+W_{\rm aff}).
+\end{align*}
+Here $2048=4\cdot512$ in the exponent is from the product of initial probabilities. The repeated incidence of any move in the last sum is at most $512$. The movement and first tester bill together is at most
+\[
+ 2W_{\rm move}+\Lambda m^{2100} B^2(W_{\rm soft}+W_{\rm aff}).
+\]
+By \eqref{eq:paid-aff} and $B^2\le L/m^{20000}$, the second summand divided by $Bth$ is at most
+$\Lambda(m^{-12900}/L+m^{-11900})\le\Lambda$.
+This estimate would fail if every motion were charged the large multiplier.
+
+C450 bounds the old static and moving sum before raising singles by $C^{102}\Lambda Bth$. Raising singles costs at most $Bt m^{30}T_1$. The motion-independent equality bill is at most $128 Bt m^{240}T_1$ since there are fewer than $2Bt$ switches. Both additions are at most $Bt$ by $T_1\le 2^{-195m}$. In C444, $1-p_l''\le|\mathcal S_l|D^{-5}$ and $(p_l'')^{-1}\le1+2D^{-4}$. The associated motion and checker multiplier is at most $1+(3+48\cdot512^2)/D\le2^{25}$. Altogether
+\[
+ W_1\le C^{120}\Lambda B_1 t h .
+\]
+
+\subsection{Recursion on physical outputs, C482 v2}
+
+Use the full $H_1$ just constructed. In particular neither the equality histories nor the old failing answers are discarded. For $2\le j\le v$ let
+\[
+ B_j=2^{\lfloor409m/2\rfloor-10000v\lceil\log_2 m\rceil},\quad
+ P_j=\prod_{i=1}^j B_i,\qquad
+ T_j=P_j u ,
+\]
+with $P_1=B_1$. Set $\Delta=m^{-6000-5v}$, $\vartheta=1/(4v+1)$, $c_{\rm rec}=1+1/(4v)=(1-\vartheta)^{-1}$. All copies have disjoint registers.
+
+\noteheading{Which row can change an old answer}
+For each outermost tester $\alpha$ in $H_{j-1}$ use the actual two-bit answer $Y_{j-1,\alpha}$. Among the seven active words of the last window only $z_2$ has last outer bit one. Only the $z_2$--$w_2$ link, denoted $D_{j-1,\alpha}$ as an effect, has an off-diagonal entry incident there. Its price is $2\lambda_{j-1,\alpha}$. It transports every bank coordinate identically. The first comparison writes its output into the fresh last carry or leaves an unused output on the vacuous branch. Later comparisons write it with a single final Toffoli. Thus all work rows that can change the scratch output have last outer bit \emph{zero on both slices}. They annihilate the joint query on both sides. No earlier window changes the last bit. Every other malformed local assignment is off with diagonal pins, irrespective of the more distant exterior bits. The original equality checks act on separate registers and all previous guards commute with this output. Hence the statement holds on the complete old space. In particular each new guard goes onto a fresh link, never repeatedly onto an inherited guarded motion.
+
+Take $B=B_j$ copies and remove each of the $B$ old output tests per index. Let $K_j$ retain everything else except the marked links, which are now the moves. On this space define
+\[
+ N_\alpha=\sum_{i=1}^B Y_{j-1,\alpha}^{(i)},\qquad
+ f_\alpha=\frac{N_\alpha}{B}{\bf1}_{N_\alpha>B\Delta},
+ \qquad w_\alpha=B\beta_{j-1,\alpha},\quad a_\alpha'=2\lambda_{j-1,\alpha}.
+\]
+Each marked row at price $a_\alpha'$ affects only its own tester. This time $f_\alpha$ is a fraction. Implement the strict count by the first forbidden integer $\lfloor B\Delta\rfloor+1$, retaining the query copies. Use $b=\log_2 B$ address bits prepared by $\lceil b/2\rceil$ disjoint pairs of Hadamards, in one commuting layer. Each pair has rational entries $\pm1/2$. Retain any extra bit. In each of $b$ tree layers a node with inputs $x',y'$ and address bit $a'$ XORs
+\[
+ x'\oplus (a'x')\oplus(a'y')
+\]
+into a fresh target. These three gates commute, including at a shared target, and select $x'$ for address zero and $y'$ for one. The final Toffoli combines the threshold flag and selected value. All addresses and scratch remain, so at each fixed old query word the exact output probability is $f_\alpha$. This realizes the desired fraction without postselection.
+
+Use the private circuit of Lemma~\ref{lem:paid-private}, with $Z=Z_{j,\alpha}$ and layer count $n_A=n_{j,\alpha}$. Charge
+\begin{align*}
+ \gamma_{j,\alpha}&=c_{\rm rec} Z a_\alpha',&
+ \beta_{j,\alpha}&=c_{\rm rec} Z w_\alpha,\\
+ \lambda_{j,\alpha}&=2^{16}n_A^2\big[w_\alpha+B a_\alpha'
+    +(4v+1)(\beta_{j,\alpha}+B\gamma_{j,\alpha})\big].
+\end{align*}
+By Lemma~\ref{lem:paid-selective} with $\rho=4v+1$, the actual sum satisfies
+\[
+ H_j\ge\lambda_{\min}\left(K_j+
+   \sum_{\alpha,i}a_\alpha'D_{j-1,\alpha}^{(i)}
+      +\sum_\alpha w_\alpha f_\alpha\right)I .
+\]
+In the failed blocks only the missing $w_\alpha+B a_\alpha'$ per failed tester is needed after the compression errors. On the clean isometry the two sums after $K_j$ instead have coefficient $c_{\rm rec}$. These are separate conclusions, in this order.
+
+\noteheading{Coupled guards}
+For the following estimates see also the protected post-proof calculation \file{reviews/recursive_guard_recheck.md}. The physical guard gives $m\ge2^{32}$, $m\ge2^{10006} C^{40000}$, $\eta\ge1/m$, $v\le m^{1/8}$ and $\log_2(32rF)\le m$. Hence $n\ge2^{408m}$. Since $\ell-1<\log_2 n\le\log_2\ell+409m$ and $\log_2\ell\le\ell/2$,
+\[
+ 408m\le\ell\le820m\le m^2,\qquad n^p\le L^p m^v .
+\]
+The bound $\log_2 m\le m^{1/4}$ holds from $2^{32}$ onwards. Consequently
+\begin{equation}\label{eq:paid-log}
+ (30000v^2+6v+6000)\log_2 m\le40000\sqrt m\le m .
+\end{equation}
+All the exponents of two defining the $B_j$ are positive integers and
+\[
+ \frac{\sqrt L}{m^{20001v}}\le B_j
+ \le\frac{\sqrt L}{m^{10000}}\le2^{205m}\le n,\qquad
+ B_j\le\frac{\sqrt L}{m^{10000v}}\quad(j\ge2).
+\]
+Here the lower estimate uses the floor loss of at most one and $\lceil\log_2 m\rceil\le2\log_2 m$. The first batch separately satisfies
+\[
+ B_1\ge\frac{\sqrt L}{2^{10001}m^{10000}},\qquad
+ X_1^{\rm tail}=2 B_1\xi^2
+ \ge\frac{\sqrt L}{2^{10006}C^{40000}m^{20000}}
+ \ge\frac{\sqrt L}{m^{20001}} .
+\]
+The sharper ceiling estimate $\lceil\log_2 m\rceil\le\log_2 m+1$ is used here. Also $u=(d/r^2)^m/(dh)\le2^{-400m}$, verifying the bound on $T_1$.
+
+The new circuit adds at most $\lceil b/2\rceil+3(B_j-1)+1$ gates, and $2\lceil b/2\rceil+(B_j-1)+1$ scratch. At every stage its summed widths are at most $24 B_j$, scratch at most $15B_j$ and depth at most $(b+2)^2+b+2\le m^3$. Thus every batch width is in the $\Lambda$ enumeration. Since the price is unchanged by substituting these work factors for swaps,
+\[
+ t_{j,\alpha}\le15B_j+6m^3+\Lambda(24B_j)^2
+           \le\Lambda m^4 B_j^2,\qquad
+ Z_{j,\alpha}\le m^4.
+\]
+These bounds include the first comparison. They use exact widths in the printed tables.
+
+\noteheading{The count correction and price growth}
+For every $j\ge2$ the native price, occurrence count and sites obey
+\begin{align*}
+ W_j &=B_j W_{j-1}+\sum_\alpha
+    [B_j(\gamma_{j,\alpha}-a_\alpha')
+       +\lambda_{j,\alpha} t_{j,\alpha}+\beta_{j,\alpha}-w_\alpha],\\
+ l_j &=B_j l_{j-1}+\sum_\alpha(r_{j,\alpha}+1-B_j),\\
+ s_j &=B_j s_{j-1}+\sum_\alpha s_{j,\alpha}.
+\end{align*}
+Every marked link is replaced one for one. Version 2 removes $B_j$ old outputs and adds one new output \emph{per index}. There is no removal of their old sites. In the price formula the negative entries describe removal of previous occurrences. All actually printed prices are nonnegative.
+
+Write $O_j=\sum_\alpha\beta_{j,\alpha}$, $L_j'=\sum_\alpha\lambda_{j,\alpha}$ and $A_j'=O_j+L_j'$. The first bill and the bounds on $Z$ give
+\begin{align*}
+ O_j&\le m^{5000+5j} T_j,&
+ A_1'&\le m^{8100} P_1 t/L,\\
+ L_j'&\le 2^{16}m^6 [1+2m^4(4v+1)]B_j(O_{j-1}+2L_{j-1}')\quad(j\ge2).
+\end{align*}
+Indeed $O_1\le2m^4 B_1 m^{5000}u$ and $O_j\le m^5 B_j O_{j-1}$. The first-stage $L_1'$ is bounded by $m^{2060}(W_{\rm soft}+W_{\rm aff})$. Inductively
+\[
+ A_j'\le m^{20} B_j A_{j-1}'\le m^{8100+20j} P_j t/L.
+\]
+Only the actual price-two link enters this recursion. Treating the entire last layer as an affected move would lose its quadratic price again. Dropping only the price subtractions in the exact bill gives
+\begin{align*}
+ W_j-B_j W_{j-1}
+  &\le 4m^4 B_j A_{j-1}'+\Lambda m^4 B_j^2 A_j'\\
+  &\le \Lambda m^{8110+20v} B_j^2 P_j t/L.
+\end{align*}
+Dividing by $P_jth$ yields at most $\Lambda m^{8110-19980v}\le\Lambda/m^2$ at each later step. Since $v\le m^{1/8}$, summing gives
+\[
+ W_v\le C^{130}\Lambda P_v t h .
+\]
+
+\noteheading{Lower and upper bounds on one list}
+The old outputs commute. On every outcome
+$w_\alpha f_\alpha\ge\beta_{j-1,\alpha}N_\alpha-\Delta w_\alpha I$.
+This restores their old contribution to the full lower comparison, with the stated loss. Hence
+\[
+ \lambda_{\min}(H_j)\ge B_j\lambda_{\min}(H_{j-1})
+                  -\Delta B_j O_{j-1}
+ \ge B_j\lambda_{\min}(H_{j-1})-m^{-1000} T_j.
+\]
+As $v m^{-1000}\le\eta/8$, the final raw NO floor is $(5/8)\eta T_v$.
+
+For the upper bound start from the first common trial and take $B_j$ independent copies of the \emph{entire} preceding vector at each new level. Attach the new histories without conditioning on their outputs. Every cost other than the latest outputs vanishes by the clean compression and positivity. Because $f_\alpha\le N_\alpha/B_j$, the contribution on all inputs is at most $c_{\rm rec}B_j$ times the previous contribution. With $\rho_1\le1/4$ this gives
+\[
+ 2(1+\rho_1)c_{\rm rec}^{v-1}T_v
+   \le(5/2)\exp(1/4)T_v <4T_v .
+\]
+
+In YES put $X_j^{\rm tail}=(B_j\Delta/2)X_{j-1}^{\rm tail}$ for $j\ge2$. Equation~\eqref{eq:paid-log} yields
+\[
+ B_j\Delta/2\ge\sqrt L/m^{30000v}\quad(j\ge2),\qquad
+ X_j^{\rm tail}\ge L^{j/2}/m^{30000vj},\qquad
+ \Delta X_j^{\rm tail}\ge2\ln2 .
+\]
+If an old marginal is at most $\exp(-X_{j-1}^{\rm tail})$, a word with more than $B_j\Delta$ ones has probability at most
+$\exp(-B_j\Delta X_{j-1}^{\rm tail})$ by independence across copies. The factor $2^{B_j}$ for all possible words is absorbed by the last inequality. The resulting trigger bound $\exp(-X_j^{\rm tail})$ also bounds each new marginal, since the actual output compresses to $f_\alpha/Z_{j,\alpha}$. Finally $v=2p+1$ gives
+\[
+ \frac{X_v^{\rm tail}}{n^p}\ge
+ \frac{\sqrt L}{m^{30000v^2+v}}\ge2^{203m}.
+\]
+In particular $X_v^{\rm tail}\ge n^p\ln2+(5000+5v)\ln m+\ln(1024/\eta)$. Multiplying by the bound on $O_v$ proves raw YES cost at most $\eta 2^{-R} T_v/1024$.
+
+\subsection{One calibration, shared rail and terminal precision}
+
+Multiply every native price by $\gamma=L^2 h/(P_vt S)$. The total scaled price is at most $C^{130}\Lambda (Lh)^2/S\le C^{130}\Lambda S<W_0$. Print one fresh one-rejection at price $W_0-\gamma W_v$. It vanishes on pin zero. Every unit of $T_v$ now contributes exactly $1/Q$ in the normalized sum.
+
+Use one shared realification qubit for the complete list. For an effect $A'+iB'$ the real form has blocks $\left(\begin{smallmatrix}A'&-B'\\ B'&A'\end{smallmatrix}\right)$. A fixed change of basis on that one qubit yields the original and conjugate sums, which have equal spectra. This argument would not justify independent choices of rail for different effects. Perform a single terminal conversion with
+\[
+ \eps=\frac{\eta\,2^{-R}}{1024Q}.
+\]
+For each real table $E$ compute a symmetric rational $T$ with $\|T-E\|\le\eps$. Entry tolerance $\eps/2^{2048}$ suffices, or divide by its actual dimension. Use $(T+\eps I)/(1+2\eps)$, a positive contraction. Its norm error is at most $2\eps$ by $\|I-2E\|\le1$. This applies also to the price-weighted mean. Thus the YES coefficient in units of $\eta 2^{-R}/Q$ is at most $3/1024$ and the NO coefficient in units of $\eta/Q$ at least $319/512$. The all-input upper bound is $4/Q+2\eps$. These imply the stated weaker constants of Theorem~\ref{th:paid-circuit}.
+
+For $l$ weighted occurrences, use C451's exact allocation after conversion. Start with amounts $l w_i/W_0$, summing to $l$. Fill a unit bucket with a remaining amount at most one, and take the balance from a remaining amount at least one if needed. Delete the exhausted small label and retain the other label at its new amount, even at zero. The remaining total equals the remaining label count, ensuring a valid next choice and one last unit. Break ties by index. Print the corresponding convex combination on each union of at most two old supports. This gives exactly the old mean, with count and mass $l$ and arity at most $4096$.
+
+All parameter decisions are effective. The root and array count bounds use $L=O(n)$ and $t\le L^2$, the permutation ratios can use explicit role sums with $ds=O_d(\log m)$ up to the fixed factor $s_0$, and $P_v\le n^v$. Gates and programs use explicit bounded local tables. Arithmetic on products of denominators for each polynomial list of rational summands has polynomial bit size through the fixed number of recursive levels. The original square roots and fixed algebraic entries can be approximated in time polynomial in the requested bits, here $O(1+n^p+\log n)$ plus fixed dimension allowances. The allocation has the same denominator bound. All this holds for each prescribed $p$. No trial, optimum, or postselection probability is a subroutine of the generator.
+
+\subsection{A sharp trial on changed widths, C485}\label{sub:benchmark-ramp}
+
+The strongest inverse-square obstruction uses a deliberate change of the physical verifier. It makes a large activation bank available at every root while keeping the earlier guarantees. We describe C485 applied to C482 v2. The same historical result also treats the C481 and C483 variants with their respective testing orders. See also the post-proof check in \file{reviews/C482_C485_return_builder_crosscheck.md}. The trials here and below concern the nontrivial physical branch.
+
+\noteheading{What changes and what it costs}
+Insert $\lceil n/(1+g_0)\rceil$ identities before majority in place of $\lceil n/\ell\rceil$. Recompute every size-dependent parameter. Now $G_1\le2n$, $G_1 g_0\le N+2n$ and $h\ge(1+g_0)/409$. Thus
+\[
+ n\le Lh\le S,\qquad n\le\ell L,\qquad L<32rFn .
+\]
+The second inequality follows from $1+g_0\le5\ell$ and the factor $8F$ in $L$. This preserves the coupled guards and their elementary branch test.
+
+Start with C480, including \file{claims/C480_exponent_correction.md} for $dr<2^{820}$. It takes $\theta_i'=\max(\theta_i,1/x)$ at $i<m$, with $\theta_m'=1$, and defines $\Theta_i'$ by the same early division as before. Its scalar proof uses $\theta_i'$ in the pressure cost and $\sum_{i<m}\theta_i'\le h+1$, with the same amended cutoff. The physical width numerator still uses $\theta_i$ in $\sum\theta_i^2/\Theta_i'$. In C485 change the inverse price factors once more, setting
+\[
+ \Theta_i^*=\Theta_i'+h d^{-1028i}\quad(i<m),\qquad \Theta_m^*=1,
+ \qquad b_i^*=\frac{(dr)^i}{L^2\Theta_i^*},\quad
+ \beta_i^*=\max_{j\le i} b_j^* .
+\]
+The pressure and current from C480 are kept. To check affordability of the change on \emph{both} sides of every motion, every canonical switch at level $i$ has $n_b'\le d^i$ by induction from one actual root. At any label, the old incident bound uses $M_b\le4d^{i+10}$ in its radius-ten ball, and $X_b\le d^i(2^{32})^{2i}$ from the incoming score maximum. Inverse prices enter linearly. The extra incident cost summed at that level is bounded by
+\begin{align*}
+ A L^2 h g^i d^{-1028i}
+       \sum_{b\text{ at }i} X_b M_b^{1024}
+ &\le A\,4^{1024}d^{10240}L^2th\left(\frac{2^{64}}{d^3}\right)^i .
+\end{align*}
+The ratio is below $1/2$. As the C480 pressure cost is at least $th$, $C^{101}$ in place of $C^{100}$ in its incident inequality suffices. The same Young estimate absorbs this. No monotonicity of $\Theta_i^*$ is assumed. The running prices satisfy
+$\beta_i^*\le\beta_{i+1}^*\le dr d^{1028}\beta_i^*$ and $\beta_0^*\le1/(hL^2)$. In the orientation comparison the changed incidence constant replaces $dr$ by $dr d^{1028}$, still with $2^{72}(dr d^{1028})^2+3<C^{100}$.
+
+Keep the actual $D_0$ swaps at \emph{each} level-zero stage but run the supplier at
+$\widehat D_0=\max(D_0,2\lceil n/2\rceil)$ factors. The extra factors are identities on an existing work position. Every new bank and rule is present even for an arm that can never be active. Recompute $\kappa$, contact ratios, prices and all later guards from the new lists. The actual array widths and the full completed swaps are unchanged. The added bill is at most
+\[
+ 4\Lambda B_{\rm sel}n^2 t/(hL^2)\le4\Lambda B_{\rm sel}th .
+\]
+This is where the new lower bound on $Lh$ enters. C480's affected price per graph is at most $t m^{6000}/L^2$ since the early reciprocal factor now uses $1/\theta_i'\le x$. All level multipliers only decrease from that reference. The total one-graph bill with ordinary singles at $u$ is bounded by $C^{105}\Lambda th$. For C482 v2 start before equality testing and still raise the singles to $T_1$, aggregate, and only then test the integer equations. These estimates suffice for the same first-step bill, the same latest-link argument and the same recurrence. The thresholds of Theorem~\ref{th:paid-circuit} hold with the recomputed parameters.
+
+\noteheading{A product of activation ramps}
+Take one honest vector $\Psi$ on this changed instance with any fixed product of initialized root inputs, actual private answers including failures, unused positions at zero in the completed frame, and calibration bit zero. Use exact effects before rounding. At every physical root select the first call, side zero, $j=k'=1$. On this one-stage arm let $x_j$ now denote its string of activation bits, with $j$ indexing roots across all copies. Their common length is
+\[
+ T=\min\{2^{4b}\mid b\ge1,\ 2^{4b}\ge\widehat D_0\}\ge n.
+\]
+Define
+\[
+ f_j^{\rm ramp}=\frac{\min(|x_j|,T-|x_j|)}{T},
+ \quad S_{\rm r}=\prod_j f_j^{\rm ramp},\qquad
+ \Omega=\frac{S_{\rm r}\Psi}{\|S_{\rm r}\Psi\|}.
+\]
+This product is a variational choice. Its absolute success probability may be extremely small. What is needed is a \emph{relative} bound for omission of one factor. Let $J_*$ uniformly bound $J_{\rm c}$ for the supplier and write
+\[
+ c_*=(16J_*)^{-1},\qquad
+ \nu=\left(\frac{2^{-27}c_*^2}{d^2(r+1)}\right)^d>0 .
+\]
+We verify the C476 and C485 omission estimate
+\begin{equation}\label{eq:paid-ramp}
+ S_{\rm r}\Psi\ne0,\qquad
+ \|S_{-j}\Psi\|^2\le\nu^{-1}\|S_{\rm r}\Psi\|^2 ,
+\end{equation}
+where $S_{-j}$ omits one factor.
+
+Only interior activation ranks of $y_0,y_2$ contribute. Given the selected arm, take a completed phase just before the first pulse of the leaf at each rank $T/4,\ldots,3T/4-1$. In one chart each has probability at least $c_*^2 2^{-12}/[T(2+\kappa)]$, with squared ramp at least $1/16$. Their contribution to the conditional second moment is at least $2^{-20}c_*^2$. This uses the real amplitude profile, including its activation multiplicities.
+
+Group the $d$ sibling roots whose first calls enter a common level-one switch. All take the first call with probability $d^{-d}$. Their children all choose the initial wait with conditional probability at least $d^{-d}$. Indeed $d<s$, and the rising-factor weight for all $d$ at this wait is at least one while the sum over unconstrained roles is $d^d$. Requiring the two orientations per root costs $1/4$ each and the arm probability is $q(1)=1/16$. This gives a group second moment at least $[2^{-26}c_*^2/d^2]^d\ge\nu$. No independence of siblings is needed. Distinct groups use independent root choices, receiving roles and relevant orientations. Summing out conditional descendants and other decorations gives total probability one for each such context. The normalized private extensions preserve these moments because they are controlled on queries commuting with the ramps. Thus the group moments multiply even after the private extensions. Omitting one factor raises its own group moment to at most one and cancels all other groups in the ratio. This proves \eqref{eq:paid-ramp}.
+
+The surviving labels have every root in its first call and every receiving child at the initial wait. No deeper job is forwarded. The earlier full-call events, high-level counts, initial and final root predicates and calibration rejection are all zero. The equality predicates pass and all aggregate inputs are zero. Higher testers therefore see common zero answers, including the two-bit $Y$ queries. Previously vanishing private checks remain zero on this sector. A new first-bit guard on an old link can only decrease the corresponding unweighted positive effect. On $\Psi$ itself every old exact row except the possible latest outputs already vanished individually. Thus each actual old effect either annihilates $\Psi$ or has zero cost on $\Omega$.
+
+\begin{proposition}[C485, fixed instance]
+Let a positive contraction $E$ meet at most $K$ selected activation bits in total. Suppose $E\Psi=0$, or more generally there exists a contraction $A_E$ commuting with each $f_j^{\rm ramp}$ such that
+\[
+ A_ES_{\rm r}\Psi=S_{\rm r}\Psi,\qquad E A_E\Psi=0.
+\]
+Then $\langle\Omega,E\Omega\rangle\le\min(1,K^2/(\nu T^2))$.
+\end{proposition}
+\begin{proof}
+Minimize each ramp over the $k_j$ selected bits touched in its bank, obtaining a function of untouched bits. The product $G$ of these functions commutes with $\sqrt E$. Pointwise the product telescope gives
+\[
+ 0\le S_{\rm r}-G\le\sum_j(k_j/T) S_{-j}.
+\]
+Using the mask or $A_E=I$,
+\[
+ \|\sqrt E S_{\rm r}\Psi\|
+ \le\|(S_{\rm r}-G)A_E\Psi\|
+ \le\sum_j(k_j/T)\|S_{-j}A_E\Psi\|
+ \le\frac{K}{T\sqrt\nu}\|S_{\rm r}\Psi\|.
+\]
+The middle inequality uses the squared pointwise order of diagonal operators. It needs no commutation between $A_E$ and $G$.
+\end{proof}
+
+Any nonnegative repricing, omission or repetition of exact old occurrences and such additions, with positive total mass and uniform bound $K$, now has minimum density at most $K^2/(\nu n^2)$. A positive effect supported on the support of an old exact effect inherits its annihilation where used. The same argument works for a fixed realification or the equal two-phase mixture since the ramp is real and acts independently of the rail. Perturbations add their price-weighted mean upper-operator error. For a convex allocation apply the comparison to its components. This sharp $O_K(n^{-2})$ statement is for the changed widths. Its hypothesis is on one common honest input of that very instance.
+
+\subsection{A smooth trial on the actual recursive output, C488 v2}\label{sub:benchmark-last}
+
+We return to the unmodified C482 v2. C488 v2 also covers C478, C481, C483 and their stated cases with C485 padding. Use only the \emph{latest parallel} testers, at level $v$ in C482. The equality private registers are outside this collection. Let $J_A$ be the number of layers of such a tester and
+\[
+ D=\min_A(J_A-1)\ge m^2 .
+\]
+Indeed $b=\log_2 B$ in the final batch is at least $100m$ by the coupled guards, and even a vacuous threshold retains the query copy layer and $b(b+1)/2$ addition layers. For C481 and C483 the analogous $b$ is larger. There are root testers, so the minimum is defined.
+
+Use one common honest traversal $\Psi$ on the physical branch with any fixed initialized joint pure named input and, if desired, a reference. Retain the complete private computations, every output, the actual calibration and all the earlier registers. Take exact occurrences before correction. For a positive contraction $E$ write $a(E)$ for the number of latest testers it meets on \emph{any} private position and $k(E)$ for the total number of their outer clock bits it addresses. In particular a scratch-only or bank-only access counts in $a(E)$.
+
+\begin{proposition}[C488 v2]\label{prop:paid-smooth}
+There is one normalized trial $\Phi$ killing all latest $Y_A$ and satisfying
+\[
+ \sqrt{\langle\Phi,E\Phi\rangle}
+ \le17^{a(E)}\sqrt{\langle\Psi,E\Psi\rangle}+\frac{12k(E)}D .
+\]
+Let $K$ bound both parameters on a positive-total list of exact old terms with arbitrary nonnegative repricing, repetition or omission, and new positive contractions. Denote by $e_{\rm add}$ the honest cost of the new occurrences divided by the \emph{whole} price. For mean upper-operator error $\rho_{\rm up}$ the printed minimum density obeys
+\begin{equation}\label{eq:paid-smooth}
+ e_{\min}\le
+ \left(17^K\sqrt{e_{\rm add}}+\frac{12K}{D}\right)^2+\rho_{\rm up}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Attach the latest testers last. Where a C444 isometry was attached later its old controls commute with the parallel controls, and the private target positions are disjoint. Their order on the trial vector can therefore be interchanged. This observation does not exchange the order of the two physical lower comparisons. Resolve the simultaneous old query outcomes $x$ and write
+\[
+ \Psi=\sum_x\psi_x\otimes\bigotimes_A V_A(x_A)
+\]
+with orthogonal unnormalized $\psi_x$ and normalized conditional private vectors. The old controls are read-only, including at partial products inside a transfer.
+
+For one tester use $J=J_A$ and write $q$ for the Hamming weight on its $6J$ outer bits. A legal prefix has that length. Conditional on any query word $z$, the $q$ distribution is independent of $z$ because work operations at fixed phase and bank word are unitary with fixed scalar amplitudes. For launch factor $g_{\rm ini}$ put
+\[
+ Z=1+g_{\rm ini}^2\big(J+\sum_i\kappa_i\big),\qquad
+ p_{\rm end}=g_{\rm ini}^2/Z .
+\]
+Here $g_{\rm ini}=1$ in C482 v2, with $m^{-3}$ in the first-layer bias of C483. The first endpoint has probability $1/Z$, each endpoint $q=6i$ for $i\ge1$ has probability $p_{\rm end}$, and the five interiors in layer $i$ have total mass $\kappa_i p_{\rm end}$.
+
+Crucially, for $z\ne z'$ the two conditional vectors are orthogonal \emph{at each} $q\ge6$. The first query copies are complete at $q=6$ and all their individual targets are retained. Every subsequent partial work product preserves the distinction, even with a coherent multiplexer or a vacuous comparator. The overlaps for $q<6$ can be nonzero.
+
+Put $x_q=\max(0,(q-6)/(6J-6))$ and for $0\le s'\le64$ use the function
+\[
+ F_{s'}(q)=1-x_q+s'x_q(1-x_q).
+\]
+It is one through the first window, zero at $6J$, lies in $[0,17]$ and changes by at most $65/[6(J-1)]\le12/D$ per bit. Its second moment at $s'=0$ is below one. At $64$ at least $(J-1)/3$ endpoints have $1/4\le x_q\le3/4$ and value at least $12$. Their second moment contribution is at least $48(J-1)p_{\rm end}$, exceeding the original mass at $q>6$, which is at most $5(J-1)p_{\rm end}$. Continuity gives a diagonal multiplier $F_A$ with second moment exactly one.
+
+The unchanged first window and the separate orthogonality at later positions give the full Gram identity
+\[
+ \langle F_A V_A(z'),F_A V_A(z)\rangle
+    =\langle V_A(z'),V_A(z)\rangle
+      \qquad\text{for all }z,z'.
+\]
+Consequently tracing out all private positions of this tester permits removing its factor with no change on the older registers or any spectators. Equality of the diagonal moments alone would leave this step unjustified on superpositions. It follows that every subproduct acting on $\Psi$ has norm one. The simultaneous product defines $\Phi$, with no support on any latest final endpoint.
+
+In the expectation of $E$ discard the factors for the completely untouched testers by the trace identity. Let $F$ be the product over the remaining $a(E)$ testers. Minimize each of these functions over the $k_A$ addressed outer bits in its tester. Their product $G$ commutes with $\sqrt E$ and has norm at most $17^{a(E)}$. Pointwise
+\[
+ 0\le F-G\le\sum_A (12k_A/D)\prod_{A'\ne A}F_{A'}
+\]
+over this same collection. Each omitted product has unit norm on $\Psi$, so $\|(F-G)\Psi\|\le12 k(E)/D$. The triangle inequality gives the individual bound. A tester touched only on scratch has $k_A=0$ and still contributes to the norm bound for $G$. Dropping its multiplier by tracing only part of a tester would give the invalid support rule of the earlier version.
+
+In the common rail convention use the equal mixture of the traversal and its conjugate in the two diagonal rail sectors. The Gram identity holds for each and the multipliers are real. Purifying the two sectors with an untouched flag gives the same norm estimates even for effects on the rail. Every actual old occurrence except the latest output tests annihilates $\Psi$. The latest outputs annihilate $\Phi$. Apply the individual bound to the rest and the Euclidean triangle inequality to the vector of costs in square roots, multiplied by square roots of price fractions. Squaring gives \eqref{eq:paid-smooth}. If the actual $i$th effect is bounded above by its reference plus $\rho_i I$, add $\rho_{\rm up}=\sum_i w_i\rho_i/\sum_i w_i$. This includes errors on old outputs and permits componentwise calculation before convex packing.
+\end{proof}
+
+The old list here contains only actual final occurrences. A restored individual early test, final root query or lower-level $Y$ is a \emph{new} charge. The premise concerns the honest cost of the additions on the particular instance being bounded. A small such cost on YES supplies no corresponding premise on NO. For exact annihilators the first term vanishes and the bound still tends to zero for $k=o(m^2)$, regardless of the number of testers accessed away from their outer bits.
+
+\noteheading{Finite checks and their limits}
+The exact synthetic control in XXXIII \file{experiments/last_clock.py} was replayed against \file{last_clock.json}. It uses $J=4,17,257$, each at launch $1$ and $1/8$, with the six successive masses per step proportional to $(1/2,1,1/2,1,1/2,1)$. The moment equation is quadratic and the check reduces products modulo it with rational arithmetic. In each case all sixteen one-tester and $256$ two-tester Gram entries are preserved. When the distinguished copy is erased at the final endpoint all twelve off-diagonal one-tester entries change. A normalized linear taper starting before the copy also changes all twelve. A scratch flag available only at the final endpoint distinguishes the two laws even if no clock bit is addressed. These checks test the use of coherences and the support convention on synthetic histories. The C449 physical probabilities and the asymptotic guard come from the inequalities above.
+
+\subsection{When a term reads many positions of a few testers, C501}
+
+The argument in \file{statements/C501.md}, \file{proofs/C501.md} and \file{reviews/C501_verdict.md} gives a different dependence on support. The exact unrounded family, same-instance requirement, latest testers and rail convention are those of Proposition~\ref{prop:paid-smooth}. This time count the price-weighted mean number of accessed testers. The number of positions inside one tester can be unrestricted.
+
+For a tester $A$ write $p_A$ for its final endpoint probability and $u_A'$ for its probability of $q>6$. Both are independent of the query outcome, with
+\[
+ u_A'=p_A\sum_{i=2}^{J_A}(1+\kappa_i)\ge4D p_A>0.
+\]
+Use a new diagonal multiplier $F_A$ equal to one for $q\le6$, zero for $q=6J_A$ and $c_A=\sqrt{u_A'/(u_A'-p_A)}$ in between. Its first moment is $h_A=1-u_A'+\sqrt{u_A'(u_A'-p_A)}$ and its second moment is one. In particular
+\[
+ c_A^2\le(1-1/(4D))^{-1},\qquad
+ 1-h_A=\frac{p_A}{1+\sqrt{1-p_A/u_A'}}\le\frac1{4D}.
+\]
+The ratio $p_A/u_A'$ controls the multiplier even for a biased first layer. The same Gram argument allows removal of completely unobserved testers and gives a normalized simultaneous trial $\Phi'$ killing all latest outputs. Also, for $\ell_A\in\{0,1,2\}$,
+\[
+ \left\langle\Psi,\left(\prod_A F_A^{\ell_A}\right)\Psi\right\rangle
+   =\prod_{A:\ell_A=1}h_A .
+\]
+Indeed old sectors are orthogonal and the conditional moments are outcome independent. This identity needs no independence of the query words.
+
+Partition the latest testers addressed by $E$ into $\mathcal S,\mathcal R$, selecting any $\mathcal S$ for which $E$ commutes with each of their multipliers. For example a tester read only on scratch or banks may be put in $\mathcal S$. With subscripted products $F_{\mathcal S},F_{\mathcal R}$, commutation with $\sqrt E$ and the mixed moment give
+\begin{align*}
+ \sqrt{\langle\Phi',E\Phi'\rangle}
+ &\le\|F_{\mathcal S}\sqrt E\Psi\|
+       +\|(F_{\mathcal R}-I)F_{\mathcal S}\Psi\|\\
+ &\le\left(\prod_{A\in\mathcal S}c_A\right)\sqrt{\langle\Psi,E\Psi\rangle}
+       +\sqrt{2\left(1-\prod_{A\in\mathcal R}h_A\right)}.
+\end{align*}
+No sup norm from the commuting group enters the second summand. For occurrence $i$ let $s_i',r_i'$ denote these group sizes, both set to zero for actual latest output rows. Write $\pi_i$ for the fraction of total price and $e_i$ for the honest expectation on a new term. The same weighted triangle inequality yields
+\[
+ e_{\min}\le
+ \left[
+ \sqrt{\sum_{i\ {\rm new}}\pi_i(1-1/(4D))^{-s_i'}e_i}
+       +\sqrt{\sum_i\pi_i\,r_i'/(2D)}
+ \right]^2+\rho_{\rm up}.
+\]
+Taking $\mathcal S$ empty everywhere shows that $o(D)$ mean tester access, $o(1)$ honest added cost and $o(1)$ mean error suffice for a vanishing minimum. More generally uniform $s_i'=O(D)$ on new terms costs only a bounded factor, since $(1-1/(4D))^{-s}\le\exp(s/(4D-1))$. The smooth estimate can be stronger for fixed small supports.
+
+\boxnote{Scope of the three trials}{The activation ramp gives the sharp rate on a changed width profile. The two final-clock trials cover the original recursive list under their respective honest-cost hypotheses. None restrict an arbitrary classical generator that reconstructs a different verifier.}
+

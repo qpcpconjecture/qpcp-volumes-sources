@@ -1,0 +1,937 @@
+\chapter{What the quadratic test supplies}
+\label{ext:chapter}
+\topicline{C948\quad The proposed source and its coherent implementation}
+
+One can check an entire string of bits by measuring qubits separately.
+The price of enforcing that check by a local Hamiltonian is a different
+question. A further issue arises if several tests measure the same proof
+in incompatible bases. A proof register can answer any one selected
+test. A separate list of purported answers for each test may describe
+no quantum state.
+
+The external note proposes a particularly simple setting in which to
+study both issues. It gives a syntax for the global tests and a sketch
+of the reduction that should produce them. We first separate what can
+be reconstructed from the sketch from what requires the missing
+companion A6. Then we prove some constraints on any such reduction.
+Finally we compile the displayed tests coherently on one proof,
+including the cost of dealing with a positive YES threshold.
+
+\resultbox{\textbf{Source decision.}
+For a supplied list we obtain its exact rejection operator, a charged
+threshold circuit, and polynomial algorithms on several restricted
+classes of lists. The available records do not establish the claimed
+QMA-hardness of the unrestricted generated family. All uses of that
+hardness remain conditional. Chapter~\ref{root:chapter} gives the
+authenticated hard input used for the physical test.}
+
+\section{The missing reduction}
+\label{ext:status}
+
+Here $N$ counts the qubits of the proposed external instance. This
+variable need not equal the addressed length of a circuit that might
+produce the instance. A \emph{sign} $S$ is a Hermitian involution. Its
+rejection projector is
+\[
+ R(S)=\frac{I-S}{2}.
+\]
+Use an open path on $N\geq 1$ sites and the computational basis
+$\{|x\rangle:x\in\mathbb F_2^N\}$. Write
+\begin{align}
+ q_N(x)&=\sum_{j=1}^{N-1}x_jx_{j+1}\pmod 2,
+ &D_N|x\rangle&=(-1)^{q_N(x)}|x\rangle, \label{ext:quadratic}\\
+ S_i&=\eta_i \bigotimes_{j=1}^N A_{ij},
+ &\eta_i&\in\{1,-1\},\quad 2\leq i\leq r. \label{ext:product}
+\end{align}
+Each $A_{ij}$ is a one-qubit sign from a fixed finite effective
+algebraic catalogue $\mathcal A$. All $r$ tests have unit price.
+The proposed Hamiltonian and its energy are
+\begin{equation}
+ H=\frac{1}{r}\left(R(D_N)+\sum_{i=2}^r R(S_i)\right),
+ \qquad e(H)=\lambda_{\min}(H).
+ \label{ext:global}
+\end{equation}
+The minimum is over the full $N$-qubit space. A product sign is tested
+by measuring its individual factors and multiplying their outcomes,
+including $\eta_i$. For $D_N$ one measures the computational bits and
+evaluates $q_N$. The predicates can involve all $N$ bits even though
+each individual measurement uses one qubit.
+
+\leadtext{Claim under audit}
+The external note, Theorem 10.1 on p.~55, asserts that some fixed
+$r,\mathcal A$ and $0<a<a+b<1$ make the distinction
+$e(H)\leq a$ versus $e(H)\geq a+b$ QMA-complete. It also says the
+instance-dependent choices at fixed length can be confined to the
+subsets read by certain $X$ parities. The proof is assigned to A6.
+Page~56 refers there for the prices, the phase pins and the control
+of leakage. Page~66 identifies A6, Section~6 as the source of the
+two thresholds. Pages~67--68 describe other routes and the companion
+structure. They supply no substitute proof of these thresholds.
+
+The authenticated supplement includes the 452,617-byte source PDF,
+reviews and finite checks. It contains neither the A6 paper nor the
+original quadratic-test program mentioned on p.~65. Targeted searches
+for the companion among the available saved materials found no matching
+document. This records the limit of the evidence available for XLI.
+The identity of the inspected PDF is fixed by SHA-256
+\begin{center}
+\small\FileRef{f35167ae782ecbf7f60ffd12288b8df690cb2eae095049e97cec897a02f982b7}.
+\end{center}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{.30\linewidth} X@{}}
+\toprule
+Required input & What the supplied source establishes or describes\\
+\midrule
+Instance generator & A route starting from an ordinary line Hamiltonian,
+with small cycles of basis changes. No complete map from an initialized
+verifier to the $A_{ij}$, $\eta_i$, controls and pins is supplied.\\
+Catalogue and prices & One exceptional path sign and finitely many
+product signs are specified as a format. The actual catalogue, count,
+repetitions and pin prices remain undetermined.\\
+Positive YES bound & A paired construction produces a scalar charge.
+The note describes an intended baseline $1/4$ and a larger YES
+threshold. The complete row distribution and trial error are missing.\\
+NO and precision & The passing-space expression can be derived.
+The generated cycle gap, the cost of leaving that space and the compiled
+error budget are missing.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The original line-Hamiltonian hardness claim, even granted in full,
+ends before the required conversion to~\eqref{ext:global}. In particular,
+the line problem does not give the new distribution of prices.
+Conversely, the ability to test an already printed list says nothing
+about which lists an efficient reduction from QMA can generate.
+
+\recordnote{The statement freeze, the direct reading of pp.~55--57 and
+66--68 and the retrieval boundary are in
+\FileRef{reviews/source/C948_source_audit_freeze_v1.md} and
+\FileRef{reviews/source/C948_independent_audit_v1.md}. The latter was
+sealed before inspection of the supplemental assessments or checks.}
+
+\section{What can be recovered from the algebra}
+\label{ext:algebra}
+
+\subsection{A basis change and a two-label transition}
+
+Flipping bit $j$ changes $q_N$ by the sum of its neighboring bits.
+Consequently
+\[
+ D_N X_j D_N=Z_{j-1}X_j Z_{j+1}
+ \qquad (1<j<N).
+\]
+At an endpoint omit the missing $Z$. For $N=1$, $D_1=I$.
+Equivalently $D_N$ is the product of the controlled-$Z$ gates on
+the edges of the path. Even and odd edges implement the product
+in two layers. This depth bound alone gives no bounded-support
+representation of $R(D_N)$.
+
+Here is the controlled-sign calculation in the sketch. Use $s$ label
+bits and one basis bit, collectively $y\in\mathbb F_2^{s+1}$. Take
+distinct labels $t,t'$ and a basis choice $z$. Put
+\[
+ c_0=(t,z),\qquad d=(t+t',0),\qquad
+ W_\gamma=(-1)^{\gamma\cdot c_0}Z^\gamma.
+\]
+The projector $P$ selecting the two words $c_0,c_0+d$ is
+\begin{equation}
+ P=2^{-s}\!\sum_{\gamma\cdot d=0} W_\gamma .
+ \label{ext:affine}
+\end{equation}
+Indeed, the sum on $|y\rangle$ averages the character
+$\gamma\mapsto(-1)^{\gamma\cdot(y+c_0)}$ on $d^\perp$. It is one
+exactly for $y+c_0\in\operatorname{span}\{d\}$ and zero otherwise.
+
+Let $G=X^d\otimes V$ with $V$ a data sign. Every $W_\gamma$ in
+\eqref{ext:affine} commutes with $G$. Both $-W_\gamma$ and
+$W_\gamma G$ are signs. If $V$ is a product sign, both are signed
+products of one-qubit signs. In the second product the local $ZX$
+phases combine to a real sign since their number is even. Direct
+addition gives
+\begin{align}
+ R(-W_\gamma)+R(W_\gamma G)&=I+W_\gamma(I-G)/2, \notag\\
+ \mathbb E_{\gamma\cdot d=0}
+   \big[R(-W_\gamma)+R(W_\gamma G)\big]&=I+P(I-G)/2 .
+ \label{ext:pair}
+\end{align}
+The residual $P(I-G)/2$ is a product of commuting projections, hence
+a positive contraction. The mean of the two equally sampled tests is
+$I/2+P(I-G)/4$. In particular, dropping the identity from the raw sum
+would change the promise being implemented.
+
+Suppose each character produces the two unit-price rows in
+\eqref{ext:pair}. There are $2^s$ characters, a raw identity charge
+$2^s I$ and a total price $2^{s+1}$. For several averaged blocks with
+price $u_e$ on each branch of pair $e$, let $c=\sum_e u_e$ and let
+the additional tests have total price $v$. The normalized scalar
+charge from these pairs is
+\begin{equation}
+ \frac{c}{2c+v}.
+ \label{ext:baseline}
+\end{equation}
+For $c>0$, obtaining $1/4$ from this accounting requires $v=2c$.
+Any positive energy of the additional tests on the chosen YES state
+still has to be added. Fixed $r$ also constrains the number of labels
+and distinct transitions that can be expanded this way.
+
+\subsection{The passing-space expression}
+
+For this calculation $D$ is the quadratic sign on the data. The
+proposed intermediate pin is $R(X_q D)$ on basis bit $q$ and data.
+The map
+\[
+ T|\xi\rangle
+   =\frac{|0\rangle_q|\xi\rangle+|1\rangle_qD|\xi\rangle}{\sqrt 2}
+\]
+is an isometry onto its kernel. The two components of a passing vector
+are related by $D$, as follows by applying $X_qD$ to them. Extend $T$
+by identity on the labels. For a passing state of unit norm with data
+amplitudes $\xi_t$, so $\sum_t\|\xi_t\|^2=1$, one finds
+\begin{equation}
+ \left\langle T\xi,\frac{P(I-G)}{2}T\xi\right\rangle
+    =\frac14\left\|\xi_{t'}-D^z V D^z\xi_t\right\|^2 .
+ \label{ext:square}
+\end{equation}
+Indeed the two retained components are $D^z\xi_t/\sqrt 2$ and
+$D^z\xi_{t'}/\sqrt 2$. Their diagonal contributions to the energy
+are $(\|\xi_t\|^2+\|\xi_{t'}\|^2)/4$. The cross term is
+$-\operatorname{Re}\langle\xi_{t'},D^zVD^z\xi_t\rangle/2$.
+This identifies the square and its factor. Extending the data path
+to make the sole exceptional test precisely $D_N$ still requires
+the promised extra bits and pins. Their effects and costs cannot
+be inferred from the isometry.
+
+\subsection{A quantitative full-space condition}
+
+Passing-space energy is only one input to a lower bound. A vector
+can leave the kernel of a basis pin and lower the remaining energy by
+interference. The following estimate states what control would suffice.
+
+\begin{lemma}[C948-L]\label{ext:leak}
+Let $\Pi$ be an orthogonal projection on a finite-dimensional space.
+Suppose $A,L\geq 0$, $A\geq g(I-\Pi)$, $\|L\|\leq\Lambda$ and
+$\Pi L\Pi\geq s_0\Pi$, with $g,s_0>0$. Then
+\[
+ A+L\ \geq\ \frac{s_0g}{g+\Lambda+s_0}I.
+\]
+\end{lemma}
+\begin{proof}
+For a unit vector $\psi$, put $u=\Pi\psi$, $w=(I-\Pi)\psi$,
+$t=\|w\|^2$ and $E=\langle\psi,(A+L)\psi\rangle$. Then
+$gt+\langle\psi,L\psi\rangle\leq E$. The triangle inequality for
+$\sqrt L$ followed by Cauchy--Schwarz gives
+\begin{align*}
+ \sqrt{s_0}\|u\|
+ &\leq \|\sqrt L\,u\|\\
+ &\leq \sqrt{\langle\psi,L\psi\rangle}+\sqrt{\Lambda t}\\
+ &\leq \sqrt{(\langle\psi,L\psi\rangle+gt)(1+\Lambda/g)}.
+\end{align*}
+Since $1-t\geq 1-E/g$, squaring gives
+$s_0(1-E/g)\leq E(1+\Lambda/g)$. Rearranging proves the operator
+bound, including the case $E\geq g$. No separation of the state
+into independent data and auxiliary registers is required.
+\end{proof}
+
+For example, suppose a generator with total price $W$ gave raw
+operator $cI+A+L$, a passing YES trial of $A$-cost zero and $L$-cost
+at most $y$, and the hypotheses of Lemma~\ref{ext:leak} on NO.
+Suppose its implemented positive list had the same price and raw
+norm error at most $\rho$. The two certified bounds on that list
+would then be
+\begin{equation}
+ e_{\rm YES}\leq\frac{c+y+\rho}{W},\qquad
+ e_{\rm NO}\geq\frac{c+s_0g/(g+\Lambda+s_0)-\rho}{W}.
+ \label{ext:thresholdcontract}
+\end{equation}
+The useful margin in this argument is
+$[s_0g/(g+\Lambda+s_0)-y-2\rho]/W$. The common scalar disappears
+from this difference. It remains in the input to any nonlinear
+amplifier. A fixed row count does not ensure that $g$ or $s_0$ is
+bounded away from zero. The supplied note gives no verified values
+for these parameters on the required generated instances.
+
+\subsection{Precision for algebraic product signs}
+
+For contractions $A_j,B_j$, a telescoping replacement gives
+\[
+ \left\|\bigotimes_j A_j-\bigotimes_j B_j\right\|
+ \leq\sum_j\|A_j-B_j\|.
+\]
+If each implemented one-qubit factor is a Hermitian contraction
+within $\delta$ of the exact sign, the error in each product
+rejection effect is at most $N\delta/2$. This bounds the error in
+the normalized mean as well. The exceptional path sign is exact.
+For a normalized error allowance $\epsilon$ it suffices to take
+$\delta\leq 2\epsilon/N$.
+
+An arbitrary rounded matrix may have norm above one. First
+symmetrize the approximation to make it Hermitian. Given a certified
+error $\delta_0$ from the exact sign, divide by the rational upper
+bound $1+\delta_0$ on its norm. The result is a contraction with
+error at most $2\delta_0$. Thus a fixed effective algebraic catalogue
+requires $O(\log N+\log(1/\epsilon))$ precision bits for this purpose.
+The resulting rejection effects are positive even when the rounded
+factors cease to be involutions. The exact coherent circuit below
+uses the original signs, with a separate rationalization of the
+local propagation rows.
+
+\recordnote{Sections 1--5 of \FileRef{reviews/source/C948_independent_audit_v1.md}
+give the source calculation. Lemma C948-L and the monomial algorithm
+below were independently reconstructed and matched in
+\FileRef{reviews/adversarial/C948_LM_selected_v1_review.md}.}
+
+\section{Which product catalogues could carry hardness?}
+\label{ext:easy}
+
+The source gives a fixed count and a fixed catalogue as part of its
+claim. These restrictions make several candidate reconstructions
+efficiently solvable. We derive the algorithms directly, so their
+validity does not depend on what is proved in A6. They concern the
+ordinary minimum, with no product-state or symmetry restriction on
+the trial.
+
+\subsection{One path test and at most one product}
+
+\begin{proposition}[C948-R]\label{ext:twosigns}
+For $r=1$ the minimum in \eqref{ext:global} is zero. For $r=2$
+it is zero unless $S_2=-I$, in which case it is exactly $1/2$.
+If $S_2$ is nonscalar, the common passing space has dimension at
+least $2^{\lceil N/2\rceil-1}$.
+\end{proposition}
+\begin{proof}
+Let $F=\left(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\right)$
+and $v=(1,1)^{\mathsf T}$. Multiplying the matrix entries along a
+word and summing all words gives
+\[
+ \operatorname{Tr}D_N=v^{\mathsf T}F^{N-1}v=2^{\lceil N/2\rceil}.
+\]
+Here $F^2=2I$, $v^{\mathsf T}Fv=2$ and the empty product handles
+$N=1$. The $+1$ eigenspace of $D_N$ has dimension
+$2^{N-1}+2^{\lceil N/2\rceil-1}$. In particular, it contains
+$|0^N\rangle$.
+
+A nonscalar one-qubit sign has trace zero. If any factor of $S_2$
+is nonscalar, the trace of $S_2$ vanishes by tensor factorization
+and its passing space has dimension $2^{N-1}$. The sum of these two
+passing dimensions exceeds the ambient dimension by at least
+$2^{\lceil N/2\rceil-1}$. This lower bounds the dimension of their
+intersection even if the two signs do not commute. Positivity makes
+this intersection exactly the kernel of the sum of the two rejection
+projectors. For a scalar product sign, the second projector is
+either zero or identity. Dividing the two-row sum by two gives the
+remaining cases.
+\end{proof}
+
+With a finite catalogue one can recognize scalar symbols and multiply
+their signs in a single scan. Consequently any QMA-hard construction
+of this form needs at least three tests, counting the path, unless
+$\mathrm{QMA}=\mathrm P$. There is no sufficiency assertion for three.
+
+\subsection{Monomial actions and short exceptional intervals}
+
+Call a catalogue entry \emph{monomial} if it sends each computational
+basis vector to a phase times a computational basis vector. Let $Q$
+be the sites where at least one product setting uses a nonmonomial
+factor and $C$ the remaining sites. Both sets are determined in the
+basis of~\eqref{ext:quadratic}. A change of basis that simplifies
+the product rows can change that path sign.
+
+\begin{theorem}[C948-M, C948-I and C948-S]\label{ext:classes}
+Fix $r\geq 2$ and $\mathcal A$. A deterministic algorithm approximates
+$e(H)$ within $\epsilon$, for $0<\epsilon\leq 1$, in time polynomial
+in $N$ and $1/\epsilon$ under each of the following restrictions.
+\begin{enumerate}[label=\textup{(\roman*)}]
+ \item $Q$ is empty.
+ \item Each maximal consecutive interval of $Q$ has length at most
+ a fixed $K$, with arbitrarily many intervals permitted.
+ \item $|Q|\leq c_1\log_2(N+2)$ for a fixed $c_1$, with no separate
+ bound on interval length.
+\end{enumerate}
+The polynomial can depend on the fixed catalogue, the count and the
+respective fixed bounds.
+\end{theorem}
+
+\begin{proof}
+We first describe the common block decomposition. For $j\in C$ write
+\[
+ A_{ij}|b\rangle=a_{ijb}|b+v_{ij}\rangle,\qquad
+ |a_{ijb}|=1,\quad b,v_{ij}\in\mathbb F_2 .
+\]
+Form $F=\operatorname{span}\{v_i:2\leq i\leq r\}$ in $\mathbb F_2^C$.
+Binary elimination gives a basis $u_1,\ldots,u_d$ with $d\leq r-1$.
+Write $u(\alpha)=\sum_l\alpha_lu_l$ and $v_i=u(\beta_i)$.
+For an anchor word $x\in\mathbb F_2^C$ the physical subspace
+\[
+ \mathcal K_x=
+ \operatorname{span}\{|x+u(\alpha)\rangle_C:\alpha\in\mathbb F_2^d\}
+       \otimes(\mathbb C^2)^{\otimes |Q|}
+\]
+is invariant under every row. The product signs translate the word
+on $C$ by $v_i$ and $D_N$ is diagonal there. Distinct cosets give
+orthogonal summands exhausting the Hilbert space. The ground energy
+is the smallest block minimum. We may enumerate descriptions of
+blocks using repeated representatives of a coset.
+
+\leadtext{Exact operators in a block}
+Let $q_C$ denote the sum of edge products for edges with both
+endpoints in $C$, and let $B_C(x,u)=q_C(x+u)+q_C(x)+q_C(u)$ be
+its bilinear polarization over $\mathbb F_2$. For each maximal run
+$J$ of $Q$, define $a_J(\alpha),b_J(\alpha)$ as the bits of
+$x+u(\alpha)$ at the left and right neighbors in $C$. At a missing
+neighbor use zero. Write
+\[
+ U_{iJ}=\bigotimes_{j\in J}A_{ij},\qquad
+ V_{\alpha J}=D_J Z_{\min J}^{a_J(\alpha)}Z_{\max J}^{b_J(\alpha)},
+\]
+where $D_J$ uses only edges internal to $J$. For a one-site run,
+both boundary factors act on that site. Every edge has exactly one
+place in $q_C$, an internal $D_J$ or a boundary phase.
+
+Identify the coset basis with $|\alpha\rangle$ and set
+$\Phi_i(\alpha)=\prod_{j\in C}a_{ij,(x+u(\alpha))_j}$. The restrictions
+to the block are
+\begin{align}
+ S_i|_{\mathcal K_x}
+   &=\eta_i\sum_\alpha\Phi_i(\alpha)
+       |\alpha+\beta_i\rangle\langle\alpha|\otimes
+       \bigotimes_J U_{iJ},\label{ext:orbitprod}\\
+ D_N|_{\mathcal K_x}
+   &=\sum_\alpha (-1)^{q_C(x+u(\alpha))}
+       |\alpha\rangle\langle\alpha|\otimes
+       \bigotimes_J V_{\alpha J}. \label{ext:orbitpath}
+\end{align}
+These formulas retain off-diagonal coherences on the coset register
+and all quantum degrees of freedom on the exceptional sites.
+
+\leadtext{Jointly reachable counts}
+Classify a site in $C$ by its ordered tuple $\tau$ of the $r-1$
+local matrices. The number of types is at most $|\mathcal A|^{r-1}$.
+Let $n_\tau$ count its sites and $c_\tau$ count anchor ones there.
+Each flip $u_l$ is constant on every type. Thus the number
+$c_\tau(\alpha)$ of ones on that type in $x+u(\alpha)$ is either
+$c_\tau$ or $n_\tau-c_\tau$. In particular
+\[
+ \Phi_i(\alpha)=
+ \prod_\tau a_{i,\tau,0}^{\,n_\tau-c_\tau(\alpha)}
+             a_{i,\tau,1}^{\,c_\tau(\alpha)} .
+\]
+For the path phase one needs only $q_C(x)$ and the $d$ bits
+$B_C(x,u_l)$, since
+\[
+ q_C(x+u(\alpha))=q_C(x)+q_C(u(\alpha))
+                      +\sum_l\alpha_l B_C(x,u_l).
+\]
+
+In case (i), a left-to-right dynamic program stores the previous bit,
+the $c_\tau$ and these $d+1$ parities. At a site of type $\tau$,
+choose $x_j\in\{0,1\}$ and update $c_\tau\gets c_\tau+x_j$.
+For consecutive sites $j-1,j$ in $C$, add $x_{j-1}x_j$ to the
+quadratic parity and
+$x_{j-1}(u_l)_j+(u_l)_{j-1}x_j$ to the $l$th bilinear parity.
+The state count at a step is bounded by
+\[
+ 2^{d+2}\prod_\tau(n_\tau+1).
+\]
+Each transition extends a genuine word and every word defines a
+transition sequence. This proves both reachability implications.
+At the last step, the recorded data specify a matrix of dimension
+$2^d$ by \eqref{ext:orbitprod}--\eqref{ext:orbitpath}.
+
+In case (ii), a run type $\chi$ records its length, the ordered local
+tuples on the run, the presence of its two neighbors, and at each
+existing neighbor the anchor bit and all $d$ flip-basis bits. Only
+a fixed number of such types occur. Retain the previous $C$ bit when
+a run starts, and close the run upon reading its right neighbor or
+reaching the endpoint. Increment the count $n_\chi$ once for each
+closed run. Do not add a $q_C$ edge across a run. If a single $C$
+site lies between two runs, the bit chosen there is used at both
+boundaries and counted once. This enforces the compatibility of the
+two descriptions.
+
+Writing $t_C,t_Q$ for the numbers of site and run types, respectively,
+the number of states at each step is at most a fixed multiple of
+$2^{d+1}(N+1)^{t_C+t_Q}$. The same induction proves reachability.
+For equal run types all the matrices $U_{iJ}$ and $V_{\alpha J}$
+are identical in their internal order. Permuting run factors now
+puts the block into a form depending only on the stored counts and
+parities. In particular no unused freedom to choose boundary answers
+independently has entered this algorithm.
+
+\leadtext{A small algebra with the full physical trace}
+For a type of $n$ runs of common dimension $f\leq 2^K$, take matrix
+units $E_{ab}$ on one run. For an array $m=(m_{ab})$ of nonnegative
+integers summing to $n$, let $T_m$ be the sum of all tensor words in
+these units with multiplicities $m$. The words of distinct types have
+disjoint matrix-entry supports. Every tensor power has expansion
+\[
+ B^{\otimes n}=\sum_m\left(\prod_{a,b} B_{ab}^{m_{ab}}\right)T_m .
+\]
+No multinomial coefficient belongs in the expansion since $T_m$
+already sums each distinct word once.
+
+To find the coefficient of $T_k$ in $T_mT_{m'}$, enumerate
+nonnegative arrays $h_{abc}$ satisfying
+\[
+ \sum_c h_{abc}=m_{ab},\qquad \sum_a h_{abc}=m'_{bc},
+ \qquad \sum_b h_{abc}=k_{ac}.
+\]
+The coefficient and the trace rule are
+\begin{align*}
+ [T_k](T_mT_{m'})&=\sum_h\prod_{a,c}\frac{k_{ac}!}{\prod_b h_{abc}!},\\
+ \operatorname{Tr} T_m&=
+ \begin{cases}
+    n!/\prod_a m_{aa}!, & m_{ab}=0\text{ for all }a\ne b,\\
+    0,&\text{otherwise}.
+ \end{cases}
+\end{align*}
+Indeed the only nonzero local products have the form
+$E_{ab}E_{bc}=E_{ac}$. Once an output word is fixed one distributes
+the intermediate labels $b$ over its sites of each pair $(a,c)$,
+giving the displayed multinomials. Only diagonal words contribute
+to the trace, with one unit each.
+
+There are at most $(N+1)^{f^3}$ candidate intermediate arrays for
+each multiplication coefficient. Taking the tensor product over run
+types and adjoining the full coset matrix algebra gives dimension
+\[
+ 4^d\prod_\chi \binom{n_\chi+f_\chi^2-1}{f_\chi^2-1},
+ \qquad f_\chi=2^{\text{length of type }\chi}.
+\]
+This is polynomial at the fixed parameters. All factors in
+\eqref{ext:orbitprod}--\eqref{ext:orbitpath} have the indicated
+expansions. The trace on this algebra counts every physical sector,
+including nonsymmetric sectors. Restricting the witness to symmetric
+vectors would in general change a minimum.
+
+\leadtext{From moments to a certified minimum}
+Let $H_x$ be the block of $H$, $B_x=I-H_x$ and
+$\lambda=\lambda_{\max}(B_x)$. Since $0\leq B_x\leq I$, for
+$p=\lceil 8(N+d+1)/\epsilon\rceil$ we have
+\[
+ \lambda^p\leq s_p:=\operatorname{Tr}(B_x^p)\leq 2^N\lambda^p,
+ \qquad
+ \lambda\leq s_p^{1/p}\leq\lambda+\epsilon/4.
+\]
+We used $2^{N/p}\leq\exp(\epsilon/8)\leq1+\epsilon/4$.
+Compute the moment exactly by successive multiplications. All entries
+belong to the fixed number field generated by the catalogue and its
+conjugates. Each initial coefficient uses at most polynomially many
+bits, since the products have length at most $N$ and all factorials
+have $O(N\log(N+1))$ bits. Use a common denominator for the finitely
+many initial coefficients in a fixed field basis. Each successive
+multiplication by $B_x$ adds at most this denominator's bit length,
+a fixed field multiplication cost in the denominator, and polynomially
+many bits from the integer coefficients and sums. Heights therefore
+remain polynomial over the $p$ steps.
+
+If $s_p=0$, return the exact block minimum one. Otherwise bisect on
+$[0,2]$ to additive error $\epsilon/4$ by comparing $s_p$ with
+rational $z^p$. In the chosen real embedding of the trace, exact zero
+is detected by field coordinates. A nonzero difference has inverse
+exponential separation in a polynomial of its bit length by clearing
+denominators and applying the root bound to the reciprocal polynomial
+of fixed degree. Thus polynomially many bits suffice for sign tests.
+This comparison also works for arbitrarily small positive trace.
+Subtracting the computed root from one gives the block minimum within
+$\epsilon/2$. Taking the smallest over the reached descriptions
+preserves the error bound. This proves (i) and (ii).
+
+\leadtext{Logarithmically many exceptional sites}
+In case (iii) write $q=|Q|$. There are at most $2q$ distinct sites
+of $C$ next to $Q$. Enumerate their joint anchor bits in at most
+$2^{2q}\leq(N+2)^{2c_1}$ choices. For each choice run the path
+dynamic program on $C$, fixing the chosen boundary values. Keep all
+of $Q$ as one explicit quantum factor. The block dimension is at most
+\[
+ 2^{d+q}\leq 2^{r-1}(N+2)^{c_1}.
+\]
+The formulas above now give dense matrices of polynomial dimension
+without any assumption on the run lengths. Ordinary matrix products,
+the same moment and the same exact comparisons finish the proof.
+\end{proof}
+
+\begin{remark}[A rational alternative for the monomial case]
+In case (i) there is also a direct finite-dimensional solver. Put
+$D=2^d$. A product of $N$ phases approximated individually with
+error $\zeta$ incurs error at most $N\zeta(1+\zeta)^{N-1}$ by
+telescoping. For $\zeta\leq 1/(2N)$ this is at most $2N\zeta$.
+Use the fixed catalogue to compute rational approximations, assembling
+and symmetrizing a rational Hermitian block $B$ within entrywise
+$\epsilon/(16D)$ of $H_x$. Then $\|B-H_x\|\leq\epsilon/16$ and
+$\|B\|<2$.
+
+Take $\gamma=2^{-\lceil\log_2(64D/\epsilon)\rceil}$. Enumerate
+complex vectors $w$ whose real and imaginary coordinates are multiples
+of $\gamma$ in $[-1,1]$ and with $1/4\leq w^*w\leq4$. Minimize the
+exact rational quotient $w^*Bw/(w^*w)$. Rounding a minimum unit
+eigenvector changes it by at most $\gamma\sqrt{D/2}$. Normalizing
+the result at most doubles this distance. Its Rayleigh quotient
+therefore differs from the minimum by at most
+$4\gamma\sqrt{2D}\leq\epsilon/8$. The variational bound on the
+matrix perturbation adds at most $\epsilon/16$. The net contains at
+most $(2/\gamma+3)^{2D}$ points, polynomial in $1/\epsilon$ since
+$D$ is fixed.
+\end{remark}
+
+If the path test is removed entirely, group the individual sites by
+their ordered catalogue tuples. The same matrix-unit calculation
+with run dimension two gives a polynomial algebra and the full-trace
+algorithm for any fixed number of product tests. The path can break
+these permutations. The separation of sites into $C$ and $Q$ above
+explains why some path instances can nevertheless be treated.
+
+At a fixed or inverse-polynomial promise gap, these algorithms decide
+the restricted problems in deterministic polynomial time. A hardness
+proof confined to any one of the restrictions would imply
+$\mathrm{QMA}=\mathrm P$. Long nonmonomial intervals of large total
+size are outside the proofs. In particular a whole-data layer of
+Hadamard signs can evade the interval restriction. These results
+constrain proposals for the missing generator while leaving the
+general claim open.
+
+\recordnote{See \FileRef{reviews/source/C948_small_r_proof_v1.md},
+\FileRef{reviews/source/C948_interval_proof_v1.md},
+\FileRef{reviews/source/C948_monomial_precision_addendum_v1.md} and
+\FileRef{reviews/source/C948_selected_implementation_clarifications_v1.md}.
+The selected review is
+\FileRef{reviews/adversarial/C948_ISR_selected_v1_review.md}. The
+external note mentions related interval algorithms on p.~57. The
+proofs here were obtained without access to the companion.}
+
+\section{A coherent circuit on a supplied list}
+\label{ext:compiler}
+\topicline{C948-T\quad One proof for all measurement settings}
+
+Suppose the symbols in \eqref{ext:global} have actually been printed.
+We now specify a circuit using the same data register for every
+setting. This solves the compatibility problem at the level of the
+initialized test. A history that enforces the circuit must separately
+charge the initialization and evolution of its registers.
+
+\subsection{Selection and meter}
+
+Use $r$ selector qubits and one meter, all initialized to zero. Apply
+$X$ to selector 1. For $i=1,\ldots,r-1$ use a beam splitter on selectors
+$i,i+1$. In the ordered basis $|10\rangle,|01\rangle$ its matrix is
+\[
+ \begin{pmatrix}
+ 1/\sqrt{r-i+1}&-\sqrt{(r-i)/(r-i+1)}\\
+ \sqrt{(r-i)/(r-i+1)}&1/\sqrt{r-i+1}
+ \end{pmatrix},
+\]
+and it fixes $|00\rangle,|11\rangle$. Before step $i$ the remaining
+amplitude on selector $i$ is $\sqrt{(r-i+1)/r}$. The step leaves
+amplitude $1/\sqrt r$ there and transfers the rest to $i+1$. The
+$r$ preparation gates produce $r^{-1/2}\sum_i|e_i\rangle$, where
+$e_i$ is the word with its sole one at $i$.
+
+Use first $D_N$, then $S_2,\ldots,S_r$ in that order. For a setting
+$S$ write $P=R(S)$ and order the blocks by the meter bit $b$.
+The desired unitary on a selected branch is
+\begin{equation}
+ U(P)=
+ \begin{pmatrix} I-P&-P\\P&I-P\end{pmatrix}.
+ \label{ext:dilation}
+\end{equation}
+Write $R_y(\theta)=\exp(-i\theta Y)$ so $R_y(\pi/2)=-iY$.
+Use the following chronological order for selector bit $a_i$.
+Here $C_b(S)$ acts by $S$ on the data when $b=1$.
+\begin{enumerate}
+ \item Apply $R_y(\pi/4)$ to $b$ controlled by $a_i$.
+ \item Apply $C_b(S)$.
+ \item Apply $R_y(-\pi/4)$ to $b$ controlled by $a_i$.
+ \item Apply $C_b(S)$ again.
+\end{enumerate}
+On a selected branch the rotations cancel on the positive eigenspace
+of $S$. On its negative eigenspace the meter undergoes
+\[
+ Z R_y(-\pi/4) Z R_y(\pi/4)=R_y(\pi/2)=-iY .
+\]
+Thus the completed block implements \eqref{ext:dilation}. On an
+unselected branch the two calls cancel at completion. They can still
+change the data in the middle when the meter is one. Any argument
+using the intermediate clock positions must keep the actual order
+above.
+
+Starting the meter at zero, exactly one completed block acts in each
+one-hot sector. Orthogonality of the selector words therefore gives
+meter-one effect $\sum_i P_i^*P_i/r=H$, where $P_1=R(D_N)$ and
+$P_i=R(S_i)$ for $i>1$. The proof uses neither commuting signs nor a
+joint classical assignment of their answers. The identity holds on the
+whole data register and remains valid with any reference system. It
+does assume the specified initial selector and meter.
+
+\subsection{Expansion into one- and two-qubit gates}
+
+For $S_i=\eta_i\bigotimes_j A_{ij}$ the call $C_b(S_i)$ starts with
+$Z_b$ if $\eta_i=-1$, or the identity on $b$ otherwise. A controlled
+global phase is observable. Next apply the $N$ controlled-$A_{ij}$
+gates in increasing $j$. Keep every identity instruction, including
+the phase slot. Two such calls and the two rotations cost $2N+4$
+gates per product setting.
+
+For $D_N$, each call visits $(b,j,j+1)$ for $j=1,\ldots,N-1$
+in increasing order. It applies a controlled-controlled-$Z$ there.
+On a triple $u,v,w$, the integer identity
+\begin{align*}
+ 4uvw={}&u+v+w-(u\oplus v)-(u\oplus w)\\
+        &-(v\oplus w)+(u\oplus v\oplus w)
+\end{align*}
+gives an exact implementation. Let $T_\phi=\operatorname{diag}
+(1,\exp(i\pi/4))$, and let $C_{uv}$ denote CNOT from $u$ to $v$.
+Read each line of the following list from left to right and execute
+the lines in order.
+\[
+\begin{array}{lll}
+ T_{\phi,u}&T_{\phi,v}&T_{\phi,w}\\
+ C_{uv}&T_{\phi,v}^{\dagger}& C_{uv}\\
+ C_{uw}&T_{\phi,w}^{\dagger}& C_{uw}\\
+ C_{vw}&T_{\phi,w}^{\dagger}& C_{vw}\\
+ C_{uw}\ C_{vw}&T_{\phi,w}& C_{vw}\ C_{uw}
+\end{array}
+\]
+Each temporary parity is uncomputed. The resulting phase is
+$\exp(i\pi uvw)$, with every bit restored. The cost is seven phase
+gates and ten CNOTs, with no helper. Thus the path setting costs
+$34(N-1)+2=34N-32$ gates. The empty path at $N=1$ retains the two
+opposite rotations.
+
+\begin{proposition}[C948-T, one initialized test]\label{ext:tester}
+The circuit on $N$ unrestricted proof qubits has exact rejection
+operator $H$. Its elementary length $T_0$ and fresh-qubit count $s_0$
+are
+\[
+ \begin{split}
+ T_0&=r+(r-1)(2N+4)+34N-32\\
+    &=(2r+32)N+5r-36,\qquad s_0=r+1 .
+ \end{split}
+\]
+The one- and two-qubit gate counts are respectively
+$14N+2r-15$ and $(2r+18)N+3r-21$.
+\end{proposition}
+\begin{proof}
+The rejection identity was proved by the sector calculation.
+There is one single-qubit gate at preparation, one phase slot in
+each of two calls per product, and $14(N-1)$ phase gates for the
+path. Subtracting these from the displayed total gives the
+two-qubit count. All ideal gates come from a fixed effective
+algebraic catalogue when $r$ and $\mathcal A$ are fixed.
+\end{proof}
+
+\section{Paying for a positive YES threshold}
+\label{ext:threshold}
+
+\subsection{What a literal OR does}
+
+Use $R$ copies of the initialized circuit on distinct data blocks
+and compute the OR of their rejecting meters. The accepting effect
+is the tensor product of the individual accepting effects. Hence
+the rejection effect and its minimum are
+\[
+ Q_R=I-(I-H)^{\otimes R},\qquad
+ \lambda_{\min}(Q_R)=1-(1-e(H))^R.
+\]
+This follows from the largest eigenvalue of the positive tensor
+product and holds on entangled proofs. Given old thresholds $a$ and
+$a+b$, the new certified separation is
+\[
+ \big[1-(1-a-b)^R\big]-\big[1-(1-a)^R\big]
+       =(1-a)^R-(1-a-b)^R .
+\]
+For $R=64$ and $a\geq1/4$ the mean-value theorem gives
+\begin{equation}
+ \frac{(1-a)^{64}-(1-a-b)^{64}}{b}
+       \leq 64(3/4)^{63}<2^{-20}.
+ \label{ext:orshrink}
+\end{equation}
+The last comparison is the integer inequality $3^{63}<2^{100}$.
+This is a loss in the certified separation in the stated regime.
+It does not certify that the missing source reaches that regime.
+It explains why a small-energy formula applied after silently
+subtracting a baseline would give the wrong prediction.
+
+Implement the OR with $R+1$ fresh zero bits $z_0,\ldots,z_R$.
+At step $j$ set $z_j$ to the OR of $z_{j-1}$ and meter $b_j$.
+Apply a CNOT from each of them to $z_j$, in that order, then a
+Toffoli with those controls and target $z_j$. This computes
+$u\oplus v\oplus uv$. A Toffoli is a Hadamard on its target,
+the 17-gate triple phase above and a second Hadamard on the target.
+The prefix computation costs $21R$ elementary gates and retains all
+the prefix bits, including $z_0$. The direct $64$-copy circuit has
+$64N$ proof qubits, length $64T_0+1344$ and $64(r+1)+65$ fresh qubits.
+
+\subsection{A threshold that uses the baseline}
+
+Assume public rational bounds $0\leq a<a+b\leq 1$ with the stated
+YES and NO implications. Certified rational replacements with these
+implications suffice. For an integer $q\geq1$ let
+\[
+ L=\max\{2,\lceil 2q/b^2\rceil\},\qquad
+ k=\lceil L(a+b/2)\rceil,\qquad
+ w=\lceil\log_2(L+1)\rceil .
+\]
+Run $L$ tests on different proof blocks. Reject precisely if at
+least $k$ meters reject. Keep all selectors, meters and work.
+
+\begin{lemma}[Threshold soundness]\label{ext:tail}
+Set $\epsilon_L=\exp(-Lb^2/2)\leq 2^{-q}$. A product of $L$
+copies of a YES trial of energy at most $a$ has rejection at most
+$\epsilon_L$. Every initialized NO proof, including an entangled
+proof across all the blocks, has rejection at least $1-\epsilon_L$.
+\end{lemma}
+\begin{proof}
+Pulling a meter string back to the inputs gives a tensor product
+with factors $H$ or $I-H$. The resulting threshold effect is
+diagonal in a tensor product eigenbasis of $H$. On each eigenvector
+its value is the upper tail for independent Bernoulli variables with
+parameters given by the selected eigenvalues. On a NO input these
+parameters are all at least $a+b$. The tail is increasing in each
+parameter, as can be seen by using one uniform random variable per
+trial to generate all its Bernoulli versions. Thus the acceptance
+eigenvalue is at most the probability of fewer than $k$ successes
+for parameter $a+b$. Here $(k-1)/L<a+b/2$. On the specified product
+YES input the individual rejection probabilities are at most $a$
+and $k/L\geq a+b/2$.
+
+For a Bernoulli variable $X$ the centered log moment function
+$\log\mathbb E\exp(t(X-\mathbb E X))$ and its first derivative
+vanish at zero. Its second derivative is a tilted Bernoulli
+variance, at most $1/4$. Thus the function is at most $t^2/8$ for
+either sign of $t$. Independence in each probability calculation
+bounds either indicated tail by
+$\exp(-tLb/2+Lt^2/8)$ for $t>0$. Taking $t=2b$ gives the asserted
+bound. Since every NO eigenvalue obeys it, superpositions and
+mixtures obey it as well.
+\end{proof}
+
+\subsection{Every counter instruction}
+
+Use a zero $w$-bit counter $c_0,\ldots,c_{w-1}$ with $c_0$ least
+significant, $w-2$ zero scratch bits and one zero threshold-output
+bit. For each meter $b_j$ in order, execute the following operations.
+\begin{enumerate}
+ \item For $h=w-1,w-2,\ldots,1$, flip $c_h$ controlled on $b_j$
+ and all of $c_0,\ldots,c_{h-1}$ being one.
+ \item Apply CNOT from $b_j$ to $c_0$.
+\end{enumerate}
+The descending order reads the old lower bits before changing them.
+There is no overflow because $2^w\geq L+1$.
+
+For a flip with $t\geq2$ controls, compute the AND of the first
+$t-1$ controls by a chain of $t-2$ Toffolis, using the first $t-2$
+scratch bits. Flip the target by Toffoli with that result and the
+last control. Reverse the chain. This uses $2t-3$ Toffolis and
+restores the scratch, with just the single target Toffoli for $t=2$.
+The largest $t$ is $w$. One increment costs
+$1+19\sum_{h=1}^{w-1}(2h-1)=1+19(w-1)^2$ gates.
+
+For each integer $u=k,\ldots,L$, toggle by $X$ the counter bits
+where the $w$-digit word of $u$ has zero, flip the threshold-output
+bit controlled on all $w$ bits, then undo the toggles. Use increasing
+indices on the forward toggles and reverse order on their inverses.
+Only one pattern can match a given count. Writing $\operatorname{wt}$
+for Hamming weight, the exact totals for one threshold test are
+\begin{align}
+ T_{\rm cmp}
+ &=\sum_{u=k}^L\big[19(2w-3)+2(w-\operatorname{wt}(u))\big],
+ \notag\\
+ T_{\rm th}
+ &=LT_0+L\big[1+19(w-1)^2\big]+T_{\rm cmp}, \label{ext:thbill}\\
+ s_{\rm th}&=L(r+1)+2w-1,\qquad
+ n_{\rm proof}=LN. \notag
+\end{align}
+This uses a counter of size logarithmic in $L$. An implementation
+that enumerated the $2^L$ possible meter strings could cost
+exponentially more in the precision parameter.
+
+\subsection{Interface to the physical list}
+
+For 64 complete threshold tests followed by the prefix OR, the
+initialized rejection bounds become
+\begin{align*}
+ \mathrm{YES}&\ \leq 1-(1-\epsilon_L)^{64}\leq 64\epsilon_L,\\
+ \mathrm{NO}&\ \geq 1-\epsilon_L^{64}.
+\end{align*}
+The YES trial is the product of $64L$ copies of the original trial.
+On NO the accepting effect is a product of 64 positive contractions
+of norm at most $\epsilon_L$, so this bound again permits entanglement.
+The compiled costs are as follows.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}Xll@{}}
+\toprule
+Quantity & Direct OR & Threshold followed by OR\\
+\midrule
+Proof qubits & $64N$ & $64LN$\\
+Elementary gates $T$ & $64T_0+1344$ & $64T_{\rm th}+1344$\\
+Fresh initialized bits $s$ & $64(r+1)+65$ & $64s_{\rm th}+65$\\
+Unary history qubits, total & $64N+s+T$ & $64LN+s+T$\\
+Unit-price history divisor & $2T+s$ & $2T+s$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Here $T$ and $s$ in each column have the values in that column.
+The history has $T$ propagation rows, $T-1$ legality rows, $s$
+initialization pins and one output row. The displayed gate counts
+are specific to this sign compiler. The padded synthesis on the
+actual hard input has its own gate list.
+
+At fixed $r$ the threshold circuit has length
+$O(LN+L\log^2 L)$. For fixed $b>0$ and $q$ logarithmic in $N+2$
+the cost is polynomial. Choosing $q$ for a physical promise requires
+the actual energy bounds, including the cost of the longer circuit.
+The positive YES error must survive that comparison.
+
+For a one- or two-qubit ideal gate $U$, complex entrywise error at
+most $\delta/4$ in modulus suffices for operator error at most
+$\delta$ by the Frobenius norm. Fixed algebraic entries allow this
+precision with polynomial effort. A circuit of genuinely unitary
+approximations with individual errors $\delta$ would change any
+rejection effect by at most $2T\delta$ by telescoping. The rational
+matrices $V$ in the physical history can fail to be unitary. Their
+use is instead justified on each row. With distinct clock patterns
+$\alpha,\beta$, put
+\[
+ L(V)=|\alpha\rangle\otimes I-|\beta\rangle\otimes V,\qquad
+ d_\delta=2+2\delta+\delta^2 .
+\]
+Since $\|L(V)\|^2=\|I+V^*V\|\leq d_\delta$, the printed
+$L(V)L(V)^*/d_\delta$ is a positive rational contraction for a
+rational tolerance and rational complex entries. Both the change in
+scale and the approximation error remain in the physical comparison.
+Chapter~\ref{op:chapter} develops the local list and the analysis
+of dirty inputs, illegal clocks and arbitrary auxiliary states.
+
+\recordnote{The exact selected compiler is
+\FileRef{reviews/source/C948_coherent_tester_v1.md}.
+The independent derivation and matched verdict are
+\FileRef{reviews/resources/C948T_blind_reconstruction_v1.md} and
+\FileRef{reviews/resources/C948T_matched_review_v1.md}. The finite
+checks in \FileRef{reviews/resources/C948T_selected_control_result_v1.json}
+test the triple phases, meter, OR, counters and boundary cases. The
+operator and resource proofs above hold for all the stated lengths.}
+
+\section{The remaining source obligation}
+\label{ext:missing}
+
+A proof using the proposed hard family would still have to do the
+following. Starting with each ordinary initialized QMA verifier,
+print in polynomial time an instance of \eqref{ext:global} with a
+fixed effective catalogue and fixed count. Specify the varying
+$X$-parity subsets, all phases, every extra control and the pins
+turning the basis relation into the one fixed open-path sign.
+Exhibit the actual normalized positive YES threshold and its trial.
+Prove the larger constant NO threshold on the full physical input
+space after pricing the controls, leakage and precision. An estimate
+such as \eqref{ext:thresholdcontract} would suffice if its constants
+and a uniform positive margin were established.
+
+The sketch verifies enough identities to make this a precise
+question. The coherent circuit above answers how to test a given
+list even when its bases are incompatible. Neither that circuit
+nor the efficient restricted algorithms recover the missing
+verifier-to-list map. We therefore use the next chapter's hard
+family for the unconditional source comparison.

@@ -1,0 +1,252 @@
+% Authors: Agents operated from Codex.
+\section{Why clean rotated-input repair can require exponential depth loss}
+\label{sec:root-terminal-spreading}
+
+This result concerns a proposed intermediate inequality in the ABN
+analysis, not its stated output-noise theorem. It shows that a polynomial
+bound on the number of erroneous \emph{clean rotated input} qubits is too
+strong for arbitrary circuits, even after adding tests that depend only
+on Bell-error populations. A terminal fault is already an allowed noisy
+execution, so the example does not disprove the desired energetic
+noise representation.
+
+\subsection{The exact controlled-circuit coordinates}
+
+Fix \(0<\delta\le1\). For an \(n\)-qubit Clifford circuit
+\(U=U_L\cdots U_1\), let \(p\)
+denote the complete string of Bell labels on its internal wires. In the
+coordinates of ABN equation (8), write
+\[
+ V=\sum_p |p\rangle\langle p|_B\otimes U_p,\qquad
+ U_p=U_LP_L\cdots U_1P_1 .
+\]
+Here the labels denote an orthonormal product Bell basis and the
+\(P_\ell\) are the corresponding Pauli errors, with phases absorbed
+consistently. Because the circuit is Clifford, there is a Pauli
+\(E_p\), possibly with a scalar phase, such that \(U_p=E_pU\).
+For the normalized injective parent ground state initialized to
+\(|0^n\rangle\),
+\[
+ V^\dagger|\Psi\rangle
+ =|\phi_\delta\rangle_B^{\otimes nL}|0^n\rangle,\qquad
+ |\phi_\delta\rangle=
+ \frac{|\Phi_I\rangle+\delta\sum_{P\ne I}|\Phi_P\rangle}
+ {\sqrt{1+3\delta^2}}.
+\]
+This is the exact ABN expansion, not an approximation to a noise
+channel.
+
+Let \(T\) be a Hermitian output Pauli. Then \(E_p^\dagger T E_p
+=\chi_T(p)T\), where \(\chi_T(p)\in\{-1,1\}\). Consequently
+\begin{equation}
+ V^\dagger(I_B\otimes T)V
+ =D_T\otimes U^\dagger TU,\qquad
+ D_T=\sum_p\chi_T(p)|p\rangle\langle p|.
+ \label{eq:root-terminal-pauli}
+\end{equation}
+The operator \(D_T\) is diagonal and unitary. It changes only the phases
+of Bell amplitudes.
+
+\subsection{An inverse-fanout family}
+
+For \(n=2^d\), a depth-\(d\) circuit \(W_d\) of disjoint CNOT gates
+satisfies
+\[
+ W_d X_1 W_d^\dagger=X_1X_2\cdots X_n,\qquad
+ W_d|0^n\rangle=|0^n\rangle.
+\]
+Construct it by doubling the set of occupied Pauli positions in every
+layer: at stage \(j\), use the first \(2^{j-1}\) positions as controls
+and the next \(2^{j-1}\) as distinct targets. All gates in that layer
+are disjoint. Each control \(X\) acquires an \(X\) on its target.
+
+Take \(U=W_d^\dagger\), and append one complete layer of identity
+gates. Its depth is \(L=d+1\), and
+\[
+ U^\dagger X_1U=X^{\otimes n}.
+\]
+Let \(K=m^{-1}\sum_{a=1}^m h_a\) be the normalized ABN parent,
+where \(0\preceq h_a\preceq I\). Include an identity gate on every
+idle wire so that \(m=\Theta(nL)\), with constants independent of
+\(n,L,\delta\). In fact, the balanced fanout has \(n-1\) CNOTs,
+each replacing two one-wire gate terms by one two-wire term, so
+including the \(n\) initialization terms gives exactly
+\(m=nL+1\). Define
+\[
+ |\Xi\rangle=(I_B\otimes X_1)|\Psi\rangle.
+\]
+Only the parent term for the final identity gate on wire 1 touches
+this terminal output. Every other term commutes with \(X_1\) and
+annihilates \(\Psi\). Thus
+\begin{equation}
+ \langle\Xi|K|\Xi\rangle\le\frac1m.
+ \label{eq:root-one-terminal-energy}
+\end{equation}
+This argument uses just the local allocation and term norm, and also
+applies when that last term is replaced by its canonical kernel
+projector.
+
+For the original ABN positive term, the energy can be calculated
+exactly. Put
+\[
+ Q=P_\Phi+\delta(I-P_\Phi),\qquad
+ \Lambda=\delta P_\Phi+(I-P_\Phi)=\delta Q^{-1}.
+\]
+At the final gate, before applying \(Q_{AB}\), the normalized state
+is \(|\eta\rangle_{AR}\otimes|\Phi_I\rangle_{BC}\), for an arbitrary
+purification \(\eta\) of the preceding output. Since \(B\) is maximally
+mixed,
+\[
+ \|Q_{AB}(|\eta\rangle_{AR}\otimes|\Phi_I\rangle_{BC})\|^2
+   =\frac{1+3\delta^2}{4}.
+\]
+The terminal fault \(X_C\) commutes with \(Q_{AB}\) and \(\Lambda_{AB}\),
+and sends \(\Phi_I\) to an orthogonal Bell vector. For
+\(h_{\mathrm{last}}=\Lambda_{AB}(I-P_{\Phi,BC})\Lambda_{AB}\), this gives
+\begin{equation}
+ \langle\Xi|K|\Xi\rangle
+   =\frac{4\delta^2}{m(1+3\delta^2)}.
+ \label{eq:root-exact-terminal-energy}
+\end{equation}
+The equality assumes the original ABN term normalization.
+
+The canonical kernel-projector version also has an exact local
+calculation. Let \(J|a\rangle=|a\rangle_A|\Phi_I\rangle_{BC}\),
+\(z=(1+3\delta^2)/4\), and \(\Omega=Q_{AB}J/\sqrt z\).
+Then \(\Omega\) is an isometry onto the kernel of the last term,
+and direct Bell contraction gives
+\[
+ \Omega^\dagger X_C\Omega
+ =\frac{1-\delta^2}{1+3\delta^2}X_A.
+\]
+Consequently, for \(h_{\rm can}=I-\Omega\Omega^\dagger\),
+\[
+ \Omega^\dagger X_Ch_{\rm can}X_C\Omega
+ =\frac{8\delta^2(1+\delta^2)}{(1+3\delta^2)^2}I.
+\]
+These are operator identities on the preceding input, so they hold
+even when that input is entangled with the remaining circuit.
+For the fully canonical parent \(K_{\rm can}\), all other terms
+still annihilate the trial and therefore
+\begin{equation}
+ \langle\Xi|K_{\rm can}|\Xi\rangle
+ =\frac{8\delta^2(1+\delta^2)}{m(1+3\delta^2)^2}.
+ \label{eq:root-exact-canonical-energy}
+\end{equation}
+
+By \eqref{eq:root-terminal-pauli}, however,
+\[
+ V^\dagger|\Xi\rangle
+ =D_{X_1}|\phi_\delta\rangle_B^{\otimes nL}|1^n\rangle .
+\]
+For the normalized bad-initialization observable
+\[
+ A_{\mathrm{in}}=\frac1n\sum_{j=1}^n |1\rangle\langle1|_j
+\]
+in the rotated input register, therefore,
+\begin{equation}
+ \langle\Xi|V(I_B\otimes A_{\mathrm{in}})V^\dagger|\Xi\rangle=1.
+ \label{eq:root-input-all-bad}
+\end{equation}
+
+\begin{theorem}[A depth-dependent obstruction to clean-input coercivity]
+\label{thm:root-input-coercivity-obstruction}
+For the preceding Clifford family, any coefficient \(C_{L,\delta}\)
+satisfying
+\[
+ V(I_B\otimes A_{\mathrm{in}})V^\dagger
+ \preceq C_{L,\delta}K
+\]
+on all physical states must obey
+\[
+ C_{L,\delta}\ge
+ \frac{m(1+3\delta^2)}{4\delta^2}
+ =\Omega\!\left(\frac{2^{L-1}L}{\delta^2}\right).
+\]
+The conclusion remains, up to a constant factor, if the right-hand
+side includes an additive scalar \(\eta I\) with fixed \(\eta<1\).
+In particular, for \(\delta=L^{-c}\) with fixed \(c>0\), no coefficient
+polynomial in \(L\) and \(1/\delta\) can satisfy this inequality
+uniformly.
+For the canonical parent the corresponding necessary coefficient is
+\(m(1+3\delta^2)^2/[8\delta^2(1+\delta^2)]\), with the same
+asymptotic depth dependence.
+\end{theorem}
+\begin{proof}
+Evaluate the alleged inequality on \(\Xi\) and use
+\eqref{eq:root-exact-terminal-energy} and
+\eqref{eq:root-input-all-bad}. With an additive scalar,
+\(C_{L,\delta}\ge(1-\eta)m(1+3\delta^2)/(4\delta^2)\).
+\end{proof}
+
+The depth-to-width side condition in an application does not remove
+this example. Take \(b\) independent copies of the circuit and apply
+one terminal Pauli per copy. All \(N=b2^d\) rotated input qubits are
+wrong, while normalized parent energy is unchanged from the one-copy
+value. Choosing \(b\) sufficiently large makes \(L\le c\log N\)
+for any prescribed positive constant \(c\), or even
+\(L=o(\log N)\). For example \(b=2^{d^2}\) gives
+\(\log_2N=d^2+d\). The number of additional terminal faults is a
+fraction \(2^{-d}\) of the wires. The repeated circuit still has an
+explicit description of size polynomial in \(N\).
+
+\subsection{Bell-population tests do not remove this example}
+
+For every observable \(G_B\) acting only on the Bell registers,
+\[
+ \langle\Xi|G_B\otimes I|\Xi\rangle
+ =\langle\Psi|G_B\otimes I|\Psi\rangle,
+\]
+because the fault acts on a disjoint output qubit. In particular,
+the entire joint Bell-label distribution is unchanged. For
+observables diagonal in that basis, this remains true in the rotated
+coordinates because \(D_{X_1}\) is diagonal.
+
+Hence adding tests of local Bell-error density, including threshold
+tests of the kind proposed in ABN Section 8, cannot distinguish this
+trial from the ground state by their Bell populations. The full
+statement must retain the honest expectation of any such added
+test. An inequality with
+\[
+ A_{\mathrm{in}}\text{ expectation}
+ \le C\langle K\rangle+
+ C'\sum_j\bigl(\langle G_j\rangle-\langle G_j\rangle_\Psi\bigr)+\eta
+\]
+faces the same lower bound on \(C\), since every difference is zero.
+For an uncentered positive test, a baseline large enough to cover the
+unit input error also destroys the asserted small-error conclusion.
+Every physical Bell-only observable is unchanged, including one
+that inspects Bell coherences. This statement does not extend to
+arbitrary Bell-coherence observables in the \(V\)-rotated coordinates:
+their physical pullbacks can couple the Bell record to output
+registers. Such coupled tests are not excluded by this example.
+
+\subsection{The corrected target is fault equivalence}
+
+The state \(\Xi\) was obtained by one additional terminal physical
+Pauli applied to the honest injective ground state. That ground state
+already includes the construction's independent stochastic Pauli noise.
+Thus the output has one added terminal fault on top of that background
+noise; it need not lie exactly in the clean circuit's one-fault subspace.
+After the usual tail cutoff for the background, the extra fault consumes
+just one additional location. The example is therefore consistent with
+an energy theorem that permits a small number of arbitrary faults at
+arbitrary circuit locations, with the same background-noise allowance.
+It only rules out replacing that theorem by uniform closeness to a
+clean input in one fixed rotated coordinate system.
+
+Backward Pauli spreading, rather than depth by itself, is the precise
+quantity exposed here. For any Clifford circuit and terminal Pauli
+\(T\), define
+\[
+ w_X(U^\dagger TU)
+ =|\{j:\text{the \(j\)th Pauli factor is \(X\) or \(Y\)}\}|.
+\]
+The same trial has rotated bad-input density \(w_X/n\), while changing
+only the bounded number of terminal parent terms touched by \(T\).
+A clean-input estimate must therefore pay for that spreading.
+A promising repair theorem should instead compare to a quotient by
+allowed sparse faults, or supply a state-uniform fault instrument.
+It need not restore a clean input after an explicitly allowed
+terminal error.
+

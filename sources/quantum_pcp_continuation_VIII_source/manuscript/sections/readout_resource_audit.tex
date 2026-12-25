@@ -1,0 +1,252 @@
+\section{Readout resources, postselection, and a local consistency diagnostic}
+\label{sec:readout-resource-audit}
+
+The final readout stage distinguishes three quantities that must
+not be identified: its expectation in the bare Choi resource, its
+expectation in an executed noisy protocol, and the minimum
+eigenvalue of its compression to a parent kernel. The first is
+easy to calculate. The second is designed to be small in YES
+instances. The third depends on how the circuit is compiled.
+
+\subsection{What the primary construction specifies}
+
+The relevant register statements in \cite{BNZ} are as follows.
+Protocols 10 and 13 end by collecting a codeblock at a player and
+locally unencoding its readout to one qubit. The unitary Choi
+construction is given in equation (108), and the product of
+initialization and Choi resources is equation (109). Figure 3
+retains wires that a circuit description discards. Equations
+(148)--(150) apply the additional friendly filter only to
+measurement-output bits. No additional projection of the honest
+workspace appears in that displayed resource construction.
+
+Under the literal unitary-gate realization of the local unencoding,
+a terminal readout qubit is an output half of a local Choi
+resource. It belongs to the local resource product checked by the
+displayed vertex term. The calculations below state this register
+condition explicitly. They do not settle the separate allocation
+of boundary Bell filters. A consequence for exact completeness,
+discussed below, is a reason to keep the literal-register
+qualification visible.
+
+Let $J_v$ insert all fixed local resources at vertex $v$ and leave
+its other factors free. Let $\mathcal M_v$ be its $m_v\ge1$
+retained readout qubits, each a terminal output half of one of
+these unitary Choi resources. Distinct readouts may be output
+halves of the same multi-qubit gate. Their joint reduced state is
+still exactly
+\begin{equation}
+ \rho_{\mathcal M_v}^{\mathrm{bare}}=I/2^{m_v},
+ \label{eq:bare-readout-maxmixed}
+\end{equation}
+because the entire output half of a normalized unitary Choi state
+is maximally mixed, and the different resource states are in a
+product. Tracing the unused input halves is sufficient; no
+assumption about the actual executed input state is involved.
+Free boundary and witness factors are independent of this fixed
+resource product.
+
+For the OR projector $B_v^{\mathrm{OR}}$, this gives
+\[
+ J_v^\dagger B_v^{\mathrm{OR}}J_v
+          =(1-2^{-m_v})I.
+\]
+For a threshold projector rejecting Hamming weight at least the
+integer $k_v$, it gives
+\[
+ J_v^\dagger B_v^{(k_v)}J_v
+   =\Pr[\operatorname{Bin}(m_v,1/2)\ge k_v]I.
+\]
+The integer $k_v$ should be extracted from the actual implemented
+threshold, rather than replacing a strict threshold by a
+nonstrict one at an integer boundary.
+
+\subsection{Friendly readout filtering does not make the normalized bare rejection tiny}
+
+Put
+\[
+ D_v=A_\eta^{\otimes m_v},\qquad
+ A_\eta=\sqrt\eta\ket0\!\bra0+
+                 \sqrt{1-\eta}\ket1\!\bra1,\quad0<\eta\le1/2.
+\]
+Then
+\[
+ J_v^\dagger D_v^2J_v=2^{-m_v}I.
+\]
+Consequently $J_{v,\eta}=2^{m_v/2}D_vJ_v$ is an isometry and its
+readout marginal is the product Bernoulli distribution with
+probability $1-\eta$ of the rejecting bit $1$. Its scalar bare
+output expectations are exactly
+\begin{equation}
+ \beta_{v,\eta}^{\mathrm{OR}}=1-\eta^{m_v}\ge\frac12,\qquad
+ \beta_{v,\eta}^{(k_v)}
+       =\Pr[\operatorname{Bin}(m_v,1-\eta)\ge k_v].
+ \label{eq:readout-normalized-beta}
+\end{equation}
+In particular the OR expectation grows toward one, rather than
+becoming exponentially small. The factor $2^{-m_v}$ is the norm
+of an unnormalized filtered resource; it is not its normalized
+output rejection probability. For thresholds,
+$\beta_{v,\eta}^{(k_v)}\ge1/2$ whenever
+$k_v\le\lceil m_v/2\rceil$. More generally its exact binomial tail
+should be used. Numerical constants in the high-gap threshold
+choice are not fixed by the asymptotic notation alone.
+
+Let the displayed local Bell filter be
+$Q_v=P_v+t_v(I-P_v)$. The retained readouts do not belong to its
+consumed Bell pairs, so $D_v,B_v$ commute with $P_v$ and $Q_v$.
+The modified vertex parent in equation (150) has kernel
+\[
+ D_v\operatorname{ran}(Q_vJ_v)
+       =\operatorname{ran}(Q_vJ_{v,\eta}).
+\]
+Thus the output Gram identities of
+Section~\ref{sec:output-gram-support} apply directly to this
+displayed vertex term under the stated register condition. With
+$Z_v$ its ideal-invalid projector and $W_v$ its ideal output
+effect in the same virtual coordinates,
+\begin{equation}
+ \widetilde B_v\ge
+ \beta_{v,\eta}Z_v+
+       \frac{\beta_{v,\eta}}{1+\beta_{v,\eta}}W_v.
+ \label{eq:source-readout-ideal-charge}
+\end{equation}
+For OR checks this yields the physical local inequality
+\[
+ h'_v+V_v(Z_v+W_v)V_v^\dagger\le6B_v+7h'_v.
+\]
+This positive comparison is independent of global postselection
+success and of the nonzero Gram condition number. It still leaves
+the communication-consistency problem.
+
+\subsection{Strict support counting and exact completeness require care}
+
+There is also an elementary consequence of the same register
+condition that must not be omitted from a source audit.
+
+\begin{lemma}[A fixed readout resource forbids a joint exact zero]
+\label{lem:fixed-resource-readout-no-joint-zero}
+Let $J$ be an isometry, let $B$ be a projector with
+$J^\dagger BJ=\beta I$ for $\beta>0$, and let $L$ be invertible
+with $[L,B]=0$. If $h$ is the orthogonal projector with kernel
+$\operatorname{ran}(LJ)$, then
+\[
+ \ker h\cap\ker B=\{0\}.
+\]
+For a weighted collection of such vertex/output pairs with weights
+$p_v,r_v$, its coefficient-weighted combinatorial energy is at
+least $\sum_v\min(p_v,r_v)$, regardless of any additional terms.
+\end{lemma}
+
+\begin{proof}
+If $BLJ\ket\xi=0$, invertibility and commutation imply
+$BJ\ket\xi=0$, whereas
+$\|BJ\ket\xi\|^2=\beta\|\xi\|^2$. Thus $\xi=0$.
+The same conclusion holds for a reduced mixed state: zero
+expectation of both positive projectors would put its support in
+their zero intersection. Every vertex/output pair therefore
+contributes at least the smaller of its two weights to strict
+nonzero-expectation counting.
+\end{proof}
+
+Under the terminal-Choi readout assignment, this lemma applies
+with $L=D_vQ_v$ to every nonempty OR or nontrivial threshold check
+of the displayed vertex construction. If the final output sampling
+measure is $\mu_v$, normalizing the sum
+\[
+ H_{\mathrm{TN}}+\sum_v\mu_v B_v
+\]
+by its total coefficient mass two gives vertex-parent weight
+$1/(4|V|)$ and output weight $\mu_v/2$ at vertex $v$.
+The exact counting bound is therefore
+\[
+ \sum_v\min\left\{\frac1{4|V|},\frac{\mu_v}{2}\right\}.
+\]
+For uniform output sampling this is $1/4$ on every instance,
+including YES instances with small but nonzero ordinary energy.
+The source writes its output expectation with the measure on
+$X(1)$, while its displayed parent average is uniform; identifying
+these measures requires the relevant regularity convention.
+This illustrates how strict support counting can be insensitive
+to the ordinary promise gap.
+
+This observation does not establish or replace the stronger mixed
+guarantee proved by the protocol analysis: in a NO instance, a
+state with few parent support violations has large \emph{ordinary}
+output-check energy. The local lemma only forces a positive
+expectation somewhere in each pair, and that expectation can be
+arbitrarily small. The stronger parent-to-output statement remains
+substantive even when the final strict-support count has this
+generic lower bound.
+
+The same local lemma forbids exact zero ordinary energy at positive
+injectivity parameters. That conclusion must be reconciled with
+the exact commuting-case completeness stated in Theorem 9.3 and
+its final proof paragraph. Claim 6.3 establishes zero rejection for
+the noiseless protocol output, which by itself is different from
+the noisy tensor-network parent state at positive injectivity.
+No special output-resource or zero-injectivity convention resolving
+this distinction has been identified in the displayed formulas
+examined here. This is a precise conditional diagnostic of those
+formulas and their terminal-readout interpretation; it is not a
+claim that an unstated intended convention has been ruled out.
+
+Quantitative ordinary energy can nevertheless be tiny. From the
+exact output formula and $A_v\le I$,
+\[
+ \widetilde B_v\ge
+       \beta_{v,\eta}\,t_v^2I.
+\]
+The full-space two-projector bound is correspondingly
+\[
+ h'_v+B_v\ge
+ \left(1-\sqrt{1-\beta_{v,\eta}t_v^2}\right)I.
+\]
+Since the source chooses very small Bell-filter parameters in
+Propositions 8.3 and 8.6, this guaranteed floor need not be constant.
+Its positivity is sufficient for strict support counting but is
+insufficient for ordinary energetic soundness.
+
+\subsection{Injected readout noise is a different baseline}
+
+For $0<\gamma<1/2$, the parameter $\gamma$ in Protocol 13 is not
+$t_v$ or the grouped
+injectivity parameter. The ideal executed output in equation (52)
+retains encoded records of both the logical measurement string and
+the injected noise string. The noise pair is prepared in distributed
+MPC before readout; it is not a fresh private coin created after
+all communication at the final vertex.
+
+After friendly filtering, conditioning on a logical measurement
+bit $0$ gives output probability
+\[
+ \gamma'=\frac{\gamma(1-\eta)}
+              {\gamma(1-\eta)+(1-\gamma)\eta},
+\]
+while conditioning on logical bit $1$ gives
+\[
+ \gamma''=\frac{(1-\gamma)(1-\eta)}
+              {(1-\gamma)(1-\eta)+\gamma\eta}
+             \ge\gamma'.
+\]
+The retained orthogonal records imply that the readout distribution
+is a mixture of these product distributions, with the logical
+mixture weights altered by postselection. For the ideal executed
+channel, monotonicity of OR and threshold predicates therefore
+gives the baselines
+\[
+ \nu_v^{\mathrm{OR}}=1-(1-\gamma')^{m_v},\qquad
+ \nu_v^{(k_v)}=\Pr[\operatorname{Bin}(m_v,\gamma')\ge k_v],
+\]
+attained when all local logical measurement bits are zero.
+These are distinct from the bare-resource values
+\eqref{eq:readout-normalized-beta}.
+
+The actual high-gap parameter regime permits constant $\gamma$
+but uses thresholds above $\gamma'$; Claim 7.3 gives a small
+threshold energy in the YES case. The low-gap OR regime instead
+takes $\gamma$ very small. Thus fixed injected bit noise alone
+cannot supply a constant, instance-independent output floor for
+the actual final tests. A useful NO-instance lower bound must use
+the logical measurement distribution and its global compatibility,
+rather than equating injected noise with a local Bell-filter floor.

@@ -1,0 +1,454 @@
+% Credit: Agents operated from Codex.
+% Analytical freezes: COMPOSITION_ANALYTIC_FREEZE.md and
+% COMPOSITION_ANALYTIC_ADDENDUM_01.md, before composition finite checks.
+\section{Composing shared quantum tests with classical correction}
+\label{sec:xvi-quantum-classical-composition}
+
+The preceding correction bank had a specified classical input. We now
+attach correction to the outcomes of overlapping quantum tests on one
+unknown witness. There are two explicit constructions. An exact
+constant-depth circuit gives a small clean parent. The actual filtered
+majority cells also work, with a suitably small fixed output-penalty
+weight. Both constructions preserve a supplied constant source gap up to
+constants. They do not amplify a vanishing gap or establish hardness of
+the restricted source family.
+
+\subsection{Two layers of overlapping quantum tests}
+
+Let the witness consist of $n$ qubits and put $m=n-1\geq1$. On each
+chain edge $(i,i+1)$ choose an arbitrary orthogonal projector $P_i$ and
+write
+\[
+ H_{\rm src}=\sum_{i=1}^m P_i.
+\]
+Introduce an initially zero test flag $t_i$ and define the three-qubit
+unitary
+\[
+ V_i=(I-P_i)\otimes I_{t_i}+P_i\otimes X_{t_i},\qquad
+ V=V_{\rm even}V_{\rm odd}.
+ \tag{QC1}
+\]
+Within each layer the gates are disjoint; adjacent tests in different
+layers may fail to commute. The witness may be arbitrarily entangled.
+Let $A_i$ be the witness effect for the final outcome $t_i=1$ when all
+test flags start at zero.
+
+\begin{lemma}[Source effects survive the overlapping measurements]
+\label{lem:xvi-composition-pinching}
+The honest effects satisfy the operator inequalities
+\[
+ H_{\rm src}\preceq4\sum_i A_i,
+ \qquad
+ \sum_i A_i\preceq25H_{\rm src}.
+ \tag{QC2}
+\]
+\end{lemma}
+
+\begin{proof}
+For an odd edge, $A_i=P_i$. Coherently measuring a projector $P_i$
+into a zero flag induces the following Heisenberg map on a later witness
+effect:
+\[
+ \mathcal E_i(X)=P_iXP_i+(I-P_i)X(I-P_i)
+  =\frac{X+(I-2P_i)X(I-2P_i)}2\succeq\frac X2
+  \quad(X\succeq0).
+\]
+For an even edge $j$, only its at most two neighboring odd edges
+contribute. Thus $A_j$ is the composition of at most two such pinchings
+applied to $P_j$, and $A_j\succeq P_j/4$. This proves the first
+inequality. The calculation is an identity for the honest effect with
+all flags retained; it does not assume independent outcomes.
+
+For the other direction, purify the witness and append the zero flags.
+Write $a_i=\langle P_i\rangle$ and $p_i=\langle A_i\rangle$.
+For odd $i$, $p_i=a_i$ and
+\[
+ \|(V_i-I)\lvert\psi,0\rangle\|=\sqrt{2a_i}.
+\]
+For an even $j$, gates outside its odd neighborhood commute with
+$P_j$ and cancel in its probability. The remaining at most two gates
+therefore give
+\[
+ \sqrt{p_j}\leq\sqrt{a_j}
+       +2\sum_{i\sim j,\ i\text{ odd}}\sqrt{a_i},
+ \qquad
+ p_j\leq3a_j+12\sum_{i\sim j,\ i\text{ odd}}a_i.
+\]
+Each odd edge is counted at most twice. Summing proves the second
+inequality for every purified witness, hence as an operator inequality.
+The constant is deliberately conservative.
+\end{proof}
+
+We will also use the following all-state compression estimate. Its
+ancilla-defect term is the part that an honest-channel argument alone
+would omit.
+
+\begin{lemma}[Local compression with an explicit defect charge]
+\label{lem:xvi-composition-compression}
+Let $0\preceq B\preceq I$ act on a system $W$ and ancillas $A$, and let
+$G=I_W\otimes\lvert0\rangle\langle0\rvert_A$, $Q=I-G$, and
+$A_0=(I_W\otimes\langle0\rvert)B(I_W\otimes\lvert0\rangle)$.
+Then
+\[
+ A_0\otimes I_A\preceq2B+3Q.
+ \tag{QC3}
+\]
+If $B$ uses only an ancilla subset $S$, one may take
+$Q=I-\lvert0_S\rangle\langle0_S\rvert\preceq
+\sum_{a\in S}\lvert1\rangle\langle1\rvert_a$.
+\end{lemma}
+
+\begin{proof}
+For every vector $x$, the triangle inequality for
+$B^{1/2}Gx=B^{1/2}x-B^{1/2}Qx$ gives $GBG\preceq2B+2Q$.
+Now $A_0\otimes I_A=GBG+A_0\otimes Q\preceq GBG+Q$.
+The last bound is the union bound for commuting zero pins.
+\end{proof}
+
+\subsection{An exact constant-depth physical parent}
+
+For each test flag add three zero ancillas $a_i,b_i,f_i$. Copy $t_i$
+into $a_i,b_i$ in two CNOT layers, then perform
+\[
+ \operatorname{CCX}_{t_i,a_i;f_i},\qquad
+ \operatorname{CCX}_{t_i,b_i;f_i},\qquad
+ \operatorname{CCX}_{a_i,b_i;f_i}
+\]
+in three layers. Denote the resulting cell unitary by $C_i$, put
+$C=\prod_i C_i$, and $U=CV$. Thus $U$ has seven layers of gates of
+arity at most three and
+$C_i\lvert t,0,0,0\rangle=\lvert t,t,t,t\rangle$.
+The copies and corrected outputs are generally correlated with each
+other and with the witness.
+
+There are $n+4m$ physical qubits. For each source ancilla $a$ among all
+$t_i,a_i,b_i,f_i$, define
+\[
+ h_a=U\lvert1\rangle\langle1\rvert_a U^\dagger,
+ \quad H_{\rm par}=\sum_a h_a,
+ \quad K_{\rm par}=\frac{H_{\rm par}}{4m},
+ \quad B_{\rm out}=\frac1m\sum_i\lvert1\rangle\langle1\rvert_{f_i}.
+ \tag{QC4}
+\]
+The parent terms $h_a$ are explicit commuting positive projectors with common kernel
+\[
+ \lvert\Psi_{\rm clean}(\psi)\rangle
+   =U(\lvert\psi\rangle_W\otimes\lvert0\rangle^{\otimes4m}).
+\]
+Every term is at most $16$-local. Indeed a first-layer flag source pin
+has a forward cone contained in four witness qubits and three
+four-qubit correction blocks. The other pins have smaller cones.
+Each site belongs to at most seven terms, including the output tests.
+For example, the two copy pins are exactly
+$(I-Z_{t_i}Z_{a_i})/2$ and $(I-Z_{t_i}Z_{b_i})/2$; the $f_i$ source
+pin imposes the four-bit majority relation. Thus no global circuit
+conjugation is hidden in the locality claim: its relevant lightcones
+have fixed size.
+
+\begin{theorem}[Every-state quantum--classical comparison]
+\label{thm:xvi-clean-composition}
+Define the full-space CPTP decoder
+\[
+ \mathcal D_{\rm clean}(\rho)
+      =\operatorname{Tr}_{\rm anc}(U^\dagger\rho U).
+\]
+For every physical density operator,
+\[
+ \frac1m\operatorname{Tr}
+       [H_{\rm src}\mathcal D_{\rm clean}(\rho)]
+ \leq8\operatorname{Tr}(B_{\rm out}\rho)
+       +144\operatorname{Tr}(K_{\rm par}\rho).
+ \tag{QC5}
+\]
+Consequently the uniform sum of $5m$ positive contractions
+\[
+ J_{\rm clean}
+  =\frac{H_{\rm par}+\sum_i\lvert1\rangle\langle1\rvert_{f_i}}{5m}
+  =\frac{4K_{\rm par}+B_{\rm out}}5
+ \tag{QC6}
+\]
+satisfies $J_{\rm clean}\succeq\epsilon I/180$ whenever
+$H_{\rm src}/m\succeq\epsilon I$. An honest source witness of
+energy $a=\langle H_{\rm src}\rangle/m$ has encoded energy at most
+$5a$. In particular, frustration-free completeness is exact.
+\end{theorem}
+
+\begin{proof}
+The backward ancilla cone of $U^\dagger
+\lvert1\rangle\langle1\rvert_{f_i}U$ contains its own four source
+ancillas and, for an even test, at most two neighboring odd test flags.
+Each source ancilla belongs to at most three such cones. Applying
+Lemma~\ref{lem:xvi-composition-compression} to each readout and summing,
+then applying the first inequality in (QC2), gives
+\[
+ H_{\rm src}\otimes I_{\rm anc}
+ \preceq8\sum_i U^\dagger\lvert1\rangle\langle1\rvert_{f_i}U
+       +36\sum_a\lvert1\rangle\langle1\rvert_a.
+ \tag{QC7}
+\]
+Conjugating and dividing by $m$ proves (QC5), for arbitrary physical
+states and references. Since
+$144K_{\rm par}+8B_{\rm out}\preceq
+36(4K_{\rm par}+B_{\rm out})=180J_{\rm clean}$, the NO bound follows.
+The parent vanishes on the honest encoding; (QC2) bounds its readout
+by $25a$, yielding the stated completeness estimate.
+\end{proof}
+
+For a concrete noncommuting NO source, take $n$ odd and set
+\[
+ P_i=\frac{I-X_iX_{i+1}}2\quad(i\text{ odd}),\qquad
+ P_i=\frac{I-Z_iZ_{i+1}}2\quad(i\text{ even}).
+ \tag{QC8}
+\]
+The Pauli operators in each consecutive odd/even pair anticommute.
+Their two projectors sum to at least $(1-1/\sqrt2)I$. Pairing all $m$
+terms gives
+\[
+ \frac{H_{\rm src}}m\succeq
+ \frac{1-1/\sqrt2}{2}I.
+\]
+The pair inequalities can share witness qubits and still add as
+operator inequalities. For comparison, choosing all tests to be
+$(I-Z_iZ_{i+1})/2$ gives the zero-energy witness $\lvert0^n\rangle$.
+This is a nontrivial shared-witness composition test, not a hardness
+claim for these examples.
+
+\subsection{Attaching the actual filtered majority cells}
+
+The preceding exact parent can be strengthened into a literal
+attachment of the cells of Section~\ref{sec:xvi-classical-majority-bank}.
+Keep the two-layer quantum circuit $V$ and its test flags. For each
+$t_i$ append a $36$-qubit raw ABN majority cell, replacing its three
+leaf source pins by the conditional terms
+\[
+ \Lambda_{\ell,1}
+       \frac{I-Z_{t_i}Z_{\ell,0}}2
+ \Lambda_{\ell,1},\qquad \ell\in\{a,b,c\}.
+ \tag{QC9}
+\]
+The target source remains pinned to zero and the six interior and
+four final gate terms are unchanged. The resulting $14$-term operator
+$H_{{\rm open},i}$ is block diagonal in $t_i$, with blocks given by
+the actual cells for sources $0000$ and $1110$.
+
+Let $\Omega_b$ be the normalized filtered ground vector for source
+$bbb0$, and define
+\[
+ E_i\lvert b\rangle
+   =\lvert b\rangle_{t_i}\lvert\Omega_b\rangle_{\rm cell},
+ \qquad \gamma=\delta^{32}.
+\]
+The same filter-congruence argument as
+Lemma~\ref{lem:xvi-majority-gap} gives
+\[
+ H_{{\rm open},i}\succeq\gamma(I-E_iE_i^\dagger).
+ \tag{QC10}
+\]
+Here the unfiltered conditional source pins share only the classical
+$t_i$ and commute. Together with the disjoint Choi constraints they
+have a two-dimensional kernel and nonzero spectrum at least one.
+The sixteen filters again have squared minimum singular value
+$\delta^{32}$. This proves (QC10) for coherent superpositions of the
+two source values as well as for their mixtures.
+
+Fix an explicit unitary $S_i$, controlled by $t_i$, such that
+\[
+ S_i\lvert b,0^{36}\rangle=\lvert b,\Omega_b\rangle.
+\]
+For definiteness, in each $b$ block use the Householder reflection
+$I-2\lvert u_b\rangle\langle u_b\rvert$, where
+\[
+ \lvert u_b\rangle=
+ \frac{\lvert0^{36}\rangle-\lvert\Omega_b\rangle}
+      {\|\lvert0^{36}\rangle-\lvert\Omega_b\rangle\|};
+\]
+use the identity if the denominator is zero. The classical gate
+matrices and Bell filters are nonnegative, so the ground vectors may
+be chosen real and nonnegative and this formula has the required
+phase. This is a fixed $37$-qubit matrix with a possibly enormous
+constant description cost. Its size does not grow with $n$.
+
+Put $S=\prod_iS_i$, let $Q_i=I-\lvert0^{36}\rangle
+\langle0^{36}\rvert$ on cell $i$, and define
+\[
+ h_{{\rm test},i}=V\lvert1\rangle\langle1\rvert_{t_i}V^\dagger,
+ \qquad
+ T_i=S(h_{{\rm test},i}\otimes I_{\rm cells})S^\dagger.
+ \tag{QC11}
+\]
+The physical system has $n+37m$ qubits. The open-cell terms have
+locality at most $12$; the added conditional source terms are
+three-local. Each $T_i$ is a positive projector supported on at most
+four witness qubits and three $37$-qubit blocks, hence is at most
+$115$-local. Physical incidence is at most seven. All matrix formulas
+are uniform in the source description, with only fixed-size local
+operations. We do not charge a growing classical decoding circuit as
+a unit-time Hamiltonian operation.
+
+An explicit honest encoding is
+\[
+ \lvert\Psi_{\rm open}(\psi)\rangle
+   =S\bigl[(V\lvert\psi,0^m\rangle)
+                     \otimes\lvert0^{36m}\rangle\bigr].
+ \tag{QC12}
+\]
+Every $H_{{\rm open},i}$ and $T_i$ annihilates this state. The $t_i$
+can be entangled with the witness and with one another; the controlled
+$S_i$ acts coherently on these branches. A full-space decoder is
+\[
+ \mathcal D_{\rm open}(\rho)=
+ \operatorname{Tr}_{t,\rm cells}
+ \bigl[(V^\dagger\otimes I)S^\dagger\rho S(V\otimes I)\bigr].
+ \tag{QC13}
+\]
+
+Let $q_0$ be the actual cell probability of output $1$ from source
+$0000$, and $q_1$ the probability of output $0$ from source $1110$.
+The exact noisy classical process of (MC5), now for either input,
+gives
+\[
+ p=\frac{2\delta^2}{1+3\delta^2},\qquad
+ 0\leq q_0,q_1\leq16p.
+ \tag{QC14}
+\]
+Let $B_i=\lvert1\rangle\langle1\rvert$ on the actual final flag
+of cell $i$. Its honest compression is
+\[
+ \langle0^{36}\rvert S_i^\dagger B_iS_i\lvert0^{36}\rangle
+   =q_0\lvert0\rangle\langle0\rvert_{t_i}
+      +(1-q_1)\lvert1\rangle\langle1\rvert_{t_i}.
+ \tag{QC15}
+\]
+There are no off-diagonal terms because $S_i$ is controlled by $t_i$
+and $B_i$ acts only on the cell. Thus the formula remains valid inside
+an arbitrary entangled multi-cell state.
+
+\begin{theorem}[Actual majority cells preserve a supplied constant gap]
+\label{thm:xvi-open-composition}
+Put $\eta=\gamma/3=\delta^{32}/3$ and define the normalized sum of
+$16m$ positive contractions
+\[
+ J_{\rm open}=
+ \frac{\sum_iH_{{\rm open},i}+\sum_iT_i+\eta\sum_iB_i}{16m}.
+ \tag{QC16}
+\]
+For every physical density operator,
+\[
+ \operatorname{Tr}(J_{\rm open}\rho)
+ \geq\frac{\eta(1-q_1)}{256m}
+       \operatorname{Tr}[H_{\rm src}\mathcal D_{\rm open}(\rho)].
+ \tag{QC17}
+\]
+On an honest encoding of source energy $a$, the energy is at most
+$\eta(q_0+25a)/16$.
+
+In particular, for a supplied constant $0<\epsilon_0\leq1$, choose
+\[
+ p=\frac{\epsilon_0}{6400},\qquad
+ \delta^2=\frac{p}{2-3p},\qquad \eta=\frac{\delta^{32}}3.
+ \tag{QC18}
+\]
+The source promise of a zero-energy witness versus
+$H_{\rm src}/m\succeq\epsilon_0I$ yields
+\[
+ \begin{aligned}
+ \text{YES:}\quad&\lambda_{\min}(J_{\rm open})
+                \leq\frac{\eta\epsilon_0}{6400},\\
+ \text{NO:}\quad&J_{\rm open}
+                \succeq\frac{\eta(1-\epsilon_0/400)\epsilon_0}{256}I.
+ \end{aligned}
+ \tag{QC19}
+\]
+Their separation is at least $383\eta\epsilon_0/102400>0$,
+independently of the number of tests.
+\end{theorem}
+
+\begin{proof}
+Conjugate by $S$. Equations (QC10) and (QC15), together with
+Lemma~\ref{lem:xvi-composition-compression}, imply
+\[
+ \begin{aligned}
+ S^\dagger H_{{\rm open},i}S&\succeq\gamma Q_i,\\
+ S^\dagger B_iS&\succeq
+       \frac{1-q_1}{2}\lvert1\rangle\langle1\rvert_{t_i}
+       -\frac32Q_i.
+ \end{aligned}
+\]
+Since $\eta=\gamma/3$, their sum gives
+\[
+ S^\dagger\left(\sum_iH_{{\rm open},i}+\eta\sum_iB_i\right)S
+ \succeq\frac{\eta(1-q_1)}2
+                   \sum_i\lvert1\rangle\langle1\rvert_{t_i}.
+ \tag{QC20}
+\]
+The same pin-compression argument used in (QC7), now for $V$ and its
+$m$ source flags alone, gives
+\[
+ V(H_{\rm src}\otimes I_t)V^\dagger
+   \preceq8\sum_i\lvert1\rangle\langle1\rvert_{t_i}
+          +36\sum_i h_{{\rm test},i}.
+ \tag{QC21}
+\]
+Set $c=\eta(1-q_1)/16$. Then $8c=\eta(1-q_1)/2$ and
+$36c\leq3/4$. Adding $\sum_i h_{{\rm test},i}$ to (QC20)
+therefore bounds $cV(H_{\rm src}\otimes I_t)V^\dagger$ below.
+Conjugating back and dividing by $16m$ proves (QC17).
+
+On the honest encoding all parent terms vanish, and (QC15) gives
+the exact average readout
+\[
+ q_0+(1-q_0-q_1)\frac1m\sum_i\langle A_i\rangle
+   \leq q_0+25a.
+\]
+Finally (QC18) gives $q_0,q_1\leq\epsilon_0/400$. Substitution proves
+(QC19). Its NO lower bound is at least
+$399\eta\epsilon_0/102400$, whereas its YES upper bound is
+$16\eta\epsilon_0/102400$, establishing the stated separation.
+\end{proof}
+
+The output weight is essential to this particular proof: the cell's
+honest output has a small noise baseline, and the gap estimate charges
+departures from its encoded subspace at scale $\gamma$. Choosing
+$\eta$ below that fixed scale makes the two charges compatible.
+Both constants depend on the supplied source gap and are independent
+of $m$. If the supplied source gap vanishes with $m$, these estimates
+do not produce a constant gap. For a source with nonzero YES energy,
+the explicit bound $\eta(q_0+25a)/16$ must be compared to the NO bound;
+zero completeness is not being silently assumed in that case.
+
+\subsection{Why two amplified global projectors are still not local}
+
+The algebraic comparison above also applies to two global projectors:
+there are only two measurements, so their overlap count is constant.
+The physical support is the missing condition. Already one global
+projector $P$ gives the exact source pin
+\[
+ V_P\lvert1\rangle\langle1\rvert_t V_P^\dagger
+       =\frac{I-(I-2P)Z_t}{2}.
+ \tag{QC22}
+\]
+Thus an intrinsically global predicate remains global in this physical
+parent. Appending either correction bank does not remove that support.
+For example, if $P$ has a nonzero Pauli coefficient of weight exceeding
+$k$, Pauli orthogonality prevents (QC22) from even being a sum of
+$k$-local terms. A depth-$L$ circuit of arity-$g$ gates gives the
+generic pin lightcone bound $g^L$; it supplies fixed locality here only
+when the relevant lightcones have fixed size. Replacing the two global
+measurements by growing-depth local circuits therefore requires a new
+local-parent comparison, not an application of this theorem.
+
+The quantum-test pins enforce a necessary interface. If they are
+omitted from the clean construction, the explicit physical state
+$\lvert\chi\rangle_W\lvert0\rangle^{\otimes4m}$ has zero energy
+under all copy, majority, and output terms, for every source including
+(QC8). If the $T_i$ are omitted from the actual-cell construction,
+\[
+ \lvert\chi\rangle_W\bigotimes_{i=1}^m
+       \left(\lvert0\rangle_{t_i}\lvert\Omega_0\rangle_i\right)
+ \tag{QC23}
+\]
+has energy $\eta q_0/16$, exactly the honest frustration-free YES
+baseline, independently of the source. Retaining such interface terms
+with total normalized weight $w$ adds at most $w$ to these trial
+energies. Classical correction and consistent output records alone do
+not impose the image of the quantum verifier.

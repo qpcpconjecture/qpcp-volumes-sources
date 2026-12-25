@@ -1,0 +1,525 @@
+% Contributor: Agents operated from Codex.
+% Continuation XVII.  Independent derivations from the cited amplification bound.
+% This file does not claim a proof or disproof of quantum PCP.
+\section{The general-layer benchmark and locality-reset targets}
+\label{sec:xvii-amp-budget}
+
+The preceding section gives a stronger bound for exactly two commuting layers.
+This section retains the earlier general-layer benchmark and its resource
+accounting. Its square-root gain and associated loss boundary refer to
+that particular certificate, not to a limitation on the two-layer result.
+
+\subsection{Parameters that actually survive one amplification round}
+
+Write a normalized layered projector Hamiltonian as
+\begin{equation}
+ H=\sum_{\chi=1}^{g}w_\chi\frac{1}{m_\chi}
+       \sum_{i=1}^{m_\chi}\Pi_i^\chi,
+ \qquad \sum_\chi w_\chi=1,
+ \qquad \Omega=(\min_\chi w_\chi)^{-1}.
+ \label{eq:xvii-amp-layered}
+\end{equation}
+Terms within each layer commute.  Let $n,m,k,\Delta$ denote the number
+of qubits, number of listed projectors, maximum term support, and maximum
+number of listed projectors containing a qubit.  These are separate
+parameters: constant layer count does not imply constant $\Delta$.
+
+For a fixed regular expander family of degree $d$ and normalized
+second-eigenvalue bound $\mu<1$, let $\mathcal A_t(H)=H^{(2t)}$ be the
+layerwise tensor-walk construction of
+\cite[Definitions 1.6--1.9, Corollary 6.13]{xvii-bmvz}.
+Put
+\begin{equation}
+ s=2t,\qquad
+ M_0=\max\{1+2/(1-\mu),\Omega_0\},\qquad
+ A_t=\frac{1}{20M_0}\sqrt{\frac{t}{\log t}},\qquad
+ c_t=\frac{\log t}{3t}.
+ \label{eq:xvii-amp-constants}
+\end{equation}
+Here $\Omega\leq\Omega_0$, $t\geq10^5$, and logarithms are natural.
+Using the displayed upper bound on the expander constant in
+\cite[Lemma 6.7]{xvii-bmvz} makes $A_t$ conservative and independent of
+any unspecified constant.  The imported energy estimate is
+\begin{equation}
+ \min\{c_t,A_t\lambda_{\min}(H)\}
+ \ \leq\lambda_{\min}(\mathcal A_t(H))
+ \ \leq s\lambda_{\min}(H).
+ \label{eq:xvii-amp-one-round}
+\end{equation}
+The lower bound concerns the absolute normalized NO energy; it is not a
+bound on an arbitrary additive promise gap with non-negligible YES energy.
+
+For completeness, the following accounting follows directly from the
+construction rather than from an informal locality statement.
+
+\begin{proposition}[One-round structural accounting]
+\label{prop:xvii-amp-accounting}
+One round uses $sn$ qubits and has term support at most $sk$.  It preserves
+$g$, all $w_\chi$, and hence $\Omega$.  With walks listed as $s$ vertices
+and $s-1$ edges, the term count is $B_tm$, where $B_t=d^{s-1}$, and
+the maximum qubit incidence is at most $B_t\Delta$.  The looser convention
+$B_t=d^s$ used for the count in \cite{xvii-bmvz} is also a valid uniform
+upper bound.  Constant padding needed to construct very small expanders
+can be absorbed into $B_t$.
+\end{proposition}
+
+\begin{proof}
+For a layer and a walk $f$, its amplified rejection projector is
+\begin{equation}
+ P_f^\chi=I-\bigotimes_{j=1}^{s}(I-\Pi_{f(j)}^\chi).
+ \label{eq:xvii-amp-clause}
+\end{equation}
+It has the asserted support.  Within a layer, all pairs of tensor factors
+on a fixed copy commute, so the new projectors in that layer commute.
+The layer weights are retained by definition.
+
+There are $m_\chi d^{s-1}$ edge-labelled walks.  At any fixed position
+$j$, every vertex appears $d^{s-1}$ times.  Consequently a qubit occurring
+in $\Delta_{u,\chi}$ original terms in layer $\chi$ occurs in at most
+$d^{s-1}\Delta_{u,\chi}$ amplified terms on copy $j$.  Summing over
+layers proves the incidence bound.  A further unused edge simply repeats
+each term $d$ times, giving the paper's safe $d^s$ count without changing
+the normalized Hamiltonian.
+\end{proof}
+
+If each original term fails to commute with at most $\nu$ other terms,
+a union bound gives an amplified noncommutation-degree upper bound
+$sB_t\nu$.  A support-overlap bound similarly gives at most
+$skB_t\Delta$ possible overlapping terms per term.  These bounds can be
+loose, but they show why a locality reset that pays for raw degree can
+lose much more than the amplifier gains.  No recoloring is needed for
+the amplification itself: its original layer decomposition remains valid.
+
+\subsection{A certified recurrence without a locality reset}
+
+Assume $A_t>1$, and let the input promise be
+$\lambda_{\min}(H)\leq a_0$ or $\lambda_{\min}(H)\geq b_0$, with
+$0<b_0<c_t$.  After $r$ rounds, direct induction gives
+\begin{align}
+ a_r&\leq s^r a_0,&
+ b_r&\geq\min\{c_t,A_t^r b_0\},\label{eq:xvii-amp-pure-energy}\\
+ n_r&=s^r n_0,&
+ k_r&\leq s^r k_0,&
+ m_r&\leq B_t^r m_0,&
+ \Delta_r&\leq B_t^r\Delta_0.
+ \label{eq:xvii-amp-pure-resources}
+\end{align}
+Choose
+\begin{equation}
+ r=\left\lceil\frac{\log(c_t/b_0)}{\log A_t}\right\rceil,
+ \qquad
+ p_t=\frac{\log s}{\log A_t},\qquad
+ q_t=\frac{\log B_t}{\log A_t}.
+ \label{eq:xvii-amp-pure-rounds}
+\end{equation}
+Then
+\begin{equation}
+ k_r\leq sk_0(c_t/b_0)^{p_t},\qquad
+ m_r\leq B_tm_0(c_t/b_0)^{q_t},
+ \label{eq:xvii-amp-pure-budget}
+\end{equation}
+and the same respective bounds apply to qubits and incidence.
+For fixed $t$ and inverse-polynomial $b_0$, every displayed resource is
+polynomial in the input size.  The locality need not remain constant.
+
+For this explicit certificate, $p_t>2$ and $p_t\to2$ from above as
+$t\to\infty$: indeed $A_t^2<s$, whereas
+$\log A_t=\tfrac12\log t-\tfrac12\log\log t-\log(20M_0)$.
+Thus a fixed sufficiently large $t$ gives exponent at most $2+\xi$ for
+any prescribed constant $\xi>0$, at the expense of a potentially very
+large constant term-count exponent $q_t$.  This is a tradeoff between
+certified bounds, not an improved locality-reduction theorem.
+
+The formal Section 7 proof of \cite{xvii-bmvz} supports a polynomial
+locality cost in inverse NO energy.  Its informal statement uses a
+different shorthand for the cost, and its polynomial $p(n)$ notation
+changes role between a threshold and its reciprocal.  The published
+CCC short version retains the informal statement and refers to the full
+version for formal details.  Equations
+\eqref{eq:xvii-amp-pure-energy}--\eqref{eq:xvii-amp-pure-budget} are the
+independently reconstructed bounds used here.  In particular, no
+logarithmic locality cost in $1/b_0$ is assumed.
+
+\subsection{The exact sufficient reset theorem}
+
+The following is a conditional reduction theorem.  Its hypothesis is
+the missing mathematical construction; it is not established by the
+amplification paper or by this continuation.
+
+\begin{theorem}[Fixed-parameter reset criterion]
+\label{thm:xvii-amp-reset-criterion}
+Fix constants $k_0,\Omega_0$, an expander family, and an integer $t$ as
+above.  Suppose a deterministic map $\mathcal R_t$ is available on every
+amplified instance arising in the iteration, with these properties.
+\begin{enumerate}
+\item It returns a normalized $k_0$-local projector Hamiltonian with
+an explicitly given commuting-layer decomposition of imbalance at most
+$\Omega_0$.  This is an invariant class of inputs for the next round.
+\item For constants $L_t\geq1$ and $E_t>0$, independent of the input size,
+its ground energy obeys
+\begin{equation}
+ L_t^{-1}\lambda_{\min}(K)
+ \leq\lambda_{\min}(\mathcal R_t(K))
+ \leq E_t\lambda_{\min}(K).
+ \label{eq:xvii-amp-reset-energy}
+\end{equation}
+It is enough that the two implications hold on the appropriate promised
+NO and YES instances, respectively.
+\item Each cycle $\mathcal R_t\mathcal A_t$ increases the explicit
+description size by at most a fixed factor $D_t$ and can be computed in
+polynomial time.  Exact structural representations, or certified
+structure-preserving approximations with the precision below, are used.
+\end{enumerate}
+If
+\begin{equation}
+ G_t:=A_t/L_t>1,
+ \label{eq:xvii-amp-net-gain}
+\end{equation}
+then starting from a QMA-hard family in this class with negligible YES
+energy and inverse-polynomial NO energy yields a QMA-hard constant-local
+family with constant normalized promise gap and polynomial description
+size.  If the map's energy guarantee depends on degree, an invariant
+degree bound must additionally be supplied or otherwise controlled so
+that the same $L_t$ applies at every cycle.
+\end{theorem}
+
+\begin{proof}
+Put $C_t=c_t/L_t$ and $F_t=sE_t$.  The cycle satisfies
+\begin{equation}
+ a_{j+1}\leq F_ta_j,
+ \qquad b_{j+1}\geq\min\{C_t,G_tb_j\}.
+ \label{eq:xvii-amp-reset-recurrence}
+\end{equation}
+For $b_0<C_t$, take
+\begin{equation}
+ R=\left\lceil\frac{\log(C_t/b_0)}{\log G_t}\right\rceil.
+ \label{eq:xvii-amp-reset-rounds}
+\end{equation}
+Then $b_R\geq C_t$ and $a_R\leq F_t^Ra_0$.  Since $R=O(\log(1/b_0))$,
+both $D_t^R$ and $F_t^R$ are polynomial for inverse-polynomial $b_0$.
+Negligible $a_0$ therefore gives $a_R\leq C_t/4$ for sufficiently large
+inputs.  Finite smaller input lengths can be absorbed into a fixed
+reduction.  The final Hamiltonian has constant locality and a constant
+gap.  Its efficiently listed bounded local terms admit the usual QMA
+energy-verification procedure.
+\end{proof}
+
+The requirement $L_t<A_t$ is the exact strict-growth condition for this
+certified scalar recurrence.  Failure of that inequality does not prove
+that an actual construction cannot work; its actual energies might obey
+a stronger estimate than \eqref{eq:xvii-amp-one-round}.  It does mean
+that the stated lower bounds alone do not certify amplification from
+arbitrarily small input NO energy.
+
+Uniformity across $t$ matters when interpreting asymptotic loss bounds.
+With invariant $\Omega_0$, a sufficient asymptotic condition is
+\begin{equation}
+ L_t=o\!\left(\sqrt{t/\log t}\right).
+ \label{eq:xvii-amp-loss-asymptotic}
+\end{equation}
+If instead the restored layer imbalance is $\Omega_t$, the actual
+condition contains that quantity:
+\begin{equation}
+ 20 L_t\max\{1+2/(1-\mu),\Omega_t\}
+ <\sqrt{t/\log t}.
+ \label{eq:xvii-amp-layer-feedback}
+\end{equation}
+Merely saying that the layer count or loss is a constant for each fixed
+$t$ does not establish that any $t$ satisfies this inequality.
+
+This criterion is a concrete sufficient target, not a demonstrated
+equivalence to quantum PCP.  It asks for a repeatable normalized-energy
+reduction, negligible-energy completeness, a preserved layered class,
+and constant multiplicative size overhead.  The bare quantum PCP
+conjecture does not itself provide those features.  Conversely, proving
+this target on the hard family would already settle the conjecture;
+the word ``reset'' does not make its missing content routine.
+
+\subsection{Precision and cumulative size are part of the contract}
+
+Let each cycle have additive energy error at most $\delta$, so that
+\begin{equation}
+ a_{j+1}\leq F_ta_j+\delta,
+ \qquad b_{j+1}\geq\min\{C_t,G_tb_j\}-\delta.
+ \label{eq:xvii-amp-approx-cycle}
+\end{equation}
+For $R$ in \eqref{eq:xvii-amp-reset-rounds}, set
+$M_t=\max\{1,F_t,G_t\}$.  It suffices to choose
+\begin{equation}
+ \delta\leq\frac{C_t}{8(R+1)M_t^R},\qquad
+ a_0\leq\frac{C_t}{8\max\{1,F_t\}^R}.
+ \label{eq:xvii-amp-precision-budget}
+\end{equation}
+The accumulated additive error in each recurrence is at most
+$R\delta M_t^R\leq C_t/8$.  Hence $a_R\leq C_t/4$ and
+$b_R\geq7C_t/8$.  This requires inverse-polynomial precision, with
+$O(\log n)$ accuracy bits when $b_0\geq n^{-O(1)}$ and the local
+matrix dimensions are fixed.
+
+There is a structural caveat to that numerical statement.  Entrywise
+rounding arbitrary matrices need not preserve idempotence or exact
+commutation, which are hypotheses of the next amplification round.
+The reset must therefore supply an exact finite structural description
+of its projectors and layers, or a proven structure-preserving
+approximation.  For example, truth-table projectors in the $X$ and $Z$
+bases have exact rational matrix descriptions.  Accuracy of eigenvalues
+alone does not discharge this obligation.
+
+For a useful direct stability bound, if each factor of
+\eqref{eq:xvii-amp-clause} is replaced by a contraction within operator
+norm $\varepsilon$, telescoping the tensor product gives error at most
+$s\varepsilon$ for that clause.  Averaging clauses preserves this bound;
+it does not multiply it by their number.  A layer-weight perturbation
+of $\ell_1$ size $\varepsilon_w$ adds at most $\varepsilon_w$.
+This proves the energy tolerance used above for any construction that
+also keeps the required structural form.
+
+Similarly, polynomial size for each separate reset call is not enough.
+If $S_{j+1}\leq C S_j^q$ with fixed $q>1$, then $O(\log n)$ repetitions
+can be superpolynomial.  The exact resource requirement is a polynomial
+bound on the cumulative growth, for example
+\begin{equation}
+ \sum_{j<R}\log(S_{j+1}/S_j)=O(\log S_0),
+ \label{eq:xvii-amp-cumulative-size}
+\end{equation}
+which constant per-cycle multiplication satisfies.  Coefficient bit
+length is included in $S_j$, rather than being treated as free.
+
+\subsection{Degree-sensitive losses and batching}
+
+Suppose the only available loss estimate is a function $L(K,D)$ of the
+input term support and qubit incidence.  A single cycle would need
+\begin{equation}
+ L(sk_0,B_t\Delta_0)<A_t
+ \label{eq:xvii-amp-degree-condition}
+\end{equation}
+and must restore the degree bound $\Delta_0$ if that function is to be
+reused unchanged.  In contrast, a degree-independent map that directly
+preserves a constant number of balanced layers does not need bounded
+raw degree for the amplifier.
+
+One may batch a fixed number $r$ of amplification steps before resetting.
+If $L(K,D)\leq C_0K^\alpha D^\beta$, a sufficient strict-growth
+condition for some fixed batch length is
+\begin{equation}
+ \alpha\log s+\beta\log B_t<\log A_t.
+ \label{eq:xvii-amp-polynomial-loss-boundary}
+\end{equation}
+Indeed the certified gain of a batch is at least
+\begin{equation}
+ \frac{1}{C_0k_0^\alpha\Delta_0^\beta}
+ \left(\frac{A_t}{s^\alpha B_t^\beta}\right)^r,
+ \label{eq:xvii-amp-batch-gain}
+\end{equation}
+so a fixed $r$ absorbs its fixed prefactor.  The cap becomes
+$c_t/L(k_0s^r,\Delta_0B_t^r)$, still a positive constant for a fixed
+batch, and all resource multipliers remain constants.
+
+For $\beta=0$, the boundary is $\alpha<1/p_t$; sufficiently large fixed
+$t$ makes every $\alpha<1/2$ sufficient.  For $\beta>0$, the degree
+term grows as $\Theta(\beta t)$ whereas $\log A_t=O(\log t)$, so taking
+$t$ arbitrarily large no longer helps.  This does not exclude every
+positive degree exponent at every finite $t$; the displayed inequality
+is the correct test.  Ordinary linear or larger polynomial degree
+losses are far beyond this budget for the large-$t$ bound used here.
+
+If degree is not restored and the certified degree grows as
+$\Delta_j=K^j\Delta_0$ while the certified loss is proportional to
+$\Delta_j^\beta$, the logarithm of the resulting guaranteed product
+gain contains the negative term
+$-\tfrac12\beta R(R-1)\log K$.  Such a bound cannot certify amplification
+from every inverse-polynomial starting gap with fixed parameters.
+This is a failure of the available guarantee, not a lower bound against
+all possible reductions.
+
+\subsection{An actual localizer and its exact loss}
+
+There is a simple data-preserving locality reduction for one tensor
+clause, but it uses too much of the amplification budget.  For commuting
+projectors on separate copies, set
+\begin{equation}
+ P_s=I-\bigotimes_{j=1}^{s}(I-\Pi_j),
+ \qquad J_s=\frac1s\sum_{j=1}^{s}\Pi_j.
+ \label{eq:xvii-amp-factor-reset}
+\end{equation}
+The joint eigenbasis gives the sharp operator comparisons
+\begin{equation}
+ \frac1sP_s\leq J_s\leq P_s.
+ \label{eq:xvii-amp-factor-loss}
+\end{equation}
+A sector with exactly one rejecting factor witnesses sharpness of the
+lower coefficient.  Applying this replacement to every walk clause and
+using the uniform marginal at each walk position gives exactly
+\begin{equation}
+ \sum_\chi w_\chi\,\mathbb E_f J_f^\chi
+ =\frac1s\sum_{j=1}^{s}H_{\mathrm{reg}[j]}.
+ \label{eq:xvii-amp-factor-cancellation}
+\end{equation}
+Its ground energy equals $\lambda_{\min}(H)$.  Thus this fully explicit
+localizer removes the amplification rather than producing a new gap.
+The loss $s$ exceeds the certified gain $A_t$.
+
+\subsection{A scoped obstruction for unchanged-data localizers}
+
+The next bound applies to a natural stronger soundness contract.  It
+does not rule out general encodings or reductions that promise only
+ground-energy inequalities on a hard family.
+
+\begin{proposition}[Single-block replacement bound]
+\label{prop:xvii-amp-data-preserving}
+Let $P_s$ be as in \eqref{eq:xvii-amp-factor-reset}, with every $\Pi_j$
+having both a nonzero kernel and a nonzero range.  Let
+$C=\sum_a v_aC_a$ be a Hamiltonian on these $s$ data blocks and an
+arbitrary ancilla register, where $v_a\geq0$, $\sum_av_a=1$, and
+$0\leq C_a\leq I$.  Suppose each $C_a$ touches at most $q$ data blocks.
+Choose unit vectors $g_j\in\ker\Pi_j$, and suppose an ancilla state
+$\sigma$ gives completeness energy at most $\varepsilon$ on
+$|G\rangle=\bigotimes_j|g_j\rangle$:
+\begin{equation}
+ \operatorname{Tr}\bigl(C(|G\rangle\langle G|\otimes\sigma)\bigr)
+ \leq\varepsilon.
+ \label{eq:xvii-amp-good-extension}
+\end{equation}
+If the all-state soundness comparison is
+\begin{equation}
+ C\geq\beta(P_s\otimes I)-\zeta I,
+ \label{eq:xvii-amp-discard-decoder}
+\end{equation}
+then
+\begin{equation}
+ \beta\leq q/s+\varepsilon+\zeta.
+ \label{eq:xvii-amp-data-bound}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Choose unit vectors $b_j\in\operatorname{ran}\Pi_j$.  For each $j$,
+replace only $g_j$ by $b_j$ to form $|B_j\rangle$, retaining the same
+ancilla state $\sigma$.  These states have $P_s$ expectation one.
+If $C_a$ does not touch data block $j$, its expectation on $B_j\otimes
+\sigma$ is identical to its expectation on $G\otimes\sigma$.
+On any touched block its expectation is at most one.  Averaging uniformly
+over $j$ therefore gives
+\begin{equation}
+ \frac1s\sum_j\operatorname{Tr}
+ \bigl(C(|B_j\rangle\langle B_j|\otimes\sigma)\bigr)
+ \leq\varepsilon+q/s.
+ \label{eq:xvii-amp-single-block-average}
+\end{equation}
+At least one $j$ obeys that upper bound.  Applying
+\eqref{eq:xvii-amp-discard-decoder} to it proves the claim.
+\end{proof}
+
+For perfect completeness and no additive slack, fixed $q$ forces loss
+$L\geq s/q$.  Hence a universal per-clause localizer using the original
+data as its decoded witness and discarding only ancillas cannot meet
+the sub-square-root loss target at large $s$.  The proof allows weighted
+terms, entangled ancillas, and arbitrary numbers of local checks.
+Adding more such normalized checks cannot remove the single-block
+replacement witness.
+
+There is also an immediate bounded-depth version.  Suppose the honest
+encoding is implemented by a depth-$D$ circuit of two-qubit gates on the
+data and fixed ancillas, and each target check touches at most $q$
+qubits.  Its backward support intersects at most $q2^D$ input data
+blocks.  Applying the same proof after conjugating the checks gives
+\begin{equation}
+ \beta\leq q2^D/s+\varepsilon+\zeta
+ \label{eq:xvii-amp-depth-bound}
+\end{equation}
+whenever the proposed decoded soundness comparison holds on all these
+encoded input states.  A net BMVZ gain would require, up to the fixed
+constants and slack,
+$2^D\gtrsim\sqrt{s\log s}/q$.
+This only constrains encodings with that bounded spread; a global
+encoding, a different decoder, or a reduction exploiting the whole hard
+instance is outside the proposition.
+
+\subsection{The layered Sun--Vidick source and a degree-free check}
+
+Sun--Vidick provides the useful two-basis starting structure and describes
+both whole-layer amplification and the option of derandomized
+amplification \cite[Section 1.2.1, Theorem 5.4, Section 5]{xvii-sv}.
+These operations keep the chosen bases; they do not turn global checks
+into bounded-support Hamiltonian terms.
+
+For a transparent parameter check, consider a balanced two-layer source
+$H=(H_X+H_Z)/2$, where
+$H_W=m_W^{-1}\sum_i\Pi_i^W$.  Define its whole-layer accepting
+projectors and amplified Hamiltonian by
+\begin{equation}
+ Q_W=\prod_i(I-\Pi_i^W),\qquad
+ T_r=I-\frac12(Q_X^{\otimes r}+Q_Z^{\otimes r}).
+ \label{eq:xvii-amp-two-layer}
+\end{equation}
+The following elementary bound avoids any assumption identifying the
+number of layers with the degree of the original noncommutation graph.
+If the initial nonempty layers instead have weights $w_X,w_Z$, replacing
+them by equal weights gives the operator comparisons
+\begin{equation}
+ \frac{H}{2\max_Ww_W}\leq H_{\mathrm{bal}}
+ \leq\frac{H}{2\min_Ww_W}.
+ \label{eq:xvii-amp-two-layer-balance}
+\end{equation}
+For an initially uniform list, each nonempty layer has weight at least
+$1/m$, so the change preserves inverse-polynomial NO energy and
+negligible YES energy.  Repeating every $X$ term $m_Z$ times and every
+$Z$ term $m_X$ times gives an explicit uniform balanced list of
+$2m_Xm_Z$ terms.  This optional step is polynomial, but need not preserve
+an independent constant incidence-degree bound.
+
+\begin{proposition}[Two whole layers]
+\label{prop:xvii-amp-two-layer}
+If $\lambda_{\min}(H)\geq b$, then
+\begin{equation}
+ \lambda_{\min}(T_r)
+ \geq\frac12\left[1-(1-2\min\{b,1/2\})^r\right].
+ \label{eq:xvii-amp-two-layer-no}
+\end{equation}
+If $\lambda_{\min}(H)\leq a$, then
+\begin{equation}
+ \lambda_{\min}(T_r)\leq r\,\max\{m_X,m_Z\}\,a.
+ \label{eq:xvii-amp-two-layer-yes}
+\end{equation}
+There are $rn$ qubits and at most two explicitly described global
+projectors, each with support at most $rn$.  They are described as
+products of the original commuting factors and tensor products over
+copies, not as exponentially large dense matrices.
+\end{proposition}
+
+\begin{proof}
+Since $I-Q_W\geq H_W$, the Hamiltonian
+$\overline H=I-(Q_X+Q_Z)/2$ obeys $\overline H\geq H$.
+For two projections $Q,R$ with at least one nonzero,
+$\|Q+R\|=1+\|QR\|$.  If $QR=0$, their ranges are orthogonal and the
+identity is immediate.  Otherwise, choose a top
+singular pair in their two ranges: if $v\in\operatorname{ran}R$ and
+$Qv=\nu u$, then $Ru=\nu v$, and $u+v$ has eigenvalue $1+\nu$.
+The reverse inequality follows from the block operator
+$\left(\begin{smallmatrix}Q&QR\\RQ&R\end{smallmatrix}\right)$.
+Thus, unless both $Q_X$ and $Q_Z$ vanish, their product has norm at most
+$1-2b$, and necessarily $b\leq1/2$.  Tensoring raises this norm to its
+$r$th power, proving \eqref{eq:xvii-amp-two-layer-no}.  If both vanish,
+$T_r=I$, so the displayed lower bound still holds.
+
+For a source state $\psi$ of energy at most $a$, write
+$q_W=\langle\psi|Q_W|\psi\rangle$.  The tensor-product state has energy
+$\tfrac12\sum_W(1-q_W^r)\leq\tfrac r2\sum_W(1-q_W)$.
+Within a commuting layer, $I-Q_W\leq\sum_i\Pi_i^W=m_WH_W$.
+This proves \eqref{eq:xvii-amp-two-layer-yes}.
+\end{proof}
+
+Consequently $r=O(1/b)$ suffices for constant NO energy and preserves
+negligible YES energy at polynomial cost, but the terms are global.
+The low listed degree of this two-term Hamiltonian does not repair its
+large locality.  For the derandomized alternative, the accurate resource
+budget is instead the recurrence already derived above.
+
+\paragraph{Status.}
+The new results here are the explicit certified iteration budget, its
+degree and precision conditions, and the scoped single-block obstruction
+for unchanged-data localizers.  The factor-test localizer is fully
+specified and provably fails to retain amplification.  No map satisfying
+Theorem~\ref{thm:xvii-amp-reset-criterion} on the required hard family has
+been constructed, and no general impossibility theorem for such a map
+has been proved.

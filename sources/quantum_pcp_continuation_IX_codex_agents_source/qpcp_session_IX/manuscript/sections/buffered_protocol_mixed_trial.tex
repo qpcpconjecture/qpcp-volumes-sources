@@ -1,0 +1,372 @@
+\section{A mixed-state trial for a fully specified corrected readout compiler}
+\label{sec:ix-buffered-protocol-mixed-trial}
+
+This section instantiates the encoded-share mechanism on the actual
+final collection-and-decode readout structure used in the commuting
+protocol of \cite{BNZ}. The physical compiler is specified completely:
+it uses a three-crossing buffer on each transmitted qubit, the
+resource-compatible inverse-filter allocation, and no friendly
+postselection. It is therefore a corrected variant, not an identification
+with the literal endpoint-box Hamiltonian tested above.
+
+The improvement over an existential local accepting direction is that
+the trial below is an explicitly defined product of local mixed states.
+It needs no selection of a rare environment branch and no estimate of
+a smallest positive Gram eigenvalue.
+
+\subsection{Protocol instance and the readout completion}
+
+Fix the commuting input
+\begin{equation}
+ H_{\mathrm{in},n}
+   =\frac1{2n}\sum_{j=1}^n
+       \left(\ket0\!\bra0_j+\ket1\!\bra1_j\right)=\frac12I.
+ \label{eq:ix-explicit-no-input}
+\end{equation}
+Its terms are a fixed pair of one-qubit projectors, each intersecting
+only its partner. Apply the commuting sequential-measurement protocol,
+including Protocols 10 and 12 and the communication unweighting of
+\cite{BNZ}. The fixed input has normalized energy $1/2$ for every state;
+padding by a constant factor only changes this by a constant factor.
+
+We make the following implementation choices explicit. Each
+communication after unweighting is encoded in a stabilizer code and
+sent over distinct physical parallel edges, one correctable share of
+that code on each edge. A physical edge may carry many such shares at
+different times, but it carries no logical subsystem of any one code
+block. Codes and parallel-bundle lengths may be padded by a fixed
+constant so that each used communication code has distance at least two.
+This is a specified choice within the linear-distance unweighting
+framework, not a claim about every unrecorded small-block convention.
+We take sufficiently large instances that the outer MPC code used for
+readout also has distance at least two, so the single share held by
+one player is a correctable erasure. This concerns the outer
+$\mathcal Q$ code of Assumption 4.2, independently of the inner
+communication codes introduced by unweighting. Each block of
+Protocol 10 is distributed with one qubit per player. After the
+logical CNOTs and error-suppression steps finish, and before Step 3
+collects $B_v$ at $v$, player $v$ therefore holds exactly one qubit
+of that block. A fault-free prefix on valid inputs leaves it in the
+outer code space. The growing-block regime of Assumption 4.2 supplies
+the required distance for sufficiently large instances \cite{BNZ}.
+Every work register and measurement record is retained in a purified
+unitary implementation.
+
+The readout feature needed is precise: a readout bit destined for a
+player $v$ is first encoded in a code block distributed among the
+players; just before its final collection, $v$ holds a correctable
+share, and its final operation receives the other shares and decodes.
+The block is not used again except for that readout. The physical output
+predicate at $v$ accepts the all-zero string. These are the interfaces
+of the final step of Protocol 10 and the OR predicates in Definition
+6.15 of the primary construction.
+
+For each vertex $v$ separately, define a causal external strategy
+$\mathcal C_v$ controlling all other players. Run an honest global
+prefix on a fixed valid encoded input, for example the encoding of
+$\ket{0^n}$. Immediately before each final readout collection at $v$,
+replace that block's logical readout by $0$ using only the shares
+outside $v$. Continue the other operations according to schedule, and
+encode every message sent to $v$ with the prescribed communication
+code. Retain the old logical values in the external environment.
+
+This replacement is a deterministic quantum channel, not
+postselection. To verify it, write the encoding as
+\[
+ E\ket a=\sum_j\sqrt{\lambda_j}\ket j_R\ket{\phi_{j,a}}_C,
+ \qquad
+ \langle\phi_{j,a}|\phi_{k,b}\rangle=\delta_{jk}\delta_{ab},
+\]
+where $R$ is $v$'s correctable share. An isometry on $C$ extracts
+$\ket j\ket a$; swap the logical factor with a fresh zero register,
+retain the old factor, and undo the isometry. The joint reduced state
+on $R$ and every untouched register is preserved, while the old
+logical state and its correlations are transferred to retained
+external memory. The newly reset logical subsystem itself does not
+retain those correlations. The same construction works on a block
+entangled with data or previous records. Replacements for the distinct
+finished readout blocks can be composed in their scheduled order.
+Indeed, after discarding the old logical register retained by the
+environment, the reduced state of every other active block and every
+earlier local record is unchanged. The remaining active blocks
+therefore keep their valid encoded supports, and induction over the
+readout schedule justifies the next replacement. Internal verification
+records remain in the local state, but are not extra inputs to the
+final OR predicate of Definition 6.15.
+
+Let $\tau_v$ be the reduced state of every retained local output at
+$v$ in this closed execution. Then
+\[
+ \operatorname{Tr}\tau_v=1,\qquad B_v\tau_v=0.
+\]
+The strategies $\mathcal C_v$ are different hypothetical environments.
+They are not asserted to form one globally compatible execution, nor
+to lie below the protocol's corruption threshold. Their local outputs
+will instead define a single Hamiltonian variational state.
+
+\subsection{Positive preimages with a controlled total trace}
+
+Let $T_v$ be the complete local ideal Choi map before adding the
+transmission buffers. It includes all normalized local Choi states and
+all normalized gate-input and outgoing-attachment Bell bras. Let
+$b_v=s_v+q_v$ be their number, where $q_v$ counts outgoing boundary
+qubits. Its domain also includes free initial registers and incoming
+boundary ports.
+
+We fix the transpose convention explicitly. In computational bases,
+if the open circuit isometry has entries $U_{o,w;i}$, then the local
+tensor has entries $(L_v)_{w;i,o}=U_{o,w;i}$. Incoming indices $i$
+are physical input ports, whereas outgoing indices $o$ are dual
+virtual arguments. Thus a physical outgoing code projector $\Pi$
+implies $T_v=T_v\Pi^{\mathsf T}$. If a directed outgoing physical
+share has marginal $\mu_{u\to v}$, its virtual marginal is
+$\sigma_{u\to v}=\mu_{u\to v}^{\mathsf T}$, and the matching
+incoming projector is
+\[
+ S_{v\leftarrow u}=\operatorname{supp}(\mu_{u\to v})
+     =\operatorname{supp}(\sigma_{u\to v}^{\mathsf T}).
+\]
+Let $S_v$ be the product of these projectors on all incoming ports,
+with identity on outgoing ports and free initial registers, and
+write $\widehat T_v=T_vS_v$. The strategy
+$\mathcal C_v$ sends valid encoded messages, so its incoming boundary
+vectors already have this support.
+
+\begin{lemma}[A causal mixed preimage]
+\label{lem:ix-causal-mixed-preimage}
+There is an explicitly defined positive operator $X_v$ with
+\begin{equation}
+ S_vX_vS_v=X_v,\qquad
+ \widehat T_vX_v\widehat T_v^\dagger=\tau_v,\qquad
+ \operatorname{Tr}X_v=4^{b_v}.
+ \label{eq:ix-causal-mixed-preimage}
+\end{equation}
+One may compress $X_v$ to the support of $\widehat T_v^\dagger
+\widehat T_v$ without changing its image and without increasing its
+trace.
+\end{lemma}
+\begin{proof}
+Purify $\mathcal C_v$. Regarding all formal outgoing messages of $v$
+as inputs, it is an isometry $C$ from their $2^{q_v}$-dimensional
+space to all incoming messages, any initially supplied free registers
+at $v$, and a final environment. It is obtained by storing formal
+inputs until their scheduled use. Thus
+$\|C\|_{\mathrm F}^2=2^{q_v}$.
+For an environment basis $e$, let $\chi_e$ be its boundary coefficient
+vector, with no complex conjugation in the ordinary circuit
+contraction. If $L_v$ is the local unnormalized circuit tensor, the
+closed local components are $\phi_e=L_v\chi_e$ and
+\[
+ \sum_e\ket{\phi_e}\!\bra{\phi_e}=\tau_v,
+ \qquad\sum_e\|\chi_e\|^2=2^{q_v},
+ \qquad S_v\chi_e=\chi_e.
+\]
+The Choi normalization is $T_v=c_vL_v$ with
+$c_v=2^{-(s_v+b_v)/2}$. Set
+\[
+ X_v=c_v^{-2}\sum_e\ket{\chi_e}\!\bra{\chi_e}.
+\]
+Then its image is $\tau_v$, while
+$\operatorname{Tr}X_v=2^{s_v+b_v+q_v}=4^{b_v}$.
+Compression onto the map's support preserves the image. The support
+lies inside $S_v$, so the incoming support condition survives.
+\end{proof}
+
+This argument uses the complete causal strategy rather than its most
+favorable measurement branch. Every $\tau_v$ is the output of a
+specified circuit with an environment discarded at the end. No
+postselection or singular-value search is required. Efficient
+preparation is inherited whenever the chosen protocol and erasure
+replacement isometries are efficiently implementable; the energy
+bound itself does not require that efficiency assumption.
+
+\subsection{One encoded-share check can realize the product of local states}
+
+For a physical edge $e=uv$, let $d_e=2^{R_e}$ be the dimension of all
+outgoing shares sent in both directions over that edge before
+buffering. A missing direction has dimension one. Let the corresponding
+fixed virtual outgoing marginals be normalized stabilizer projectors
+$\sigma_{u\to v}=P_{u\to v}/r_{u\to v}$ and
+$\sigma_{v\to u}=P_{v\to u}/r_{v\to u}$. Their support ranks may be
+one. Correctability is imposed on the whole share set from each code
+block that this one edge sees.
+
+Let $\iota_e$ insert normalized EPR states between the matched virtual
+ports, and let
+$\widehat T_e=(\widehat T_u\otimes\widehat T_v)\iota_e$.
+The incoming support factors on the matched ports are redundant after
+transfer across the EPR states, since they become outgoing code-support
+factors. Compression of the EPR projector by the outgoing code spaces
+then gives the exact identity
+\begin{equation}
+ \widehat T_e\widehat T_e^\dagger
+   =\frac{1}{d_e r_{u\to v}r_{v\to u}}
+      \left(\widehat T_u\widehat T_u^\dagger
+                          \otimes\widehat T_v\widehat T_v^\dagger\right).
+ \label{eq:ix-mixed-edge-gram}
+\end{equation}
+Indeed, compression on one correctable outgoing share replaces a
+normalized EPR projector by $\sigma^{\mathsf T}/d$ on its matched
+incoming port; on that port's support this is $1/(dr)$ times identity.
+The two directions multiply. Since
+$r_{u\to v}r_{v\to u}\le d_e$, the inverse scalar is at most $d_e^2$.
+
+Consequently $\tau_u\otimes\tau_v$ has a positive preimage $X_e$ under
+$\widehat T_e$ satisfying
+\begin{equation}
+ \operatorname{Tr}X_e\le d_e^2
+                         \operatorname{Tr}X_u\operatorname{Tr}X_v.
+ \label{eq:ix-mixed-edge-preimage}
+\end{equation}
+For example, take the minimum-trace preimage using the Moore--Penrose
+inverse. Equation~\eqref{eq:ix-mixed-edge-gram} evaluates its trace as
+the inverse scalar times the product of
+$\operatorname{Tr}[\tau_v(\widehat T_v\widehat T_v^\dagger)^+]$.
+Each factor is at most $\operatorname{Tr}X_v$ by
+\eqref{eq:ix-causal-mixed-preimage}. This establishes an actual
+preimage, not just a marginal consistency condition.
+
+\subsection{The corrected physical compilation}
+
+Replace each physical transmission by three crossings of the same
+edge: forward, back, and forward. For one transmitted qubit insert
+three normalized EPR resources
+$\Phi_{de}\Phi_{fg}\Phi_{hi}$, with local endpoint Bell boxes at the
+sender and receiver, and interior Bell boxes $ef,gh$.
+Assign the endpoint boxes and all local gate-input boxes to their
+vertices. Assign the interior boxes to the edge. The edge group touches
+only transmission resources. The normalized contraction is
+\[
+ (\bra\Phi_{ef}\bra\Phi_{gh})
+       (\ket\Phi_{de}\ket\Phi_{fg}\ket\Phi_{hi})
+                       =\frac14\ket\Phi_{di}.
+\]
+Thus a checked edge carrying $R_e$ qubits acquires scalar $4^{-R_e}$
+in its ideal map, and its positive preimage trace bound acquires
+factor $16^{R_e}$. Together with
+\eqref{eq:ix-mixed-edge-preimage}, the bound is
+\begin{equation}
+ \operatorname{Tr}X_e^{\mathrm{buffer}}
+           \le2^{6R_e+2b_u+2b_v}.
+ \label{eq:ix-buffered-mixed-preimage}
+\end{equation}
+No extra local preparation resource is omitted: a direct relay has no
+unitary gate, and every inserted EPR transmission resource is checked
+by the edge term. Every interior Bell flag lies within one player.
+
+Let $R_v$ fix all local initializations and unitary Choi resources.
+Let $R_e$ additionally fix both endpoint local resources and all three
+transmission resources for every qubit carried on $e$. Partition all
+Bell boxes as just specified and set
+\[
+ Q=\prod_gQ_g,\qquad
+ Q_g=P_g+t_g(I-P_g),\quad 0<t_g\le1,\qquad t_*:=\max_gt_g.
+\]
+Use orthogonal parent projectors with kernels
+\[
+ \ker h_v=Q\operatorname{ran}R_v=Q_v\operatorname{ran}R_v,
+ \qquad
+ \ker h_e=Q\operatorname{ran}R_e=Q_uQ_vQ_e\operatorname{ran}R_e.
+\]
+The equalities hold because every omitted filter preserves the resource
+space in question. Vertex terms are one-player and edge terms are
+two-player. This specifies the inverse-filter correction completely.
+There is no friendly readout filter in this commuting construction.
+
+\begin{theorem}[Explicit low-energy mixed trial for the corrected protocol]
+\label{thm:ix-buffered-protocol-low-energy}
+Let $B=\max_v b_v$, $R=\max_eR_e$, and let $H$ be any nonnegative
+coefficient-mass normalized sum of the specified vertex, edge, and
+output projectors. Define
+\begin{equation}
+ \rho_0=\ket{\Phi_{\mathrm{all\ Bell\ boxes}}}
+          \!\bra{\Phi_{\mathrm{all\ Bell\ boxes}}}
+                      \otimes\bigotimes_v\tau_v.
+ \label{eq:ix-explicit-mixed-trial}
+\end{equation}
+Then $\rho_0$ is a product state across physical players,
+$\operatorname{Tr}(B_v\rho_0)=0$ for every output check, and
+\begin{equation}
+ \boxed{\operatorname{Tr}(H\rho_0)\le t_*^2\,2^{6R+4B}.}
+ \label{eq:ix-buffered-protocol-energy}
+\end{equation}
+In particular this applies to the complete corrected compilation of
+\eqref{eq:ix-explicit-no-input}, whose input normalized energy is $1/2$.
+\end{theorem}
+\begin{proof}
+Let $P=\prod_gP_g$. For any resource projector $R_j$ and positive
+operator $Y$ supported on its range such that $PYP=\rho_0$, the parent
+projector $h_j$ annihilates $Q\operatorname{ran}R_j$. Decomposing $Y$
+into rank-one positive summands therefore gives
+\[
+ \operatorname{Tr}(h_jPYP)
+  \le\operatorname{Tr}((Q-P)Y(Q-P))
+  \le t_*^2\operatorname{Tr}((I-P)Y)
+  =t_*^2(\operatorname{Tr}Y-1).
+\]
+Here $\|Q-P\|\le t_*$ and $(Q-P)P=0$, because on every joint Bell
+sector other than the all-good sector at least one factor contributes
+$t_g\le t_*$ and all other factors have norm at most one.
+
+For a vertex, Lemma~\ref{lem:ix-causal-mixed-preimage} supplies such a
+positive preimage with trace at most $4^{b_v}$. Unchecked outside
+registers are placed directly in their prescribed Bell flags and
+local states, with trace one. For an edge, the actual positive
+preimage from \eqref{eq:ix-buffered-mixed-preimage} has trace at most
+$2^{6R_e+2b_u+2b_v}$. Both are bounded by $2^{6R+4B}$.
+Every output cost is zero by construction. Averaging the parent
+bounds with the normalized nonnegative coefficients proves
+\eqref{eq:ix-buffered-protocol-energy}. All Bell boxes have both
+qubits at the same physical player, and the $\tau_v$ are chosen
+independently, proving the product assertion.
+\end{proof}
+
+\subsection{Parameter choice and exact scope}
+
+The literal final sum in Step 6 of the primary reduction has total
+coefficient mass two: its parent average has mass one and its output
+average has mass one. The theorem applies directly to that sum divided
+by two. For the undivided sum, multiply the displayed energy bound by
+two. More generally, a coefficient mass $W$ multiplies the bound by
+$W$; choosing a different convex sampling distribution cannot evade
+the estimate because every individual checked term obeys it.
+
+For a nonempty group containing $b_g$ Bell boxes, use the normalized
+parameterization $t_g=\delta_g/\sqrt{4^{b_g}-1}$, so
+$t_*\le\delta_*/\sqrt3$. Any target energy $2^{-K}$ is therefore
+obtained, for example, by ensuring
+\[
+ \delta_*\le2^{-3R-2B-K/2}.
+\]
+This choice is made after the finite local circuits and code blocks
+are fixed. It does not claim low energy at fixed positive injectivity.
+
+A relative edge/vertex hierarchy can also be respected. If
+$n_V=|V|$, $n_E=|E|>0$, take
+\[
+ \delta_e=2^{-Ln_V},\qquad\delta_v=2^{-Ln_E}.
+\]
+Their logarithmic ratio is exactly $n_E/n_V$. For every $a\ge1$,
+\[
+ \delta_e^{(n_E/n_V)a}\le\delta_v
+                         \le\delta_e^{(n_E/n_V)/a}.
+\]
+Choosing an integer $L$ sufficiently large enforces the energy bound
+and any further stated upper bounds on the two injectivities.
+If $B,R,K$ and those exponent requirements are polynomially bounded
+in the protocol description size, these dyadic parameters have
+polynomial-length exact descriptions. The assertion does not rely on
+interpreting an unspecified asymptotic exponent as a particular number.
+
+The protocol readout, code support, full causal local maps, and final
+OR predicate have now been accounted for on a concrete commuting NO
+input. The remaining distinction from the primary Hamiltonian is
+explicit: the three-crossing resource convention and its compatible
+inverse-filter allocation are the corrected compiler defined here.
+The theorem rules out an ordinary-energy amplification guarantee for
+this specific correction at the stated sufficiently small parameters.
+It does not refute the published combinatorial result, identify the
+unwritten intended allocation, or rule out a different compiler or
+energy-repair mechanism. QPCP remains unresolved.
+
+% Authored by Agents operated from Codex.

@@ -1,0 +1,181 @@
+\section{The compact three-product comparison}\label{sec:three}
+\record{Historical C253, C277 and C280. New replacement results C293 and C309--C310 use the original motions, registers and program interfaces. Their frozen sources are in \texttt{research/triple/} under \texttt{T}, \texttt{affine} and \texttt{affine\_triple}.}
+
+The compact construction has a fixed separation in energy density using three charged products. Each product consists of disjoint bounded-width factors, but its rejection reads the parity of the whole product. The goal of replacing these charges by bounded-locality terms therefore remains substantive.
+
+\subsection{Three actual motions and all signs}
+
+Take two families of projections $f_i,g_i$, $1\le i\le M$, on the same $n'$ qubits. Within each family their supports are disjoint and of width at most $k$. There is no cross-family commutation assumption. Put
+\[
+ F=I-\prod_i(I-f_i),\qquad G=I-\prod_i(I-g_i),\qquad K=(F+G)/2 .
+\]
+At position $i$ add five pointer bits $X_i=(x_i,w_i)$ and $Y_i=(y_i,z_i,v_i)$. Add $x_0$ and one qubit $q$ with unrestricted state. Let $t_i,u_i$ indicate that $X_i,Y_i$, respectively, are nonzero, and let $J$ be the event that $x_0\ne0$ or $X_1\ne0$. It is used as a control. The three involutions are given by simultaneous binary additions within each row.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Letter & Pointer additions & Data writer & Action on $q$\\
+\midrule
+$A$ & $x_{i-1}\gets x_{i-1}\oplus u_i$, $i\ge1$ & $w_i\gets w_i\oplus f_i$ & none\\
+$C$ & $z_{i-1}\gets z_{i-1}\oplus t_i$, $i\ge2$ & none & $X$ if $J$\\
+$W$ & $y_{i-1}\gets y_{i-1}\oplus t_i$, $i\ge2$ & $v_i\gets v_i\oplus g_i$ & $Z$ if $J$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each writer is the controlled flip in the spectral frame of its projection. The rows have $2M,M,2M$ disjoint factors, respectively, and maximum width $\max(4,k+1)$. The definition also covers $M=1$. For $s_A,s_C,s_W\in\{-1,1\}$ the literal list is
+\begin{equation}
+ D_U=(I-s_U U)/2,\qquad H=(D_A+D_C+D_W)/3 .
+ \label{eq:three-list}
+\end{equation}
+Its mass is one and its qubit count is $n'+5M+2$. Each $D_U$ is one projection of generally growing support.
+
+\begin{theorem}[C253]\label{thm:three}
+Let $\Pi$ indicate a nonzero pointer, including $x_0$ and ignoring $q$. On the complete space, for every choice of signs,
+\[
+                  \Pi\preceq1248H,\qquad K\preceq3756H .
+\]
+With positive signs the empty-pointer compression of $H$ equals $(F+G)/6$, tensored with identity on $q$.
+\end{theorem}
+
+\method{The head and the first occupied position.}
+Outside the actions on $q$, the letters $C,W$ commute and preserve $J$. Their controlled Paulis give $CWCW=I-2J$. Writing $a,c,w,j$ for a state's expectations of $D_A,D_C,D_W,J$, a telescoping estimate on the four signed letters gives
+$2\sqrt j\le4(\sqrt c+\sqrt w)$, hence $j\le8(c+w)$. This holds with arbitrary entanglement to $q$ or to a reference.
+
+Classify a nonempty pointer by its earliest nonzero species, with $x_0$ an $X$ at position zero and $Y$ winning ties. Let $P_X,P_Y$ be the corresponding events. Applying $A$ to a $Y$ winner writes an earlier $x$, so $AP_YA^*\preceq P_X$. On $P_X(I-J)$ the first $X$ is at $i\ge2$. Both $C,W$ leave its word unchanged and create a preceding $Y$, in the distinguishable states $(y_{i-1},z_{i-1})=(0,1),(1,0)$. The writer of $W$ only changes $v$. Thus
+\[
+   CP_X(I-J)C^*+WP_X(I-J)W^*\preceq P_Y .
+\]
+For $p_X,p_Y$ the two probabilities, transported norms and
+$(r+t)^2\le9r^2/8+9t^2$ imply
+\[
+ p_Y\le9p_X/8+36a,\qquad
+ 2(p_X-j)\le9p_Y/8+36(c+w).
+\]
+Multiply the first inequality by $5/4$ and add to the second. Using the head bound gives
+$19p_X/32+p_Y/8\le45a+52(c+w)$, which proves the first assertion. On empty pointers the complete failing $f$ syndrome is written by $A$, and the complete failing $g$ syndrome by $W$. Hence
+$\langle F\rangle\le3\langle\Pi\rangle+8a$ and
+$\langle G\rangle\le3\langle\Pi\rangle+8w$, proving the second assertion. No assignment to the unrestricted qubit was used.
+
+\subsection{The genuine source, the static program and the limiting NO cost}
+
+For the uncoded source use the doubled C117 schedule
+$R=2R_0=8k^2/\beta$, $n'=Rn$, $M=Rm$, $k=3888$.
+Here $\lambda_s=2^{-88}/(133\cdot7129)$, $\beta=\lambda_s/[512(P+1)^2]$ and $\delta_s=3076u_{\mathrm{src}}^{-32}/(P+1)$, with $u_{\mathrm{src}}$ the guarded synthesis scale of Section~\ref{sec:source}. The inherited guards give $K\succeq15I/32$ on NO and a positive-sign honest trial of cost at most $2^{-100}$. The resulting raw NO bound is $15/(32\cdot3756)>2^{-13}$. All gate tables are real dyadic and the lists are uniformly generated in polynomial time in the original circuit description, including the initialized work, routing, padding, amplification and repetition.
+
+C277 permits the two color families from C244's static paths in place of the uncoded families. Its raw-input version adds the XOR computation and raw root comparisons to those families. A change of one raw coefficient changes one factor of $A$ by a commuting target flip. Its external-input version leaves $A,C,W$ independent of the program and adds the $D$ unary root disagreements
+\[
+             U_z=\frac1D\sum_{j=1}^D
+                      |1-e_j(z)\rangle\langle1-e_j(z)|_j .
+\]
+Each static read uses an assigned edge on an alternating path, with a blank edge when needed, and every mismatch is charged. Let $n_1,m_1$ count the resulting sites and predicates per color after zero padding. The triple uses $n_1+5m_1+2$ qubits and factor width at most $\max(7,k+3)=3891$. It has three occurrences without fields and $3+D$ with them. The mass with fields is two.
+
+The static proof is a direct sum over all computational assignments. An inconsistent path or wrong raw check makes at least one whole color fail. Consistent assignments close enough to the external encoded word decode to a NO program, while far assignments pay the root charge. Quantitatively,
+\[
+                 K+10U_z\succeq15I/32
+\]
+on the full NO space. As $H\succeq K/3756$, the compact raw bounds remain YES at most $2^{-100}$ and NO at least $2^{-13}$ with the actual $U_z$ of mass one. Both endpoints must be divided by two in the external-field density. Static labels, zero rows and balance checks are all retained.
+
+C280 determines the asymptotic raw NO value more precisely. Let $v$ be the root of $v^3-36v+64=0$ in $(4,5)$ and set
+\[
+ u=\sqrt v,\quad t=\frac{v-2}{\sqrt{2v+4}},\quad
+ r=u+t,\quad b=\frac{3-r}{6},\quad
+ \alpha_0=1-t,\quad\beta_0=1-\frac1{u-1},\quad
+ \gamma=r-\frac1t-\sqrt2 .
+\]
+For $O=I-\Pi$, every sign choice satisfies
+\begin{equation}
+ 6H\succeq(3-r)(I-O)+O(\alpha_0F+\beta_0G)+\gamma J,
+ \qquad\gamma>1/8 .\label{eq:three-sharp}
+\end{equation}
+The proof uses unequal weights on the exchange of $P_Y+OF$ with a subspace of $P_X$, and a four-vertex square on the $C,W$ translates of $P_X(I-J)$. On $J$ those letters anticommute. The head can meet $P_Y$, so an inclusion $J\preceq P_X$ is unnecessary and would be false. Combining \eqref{eq:three-sharp} with the static estimate gives, for every NO input and all signs,
+\[
+                 H+U_z\succeq bI+O/128+J/48 .
+\]
+The positive-sign compact NO minimum tends to $b$ as $P\to\infty$, using the unlifted finite-word trials of C278 for the reverse bound. Near-minimizers at cost $b+o(1)$ have both $O$ and $J$ probability tending to zero. Without external fields the density limit is $b$, and with fields it is $b/2$. These formulas concern the unchanged three global charges.
+
+\method{One sufficient replacement target.}
+For the uncoded mass-one list, replacing only $D_W/3$ in the environment $D_A/3+D_C/3$ by positive local terms of the same total price, within $2^{-17}$ in the whole minimum on each promise, would leave two computational permutation motions. If the description also meets C129's hypotheses, further localization and rational conversion can each spend $2^{-17}$ per promise. The total subtraction across both promises is $6\cdot2^{-17}<2^{-13}-2^{-100}$. This remains a conditional construction task.
+
+\subsection{What the tested replacements actually do}
+
+C277 already shows failure when one entire rejection is replaced by the uniform mean of its individual factor rejections at the same outer price $1/3$. Keep the other two products and any fields. The original honest YES ceiling survives, but every input has raw cost at most
+\[
+ \begin{array}{c|c}
+ \text{split letter}&\text{all-input upper bound}\\ \hline
+ A&R\Delta/(12m_1)\\
+ W&R\widehat\Delta/(12m_1)\\
+ C&O(P^{-2/3})
+ \end{array}
+ \qquad
+ \Delta=\frac3{P(P+1)},\quad
+ \widehat\Delta=\frac3{(P+1)^2+2}.
+\]
+The first two rows are $O(P^{-3})$. The last improves to $O(P^{-1})$ with the stated common ordering of ordinary copies. These are bounds for those literal substitutions before removing the other global charges.
+
+\method{C293. Replacement with limited exposure to the roots.}
+Use the external-field variant. Form a graph with one vertex per ordinary or static qubit and one per pointer bank, putting $q,x_0$ at bank one. Join adjacent banks in a cycle and make each writer support together with its bank a clique. For $g=3891$ and $B=2g+10$, a radius-$j$ ball has at most $B^j$ vertices. Replace only $C$ by a probability mixture $L_i$ supported on at most $k_0$ graph vertices, plus arbitrary extra registers. Its tables, prices and the two surviving products are common across programs of the same shape. The raw list is
+\[
+ K_z=(2I-A-W)/6+\frac13\sum_i p_i L_i+U_z ,
+\]
+still of mass two. Let $a_d$ be the total insertion probability within distance $d$ of a root. If
+\[
+ d\ge2,\qquad \eta=2d g^d\sqrt{20/P^3}\le1/2,\qquad
+ h=m_1-d-1-D B^{2d}>0,
+\]
+then the full optimized minima for any two programs obey
+\begin{equation}
+ |E_0(K_z)-E_0(K_{z'})|
+   \le\frac{\pi^2}{(d+1)^2}+8d\eta+
+              \frac{a_d+k_0B^{3d}/h}{3}.\label{eq:three-root}
+\end{equation}
+Divide by two for densities. A common sine superposition of moving markers gives this estimate on every input state. A local reset uses the reduced actual ramp, with individual writer failure at most $20/P^3$, and a single polar correction makes all marker branches simultaneously isometric. The trial's reference is discarded. It contributes no uncharged term to the list.
+
+If the replacement rule cannot see a common cyclic shift of both writer assignments relative to the banks, a bank-supported rule with fixed supports and prices has one ordering with $a_d\le k_0D B^d/m_1$. If it also cannot see a cyclic relabeling of ordinary sites and their fields, the bound becomes $k_0D B^d/\min(n_1,m_1)$ for general supports. These requirements describe rules intended to work for all such legal layouts. For $d=\lfloor\log_B(P)/10\rfloor$, the retained compiler gives $D\le P$ and $n_1,m_1\ge RP$ with $R\ge P^2$, so the displayed differences vanish.
+
+For a wholly physical unit-mass replacement, together with the unchanged unit mass of fields, suppose each term is confined to radius $r_0$ around at most $k_0$ fixed base vertices plus at most $b_0$ extras. A root-flip comparison alone bounds the raw minimum difference by $k_0D B^{r_0}/m_1$ in the bank case or by $k_0D B^{r_0}/\min(n_1,m_1)$ when all labels are hidden. Its physical arity is at most
+\[
+                         7k_0B^{r_0}+b_0 .
+\]
+The factor seven counts the largest bank. This is the frozen correction to C293. The vanishing-difference conclusion requires the exposed price $a_d$ to tend to zero. A rule placing substantial price near the program roots need not satisfy that hypothesis.
+
+\method{An explicit physical square.}
+Let $t_0=5m_1+1$ count pointer bits except $q$, and $B_{L,i}=L^*|1\rangle\langle1|_iL$ for $L\in\{I,A,C,W\}$. Add an unrestricted qubit. For $L\in\{I,A\}$, $K'\in\{C,W\}$ and every ordered $i,j$, print
+\[
+       (B_{L,i}\otimes X+B_{K',j}\otimes Z)^2/4
+                  \quad\text{at price }1/(4t_0^2),
+\]
+plus the original fields. Positivity follows by squaring a Hermitian contraction after division by two. The list has mass two, $4t_0^2+D$ occurrences and $n_1+5m_1+3$ qubits, with arity at most $2g+1$. The honest raw YES cost is at most $R\delta_s/(4t_0)$. Every input has a trial at $R\Delta/(4t_0)$, and a trial with both $O,J$ exactly zero at $(5+R\Delta)/(4t_0)$. Thus the full minima tend to zero at every writer order. The empty and one-marker trials suffice for this actual list.
+
+\ifdim\pagetotal>.55\textheight\clearpage\fi
+\subsection{C310. Three biased addresses beside the real writers}
+
+A second explicit physical test uses three independently transported local signs. Take the unencoded C253 for the matched parity program with $s$ raw binary coefficients, one final $X$ and acceptance exactly on even words. Keep the public compiler through C117, including every identity slot and sweep. Each writer gate reads at most one raw coefficient. There are no external fields.
+
+Let $Q=2^m$ be the least binary field size at least $2s$, and $V=\F_Q^2$. Define
+\[
+ \chi_{(a_0,b_0)}(z)=(-1)^{\langle b_0,\sum_{j=0}^{s-1}z_j a_0^j\rangle}.
+\]
+Partition the $M$ banks into blocks of $Q^2$, wrapping a final short block to the first banks, and let $u$ identify one block with $V$. Choose $\lambda\in\F_Q\setminus\{0,1\}$ and fixed nonzero binary linear functionals $\ell,\nu$. For $x\in V$ and $i=(a_0,b_0)\in V$ use
+\[
+ \rho(x,i)=1+\tfrac12(-1)^{\ell(x)+\nu(a_0b_0)},\qquad
+ j=u(x),\quad k=u(x+i),\quad t=u(x+\lambda i).
+\]
+The density lies in $[1/2,3/2]$ and each conditional mean in $x$ is one. With $q_*$ the original head qubit, form
+\[
+ D_j=A_z^*Z_{w_j}A_z,\qquad B_k=C^*Z_{z_k}C,\qquad
+ F_t=W_z^*Z_{v_t}W_z .
+\]
+Charge $[I-\chi_i(z)\Rea(X_{q_*}D_jB_kF_t)]/2$ at
+$\rho(x,i)/(3\lceil M/Q^2\rceil Q^4)$ and retain the global $A_z,W_z$ rejections at $1/3$ each. Products inside the Hermitian part need not commute. They are unitary, which ensures that each displayed effect is a positive contraction. The mass is one, the count is $2+\lceil M/Q^2\rceil Q^4$, and each probe has arity at most $2\cdot3889+4$. Each of the three address distributions changes with $i$.
+
+C309 controls the centered dependence on $\chi_i(z)$ even with these biased joint addresses. For $r_0$ affine patches of width at most $B_1$, $c$ common qubits, at most $h_0$ raw positions per term fixed independently of $z$ and density at most $H_0$, set $N_0=2^{r_0}$ and $K_0=r_0B_1+c$. Under $s\ge N_0h_0+(N_0h_0+1)N_0m$, the mean operator difference from averaging the coded response over its two signs is at most
+\[
+ e_s=\frac{12^{K_0}H_0}{2}
+             \left(\frac{1+N_0m}{Q}\right)^{1/N_0}\longrightarrow0 .
+\]
+This allows overlapping patches and public additive address maps. Here take $r_0=3$, $B_1=3889$, $c=1$, $h_0=2$, $H_0=3/2$. The averaged insertion is exactly $I/6$. Both surviving motions can have zero cost on one state with $q_*=0$ and their flip targets in plus states. Consequently every input has minimum at most $1/6$, and under either uniform parity class the full minimum converges to $1/6$ in mean absolute deviation. There are also trials avoiding both $O,J$ with cost $1/6+o(1)$.
+
+For an entirely physical version take $l_0=2^a$ levels on $a$ extra qubits, with fixed $a$, and alternating prefixes $V_j$ of $A_z,W_z$. Replace the two motion charges by $(I-T_G)/2$ at $1/3$ each, where $T_G$ is the partial matching of consecutive levels carrying that letter, zero on unmatched levels. In every probe use the direct sum of its $V_j$ conjugates. The mass and occurrence count stay unchanged, and arity is bounded by $a+l_0K_0g^{l_0}$ for fixed $g=3891$. Its full minimum under either parity class converges in mean absolute deviation to
+\[
+                    \frac16+\frac{1-\cos(\pi/(l_0+1))}{3}.
+\]
+The endpoint contribution is part of the two charged matchings. The intended physical thresholds were YES at most $1/512$ and NO at least $1/256$. The positive limiting YES cost rejects this proposal. The broader C310 conclusion is a vanishing difference of parity-averaged optimized minima for the specified bounded affine insertions, even beside the actual two writers. It assumes neither a particular optimizer nor a common local frame, and excludes no source dependence outside that access model.

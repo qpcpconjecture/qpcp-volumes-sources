@@ -1,0 +1,180 @@
+\section{Energy-sensitive local repair and direct energetic certificates}
+\label{sec:energy-sensitive-repair}
+
+The square-root error of a gentle-measurement estimate can conceal useful dependence on the objective's own energy. Retaining that dependence yields a direct all-state operator certificate, with a soundness loss linear in the restricted promise. The result needs a locally controlled repair map, rather than soundness on an entire low-defect spectral subspace.
+
+\begin{lemma}[A positive repair inequality]
+\label{lem:positive-repair}
+Let $P$ be a projection, $Q=I-P$, and $0\le B\le I$. Suppose a positive unital map $\mathcal T^*$ satisfies
+\[P\mathcal T^*(B)P=PBP,\quad
+ P\mathcal T^*(B)Q=0,\quad
+ Q\mathcal T^*(B)Q\le Q.
+\]
+Then for every $\eta>0$,
+\begin{equation}
+ \mathcal T^*(B)\le(1+\eta)B+(2+\eta^{-1})Q.
+ \label{eq:positive-repair}
+\end{equation}
+For fixed $\eta$, the coefficient $2+\eta^{-1}$ cannot be improved uniformly for this class of maps.
+\end{lemma}
+\begin{proof}
+The hypotheses give $\mathcal T^*(B)\le PBP+Q$. Write an arbitrary vector as $v=x+y$, with $x=Pv$, $y=Qv$. Since
+\[\|B^{1/2}x\|\le\|B^{1/2}v\|+\|B^{1/2}y\|,
+\]
+the weighted Cauchy inequality gives
+\[\langle v,PBPv\rangle
+ \le(1+\eta)\langle v,Bv\rangle
+ +(1+\eta^{-1})\|y\|^2.
+\]
+Adding $Q$ proves \eqref{eq:positive-repair}. For sharpness, take two-sector pinching $\mathcal T^*(B)=PBP+QBQ$ and the rank-one contraction
+\[B=\begin{pmatrix}a&\sqrt{a(1-a)}\\
+ \sqrt{a(1-a)}&1-a\end{pmatrix},
+ \qquad P=\begin{pmatrix}1&0\\0&0\end{pmatrix},\quad 0<a<1.
+\]
+Positivity of $(1+\eta)B+\beta Q-\mathcal T^*(B)$ forces, by its determinant,
+\[\beta\ge(2+\eta^{-1})(1-a).
+\]
+Letting $a$ tend to zero proves the sharpness claim.
+\end{proof}
+
+\subsection{Syndrome dephasing and locally testable code repair}
+
+Let $S_1,\ldots,S_m$ be commuting Pauli checks with nonempty common $+1$ space $\mathcal C$ on $n$ code qubits. Let $P_s$ be their nonzero joint syndrome projectors. Choose for each syndrome a correcting Pauli $E_s$ of minimum weight $d_s$, and set
+\[K=\frac1m\sum_{j=1}^m\frac{I-S_j}{2},\qquad
+ D=\sum_s d_sP_s.
+\]
+Assume the explicit syndrome-distance testability condition
+\begin{equation}K\ge\frac{\sigma}{n}D,\qquad\sigma>0.
+\label{eq:VII-testability}\end{equation}
+The repair channel is
+\[\mathcal R(\rho)=\sum_s E_sP_s\rho P_sE_s^\dagger.
+\]
+It has range in $\mathcal C$. An arbitrary additional register is permitted and is left untouched by the code checks and corrections.
+
+Consider $B=\sum_iw_iB_i$, with $w_i\ge0$, $\sum_iw_i=1$, and $0\le B_i\le I$. Define
+\[T_i=\{j:[B_i,S_j]\ne0\},\quad
+ L_c=m\max_j\sum_{i:j\in T_i}w_i,\quad
+ L_q=n\max_{q\in[n]}\sum_{i:q\in\operatorname{supp}B_i}w_i.
+\]
+Only code-qubit support is counted in $L_q$. Let $e_{\mathcal C}(B)$ denote the minimum energy of $B$ over states supported on the code and the unrestricted additional register.
+
+\begin{theorem}[Energy-sensitive syndrome repair]
+\label{thm:energy-sensitive-syndrome}
+For every state $\rho$, writing $e=\operatorname{Tr}(B\rho)$ and $\epsilon=\operatorname{Tr}(K\rho)$,
+\begin{equation}
+ e_{\mathcal C}(B)\le\operatorname{Tr}[B\mathcal R(\rho)]
+ \le e+2\sqrt{L_c e\epsilon}
+ +(2L_c+L_q/\sigma)\epsilon.
+ \label{eq:energy-sensitive-syndrome}
+\end{equation}
+Equivalently, the following useful family of operator certificates holds for every $\eta>0$:
+\begin{equation}
+ (1+\eta)B+\bigl[L_c(2+\eta^{-1})+L_q/\sigma\bigr]K
+ \ge e_{\mathcal C}(B)I.
+ \label{eq:syndrome-direct-certificate}
+\end{equation}
+No lower bound on the normalized excitation gap of $K$, independent-noise hypothesis, or local-stochasticity conclusion is used.
+\end{theorem}
+\begin{proof}
+Let $\mathcal M$ be complete check-syndrome dephasing. In the expectation of $B_i$, checks commuting with $B_i$ can be omitted from the dephasing, because all check-dephasing channels commute. Let
+\[P_i=\prod_{j\in T_i}(I+S_j)/2,\qquad Q_i=I-P_i.
+\]
+The remaining dephasing fixes the $P_i$ block and kills its cross terms. Lemma~\ref{lem:positive-repair} therefore applies with $P_i,Q_i$. Furthermore the commuting-projector union bound gives
+\[Q_i\le\sum_{j\in T_i}(I-S_j)/2,\qquad
+ \sum_iw_iQ_i\le L_cK.
+\]
+For the energy-sensitive version, set $e_i=\operatorname{Tr}(B_i\rho)$ and $q_i=\operatorname{Tr}(Q_i\rho)$. Purifying $\rho$ and using the triangle inequality gives
+\[\operatorname{Tr}(B_iP_i\rho P_i)\le(\sqrt{e_i}+\sqrt{q_i})^2.
+\]
+All other dephased sectors have total mass $q_i$, so
+\[\operatorname{Tr}[B_i\mathcal M(\rho)]
+ \le e_i+2\sqrt{e_iq_i}+2q_i.
+\]
+The weighted Cauchy inequality and $\sum_iw_iq_i\le L_c\epsilon$ bound the dephased objective by $e+2\sqrt{L_ce\epsilon}+2L_c\epsilon$.
+
+Conditioned on syndrome $s$, conjugating by $E_s$ leaves $B_i$ unchanged whenever its code-qubit support is disjoint from that of $E_s$. Otherwise the expectation changes upward by at most one. Hence the total upward change in the normalized objective is at most
+\[\sum_{q\in\operatorname{supp}E_s}\sum_{i:q\in\operatorname{supp}B_i}w_i
+ \le (L_q/n)d_s.
+\]
+Average this bound and use \eqref{eq:VII-testability}. This proves \eqref{eq:energy-sensitive-syndrome}. Finally,
+$2\sqrt{L_ce\epsilon}\le\eta e+(L_c/\eta)\epsilon$ for every $\eta>0$; the resulting scalar inequality for every state is exactly \eqref{eq:syndrome-direct-certificate}.
+\end{proof}
+
+\begin{corollary}[Linear transfer of a restricted energy promise]
+\label{cor:linear-code-transfer}
+Write $L=L_c$ and $c=L_q/\sigma$. Suppose the restricted promise is $e_{\mathcal C}(B)\le a$ in a YES instance and $e_{\mathcal C}(B)\ge b$ in a NO instance. If $L>0$, the normalized Hamiltonian
+\[\widehat H=
+ \frac{(1+\sqrt L)B+(2L+\sqrt L+c)K}
+ {1+2\sqrt L+2L+c}
+\]
+has YES energy at most $(1+\sqrt L)a/(1+2\sqrt L+2L+c)$ and NO energy at least $b/(1+2\sqrt L+2L+c)$. The coefficient sum is the minimum over the family in \eqref{eq:syndrome-direct-certificate}. If $L=0$, the direct certificate is $B+cK\ge e_{\mathcal C}(B)I$, with denominator $1+c$.
+\end{corollary}
+
+This certificate transfers an already meaningful code-restricted promise. It does not provide local logical checks below a code's erasure distance: when the code corrects every code-qubit support of $B_i$, each compressed $B_i$ is independent of the encoded logical subsystem (and can act only on the additional active register). Minimum-weight correction was used for an existence proof. An efficient correcting decoder with weight at most $c_{\rm dec}d_s$ makes the map efficient after replacing $L_q/\sigma$ by $c_{\rm dec}L_q/\sigma$; a decoder that only handles a small promised error ball does not automatically provide this all-syndrome guarantee.
+
+\subsection{Pure-reference reset and averaged defect transport}
+
+Let the Hilbert space consist of reference registers and an unrestricted witness. Let $\mathcal R_0$ reset every reference register to its specified pure state and preserve the witness marginal. Write $B=\sum_iw_iB_i$, with normalized nonnegative weights and positive-contraction terms. Suppose $B_i$ depends on the subset $S_i$ of reference registers, and set
+\[P_{S_i}=\bigotimes_{r\in S_i}|\phi_r\rangle\langle\phi_r|,
+ \qquad Q_i=I-P_{S_i},\qquad W=\sum_iw_iQ_i.
+\]
+Identity factors on the other registers are understood. The adjoint of the reset map has no cross terms between $P_{S_i}$ and $Q_i$, agrees with $B_i$ in the former block, and is bounded by identity in the latter block. Thus Lemma~\ref{lem:positive-repair} gives
+\begin{equation}
+ \mathcal R_0^*(B)\le(1+\eta)B+(2+\eta^{-1})W.
+ \label{eq:reset-direct-certificate}
+\end{equation}
+Consequently, if an honest-reference NO computation satisfies $\mathcal R_0^*(B)\ge bI$ and a raw positive parent $K_{\rm raw}$ satisfies the \emph{averaged local-defect transport} inequality $W\le\chi K_{\rm raw}$, then
+\begin{equation}
+ (1+\eta)B+(2+\eta^{-1})\chi K_{\rm raw}\ge bI.
+ \label{eq:averaged-transport}
+\end{equation}
+This is an all-state energetic conclusion. It needs neither a claim that mean energy is locally stochastic nor soundness on an entire low-defect subspace. In a circuit application the reference reset may be evaluated in a unitarily rotated frame, provided the parent comparison and the observable supports are evaluated in that same frame. The unitary need not preserve physical locality; physical locality of the final terms must be checked separately.
+
+\paragraph{Uniform-term normalization.}
+Suppose $K_{\rm raw}$ is a sum of $m$ positive-contraction checks and $B=m_o^{-1}\sum_{i=1}^{m_o}b_i$ is an average of $m_o$ output checks. Put $\alpha=1+\eta$, $\beta=2+\eta^{-1}$. A uniform-count normalization is
+\[\widehat H_\eta=
+ \frac{\alpha\sum_i b_i+m_o\beta\chi K_{\rm raw}}
+ {(m+m_o)\max(\alpha,m_o\beta\chi)}.
+\]
+If honest YES reference states have zero parent energy and output energy at most $a$, its NO-minus-YES separation is at least
+\[\frac{m_o(b-\alpha a)}
+ {(m+m_o)\max(\alpha,m_o\beta\chi)}.
+\]
+For $a=0$ and $x=m_o\chi>0$, the denominator is minimized by balancing $\alpha=x\beta$, which gives
+\begin{equation}
+ M=\frac12+x+\sqrt{x^2+\frac14},\qquad
+ \alpha=M,\qquad
+ e_{\rm NO}(\widehat H)\ge\frac{m_o}{m+m_o}\frac bM.
+ \label{eq:reset-optimal-uniform}
+\end{equation}
+For nonzero completeness the same balanced choice guarantees separation
+$[m_o/(m+m_o)](b/M-a)$; its optimality is asserted only for $a=0$. If $\chi=0$, the limiting certificate is simply $B\ge bI$.
+
+\begin{proposition}[Exact completeness optimization for the reset certificate]
+\label{prop:reset-completeness-optimum}
+Suppose $0<a<b\le1$ and $x=m_o\chi>0$. Write $\Delta=b-a$, let $M$ be as in \eqref{eq:reset-optimal-uniform}, and set
+\[\eta_0=\frac{\sqrt{1+2\Delta/a}-1}{2},\qquad
+ \eta_*=\min\{M-1,\eta_0\}.
+\]
+The optimal separation guaranteed by the family $\widehat H_\eta$ is $m_o/(m+m_o)$ times
+\begin{equation}
+ \begin{cases}
+ \displaystyle\frac{a}{4x}\bigl(\sqrt{1+2\Delta/a}-1\bigr)^2,
+       &\eta_0\le M-1,\\[4pt]
+ \displaystyle b/M-a,&\eta_0\ge M-1.
+ \end{cases}
+ \label{eq:reset-completeness-optimum}
+\end{equation}
+In particular, for fixed positive $a,x$ and $\Delta\to0$, this sufficient interface gives $\Delta^2/(4ax)+O(\Delta^3)$ before the output-count factor.
+\end{proposition}
+\begin{proof}
+Ignoring the common output-count factor, the objective is
+\[g(\eta)=\frac{\Delta-a\eta}
+ {\max(1+\eta,x(2+\eta^{-1}))}.
+\]
+For $\eta\ge M-1$ it equals $b/(1+\eta)-a$ and is decreasing. For $0<\eta\le M-1$ it equals $\eta(\Delta-a\eta)/[x(1+2\eta)]$. Its derivative has the sign of $\Delta-2a\eta-2a\eta^2$, giving the unique positive stationary point $\eta_0$. At that point $\Delta=2a\eta_0(1+\eta_0)$, so $g(\eta_0)=a\eta_0^2/x$. At the balancing point it is $b/M-a$. These identities prove the stated optimizer and values.
+\end{proof}
+
+This quadratic small-separation behavior is a limitation of the displayed certificate with a fixed positive completeness floor, not an impossibility theorem for amplification. A known scalar baseline that is genuinely present on the full Hilbert space can be subtracted before analysis. A baseline observed only in honest noisy reference states is not automatically such a scalar.
+
+A sufficient, stronger premise is $W\le\ell_{\max}J$ and $J\le\rho K_{\rm raw}$, yielding $\chi=\ell_{\max}\rho$. The direct target $W\le\chi K_{\rm raw}$ can be substantially weaker: it concerns only defects that can affect the averaged readout. It must nevertheless coexist with the comparative-separator constraints elsewhere in this report. Attaching a common output appendix through a small instance-dependent cut cannot create a large promise gap solely by increasing the number of output terms.

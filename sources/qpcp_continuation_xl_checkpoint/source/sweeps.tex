@@ -1,0 +1,75 @@
+\chapterx{Controlled sweeps}{Replacing two controlled sweeps on an entangled witness}
+
+\pin{C922 \quad A new promise interface}
+
+Suppose a control qubit visits $k$ private positions. It may interact with a different part of the computation for a long time and visit them again in an arbitrary permutation. The private positions can hold arbitrary and jointly entangled witness data. The following test treats each visit as a product controlled in one basis. It allows a noncommuting pair of relative rotations and needs no test that the group they generate is finite.
+
+This is a change to the input circuit. We keep its cost separate from the previous experiment that pays for each original gate, even when the gate can be simplified publicly.
+
+\subsection{What the generator checks}
+
+Use the fixed elementary catalogue after the original addressed decomposition. A private group consists of unmeasured names appearing only in specified visit intervals. Intervals across groups are disjoint and may interleave. A visit has one exterior control $y$, unchanged in its specified computational basis throughout the visit. Its gates have the form
+\begin{equation}\label{eq:sweep}
+ \ket0\bra0_y\otimes U^0_i+\ket1\bra1_y\otimes U^1_i
+\end{equation}
+on the control and private position $i$. Each position occurs at most once in a visit, allowing identity on absent positions. Keep the complete phases. Product gates with the same control can be regrouped by private position because conditional on either control value they operate on disjoint systems. No such interchange is made across an exterior operation. The next visit may use a different exterior control. All exterior gates between the visits are unrestricted on the exterior, including the controls and witnesses.
+
+Within each group form maximal types by the entire sequence of pairs $(U_i^0,U_i^1)$ over visits and by whether the position is initialized or an unrestricted witness. Letter equality is checked in the fixed catalogue. A visit now acts on branch $e$ by a product of $(U_i^e)^{\otimes k_i}$, where $i$ indexes types and $k_i$ is a multiplicity. This is an operator identity. It does not require the input to be a product within or between types.
+
+Let $K$ count all private positions, $G_{\rm ext}$ count the remaining elementary gates, $w_{\rm ext}$ count the actual exterior names, and $v_i$ count the visits of type $i$'s group. Put
+\[
+ D=1+G_{\rm ext}+\sum_i(1+v_i),\qquad
+ b=\left\lceil\log_2(10^6(D+N+K+2))\right\rceil+4 .
+\]
+The choice is public. For example try a polynomial number of generated descriptions, verify the actual identities, and retain the original circuit if the prescribed size guards fail. For two visits of a fixed group the number of types is bounded in the fixed catalogue, regardless of the second permutation.
+
+\begin{theorem}[Controlled sweep comparison]\label{thm:sweep}
+There is a deterministic generator of an ordinary verifier with initialized optimum within $1/100$ of the original. It uses $O(Db^3)$ elementary gates of arity at most three and $O(w_{\rm ext}+Db^2)$ bits including all witness positions, ancillas, flags and retained scratch. A fixed repetition restores the original $2/3,1/3$ promise thresholds with the same orders. The gate tables are uniformly computable to any polynomial precision in time polynomial in the original length and the requested precision.
+\end{theorem}
+
+\subsection{Every grid is untrusted}
+
+Use a grid pair for each type. Give all of these to the witness, even those standing for an initialized type. The entrance circuits, numbers, flags and scratch start in the specified initialized states. Use Theorem~\ref{thm:grid} for each witness type. For an initialized type of size $k$ require precisely the vector $h_k\otimes h_0$ in the occupation convention where the original zero is the first letter. It is the representation of $\ket0^{\otimes k}$ in the top sector.
+
+To enforce this vector, use the same front end but estimate the two separate numbers with distinct labels, requiring $(k,0)$. On total number less than $Z$ each is less than $Z$. The front-end disturbance and high-number tails were proved on the full low sector and the entire incoming grid, respectively. They remain valid for this smaller target projection. Two one-mode estimations take at most $8000b$ elementary continuum operations. Even replacing $\delta$ by $2\delta$ in the estimate leaves error below $2^{-b}$. Thus supplying an untrusted state to represent initialized work is safe here. A restriction on the witness space at the outset would not justify it.
+
+Apply the controlled grid rotations on the two branches at every type encounter, preserving their phases. Use conjugation by the bit flip for a zero control. Leave all successful flags and number labels untouched. Execute the actual exterior gates. At the end require both the original measured answer and every indicated successful flag, with an actual reversible conjunction into a fresh bit. Assign the designated output name by relabeling. Every failed branch remains in the circuit and contributes zero acceptance.
+
+\subsection{Two directions in operator norm}
+
+Let $\mathcal J$ denote the product of all the bin maps. Let $P$ be the tensor of the legal entrance projections, with the single-vector restriction on initialized types. The ideal comparison includes the number labels supplied by the entrance. For a witness type their presence dephases sectors after tracing, which is harmless by the sector lemma. For an initialized type the successful labels are fixed. Subsequent rotations can move the initialized vector throughout the top sector. All legal trajectories stay within the represented sectors. The ideal acceptance amplitude map $T$ on the legal input has
+\[
+                       \norm T^2=p_{\rm old},
+\]
+the original initialized optimum. Indeed the two maps on witnesses in the sector lemma operate on the private systems only. They remain valid with other groups as references and with the specified initialized factors. No comparison of individual discarded outputs is needed.
+
+Set $\epsilon=2^{-b}$. For the successful branch, compare the actual output embedded by $\mathcal J$ to $T P\mathcal J$ on every grid input, tensoring identities on exterior factors. Tensor telescoping costs at most $D\epsilon$ at the entrance. Insert the ideal state before each type action. The two controlled branches cost at most $2\epsilon$ per encounter in total. Each subsequent finite circuit is contractive on the comparison space, and the exterior operations commute with the bin embeddings. This gives an operator error at most $3D\epsilon$ for the successful acceptance amplitudes.
+
+For the upper direction $\norm{P\mathcal J}\le1$ gives $p_{\rm new}\le p_{\rm old}+6D\epsilon$. For the other direction choose a maximizing legal unit vector $u$ and take the trial $\mathcal J^*u$ in the closed unit ball. By the input projection bound and tensor telescoping,
+\[
+                 \norm{P\mathcal J\mathcal J^*u-u}\le D\epsilon .
+\]
+The maximum over the ball equals the maximum over unit vectors. Hence $p_{\rm new}\ge p_{\rm old}-8D\epsilon$. This argument neither renormalizes the flag nor assumes a tail estimate on the adversary. It works with arbitrary exterior references. The chosen $b$ gives the claimed error.
+
+Each type contributes $240b$ grid witness bits, $O(b^2)$ workspace and $O(b^3)$ entrance gates. Count both controlled circuits, every exterior gate, the initialization-designated bits and the final conjunction. This proves the unrepeated counts.
+
+\subsection{Restoring the input promise}
+
+Use 101 disjoint copies of this circuit with clean ancillary bits and a literal reversible strict majority. Its accepting operator on the witness is a sum over accepting strings of tensor products of the compressed single-copy effect or its complement. A product eigenbasis diagonalizes it. On a NO input each eigenvalue test has success at most $1/3+1/100$. On a YES input the maximizing product trial has single-copy probability at least $2/3-1/100$. The independent error in either direction is at most
+\[
+               \exp\big[-2\cdot101(1/6-1/100)^2\big]<1/3.
+\]
+For example the centered binary log moment has second derivative at most $1/4$, giving this exponential estimate. The eigenbasis argument gives the bound for entangled NO witnesses as well. A fixed truth table and reversible conjunctions with cleanup implement the majority with bounded fan-in. All repetitions, targets and scratch are part of the preamplification counts $G',w'$. Drop unused names except the measured one, so $w'\le3G'+1$. This completes the proof of Theorem~\ref{thm:sweep}.
+
+\boxnote{The $1/100$ error was spent in the original circuit promise. It is never added to the exponentially small final energy allowance. The input to the next amplification is a new, actual circuit meeting the two original thresholds.}
+
+\subsection{A pair with no common monomial basis}
+
+Let $\xi=(3+4i)/5$. Use the identity on the zero branch of each sweep, $R_Z=\operatorname{diag}(\xi,\bar\xi)$ on the first one branch, and its conjugate $R_X$ by the real balanced basis change on the second one branch. The second permutation is arbitrary. The axes of the two adjoint actions on the real traceless Hermitian space are distinct. Neither rotation angle is zero or $\pi$ modulo $2\pi$. Thus their only invariant real lines are their respective axes, and no common line exists. The first controlled interaction conjugates the control flip to a matrix with off-diagonal blocks $R_Z$ and $R_Z^*$, outside the binary spin products. The interaction requires a non-Clifford table.
+
+The first visit Gram algebra contains $R_Z^{\otimes k}$ with $k+1$ distinct eigenvalues. Indeed a root of unity $\xi$ would make the rational algebraic integer $\xi+\xi^{-1}=6/5$ an integer. The eigenvalues $\xi^{k-2j}$ therefore differ. The first $k+1$ powers are linearly independent. The large group fails both the small-algebra count test and the common monomial-basis test used elsewhere in this report.
+
+For an addressed example, take $k$ private witnesses, a measured control $y$ and an exterior core on a polynomial in $\log k$ gates and names. Insert $\lceil\log_2(k+1)\rceil^2$ additional controlled gates from $y$ to separate exterior names before the final answer. To see both promises with arbitrary cores, one choice keeps $y$ initially zero through both sweeps and copies an independent core result into it by a final controlled addition. This is a syntactic width example. To exercise a coherent control as well, prepare $y$ in a balanced superposition and exchange a separate core result into $y$ at the end. A backwards scan of the literal supports keeps the sweeps in either case. The proof above also permits an exterior core interacting with the coherent bus between visits. The conclusion on a modified instance requires its actual promise.
+
+Here $N=\Theta(k\log k)$ and both original counts are of order $k$. Both transformed counts are polynomial in $\log N$ while the distinct additional names remain present. The short physical test below therefore applies eventually. Replacing the squared logarithm by $\lfloor\sqrt k\rfloor$ exterior positions gives $D=\Theta(\sqrt k)$ with a comparable or smaller exterior core. This illustrates the longer physical scale. Neither example improves the price of testing the unmodified word.
+

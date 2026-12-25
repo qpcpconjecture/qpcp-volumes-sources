@@ -1,0 +1,329 @@
+% Credit: Agents operated from Codex.
+\section{Fixed-arity canonical targets with superpolynomial conditioning loss}
+\label{xviii-percolation-conditioning}
+
+\paragraph{Claim and scope.}
+There are explicitly described, bounded-incidence, three-local
+canonical two-state monotone Hamiltonians with fixed local angles
+whose quantum-to-classical ground-energy ratio is at most
+$\exp(-\Omega(\sqrt N))$.  Here $N$ is the number of qubits and
+both energies use the same normalized clause weights.  Thus fixed
+arity and fixed local angles do not imply any polynomial reverse
+energy comparison with the classical CSP from the kernel identity.
+This is a counterexample to that proposed comparison, not to quantum
+PCP.  The family is not claimed QMA-hard, its classical normalized
+minimum is $1/(N+1)$, and no constant-gap classical soundness is
+asserted.  The probabilistic input is a published theorem on
+supercritical oriented site percolation; finite controls below do
+not establish that theorem.
+
+\subsection{A layered graph and its quantum constraints}
+Let $G$ be a finite layered directed graph with one root $o$ at
+level zero, terminal vertices at level $D$, and exactly two distinct
+children $v_0,v_1$ at the next level for every nonterminal vertex
+$v$.  All vertices are reachable from the root.  We will use either
+a complete binary tree or the triangular graph
+\[
+ V_D=\{(k,t):0\le t\le D,\ 0\le k\le t\},\qquad
+ (k,t)\longrightarrow(k,t+1),(k+1,t+1).
+\]
+For the triangular graph,
+$N=|V_D|=(D+1)(D+2)/2$ and every vertex has at most two parents.
+
+Fix $p\in(0,1)$ and write $q=1-p$, $\gamma=\sqrt q$.
+The letter $q$ denotes the probability of an open site in the
+percolation argument below.  It is the quantity denoted by $p$ in
+Hartarsky--Szab\'o's paper; our $p$ is their closed-site probability.
+On each qubit put
+\[
+ u^0=|0\rangle,\qquad u^1=\sqrt q|0\rangle+\sqrt p|1\rangle,
+ \qquad r^a=I-|u^a\rangle\langle u^a|.
+\]
+In particular $r^0=|1\rangle\langle1|$ and
+\[
+ r^1=\begin{pmatrix}p&-\sqrt{pq}\\-\sqrt{pq}&q\end{pmatrix}.
+\]
+Define one projector per vertex,
+\[
+ h_v=\begin{cases}
+ r_{v_0}^0r_{v_1}^0r_v^1,&t(v)<D,\\
+ r_v^1,&t(v)=D,
+ \end{cases}
+ \qquad
+ H_D=\sum_{v\in V_D}h_v+r_o^0,\qquad
+ T_D=\frac{H_D}{N+1}.
+\]
+Every term is a projector of norm one, of arity at most three.
+For the triangular graph each qubit occurs in at most three terms:
+its own term and at most two parent terms; the root has its own
+term and the additional readout.  Every term has normalized weight
+$1/(N+1)$.
+
+These are initially mixed-family conjunctions.  To put them into
+the supplied canonical format, define
+\[
+ S=\begin{pmatrix}\sqrt q&\sqrt p\\ \sqrt p&-\sqrt q\end{pmatrix}.
+\]
+Then $S=S^\dagger=S^{-1}$, $Su^0=u^1$, $Su^1=u^0$, and
+$Sr^aS=r^{1-a}$.  Conjugate by $S$ on odd levels and by identity
+on even levels.  For a vertex at level $t$, the transformed parent
+factor has label $1\oplus(t\bmod2)$, and each child factor has the
+same label $0\oplus((t+1)\bmod2)$.  Thus every transformed
+three-local term is a conjunction of rejections from a single
+family.  Unary clauses already satisfy that requirement.  The
+canonical overlap remains $\gamma$, and the conjugation preserves
+all eigenvalues, arities, weights, and incidences.  Denote the
+transformed normalized Hamiltonian by $\widetilde T_D$.
+
+\subsection{The associated classical instance}
+Before the parity relabeling, the classical term corresponding to
+$h_v$ is
+\[
+ c_v(x)=\begin{cases}
+ x_{v_0}x_{v_1}(1-x_v),&t(v)<D,\\
+ 1-x_v,&t(v)=D,
+ \end{cases}
+ \qquad c_{\rm read}(x)=x_o.
+\]
+The terminal clauses force all terminal bits to one.  Induction
+upward then forces every bit to one, contradicting the root
+readout.  Therefore every assignment has unnormalized cost at
+least one.  The all-one assignment has cost exactly one.  After
+flipping classical labels on odd levels this remains the classical
+instance associated to $\widetilde T_D$, so
+\[
+ \lambda_{\min}(C_D)=\frac1{N+1}.
+\]
+The exact kernel identity from Section~\ref{xviii-canonical-classicalization} consequently
+implies $\lambda_{\min}(\widetilde T_D)>0$ for every finite $D$.
+One can also see this without that identity: terminal projectors
+force terminal qubits into $u^1$; each child factor $r^0$ has
+strictly positive expectation $p$ in $u^1$, so upward induction
+forces every qubit into $u^1$.  The root readout then has positive
+expectation $p$, excluding a common kernel.
+
+\subsection{An exact conditioned-product trial state}
+Let $\mu$ be the product probability measure on computational-basis
+strings with
+\[
+ \mu(x_v=0)=q,\qquad \mu(x_v=1)=p.
+\]
+Call a vertex open when its physical bit is zero.  Let $A_D$ be the
+event that there is a directed all-zero path from the root to level
+$D$, including both endpoints.  Define
+\[
+ |\psi_D\rangle=
+ \frac1{\sqrt{\mu(A_D)}}
+ \sum_x\sqrt{\mu(x)}\,\mathbf1_{A_D}(x)|x\rangle.
+\]
+The event has positive probability, so the state is well-defined.
+Its support has root bit zero, hence $r_o^0|\psi_D\rangle=0$.
+
+For an internal vertex $v$, the factor
+$r_{v_0}^0r_{v_1}^0$ restricts both children to physical bit one,
+that is, to closed sites.  With both children closed, changing the
+bit at $v$ cannot create or destroy an all-zero path to level $D$.
+Thus, on every environment selected by that factor, the indicator
+$\mathbf1_{A_D}$ is constant in $x_v$.  The corresponding two-entry
+amplitude slice is proportional to $u^1$ and is annihilated by
+$r_v^1$.  It follows exactly that
+\[
+ h_v|\psi_D\rangle=0\quad(t(v)<D).
+\]
+No approximation or independence between descendant subgraphs is
+used in this argument, so merging paths in a DAG cause no problem.
+
+For any real function $f$ and one vertex $v$, direct evaluation of
+$r^1$ gives the product-measure Dirichlet identity
+\[
+ \langle\sqrt\mu f|r_v^1|\sqrt\mu f\rangle
+ =pq\sum_{x_{\bar v}}\mu(x_{\bar v})
+       \bigl(f(0,x_{\bar v})-f(1,x_{\bar v})\bigr)^2.
+\]
+Let $R_D$ be the set of open terminal sites reachable by an all-zero
+path, conditional on the root being open.  For a terminal site
+$\ell$, changing its bit changes $A_D$ precisely when $\ell$ is the
+only reachable open terminal endpoint after it is set to zero.
+Summing the identity over terminal sites gives
+\begin{equation}
+ \sum_{\ell:t(\ell)=D}
+ \langle\psi_D|r_\ell^1|\psi_D\rangle
+ =p\,\frac{\Pr_q(|R_D|=1)}{\Pr_q(|R_D|>0)}.
+ \label{eq:xviii-percolation-dirichlet}
+\end{equation}
+Here $\Pr_q$ samples all vertices after level zero independently
+with open probability $q$ and takes the root as an initially
+present seed.  To check the cancellation of root conditioning,
+$\mu(A_D)=q\Pr_q(|R_D|>0)$, while the probability of a unique
+reachable terminal endpoint under $\mu$ equals
+$q\Pr_q(|R_D|=1)$.  The extra factor from a terminal conditional
+variance is $p$, giving \eqref{eq:xviii-percolation-dirichlet}.  The resulting variational bound
+is therefore
+\begin{equation}
+ 0<\lambda_{\min}(\widetilde T_D)
+ \le \frac{p}{N+1}
+       \frac{\Pr_q(|R_D|=1)}{\Pr_q(|R_D|>0)}.
+ \label{eq:xviii-percolation-variational}
+\end{equation}
+
+\subsection{Self-contained binary-tree consequence}
+For a complete binary tree of depth $D$, conditional on an open
+root, $Z_D=|R_D|$ is a Galton--Watson process starting from one
+particle, with offspring law $\operatorname{Binomial}(2,q)$.
+Assume $q>1/2$, equivalently $p<1/2$.  Its offspring generating
+function and extinction probability are
+\[
+ f(s)=(p+qs)^2,\qquad e=(p/q)^2<1.
+\]
+Since $\mathbb E[s^{Z_D}]=f^{\circ D}(s)$,
+\[
+ \Pr(Z_D=1)
+ =(f^{\circ D})'(0)
+ =\prod_{k=0}^{D-1}f'(f^{\circ k}(0))
+ \le [f'(e)]^D=(2p)^D.
+\]
+Also $\Pr(Z_D>0)\ge1-e$.  Consequently
+\begin{equation}
+ \frac{\lambda_{\min}(\widetilde T_D)}
+      {\lambda_{\min}(C_D)}
+ \le\frac{p(2p)^D}{1-(p/q)^2}.
+ \label{eq:xviii-percolation-tree}
+\end{equation}
+The tree has $N=2^{D+1}-1$ vertices.  This proves a ratio tending
+to zero at fixed arity and angle, with a polynomial dependence on
+$N$ for every fixed $p$.  It does not alone exclude every
+polynomial reverse comparison.  That stronger conclusion follows
+from the triangular graph.
+
+\subsection{Triangular graph: a superpolynomial separation}
+The infinite extension of $V_D$, with the two displayed children
+at every site, is standard two-dimensional oriented site
+percolation.  It is exactly the model with neighbourhood
+$X=\{(0,1),(1,1)\}$ in Hartarsky--Szab\'o, Section 1.2.  Their
+initial seed need not itself be open, matching the root-conditioned
+law used in \eqref{eq:xviii-percolation-dirichlet}.
+
+Let $q_c$ be its critical open-site probability and fix a certified
+$q\in(q_c,1)$.  Write
+$\theta(q)=\Pr_q(R_t\ne\varnothing\ \hbox{for every }t)>0$ and
+$\tau=\min\{t\ge1:R_t=\varnothing\}$.  Theorem 4.3, equation
+(12), of Hartarsky--Szab\'o gives a constant $\epsilon(q)>0$ such
+that, for $D>1$,
+\begin{equation}
+ \Pr_q(D\le\tau<\infty)\le e^{-\epsilon(q)D}.
+ \label{eq:xviii-percolation-tail}
+\end{equation}
+This is the only non-elementary percolation estimate used here.
+
+On the event $|R_D|=1$, the unique reachable endpoint has two
+distinct children at level $D+1$ in the infinite extension.
+Neither child has been exposed by the event $|R_D|=1$, which is
+measurable through level $D$.  Both are closed with conditional
+probability $p^2$, independently of the revealed cone.  Since
+there are no other reachable sites at level $D$, this event gives
+$R_{D+1}=\varnothing$ and hence $\tau=D+1$.  Thus
+\[
+ p^2\Pr_q(|R_D|=1)
+ =\Pr_q(|R_D|=1,\tau=D+1)
+ \le\Pr_q(D\le\tau<\infty).
+\]
+Moreover $\Pr_q(|R_D|>0)\ge\theta(q)$.  Inserting these two
+bounds in \eqref{eq:xviii-percolation-variational} yields the explicit conclusion
+\begin{equation}
+ \boxed{\quad
+ \frac{\lambda_{\min}(\widetilde T_D)}
+      {\lambda_{\min}(C_D)}
+ \le\frac{e^{-\epsilon(q)D}}{p\theta(q)}.
+ \quad}
+ \label{eq:xviii-percolation-ratio}
+\end{equation}
+Since $N=(D+1)(D+2)/2$, this is
+$\exp(-\Omega(\sqrt N))$ up to a fixed multiplicative constant.
+Therefore, for this fixed angle, no bound of the form
+$\lambda_{\min}(\widetilde T)\ge
+\lambda_{\min}(C)/P(N)$ can hold for all canonical monotone
+three-local targets, for any fixed polynomial $P$.  The conclusion
+also holds with a polynomial in explicit input length: the family
+has $O(N\log N)$ input length with a constant local coefficient
+alphabet and rational weights of $O(\log N)$ bits.
+
+\paragraph{A fixed rational coefficient specialization.}
+The main conclusion above is parametric in any certified
+supercritical $q$.  A concrete choice can be obtained from the
+published rigorous bound $q_c\le0.7491$, explicitly recorded for
+standard oriented site percolation in Grimmett--Holroyd,
+\emph{Geometry of Lipschitz percolation}, Section 5, p.~316, and
+attributed there to Balister--Bollob\'as--Stacey (1994).  Taking
+\[
+ \gamma=\frac{12}{13},\qquad \sqrt p=\frac5{13},\qquad
+ q=\frac{144}{169}>\frac34>0.7491
+\]
+gives the fixed rational projector
+\[
+ r^1=\frac1{169}\begin{pmatrix}25&-60\\-60&144\end{pmatrix}.
+\]
+Thus the exhibited family needs neither changing angles nor
+exponentially precise local data.  The threshold bound was checked
+in the cited primary research paper; the original 1994 proof was
+not re-derived in this packet.  No simulated estimate of $q_c$ is
+being used.  If one elects not to use that numerical bound, \eqref{eq:xviii-percolation-ratio}
+remains a complete theorem for each fixed certified supercritical
+$q$, and $q_c<1$ guarantees existence of fixed finite coefficient
+choices sufficiently close to one.
+
+\subsection{What this does and does not change}
+The exact zero-energy NP witness remains correct.  Every member
+of this family is unsatisfiable and has strictly positive quantum
+energy, while that energy can be smaller than its classical
+minimum by more than any polynomial factor.  Hence replacing the
+previous global product factor by an unspecified polynomial loss
+cannot justify an ordinary-QMA positive-completeness claim, even
+under arity three, incidence three, fixed angle, and rational
+constant-size local coefficients.
+
+This family gives no hardness result.  Before the parity
+conjugation its Hamiltonian is explicitly stoquastic: every
+internal term changes only the parent bit and has nonpositive
+off-diagonal entries.  Its classical normalized minimum tends to
+zero.  Consequently the construction does not refute a comparison
+requiring a fixed positive classical energy density, establish
+ordinary QMA-hardness of the canonical target, or give a
+counterexample to the QPCP conjecture.  It identifies a quantitative
+failure that a proposed hard-family compiler must handle by
+additional structure.
+
+\paragraph{Primary inputs and established mechanism.}
+The percolation model and the finite-extinction estimate are from
+Hartarsky--Szab\'o~\cite[Section 1.2 and Theorem 4.3, equation (12)]{xviii-gosp}.
+The numerical critical-probability bound is verified as recorded in
+Grimmett--Holroyd~\cite[Section 5, p.~316]{xviii-lipschitz}, which
+attributes it to Balister--Bollob\'as--Stacey. The original 1994 proof
+is not re-proved here.
+
+The facilitated-update and oriented-percolation mechanism belongs to
+the established North-East kinetically constrained model; see
+Cancrini--Martinelli--Roberto--Toninelli~\cite{xviii-kcm}.
+In this packet the map $Uf=\sqrt\mu f$ identifies the product-measure
+Dirichlet form with the quantum projector form, and the added root
+term is a multiplication potential. The application records explicit
+canonical labels, rational coefficients, and normalized energy
+comparison. No claim of publication novelty is made for the mechanism
+or for this application.
+
+\paragraph{Predeclared finite controls.}
+The analytic derivation was frozen at 10:13:38 UTC. At the displayed fixed
+rational coefficient choice, the completed controls exhaustively evaluated
+the tree of depth two and triangular graph through depth three:
+check classical minimum one, clause count and incidence, exact
+support/root conventions, vanishing internal energies, the leaf
+Dirichlet identity, and the alternating reflection's single-family
+labels.  The finite tree enumeration also checked its generating
+function formula.  A one-step terminal transition control checked
+that a unique endpoint has two fresh children and dies next step
+with probability $p^2$.  These finite controls check bookkeeping
+and local linear algebra; they do not test or prove the asymptotic
+percolation estimate.
+
+The declared controls passed at 10:14:43 UTC. An independent analytic
+audit was frozen at 10:23:08 UTC and accepted the construction without
+mathematical changes; its proof and source hashes are preserved in the audit archive.

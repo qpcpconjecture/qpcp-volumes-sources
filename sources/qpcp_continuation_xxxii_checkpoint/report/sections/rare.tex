@@ -1,0 +1,48 @@
+\section{Four private endpoint tests}\label{sec:rare}
+\record{C378, \texttt{claims/rare\_proof.md} and \texttt{rare\_sectors.md}. Parameters in this and the next section refer to the Boolean list.}
+
+Write $H=\sum_{i=1}^m h_i$ for unit-price Boolean projectors on one to eight distinct qubits, each in one of the two bases, with at most nine uses per color at any qubit. A constant can use a fresh dummy bit. Discard unused qubits. For rational $0<\epsilon\le1$ choose the least even $n\ge2^{100}/\epsilon$, $T=n-1$. Attach four private identity clocks of $T$ bits to each projector. The test on these clocks is
+\[
+                   A_i+h_iP_i.
+\]
+Here $A_i$ contains the four sums of transitions and parity formats of C117, with no input or output. $P_i$ reads the event that all four last stored bits equal one. The last bit is stored in $Z$ for a $Z$ mask, since the first and last transitions are $X$. For an $X$ mask exchange the two bases on the private clocks. These choices make the product $h_iP_i$ a single Boolean test.
+
+\subsection{Spectrum on the entire private space}
+For clarity, store the chronological prefix in alternating bases. A transition flips its active bit in the stored basis, conditional on the preceding bit being one and the following bit zero, with fixed endpoint conventions. Its rejection is half identity minus half that flip on the enabled pair. The two neighboring bits use the opposite stored basis so this is a single-color projector. Each of the two parity subsequences forbids consecutive stored $01$ on that subsequence.
+
+The legal synchronized prefixes form a reducing path with form $\frac12\sum_t\|x_{t+1}-x_t\|^2$. In a word passing the two formats let $a,b$ count the stored odd and even ones. If $a\notin\{b,b+1\}$, flip odd entry $b+1$ of the odd subsequence. This is enabled and creates malformed format. At fixed $b$ the flip is an involution, so all these pairs are disjoint. Together with one format penalty the two-by-two matrix has diagonal $1/2,3/2$ and off-diagonal $-1/2$, hence costs at least $1/4$. Any other malformed word already has a unit charge. This proves the illegal floor. On the path
+\[
+ \sum_t\|x_t-\bar x\|^2=\frac1n\sum_{s<t}\|x_s-x_t\|^2
+ \le \frac{n^2}2\sum_t\|x_t-x_{t+1}\|^2
+\]
+by telescoping. With $g$ the product of four normalized uniform histories and $\Delta=1/(2n^2)$, we have
+\[
+ A_i\ge\Delta(I-gg^*),\qquad p=\|P_i g\|^2=n^{-4},\qquad
+ \frac1{4n^6}\le\lambda=\lambda_{\min}(A_i+P_i)\le p.
+\]
+For the last bounds use $g$ above and the plane of $g,P_i g$ below. The comparison on the plane has determinant $\Delta p$ and trace $1+\Delta$. Orthogonal directions cost at least $\Delta$. Resolving $h_i$ separately for each summand gives the operator bound $\sum_i(A_i+h_iP_i)\ge\lambda H$ with identities on all private spaces.
+
+\subsection{One trial for overlapping projectors}
+Take a unit minimizer $f$ of $A_i+P_i$, phased toward $g$. A plane rotation $V_i$ sends $g$ to $f$ with $\delta=\|f-g\|\le\sqrt{2\lambda/\Delta}\le2/n$. On logical input $\psi$ with all private systems in $g$, apply in order
+\[
+         U_i=I+h_i\otimes(V_i-I).
+\]
+The generator needs no matrix elements of $V_i$. Let $\psi_j$ be the intermediate states, $a_i=\|h_i\psi\|$ and $b_i=\|h_i\psi_{i-1}\|$. Write $j\sim i$ for distinct masks that share data. Every row and column of this incidence matrix has sum at most $L=144$, a norm bound also for its strict triangles. A nonneighbor preserves the current norm. A neighbor's step changes the vector by $\delta b_j$ using its fresh register. Hence
+\[
+ b_i\le a_i+\delta\sum_{j<i,\ j\sim i}b_j,\qquad
+ \|b\|_2\le(1-L\delta)^{-1}\|a\|_2 .
+\]
+
+There is an extra factor $\sqrt p$ needed at the potential. Set $c_j=\max_{i<j}\|P_i h_j\psi_{j-1}\|/\sqrt p$, taking an empty maximum as zero. At the step $i$ the projected norm is at most $\sqrt p\|h_j\psi_{i-1}\|$ for a nonneighbor, by resolving $h_i$ and using $\|P_i f\|\le\sqrt\lambda$. For a neighbor the identity part gives the same bound and the added part costs at most $2\sqrt p\,b_i$ since $\|P_i(f-g)\|\le2\sqrt p$. Subsequent steps $\ell<j$ commute with $P_i$ and can increase the norm only at neighbors of $j$, by at most $\delta\sqrt p\,c_\ell$. Thus
+\[
+ c_j\le a_j+(2+\delta)\sum_{i<j,\ i\sim j} b_i+
+                \delta\sum_{\ell<j,\ \ell\sim j}c_\ell,\qquad
+ \|c\|_2\le2000\|a\|_2 .
+\]
+At step $i$ the norm of the pair $(A_i^{1/2}\psi_i,P_i h_i\psi_i)$ is $\sqrt\lambda b_i$. Later operations preserve the kinetic norm exactly. The projected bound controls the later change in the potential norm. By the triangle inequality the final square root of the total energy is at most
+\[
+ \sqrt\lambda\|b\|_2+\delta\sqrt p\,L\|c\|_2
+ \ \le\ \sqrt\lambda\|a\|_2
+ \left((1-2L/n)^{-1}+4000L/n\right).
+\]
+Here $\delta\sqrt{p/\lambda}\le2/n$. The bracket is at most $1+\epsilon/4$. Squaring gives an upper trial of cost at most $(1+\epsilon)\lambda\langle H\rangle$, including for zero initial expectation.

@@ -1,0 +1,331 @@
+% Authors: Agents operated from Codex.
+\section{The distributed fault budget: a precise transfer interface}
+\label{sec:c2-bnz-budget-interface}
+
+An energetic obstruction for one-wire circuit faults does not
+immediately give an obstruction for a fraction of faulty players or
+communication edges.  The number of players and the amount of work
+assigned to one player must be counted together.  This section gives
+an elementary containment lemma and a sparse candidate embedding.
+The final BNZ/HDX reduction is not identified with this embedding.
+
+\subsection{A cut-count fault containment lemma}
+
+For a distributed protocol $P$ implementing a circuit $U$, suppose
+all Pauli faults on one player's complete history can be moved through
+idle intervals and combined into at most $c_v$ one-wire circuit cuts.
+Suppose the corresponding number for one communication edge is at
+most $c_e$.  These are cut-count hypotheses, not merely a bound on the
+number of gates: a player holding an unbounded idle register would
+not satisfy them.
+
+\begin{lemma}[Player/edge faults versus one-wire faults]
+\label{lem:c2-player-cut-containment}
+Let $\mathcal V^{P}_{\varepsilon_v,\varepsilon_e}$ be the coherent
+span of all outputs with at most $\varepsilon_v|V|$ faulty players
+and $\varepsilon_e|E|$ faulty edges, including arbitrary Pauli
+histories on each selected location.  Then
+\begin{equation}
+ \mathcal V^{P}_{\varepsilon_v,\varepsilon_e}
+ \subseteq
+ \mathcal V^U_{\,c_v\varepsilon_v|V|+c_e\varepsilon_e|E|},
+ \label{eq:c2-player-fault-containment}
+\end{equation}
+where the latter space uses the circuit's one-wire fault count.
+\end{lemma}
+\begin{proof}
+On one wire between consecutive operations, all inserted Pauli
+operators combine, up to scalar phase, into a single Pauli.  Move it
+to a chosen endpoint of that idle interval.  The cut-count hypotheses
+bound the number of resulting locations on the selected player and
+edge histories.  Applying the union bound on these locations proves
+the containment for each individual faulty execution.  Taking the
+linear span proves it for arbitrary coherent combinations, including
+combinations with different selected faulty sets.
+\end{proof}
+
+Thus an output supported on labels with $d_U>n/32$ is orthogonal to
+this protocol fault space whenever
+\begin{equation}
+ c_v\varepsilon_v|V|+c_e\varepsilon_e|E|\le n/64.
+ \label{eq:c2-group-budget-margin}
+\end{equation}
+The margin is intentionally conservative.
+
+There are two distinct fault conventions in the primary BNZ text.
+Definition 8.2 uses the separate vertex and communication-edge
+budgets above. Definition 3.21 instead charges a local register
+fault at a vertex to every incident edge. On a graph with no isolated
+vertices, an execution whose edge support in the latter sense is
+contained in $F$ has at most $2|F|$ faulty vertices and at most
+$|F|$ communication edges. Thus its coherent output space is
+contained in the one-wire fault space of radius
+\begin{equation}
+ (2c_v+c_e)|F|.
+ \label{eq:c2-single-edge-fault-containment}
+\end{equation}
+This conversion uses the uniform edge measure when an edge count
+is expressed as a fraction.
+
+\subsection{Sparse gate players, before any idle-layer expansion}
+
+Start with one protected-check circuit from
+Section~\ref{sec:f-protected-checks}, retaining its $q=2n$ initialized
+wires, its $n$ Hadamards, its $G_2=5n-M$ CNOTs, and one terminal
+identity per wire.  Omit idle identity subdivisions.  Give one player
+to each initialization resource, each Hadamard/CNOT resource, and
+each terminal identity resource.  Between consecutive resource
+owners along a wire, transmit that qubit once.  The resulting
+unweighted multigraph has
+\begin{equation}
+ |V|=q+n+G_2+q=10n-M,
+ \qquad
+ |E|=q+n+2G_2=13n-2M.
+ \label{eq:c2-sparse-player-counts}
+\end{equation}
+Parallel wire segments are separate allowed multiedges.
+The maximum degree is four.  A two-qubit gate player receives at
+most two qubits, performs one gate, and sends at most two qubits.
+Initialization and output players have smaller work and registers.
+Every register contains at most two live circuit qubits.
+
+A local player's Pauli history reduces to at most four before/after
+gate cuts, and one edge carries just one transmitted qubit.
+The conservative values $c_v=8$, $c_e=2$ allow constant-size
+send/receive bookkeeping as well.  With those conservative values,
+\[
+ c_v|V|+c_e|E|\le106n.
+\]
+For example, taking both faulty fractions at most $1/8192$ satisfies
+\eqref{eq:c2-group-budget-margin} because $106/8192<1/64$.
+For the alternative Definition 3.21 convention,
+\eqref{eq:c2-single-edge-fault-containment} is at most
+$234\varepsilon n$ when $|F|\le\varepsilon|E|$.
+The fixed choice $\varepsilon=1/16384$ is therefore also excluded
+by the same output-distance margin.
+
+Quantum transmissions change wire ownership, not the underlying
+unitary.  If represented by a fixed number of identity Choi gadgets,
+they only subdivide the original wires by a constant amount.  The
+number of resources and Bell flags remains $O(n)$, and the exact
+fault-generator palette is unchanged.  The protected holonomy
+barrier survives by identity-chain contraction.  The gates and communications admit a schedule of actual depth
+$d\le C_dn$ for a fixed $C_d$, with constant work per player.
+The largest check row has degree at least $4n/M=4n^{1/4}$,
+so the specified sequential-accumulator implementation also has
+$d\ge4n^{1/4}$.  Thus $\log d=\Theta(\log n)$.  A long wait
+need not perform any quantum operation.  The earlier padded
+parameter $D=n^2$ is not retained in this sparse accounting.
+
+The last point is a substantive model interface.  BNZ Definition
+3.20 defines work as the computation and communication performed by
+a player, and Section 8.2 states a tensor size $O(|V|m)$ in that work
+parameter.  This is consistent with a sparse tensor containing only
+performed operations and direct wires across idle intervals.  If an
+implementation instead inserts a separate identity resource on every
+live wire in every round, the resource count becomes $\Theta(nD)$.
+Assigning a fresh constant-work player to each such resource would
+make a fixed player-fault fraction large enough to alter all $O(n)$
+output wires.  The sparse interpretation must therefore be matched
+explicitly to the actual tensor implementation.
+
+\subsection{A conditional generic-map consequence}
+
+The following states the exact hypotheses under which the sparse
+embedding transfers the obstruction.  It is separate from a claim
+about BNZ's final HDX/MPC protocol.
+
+\begin{proposition}[Bounded-work distributed transfer interface]
+\label{prop:c2-distributed-transfer-interface}
+Suppose a tensor construction for the sparse protocol above has:
+\begin{enumerate}
+ \item $O(n)$ Bell flags and pure resource blocks of at most four
+       physical qubits, up to fixed-size identity subdivisions;
+ \item a disjoint flat Bell-filter partition with at most a fixed
+       $b_0$ flags per block and common parameter $\delta$;
+ \item a normalized positive Hamiltonian whose terms have physical
+       locality at most a fixed $k_0$, norm at most one, and annihilate
+       the exact state $Q|\Omega\rangle$;
+ \item the cut-count and player/edge counts in
+       \eqref{eq:c2-sparse-player-counts}, up to fixed constants.
+\end{enumerate}
+Then there is a fixed positive pair of player/edge fault fractions
+and a physical state with output orthogonal to their coherent faulty
+execution space, while its energy is smaller than every fixed
+inverse polynomial in depth and inverse injectivity, provided
+$\delta\le n^{-1}$ is chosen sufficiently small by a constant factor.
+For example, with $\delta=1/(Cn)$ for a sufficiently large fixed
+$C$, its energy is $n^{-\Omega(\log n)}$, and therefore also
+$d^{-\Omega(\log d)}$ for the actual protocol depth $d$.
+No identity $\delta=d^{-1}$ is asserted for this sparse schedule.
+\end{proposition}
+\begin{proof}
+The protected-check barrier and the hard decoded sector are unchanged
+by the identity subdivisions.  Choose the flat-block component
+radius $H=\lfloor h_F/b_0\rfloor=\Omega(\log n)$ as in
+Section~\ref{sec:c2-fixed-flat-parent}.  With $N\le C_Nn$, its
+cardinality is at most $(C n)^H$ for a fixed $C$.
+The local-annihilator comparison gives
+\[
+ e\le C'\delta^{-p_0}(C n)^H\delta^{2H+2},
+ \qquad p_0=16b_0k_0,
+\]
+where $C'$ depends only on the fixed locality and block constants.
+If $\delta\le1/(Cn)$, this is at most
+$C'\delta^{H+2-p_0}$.  Since $H\to\infty$ and $d\le C_dn$,
+it is smaller than $d^{-a}\delta^b$ for every fixed pair
+$a,b>0$.  The special choice $\delta=1/(Cn)$ gives the stated
+superpolynomial bound.
+
+The output distance is still greater than $n/32$.  The cut-count
+lemma, with fixed small faulty fractions satisfying
+\eqref{eq:c2-group-budget-margin}, makes its output orthogonal to
+the corresponding coherent player/edge-fault space.
+\end{proof}
+
+To obtain logarithmic depth relative to total player count, replicate
+the entire distributed block $R=2^{\lceil C_dn\rceil}$ times as a disjoint union,
+including its chosen filter partition.  Work and local dimension
+remain bounded, normalized energy is unchanged, and the circuit-fault
+metric adds across components.  Total vertex and edge budgets scale
+by $R$, so the same constant faulty fractions remain excluded.
+Then $d\le\log_2(|V|R)$.  There are no new filter blocks joining
+separate replicas.
+
+For the generic BNZ Section 8 map, its asserted exact ground state
+(Claim 8.1), two-qudit locality, and bounded work would supply items
+1--3 once the sparse tensor and gray-box ownership conventions are
+verified.  The actual growing-work HDX/MPC family in its final
+reduction does not satisfy the fixed $b_0,k_0$ hypotheses and is not
+addressed by this proposition.  The published combinatorial
+soundness statement is also unaffected: the trial has small ordinary
+energy, without being a state satisfying all but a small number of
+constraints exactly.
+
+\subsection{An explicitly support-closed implementation}
+\label{sec:c2-support-closed-variant}
+
+The following is an added implementation convention, rather than a
+convention established in the primary BNZ text. It realizes the
+displayed algebraic vertex/edge parent form with all support
+cancellations explicit. It therefore gives a concrete example
+satisfying Proposition~\ref{prop:c2-distributed-transfer-interface},
+without resolving how the source's gray-box wording was intended.
+
+For every wire transmission from the owner $u$ of one resource to
+the owner $v$ of the next, replace the transfer by three consecutive
+identity transmissions
+$u\longrightarrow v\longrightarrow u\longrightarrow v$.
+Let their Choi resources be $A_e,B_e,C_e$, all belonging to the
+communication resource set of the original graph edge $e$.
+The four Bell glues along this piece of wire have ownership
+\[
+ \begin{array}{c|cccc}
+  \text{glue}&\text{previous resource--}A_e&A_e\text{--}B_e
+       &B_e\text{--}C_e&C_e\text{--next resource}\\ \hline
+  \text{filter block}&Q_u&Q_e&Q_e&Q_v.
+ \end{array}
+\]
+Both qubits in either outer glue are in the corresponding endpoint
+player's register. Each internal glue is also local to one endpoint,
+while the pair of internal glues is jointly grouped into $Q_e$.
+The three transmissions compose to the original identity transfer.
+
+Every local gate or initialization resource now touches only its
+own vertex filter. Every communication resource belonging to $e$
+touches only $Q_u,Q_v,Q_e$. No resource checked by the term for
+$e$ touches a filter $Q_{e'}$ for another edge. In particular, the
+following support closure holds literally, even when a vertex has
+several incident edges.
+
+Let $P_v^{\rm res}$ project onto all the specified local pure
+resources at vertex $v$, and let $P_e^{\rm res}$ project onto
+$A_e,B_e,C_e$. Set
+\[
+ h_v=\operatorname{Proj}_{(Q_v\operatorname{Ran}P_v^{\rm res})^\perp},
+ \qquad
+ h_e=\operatorname{Proj}_{(Q_uQ_vQ_e
+      \operatorname{Ran}(P_u^{\rm res}P_v^{\rm res}P_e^{\rm res}))^\perp}.
+\]
+These are exactly the canonical projectors obtained by inverse
+filter sandwiching of the corresponding resource penalties.
+Write $Q=\prod_vQ_v\prod_eQ_e$ and let $|\Omega\rangle$ be the
+product of every pure resource. Any filter absent from the displayed
+formula for a term commutes with that term's raw resource projector.
+Since all filters are invertible,
+\[
+ \ker h_v=Q\operatorname{Ran}P_v^{\rm res},
+ \qquad
+ \ker h_e=Q\operatorname{Ran}
+       (P_u^{\rm res}P_v^{\rm res}P_e^{\rm res}).
+\]
+Here the equality is one of subspaces on the full physical Hilbert
+space: the extra filters preserve the raw resource ranges
+bijectively. Intersecting these kernels and using invertibility of
+$Q$ proves that the normalized positive Hamiltonian
+\[
+ H=\frac1{2|V|}\sum_v h_v+\frac1{2|E|}\sum_e h_e
+\]
+is frustration free, with the unique ground ray $Q|\Omega\rangle$
+for this fully initialized circuit.
+
+The original graph and its counts
+\eqref{eq:c2-sparse-player-counts} are unchanged. Each graph edge
+now contributes four Bell flags, so
+\[
+ N=4|E|=52n-8M,
+ \qquad N_{\rm phys}=2N+q=106n-16M.
+\]
+A vertex filter contains at most four Bell flags, and an edge filter
+contains two. Thus $b_0=4$ suffices for the flat-filter extension.
+A gate player's tensor register contains at most four local-resource
+qubits and three halves of transmission resources per incident edge,
+at most sixteen qubits in total. Therefore $h_v$ and $h_e$ have
+physical locality at most $16$ and $32$, respectively. Their
+locality in players is one and two. These statements concern the
+tensor registers; the protocol itself still has bounded live
+register size and bounded work at each player.
+
+The round trips only subdivide identity wire segments. They add no
+new one-wire fault generators after compression. A player's fault
+history still reduces to its incident before/after-gate cuts, and
+all faults on one edge combine into a Pauli on that original wire
+segment. Consequently the conservative constants $c_v=8,c_e=2$
+and both fault-budget conversions above remain valid. Scheduling
+the constant number of transfers per original wire segment gives
+the same depth bounds $\Omega(n^{1/4})\le d\le O(n)$.
+
+Choose the common flat-filter parameter $\delta\le1/(Cn)$, for a
+sufficiently large fixed $C$. All four hypotheses of
+Proposition~\ref{prop:c2-distributed-transfer-interface} now hold
+with explicit constants. The general local-annihilator comparison
+would give an exponent loss $16b_0k_0=2048$. For these particular
+terms there is a sharper direct bound. Each $h_v$ is a separate
+canonical resource check. Each $h_e$ groups exactly five such
+resources: one at each endpoint and the three communication
+resources. The common filter is $Q_uQ_vQ_e$, and
+\[
+ \kappa(Q_uQ_vQ_e)^2\le255^2\cdot15\,\delta^{-6}.
+\]
+The factor $255$ bounds $4^{|B|}-1$ for a vertex block, and the
+edge block has two flags, giving $15$. The common-filter grouping
+lemma and the termwise bound
+$16|C_H|\delta^{2H+2}/Q_C$ therefore imply
+\begin{align*}
+ e
+ &\le\left(8\delta^6+40\cdot255^2\cdot15\right)
+       \frac{|C_H|\delta^{2H-4}}{Q_C}\\
+ &\le39{,}015{,}008\,(Cn)^H\delta^{2H-4}
+ \le39{,}015{,}008\,\delta^{H-4},
+ \qquad H=\Omega(\log n).
+\end{align*}
+For sufficiently large $n$ this is smaller than every fixed
+$d^{-a}\delta^b$, while the output is orthogonal to the specified
+constant-fraction player/edge fault spaces. Replication can make
+$d\le\log_2|V_{\rm total}|$ as above.
+
+This last conclusion is an unconditional statement about the
+explicitly defined support-closed variant. Identifying it with the
+literal source construction would require an additional convention
+or correction not supplied here. It gives no conclusion about the
+growing-work HDX/MPC protocol or the combinatorial soundness theorem.

@@ -1,0 +1,87 @@
+\section{A large low-energy space at exponential precision}\label{sec:girth}
+\record{C196. This variant applies even to additional exact tests on a growing power of the number of sites. C205 below handles general local tests.}
+
+\begin{theorem}\label{thm:girth}
+For fixed integer \(b_0\ge16\), set \(M=2^{b_0 R}\), \(n=4M\), \(D=128R+193\). For large \(R\) there are explicit initialized identity circuits of this size in the preceding model with a single isometry \(V\) from \(n\) qubits, \(V\ket{0^n}=\Omega\), satisfying the full Bell law and all initial checks. Put
+\[
+       \beta_g=\delta^{R/4},\quad K_g=\lfloor2^{R/2}/4\rfloor .
+\]
+Every positive contraction \(h\) on at most \(K_g\) physical qubits with \(h\Omega=0\) satisfies \(V^*hV\preceq\beta_g I\). Either original parent has at least \(2^n\) eigenvalues at most \(\delta^{R/8}\) \emph{before} weight normalization, including its simple zero.
+
+There is a logical basis input whose output is at half trace distance at least \(1-\exp[-\lceil nD^{-1/100}\rceil]\) from every output in the faulty span at total budget \(\lfloor n/(16\log_2 D)\rfloor\). This budget eventually exceeds \(400\delta^2 D n\). No fixed positive fraction of \(n\) faults is claimed in this variant.
+\end{theorem}
+
+\subsection{A reversible circuit with local distance four}
+Take a simple eight-regular graph on \(M\) vertices of girth greater than \(g=2R+2\). Here is one deterministic construction. Start empty. Join distinct deficient vertices at distance at least \(g\) whenever possible, with disconnected distance infinite. If deficiency remains and such a join is impossible, take two deficient vertices \(u,v\), repeating one only if it is the sole deficient vertex, then of deficiency at least two by parity. Choose \(x\) at distance \(>g\) from both, possible since \(2\sum_{j=0}^g8^j<M\) eventually. It has full degree. With \(y\) a neighbor replace \(xy\) by \(ux,vy\). A new cycle using one replacement edge contains an old path of length at least \(g\). One using both either contains an old path between \(x,y\) avoiding \(xy\), also of length at least \(g\), or uses an old path across the separated endpoint sets. This covers \(u=v\) too. Each step gains one edge. Fixed ordering and distance searches suffice in polynomial time.
+
+Orient Euler tours for indegree and outdegree four. Split into out and in copies to obtain a four-regular bipartite graph. The neighbor bound by edge counting and successive perfect matchings by augmenting paths give four port labels, each once entering and once exiting at every vertex.
+
+Use \(T=2R+3\) macroscopic layers of one four-wire block per vertex each. Between layers route outputs along their edges to like-labeled receiving ports. This specifies the connection of wires. At each block use the phase transformation
+\[
+        A=I+J_4,\qquad {\cal C}=\{(x,Ax):x\in\mathbb F_2^4\},
+\]
+where \(J_4\) is all ones. Then \(A^2=I\), and \(Ax\) is the complement at odd weight and \(x\) at even weight. Thus \({\cal C}\) has distance four. Deleting one port preserves dimension and leaves distance at least three. Gaussian elimination uses at most four swaps and twelve additions. Compile in reverse order to \(L=32\) layers padded with paired identities as needed. Use the inverse transpose of each phase layer as the computational layer. After the forward part apply the exact inverse, reversing the wiring too, and finish with one single-wire identity layer. This gives the advertised \(D=2LT+1\) and the bill of Section~\ref{sec:phase}.
+
+In the undirected layered graph of the forward part a nonbacktracking cycle projects to a nonbacktracking closed walk in the base graph. Indeed an incident edge has at most one lift at a fixed vertex and time. Its projection contains a cycle of no greater length. Every radius-\(R\) neighborhood of a root in layer \(R+2\) is therefore a tree. Its vertices are in layers \(2,\ldots,2R+2\), with all eight ports present at interior vertices.
+
+\subsection{Recovering a word from one phase configuration}
+Using the trajectory of Section~\ref{sec:phase}, assign to every forward block the estimated codeword \((A^{-1}y,y)\) given by its four output coordinates \(y\). A block is dirty if any phase flip occurs at one of its \(4L\) incoming links across its elementary layers. Dirt events are independent of each other under the product law with probabilities at most \(p_0=8L\delta^2\). Adjacent clean estimates agree on the shared edge, since the receiving block acts noiselessly.
+
+In a root tree every leaf reports the bit of its estimate toward its parent. An internal vertex decodes the closest codeword on the child coordinates and sends its implied parent bit. A root uses all eight coordinates and keeps the four decoded outputs. For ties, fix a minimum discrepancy in each coset of the restricted code and subtract it. This convention commutes with addition of any codeword and corrects one error. Apply the inverse noiseless phase prefix through layer \(R+2\) to the concatenated root outputs. This defines \(f(z)\). Adding \(J_0 h\), i.e.\ the first-link vector \(h\), adds a consistent trajectory and shifts all decoded messages accordingly, even at ties. Thus
+\[
+                     f(z+J_0h)=f(z)+h .                       \tag{G1}
+\]
+
+\begin{lemma}\label{lem:simult}
+Outside an event of honest probability at most \(\beta_g\), changing the trajectory outputs on any set of at most \(2^{R/2}\) elementary gate cuts, on the designated ports, preserves \(f\).
+\end{lemma}
+\begin{proof}
+In a given tree a vertex is bad if dirty or if at least two children are bad. A vertex that is not bad decodes to its own estimate by induction, since at most one child can disagree. Leaves need only be clean. Subtrees use disjoint dirt variables. Hence the bad probability is at most \(2p_0\) for large \(R\) by \(p_0+\binom82(2p_0)^2\le2p_0\).
+
+On a fixed path, call an ancestor obstructed if dirty or if some off-path child is bad. The events for its \(R\) ancestors use disjoint sets of dirt variables, each with probability at most \(17p_0\). The chance that some path in any tree has at least \(R/3\) obstructed ancestors is bounded by
+\[
+           M\,8^R 2^R(17p_0)^{R/3}\le\delta^{R/4}.
+\]
+After division by the right side this is at most a fixed constant to the \(R\) times \(\delta^{5R/12}\), tending to zero. No independence between trees was used.
+
+Take a label outside this event, called favorable. Each cut change can alter at most one estimate, at the last step of a block. Only leaf estimates are read in the tree in question. If the root output changes, descend by a changed child with the fewest modified leaves under it. At an unobstructed ancestor on this path the other children originally send correct bits relative to the clean ancestor. If only the selected message changed, both old and new words would be within distance one of that estimate and decode identically. Thus at least two child messages change there. The chosen subtree contains at most half the modified leaves of its parent. With more than \(2R/3\) such steps, the original tree needed more than \(2^{R/2}\) changed leaves. This proves the lemma even if the new configuration is unfavorable.
+\end{proof}
+\subsection{One exact local kernel for each support}
+Use the isometry \eqref{eq:hide} with this \(f\) and all \(n\) inputs as data. Identity (G1) handles the input pins. For a set \({\cal J}\) of at most \(2^{R/2}\) bare groups, partition phase strings into cosets under the translations generated by changes at their elementary gate cuts and the initial translations on their input groups. The Walsh calculation in Section~\ref{sec:phase} shows that each coset projection reduces the checks in \({\cal J}\), including range projections. Let \(Q\) project onto the union of cosets containing at least one favorable point. Then
+\[
+         \|(I-Q)\psi\|^2\le\beta_g
+         \qquad\text{for every unit }\psi\in\Ran V .
+\]
+Starting with that favorable point, every member of its coset is a sum of at most \(|{\cal J}|\) gate changes and one allowed input translation. Repetitions combine by linearity. Lemma~\ref{lem:simult} followed by (G1) gives \(f\) at this point plus the input translation. In particular a further gate move within this coset cannot change \(f\), even at an unfavorable member. Thus the sign commutes there with each designated gate check. The original \(\Omega_u\) passes them. The initial checks already pass after multiplying by the sign and still pass after projection onto a reducing coset. Consequently \(Q\psi\) belongs to the exact common physical kernel for \({\cal J}\).
+
+For a \(k\)-site effect \(h\), take \(S\) the collection of entire link pairs and terminal singletons it meets. Let \({\cal J}\) be the bare groups with any slot in \(S\), and \(Z\) all cells touching \({\cal J}\). Then \(|{\cal J}|\le2k,\ |Z|\le8k\). Assume \(2k\le2^{R/2}\). For any joint passing vector \(y\), undoing \(F_Z\), the filters on \(Z\), fixes all those groups to a pure product. Its unfiltered marginal on \(S\) is \(\|F_Z^{-1}y\|^2\omega_S\) for fixed \(\omega_S\). Write \(X=F_S\omega_S F_S^*\), \(\kappa=\delta^{-8k}\). On refiltering, the filters outside \(S\) in \(Z\) act on the traced part with singular values in \([\kappa^{-1},1]\). Hence
+\[
+        \kappa^{-2}\|y\|^2 X\preceq (yy^*)_S
+        \preceq \kappa^2\|y\|^2 X .
+\]
+Apply this to \(Q\psi\) and to \(\Omega\). If \(h\Omega=0\), then \(hQ\psi=0\) by support inclusion and positivity. Thus the cost is at most \(\beta_g\) without a condition number. In general the triangle inequality for \(h^{1/2}\psi\) gives
+\[
+      V^*hV\preceq
+      \big(2\delta^{-32k}\langle\Omega,h\Omega\rangle+2\beta_g\big)I .
+\]
+One cannot discard the first term. The support-dependent \(Q\) occurs only in this proof. The physical trial \(V\) is the same for all tests. Positive weighted means retain the bound for exact tests, including mixtures with the regional checks by Section~\ref{sec:phase}. For the original parent use min-max and \(W\beta_g\le\delta^{R/8}\), since \(\ln W=O(R)\) and \(\ln(1/\delta)\to\infty\).
+
+\subsection{The output channel}
+The isometry followed by tracing the links is a Pauli mixture. Put
+\[
+     s=\lceil nD^{-1/100}\rceil,\qquad
+     u_*=\left\lceil\log_2\sum_{j=0}^s\binom{nD}{j}3^j\right\rceil .
+\]
+The mean number \(\mu\) of nonidentity Bell labels is at most \(3nD\delta^2=o(s)\). By the subset union bound the probability of exceeding \(s\) is at most \((\mathrm e\mu/s)^s\le e^{-s}\) eventually. The likely Paulis, including the extra signs, thus have cardinality at most \(2^{u_*}\), where \(u_*\le1+\log_2(s+1)+s\log_2(3\mathrm e nD/s)=o(n)\).
+
+From zero input, any pattern of \(t=\lfloor n/(16\log_2 D)\rfloor\) or fewer Pauli faults yields a basis string up to phase. The total number of such strings is at most
+\[
+       (t+1)(3\mathrm e n(D+1)/t)^t=2^{(1/16+o(1))n}.
+\]
+A ball of radius \(\lfloor n/8\rfloor\) has size at most \((n+1)(8\mathrm e)^{n/8}<2^{0.56 n}\) eventually. Translate all these balls by the bit parts of all likely Paulis. The union omits some basis input. On that input the probability of avoiding every original ball at the terminal measurement is at least \(1-e^{-s}\), versus zero on the entire faulty span. Finally \(400\delta^2 D=O(D^{-1/50})=o(1/\log D)\), proving Theorem~\ref{thm:girth}.
+
+A useful strengthening is quantum recovery on some \(2^{n-2u_*-3}\)-dimensional subspace with half diamond error at most \(e^{-s}\). For later use the same argument works on \(m\) qubits with \(h=2u_*+3\le m\). Identify Paulis modulo phase with \(\mathbb F_2^{2m}\) and the symplectic commutator form. For a random totally isotropic \(h\)-space, a fixed nonzero difference is in its symplectic orthogonal with probability
+\[
+          (2^{2m-h}-1)/(2^{2m}-1)\le2^{-h}.
+\]
+This follows by transitivity on nonzero vectors, completing each to a symplectic basis, and counting. There are at most \(2^{2u_*}\) ordered nonzero differences between likely Paulis. Some choice avoids all. The commuting Hermitian generators have a common \(+1\) space of dimension \(2^{m-h}\) by taking the trace of the product projector. Each pair of likely errors has distinct syndromes there. Measuring and undoing the corresponding error corrects the entire likely mixture, including on entangled inputs. The remaining half diamond error is at most the exceptional probability. This is an existence statement about the channel and adds no hardware or checks.

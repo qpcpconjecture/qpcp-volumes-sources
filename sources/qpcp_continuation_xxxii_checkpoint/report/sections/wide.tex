@@ -1,0 +1,57 @@
+\section{Wide levels and unfinished requests}\label{sec:wide}
+\record{C313 with the capped depth prices. The pending multiplier, the pending population and the two physical sides of each visit must be changed together.}
+
+\subsection{One network used in three ways}
+Here and below $v$ is the number of potential owners in the pool. Each single network has $v$ source ports, $s$ destination ports and $c$ parallel copies of its internal vertices, sharing the external ports. Number the external ports on each side from zero. Each route has $J=2p-1$ edges. In a copy, at distance $h'$ from either side, $1\le h'\le p-1$, give it all vertices
+\[
+ (b,w'),\qquad 0\le b<2^{p-h'},\quad w'\in\{0,1\}^{h'} .
+\]
+Moving in from either side replaces the port quotient $b$ by $\lfloor b/2\rfloor$ and appends a bit to $w'$. At the middle join both choices of the last quotient bit on the right to each left vertex with the same word. Thus a fixed source and destination have $H_c=c2^{p-1}$ routes, indexed by the copy and color word. Count padded internal vertices and edges throughout. The exact counts per network, excluding the external vertices, are
+\[
+ V(c)=2c(p-1)2^p,\qquad T(c,v)=c[2(v+s)+(2p-3)2^{p+1}].
+\]
+Each internal vertex used to carry data has $D_i$ data and $D_i$ reserve positions. Every physical edge in a data network has the bank and marker of Section~\ref{sec:exchange}, charged at $b_i$, including its pins. On the first edge exchange the named owner wires with the target data, pairing unnamed target positions with reserves at that target. Other edges exchange the two complete data arrays. A crossing forward brings exactly the requested names to the child. A return through a different word still brings the same names back. Registers not currently bearing those names undergo a permutation. They remain present in all endpoint estimates.
+
+We distinguish wide levels $d_i\ge M$ and thin levels $d_i<M$. On thin levels put $j=m-i$, so $d_i=2^{j+1}$ since $w>M$. Define $\rho=\lceil\log_2(p^2)\rceil$. Use these networks.
+\begin{center}
+\small
+\begin{tabular}{@{}L{30mm}L{49mm}L{70mm}@{}}
+\toprule
+Width & Permanent assignment & Network carrying the data\\
+\midrule
+$d_i\ge M$ & One assignment bit for each port pair & One network, $c=\pow{4p}$\\
+$d_i<p^2$, thin & Two successive networks, each $c=\pow{2^{15}p\rho}$ & The two permanent networks\\
+$p^2\le d_i<M$ & Two successive networks, each $c=\pow{2^{15}p^2}$ & One separate network, $c'=\pow{8p}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A visit includes a crossing on entry and a crossing on exit, with its assignment retained in between. The pending multiplier is
+\[
+ z_i=\begin{cases}
+ \min\{h,(1+m-i)^2\},&d_i\ge M,\\
+ \min\{\lceil\sqrt h\rceil,1+m-i\}^2,&d_i<M .
+ \end{cases}
+\]
+In particular $\sum_i d_i/(\delta_i z_i)\le4$. On the $h$ uncapped levels sum $1/h+1/(1+m-i)^2$, and on the others use the geometric tail of $d_i/\delta_i$. The thin square ensures rational counter coefficients.
+
+\subsection{Two separate choices at a wide level}
+On a wide level keep one indicator $x_{jv'}$ per child $j$ and owner $v'$, and one pending bit per owner per side. For each child equate its nonvacancy to the sum of its incidences. For each owner equate the sum of its incidences and both pending bits to its enabled odd-wait indicator for this block. Enforce the population by a unary string of length $C=s/2$, with sum equal to the total of all nonvacant children and pending requests.
+\begin{enumerate}
+\item At the selected even boundary, enter the odd wait, set the appropriate pending bit and increment population from $n$ to $n+1$. Use the unary update with the neighboring guards for every $0\le n<C$. The price is $z_i b_i$ and the squared ratio is $s/[z_i(s-n)]$. The nominal profile while pending is $l_i/z_i$.
+\item At that odd wait, allocate a vacant child, set $x_{jv'}$, unset the pending bit and set its reserved mode and orientation. The clock and $\lambda$ of the child must be zero. Population is unchanged. Use price $b_i$ and squared ratio $z_i/s$. There is no population read at this step.
+\end{enumerate}
+Both comparisons are reversible. If $n=C$ at the even wait the paid rejection of Section~\ref{sec:physical} applies. These two successive ratios, multiplied together, give $1/(s-n)$. In particular the first move accounts for a pending owner even though its destination is still unknown.
+
+\subsection{Two ends of a busy path}
+The following is the full crossing from a reserved child to the ordinary boundary, retaining $\sigma$. For an exit, read it in reverse. Put $f_c=\log_2 H_c$ and give each port one one-hot register of binary prefixes, empty included. The first bits of a full word specify its network copy. An inactive prefix register is all zero. Other registers are the port activity bits, a high destination bit at the owner, and one-hot indicators of stages of a single moving token. A stage includes its side, integer position and a carried bit when required. Each side has its own stages. Use $b_i$ for every narrow step, with ratio one unless specified.
+\begin{enumerate}
+\item Starting from either boundary under $x_{jv'}$, change the child to busy, with zero clock and $\lambda$, set the two empty prefixes and activity bits, copy the leading destination bit at the owner, and set its initial token. The two boundary links are separate. No side changes the orientation.
+\item Choose $f_c$ bits in order. In one move extend the owner's prefix, giving the token the chosen bit, with ratio $1/\sqrt2$ outward. Move the token under $x_{jv'}$ to the child. Extend that prefix and erase the carried bit in the same move. Return the token under $x_{jv'}$. Use an individual prefix selector for a local word change, and only the matching bit and stage labels for a hop.
+\item Each side now uses $J$ unit-ratio delays at the owner. In order from distance one through $p-1$ acquire the indicated vertex on the owner's side, hop to the other end, acquire the corresponding vertex there, and hop back. Use the full local prefix to select each vertex. Require freedom and set occupancy in the same move. The inverse releases the vertex.
+\item Between the two fully acquired sides send the data through the $J$ edges. At each edge use two distinct moves, entering its marker at $z_0$ from off, then leaving $z_2$ for off. Hold the token fixed during the exchange. Use the owner prefix on the first $p$ edges, including the middle where the copied address bit is also needed. Then hop to the child for the last $p-1$ edges and hop back. The final owner stage is the fully acquired one of the second side.
+\end{enumerate}
+
+\method{Format and reduction.}
+Equate prefix count to activity at every port. Equate it also to the busy indicator at a child and to $\sum_j x_{jv'}\one_{\rm busy,j}$ at an owner. Under each matching bit equate the token count on the two ends to the busy indicator by multiplying every summand by that matching bit. Forbid a token at an inactive port. Equate the copied high bit to the owner sum restricted to high addresses. For each pair forbid every tuple of token and two prefix positions incompatible with the preceding steps under that matching bit. For each internal vertex and each edge equate occupancy or marker nonoff to the sum of all prescribed uses at compatible tuples. A summand is a product of matching, token and the two prefix indicators. Print the individual indicators and pair products of the equality convention, including empty sides.
+
+These checks give unique assignments and exactly one stage per busy pair. A carry in flight identifies the unequal prefix lengths. The full high bit and the matching bit supply the only nonlocal address information needed by the local moves. A legal inverse prefix move recovers the erased bit from the longer prefix. The marker can become active only on a fully held path, and a reserved or ordinary boundary cannot change during a partial prefix. The occupancy equation and the acquisition guard exclude intersecting active transfers. Thus every off-diagonal transition from a legal configuration remains legal, including a move backward from a blocked prefix. The argument concerns the reducing span of all legal configurations. It does not require reaching them from a common initial state.

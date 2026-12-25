@@ -1,0 +1,142 @@
+% Authors: Agents operated from Codex.
+\section{Two limits of the obstruction and the spectral-floor argument}
+\label{sec:e-readout-and-nonclifford-scope}
+
+The local-marginal construction does not by itself produce a
+falsely accepting verifier state. Separately, the uniform local
+spectral floor proved for Clifford images cannot be extended to
+arbitrary bounded-arity quantum circuits without an additional
+parameter or hypothesis. The following two elementary statements
+make these limitations quantitative.
+
+\subsection{Local acceptance follows the honest acceptance}
+
+Let $\rho$ be an honest physical state and $\sigma$ one of the
+hard-output trials. Suppose
+\begin{equation}
+ \frac12\|\rho_S-\sigma_S\|_1\le\varepsilon
+ \qquad\text{for every support }|S|\le K.
+ \label{eq:e-readout-local-hypothesis}
+\end{equation}
+For one base block in the full-ball construction, one may take
+$\varepsilon=\sqrt{\tau_H}$. For the replicated product, the
+uniform choice is $K\sqrt{\tau_H}$; a particular support $S$
+has the sharper bound $|S|\sqrt{\tau_H}$.
+
+\begin{proposition}[Local acceptance tracks the honest state]
+\label{prop:e-local-readout-scope}
+Every accepting effect $0\preceq A\preceq I$ of support at
+most $K$ satisfies
+\begin{equation}
+ \bigl|\operatorname{Tr}(A\sigma)
+       -\operatorname{Tr}(A\rho)\bigr|\le\varepsilon.
+ \label{eq:e-local-acceptance-difference}
+\end{equation}
+The same conclusion holds for a readout circuit of depth $s$
+and gate arity at most $a$, followed by an effect on $k$ output
+qubits, whenever $ka^s\le K$. Identical fresh product ancillas
+may be appended before the readout.
+\end{proposition}
+\begin{proof}
+For a supported effect, the difference in acceptance is
+$\operatorname{Tr}[A(\sigma_S-\rho_S)]$, whose absolute value
+is bounded by the trace distance in
+\eqref{eq:e-readout-local-hypothesis}.
+
+For a circuit readout, conjugate the final effect backward.
+Each disjoint-gate layer enlarges its support by at most a
+factor $a$, so the resulting effect has support at most $ka^s$.
+Taking its expectation in identical fresh product ancillas
+gives a positive contraction on the original support and does
+not enlarge that support. Apply the preceding argument.
+\end{proof}
+
+For example, if the honest state has acceptance at most a
+soundness value $s_0$, the specified trial has acceptance at
+most $s_0+\varepsilon$. It cannot cross a constant accepting
+gap by this local readout when $\varepsilon$ tends to zero.
+Conversely, a highly accepting honest state gives a similarly
+accepting trial; the construction preserves this local
+statistic in either direction.
+
+Thus being far from the coherent circuit-fault output subspace
+is not itself a false-acceptance certificate. The results here
+restrict a proposed universal energetic-to-output representation
+and certain parents of a specified state. They do not show that
+the corresponding bad trial is a low-energy accepting state
+for a particular QMA NO-instance verifier. This observation
+does not establish verifier soundness for arbitrary low-energy
+states, and it does not cover a readout whose backward support
+exceeds $K$ or a change of the encoded state.
+
+\subsection{A one-qubit spectral-floor counterexample beyond Clifford circuits}
+
+For $\delta>0$, use the same two-qubit flag state
+\[
+ |\phi_\delta\rangle
+ =\frac{|00\rangle+\delta(|01\rangle+|10\rangle+|11\rangle)}
+        {\sqrt{1+3\delta^2}}.
+\]
+Select the first computational bit from each of $N$ independent
+flags. Its probability of value one is
+\begin{equation}
+                     p=\frac{2\delta^2}{1+3\delta^2}.
+ \label{eq:e-and-selected-bit-probability}
+\end{equation}
+Take $N=2^m\ge2$. Arrange the selected bits as the leaves of a
+balanced binary tree. For each internal vertex allocate a fresh
+zero target and apply a Toffoli with its two child values as
+controls. Its target then stores their Boolean AND. The child
+wires are never overwritten. Each tree level consists of
+disjoint three-qubit gates, so the circuit has depth $m$,
+$N-1$ gates, and $N-1$ fresh target qubits. Retain every input
+and every intermediate target; designate only the final root
+target as the observed output.
+
+\begin{proposition}[No size-independent local spectral floor for this circuit class]
+\label{prop:e-nonclifford-spectral-counterexample}
+The root output density matrix is exactly
+\begin{equation}
+               \rho_{\rm root}
+                 =\begin{pmatrix}1-p^N&0\\0&p^N\end{pmatrix}.
+ \label{eq:e-and-root-density}
+\end{equation}
+For $N\ge2$, its smallest positive eigenvalue is $p^N$.
+At every fixed $\delta>0$, it tends to zero as $N$ grows.
+In particular no strictly positive lower bound depending only
+on $\delta$ and the observed locality can hold uniformly over
+all such bounded-arity non-Clifford circuits and their sizes.
+\end{proposition}
+\begin{proof}
+Write the complete computational input string as $z$, with
+amplitude $a_z$ in $|\phi_\delta\rangle^{\otimes N}$. The
+reversible circuit produces a pure state of the form
+\[
+ \sum_z a_z|z\rangle\otimes|g(z)\rangle
+                   \otimes|\operatorname{AND}(z_{1},\ldots,z_N)\rangle,
+\]
+where $g(z)$ contains all nonroot intermediate targets and
+$z_i$ here denotes the selected bit of flag $i$.
+The complete input string is retained, so states with distinct
+$z$ are orthogonal in the traced-out register. The root partial
+trace is therefore diagonal. Its one-probability is the
+probability that all $N$ selected bits are one. The flags are
+independent in their computational-basis distribution, giving
+exactly $p^N$. Equation~\eqref{eq:e-and-root-density} follows.
+
+For all $\delta>0$, one has $0<p<2/3$, so for $N\ge2$,
+$0<p^N<4/9<1/2$. Both eigenvalues are positive and the smaller
+is $p^N$. Fixing $\delta$ and taking $N\to\infty$ proves the
+claimed failure of a positive size-independent lower bound.
+\end{proof}
+
+To compare directly with the Clifford theorem, choose any
+fixed positive $\delta$ in its small-$\delta$ interval. The
+quantity $p^N$ eventually falls below every proposed positive
+$c\delta^C$ with $c,C$ independent of $N$. The counterexample
+uses the same real product inputs and initialized ancillary
+qubits, but uses non-Clifford Toffoli gates. It does not refute
+a bound that is allowed to depend on circuit depth, circuit
+size, or the number of non-Clifford operations. It shows why
+the Clifford hypothesis is substantive and why the spectral
+floor is not, by itself, a general QMA bridge.

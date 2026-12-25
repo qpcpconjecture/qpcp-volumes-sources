@@ -1,0 +1,222 @@
+\section{Deterministic degree reduction for triples}\label{sec:hash}
+\record{C395--C398. Statements and proofs in \texttt{research/triple/} under
+\texttt{pairload}, \texttt{pairmix}, \texttt{pairlaw} and \texttt{pairframe}, respectively.}
+
+All effective input tables in this section admit deterministic approximations in time polynomial in the explicit input size and the requested number of precision bits. Polynomial bit length alone is insufficient for the uniform generator.
+
+
+The same pair of sites may take part in many three-site tests with different tables. A bound on the total weight at each pair suffices to handle all of them without a group operation or compatible permutations. We replace those interactions by classical predictions and quantum corrections. The main difficulty is to pay for the corrections even on states that vary across the replicas.
+
+\begin{theorem}[C395, C396 and C398]\label{thm:hash}
+Let $J=J_0+J_3$ on $n$ explicitly counted qubits have mass one. The core $J_0$ has arity at most $k$, incident weight at most $C/n$ at each site and the two-part representation of C381 with at most $Bn$ different ordered parts. In $J_3$ each ordered triple of distinct sites has price $p_{xyz}$ and an arbitrary effect in that order. Use rational nonnegative prices and positive contractions with polynomial-bit effective tables throughout. Fix the integer bounds and rational $0<\eps\le1/4$. Any of the following conditions suffices.
+\begin{enumerate}
+\item Every line of $p$ sums to at most $K/n^2$ for fixed $K$ (C395). A line fixes any two addresses in their positions.
+\item The site and line bounds below hold and the matrix of shared column weights has a bounded moment (C396).
+\item The same site and line bounds hold with the spectral test below in place of the moment (C398).
+\end{enumerate}
+In deterministic polynomial bit time one can produce a nonempty unit-price list of positive contractions of fixed arity and bounded occurrence on qubits. Its minimum density $e'$ on the entire emitted space satisfies, for the indicated fixed $Z,W$,
+\begin{equation}
+   (Z+\lambda_{\min}J-\eps)/W\ \le\ e'\ \le\ (Z+\lambda_{\min}J+\eps)/W .
+   \label{eq:hash}
+\end{equation}
+One channel obtains the lower estimate for every state with the decoded energy in place of $\lambda_{\min}J$.
+\end{theorem}
+
+\method{Preparation common to both lists.}
+Put
+\[
+ Q=\lceil256/\eps\rceil,\quad H=192Q(Q-1)(Q-2),\quad
+ \alpha=\frac{\eps}{256H},\qquad a=\frac{\eps}{256\max(k,3)} .
+\]
+Color with $Q$ colors by minimizing conditional expectations. Discard triples with any equal colors at total price at most $3/Q\le\eps/64$, refilling with zero. Denote the retained operator by $J^*$. For each ordered pattern of distinct colors expand each table in all 64 Pauli products $P$ with coefficients $A_{xyz}=\tr(P h_{xyz})/8$. Telescope from the actual letters to their classical mesh means in order. Each of the $H$ families chooses one residual position $i$ and the other two positions $r,c$ in their original order. In that family the residual $R_i$ is its Pauli minus its predicted mean times identity. Its norm is at most two. The other two factors have eigenvalues $u_r,\zeta_c$ of modulus at most one. Disjoint colors give a common eigenbasis within the family. The resulting scalar bounds therefore apply to both signs of its operator difference, including a zero residual for the identity.
+
+Use $T$ replicas of the original data, each with an $l$-bit mesh word per site. Apply the interval allocation of Section~\ref{sec:classical-labels} to the retained classical predictions using the actual tables. The core and zero refill have prices divided among the replicas. Include all $nT^2$ ordered word disagreements at price $B_0/(nT^2)$, with zeros for self-comparisons. If the other incidence at any label is at most $B_0/(nT)$, the disagreements pay for replacing every word by the site's most frequent word. Indeed at discrepant fraction $f$ the disagreement probability is at least $f$. This argument works conditionally on every label sector with its joint data state. The channel simply discards the labels and takes a uniformly chosen data replica.
+
+In the upper trial use the same conditional state $\omega$ and rounded marginals on each replica, averaging over the observations of Section~\ref{sec:classical-labels} with sampling parameter in $[a,2a]$. The expected true energy of $J^*$ increases over the starting $J$ energy by at most $2a\max(k,3)$. At mesh error $\delta$, four centered factors with absolute weights forming a subprobability on addresses and every two-coordinate atom at most $1/n^2$ have expected absolute conditional correlations bounded in weighted sum by
+\begin{equation}
+   F(n,\delta)=96/n+10000/\sqrt{na^3}+32\delta .\label{eq:hashmesh}
+\end{equation}
+Here collisions cost $16\cdot6/n$. For distinct unobserved addresses the information integral for the first site against the remaining three is at most $3\ln 6/(na^3)$ after averaging with the avoidance indicator. Recovering the product costs $16\cdot3^4$ times the square root of twice this bound. A distinct reset factor is independent and centered before rounding. The last term pays for rounding four factors.
+
+\subsection{C395. Hashing one address and discarding heavy pairs}
+
+In this subsection set $q=n^2p$, restricted to the chosen pattern, and extend by zero. All its line sums are at most $K$. Use
+\[
+ \Lambda=\alpha^{-3},\quad D=64K^4,\quad B_0=3K+24D\Lambda H,\qquad
+ W=1+2D\Lambda H+B_0,\quad Z=D\Lambda H .
+\]
+Choose fixed integers $n_*\ge d\ge2$ and mesh accuracy $0<\delta\le1$ with
+$K^4[512/d+4 F(n_*,\delta)]\le\alpha^4$. For $n\ge n_*$ let $N$ be the least power of two at least $n$, and $m$ the largest power of two at most $n/d$. Give sites distinct names in $\F_N$. Use one replica per nonconstant formal polynomial of degree at most three, so $T=N^4-N$. The hash $h_\tau$ takes $\log_2m$ prescribed bits of the evaluation. Each bucket has size at most $3N/m\le6n/m$. Including the constant polynomials temporarily gives independent uniform outputs on any four distinct names by interpolation. Conditioning them away costs at most a factor two on nonnegative averages.
+
+For a fixed eigenassignment put
+\[
+ U_c(r,i)=q_{irc} A_{irc} R_i,\quad M(r,c)=n^{-1}\sum_i U_c(r,i),\qquad X=MM^{\mathsf T}.
+\]
+The difference is $u^{\mathsf T} M\zeta/n$, bounded in modulus by $\norm M$. For each replica define $A_\tau(i,j)=(m/n)\one[h_\tau(i)=h_\tau(j)]$. Cauchy on the $m$ bucket sums gives $A_\tau\succeq\one\one^{\mathsf T}/n$. Thus
+\[
+  X\preceq n^{-1}\sum_c U_c A_\tau U_c^{\mathsf T}=\Delta_m+S_\tau,\qquad
+  \Delta_m=\frac m{n^2}\sum_c U_c U_c^{\mathsf T}.
+\]
+The removed piece $\Delta_m$ uses equal residual indices. Its absolute row sums are at most $4mK^2/n$ by the line bounds. Equal row indices remain in $S_\tau$.
+
+In row pair $r,s$ take entries $e=(c,i,j)$ with $i\ne j$, equal hashes and positive
+$b_e=q_{irc}q_{jsc}$. Write $V_e=A_{irc}A_{jsc}R_iR_j$. Then
+\[
+ S_\tau(r,s)=\frac m{n^2}\sum_e b_e V_e,\qquad L_{rs}=\sum_e b_e .
+\]
+Retain a row pair exactly when $L_{rs}\le2nK^2/m$. Let $Q'_\tau$ sum the squared entries of $S_\tau$ on retained pairs, and put
+$P_\tau=16(m/n^2)^2\sum_{\rm discarded} L_{rs}^2$.
+The entire squared Frobenius norm is at most $Q'_\tau+P_\tau$. Since $2K/\sqrt d\le\alpha$ and $x^{1/4}\le\alpha+\Lambda x$ for $x\ge0$, the family difference is bounded by
+\begin{equation}
+                  2\alpha+\Lambda Q'_\tau+\Lambda P_\tau .\label{eq:hashguard}
+\end{equation}
+
+\method{Why the discard cost is uniform.}
+Before conditioning, each unordered pair collision has mean $1/m$ and distinct pair collisions are pairwise independent even with one shared name. In $L_{rs}$ the combined coefficient of both orientations of one unordered pair is at most $2K^2$, and the coefficients sum to at most $nK^2$. Hence
+\[
+  \E L_{rs}\le nK^2/m,\qquad \operatorname{Var}(L_{rs})\le 2nK^4/m .
+\]
+On a discarded pair $L_{rs}^2\le4(L_{rs}-\E L_{rs})^2$. Summing and conditioning gives $\E_\tau P_\tau\le256K^4 m/n\le\alpha^4$. This is a bound on a public scalar. It survives arbitrary correlations of data with the replica index.
+
+\method{The actual quantum charges.}
+For each retained row pair print every ordered pair of its entries, with repetitions, as
+\[
+  \frac{16I+V_e V_{e'}}{32}\quad\text{at price}\quad
+  \frac{32\Lambda}{T}\left(\frac m{n^2}\right)^2 b_e b_{e'} .
+\]
+The factors commute even at a repeated site. Keep powers there. The sum of $(m/n^2)^2 b_e b_{e'}$ in one family of one replica is at most $4K^4$ by the cutoff. Complete its price to $2D\Lambda/T$ with a half-identity. The scalar contribution is half the full price and the remainder is $\Lambda Q'_\tau/T$ exactly. The same coefficients without $32\Lambda/T$ at one fixed first address sum to at most
+\[
+   (m/n^2)^2 (2nK^2/m)(nK)(6nK/m)=12K^4/n .
+\]
+The four positions thus cost at most $24 D\Lambda H/(nT)$ at a label across all families. The classical predictions add at most $3K/(nT)$, proving the stated choice of $B_0$. At most $6n^2/m\le12dn$ colliding ordered address pairs occur per replica. Take the two sites of $e$ with their words as one part and those of $e'$ with overlaps removed as the other. All their subparts still give only $O(n)$ distinct parts per replica.
+
+\method{The two energy estimates.}
+On arbitrary states, average \eqref{eq:hashguard} after the modal replacement. The printed charge pays the entire $Q'_\tau$ term. The remaining lower error including coloring is at most $3H\alpha+\eps/64$. For the upper trial one can identify all replicas with the same conditional state. Before conditioning away the constant polynomials, $\E S_\tau=X-\Delta_1$. Each signed combined coefficient has magnitude at most four times its unsigned coefficient, so the sum of entry variances is at most $32K^4 m/n$. Also $\norm{\Delta_1}_F^2\le16K^4/n$. Dropping discarded squares and conditioning yields
+\[
+    \E_\tau Q'_\tau\le 4\tr(X^2)+128K^4/d .
+\]
+To bound the mean of $\tr(X^2)$ use the absolute coefficients
+$n^{-4}q_{irc}q_{jsc}q_{i'rc'}q_{j'sc'}$.
+After division by $K^4$ and summation over $r,s,c,c'$ these meet \eqref{eq:hashmesh}. Indeed summing the two unprescribed residuals costs $K^2$. For two fixed residuals sharing a column, sum in their separate rows first, then use the $n^2$ choices of columns. Exchange rows and columns for a shared row. At opposite corners the two remaining sums are each at most $nK$. Thus $\E\tr(\omega Q'_\tau)\le\alpha^4$ after averaging the observations and replicas. Pay this once in \eqref{eq:hashguard} and once for the printed terms. The total upper error is at most $2a\max(k,3)+5H\alpha=7\eps/256$.
+
+\ifdim\pagetotal>.80\textheight\clearpage\fi
+\subsection{C396. A bounded moment and a finite set of quadratic tests}
+
+The next criterion allows larger pair loads. A first use of C381 will shorten a list of quadratic forms before their products are ever printed. This matters because all pairs from a dense list would require too many different supports.
+
+Hereafter use $q=np$ on the original uncolored triples. Assume site incidence in $J_3$ at most $C/n$ and line sums of $q$ at most $\eta=\alpha^2/(32C)$. Set $\xi=\alpha^2/64$. For each choice of $i$ as residual position, use the matrix on ordered pair indices
+\begin{equation}
+  \Psi_{ij,rs}=n\one[i\ne j]\one[r\ne s]\sum_c q_{irc}q_{jsc},\qquad
+  \tr[(\Psi\Psi^{\mathsf T})^{2t}]\le E ,\label{eq:hashmoment}
+\end{equation}
+with fixed integers $E,t\ge1$. The hypothesis is polynomially checkable on the prices alone. To form $S$ for a family, restrict $q$ to its colors and multiply by a rational approximation to $A_{irc}$ in $[-1,1]$ of error at most $\alpha/32$, then use the same matrix formula. Absolute values of its entries are bounded by $\Psi$. Expanding the trace as closed products therefore gives $\norm{D}_F^2\le E$ for $D=(SS^{\mathsf T})^t$, and $\norm S\le E$.
+
+\method{Extracting directions.}
+Put $\beta=\xi^{2t}$ and $L=\lceil2E^2/\beta^4\rceil$. Start with the zero orthogonal projector $P$. For $C_0=(I-P)D$, add the first nonzero column $w$ of $C_0$ satisfying
+$\norm{w^{\mathsf T}D}^2/\norm w^2\ge\beta^4/E$
+to the range by $P\gets P+ww^{\mathsf T}/\norm w^2$. Stop when none qualifies. The sum of the numerators is $\norm{C_0^{\mathsf T} C_0}_F^2\ge\norm{C_0}^4$ and the denominators sum to at most $E$. Each step decreases $\norm{C_0}_F^2$ by at least $\beta^4/E$, so there are at most $L$ steps and the final $\norm{C_0}\le\beta$. For unit $x$ perpendicular to the range,
+\[
+  \norm{S^{\mathsf T}x}^{2t}\le x^{\mathsf T}D x\le\beta
+\]
+by scalar convexity in the eigenbasis. The chosen unit directions $v=w/\norm w$ vanish at diagonal pairs.
+
+\method{Recovering the trilinear difference.}
+Write $x_{ij}=R_iR_j$, $y_{rs}=u_r u_s$ and $q_v=n^{-1}\sum_{ij}v_{ij}R_iR_j$. In a family the approximated difference $\Delta$ has coefficient error at most $\alpha/16$ in total. Cauchy over $c$ bounds $|\Delta|^2$ by the mean over $c$ of $(\sum_{ir} q'_{irc} R_i u_r)^2$, with $q'$ the signed restricted tensor. Equal $i$ or equal $r$ after expansion cost at most $8C\eta$ by the line caps. The remaining expression is $x^{\mathsf T} S y/n^2$. Using $\norm x\le4n$, $\norm y\le n$ and the selected range gives
+\[
+ |\Delta|^2\le 8C\eta+4\xi+E\sqrt L\left(\sum_v q_v^2\right)^{1/2}.
+\]
+With $\Lambda=2E^2L/\alpha^3$, the absolute true difference is at most
+$2\alpha+(\Lambda/2)\sum_v q_v^2$. Indeed $8C\eta+4\xi=5\alpha^2/16$ and the remaining square root costs at most $\alpha+\alpha^{-3} E^2 L\sum_v q_v^2$.
+
+\method{Paying for products with few distinct parts.}
+Choose dyadic $0<\rho\le1$ with $\Lambda L\rho^2\le\alpha/64$, and set $K'=\lceil64/\rho\rceil$. Require $2(K')^2F(n_*,\delta)\le\alpha/(2\Lambda L)$. Replace each unit vector by $z=w/h$ using rational $\norm w\le h\le(1+\rho/64)\norm w$ and erase coordinates of magnitude greater than $K'/n$, giving $b$. The erased absolute sum divided by $n$ is at most $1/K'$ by $\norm z\le1$, so $\norm{q_b-q_v}\le\rho/8$.
+
+On one formal replica use C381 at tolerance $\rho/32$ on the mass-one law
+\[
+   (4I+\operatorname{sign}(b_{ij}) R_iR_j)/8
+       \quad\text{at price }|b_{ij}|/n
+\]
+for nonzero entries, filled with a half-identity. Each bit is incident at price at most $2K'/n$. Use the original-table option with a site and its word per part. The returned $m_0=O(n)$ unit terms $h_s$ with $m_0\ge n$ have degree at most a fixed $d_0$. Set $V_s=8h_s-4I$ and $U=m_0^{-1}\sum_s V_s$. All commute within a test, $\norm{V_s}\le4$ and $\norm{U-q_b}\le\rho/4$. In particular a zero filler gives $-4I$. Pad each family to $L$ tests by $U=0$. The absolute family difference is now bounded by $3\alpha+\Lambda\sum_U U^2$ using $q_v^2\le2U^2+2\rho^2 I$.
+
+Use $T=n^2$ replicas. Only the products are printed from this first calculation. For every ordered pair in an actual test print
+\[
+   (16I+V_s V_{s'})/32\quad\text{at price }32\Lambda/(T m_0^2),
+\]
+including all shared supports, and for a padded test a half-identity at $32\Lambda/T$. Each test contributes $\Lambda U^2/T$ above its scalar. At most $2d_0m_0$ pairs touch any given bit per test. Thus use
+\[
+  B_0=C+64\Lambda HLd_0,\qquad
+  W=1+32\Lambda HL+B_0,\qquad Z=16\Lambda HL .
+\]
+Each paired support uses its first term as one part and the second after removing overlaps as the other. Even with every bounded-size subpart the count is $O(n)$ per replica. For the common upper trial each absolute coefficient of $q_b^2$ is bounded by $(K')^2/n^4$, so \eqref{eq:hashmesh} gives
+$\E\tr(\omega U^2)\le2(K')^2 F(n,\delta)+2\rho^2\le\alpha/(\Lambda L)$.
+The charge pays the full quadratic penalty in the lower estimate. The upper estimate pays its mean twice, for the prediction and the charge itself. This again gives lower error at most $3H\alpha+\eps/64$ and upper error at most $7\eps/256$.
+
+\method{Completing both lists.}
+For $n<n_*$ use $J$ plus identity at price $Z$ and zero at $W-1-Z$. In the large branch use $nT(1+l)$ actual qubits. There are at most $n^3+nT$ classical prediction intervals, $BnT$ core parts plus scalar fillers, and $nT^2$ equality tests on $nT$ label blocks. Each construction has arity at most $\max(k,4(l+1))$, $O(nT)$ different parts and total incident price $O(1/(nT))$ per bit, including both equality directions. Its full raw minimum above $Z$ is within $\eps/8$ of $\lambda_{\min}J$. Apply deterministic C381 to this list divided by $W$ at tolerance $\eps/(4W)$, giving \eqref{eq:hash}. The remaining slack also permits fixed-grid tolerance $\eps/(4W)$. Any subsequent C382 transfer must respect the remaining normalized separation. Enumeration and rational arithmetic are polynomial in the explicit input size for fixed parameters. One can find the binary field by enumerating monic polynomials of the required degree and testing divisibility through half the degree. All projection updates are rational and their count is bounded independently of $n$. The full proofs give the bit estimates and table conventions.
+
+\method{A finite cross-check.}
+At $n=16,d=2,m=8$, an independent exact check of C395 uses all $65{,}520$ nonconstant polynomials over $\F_{16}$ and an uneven price tensor. It encounters $1{,}184$ discarded row pairs across the replicas. Of $10{,}035{,}840$ retained ordered entry pairs, $7{,}555{,}776$ share at least one residual site. Thus merging repeated sites as powers affects a substantial part of this calculation. Collision moments, signed variances, charges, incidence and interval cuts were checked exactly. These small parameters test the identities only. They do not meet the asymptotic accuracy requirement.
+\record{The reproducible check and exact values are in \texttt{review/fresh/pairload\_checks.py} and its companion JSON.}
+
+\outcome{If an input density gap $b-a_0$ exceeds $2\eps$, the output gap is at least $(b-a_0-2\eps)/W$. The same proof permits a noncommuting core on the very qubits used by the triples. In particular, the upper trial does not replace that core by a classical prediction. The missing step for hardness is a source with the required fixed separation and these incidence or spectral properties.}
+
+\ifdim\pagetotal>.45\textheight\clearpage\fi
+\subsection{C397. Random supports and the limit of the moment test}
+
+Fix $1/2<b<1$, $D\ge2$ an integer and $C\ge6D$. Let $d=\lceil n^b\rceil$. Draw each ordered triple independently with probability $d/n^2$. Remove repeated addresses and optionally all triples sharing an unordered pair with another triple. The latter deletion makes the support linear. With probability tending to one both supports have $(1+o(1))nd$ triples. The expected repeated-address loss is at most $3d$ and the expected ordered conflict count at most $18d^2$. The original count has variance at most $nd$. In particular the uniform law on either surviving set has prices at most $D/(nd)$ with high probability.
+
+\outcome{With probability tending to one every weighting supported on this draw at prices at most $D/(nd)$ qualifies for C396, simultaneously over further deletions. Only the input model here is random. The list construction is deterministic on each qualifying input. The original mass, core and table hypotheses still apply.}
+
+\method{Estimating the matrix.}
+Before any deletions each site in a fixed position has degree at most $2d$ with high probability by the exponential bound $\Pr(X>2d)\le(e/4)^d$ and a union bound. Each line count is at most a fixed $u>4/(1-b)$ with high probability since the chance of reaching $u$ is at most $(d/n)^u$. These facts give the site and line caps. In any of the three orders let $B_c(i,r)$ be the original Bernoulli variables, and let $P$ project to unequal ordered pairs. Take
+\[
+  Y_c=(n/d^2)P(B_c\otimes B_c)P,\qquad L_s=nu^2/d^2 .
+\]
+Set $Y_c=0$ if any row or column of $B_c$ exceeds the cap $u$. This preserves independence over $c$. All row and column sums of $Y_c$ are at most $L_s$, and entries of $\E Y_c$ are at most $1/n^3$ since each kept product uses distinct variables before truncation. Hence $\norm{\sum_c\E Y_c}_F\le1$. Row sums of $Y_cY_c^{\mathsf T}$ are at most $L_s$ times those of $Y_c$, giving both second moment norms at most $L_s/n$ after expectation, also for the transpose order.
+
+For $0<z\le1$ this yields
+\begin{equation}
+  \Pr\left(\norm{\sum_c(Y_c-\E Y_c)}\ge z\right)
+        \le2n^2\exp(-z^2/(4L_s)).\label{eq:hashbern}
+\end{equation}
+Indeed the symmetric dilation $A_c$ of each centered slice has norm at most $2L_s$ and $\E A_c^2\preceq(L_s/n)I$. For $\theta=z/(2L_s)$ the exponential series gives $\E e^{\theta A_c}\preceq e^{\theta^2L_s/n}I$. Iterating the trace inequality $\tr e^{F+G}\le\tr(e^F e^G)$ under independent conditioning bounds the exponential trace by $2n^2e^{\theta^2L_s}$ in expectation. The frozen proof derives the trace inequality by triangularization and the matrix product limit.
+
+Set $\gamma=(2b-1)/4$, $z=n^{-\gamma}$ and $t=\lceil1/(2\gamma)\rceil$. With high probability each singular value of $Y=\sum_c Y_c$ is at most the corresponding singular value of its mean plus $z$. Their $4t$-powers sum to at most $2^{4t-1}(1+n^2 z^{4t})\le2^{4t}$. Since $0\le\Psi\le D^2Y$ entrywise on the cap event, expansion of the trace into nonnegative products proves \eqref{eq:hashmoment} with $E=2^{4t} D^{8t}$ simultaneously for every allowed weighting.
+
+\method{A floor for this test.}
+For any uniform linear support of $m=nd'\ge2n$ triples, write $m_c$ for its column counts. Each ordered pair of distinct triples at one column has distinct residual and row addresses, contributing $n/(d')^2$ to an entry of $\Psi$. Coincidences only increase the squared norm over the sum of individual squares. Using $\sum_c m_c(m_c-1)\ge nd'(d'-1)$ and convexity on $n^2$ squared singular values gives
+\[
+  \tr[(\Psi\Psi^{\mathsf T})^{2t}]\ge
+      n^2\left[\frac{n(1-1/d')}{(d')^2}\right]^{2t}.
+\]
+This diverges for every fixed $t$ at $d'=O(\sqrt{n\ln n})$. It rules out the stated moment promise in this regime.
+
+\ifdim\pagetotal>.58\textheight\clearpage\fi
+\subsection{C398. Counting large singular values under deletions}
+
+Retain the C396 site and line conditions. With a fixed integer $E\ge2$ put
+\[
+ \mu=\xi/4,\qquad \lambda=\mu^2/(2E),\qquad
+ R=\lceil4E^4/\mu^4\rceil,\qquad L=\lceil16 E^2R/\xi^2\rceil .
+\]
+It suffices that every actual rational signed matrix $S$ have norm at most $E$ and at most $R$ singular values at least $\mu$. Rational symmetric elimination tests these conditions by counting the signs for $E^2 I-SS^{\mathsf T}$ and $SS^{\mathsf T}-\mu^2 I$, counting the kernel at equality. An unsigned sufficient condition is that for each order some entrywise majorant $G\ge\Psi$ admits
+\[
+                    G=M+F,\qquad \norm M_F\le E-1,\quad \norm F\le\lambda .
+\]
+These matrices certify applicability. The algorithm only computes the signed matrices from the input.
+
+\method{Why the unsigned condition suffices.}
+We have $\norm S\le\norm G\le E$ by taking absolute values in bilinear forms. Select the $r$ singular directions with singular values at least $\mu$. For $r>0$, write the rows of the left and right singular-vector matrices as $\tau_j e_j,\sigma_k f_k$, with lengths nonnegative and directions unit. The two sums of squared lengths equal $r$ and both sums of weighted outer products, such as $\sum_j\tau_j^2 e_j e_j^{\mathsf T}$, equal $I_r$. Expand the sum of the selected singular values and apply weighted Cauchy to get
+\[
+  r^2\mu^2\le\left(\sum_{jk}G_{jk}\tau_j\sigma_k\right)
+          \left(\sum_{jk}G_{jk}\tau_j\sigma_k\ip{e_j}{f_k}^2\right)
+      \le E r(E\sqrt r+\lambda r).
+\]
+For the second bracket the matrix paired with $M$ has squared Frobenius norm at most $\sum_{jk}\tau_j^2\sigma_k^2\ip{e_j}{f_k}^2=r$. For $F$ factor that same matrix using rows $\tau_j(e_j\otimes e_j)$ and $\sigma_k(f_k\otimes f_k)$, each factor of Frobenius norm $\sqrt r$. Rearranging gives $r\le R$. This argument permits every signed deletion even though individual singular values can increase.
+
+\method{Computing directions.}
+Start with $P=0$ as in C396. At each step set $A=(I-P)SS^{\mathsf T}(I-P)$ and $m=\lceil\log_2(n+1)\rceil$. Add the first nonzero column of $A^m$ with Rayleigh quotient against $A$ at least $\xi^2/4$, stopping when none qualifies. If $\norm A=b\ge\xi^2$, eigenvalues below $b/2$ contribute at most $n^2(b/2)^{2m}<b^{2m}$ to $\tr(A^{2m})$. Hence the ratio $\tr(A^{2m+1})/\tr(A^{2m})$ of the column sums is at least $b/4$, so a column qualifies. Each unit direction $v$ added has $\norm{S^{\mathsf T}v}^2\ge\xi^2/4$. With $h$ orthonormal choices, $h\xi^2/4\le RE^2+h\mu^2$ by resolving in the singular basis. Thus $h\le L$ and the final complement bound is $\xi$. Clearing denominators before each logarithmic power keeps polynomial bit lengths. The entire C396 list and proof now use this $L$ and its dependent parameters.
+
+\method{The logarithmic range.}
+Use the C397 model with $E=D^2+1$, $A_0=16D^2/\lambda$ and
+$10 A_0\sqrt{n\ln n}\le d\le n^2$. Take $u=\lceil d/(A_0\sqrt{n\ln n})\rceil$. The line failure probability is at most $(e d/(nu))^u$ per line when $u\le n$, and zero for $u>n$. As $u\ge10$, the union bound still vanishes. In \eqref{eq:hashbern}, $L_s\le4/(A_0^2\ln n)$ and $z=\lambda/D^2$ give failure at most $2n^2 e^{-16\ln n}$ per order. Use $G=D^2Y$ before any deletions and $M=D^2\E Y$. These meet the asserted bounds uniformly over all allowed prices. When $d=o(n)$ the optional deletion to linear support still retains $(1+o(1))nd$ terms with high probability. This reaches order $\sqrt{n\ln n}$ despite the moment floor. Deterministic degree reduction for general balanced triples remains open here.

@@ -1,0 +1,634 @@
+\section[Three product tests]{Three product tests and the exact compact threshold}
+\label{sec:products}
+
+Another use of the initialized masks keeps three whole-product
+rejections at constant cost. It yields a raw NO floor
+$b=0.012420320332\ldots$ and a positive-sign YES ceiling $2^{-100}$.
+The NO floor is asymptotically attained. The charges still have
+growing support. The following comparison imports C253 and C277--C280,
+with the separate normalized trace test of C282.
+
+\subsection{The letters and the physical cost}
+
+Let $f_i,g_i$, $1\le i\le m_1$, be two lists of projections on
+$n_1$ qubits, each internally disjoint. They can be noncommuting
+between lists. Put
+\[
+ F=I-\prod_i(I-f_i),\qquad G=I-\prod_i(I-g_i),\qquad K=(F+G)/2 .
+\]
+Use two and three pointer bits at each index,
+$X_i=(x_i,w_i)$ and $Y_i=(y_i,z_i,v_i)$, plus $x_0$ and an arbitrary
+qubit $q$. Let $t_i,u_i$ indicate that $X_i,Y_i$ respectively are
+nonzero, and let $J$ indicate $x_0\ne0$ or $X_1\ne0$. Each pointer
+update below adds the indicated control modulo two. A projection
+control acts in its own spectral frame.
+\begin{center}
+\small
+\begin{tabular}{@{}lllc@{}}
+\toprule
+Letter & Pointer update & Data-controlled flip & Operation on $q$ if $J$\\
+\midrule
+$A$ & $x_{i-1}\gets x_{i-1}\oplus u_i$, $i\ge1$
+ & $w_i\gets w_i\oplus f_i$ & $I$\\
+$C$ & $z_{i-1}\gets z_{i-1}\oplus t_i$, $i\ge2$
+ & none & Pauli $X$\\
+$W$ & $y_{i-1}\gets y_{i-1}\oplus t_i$, $i\ge2$
+ & $v_i\gets v_i\oplus g_i$ & Pauli $Z$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The $q$ gate is one controlled factor in each of $C,W$. No extra
+test charges $J$. The data flips of $W$ touch none of its other
+targets or controls. Within each row all factors have disjoint
+supports. Each row is a Hermitian involution, also for $m_1=1$.
+For signs $s_L=\pm1$ let
+\[
+ D_L=(I-s_LL)/2,\qquad H=(D_A+D_C+D_W)/3 .
+\]
+There are $n_1+5m_1+2$ binary sites. The $2m_1,m_1,2m_1$
+factors form just three priced occurrences, each of price $1/3$.
+
+Write $O$ for all pointers zero, including $x_0$ and leaving $q$
+unconstrained. For positive signs the compression to $O$ costs
+$(F+G)/6$ because return of the newly written syndrome to zero
+is precisely joint success in that family. To control arbitrary
+states, divide $I-O$ into first-occupied events $X,Y$, counting
+$x_0$ as $X$ at position zero and giving ties to $Y$. The product
+$CWCW=I-2J$ holds on the entire space by the two Paulis on $q$.
+For a unit vector denote the three costs by $a,c,w$ and the
+probabilities of $X,Y,J$ by $p_X,p_Y,j$. Telescoping the four
+signed letters gives $j\le8(c+w)$. The image of $Y$ under $A$ is
+in $X$ because the leading $Y_i$ sets $x_{i-1}$. On $X(I-J)$ the
+first $X_i$ has $i\ge2$. The images under $C,W$ are orthogonal in
+$Y$, distinguished by $(y_{i-1},z_{i-1})$. The $g$ writers touch
+only the $v$ coordinates. Transporting norms with
+$\norm{(I-s_LL)\psi}=2\sqrt{\langle D_L\rangle}$ gives
+\[
+ p_Y\le9p_X/8+36a,\qquad 2(p_X-j)\le9p_Y/8+36(c+w).
+\]
+Multiply the first by $5/4$ and add. This yields
+$19p_X/32+p_Y/8\le45a+52(c+w)$. For $p=p_X+p_Y$, the image of
+$OF$ under $A$ lies in $I-O$, so
+$\langle F\rangle\le p+(\sqrt p+2\sqrt a)^2\le3p+8a$.
+The $G$ estimate uses $W$ instead. Thus C253 gives
+\[
+                 I-O\preceq1248H,\qquad K\preceq3756H.
+\]
+All signs are covered on the lower side.
+
+\subsection{Which verifier and which fields}
+
+In the plain version use the replicated split seed of the original
+source \emph{before} coding its predicates into the single C260
+relation. Thus $k=3888$, $R=8k^2/\beta$, $n_1=Rn_s$, $m_1=Rm$.
+The two whole passes have overlap at most $1/16$ in NO. By the
+two-projection formula $K\succeq15I/32$ there. The honest product
+of the initialized histories has $\langle F+G\rangle\le R\delta_s
+<2^{-100}$ in YES. This uses the same polynomial public size and
+synthesis guards, retaining every declared occurrence. All tables
+of the factors are real dyadic.
+
+C277 alternatively uses the static paths of C244 and the circuit
+layout of C171. We recall their precise scope. For $s_0$ raw bits
+and a public schedule of $T_0\ge2$ slots, let $q_0$ be the least
+binary field size at least $2s_0$. Evaluate the polynomial of degree
+less than $s_0$ with these bits as coefficients at all $q_0$ field
+points. Encode each value by all binary linear inner products in
+a fixed basis. Use $4T_0$ identical rows, of total size
+$D_p=4T_0q_0^2$. This code is binary linear. Here $D_p$ counts
+program bits, independently of the cell width.
+
+At each slot use the prescribed $3T_0$ rows, excluding $T_0$ cyclic
+rows starting at four times its zero-based index. Compute and uncompute
+the controls reversibly with retained initialized work. Fractional
+disagreement $p_z<3/64$ on the entire program implies error
+$(8/3)p_z<1/8$ after coordinatewise majority in any slot. For the
+C171 decoder, use nearest inner words of relative distances $e_u$
+and reliabilities $\max(0,1-4e_u)$. Erasing below a common threshold
+gives a pattern with twice the surviving error count plus the
+erasure count less than $q_0/2$. Indeed a uniform threshold gives
+expected cost at most four times the sum of the true inner distances
+by the relative inner distance $1/2$. The threshold grid of step
+$1/q_0$ suffices. Errors-and-erasures interpolation and checking
+against the majority word recover the unique candidate at distance
+less than $1/8$. Fixed default actions handle failed decoding. Only
+near assignments require agreement with the intended computation
+on initialized inputs. Every elementary variable gate reads one
+predetermined program bit. Padding all alternatives in the source
+compiler keeps the layout common, even on far assignments.
+
+In the external version take $D_p$ static roots with individual
+disagreement tests of price $1/D_p$ against the prescribed word.
+Write $U$ for their sum. In the raw version set $U=0$ and allocate
+$s_0$ raw roots and $D_p(s_0+1)$ partial parity roots. The final
+parities are the encoded cells. Check the zero starts, XOR updates
+and raw input bits inside the first family. Use the computational
+basis for every static label. On each variable give every read a
+separate edge of a path from the root, alternating colors from $X$
+and inserting a blank equality edge where needed. Reject mismatch
+on \emph{each} assigned edge of a predicate and otherwise evaluate it
+on the agreed bits. Blanks receive their own checks. Root pins
+consume no path edges. This retains disjoint supports within colors.
+
+With $v_p$ roots, $E_p$ path edges and $d_a$ blanks of color $a$,
+the resulting counts after zero padding the smaller family are
+\begin{align*}
+ n_1&=Rn_s+v_p+E_p,\\
+ m_1&=\max_{a=Z,X}
+ \{Rm+d_a+\mathbf1_{\{a=Z\}}\mathbf1_{\rm raw}
+                  (s_0+D_p(s_0+1))\}.
+\end{align*}
+A quantum predicate now uses at most $k+2$ sites, a static equation
+at most six. The triple's factor width is at most $3891$. With the
+same public ordering, changing a raw bit changes one $A$ writer
+by a commuting target flip. With external fields only the unary
+terms change.
+
+The static assignment sectors reduce all checks. A broken path or
+raw check forces one entire family failure. A consistent raw sector
+computes the required program. A consistent external sector is either
+near or pays $10p_z\ge15/32$ in the following comparison. Hence in NO
+\[
+ K+10U\succeq15I/32,\qquad H+U\succeq2^{-13}I.
+\]
+For positive signs the honest trial pays zero on the fields and
+at most $2^{-100}$ in total. The external list has $3+D_p$ terms,
+mass two, and both thresholds must be divided by two for density.
+Without fields the mass is one.
+
+\subsection{A square graph and an all-sign operator bound}
+
+The number appearing in the exact asymptotic comparison comes from
+$\mathcal G=\mathbb Z_2*(\mathbb Z_2\times\mathbb Z_2)$ with
+generators $a$ and $c,w$ in the respective factors. The lowercase
+letters in this paragraph are group generators. The relation
+$cwcw=1$ describes the background pointer action after omitting data
+writes and ignoring $q$. The physical commutator has the head phase
+$I-2J$. The two actions must be distinguished.
+
+Let $v$ be the unique root of $v^3-36v+64=0$ in $(4,5)$, and set
+\[
+ u=\sqrt v,\qquad t=\frac{v-2}{\sqrt{2v+4}},\qquad
+ s=\frac{u}{v-2},\qquad z=\frac2{v-2},\qquad
+ r=u+t,\qquad b=\frac{3-r}{6}.
+\]
+The $c,w$ edges in the regular graph form squares, and contracting
+them leaves a tree joined by $a$ edges by alternating normal form.
+For a direct check of C279, weight the central square by ones.
+Across each outgoing $a$ edge multiply by $t$. In each child square
+use relative weights $(1,s,s,z)$ in entrance, side, side, opposite
+order. The identities
+\[
+ us=1+z,\quad uz=2s,\quad t^{-1}+2s=r,\quad
+ t^2(2s^2+z^2)=1
+\]
+follow from the cubic and positivity. The ratio of neighbor sum to
+weight is $r$ except on the center, where it is $2+t<r$. Weighted
+Cauchy--Schwarz on edges gives the adjacency norm upper bound $r$.
+The sum of squares of the weights is $4(1+t^2)$ at each positive
+tree level and the sum of products across each interface is $4t$.
+Multiply by $\sin(j\pi/(L+1))$ on levels $1\le j\le L$ and zero
+elsewhere. Its Rayleigh quotient is
+\[
+ r-\frac{2t}{1+t^2}\left(1-\cos\frac{\pi}{L+1}\right).
+\]
+This trial lies in the word ball of radius $3L+2$. Hence the norm is
+exactly $r$ and the ball approximations converge.
+
+\begin{theorem}[C280, raw units]\label{thm:compactlimit}
+Set $\alpha=1-t$, $\beta'=1-1/(u-1)$ and
+$\gamma=r-t^{-1}-\sqrt2$. For all three signs independently,
+\[
+ 6H\succeq(3-r)(I-O)+O(\alpha F+\beta'G)+\gamma J .
+\]
+On every NO instance of these compact lists,
+\[
+ H+U\succeq bI+O/128+J/48 .
+\]
+For positive signs the NO raw minimum converges to $b$ along every
+sequence with $P\to\infty$. The corresponding density limit is $b/2$
+with fields and $b$ otherwise.
+\end{theorem}
+
+\paragraph{Proof of the lower bound.}
+The unsigned $A$ fixes $O(I-F)$ pointwise and exchanges $Y+OF$
+with an orthogonal subspace of $X$. Its other part on $X$ costs
+at most one in upper order. Bound each exchange cross term with
+weights $t,t^{-1}$ to get
+\[
+ s_AA\preceq tY+t^{-1}X+O(I-\alpha F).
+\]
+For the other two letters one has
+\[
+ s_CC+s_WW\preceq
+   (r-t^{-1})X+uY+O(2I-\beta'G)-\gamma J .
+\]
+Indeed $J$ reduces $C,W$ and there they anticommute. On that sector
+the signed sum is at most $\sqrt2 I$, exactly the smallest coefficient
+allowed by the right side. The head can intersect the $Y$ winner.
+Outside $J$, $C,W$ commute. The space $X(I-J)$ and its three
+translates by $C,W,CW$ are pairwise orthogonal, distinguished by the
+two bits just before the leading $X_i$. Their sum is a square.
+Apply $2ab\le(h_j/h_i)a^2+(h_i/h_j)b^2$ on its edges with relative
+weights $(1,s,s,z)$. The ratios are $r-t^{-1}$ at the entrance and
+$u$ elsewhere. On empty pointers $C$ fixes every vector and $W$
+fixes $O(I-G)$. It exchanges $OG$ with a subspace of $Y$ having
+no $X$ present. The latter is fixed by $C$ as well. Use cross-term
+weights $1/(u-1),u-1$ on this pair. The residual space lies in
+$Y$ and the trivial upper bound two suffices there.
+
+Adding the two operator estimates uses no exchange of $F$ and $G$.
+Since $4.74<v<4.75$, one has $\alpha\ge1/4$, $\beta'>1/7$,
+$\gamma>1/8$ and $3-r<2/25$. The static lower comparison gives
+$F+G+20U\succeq(15/16)I$. These data costs commute with $O$,
+so $6(H+U)$ dominates
+$(3-r)(I-O)+(15/112)O+\gamma J$.
+Finally $15/112-2/25>6/128$. This also shows that any NO sequence of
+states costing $b+o(1)$ has both head and empty-pointer probability
+tending to zero.
+
+\paragraph{Compact upper limit (C278).}
+Use the intended static labels and $R$ initialized histories of odd
+length $P=2d+1$. Either time profile
+\[
+ d-\lfloor j/2\rfloor,\qquad d+1-\lceil j/2\rceil
+ \qquad(0\le j\le P)
+\]
+vanishes at the output. The first has zero $g$ cost and total $f$
+cost $\Delta=3/[P(P+1)]$ per copy. The second has zero $f$ cost
+and total $g$ cost $\widehat\Delta=3/[(P+1)^2+2]$. Indeed their
+squared norms before normalization are $2\sum_{a=1}^d a^2$ and
+$(d+1)^2+2\sum_{a=1}^d a^2$, and each nonzero transition costs
+$1/2$ before division. Every individual writer projection therefore
+has probability at most $20/P^3$ on either trial, including the
+validity ORs by exact compression.
+
+For a fixed physical word in $A,C,W$, a fixed number of observed
+pointer bits has a backward cone of bounded size. Delete the writers
+in this cone. Telescoping with the deleted circuit on the initial
+side of each difference costs $O(P^{-3/2})$ in norm, since data
+are untouched by its remaining gates. This controls each probe,
+even though a comparison of the entire pointer register could
+accumulate a large cost. Start with pointers clear near the head.
+Words equal in $\mathcal G$ act to within $O(P^{-3/2})$ on this
+trial, by exchanging $C,W$ at most a bounded number of times.
+Each exchange costs twice the head amplitude of the corresponding
+suffix. No background signal reaches the head there.
+
+To distinguish a nonidentity reduced word plant a nonzero $Y$ if
+the first acting syllable is $a$, and a nonzero $X$ otherwise.
+Each syllable advances the first signal one position to the left.
+For any fixed finite set of required words, plant separated probes
+well inside the line, one for each nonidentity difference, keeping
+the head clear. For representative physical words $L_g$ the resulting
+common trial $\xi$ satisfies
+\[
+ \langle L_h\xi,L_g\xi\rangle\longrightarrow\mathbf1_{h=g},
+ \qquad
+ \langle L_h\xi,L L_g\xi\rangle\longrightarrow\mathbf1_{h=\ell g}
+\]
+for the finite set and $L$ representing $\ell$. Include the second
+type of differences among the probes. The fields vanish throughout.
+For any finitely supported nonnegative unit function $y$ use the
+normalized sum of $y_g L_g\xi$. Its compact cost for positive signs
+tends to the graph cost of $y$. Taking the graph infimum after the
+limit proves the upper limit $b$ on every input sequence.
+Together with the NO lower bound this proves
+Theorem~\ref{thm:compactlimit}.
+
+\subsection{Which local substitutions are excluded}
+
+\paragraph{Splitting one product (C277).}
+Replace one rejection by the uniform average of its own individual
+factor rejections, at the same total price $1/3$. Retain the other
+two whole charges and any fields. The term count becomes two plus
+the number of split factors plus the number of fields. On every input
+the first and second time profiles above respectively give raw
+bounds $R\Delta/(12m_1)$ for splitting $A$ and
+$R\widehat\Delta/(12m_1)$ for splitting $W$. The unaffected product
+with data writes passes exactly, and only a failed control can
+produce a nonzero writer charge. Both bounds are $O(P^{-3})$.
+
+For splitting $C$ the imported C259 weak-activation estimate used
+in C277 gives $O(P^{-2/3})$ for arbitrary orders. To specify the
+dependency, group the $f$ writes of each copy in $A$ and its $g$
+writes in $W$. On the first profile their respective activation
+probabilities are at most $\Delta$ and zero. Every background gate
+fixes the zero pointers with $q$ zero, and every deleted moment is
+real on this real trial. Background motion reaches only adjacent
+indices. For a length parameter $\ell$ the interaction graph of
+$4\ell$-expanded copy ports has degree plus one at most
+$4m(16\ell+1)+1\le2720P\ell$. This uses at most $2m$ ports per copy
+and at most two copies per index. The C259 guard
+$16(2720P\ell)64\ell^2\Delta\le1$ holds eventually with
+$\ell=\lfloor(P/2^{23})^{1/3}\rfloor$.
+Each individual $C$ factor has zero calibration on the initial trial
+and meets at most two indices, hence at most $2(16\ell+2)$ expanded
+copies. The common C259 trial gives raw cost bounded by
+\[
+ \frac13\left[\frac{12}{\ell^2}
+       +1600\ell^2\cdot 2(16\ell+2)\Delta\right].
+\]
+If the first $Rm$ indices of both lists consist of consecutive
+$m$-blocks in the same copy order, the degree plus one is at most
+three and each touched index meets at most two expanded copies for
+$\ell=\lfloor\sqrt P\rfloor$ at large $P$. The corresponding bound
+is $O(1/P)$. These estimates use the indicated physical factors
+and one simultaneous trial. The other whole products remain global.
+
+\paragraph{Partial matchings of flags (C278).}
+Fix a ceiling $F_0$ on the number of flags and $B_0$ on the support
+of each retained block. At each flag $i$ allow a free unitary frame
+$V_i$ on the entire nonflag system, the same frame for every letter
+there. Each positive-sign letter $L$ may have a partial involution on
+flags, with block $V_i^* L V_j$ on $j\to i$ and zero elsewhere.
+Loops are allowed, phases retained. Use the original three rejection
+weights and, if present, the diagonal field blocks $V_i^*UV_i$.
+Let $T$ sum the three scalar adjacency matrices, counting a fixed
+point once. Uniformly at fixed $F_0,B_0$ for large $P$ the raw
+minimum is
+\[
+ b_T+O_{F_0,B_0}(P^{-3}),\qquad b_T=(3-\lambda_{\max}(T))/6\ge b .
+\]
+Taking the norm of each flag component gives the lower bound $b_T$.
+
+For the comparison with $b$, consider the subgroup of closed walk
+labels at a root in $\mathcal G$. If a walk has infinite order, take
+$4^{3F_0B_0}+1$ distinct powers starting at zero. Their physical
+actions are independent at large $P$ by the simultaneous probes
+above. Yet the product of the retained blocks cancels the frames
+except at the root. Its powers act on at most $3F_0B_0$ qubits, an
+operator space of insufficient dimension. Finitely many diagrams
+suffice at fixed $F_0$. Thus the subgroup is torsion. In the tree
+of cosets of the two free factors a nonidentity torsion element fixes
+one vertex because edge stabilizers are trivial. Two such elements
+with different fixed vertices have product of infinite order by
+concatenating translates of the path between those vertices.
+Hence the subgroup lies in a conjugate of one factor and has order
+at most four. Send flags to the resulting cosets by path labels.
+Taking the $\ell^2$ norm within each fiber bounds the scalar
+adjacency form by the coset form via Cauchy--Schwarz for each partial
+matching. Lifting uniformly to the finite cosets gives the regular
+bound $r$.
+
+For the reverse estimate take a nonnegative top adjacency vector
+on a maximizing component. Transport a common empty-pointer trial
+along a spanning tree, undoing each frame on its own flag. Use a
+representative of the conjugating word at the root and choose the
+time profile fixed by $A$ or by both $C,W$ as appropriate. Every
+edge comparison then has norm defect $O(P^{-3/2})$ by the head
+commutations, hence real overlap $1-O(P^{-3})$. All chosen static
+labels pass. This proves the estimate also for loops. A common
+diagram therefore has vanishing variation across inputs.
+A changing diagram still obeys the floor.
+
+Fixed-radius balls give sharpness in the iterated limit. Take flags
+for their elements, retain the internal transitions, and use physical
+shortest-word frames. A retained block represents the identity in
+$\mathcal G$, hence is a product of boundedly many conjugates of the
+head phase by bounded words. With ball size $f$ at radius $t_0$ and
+$h=2t_0+1$, the C278 bill gives three contractions of price $1/3$
+on the original sites plus $\lceil\log_2 f\rceil$ flag bits, of
+arity at most
+\[
+ \lceil\log_2 f\rceil+4f(h+1)^2(3891)^h .
+\]
+Unused binary flag levels can be penalized inside the three
+contractions. The physical word frames preserve the original unary
+fields. At each fixed radius this is a bounded-support construction.
+Then taking the radius large approaches the same floor $b$.
+
+\paragraph{Unbounded flag count with a support condition (C282).}
+Now allow arbitrarily many flag bits and, per letter, a probability
+mixture of contractions $D$, each touching at most $k'$ flag and
+$k'$ input bits. Use $\Rea D=(D+D^*)/2$ and charge $(I-\Rea D)/2$ at one third
+its probability.
+For each full flag word $i$ choose a frame $R_i$ common across all
+letters. Whenever $D_{ij}\ne0$, require the \emph{bare} block
+$R_i^*L R_j$ to be supported on at most $p$ input qubits. Its sites
+may depend on the pair. The values of $D_{ij}$ can be unrelated to
+those of the bare block. At fixed $k',p$ the raw minimum has
+$\liminf\ge b$ on either promise, also if the bare blocks are
+uniformly within $o(1)$ in norm of such local contractions.
+
+The essential estimate uses normalized trace $\operatorname{tr}_0$.
+For an isometry $V$ on the full input into a larger system and three
+contractions $D_L$ sharing an active factor of dimension at most $s'$,
+write
+\[
+ e_{\rm act}=\tfrac16\sum_L
+       (1-\Rea\operatorname{tr}_0(L^*V^*D_LV)).
+\]
+For positive even $h$, $g=3891$, $d_h=1+2g^h$, assume
+$m_1\ge8(h+1)$ and $2hg^h\sqrt{20/P^3}\le1/2$.
+The imported moment estimate is
+\[
+ 3-6e_{\rm act}\le
+ [(s')^2(r^h+3^h\epsilon_h)]^{1/h},\qquad
+ \epsilon_h=\exp[-m_1\,2^{-d_h}/(16d_h^2)] .
+\]
+For each nonidentity quotient word, the probe argument forces a
+zero-to-one transition of squared norm at least $3/4$ on a cone of
+at most $d_h$ input sites. On a product of reference Bell pairs
+the corresponding mismatch probability is at least
+$(3/4)2^{-d_h}$. Each enlarged cone overlaps at most $d_h^2$ candidate
+cones, yielding at least $m_1/(2d_h^2)$ independent tests. This
+bounds the normalized return trace by $\epsilon_h$. No return trace
+of one is assumed for identity words. They number at most $r^h$ by
+the graph norm. On the reference and active factor the reduced
+normalized isometry vector has density bounded by $s'/d$ times
+identity for input dimension $d$, by Cauchy--Schwarz over the active
+coordinates. Apply its $h$th moment bound to
+$\sum_L\overline L\otimes\Rea D_L$. This gives the displayed
+estimate. Taking the largest even $h\le\ln\ln P/(2\ln g)$ suffices
+for $\ln s'=o(\ln\ln P)$.
+
+For the flag application select one term per letter costing no more
+than its own mean on the tested state. Their joint active support
+has at most $6k'$ bits. Fix the remaining flag coordinates and test
+any unit vector $\xi=\sum_i\ket i\xi_i$ on the active ones and
+active data. On a new copy of the full input set
+\[
+ Vx=\sum_i\ket i\xi_i\otimes R_i^*x,\qquad
+ \widehat D_L=\sum_{ij}\ket i\bra j\otimes(D_L)_{ij}
+                               \otimes R_i^*L R_j .
+\]
+Block-diagonal conjugation shows these are contractions and
+$V^*\widehat D_LV=\langle\xi,D_L\xi\rangle L$.
+Thus the chosen energy equals the action error. The active dimension
+is at most $2^{6k'+3\cdot2^{6k'}p}$. A uniform bare-block norm error
+$\delta$ contributes at most $2^{3k'}\delta$ before rescaling to
+contractions, so the limiting statement is stable. Adding external
+fields retains the raw lower bound and doubles the denominator.
+This support hypothesis is substantive. The result leaves open
+substitutions that only preserve a minimum and have no such common
+frames.
+
+\subsection{Scope of the other selection results}
+\label{subsec:selection-scope}
+
+The compact comparisons above concern high-support products. The
+following retained results from Continuation XXXII apply to lists
+of bounded physical arity. We give their hypotheses to specify which
+forms of degree reduction can be inserted before a fixed-relation
+comparison. They do not supply a localization theorem for the
+three charges above. This is a scope summary. The full statements,
+including the numerical choices for all fixed spectral tests, are
+indexed by C388--C400 in the archived XXXII review index.
+
+All input lists in this discussion have total mass one on explicit
+binary sites, with rational prices, effective polynomial-bit
+approximation of positive contractive tables, and fixed arity and
+accuracy $0<\epsilon\le1/4$. Apply the relevant incident-weight
+conditions to the \emph{actual} balanced list. The C381 deterministic
+two-part condition requires a supplied partition of each support
+into two disjoint ordered parts, possibly empty, with only $O(n)$
+distinct parts altogether on $n$ sites. Incident weight is at most
+$C/n$ there. Without the structural condition its general selection
+uses randomness, with success at least $9/10$.
+
+\paragraph{Placement laws (C388--C391).}
+The first three criteria give operator error at most $\epsilon$
+on the original system with $O(n)$ unit entries and bounded
+occurrence. The fixed incident-weight bound remains essential.
+\begin{itemize}
+\item C388 uses an explicit mixture of rooted Markov trees of bounded
+order with $O(n)$ total vertex states. Child states are conditionally
+independent given their parents. Vertex states emit ordered address
+lists and finite colors, and edges may emit colors. Positive outcomes
+give tuples of distinct sites. The effect is fixed by the tree, colors
+and list lengths. Selection uses original occurrences plus zeros.
+\item C389 also allows boxes with arbitrary tuple tables, counting
+all coordinate sets in the same linear budget. The price-weighted
+sum of relative entropies of conditional tuple laws from their products
+of marginals must be bounded. C390 permits an arbitrary supplied
+history law supported on a reference Markov tree mixture of the
+above size with bounded relative entropy from that reference. The
+emitted tuples on its positive support must be valid, with bounded
+incidence under the supplied law. These extensions can introduce new
+valid tuples and positive averaged tables.
+\item C391 limits the representation. A uniform ordered placement
+per edge of a $d$-regular linear triple system on $n$ vertices
+requires divergence at least $\tfrac12\ln d-O(1)$ from those
+linear-state, bounded-order references. Their total variation
+distance is at least $1-O(d^{-1/3})$. This concerns the given
+address law. Other representations of the same operator may use different
+address laws. The simple representation for bounded degree
+must provide at least three total emission slots and a sufficient
+linear state budget.
+\end{itemize}
+
+\paragraph{Uniformity (C392).}
+A sufficient additional assumption for the general balanced list
+is a polynomial-time generator of polynomially many length-$s$ tapes
+fooling size-$s$ nondeterministic Boolean circuits with at most $s$
+existential witness bits to additive $\epsilon/16$ at every $s$.
+C392 derives this from the following \emph{hypothesis}. For some
+fixed rational $0<\alpha<1/4$ a Boolean function computable in
+$2^{O(l)}$ time has, at every sufficiently large length $l$,
+\[
+ \left|\Pr_x[C(x)=f(x)]-\tfrac12\right|\le 2^{-\alpha l}
+\]
+for every nondeterministic circuit of size at most $2^{\alpha l}$,
+with uniform $x$ and existential acceptance. The absolute value is
+essential. Use all returned tapes on disjoint copies with equal
+counts to compare \emph{minima} within $\epsilon$. A
+polynomial-advice version holds without the hypothesis. It does
+not give a uniform deterministic equivalence. Neither branch provides
+a hard source by itself.
+
+\paragraph{Prediction and quadratic tests (C393--C400).}
+These criteria retain an allowed core of bounded incident weight and
+linearly many supplied parts as above, which may overlap the additional
+terms. The common form of the deterministic minimum comparison is
+\[
+       (Z+\lambda_{\min}J-\epsilon)/W
+       \ \le e'\le\
+       (Z+\lambda_{\min}J+\epsilon)/W .
+\]
+Here $J$ denotes the input mean, $Z$ the paid shift and $W$ the
+corresponding mass. Prediction words, their equalities, all replicas
+and scalar fillers enter the costs. The lower side uses a common
+decoded state and the upper side one conditional ensemble.
+The constants need the prescribed fixed parameter choices in the
+individual statements.
+
+\begin{itemize}
+\item C393 permits group triples $(x,y,xy)$ on three disjoint
+classes of $n$ sites with a supplied finite multiplication table and
+prices at most $K/n^2$. C394 uses $r$ fixed disjoint classes of $n$
+sites, a uniform reference on an explicit outcome set $\Omega$
+giving uniform site marginals, and prices at most $K/|\Omega|$.
+For each ordered pair of distinct classes require a supplied list of
+permutations of $\Omega$ acting by separate site permutations, fixing
+the second coordinate and taking each first-coordinate site to any
+given site with probability at most $1/D_0$ for the prescribed
+sufficiently large constant $D_0$. Both statements bound total
+sites by $Cn$ and charge the core at the indicated class scale.
+\item C395 allows arbitrary ordered triples of distinct sites on $n$
+qubits if fixing any two positions leaves total price at most $K/n^2$.
+After coloring and trimming, all nonconstant degree-at-most-three
+polynomials over a binary field of size $N$ (the least power of two
+at least $n$) supply the $N^4-N$ replicas on its large branch.
+With $\ell_b$ bits per fixed Bloch mesh label, the native width is
+bounded by $\max(k,3\ell_b,4(1+\ell_b))$ for core arity $k$.
+It depends on the chosen mesh tolerance. Increasing numerical precision
+of a table at that tolerance adds no sites.
+\item C396 instead bounds triple incidence by $C/n$, every line sum
+of $q_{irc}=np_{irc}$ by its small prescribed $\eta$, and requires,
+for each residual ordering,
+\[
+ \Psi_{ij,rs}
+    =\mathbf1_{i\ne j}\mathbf1_{r\ne s}\,
+              n\sum_c q_{irc}q_{jsc},\qquad
+ \Tr[(\Psi\Psi^{\mathsf T})^{2t}]\le E
+\]
+with fixed $E,t$. C397 gives typical supports for the independent
+ordered-triple model at probability $d/n^2$, $d=\lceil n^\theta\rceil$,
+$1/2<\theta<1$, under the stated price cap $D/(nd)$ and incidence
+constant $C\ge6D$. A uniform linear support of degree scale
+$O(\sqrt n)$ with at least $2n$ triples fails the fixed moment test.
+This is a limitation of that criterion.
+\item C398 keeps the line and incidence caps. Replace the moment by
+an entrywise majorant $G\ge\Psi$ of the form $G=M+F$,
+$\norm M_{\rm F}\le E-1$, $\norm F\le\lambda$, or by the prescribed
+operator norm and singular-value count on every actual signed
+matrix after coloring and Pauli approximation. The former implies
+the latter at its chosen constants. The random support guarantee here
+reaches $d$ a sufficiently large constant times $\sqrt{n\ln n}$.
+Such probability statements concern the inputs. The selection on an
+instance meeting the test is deterministic.
+\item C399 supplies a deterministic example at $n=p^2$ per class,
+$p$ odd prime. Start from a linear $p$-regular triple support with at
+most one common neighbor in each other class for two sites of a class.
+Expand independently by lists of $g$ permutations per class with
+average matrices within $\lambda/27$ of uniform in operator norm.
+Indexed prices are at most $1/(npg^3)$. The core and matrix parameters
+use the total $3n$ sites and the specified enlarged finite cutoff.
+\item C400 permits polynomial conditional mixtures on fixed $r$-tuples.
+Each ordered color pattern, Pauli word and residual position needs an
+exact price decomposition, with the other positions split into two
+ordered blocks. The erased quadruples must obey the stated weighted
+deletion budget, including every equal residual pair. Each remaining
+conditional signed matrix must meet the actual norm and singular-count
+tests. The reduction averages selected direction projections for the
+quadratic tests only, retaining the true objective and predictions.
+The C399 example here needs the new constants, the corresponding
+permutation length and one combined conditional table per tuple.
+A weaker earlier numerical expansion bound alone is insufficient.
+\end{itemize}
+
+For C396--C400 the common bill, using the respective fixed family
+count $H$, number of padded directions $L$, scale $\Lambda$ and
+intermediate occurrence ceiling $d_0$, is
+\[
+ B_0=C+64\Lambda HLd_0,\qquad
+ W=1+32\Lambda HL+B_0,\qquad Z=16\Lambda HL .
+\]
+At total site count $n$ the C400 large branch uses $n^{r-1}$
+replicas at width at most $\max(k,r\ell_b,4(1+\ell_b))$.
+The $Z$ term includes the offset of the positive quadratic tests
+and their half-identity padding. Every ordered equality retains
+its price. These statements need separate fixed-tolerance calibration
+before another use of C382. None implies a relative return at
+vanishing energy.

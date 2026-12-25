@@ -1,0 +1,290 @@
+\chapterx{The stock return}{A full-space return with an exact divisor}
+\label{sec:stock}
+
+\subsection{Read the barrier, not only the quoted tolerance}
+The choice of sampler makes a quantitative difference. The inherited
+C729 proof starts with the constant and all but one label indicator per
+coordinate, a vector of dimension $d=1+\sum_j(m_j-1)$. The independent
+second moment is positive definite because all the retained marginal
+probabilities are positive. An exact moment law of polynomial support
+is obtained by successively extending a prefix by the next marginal
+and eliminating linear dependencies on the second moments. Its size
+before each extension is at most $d(d+1)/2$. The constant entry preserves
+the first moments as well.
+
+The second operation uses the \emph{corrected} C728 algorithm. Its old
+proof needed a support-size factor in the selected-column bounds. In
+version 2 the two bounds are $8192d^2/(\eps^2 m^2)$ and
+$2048d\Psi/(\eps m^2)$ for current support $m$ and the sum $\Psi$ of
+the two inverse-square traces. The former gives the required small
+normalized displacement and the latter controls the potential at the
+advanced barrier. We use the operative barrier invariant, not the
+superseded proof. The observation below follows by keeping the constants
+in that invariant; the earlier independent check of C728 v2 also
+records the size of the drift.
+
+\begin{lemma}[C795; effective tolerance]
+\label{lem:drift}
+The literal C729 implementation at $\eps=1/4$ using C728 v2 has centered
+indicator covariance error at most
+\[
+ \eta=\frac18+\frac{32768}{10^7}=\frac{80173}{625000}=0.1282768 .
+\]
+No new sampler parameter or additional deletion is required.
+\end{lemma}
+
+
+\begin{proof}
+Let $r$ denote the cost count used by C728. Its stopping threshold and
+one elementary displacement are
+\[
+  m_0=\left\lceil10^7(r+1+d/\eps^2)\right\rceil,\qquad
+  \delta_m=\frac{65536d}{\eps m^2}.
+\]
+The whitened deviation starts at zero and its enclosing barrier at
+$\eps/2$. Each deletion moves the barrier by $2\delta_m$, including
+the rational reset. Indeed, the first move to $u+\delta_m$ pays for
+the weight update. The surviving probability vector is written as a
+convex combination of at most $m$ vertices of its cost face. Rounding
+these mixing coefficients on a grid with denominator
+$\lceil4m/(\delta_m\min_i p_i)\rceil$ moves the whitened matrix by at
+most $\delta_m$, because each whitened input has norm at most
+$1/\min_i p_i$ for the initial positive probabilities $p_i$.
+All the vertices satisfy the same exact cost equations. At the second
+move, both inverse arguments dominate their pre-rounding values.
+The reset is supported within the surviving face. In particular, no
+support size is visited twice.
+
+Summing over all possible visited sizes gives
+\[
+ u_{\rm final}
+ \le\frac{\eps}{2}+\frac{131072d}{\eps}
+                    \sum_{m>m_0}\frac1{m^2}
+ \le\frac{\eps}{2}+\frac{131072d}{\eps m_0}
+ \le\eps\left(\frac12+\frac{131072}{10^7}\right).
+\]
+If there are no deletions the law has exact initial moments. Undoing
+the whitening and subtracting the exact means gives the asserted
+covariance bound. It holds for every permitted selection and tie
+inside that algorithm.
+\end{proof}
+
+The inequality is simultaneous. If $F_j(i)$ are separately centered
+observations with values in any common Hilbert space, expansion in an
+orthonormal basis of their finite span gives
+\[
+ \E_\pi\norm{\sum_j F_j(i_j)}^2
+  \le(1+\eta)\sum_j \E_{\mu_j}\norm{F_j(i)}^2 .
+\]
+The same statement with $1-\eta$ bounds the other side. Nothing
+here asserts this smaller error for an arbitrary law that happens to
+meet the numerical specification $1/4$.
+
+\subsection{Counting on entangled copies}
+Let $X_{j,i}$ be arbitrary positive contractions on register $j$ and
+$\bar X_j=\E_{\mu_j}X_{j,i}$. Put $M=\sum_j\bar X_j$ with the usual
+spectator identities. At a fixed tuple use the two-outcome measurements
+of the selected effects. They act on disjoint registers. Let $C$ denote
+the observed rejection count and $U=1_{\{C>0\}}$. Their joint
+positive-operator-valued measure is defined on the whole tensor space.
+The first moment of $C$ is $M$. Its second moment is the tuple average
+of
+\[
+ \left(\sum_j X_{j,i_j}\right)^2+\sum_j X_{j,i_j}(\Id-X_{j,i_j}).
+\]
+The second term is intrinsic measurement variance. Replacing the
+measured count by an ordinary sum of operators would drop it.
+
+Apply the covariance bound to
+$(X_{j,i}-\bar X_j)\psi$ for arbitrary $\psi$. Use
+$X^2\le X$ and drop the nonpositive terms arising from the squares
+of the means. As $UC=C$, positivity of the outcome moment matrix gives
+\[
+ \begin{pmatrix} Z&M\\M&M^2+(1+\eta)M\end{pmatrix}\ge0,\qquad
+ Z\ge M[(1+\eta)\Id+M]^{-1}.
+\]
+For the second assertion take the Schur complement with a small positive
+multiple of the identity added to the lower block and then pass to
+zero. No inverse on a missing support is assumed. When all coordinates
+are copies of $H/W$, exact disjointness gives $M\ge64e\Id$. A product of
+old minimizers is an upper trial by the union bound, hence
+\begin{equation}
+ \frac{64e}{1+\eta+64e}\le z\le64e .
+ \label{eq:or}
+\end{equation}
+Neither comparison needs a minimizing vector as input to the algorithm.
+
+\begin{proposition}[C794; scores for nonsingular and singular effects]
+For $\eps\ge0$, an upper centered covariance factor $1+\eps$ also implies
+\[
+ Z\ge T(\Id+T)^{-1},\qquad
+ T=\sum_j\E_i\, X_{j,i}(\Id+\eps X_{j,i})^{-1}.
+\]
+For coordinate effects of norm at most $c$, this replaces $1+\eps$
+by $1+c\eps$ in the corresponding count lower bound.
+\end{proposition}
+
+\begin{proof}
+At fixed tuple and joint eigenvalues $x_j$, use Bernoulli outcomes $b_j$
+of parameters $x_j$. Write $d_j=1/(1+\eps x_j)$ and
+$S=\sum_jd_j b_j$. The event indicator satisfies $US=S$. The upper-left
+and off-diagonal entries of the moment matrix of $(U,S)$ are $Z,T$ after
+averaging. For the last entry apply the same covariance argument to
+$Y=X(\Id+\eps X)^{-1}$. Adding the intrinsic score variance works by
+the scalar identity
+\[
+  (1+\eps)(xd)^2+d^2x(1-x)=xd .
+\]
+Thus the last entry is at most $T^2+T$ and the Schur argument applies.
+For the norm cap use $T\ge M/(1+\eps c)$ and order reversal of the
+positive inverse. We never commute different choices within one coordinate.
+\end{proof}
+
+For uncompressed projections this proposition recovers the preceding
+comparison. A tensor product of separate isometries compresses the OR
+to the OR of the compressed effects. Bounds on that compression still
+need a paid full-space lift. The principal theorem uses
+\eqref{eq:or} directly.
+
+\subsection{Repair only selected clocks}
+The input may now be any paid qubit list of the following public form:
+\[
+ H=A+\sum_c r_c G_c,\qquad
+ A=\sum_i a_i X_i,\qquad W=W_A+\sum_c d_c r_c .
+\]
+Here $W_A=\sum_i a_i$, $0\le X_i\le\Id$, and $G_c$ is the unchanged native
+C656 clock format sum on its own register. Its $d_c=35N_c-24$ split
+rank-one occurrences have the same price $r_c$; $N_c\ge3$ counts ticks.
+The registers for distinct clocks are disjoint. The $X_i$ may touch
+clocks and arbitrary shared work, including data used as older clock
+registers. We include every positive-priced null or scalar test.
+The next chapter establishes
+\[
+ G_c\ge k Q_c,\qquad k=1/4096,\qquad
+ Q_c=\Id-P_c,\quad P_c=\text{projection onto }\ker G_c .
+\]
+In particular this $k$ concerns the actual format sum, not an auxiliary
+Hamiltonian with the same zero space.
+
+
+Let $S_c$ be the sum of prices of nonformat occurrences whose declared
+support meets clock $c$. Count an occurrence once for each clock touched,
+not once per wire. For $t>0$ put
+\[
+ D_c=(1+1/t) S_c/k,\qquad R_c=\min(r_c,D_c),\qquad
+ \Wmin=W_A+\sum_c d_cR_c .
+\]
+
+\begin{lemma}[C779; simultaneous repair]
+\label{lem:reset}
+For every choice $R_c\le r_c'\le r_c$,
+\[
+ \frac{1}{1+t}\lmin(H)\ \le\
+ \lmin\left(A+\sum_c r'_c G_c\right)\ \le\ \lmin(H).
+\]
+The upper bound also holds as a pointwise comparison of raw energies.
+\end{lemma}
+
+\begin{proof}
+Fix a subset $J$ of clocks to repair. On one selected register define the
+trace-preserving quantum operation
+\[
+ \mathcal E_c(\rho)=P_c\rho P_c+
+             \sigma_c\otimes\tr_c(Q_c\rho Q_c),
+\]
+in the corresponding register order, with $\sigma_c$ any fixed legal
+clock state. This description includes the reference system. A product
+of these operations defines $\mathcal E_J$. No projector onto a large
+register is computed by the generator.
+
+For one nonformat effect $X$ only selected clocks that it touches matter,
+by unitality of the adjoint. Let $P$ be the product of their $P_c$.
+The adjoint output is block diagonal, equals $PXP$ on the all-legal
+block and is a contraction on the remaining blocks. Thus
+\begin{align*}
+ \mathcal E_J^*(X)&\le PXP+(\Id-P),\\
+ PXP &\le (1+t)X+(1+1/t)(\Id-P).
+\end{align*}
+The second inequality follows by applying the squared triangle bound
+to $\sqrt X P\psi=\sqrt X\psi-\sqrt X(\Id-P)\psi$.
+Since $(2+1/t)/(1+t)\le1+1/t$ and
+$\Id-P\le\sum Q_c$ over the selected incident clocks,
+\[
+ X\ge(1+t)^{-1}\mathcal E_J^*(X)-
+                    (1+1/t)\sum_{\text{incident }c\in J}Q_c .
+\]
+The multiplicative loss is taken once per row, even when several clocks
+appear in it. Summation charges each selected clock at most
+$(1+1/t)S_c Q_c$, paid by $D_cG_c$.
+
+The selected formats have zero cost after repair, and the other formats
+are unchanged. We obtain the operator inequality
+\begin{equation}
+ A+\sum_{c\notin J}r_cG_c+\sum_{c\in J}D_cG_c
+       \ \ge\ (1+t)^{-1}\mathcal E_J^*(H).
+ \label{eq:raw}
+\end{equation}
+Choose $J=\{c:r_c\ge D_c\}$. The right hand side is bounded below by
+$\lmin(H)\Id/(1+t)$. Increase any clipped coefficients to the proposed
+$r'_c$ and use positivity. Conversely, each $r'_c\le r_c$, so the
+original minimizing vector is an upper trial, as is the original YES
+vector for its own cost. No assumption on invalid or unused banks of the
+input has entered.
+\end{proof}
+
+\subsection{A deterministic price update}
+Given a desired gain $g>1$ satisfying $0<\Wmin\le W/g$, print
+\begin{equation}
+ \lambda=\frac{W/g-\Wmin}{W-\Wmin},\qquad
+ r'_c=R_c+\lambda(r_c-R_c).
+ \label{eq:interp}
+\end{equation}
+The fraction is rational in $[0,1]$ for rational inputs. Every $X_i$
+keeps its old price. Direct summation gives $W'=W/g$ \emph{including}
+all $d_c$ pieces. The lemma yields
+\[
+    \frac{g}{1+t}e\le e'\le ge .
+\]
+If $\lambda=0$ and $S_c=0$, a structural row can have price zero. Its
+support and qubits may remain recorded, but the next sampler uses only
+positive labels. This convention never removes a positive-price null
+effect. The main source theorem has a strict reserve so every originally
+funded row remains positive.
+
+\begin{proposition}[C795; the two targets with the unchanged sampler]
+\label{prop:stock}
+Take
+\[
+ t=1/512,\quad D_c=513\cdot4096\,S_c,\quad
+ g=\ghat=(15/2)(513/512).
+\]
+In addition to the reserve guard, require $e\le2^{-16}$ by any valid
+public upper certificate. The stock C729 sample and \eqref{eq:interp}
+satisfy both target inequalities, without clipping the lower comparison
+or restricting the upper comparison to $z\le1/6$.
+\end{proposition}
+
+
+\begin{proof}
+The lower factor is $\ghat/(1+t)=15/2$. Use $z\le64e$.
+For the other direction the precise margin, using $64 e\le1/1024$, is
+\[
+ \frac{17}{2}-\ghat(1+\eta+1/1024)
+      =\frac{230326009}{16384000000}>0 .
+\]
+Dividing this expression by 64 gives the corresponding margin in
+the coefficient of $z$. Now use \eqref{eq:or}. The zero case follows
+from the two nonnegative upper bounds. Replacing $\eta$ by $1/4$
+would give a negative margin even at $e=0$ in this scalar calculation.
+That is a failure of the estimate, not a counterexample to every
+abstract sampler.
+\end{proof}
+
+\boxnote{\textbf{What is processed.}
+The return reads the public source partition and the old prices, which
+are also supplied by the exact marginals up to scale. One can print
+the entire sampled list at its tuple probabilities before applying the
+price update. The output is independent of the detailed coupling once
+the required comparison has been proved. It is not a local replacement
+of each tuple. An unlabeled, arbitrary 192-local matrix list without
+the public source data is outside this interface.}

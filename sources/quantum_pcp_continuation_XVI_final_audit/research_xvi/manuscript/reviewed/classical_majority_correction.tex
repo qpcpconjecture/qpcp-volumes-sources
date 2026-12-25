@@ -1,0 +1,317 @@
+% Credit: Agents operated from Codex.
+% Analytical freeze: CLASSICAL_MAJORITY_FREEZE.md, before finite checks.
+\section{An actual classical majority correction bank with an all-state local energy bound}
+\label{sec:xvi-classical-majority-bank}
+
+The protected-quantum-output obstruction has a concrete classical
+escape. This section gives a fully specified fixed-locality parent for
+a bank of small majority correction circuits, proves an ordinary
+normalized energy bound for every physical state, and calculates the
+energy of an accepted rare-sector trial state. The input is an easy,
+specified repetition word. No hard verifier family is supplied.
+
+\subsection{Circuit, faults, and physical parent}
+
+Let $r$ be odd and $h=(r+1)/2$. Each of $r$ disjoint cells has four
+qubits $a,b,c,f$, initialized to $\lvert1110\rangle$. Apply
+\[
+ \operatorname{CCX}_{a,b;f},\qquad
+ \operatorname{CCX}_{a,c;f},\qquad
+ \operatorname{CCX}_{b,c;f}
+ \tag{MC1}
+\]
+in three layers, including the identity on the unused leaf in each
+layer, and append a fourth layer of four identity gates. Since
+$ab\oplus ac\oplus bc$ is the majority of three bits, the ideal flag
+is $1$. We call $1$ the rejecting value and $0$ the erroneous accepting
+value. More generally, either repetition input $000$ or $111$ is
+correctly decoded to its common bit. The output remains an $r$-bit
+repetition word.
+
+Every faulty wire belongs to one cell and can affect no other cell.
+Thus fewer than $h$ faulty cells leave the majority of the output
+flags correct, including the entire coherent span of such fault
+vectors. Counting five slots, initialization and four circuit layers,
+at most $b$ faulty wires per slot are tolerated whenever $5b<h$.
+The circuit width is $4r$, so this is a constant-fraction classical
+adversarial guarantee as $r$ grows. It makes no claim about protecting
+the relative phase of the two repetition codewords.
+
+Here is the raw tensor-network parent itself. For each row use
+physical order
+\[
+ a_0,b_1,a_1,b_2,a_2,b_3,a_3,b_4,a_4
+\]
+and shifted Bell filters
+\[
+ Q=\Phi+\delta(I-\Phi),\qquad
+ \Lambda=\delta\Phi+(I-\Phi),\qquad0<\delta\leq1.
+\]
+For a gate $U$ with row support $S$ in layer $t\leq3$, use
+\[
+ \begin{gathered}
+ h_{U,t}=\Lambda_{S,t}\Lambda_{S,t+1}
+ (I-\Phi_U)_{b_{S,t},a_{S,t}}
+ \Lambda_{S,t}\Lambda_{S,t+1},\\
+ \lvert\Phi_U\rangle=(I\otimes U)\lvert\Phi\rangle^{\otimes|S|}.
+ \end{gathered}
+ \tag{MC2}
+\]
+For the final identity on row $j$, use
+$h_{j,4}=\Lambda_{j,4}(I-\Phi)_{b_{j,4},a_{j,4}}\Lambda_{j,4}$.
+The source term on row $j$ is
+$\Lambda_{j,1}(I-\lvert\sigma_j\rangle\langle\sigma_j\rvert)_{a_{j,0}}
+\Lambda_{j,1}$, with source string $\sigma=1110$.
+This explicitly uses the bounded-arity extension of the ABN
+construction~\cite{xvi-abn24}; no hidden noisy decomposition of the
+three-qubit gates is assumed.
+
+Every term is a positive contraction. One cell has exactly
+\[
+ 16\ \text{shifted Bell pairs},\qquad
+ 36\ \text{physical qubits},\qquad
+ 14\ \text{parent terms}.
+ \tag{MC3}
+\]
+The terms comprise four source pins, two gate terms in each of three
+interior layers, and four final terms. Maximum locality is $12$;
+the physical incidence is at most $2$. Each physical output site
+belongs to only its final term, so adding the one-site flag test
+below still leaves the maximum incidence at most $2$.
+
+\begin{lemma}[An explicit constant single-cell gap]
+\label{lem:xvi-majority-gap}
+Let $H_{\rm cell}$ be the raw sum and $\lvert\Omega_{\rm cell}\rangle$
+its normalized ground vector. Then
+\[
+ H_{\rm cell}\succeq
+ \gamma\bigl(I-\lvert\Omega_{\rm cell}\rangle
+                    \langle\Omega_{\rm cell}\rvert\bigr),
+ \qquad\gamma=\delta^{32}.
+ \tag{MC4}
+\]
+\end{lemma}
+
+\begin{proof}
+Before filtering, all source pins and Choi projectors act on disjoint
+registers. Their sum $H_0$ has a unique zero vector $\Omega_0$ and
+nonzero spectrum at least $1$. Put $L=\prod_{e=1}^{16}\Lambda_e$.
+For a specified term, all filters outside its support commute with
+that term and have squared norm at most $1$, whence
+$h_i\succeq Lh_{0,i}L$. Therefore
+$H_{\rm cell}\succeq LH_0L$. The latter has kernel
+$\operatorname{span}\{L^{-1}\Omega_0\}$, the actual filtered
+ground vector. Its nonzero eigenvalues are those of
+$H_0^{1/2}L^2H_0^{1/2}$. Since $L^2\succeq\delta^{32}I$, these
+are at least $\delta^{32}$. The raw sum has the same kernel, proving
+the inequality. This is an analytical bound on the specified cell,
+not an extrapolation from a small matrix spectrum.
+\end{proof}
+
+\subsection{Every-state bounds and a local rejecting readout}
+
+Put
+\[
+ Z=1+3\delta^2,\qquad p=\frac{2\delta^2}{Z}.
+\]
+The honest output error probability $q$ of a cell is given exactly by
+the following finite classical process: start at $1110$, independently
+flip each of its four bits with probability $p$ before each layer,
+and execute (MC1) followed by the identity layer. Pauli phases do not
+change a computational output of a classical permutation circuit.
+This is a specified $16$-state Markov computation, not an approximation
+to the quantum ground state's output. In particular,
+\[
+ q\leq16p,\qquad q=8p+O(p^2).
+ \tag{MC5}
+\]
+The eight malignant single flips are the four flag slots; the $a$
+wire in slot $2$; the $b$ wire in slots $2,3$; and the $c$ wire in
+slot $3$.
+
+Define the normalized parent and the actual local readouts by
+\[
+ K=\frac1{14r}\sum_{i=1}^r H_{{\rm cell},i},\qquad
+ \overline A=\frac1r\sum_{i=1}^r
+          \lvert0\rangle\langle0\rvert_{f_i},\qquad
+ \overline R=I-\overline A.
+ \tag{MC6}
+\]
+Thus $\overline A$ is the average accepting flag and $\overline R$
+is the normalized sum of one-site rejecting-output tests. Let
+$B_{\rm acc}$ project onto strings with at least $h$ accepting flags.
+Only $B_{\rm acc}$ is a global majority diagnostic; it is not needed
+as a term of the physical Hamiltonian.
+
+\begin{theorem}[Ordinary normalized all-state classical correction bound]
+\label{thm:xvi-majority-allstate}
+For every physical density operator on all $36r$ qubits,
+\begin{align}
+ \overline A&\preceq 2qI+28\delta^{-32}K,\notag\\
+ \overline R+28\delta^{-32}K&\succeq(1-2q)I,\notag\\
+ B_{\rm acc}&\preceq4qI+56\delta^{-32}K.
+ \tag{MC7}
+\end{align}
+The completely uniform sum of the $14r$ parent terms and the $r$
+one-site rejecting-output tests,
+\[
+ J_{\rm NO}=
+ \frac{\sum_iH_{{\rm cell},i}+\sum_i\lvert1\rangle\langle1\rvert_{f_i}}
+      {15r}
+ =\frac{14K+\overline R}{15},
+ \tag{MC8}
+\]
+satisfies
+\[
+ J_{\rm NO}\succeq\frac{(1-2q)\delta^{32}}{30}I.
+ \tag{MC9}
+\]
+For example, $\delta=1/\sqrt{253}$ gives $p=1/128$, $q\leq1/8$,
+and the explicit lower bound
+\[
+ \lambda_{\min}(J_{\rm NO})\geq\frac1{40\cdot253^{16}},
+ \tag{MC10}
+\]
+independently of $r$.
+\end{theorem}
+
+\begin{proof}
+Let $P_i=\lvert0\rangle\langle0\rvert_{f_i}$ and
+$E_i=I-\lvert\Omega_{{\rm cell},i}\rangle
+          \langle\Omega_{{\rm cell},i}\rvert$.
+For any vector, decompose it along the ground vector and its
+orthogonal complement. The triangle inequality followed by
+$(x+y)^2\leq2x^2+2y^2$ gives the operator inequality
+$P_i\preceq2qI+2E_i$. Applying (MC4), summing, and normalizing gives
+the first two inequalities in (MC7). Since
+$B_{\rm acc}\preceq r\overline A/h$ and $r/h<2$, the third follows.
+
+Put $C=28\delta^{-32}\geq28$. The local average bound is
+$CK+\overline R\succeq(1-2q)I$. Positivity of the readout gives
+\[
+ \frac{14K+\overline R}{15}
+ \succeq\frac{14}{15C}(CK+\overline R)
+ \succeq\frac{(1-2q)\delta^{32}}{30}I.
+\]
+The stated parameter choice and (MC5) give (MC10).
+\end{proof}
+
+\paragraph{Sharper local readout forms.}
+The nontrivial two-dimensional block of
+$\gamma E_i+I-P_i$ has trace $1+\gamma$ and determinant
+$\gamma(1-q)$. Its smaller eigenvalue is
+\[
+ \ell(\gamma,q)=
+ \frac{1+\gamma-\sqrt{(1-\gamma)^2+4\gamma q}}2.
+\]
+All other eigenvalues are at least $\gamma$. Consequently
+\[
+ J_{\rm NO}\succeq\frac{\ell(\gamma,q)}{15}I
+ \succeq\frac{\gamma(1-q)}{30}I.
+ \tag{MC14}
+\]
+The second inequality uses the determinant divided by the trace and
+$\gamma\leq1$. There is also a nonlinear every-state comparison:
+for $\beta=\operatorname{Tr}(\rho\overline A)$,
+\[
+ \operatorname{Tr}(\rho K)\geq\frac{\gamma}{14}
+ \left(\sqrt{(1-q)\beta}-\sqrt{q(1-\beta)}\right)^2.
+ \tag{MC15}
+\]
+For one cell, Cauchy--Schwarz on the $P_i$ and $I-P_i$ components
+bounds its ground-state overlap by
+$[\sqrt{q\beta_i}+\sqrt{(1-q)(1-\beta_i)}]^2$.
+The complementary expression in (MC15) is convex in $\beta_i$,
+so (MC4) and Jensen's inequality give the displayed bound for
+arbitrary correlations between cells.
+
+The constants are intentionally conservative. The significance is the
+complete physical quantifier, fixed qubit dimension, fixed locality,
+bounded incidence, and an ordinary normalized sum using an actual
+local output average. The specified rejecting source is easy to
+recognize. The estimate does not supply a promise gap between hard
+YES and NO instances, and no complexity consequence is inferred.
+
+\subsection{Accepted rare-sector conditioning has a nonvanishing cost}
+
+Let $\Omega=\Omega_{\rm cell}^{\otimes r}$ and form the normalized
+trial vector
+\[
+ \lvert\Psi_{\rm acc}\rangle
+ =\frac{B_{\rm acc}\lvert\Omega\rangle}
+        {\sqrt{\Pr[Y\geq h]}},\qquad Y\sim\operatorname{Bin}(r,q).
+ \tag{MC11}
+\]
+For fixed $q<1/2$, this conditions on an exponentially rare event.
+Every parent term except a final flag identity term commutes with
+$B_{\rm acc}$ and annihilates $\Omega$.
+
+For one final identity wire, label the incoming site, Bell half,
+and output by $a,b,o$. Let
+\[
+ |v\rangle=|\psi\rangle_{aR}\otimes|\Phi\rangle_{bo},\qquad
+ |\omega\rangle=\frac2{\sqrt Z}Q_{ab}|v\rangle,
+\]
+where $R$ is an arbitrary retained reference. The normalization is
+$\langle v|Q_{ab}^2|v\rangle=Z/4$. The raw final term is
+$h=\Lambda_{ab}(I-\Phi_{bo})\Lambda_{ab}$.
+Let $P_o$ project onto either computational output bit. Since
+$P_o$ commutes with the two filters and $\Lambda Q=\delta I$,
+\begin{align*}
+ \langle\omega|P_ohP_o|\omega\rangle
+ &=\frac{4\delta^2}{Z}
+   \langle v|P_o(I-\Phi_{bo})P_o|v\rangle\\
+ &=\frac{4\delta^2}{Z}\left(\frac12-\frac14\right)
+ =\frac{\delta^2}{Z}=\frac p2.
+\end{align*}
+This direct calculation in the physical basis is independent of
+$|\psi\rangle$ and covers arbitrary incoming mixed states by
+purification. It supplies the same boundary numerator for either
+output outcome.
+
+For the majority event the boundary is precisely $h-1$ accepting
+flags among the other $r-1$ cells. Independence of the cells gives
+the exact energy
+\begin{align}
+ \langle\Psi_{\rm acc}\rvert K\lvert\Psi_{\rm acc}\rangle
+ &=\frac{p}{28r}
+   \frac{r\Pr[\operatorname{Bin}(r-1,q)=h-1]}{\Pr[Y\geq h]}\notag\\
+ &=\frac{ph}{28qr}
+   \frac{\Pr[Y=h]}{\Pr[Y\geq h]}.
+ \tag{MC12}
+\end{align}
+For fixed $0<q<1/2$, comparison of consecutive binomial tail masses
+and dominated convergence with the ratio $q/(1-q)<1$ show
+\[
+ \frac{\Pr[Y=h]}{\Pr[Y\geq h]}
+ \longrightarrow\frac{1-2q}{1-q}.
+\]
+Therefore, along odd $r$,
+\[
+ \langle\Psi_{\rm acc}\rvert K\lvert\Psi_{\rm acc}\rangle
+ \longrightarrow
+ \frac{p}{56q}\frac{1-2q}{1-q}>0.
+ \tag{MC13}
+\]
+As $p\to0$, (MC5) makes this limiting constant tend to $1/448$.
+Thus rare majority conditioning does not make the normalized energy
+vanish in this actual circuit-parent family.
+
+The local rejecting readout on this trial state is exactly
+\[
+ \langle\overline R\rangle_{\Psi_{\rm acc}}
+ =1-\frac{\mathbb E[Y\mid Y\geq h]}r.
+\]
+Conditioning instead on all $r$ accepting flags gives
+$\langle\overline R\rangle=0$ and parent energy $p/(28q)$, again
+a strictly positive constant at fixed $p$. These are explicit trial
+energies, not assertions that the trial states minimize (MC8).
+
+\paragraph{What remains to connect to a hard verifier.}
+The circuit is a nontrivial classical correction module, but its
+constant-size independent cells and pinned source supply its gap.
+To use it at the end of a hard verifier, the incoming repetition
+word must itself be enforced by a charged local construction with
+an all-state comparison. Replacing the input pins by a promise of
+correct prior execution would remove the premise that made (MC4)
+and (MC7) available. That exact input-interface problem remains.

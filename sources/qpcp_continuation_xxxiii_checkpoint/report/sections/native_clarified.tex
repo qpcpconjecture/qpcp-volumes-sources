@@ -1,0 +1,248 @@
+\section[The unshifted verifier]{The complete physical graph without a scalar offset}
+\label{sec:native}
+
+This section proves the interface C450 used in the preceding constructions. It combines the amended scalar inequality of C368, the placement and orientation rules of C369, the private verification theorem C444 and the new commuting transfer C449 proved below. The proofs of the earlier ingredients and their matched reconstructions are preserved with the incoming record. We give the precise reduction to their hypotheses, including the changes to the physical degrees of freedom. The scalar occupation argument is also used, with the prices changed, in C480.
+
+\subsection{Names, levels and words}
+
+On the physical branch use the pruned amplified computation with $L=r^m$ gates, $w$ named wires, $x=m+2$, $a=\lceil\log_2 x\rceil$, $s=A^{100}a$ and $H=2+ds$. There are
+\[
+ t=d^{m-1},\quad N_i=t(r/d)^i,\quad
+ \tau=(L^2h)^{-1},\quad u=t\tau,\qquad 0\le i<m .
+\]
+Here $N_i$ counts switches and $t$ counts both the switches at level zero and the actual independent input jobs. A job consists of the $w$ wires of one amplified verifier. Each block of length $L/r^i$ in the recursive partition has one switch per aligned group of $d^i$ roots. A switch has $r$ ordered calls to the successive subblocks of length $L/r^{i+1}$. Each call has $s$ output slots. At the next level $d$ groups of these slots become one switch's candidate inputs. At the bottom the outputs are terminal slots for a single gate. A top switch has one input, all other nonterminal switches $ds$ candidate inputs. Denote this number by $\ell_i$.
+
+Write $\delta_i=L/r^i$ and take
+\[
+ D_i=\text{least even integer at least }\min(w,3\delta_{i+1}).
+\]
+At an output allocate $D_i$ data and $D_i$ reserve qubits. Its subblock uses at most that many names. Place them in sorted order, keeping the same name references in the owner. To exchange with an owner, pair each used slot with its corresponding owner position. Pair unused padding with that output's own reserve. In a call a job's other names stay at the owner. Inputs shared with the preceding outputs do not receive a second data array.
+
+Each input has a one-hot role including vacancy. The live roles are
+\[
+ W_0,C_1,W_1,\ldots,C_r,W_r,
+\]
+where $W$ denotes waiting and $C$ denotes a call. A live terminal has the two extreme waits only. Each assignment bit $x_{vCj}$ says that owner $v$ has joined call $C$ at slot $j$. The row sum over $j$ equals its call-role bit. The column sum over $v$ equals the nonvacant child indicator. For the number $k_C$ of jobs in that call the first $k_C$ slots, and exactly these, are nonvacant. A terminal move carries the actual gate from initial to final wait; its adjoint gives the reverse comparison. These assignments give each root a unique chain of slots ending at a wait. The old law on unused labels is never used as a promise on the output space.
+
+Use prefix unary for each integer count. At a switch with $n$ live jobs, let $n_b$ count jobs at wait $b$ and $N_W$ their sum. For $R_w=r+1$ the weight of a labelled role assignment is
+\[
+   \omega=R_w^{N_W}\frac{\prod_b s^{\overline{n_b}}}
+                                    {(R_ws)^{\overline{N_W}}},
+ \qquad z^{\overline k}=\prod_{l=0}^{k-1}(z+l).
+\]
+Require $k_C\le s$ and let $Z_n$ sum these weights over permitted roles. Draw from $\omega/Z_n$, then use a uniform permutation of the $k_C$ jobs onto the first $k_C$ positions independently in each call. Continue down the levels. At each live terminal take a fair choice of its two waits. This gives the canonical law $\mu$ on $z$, before any orientations or internal systems. The multiplier for inserting a wait into a switch, before normalizing, is
+\[
+         g_b=R_w(s+n_b)/(R_w s+N_W)
+\]
+using counts with the job absent.
+
+\subsection{The priced scalar comparison}
+
+Set $\theta_i=\min(1,w/\delta_i)$ for $i<m$. The base C450 list uses
+\begin{align*}
+ \Theta_i&=\begin{cases}
+ \theta_i/H^{1026},&i\le a+10,\\
+ \theta_i,& a+10<i<m,\\
+ 1,&i=m,
+ \end{cases}&
+ b_i&=\frac{(dr)^i}{L^2\Theta_i},&
+ \beta_i&=\max_{0\le j\le i}b_j .
+\end{align*}
+The terminal convention gives $\Theta_{m-1}=\Theta_m=1$ on this branch. Use $g=d/r$ and $T=A^{3000}$ throughout. The old value $C^{100000}$ for the tail cutoff is retired. Let $\mathrm{Bad}$ count all full calls at levels $i<a$ plus the switches at level $a$ with more than $ds/4$ live inputs. Print
+\begin{equation}
+ P(z)=\tau\left[x^{4000}\mathrm{Bad}
+     +C^{1000}g^a\sum_{v\ {\rm at}\ a:\ n_v>T}(2+n_v)^{1026}\right].
+ \label{eq:actual-early}
+\end{equation}
+Its literal form uses one full-call query, one cutoff-count query or one exact-rank query per specified event with its stated price. Also print a rejection of each nonzero designated initialized bit at a root in $W_0$, and a rejection of a zero output at a root in $W_r$, each at $\tau$.
+
+For the analysis let the scalar motion compare $\|y_{z'}-r_e y_z\|^2$ from a waiting to an occupied configuration, $r_e^2=\mu(z')/\mu(z)$. Terminal edges use unit ratio. Let $M_e$ equal two plus the largest live count within ten switch edges of the producer at either end, ignoring port ordinals. The motion coefficient is $b_i M_e^{-1024}$, with $i=m$ for a terminal gate and the last switch as its center. A joint binary symbol $c$ describes the transported initial subspace status of every root. At a root's waits charge $\tau$ on initial failure and $\tau$ on the initialized symbol at final time. Add \eqref{eq:actual-early}. The amended C368 result is the following inequality for this scalar form, independently of any implementation:
+\[
+ E_+(y)\ \ge\ C^{-1000}u\,\|y\|^2,\qquad
+ \E_\mu P\le C^{-50000}u,\qquad
+ \sum_{i<m}\theta_i^2/\Theta_i\le C h .
+\]
+The price containing $M_e$ is for the comparison only. No printed term reads a ball of radius ten. The placement used in this statement includes the transpositions specified next. Altering a resident's next assignment would change the law and invalidate the comparison.
+
+
+\subsection{Physical routes and their prices}
+
+Each port has an independent orientation bit $U$, with zero called down and one called up. Write $W_e$ at a child for its initial or final wait as $e=0,1$, so the latter denotes $W_r$. For a call $\mathcal C$ abbreviate its occupancy by $k$. Keep a unary register for the count
+\[
+ \nu_{\mathcal C}=\sum_{v,j,e} x_{v\mathcal C j} W_e(j)
+                      (1-U(v))U(j) .
+\]
+A summand is one query on its entire conjunction. Put $\chi_{\mathcal C}=U(k)$ on a nonempty call, zero otherwise. For each $(v,e,j,k)$ with $1\le j\le k\le s$ prepare a possible route $\alpha$. Its eligibility condition is that the actual count equals $k$, the corresponding summand above is one, and $U(k)=1$. Hence exactly $\chi_{\mathcal C}\nu_{\mathcal C}$ routes are eligible. Use
+\[
+ q(k)=\frac1{4(k+1)^2},\qquad
+ \lambda_{\mathcal C}=1-\chi_{\mathcal C}\nu_{\mathcal C}q(k)\ \ge\ \frac34 .
+\]
+At fixed old label and orientations, each call independently chooses idle at mass $\lambda_{\mathcal C}$, or a particular eligible route at mass $q(k)$. These are parameters of the trial and local ratios. They impose no probability law on a competing vector.
+
+For $j<k$ take two stages. The first swaps the output data arrays at $j,k$. The second swaps the designated owner and reserve positions with $j$. For $j=k$ take only the latter. Each stage is a separate C449 transfer with $D_i$ commuting pair swaps and identity end contractions. It has its own full bank, reused internally for both charts. The three marker bits encode
+\[
+           {\rm off}, z_0,z_1,z_2,w_0,w_2,y_0,y_2
+\]
+in order. All eight words are accounted for. Write $W_i,n_i,b_i^{\rm bank},\kappa_i$ for its literal mass, occurrence count, bank size and compatible interior mass. The transfer annihilates its compatible template of total squared norm $2+\kappa_i$ relative to unit endpoints, with $3\le\kappa_i\le4$. In the off sector the bank is pinned to zero. A route with $H_\alpha$ stages divides its probability equally over them. Its share at each extreme contact is
+\[
+                  \xi_\alpha=[H_\alpha(2+\kappa_i)]^{-1}.
+\]
+Add an idle bit $I_{\mathcal C}$. Require its sum with the \emph{single nonoff indicator} of each stage of that call to equal one. For each of seven nonoff values separately reject failure of eligibility. An internal transfer can change one nonoff code to another. Recording which of the seven codes was present in a private work bit would obstruct the commutation used below.
+
+Each two-slice move with desired amplitude ratio $a$ and data map $V$ has cost $\|\psi_{\rm post}-aV\psi_{\rm pre}\|^2/(1+a^2)$ on the guarded pair. The map is identity unless specified. Include the reverse by this same Hermitian effect. The following ratios are \emph{squared} amplitude ratios.
+
+\begin{enumerate}[leftmargin=*,itemsep=4pt]
+\item At an eligible two-stage route with idle bit zero, join the first outer end to the second outer start at ratio one. Switch one system to off and the other from off. For either route length, attach idle to the last outer end at ratio $q(k)\xi_\alpha/\lambda_{\mathcal C}$, changing the idle bit and the last marker. Test eligibility and enumerate the actual $\nu_{\mathcal C}$ from $1$ to $k$ for this attachment.
+\item Flip a vacant orientation with its vacancy guard at ratio one. For a live port flip down to up holding the role fixed. On its incoming call if present require idle, the actual assignment and the assigning owner's orientation. On its outgoing call only for a call role, require idle, the actual assignment to $f$ and the role and orientation there. Read $k,\nu,\chi$ on these calls. The incoming $\nu$ increases by one precisely at an extreme wait with assigning owner down. Its $\chi$ changes if this is the last occupied position. The outgoing $\nu$ decreases by one precisely for $f$ up at an extreme wait. Its $\chi$ is fixed. Keep both sizes fixed. Use the product of the new idle probabilities divided by the product of the old ones.
+\item On a down terminal, compare the extreme waits with its actual gate at ratio one. No idle condition is imposed.
+\item To reserve a place from either neighboring wait of owner $v$, take call size $k-1$ to $k$, $v$ down, $j,k$ up. Require slot $k$ vacant, change idle to active and the first marker from off to outer start. For $j<k$ read the resident's assigning input $w'\ne v$ and actual role at $j$. Move that assignment and role to $k$. If the resident already calls $f$ at the next level, move the owner of that assignment from $j$ to $k$, keeping $f$ exactly fixed. Put $v$ in the call, assigned to $j$, and $j$ at the prescribed extreme wait. For $j=k$ omit only the resident steps.
+\end{enumerate}
+
+On reservation decrease the owner's old wait and total wait by one. Increase the child's live, total wait and selected wait counts by one when nonterminal. Increase $\nu_{\mathcal C}$ by one. Both resident positions are up, so the resident contributes as before to this count and contributes nothing as a down owner below. Read the old $\chi_{\mathcal C}$, zero at $k=1$. If $n'$ is the old child count the squared ratio is
+\[
+ \frac{q(k)\xi_\alpha}{\lambda_{\mathcal C}({\rm old})}
+         \underbrace{\frac{g_{\rm child} Z_{n'}}
+              {k g_{\rm owner} Z_{n'+1}}}_{r_e^2}.
+\]
+Use $1/2$ for $g_{\rm child}Z_{n'}/Z_{n'+1}$ at a terminal. The owner ratio is evaluated with the departing job absent, the child ratio before insertion. The $1/k$ comes from the two permutation laws. The transposed resident has no further weight. This comparison leaves data unchanged. Its post side requires the two outstanding exchanges in the displayed order when $j<k$ and only the owner exchange when $j=k$.
+
+Print the Cartesian choices of the indicated addresses, roles, orientations and exact counts, testing unchanged fields where specified. A unary value uses the adjacent boundary bits with sentinels and each changed position. Combine tests on repeated fields. Omit undefined ratios, local one-hot or unary contradictions, incompatible repeated tests and out-of-range slices. Require $0\le\nu\le k$ on the two orientation slices and $0\le\nu_{\rm old}\le k-1$ at insertion. Do not search for global reachability. Every normalized movement $j$ and each stage $A$ has multiplier
+\[
+ a_j=\frac{\beta_{i(j)}}{(1+R_j)^{64}},
+ \qquad \lambda_A=\frac{\beta_{i(A)}}{(1+R_A)^{64}} .
+\]
+Here $R$ is the largest of one, all variable slot ordinals and all variable counter values on either slice, including a previous owner, a resident's later position, and all rank tests. Use the ordinal within its own group at an input, one at a root. The fixed group, role, stage and data sizes do not enter $R$. Orientations use the producing index, zero at roots, $m-1$ at terminals. The actual gate has index $m$. The whole transfer bill is multiplied by $\lambda_A$.
+
+
+\subsection{One bill for the native list}
+
+Let $\ell=\ell_i$ locally, let $b_{\rm end}={\bf1}_{i=m-1}$ and $L_\rho=d$ except $L_\rho=2$ at that last level. There are
+\[
+ H_i=2\ell r\sum_{k=1}^s [1+2(k-1)]=2\ell r s^2
+\]
+systems per switch, including every impossible context. Add $tw$ data bits at roots, then the following number per switch before its integer tester.
+\begin{align*}
+ &2D_i rs+(d+1)\ell+3b_{\rm end}rs+\ell rs\\
+ &\quad +(2+R_w)\ell+rs+\ell+b_{\rm end}rs+r+rs+
+                       (b_i^{\rm bank}+3)H_i .
+\end{align*}
+The first line counts slot arrays, the two kinds of roles and assignments. The second counts the original unary registers, orientations, idle bits, eligibility counts and stage systems.
+
+The integer equations at a switch are specified by the two numbers of indicators and their multiplicity. Include constants and repetitions.
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Equation & Left & Right & Multiplicity\\
+\midrule
+Input role & $d+1$ & $1$ & $\ell$\\
+Terminal role & $3$ & $1$ & $b_{\rm end}rs$\\
+Assignment row & $s$ & $1$ & $\ell r$\\
+Assignment column & $\ell$ & $L_\rho$ & $rs$\\
+Live count & $\ell$ & $d\ell$ & $1$\\
+Total wait count & $\ell$ & $R_w\ell$ & $1$\\
+Individual wait count & $\ell$ & $\ell$ & $R_w$\\
+Call count & $s$ & $\ell$ & $r$\\
+Nonvacancy equals prefix bit & $L_\rho$ & $1$ & $rs$\\
+Eligibility count & $s$ & $2\ell s$ & $r$\\
+Idle plus nonoff & $1+2\ell s^2$ & $1$ & $r$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Reject root vacancy, every unary order violation and each of the seven failed nonoff implications. The number per switch is
+\[
+ {\bf1}_{i=0}\ell+(2+R_w)(\ell-1)+2r(s-1)+7H_i .
+\]
+Sum to get $N_{\rm sing}$. These single effects cost $u$ each. Let $R_{\rm ok}$ be their common kernel in control labels, and $L_{\rm ok}$ its further restriction by the integer equations. Neither definition restricts the contents of a transfer bank. These are subspaces for the comparison only.
+
+Group the equations of each switch $v$ into one C444 tester. Use the triangular circuit of Section~\ref{sec:verification}, with $E_v$ the sum of the two lengths times multiplicity over the table and
+\[
+     D_{\rm eq}=514+64\max_v(1+E_v)^2 .
+\]
+Let $n_v^{\rm eq},q_v^{\rm eq}$ be its actual gate and scratch counts. Add $n_v^{\rm eq}+q_v^{\rm eq}$ sites. Use exactly the testers reading any bit a narrow movement $j$ may change for its affected set, reading the three marker bits in a nonoff indicator. Guard by the first bits of those testers and give the new movement the C444 price $\gamma_j$. A role or orientation can be read at its own switch and at its producer. The other changed control fields occur only at their own switch. The elementary support bound is $20\cdot3+2\cdot4+60+3=131$ even with the old marker allowance. Thus $b=512$ suffices. Write $\lambda_v^{\rm eq}$ for the C444 price at $U=u$.
+
+Let $N_P,W_P$ count and price \eqref{eq:actual-early}, $N_{\rm rt}$ count the initialization and final tests over the actual roots, and $N_{\rm mov}$ count narrow selectors. With $A$ ranging over individual stages, the price and count are
+\begin{align*}
+ W_{\rm nat}={}&uN_{\rm sing}+W_P+\tau N_{\rm rt}
+  +\sum_A\lambda_A W_{i(A)}+\sum_j\gamma_j
+  +\sum_v(2n_v^{\rm eq}+q_v^{\rm eq})\lambda_v^{\rm eq},\\
+ N_{\rm nat}={}&N_{\rm sing}+N_P+N_{\rm rt}
+  +\sum_A n_{i(A)}+N_{\rm mov}+\sum_v(2n_v^{\rm eq}+q_v^{\rm eq}).
+\end{align*}
+No constant scalar, common rail or terminal price adjustment has been added here.
+
+\subsection{The legal comparison acts on arbitrary banks}
+
+Every specified move reduces $L_{\rm ok}$. The inverse of a reservation identifies the actual first start, including the occupied ordinals and the resident role. It recovers the later assignment by the same guard. On either side the resident remains up. It cannot be the down owner for a simultaneously moving lower route. The entering owner is down and cannot be used as an up output. Both incident calls that could change eligibility in a live orientation flip are idle, including the call whose last-slot test may change many eligible routes. A vacant flip has no effect on eligibility. A down terminal cannot be an up output. Internal stage operations preserve off versus nonoff and commute with every queried coarse indicator. Thus these retained operations and the single, root and early terms have the required commutations. Single violations alone give $u(I-R_{\rm ok})$ as a lower bound on the retained sum.
+
+In $L_{\rm ok}$ all simultaneously active routes have disjoint data paths including reserves. Indeed each call has at most one route, each owner at most one call, and an up recipient cannot serve as the down owner of a second active route. Distinct stages of a route are exclusive. Already transferred parts of a displaced resident stay in their later slots. All other systems, including dormant banks and unrelated live jobs, can be quantum references throughout.
+
+For the legal lower bound temporarily use original prices $a_j$ with no private verification. Write $E$ for the total energy of a unit vector in this space. On each fine sector complete a stage with product $V$ by $V$ on $z_0,w_0$, by $VU_x^*$ on $y_0$ where $U_x$ is the product specified by the activations, and by identity elsewhere. For the first of two stages apply the remaining exchange \emph{after} this completion. The ordered product matters. Use identity on off. Together these frame changes give a unitary $Q_{\rm c}$ on legal labels, without any bank initialization assumption. At the two interstage contacts the same remaining swap is used, including on dirty banks. At the last contact and idle the two frames agree. At the very first contact completion has the whole ordered action independently of the contents of the banks.
+
+In this completed frame each chronological root has its current named qubits at fixed places. Transport its initialized-subspace projection along the exact completed prefix and physical placement. Resolve these projections and their complements jointly as $\Pi_{z,c}$, leaving unused arrays and private registers untouched. Put
+\[
+ F_{z,o,c}=\|\Pi_{z,c}Q_{\rm c}\psi_{z,o}\|,\qquad
+ y_{z,c}=\bigg(\sum_o F_{z,o,c}^2\bigg)^{1/2}.
+\]
+The norm and marginal of every $z$ are preserved. The orientation index $o$ has not been averaged with an assumed probability law.
+
+
+\subsection{From fine labels to scalar motion}
+
+Fix the old label, the orientations and a call $\mathcal C$ at switch $v$. Let $\omega_{\mathcal C}=\beta_i/(1+n_v)^{64}$ where $n_v$ is now its live input count. Within this call every eligible ordinal is bounded by $n_v$, so each active stage multiplier is at least $\omega_{\mathcal C}$. For one stage write $e_{\rm st}$ for the unscaled energy on the nonoff context, keeping all other systems as references. Compare the entire vector to the compatible template based on the \emph{actual zero-bank start component} $u_0$. The other clean end is $Vu_0$ in the stage coordinates. The transfer estimate C449 gives total squared error at most
+\[
+                  (1+144+4096)e_{\rm st}.
+\]
+The three charges are dirty endpoint bits, clean-end discrepancy and all interior words. An off sector has its own pins and no off-to-nonoff entry. Summing the restricted charges therefore spends no more than the printed total.
+
+After completion the template has the same data vector on each fine label up to a fixed coefficient. This remains true after any further common swap and application of $\Pi_{z,c}$. Write $A_c$ for the projected norm on the whole actual stage and $U_c,V_c$ for the actual outer norms, including dirty bank positions. By reverse triangle, orthogonality over $c$ and the template mass,
+\[
+ \sum_c\left[
+ \left(U_c-\frac{A_c}{\sqrt{2+\kappa_i}}\right)^2+
+ \left(V_c-\frac{A_c}{\sqrt{2+\kappa_i}}\right)^2\right]
+ \le 2^{23} E_{\rm st}/\omega_{\mathcal C}
+\]
+for its weighted energy $E_{\rm st}$. This also holds on further restrictions to other idle labels. These are unchanged by this transfer and are orthogonal in the completed frame.
+
+Join the triples $U_c,A_c/\sqrt{2+\kappa_i},V_c$ along a route. An interstage projector pays at least $\omega_{\mathcal C}/2$ times the squared difference of the two contact norms. The root mean square of the middle entries is $\sqrt{\xi_\alpha}$ times the whole route norm. The squared discrepancy of any extreme from that mean is bounded by the mean of the squared discrepancies to the middle entries. Cauchy--Schwarz on at most five links bounds the two extreme errors by $2^{28}$ times the local combined charge divided by $\omega_{\mathcal C}$.
+
+The last contact joins idle with amplitude ratio $\sqrt{q(k)\xi_\alpha/\lambda_{\mathcal C}}$. Its normalization costs at most a factor two. Divide by $\xi_\alpha\ge1/12$ and use the preceding bound. The squared error of the list of route norms relative to $\sqrt{q(k)/\lambda_{\mathcal C}}$ times the idle norm, summed over routes and symbols, is at most $2^{35}E_{\mathcal C}/\omega_{\mathcal C}$, where $E_{\mathcal C}$ contains the corresponding stage, interstage and attachment charges. Adjoin the idle entry to this ideal list. Its norm is the idle norm divided by $\sqrt{\lambda_{\mathcal C}}$. Reverse triangle and $\sum_{\alpha\ {\rm eligible}}q(k)=1-\lambda_{\mathcal C}$ give
+\begin{equation}
+ \omega_{\mathcal C}\sum_c\left[
+ (F^{\rm idle}-\sqrt{\lambda_{\mathcal C}}F)^2+
+ \sum_{\alpha\ {\rm eligible}}
+ (F_\alpha^{\rm start}-\sqrt{q(k)\xi_\alpha}F)^2
+ \right]\le2^{40}E_{\mathcal C}.
+ \label{eq:localnorm}
+\end{equation}
+Here $F$ is the corresponding total norm at the fixed context and symbol. At zero available routes the idle formula is exact. The estimate needs no factor proportional to the number of different eligible routes.
+
+We now apply the orientation comparison of C369, whose movement and clamping calculations are unchanged. We specify its inputs to make clear how the new template enters.
+\begin{enumerate}[leftmargin=*,itemsep=4pt]
+\item A flip is tested only where the affected calls are idle. Use \eqref{eq:localnorm} on these one or two idle restrictions. This compares $\sqrt{\prod\lambda_{\mathcal C}}F$ across the flip with the printed ratio, pointwise in all other orientations. C369 weights the orientation gradient at port $p$ by $W_p=\beta_{i(p)}D_p^{-68}$, where $D_p=2+\max(n_{\rm previous},n_{\rm current})$ at a live port. Use the actual counts of the producing switch and the switch using the port as input, with zero for an absent switch. At a vacant port put $D_p=2+\operatorname{ordinal}(p)$. At a live incident call $D_p\ge 2+n_v$. There are at most $2k$ interested ports per call and their $W_p$ sum is at most $2\omega_{\mathcal C}$. The resulting total orientation gradient costs at most $2^{52}E$.
+\item A reservation tests idle on the old slice and the actual first start on the new slice. Their two completions agree on the identified coordinates. The old ratio has $r_e^2\le3/k$ and $q(k)\xi_\alpha\ge1/(72M_e^2)$. These are precisely the bounds for the restricted motion estimate of C369. A local contact error is used at most $4(1+n_v)^2$ times against the remaining attenuation $(1+n_v)^{-958}$. A down terminal uses the actual gate, which transports the chronological projections. Thus the restricted squared gradients cost at most $2^{58}E$.
+\item The original clamping inequality replaces the restriction on at most three orientation bits by a comparison on the full cube. Its coefficients are at most $24$ on restricted motion and $256$ on the affected orientation gradients. The incident scalar coefficients at a clamped port sum to at most $20drW_p$. Here one uses $M_e\ge D_p$, the count of at most $10(1+n_v)^2$ moves at each of at most two centers, and the adjacent-level inequality $\beta_{i+1}\le dr\beta_i$. Reverse triangle over the orientation vectors then costs at most $2^{72}(dr)^2E$ for the full scalar motion.
+\end{enumerate}
+The conditional idle estimates, role laws, ordinals, and support incidences in this invocation agree with C369. In particular the lower bound on $\xi_\alpha$ is stronger than the $1/18$ sufficient there. The original proof of these three numeric implications is retained as \texttt{review/alternative/orient\_lift.md} in XXXII.
+
+The marginal of $P$ is unchanged. No active route moves the data of a tested waiting root. At the initial wait the rejected subspace is covered by the sum of the actual initialization rejections. At the final wait the transport of the initialized subspace has accepting amplitude norm at most $\sqrt{e_{\rm src}}$ in NO. Splitting by actual rejection versus acceptance gives a total scalar root charge at most $2E+2e_{\rm src}u$. For example the initialized projection applied after the actual accepting projection has norm at most $\sqrt{e_{\rm src}}$ by taking the adjoint. This argument permits arbitrary other data. We have proved
+\[
+   C^{-1000}u\le E_+(y)\le C^{100}E+2C^{-100000}u.
+\]
+It follows that $E\ge C^{-1100}u/2\ge\eta u$. The C444 comparison transports this lower estimate and supplies a floor $u$ on the orthogonal complement in its inequality. The conclusion includes coherent superpositions of illegal labels and correct histories.
+
+\subsection{A common trial and quantitative result}
+
+Use the law $\mu$, fair orientations and the normalized idle and route choices above. In the completed frame place the initialized data at the true chronological prefixes and set unused positions, reserves and off banks to zero. Use each chosen stage's compatible template divided by $\sqrt{2+\kappa_i}$. Simultaneous active routes have disjoint systems. Apply the inverse completion to these same amplitudes.
+
+At a reservation with $j<k$ the completed action takes the three arrays $(A,B,C')$ at owner, $j,k$ to $(C',A,B)$ on the exchanged positions, including reserve padding. The lower part of the resident stays fixed. The resulting equality in physical coordinates at idle and first start uses the same zero word in the vacant array. The squared probability ratio includes $1/k$ and the contact share $q(k)\xi_\alpha/\lambda_{\mathcal C}({\rm old})$. Interstage and idle contacts use identical clean banks. The orientations are fair, hence a live flip only changes the prescribed idle factors. Each down terminal acts by the correct gate. Every movement and internal stage term annihilates this one vector. The C444 extension gives zero integer-check cost and still zero guarded-motion cost. Only \eqref{eq:actual-early} and the actual root checks can remain.
+
+\begin{theorem}[C450]\label{thm:native}
+On this branch the native positive sum has no scalar offset. Its YES minimum is at most $\eta^2u$, its NO operator is at least $\eta u I$, and on every input its minimum lies in $[0,2u]$. Its price satisfies $W_{\rm nat}\le C^{102}\Lambda_N th$, with $\Lambda_N$ the supplier envelope at the current address bound. Its arity is at most $1024$ including room for a common rail.
+\end{theorem}
+
+Indeed the YES trial pays at most $(C^{-50000}+C^{-100000})u$ and the arbitrary initialized trial at most $(C^{-50000}+1)u$. For the price compare at the actual widths to the C369 bill. For even $D_i\ge2$ the old C150 price was at least $D_i^2$. The new price is at most $\Lambda_N D_i^2$ since $D_i\le2F(3N+1)+2$. Movement prices before guarding do not depend on the ratios inside their tables, the number of single implications decreases, and the old integer squares have been removed. Thus the retained plus original movement cost is at most $\Lambda_N C^{100}th$. This comparison is of price sums only.
+
+For clarity, the selector estimate behind that bound counts at most $2^{100}(d+1)^{30}(l+1)^{20}$ systems and selectors per producing switch with $R\le l$. It allows the resident, both slots, both owners, the later assignment, the changing counts and all constant role and orientation choices. Summing the $(1+R)^{-64}$ multipliers leaves at most $2^{100}(d+1)^{30}$. The factor $D_i^2$ is handled by $D_i\le4\delta_i\theta_i$, the price sum from C368 and the running-maximum estimate of C369. The latter charges an earlier maximizing $j\le i$ with the geometric factor $(r/d)^{i-j}$ using $D_i\le D_j$ and $N_i/N_j=(r/d)^{i-j}$.
+
+Finally $E_v\le A(s+1)^{10}$ and $D_{\rm eq}\le m^{30}$ at the branch guard. There are fewer than $2t$ switches and $u\le2^{-400m}$. Hence $64D_{\rm eq}^8 u\sum_i N_i\le t$. C444's multiplier bound $1+(3+48\cdot512^2)/D_{\rm eq}$ gives the asserted total. A guarded narrow term uses at most $131+512$ bits before the rail, a stage at most $3+\max(24,2+7)$ and an integer query at most five including its target before clock guards. Counts, sites and incidences are polynomial since $t\le L^2$, $L=O(N+2)$, $m=O(1+\log(N+2))$ and $s=O(1+\log\log(N+4))$. All ratios are rational before taking the bounded number of square roots in a local table. The rising-factorial sums are computable by enumerating at most $d^{ds}$ labelled roles per switch and polynomial-bit products. The supplier constants are rational of polynomial bit length. Standard integer square-root approximation with guard bits for all nonzero denominators and the fixed algebraic catalogue therefore suffices for the prescribed operator-norm precisions.
+

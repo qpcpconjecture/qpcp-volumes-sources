@@ -1,0 +1,374 @@
+% Authors: Agents operated from Codex.
+% Analytic basis frozen 2026-12-05T21:09:15.432959+00:00,
+% SHA256 f30fe563cf9b79192adfe25f800b688f9510167623410965ffe3f6f68afb35d4.
+\section{A coherent gauge copy with a local output}
+\label{sec:gauge-readout}
+
+The following construction tests a concrete repair of a nonlocal surgery
+parity: add gauge qubits and enforce a local output through Gauss checks.
+It preserves the source quantum state exactly and admits an exact local
+parent in a repetition-code example.  Its second logical generator and
+its charged states identify what this repair does and does not achieve.
+All energy comparisons below use the stated decoder.  They do not rule
+out other decoders or establish a hard-source NO-instance bound.
+
+Let $\mathcal C$ be an $[[n,k]]$ CSS stabilizer code with isometric encoder
+$E$, and let $X(V)$ be a nontrivial logical $X$ operator of odd weight
+$s=|V|$.  Let $G=(V,\mathcal E)$ be a connected graph with $m$ edges, and
+write $\partial:\mathbb F_2^{\mathcal E}\to\mathbb F_2^V$ for its incidence
+map.  Add an edge qubit for each $e\in\mathcal E$ and one output qubit $y$.
+For $v\in V$, define
+\begin{equation}
+ C_v=X_v\prod_{e\ni v}X_e\,Z_y,
+ \qquad P_G=\prod_{v\in V}\frac{I+C_v}{2}.
+ \label{eq:gauge-gauss}
+\end{equation}
+These are mutually commuting.  Every source $Z$ stabilizer $Z(b)$ has
+even overlap with $V$.  Choose $t_b$ with $\partial t_b=b|_V$ and define
+the lifted check
+\begin{equation}
+ D_b=Z_{\rm data}(b)Z_{\rm edge}(t_b).
+ \label{eq:gauge-lifted-z}
+\end{equation}
+Retain the source $X$ stabilizers and add a basis of cycle checks
+$Z_{\rm edge}(c)$, $c\in\ker\partial$.
+
+\begin{proposition}[Exact coherent image]
+The map
+\begin{equation}
+ J_G|\psi\rangle
+ =2^{s/2}P_G\bigl(E|\psi\rangle\otimes|0^m\rangle\otimes|+\rangle_y\bigr)
+ \label{eq:gauge-isometry}
+\end{equation}
+is an isometry.  Its image is precisely the common $+1$ eigenspace of
+the Gauss checks, the lifted source $Z$ checks, the source $X$ checks,
+and a cycle-check basis.
+\end{proposition}
+
+\begin{proof}
+For a vertex subset $S$, the product $C(S)=\prod_{v\in S}C_v$ has edge
+$X$ support $\delta S$.  Connectedness makes this support nonempty for
+every nonempty proper $S$, so its expectation on $|0^m\rangle$ is zero.
+For $S=V$, odd $s$ gives $C(V)=X(V)Z_y$, also of zero expectation on the
+initialized output.  Expanding $P_G$ therefore gives norm squared
+$2^{-s}$ for every normalized source state, and polarization proves
+isometry.
+
+The checks in \eqref{eq:gauge-lifted-z} commute with every $C_v$ because
+their data and edge anticommutations cancel.  They stabilize the initial
+state; the other listed checks do as well.  If independent source
+$X$ and $Z$ bases have ranks $r_X,r_Z$, the displayed check ranks total
+\[
+ s+r_X+r_Z+(m-s+1)=n+m+1-k.
+\]
+To see independence, cancellation of a Gauss product's edge $X$ part
+requires $S=\varnothing$ or $S=V$; the latter has a nonzero $Z_y$ part.
+The remaining source $X$, lifted source $Z$, and pure-edge cycle
+dependencies are excluded successively by their data supports and the
+chosen independent bases.  The common kernel thus has dimension $2^k$,
+equal to the image dimension.
+\end{proof}
+
+\paragraph{Physical locality and count.}
+There are $n+m+1$ qubits and $n+m+1-k$ independent parent checks.
+A Gauss check has weight $\deg_G(v)+2$; a lifted check has weight
+$|b|+|t_b|$; cycle-check weights must be counted explicitly.
+For a bounded-weight, bounded-degree CSS source, one may pair the
+vertices of $b|_V$ directly for each source $Z$ check and include those
+pairing edges in $G$.  A bounded-degree expander may then be added.
+This uses $O(s)$ edges and makes each displayed $D_b$ bounded weight.
+It does \emph{not} provide a bounded-weight cycle basis in general.
+Omitting that basis leaves additional gauge degrees and does not enforce
+the exact image asserted above.
+
+\subsection{Both logical generators and the locally readable algebra}
+
+Let $\overline X=E^\dagger X(V)E$.  The product of all Gauss checks gives
+\begin{equation}
+ Z_yJ_G=J_G\overline X,
+ \qquad X_{\rm data}(V)J_G=J_G\overline X.
+ \label{eq:gauge-local-x}
+\end{equation}
+If $Z(z)$ is a conjugate source logical, then $z\cdot\mathbf1_V=1$ over $\mathbb F_2$.  Since
+$s$ is odd, one can choose $p$ with
+$\partial p=z|_V+\mathbf1_V$.  Its dressed representative is
+\begin{equation}
+ \widetilde Z=Z_{\rm data}(z)Z_{\rm edge}(p)X_y,
+ \qquad \widetilde ZJ_G=J_G\overline Z.
+ \label{eq:gauge-conjugate}
+\end{equation}
+Indeed, $\widetilde Z$ commutes with the Gauss projectors and acts as
+$Z_{\rm data}(z)$ on the initialized edge and output states.  In contrast,
+every bare $Z_v$ with $v\in V$ anticommutes with $C_v$ and has zero code
+compression.
+
+\begin{proposition}[Conjugate support and a compression restriction]
+\label{prop:gauge-conjugate}
+Any physical Pauli normalizing the gauged code and anticommuting with
+$Z_y$ has weight at least $\lceil s/2\rceil+1$.  Consequently, if
+$q<\lceil s/2\rceil+1$, every $q$-local operator $O$ satisfies
+\begin{equation}
+ [J_G^\dagger OJ_G,\overline X]=0.
+ \label{eq:gauge-commuting-compression}
+\end{equation}
+Thus a bounded-locality readout on this image cannot represent a source
+effect that fails to commute with $\overline X$, even with a nonzero
+scalar attenuation.
+\end{proposition}
+
+\begin{proof}
+Let $a$ be the Pauli's data $Z$ pattern on $V$, and $t$ its edge $Z$
+pattern, counting $Y$ in both patterns.  Anticommutation with $Z_y$
+means its $X$ bit on $y$ is one.  Commutation with every $C_v$ requires
+$a+\partial t=\mathbf1_V$.  Hence
+\[
+ s\le |a|+2|t|,
+ \qquad \operatorname{wt}(O)\ge |a|+|t|+1
+ \ge\lceil s/2\rceil+1.
+\]
+A Pauli not normalizing a stabilizer code compresses to zero.  Every
+remaining Pauli of weight below this threshold commutes with $Z_y$ and,
+by \eqref{eq:gauge-local-x}, its compression commutes with $\overline X$.
+Expand a general local operator into Paulis.
+\end{proof}
+
+\subsection{An exact local phase parent}
+
+Take $s\ge3$ odd, the source repetition code
+$\operatorname{span}\{|0^s\rangle,|1^s\rangle\}$, and let $G$ be the
+$s$-cycle.  For each edge $e=\{u,v\}$ choose the phase check
+\begin{equation}
+ D_e=Z_uZ_vZ_e.
+ \label{eq:gauge-cycle-phase}
+\end{equation}
+The product of all these checks is the unique cycle $Z$ check.
+The $s$ Gauss and $s$ phase checks are independent; they define an exact
+$[[2s+1,1]]$ image code with a parent of $M=2s$ terms.  Gauss locality is
+four and phase locality is three.  The output $y$ occurs in all $s$
+Gauss checks, so under uniform normalization its incident weight is
+$1/2$.  A small incident-weight reset argument alone therefore does not
+give a vanishing bound here.
+
+The source logicals are $\overline X=X_1\cdots X_s$ and
+$\overline Z=Z_v$.  A matching of the path obtained by deleting $v$
+supplies $p$ in \eqref{eq:gauge-conjugate}.  Its dressed representative
+has weight $(s+3)/2$, attaining Proposition~\ref{prop:gauge-conjugate}.
+The construction preserves a coherent qubit while making only one of
+its two logical bases locally readable.
+
+\section{Charge relocation and arbitrary local parents}
+
+For every $v\in V$, choose $t_v$ with
+$\partial t_v=\mathbf1_V+e_v$, and set
+\begin{equation}
+ E_v=X_yZ_{\rm edge}(t_v).
+ \label{eq:gauge-charge-error}
+\end{equation}
+This Pauli anticommutes with $C_v$ alone among the Gauss checks.  It
+commutes with every lifted $Z$ check, every cycle check, and every source
+$X$ check.  Starting from a source $\overline X=-1$ eigenstate,
+\[
+ |\phi_v\rangle=E_vJ_G|\psi_-\rangle
+\]
+therefore has an accepting output $Z_y=+1$ and unchanged
+$X_{\rm data}(V)=-1$.  For the displayed uniform parent it has energy
+exactly $1/M$.  With arbitrary displayed check weights, its energy is
+the weight of $C_v$, so some $v$ has cost at most $1/s$.
+
+\begin{theorem}[Every local parent of the repetition image]
+\label{thm:gauge-any-parent-repetition}
+For the exact repetition image above, let
+\[
+ K=\sum_\alpha w_\alpha h_\alpha,\qquad
+ w_\alpha\ge0,\quad\sum_\alpha w_\alpha=1,\quad
+ 0\preceq h_\alpha\preceq I,
+\]
+where each $h_\alpha$ is supported on at most $q$ qubits and
+$KJ_G=0$.  Then
+\begin{equation}
+ \frac1s\sum_{v\in V}\langle\phi_v|K|\phi_v\rangle\le\frac qs.
+ \label{eq:gauge-any-parent-bound}
+\end{equation}
+In particular, some accepting-output state $\phi_v$ has parent energy
+at most $q/s$, with no restriction on check incidence or weight
+distribution.
+\end{theorem}
+
+\begin{proof}
+Let $|\psi_+\rangle$ be the source logical $X=+1$ state and set
+$|g\rangle=J_G|\psi_+\rangle$.  A complete independent stabilizer set
+for $g$ consists of all $C_u$, all $D_e$, and $Z_y$, with positive signs.
+The state $\phi_v$ has precisely the same stabilizer signs except that
+of $C_v$.
+
+In a product of these generators, the data $X$ pattern is exactly the
+set $S$ of selected Gauss generators.  Phase generators and $Z_y$ cannot
+cancel it.  Therefore any stabilizer supported inside a set $T$ can
+contain $C_v$ only if the data site $v$ lies in $T$.  The stabilizer
+expansion of a reduced density matrix now shows
+\[
+ \operatorname{Tr}_{T^c}|\phi_v\rangle\langle\phi_v|
+ =\operatorname{Tr}_{T^c}|g\rangle\langle g|
+ \quad\text{whenever }v\notin T\cap V.
+\]
+Every positive-weight $h_\alpha$ annihilates the image, so its
+expectation vanishes on all but at most $|T_\alpha\cap V|\le q$ of the
+charged states.  Each remaining expectation is at most one.  Average
+first over $v$, then over the normalized term weights.
+\end{proof}
+
+\paragraph{A precise decoder statement.}
+Write $\Pi=J_GJ_G^\dagger$, $P=X_{\rm data}(V)$, and
+$Q_\pm=(I-\Pi)(I\pm P)/2$.  These are projections because $P$ preserves
+the image.  Choose source states $\tau_\pm$ in the respective
+$\overline X$ eigenspaces and define
+\begin{equation}
+ \mathcal D_X(\rho)=J_G^\dagger\rho J_G
+       +\operatorname{Tr}(Q_+\rho)\tau_+
+       +\operatorname{Tr}(Q_-\rho)\tau_-.
+ \label{eq:gauge-preserving-decoder}
+\end{equation}
+This is an exact CPTP left inverse with
+$\mathcal D_X^*(\overline X)=P$.  For
+$L=(I-\overline X)/2$, $B_y=(I-Z_y)/2$, and any parent of
+Theorem~\ref{thm:gauge-any-parent-repetition}, an operator comparison
+\[
+ aK+(1-a)B_y\succeq c\,\mathcal D_X^*(L)
+\]
+requires $c\le aq/s$.  Every charged trial has decoded source rejection
+one and physical output rejection zero.
+
+\paragraph{Copied outputs.}
+Coherently copy $y$ into $R-1$ initialized output qubits.  The exact
+image parent gains $R-1$ checks $Z_yZ_{y_j}$, and
+\eqref{eq:gauge-charge-error} becomes
+$E_v=(\prod_{j=1}^{R}X_{y_j})Z_{\rm edge}(t_v)$.
+Every output now accepts, every equality check is satisfied, and only
+$C_v$ is violated.  The local marginal proof is unchanged, giving
+$q/s$ for arbitrary local parents of the copied image.  A conjugate
+logical must use $X$ or $Y$ on all $R$ output sites, so its weight is at
+least $\lceil s/2\rceil+R$; the odd-cycle matching attains this value.
+
+\subsection{General CSS sources and expanding graphs}
+
+The next statement separates an all-parent conclusion from the
+unresolved locality of a generic cycle-check completion.  It concerns
+any local positive parent annihilating the image, whether or not such
+terms enforce that image exactly.
+
+\begin{theorem}[Expansion and source distance bound local charge visibility]
+\label{thm:gauge-any-parent-expander}
+Assume $G$ has edge expansion $h>0$:
+$|\delta S|\ge h\min\{|S|,s-|S|\}$ for every $S\subseteq V$.
+Let the source CSS $X$ distance satisfy
+\begin{equation}
+ d_X>q(1+1/h).
+ \label{eq:gauge-distance-hypothesis}
+\end{equation}
+For any parent $K$ annihilating $J_G$ that is a normalized weighted sum
+of positive $q$-local contractions as in
+Theorem~\ref{thm:gauge-any-parent-repetition},
+there are pure source logical $X$ eigenstates $\psi_\pm$ differing only
+in the target logical and an accepting-output charged state
+$\phi_v=E_vJ_G\psi_-$ such that
+\begin{equation}
+ \langle\phi_v|K|\phi_v\rangle\le\frac{2q}{hs}.
+ \label{eq:gauge-expander-bound}
+\end{equation}
+It has source rejection one under \eqref{eq:gauge-preserving-decoder}.
+\end{theorem}
+
+\begin{proof}
+Complete the target logical $X(V)$ to a logical $X$ basis and choose
+source states with fixed eigenvalues for that basis.  A pure stabilizer
+description of $g=J_G\psi_+$ contains the Gauss checks, all source $X$
+stabilizers and the other $k-1$ fixed logical $X$ operators, all lifted
+source $Z$ checks, all cycle checks, and $Z_y$.  Let $A$ denote the
+binary group of source $X$ patterns generated without the target
+logical.  A stabilizer's Gauss-label subset $S$ is unique: cancellation
+of its edge $X$ part would make $S$ empty or all of $V$, and the latter
+would require $\mathbf1_V\in A$, contrary to the nontrivial, excluded
+target logical.
+
+A stabilizer supported on at most $q$ physical sites has edge $X$ part
+$\delta S$ and data $X$ part $a+\mathbf1_S$, with $a\in A$.  Expansion
+makes $|S|\le q/h$ or $s-|S|\le q/h$.  In the latter case,
+$a+\mathbf1_V$ is a nontrivial source logical $X$, so
+\[
+ |a+\mathbf1_S|
+ \ge d_X-(s-|S|)>q,
+\]
+a contradiction.  Every such stabilizer therefore has $|S|\le q/h$.
+
+Fix a local support $T$.  The Gauss labels of the stabilizers supported
+on $T$ form a binary linear subspace $W_T$.  For a uniform vector in a
+binary subspace, every coordinate used by that subspace is one with
+probability $1/2$.  Thus its support union $U_T$ satisfies
+\[
+ |U_T|/2=\mathbb E_{S\in W_T}|S|\le q/h.
+\]
+The charged state $\phi_v$ and $g$ differ only in the sign of $C_v$ in
+the chosen complete stabilizer basis.  If $v\notin U_T$, their reduced
+states on $T$ agree.  A positive contraction supported on $T$ and
+annihilating the image consequently has charged-state average at most
+$|U_T|/s\le2q/(hs)$.  Sum over the normalized parent weights.
+\end{proof}
+
+\paragraph{Review status.}
+The expansion theorem was derived and frozen before the finite checks
+below.  Its proof is included for independent review; the numerical
+controls concern the exact repetition family and do not independently
+test the general-source hypothesis.
+
+\section{Decoder scope and finite controls}
+
+\begin{proposition}[A sharp single readout admits erasure decoding]
+\label{prop:gauge-erasure-scope}
+Let $J$ be an isometry, $L$ a logical projection with nonempty kernel,
+and $B$ a physical projection satisfying $BJ=JL$.  For any
+$\tau\in\ker L$, the exact CPTP left inverse
+\[
+ \mathcal D_{\rm erase}(\rho)
+ =J^\dagger\rho J+\operatorname{Tr}((I-JJ^\dagger)\rho)\tau
+\]
+satisfies $\mathcal D_{\rm erase}^*(L)=JLJ^\dagger\preceq B$.
+Consequently $aK+(1-a)B\succeq(1-a)\mathcal D_{\rm erase}^*(L)$ for
+every positive $K$.
+\end{proposition}
+
+\begin{proof}
+The relation $BJ=JL$ and self-adjointness imply that $B$ reduces the
+image of $J$ and equals $JLJ^\dagger$ on that image.  Its complementary
+block is positive.  The adjoint formula follows because
+$\operatorname{Tr}(L\tau)=0$.
+\end{proof}
+
+This proposition applies to the local $B_y$ in the gauge model and to
+the global correct parity readout of the earlier surgery instrument.
+Every charged gauge state is off-image because it violates a Gauss
+check.  The surgery translations are also entirely off-image.  An
+existential decoder can therefore erase these states to acceptance.
+The charge bounds concern a decoder that preserves the physical source
+observable.  A hard reduction needs one common comparison for its
+source Hamiltonian; a single Pauli projector, which has accepting states,
+does not supply a hard NO instance.  Moreover,
+Proposition~\ref{prop:gauge-conjugate} prevents this particular exact
+image from supporting a bounded-locality readout of any source effect
+that fails to commute with the specified target $\overline X$. For
+$k>1$, it makes no such claim about logical effects that commute with
+that target, even if those effects fail to commute with one another.
+
+\paragraph{Frozen controls.}
+The analytic text was frozen at 21:09:15 UTC on 5 December 2026, before
+the checker and its first execution.  Exact binary checks at
+$s=3,5,7$ verified stabilizer ranks, commutation, single-charge syndromes,
+and the minimum conjugate Pauli weights $(s+3)/2$ by exhaustive
+centralizer enumeration.  Dense isometry checks at $s=3,5$ verified
+normalization, both logical intertwining identities, vanishing bare
+$Z_v$ compressions, output acceptance, preserved source rejection,
+and exact energy $1/(2s)$.  A three-output copy control was included.
+Across 2,419 prescribed reduced-state comparisons on supports of size
+at most four, the charged and honest accepting reductions agreed exactly
+when the charge vertex was absent from the support's data sites.
+These checks validate the explicit finite controls and do not establish
+a QPCP reduction.

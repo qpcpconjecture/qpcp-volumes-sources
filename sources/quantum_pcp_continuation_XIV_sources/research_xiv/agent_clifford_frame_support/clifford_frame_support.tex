@@ -1,0 +1,334 @@
+% Authors: Agents operated from Codex.
+\section{When a corrected Pauli readout remains local}
+\label{sec:xiv-clifford-frame-support}
+
+The three-qubit repair for a parallel identity channel extends to
+known Pauli frames, but its locality is controlled by the entire
+relevant fault history.  We give an exact support criterion for
+the specified conventional decoder that corrects the final output.
+This is not a lower bound for every decoder: a sequential uniform
+full-Pauli example below has a one-qubit alternative decoder even
+when the conventional readout has linearly growing support.
+
+\subsection{A specified full-space correction channel}
+
+Let $U$ be an $n$-qubit unitary and let $f\in\mathbb F_2^m$
+index orthogonal computational-basis flag strings.  Consider
+the isometry
+\[
+ W\psi=\sum_f c_f|f\rangle F_fU\psi,\qquad
+ \sum_f|c_f|^2=1,                                      \tag{CF1}
+\]
+where each $F_f$ is unitary and the scalar amplitudes are
+independent of the input.  Define
+\[
+ \begin{gathered}
+ V=\sum_f|f\rangle\langle f|\otimes F_f^\dagger,\quad
+ \mathcal D_{\rm out}(\rho)=\operatorname{Tr}_F(V\rho V^\dagger),
+ \\
+ \mathcal D_{\rm in}=\operatorname{Ad}_{U^\dagger}
+                         \circ\mathcal D_{\rm out}.
+ \end{gathered}                                         \tag{CF2}
+\]
+Then $VW\psi=(\sum_fc_f|f\rangle)\otimes U\psi$.
+These are full-space channels, and $\mathcal D_{\rm in}$ recovers
+every unknown input and reference.  For an output observable $O$,
+the corrected physical observable is
+\[
+ \begin{gathered}
+ R_O=\mathcal D_{\rm out}^*(O)
+   =\sum_f|f\rangle\langle f|\otimes F_fOF_f^\dagger,
+ \\
+ W^\dagger R_OW=U^\dagger OU.
+ \end{gathered}                                         \tag{CF3}
+\]
+It also equals
+$\mathcal D_{\rm in}^*(U^\dagger OU)$.
+The amplitudes affect the honest encoding but do not enter this
+specified full-space pullback.
+Its action on flag strings of zero honest amplitude is also part
+of the chosen decoder.
+
+The assumptions exclude a general postselected or nonunitary
+fault history.  Merely knowing a circuit description for a decoder
+also does not bound the support of its adjoint observable.
+
+\subsection{An exact Fourier--Pauli criterion}
+
+Let $P_s$, $s\in\mathbb F_2^{2n}$, be Hermitian Pauli strings,
+with $\operatorname{Tr}(P_sP_t)=2^n\delta_{s,t}$.
+Every observable in (CF3) has the unique expansion
+\[
+ \begin{gathered}
+ R_O=\sum_{S\subseteq[m],\,s}\widehat R(S,s)Z_S\otimes P_s,\\
+ \widehat R(S,s)=2^{-(m+n)}
+     \sum_f(-1)^{\sum_{j\in S}f_j}
+       \operatorname{Tr}(P_sF_fOF_f^\dagger).
+ \end{gathered}                                         \tag{CF4}
+\]
+Here the flags are actual computational-basis qubits.
+
+\begin{proposition}[Support and uniform approximation]
+\label{prop:xiv-frame-fourier-support}
+The minimum $q$ for which $R_O$ is a sum of Hermitian terms,
+each supported on at most $q$ physical qubits, is exactly
+\[
+ q_{\rm sum}=
+ \max_{\widehat R(S,s)\ne0}\bigl(|S|+\operatorname{wt}(P_s)\bigr).
+                                                               \tag{CF5}
+\]
+The maximum for the zero observable is taken to be zero.
+The support of $R_O$ as one observable is the union of all
+sites occurring in these nonzero Pauli strings.  These two
+support notions need not coincide for a general observable.
+
+For any sum $A$ of $q$-local Hermitian terms,
+\[
+ \|A-R_O\|\ge
+ \left(
+ \sum_{|S|+\operatorname{wt}(P_s)>q}|\widehat R(S,s)|^2
+ \right)^{1/2}.                                        \tag{CF6}
+\]
+\end{proposition}
+
+\begin{proof}
+A term supported on at most $q$ sites has no Pauli coefficient
+of weight greater than $q$.  Uniqueness of the Pauli expansion
+proves necessity in (CF5), and the displayed expansion proves
+sufficiency as a sum of Hermitian terms.  The same uniqueness
+identifies the support of the whole observable.
+The high-weight coefficients cannot be canceled by $A$.
+Pauli orthogonality therefore lower-bounds the normalized
+Hilbert--Schmidt norm of $A-R_O$ by the right side of (CF6).
+The operator norm is at least that normalized norm.
+\end{proof}
+
+The sufficiency in (CF5) concerns a linear sum with unrestricted
+coefficient signs.  It does not by itself give a normalized
+positive decomposition of a general effect.  For a single Pauli
+rejection projection below, the corrected operator is itself one
+positive projector, so this distinction disappears.
+
+A fixed independent auxiliary state does not change the lower
+bound.  Taking its partial expectation leaves a $q$-local
+Hermitian sum on the core qubits and cannot increase an operator
+norm error.  This does not cover input-dependent proof registers,
+a changed decoder, or an ordinary-energy comparison that does not
+uniformly approximate this pullback.
+The norm is uniform on the full physical space; it does not
+weight flag strings by their honest probabilities.
+
+\subsection{Clifford histories give one flag character per Pauli}
+
+For a Clifford circuit with Pauli faults at specified locations,
+the propagated frame has binary label $Mf$, for an efficiently
+computable binary matrix $M$.  Phases can be absorbed into the
+input-independent amplitudes $c_f$ in (CF1).
+This is the standard binary Pauli description of Clifford
+propagation; the needed identities also follow directly from
+conjugation by $H$, $S$, and CNOT.\footnote{S. Aaronson and
+D. Gottesman, \emph{Improved Simulation of Stabilizer Circuits},
+Physical Review A 70, 052328 (2004), arXiv:quant-ph/0406196.
+\url{https://arxiv.org/abs/quant-ph/0406196}.}
+
+Order a Pauli label as $(x,z)$ and write
+$\Omega=\left(\begin{smallmatrix}0&I\\I&0\end{smallmatrix}\right)$.
+Then
+\[
+ F_fP_sF_f^\dagger=(-1)^{f^TM^T\Omega s}P_s,\qquad
+ R_{P_s}=Z_{\ell_s}\otimes P_s,\quad
+ \ell_s=M^T\Omega s.                                    \tag{CF7}
+\]
+For $O=\sum_sc_sP_s$, distinct output Pauli strings remain
+distinct in the physical expansion.  Thus there are no hidden
+cancellations between their flag characters:
+\[
+ q_{\rm sum}=
+ \max_{c_s\ne0}\bigl(\operatorname{wt}(\ell_s)
+                         +\operatorname{wt}(P_s)\bigr). \tag{CF8}
+\]
+The support of the whole effect uses the union of these
+output and flag supports.
+
+For a nonidentity Pauli $P_s$, the actual rejection projection
+$\Pi_s=(I-P_s)/2$, its corrected projector is
+\[
+ R_{\Pi_s}=\frac{I-Z_{\ell_s}\otimes P_s}{2}.             \tag{CF9}
+\]
+It is a positive norm-one projector of exact locality
+$w=\operatorname{wt}(\ell_s)+\operatorname{wt}(P_s)$.
+No sum of terms of locality below $w$ approximates it uniformly
+with error below $1/2$.  This lower bound is sharp: $I/2$
+attains error $1/2$.  The corresponding observable has sharp
+lower error one, attained by the zero operator.
+
+\paragraph{Physical Bell flags.}
+If a fault is represented by a two-qubit Bell pair
+$|\Phi_{x,z}\rangle=(I\otimes X^xZ^z)|\Phi_I\rangle$,
+the computational characters become
+\[
+ Z_x\longmapsto Z\otimes Z,\qquad
+ Z_z\longmapsto X\otimes X,\qquad
+ Z_xZ_z\longmapsto-Y\otimes Y.                           \tag{CF10}
+\]
+Each nonzero two-bit character therefore touches exactly both
+physical qubits of that pair.  If $r_s$ is the number of fault
+pairs whose two-bit component of $\ell_s$ is nonzero, the
+physical weight in (CF9) is
+$2r_s+\operatorname{wt}(P_s)$, not the computational
+flag-bit count.  The same replacement applies coefficientwise
+to (CF5)--(CF6).
+
+\subsection{A constructive bounded-depth family}
+
+In the Clifford setting, suppose $U$ has depth $D$ with disjoint gates of arity at most
+two in each layer, and at most one Pauli fault pair per wire
+at each of the $D+1$ time slices, including before the first
+layer and after the last.  A $k$-output-qubit observable has a
+backward causal cone containing at most $k2^j$ wires $j$
+layers earlier.  Hence the total number of relevant fault
+pairs is at most
+\[
+ k\sum_{j=0}^D2^j=k(2^{D+1}-1).                         \tag{CF11}
+\]
+The corrected effect itself, not just its signed expansion,
+is supported on those flag pairs and the original output sites.
+With physical Bell flags its locality is therefore at most
+\[
+                    k+2k(2^{D+1}-1).                   \tag{CF12}
+\]
+For fixed $D,k$ this is constant, independently of total circuit
+size.  If the output effect is a positive contraction or
+projection, its corrected effect has the same property.
+All output tests use the same channel in (CF2).
+
+The bound is attained in a simple family.  A depth-$D$ binary
+CNOT parity tree on $2^D$ inputs has a final $Z$ observable
+whose backward supports have sizes $1,2,4,\ldots,2^D$.
+Its conventional corrected observable depends on
+$2^{D+1}-1$ fault pairs.  At depth two, the gates
+$0\to1$, $2\to3$, followed by $1\to3$, give seven relevant
+fault pairs and physical readout weight fifteen.
+
+Bounded spatial fanout without bounded depth does not give this
+conclusion.  For a single wire with $L$ successive full-Pauli
+fault locations and no gates, conventional correction of output
+$Z$ uses one flag character from every location.  Its physical
+Bell-flag readout has weight $2L+1$.
+This is a statement about the specified conventional correction.
+
+\subsection{A one-qubit alternative in the uniform full-Pauli chain}
+
+The previous linear growth cannot be promoted to an all-decoder
+theorem.  For physical Bell flags
+$\Phi_P=(I\otimes P)\Phi_I$, the uniform full-Pauli isometry
+has the exact identity
+\[
+ \begin{aligned}
+ B\psi&=\frac12\sum_{P\in\{I,X,Y,Z\}}|\Phi_P\rangle P\psi\\
+ &=\operatorname{SWAP}_{f_2,o}
+          (|\Phi_I\rangle_{f_1f_2}\otimes\psi_o)\\
+ &=|\Phi_I\rangle_{f_1o}\otimes\psi_{f_2}.
+ \end{aligned}                                          \tag{CF13}
+\]
+with the final expression understood in the displayed register
+order.  It follows from
+$\frac12\sum_PP\otimes P=\operatorname{SWAP}$.
+
+Apply $L$ such isometries successively to the same output wire,
+retaining every physical flag.  The original input is exactly
+on the second qubit of the first flag pair.  The other registers
+form an EPR chain:
+\[
+ \psi_{f_{1,2}}\otimes
+ \bigotimes_{j=1}^{L-1}
+       |\Phi_I\rangle_{f_{j,1},f_{j+1,2}}
+ \otimes|\Phi_I\rangle_{f_{L,1},o}.                      \tag{CF14}
+\]
+Tracing every register except $f_{1,2}$ is an alternative
+full-space decoder, exact for unknown inputs and references.
+Its pullback of any one-qubit logical test is one-local.
+
+For the logical $Z$ rejection test, the conventional and
+alternative corrected effects are respectively
+\[
+ \frac{I-Z_o\prod_{j=1}^LZ_{f_{j,1}}Z_{f_{j,2}}}{2},
+ \qquad
+ \frac{I-Z_{f_{1,2}}}{2}.                               \tag{CF15}
+\]
+Their honest compressions agree, while their full-space
+operator-norm distance is one.  The alternative therefore
+does not contradict the fixed-pullback approximation bound.
+
+Both effects in (CF15) test the intended pre-noise logical
+observable.  The uncorrected final-output readout has instead
+the constant honest source
+$\operatorname{Tr}(\Pi)I/2$ after a uniform full-Pauli fault.
+Preserving that noisy source would require only the corresponding
+constant physical effect.  These are different target observables.
+The physical flag qubits are coherent registers; they cannot be
+treated as classical records when considering all alternative
+decoders.
+Dephasing the Bell flags first changes the honest encoding and
+removes this particular one-qubit recovery.
+This example uses uniform full-Pauli amplitudes, rather than the
+weak grouped-filter parameter regime of the preceding section.
+
+\subsection{A different history where every decoder needs a long readout}
+
+An all-decoder conclusion requires additional information about
+the honest encoding.  As a contrasting exact example, use one
+computational flag qubit per location and only uniform $X$ faults:
+\[
+ W_X\psi=2^{-L/2}
+      \sum_{f\in\mathbb F_2^L}|f\rangle X^{f_1+\cdots+f_L}\psi.
+                                                               \tag{CF16}
+\]
+Its image is the two-dimensional stabilizer code fixed by
+$X_{f_j}X_o$, $j=1,\ldots,L$.  A logical $X$ is $X_o$,
+while logical $Z$ is $Z_o\prod_jZ_{f_j}$.
+
+Every physical Pauli representing logical $Z$ or logical $Y$,
+including multiplication by any product of these stabilizers,
+has nonidentity support on all $L+1$ physical qubits.
+A Pauli anticommuting with a stabilizer has zero compression;
+all remaining lower-weight Paulis compress into the span of
+$I$ and logical $X$.  Therefore any sum $A$ of terms of
+locality at most $L$ obeys
+\[
+ \left\|W_X^\dagger AW_X-\frac{I-Z}{2}\right\|
+                       \ge\frac12.                    \tag{CF17}
+\]
+In particular, no exact decoder for this encoding can have a
+pullback of that logical rejection test expressible by such a
+local sum.  This conclusion concerns the explicit uniform
+$X$-fault code, not arbitrary Clifford fault encodings.
+The contrasting example (CF13)--(CF15) shows why the frame
+matrix alone cannot establish it.
+
+\subsection{One non-Clifford check}
+
+The Fourier criterion (CF4)--(CF6) also applies to unitary
+non-Clifford histories, although there need not be a single
+flag character per output Pauli.  For one flag, take
+$F_0=I$, $F_1=TXT^\dagger=(X+Y)/\sqrt2$, with
+$T=\operatorname{diag}(1,e^{i\pi/4})$, and choose output
+observable $X$.  Then
+\[
+ R_X=I_F\otimes\frac{X+Y}{2}
+          +Z_F\otimes\frac{X-Y}{2}.                     \tag{CF18}
+\]
+For its rejection effect $(I-R_X)/2$, the optimal uniform
+approximation error by a sum of one-local Hermitian terms is
+exactly $1/(2\sqrt2)$.  The two weight-two coefficients give
+this lower bound in (CF6), and dropping the flag-dependent
+term attains it with a positive one-qubit effect.
+This small example illustrates the operator-valued Fourier
+expansion; it does not claim a general efficient way to compute
+all its coefficients.
+
+All results in this section preserve the stated honest encoding,
+physical flag representation, observable, and decoder where
+specified.  They do not establish general quantum proof
+composition, a locality reset for nonunitary fault histories,
+or a QPCP resolution.

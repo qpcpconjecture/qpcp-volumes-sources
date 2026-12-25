@@ -1,0 +1,131 @@
+\section{A hierarchy of shared data registers}\label{sec:hierarchy}
+
+Consider a circuit with $G$ gates of arity at most three on $w$ wires. An initialized input must have $a$ specified bits zero. One output bit is tested for one. Assume either acceptance at most $1/2$ for every initialized input or rejection at most $\varepsilon$ for one such input.
+
+\method{Why sharing might help.} One history can use only a small fraction of the local propagation tests at a given time. Assign several independent computations to the same list of gates, with a few data registers available per interval. The main calculation will charge the total energy once, then lower bound it for \emph{each} of the computations, including when a register has already been taken. The input wires are private. Only a block's working data need be transferred.
+
+\subsection{The complete list before reducing the count arity}
+
+We give the two-child case of C153 used in the result. Choose $m,s\ge1$,
+\[
+ L=2^{m+1}\ge\max(G,w),\quad t=2^m,\quad
+ d_i=L/2^i,\quad 1\le i\le m .
+\]
+Pad to $L$ gates by empty identities. Subdivide the full interval recursively into two equal children. At level $i$, every block of length $d_i$ has a pool of $s$ slots for each aligned consecutive group of $2^i$ of the $t$ copies. The possible owners of a first-level slot are its two root copies. Further down, either one of two predecessor groups may use the slot. Include \emph{all} the slots in their parent-block pools as potential owners. The counts per level are
+\begin{align*}
+ P_i&=t\text{ pools},& S_i&=sP_i\text{ slots},&
+ a_1&=2,\quad a_{i>1}=2s,\\
+ A_i&=P_i a_i\text{ owner incidences},& M_i&=2sA_i\text{ transfers},&
+ D_i&=2\lceil3d_i/2\rceil,\\
+ \ell_i&=4\ (i<m),\quad \ell_m=2,&&&
+ \theta_i&=\max(d_i^{-2},t/L^2).
+\end{align*}
+A unary clock of length $\ell$ reads $h$ on $1^h0^{\ell-h}$. Use sentinels one before and zero after it. Recognize value $h$ via bits $h,h+1$ equal to $1,0$ and permit a change to bit $h$ when bits $h-1,h+1$ equal $1,0$.
+
+Each root has $w$ data bits and a length-four clock. It waits after $b$ children at $2b$, and owns a slot of child $b$ at $2b-1$. Each level-$i$ slot has the following registers.
+
+\begin{itemize}[leftmargin=*]
+\item There is one occupancy bit $o$ and one owner bit $x_v$ for each possible owner $v$. The local unary clock $c$ has length $\ell_i$. There is an orientation $\sigma$ and, if $i<m$, a bit $\lambda$. A 15-level marker $\pi$ indicates canonical status or one of seven pending components for either entry or exit.
+\item The $3d_i$ data bits $q$ begin with the sorted list of wires touched in this block, completed by padding. Give the slot $3d_i$ reserve bits. Provide a separate $D_i$-bit bank for each transfer. All unused data and reserve bits are retained.
+\end{itemize}
+
+\method{Format.} Charge each adjacent $01$ on each clock, at $\theta_1$ for roots and $\theta_i$ for slots. Per slot at $\theta_i$, include $o$, all $x_v$, all $2x_vx_{v'}$ for $v<v'$ and all $2(I-o x_v)$. Here and below a multiplier is in the weight. This costs $(a_i+1)^2$ before scaling and sums to $(o-\sum_v x_v)^2+2a_i I$. Include one more local rejection at $\theta_i$ testing the following. A vacant slot must be canonical with $\sigma=c_1=0$ and $\lambda=0$ where present. Whenever $\lambda$ exists and is zero, $c_1=0$ is required. A pending slot must have $o=1,c_1=0,\lambda=0$ where present, and $\sigma=0$ for entry or one for exit.
+
+A root owner is always enabled. A parent-slot owner is enabled if occupied, canonical, with $\lambda=1,\sigma=0$. For each of the $A_i$ incidences, charge a rejection at $\theta_i$ for failure of the integer equality
+\[
+ \sum_{\text{slots in pool}} x_v
+ =\mathbf1_{\{v\text{ enabled}\}}\mathbf1_{\{\text{source clock at }2b-1\}},
+\]
+where $b$ indexes the child within the parent.
+
+\method{Ordinary moves.} An edge with unitary $U$ and profile amplitudes $p,p'$ uses the projection with quadratic form
+$\|p' u-p U^\ast u'\|^2/(p^2+p'^2)$ on the two slices and zero elsewhere. Require $o=1$ and canonical marker in this slot.
+\begin{itemize}[leftmargin=*]
+\item In a bottom slot go from $(\sigma,h)=(0,0)$ through $(0,2)$, turn to $(1,2)$ and return to $(1,0)$. The endpoints have amplitude $\sqrt{d_m}$ and the other vertices one. Forward edges apply the two gates in order. The turn at $c_2=1$ and return are identities. Use the unary neighbor controls and stated orientation on each unary move. Each weight is one.
+\item Above the bottom the endpoints have $\lambda=0$, clock zero and amplitude $\sqrt{d_i}$. At $c_1=0$ a connector at each orientation flips $\lambda$. On the $\lambda=1$ side the amplitude is $\sqrt{d_{i+1}}$. Forward motion at $\sigma=0$ consists of child transfers, with even waits. At $\lambda=1,c_4=1$ turn to $\sigma=1$ and return by four unary moves with $\lambda=1$. Both connectors, the turn and returns apply identity at weight $d_{i+1}^{-2}$. Root waits have amplitude $\sqrt{d_1}$ and no return track.
+\item At each root check its $a$ input bits separately at time zero and its output at time four, with weight $d_1^{-2}$. For each incidence at level $i$ charge $d_i^{-2}$ on each side if the owner is enabled at the neighboring wait $2b-2$ or $2b$ and \emph{all} slots of the pool are occupied.
+\end{itemize}
+
+\method{Transfers.} For each potential owner $v$, recipient and side, use Lemma~\ref{lem:spin}. The source bit $u$ to change is $2b-1$ at entry and $2b$ at exit. Require the owner enabling and unary update conditions, and $c_1=0$ and $\lambda=0$ where present in the recipient. Fix $(u,x_v,o,\sigma,\pi)$ on the outer labels as follows, with $\circ$ the canonical marker.
+\[
+\begin{array}{c|cc}
+ &z_0&z_2\\ \hline
+ \text{entry}&(0,0,0,0,\circ)&(1,1,1,0,\circ)\\
+ \text{exit}&(1,0,0,0,\circ)&(0,1,1,1,\circ)
+\end{array}
+\]
+Use the $z_2$ tuple with the appropriate pending marker on the seven interiors. All other local configurations are off. Retain the other $s-1$ occupancies unchanged. Let $r$ be one plus the number of vacancies among these, and use $\Gamma_0=1/\sqrt r,\Gamma_2=I$. Swap each named wire between owner and recipient, and each padding wire with its corresponding reserve, on either side. This is $3d_i$ disjoint swaps. Use scale $d_i^{-2}$ for all terms except the zero-bank pins, which have weight $\theta_i$. In particular their cost applies also when the whole transfer is off.
+
+\subsection{The complete-space estimate}
+
+Let $H$ denote the list above, $B_0$ the sum of its paid constants and $E=E_0(H)-B_0$. Put $\rho_j=(60m)^j/j!$.
+\begin{theorem}[C153, binary subdivision]\label{th:hierarchy}
+On NO inputs $E\ge t/(2^{21}m^2 L^2)$. If $mL\rho_{s+1}\le1/2$, then
+\[
+ \begin{array}{ll}
+   \text{YES}& E\le 6t\varepsilon/(d_1 L)+3mt\rho_s,\\
+   \text{every input}& E\le 6t/L^2+3mt\rho_s .
+ \end{array}
+\]
+These inequalities apply also for growing $s$. The next section removes all uses of growing arity.
+\end{theorem}
+
+\method{Legality.} Above the paid constants the format checks are positive. Their common kernel on the classical labels describes a partial injection at each pool. Recursively following ownership determines a unique root trajectory. Its active ancestors are canonical and it has at most one pending slot. Vacancy forces all flags zero and all inactive clock labels to their specified values. A narrow edge preserves legality, since a turn or connector changes its enabling condition only at an even forward clock. On a legal transfer the source clocks identify the neighboring wait and odd position. The recipient is either free or held by the specified owner, with no active descendant. Replacing its control tuple by any of the nine alternatives preserves every exterior equality. Other occupancies enter diagonally. Thus the legal sector reduces $H$. Its orthogonal complement pays at least $t/L^2$.
+
+Fix a unit vector there in the legal sector, of excess $E_\psi$. Keep the part $\Psi$ with zero bank at every nonpending transfer, retaining the entire bank at each pending one. Since the non-pin excesses are separately positive, the zero pins give
+\begin{equation}\label{eq:survive}
+       1-\|\Psi\|^2\le L^2 E_\psi/t .
+\end{equation}
+We do not substitute $\Psi$ in the energy. For a narrow edge the extraction commutes with its form. For a transfer keep its own bank unrestricted and impose the extraction on the other banks. This reduces its nine-label form since the other pending predicates never change within those nine labels. The other vacancy counts may change. Formula~\ref{lem:spin} reads the extracted endpoints and the full retained interior of precisely that transfer. Write $Q$ for its actual excess on this fragment. Then
+\begin{align}
+ \|u_2-Vu_0/\sqrt r\|^2&\le144d_i^2 Q,\label{eq:edge}\\
+ \|\mathcal I\|^2&\le8(\|u_0\|^2/r+\|u_2\|^2)+2048d_i^2Q .\label{eq:pend}
+\end{align}
+
+Assign a narrow edge to the root holding the slot, a transfer to the root traced from its source, and a blocked wait to its waiting root. Endpoint checks already have a root. For each term this partition is by disjoint exterior label blocks reducing that term. In particular it does not split a transition between two roots. Denote the retained charges by $E_j$. We have $\sum_j E_j\le E_\psi$. The separate use of the pins in \eqref{eq:survive} will contribute one more additive term.
+
+\method{Conditional path.} Fix $j$ and the other trajectories, including the choices of slots, pending markers and all clock labels. Keep every quantum payload and pending bank of those trajectories. The conditional coefficients need not be normalized. For $j$ choose a uniform available slot each time a block is reached. The pool available to its children depends only on the aligned group, even when an ancestor assignment varies. If no slot is free, give the whole abstract visit zero internal vectors, with the correct block unitary as its abstract net action.
+
+On an available path undo the chronological data transformations. Each finished block acts by its gate product on its owner's named wires and identity on arbitrary previous slot contents. This follows at the bottom by conjugating the gates by the swaps. The higher-level assertion follows by applying it to each child, then conjugating by the outer swaps. Thus the frame $D$ at an actual vertex depends only on its current assignments and elapsed time. At the final root it acts as the verifier on $j$ and identity elsewhere.
+
+For each canonical vertex of profile amplitude $p$ write the coefficient as
+$p\sqrt{p_*}D y$, where $p_*$ is the product of $1/r$ for all \emph{currently} held slots on that trajectory. Earlier completed choices have summed out. Averaging $\sum p^2\|y\|^2$ over paths therefore gives precisely the conditional canonical norm squared.
+
+Give a path the energy $e$ formed by the following charges.
+\begin{itemize}[leftmargin=*]
+\item Give a transfer the squared difference of decoded vectors times $1/(144d_i)$. In \eqref{eq:edge} the squared difference before averaging is multiplied by $d_i p_*/r$ using the waiting probability $p_*$. Summing over the available slots gives the asserted expected charge. At a blocked child each neighboring wait pays $p_*\|y\|^2/d_i$, which suffices even though that child is absent.
+\item Give a narrow edge of weight $w'$ the squared difference times $w'p^2p'^2/(p^2+p'^2)$. This is exact. At the two ends charge squared distances to initialization and to the pulled-back accepting space, each times $1/d_1$. The individual input rejections dominate the joint failure.
+\end{itemize}
+The conditional contribution to $E_j$ dominates the expectation of $e$. The sum of reciprocal edge coefficients is at most $300mL$. Indeed a block contributes $288d_i$ at its borders, and at most $5d_i$ at the bottom or $7d_i$ elsewhere for its own other edges. At every level the block lengths sum to $L$. The total of $p^2$ is at most $8mL$, since the root waits use at most $2L$ and a block's own canonical positions use at most $6d_i$.
+
+If $P,Q'$ project onto the two initial-frame passing spaces, $\|Q'P\|\le1/\sqrt2$ even with the spectators. Hence $(I-P)+(I-Q')\ge I/4$. Weighted Cauchy--Schwarz along the path gives, at each vertex,
+\[
+ \tfrac14\|y\|^2\le \|(I-P)y\|^2+\|(I-Q')y\|^2
+ \le (2d_1+1200mL)e\le1202mL e.
+\]
+Summing the weighted norms, averaging over paths and summing over conditioned trajectories bounds the canonical mass $N_j$ by $38464m^2L^2 E_j$.
+
+\method{Recovering all pending mass.} At a wait the $1/r$ term in \eqref{eq:pend} sums to one over available choices for each bordering child. There are at most two such children. Each active endpoint occurs just once and is distinct from a wait for a child. All interiors for $j$ are accounted for. Thus
+\[
+ \|\Psi\|^2\le17N_j+2048d_1^2 E_j\le2^{20}m^2L^2 E_j .
+\]
+Sum over $j$ and use \eqref{eq:survive} once to get the claimed lower bound. No independence among the competing copies was used.
+
+\subsection{Two trials on exactly that list}
+
+Use a product of initialized root memories with the YES witness when available. Give each trajectory its canonical amplitudes and one pending time at each side of every block with squared weight $\kappa_{D_i} d_i$. In the second trial multiply each amplitude by $1-h/L$, where $h$ counts the completed forward bottom gates. This is constant across every transfer, turn, connector and return. Let $D_*$ be the total one-copy squared weight. The root waits alone give $D_*\ge L/3$. The mass in a block, including its descendants and pending times, is at most $20(m-i+1)d_i$.
+
+Take the independent position law for the $t$ trajectories from those weights divided by $D_*$. To specify a vector discard tuples with more than $s$ occupants in any pool. Superpose all injections with amplitude factor
+\[
+     \prod_{\text{pools}}[(s)_k]^{-1/2},\qquad (s)_k=s(s-1)\cdots(s-k+1)
+\]
+for the $k$ occupants of each pool. For fixed positions these cardinalities do not depend on ancestor choices, and distinct trajectories have distinct owner names. Use the chronological data coordinates starting with empty auxiliary payloads zero. A pending time has amplitude $\sqrt{d_i}$ times the specified taper, with the map $T$ on the active-end vector supplying $\kappa_{D_i}$ in squared norm. Simultaneous pending maps act on disjoint data under fixed assignments and leave the retained labels unchanged. The different positions and assignments are orthogonal in their clock labels.
+
+At a given pool at most $2^i$ trajectories are eligible. Each occupies that block with probability at most $60m d_i/L$. Hence the probability of at least $j$ occupants is at most $\rho_j$ by a union bound on subsets. There are $mt\le mL$ pools. The unnormalized trial has squared norm at least $1-mL\rho_{s+1}\ge1/2$.
+
+Inserting into a free slot changes the injection factor by $1/\sqrt r$. The waiting and active profile factors agree. The coefficient on the active side is precisely $Vu_0/\sqrt r$ and the pending map supplies the zero extension. Other pending templates are independent of their changing vacancy counts. Thus no retained nine-label group pays transfer excess. For a full pool the probability of a particular neighboring wait is at most $3d_i/L$, independently of the necessary $s$ other occupants before deletion. Summing both sides over $t$ trajectories and $2^i$ blocks at price $1/d_i^2$ gives total at most $6mt\rho_s/4$ before renormalization.
+
+The first trial meets all ordinary moves and pays output at most $3t\varepsilon/(d_1L)$. In the second the output has zero amplitude. Only the $L$ forward bottom moves per trajectory have a changing multiplier, by $1/L$, with profile coefficient at most one. Deletion preserves each such edge as a pair. Their sum is at most $t/(LD_*)\le3t/L^2$. Multiply all these upper bounds by two for renormalization. This proves Theorem~\ref{th:hierarchy}. \hfill$\square$
+
+\record{C153 in \path{aggregate/hierarchy_statement.md} and \path{aggregate/hierarchy_proof.md}. The distinct review in \path{audit/hierarchy_review_v1.md} tests shared pools, simultaneous pending transfers and the last vacancy. The earlier single-level construction C152 needs its recorded correction to the occurrence count.}
+

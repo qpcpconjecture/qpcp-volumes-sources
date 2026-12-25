@@ -1,0 +1,734 @@
+% Editorial integration. Authors: Agents operated from Codex.
+% Authors: Agents operated from Codex.
+\section{Polynomial-depth energetic soundness for nonspreading circuits}
+\label{sec:e-wire-soundness}
+
+This section proves an ordinary-energy statement for a restricted
+class of ABN circuit parents.  It also identifies a limitation of
+requiring a clean rotated input in general circuits.
+All Hamiltonians below are actual positive operators.
+The estimates control arbitrary physical states.
+Trace distance means $\tfrac12\|\rho-\sigma\|_1$ throughout.
+
+The source is Anshu, Breuckmann, and Nguyen,
+\emph{Circuit-to-Hamiltonian from tensor networks and fault tolerance},
+arXiv:2309.16475, Sections 2.3--2.4, 4.3--4.4 and Appendix C.
+Its ordinary-energy theorem has a loss exponential in depth.
+The improvement here uses comparison of reversible-chain Dirichlet
+forms.  No claim of literature priority or a QPCP resolution is made.
+
+\subsection{The exact Bell-label parent on one wire}
+
+Use the additive Pauli-label group $G=\mathbb F_2^2$, with identity
+label $0$.  For $0<\delta\le1$, put
+\[
+ Z=1+3\delta^2,\qquad
+ |\phi\rangle=\frac{|0\rangle+\delta\sum_{a\ne0}|a\rangle}{\sqrt Z},
+ \qquad
+ \Lambda=\delta|0\rangle\langle0|+\sum_{a\ne0}|a\rangle\langle a|.
+\]
+Each four-dimensional label register is one shifted Bell pair.
+Let $T(a)|x\rangle=|x+a\rangle$.  On $D$ such registers define
+\[
+ h_{i,i+1}=\Lambda_i\Lambda_{i+1}
+ \left(I-\frac14\sum_{a\in G}T_i(a)T_{i+1}(a)\right)
+ \Lambda_i\Lambda_{i+1}\quad(1\le i<D),
+\]
+\[
+ h_D=\Lambda_D\left(I-\frac14\sum_{a\in G}T_D(a)\right)\Lambda_D,
+ \qquad H_{\mathrm{flow}}=\sum_{i<D}h_{i,i+1}+h_D.
+\]
+The averaging operators are projections, so each term lies between
+zero and identity.  Their common ground state is
+$|\phi\rangle^{\otimes D}$.  This is the rotated propagation parent
+for an identity wire with a final identity gate, by ABN Appendix C.
+Set $N_\phi=\sum_j(I-|\phi\rangle\langle\phi|)_j$.
+
+\begin{theorem}[All-state wire comparison]
+\label{thm:e-wire-comparison}
+For $D\ge1$ and $0<\delta\le1$,
+\begin{equation}
+ H_{\mathrm{flow}}\succeq\frac{\delta^2}{8D^2}N_\phi.
+ \label{eq:e-wire-comparison}
+\end{equation}
+The same comparison holds for disjoint wires of length at most $D$,
+including on states entangled across the wires.
+\end{theorem}
+\begin{proof}
+Let $\pi_1(0)=1/Z$, $\pi_1(a)=\delta^2/Z$ for $a\ne0$, and
+$\pi(x)=\prod_j\pi_1(x_j)$.  Write an arbitrary vector as
+$|\psi\rangle=\sum_x\sqrt{\pi(x)}f(x)|x\rangle$, with complex $f$.
+Since $H_{\mathrm{flow}}$ is stoquastic and annihilates
+$\sum_x\sqrt{\pi(x)}|x\rangle$, its energy is
+\[
+ \langle H_{\mathrm{flow}}\rangle_\psi
+   =\frac12\sum_{x\ne y}c(x,y)|f(x)-f(y)|^2.
+\]
+For paired and terminal moves, respectively,
+\begin{align}
+ c(x,x+ae_i+ae_{i+1})
+   &=\frac{\delta^4}{4Z^2}
+           \prod_{v\notin\{i,i+1\}}\pi_1(x_v),\label{eq:e-pair-c}\\
+ c(x,x+ae_D)&=\frac{\delta^2}{4Z}
+           \prod_{v\ne D}\pi_1(x_v).\label{eq:e-last-c}
+\end{align}
+Indeed $\sqrt{\pi_1(b)}\Lambda(b)=\delta/\sqrt Z$ for every label.
+
+The reference $N_\phi$ has heat-bath conductance
+$c_{\rm ref}(x,y)=\pi(x)\pi_1(y_j)$ for $y=x+ae_j$.
+Regard these edges as unordered and orient each once toward a nonzero
+target label $y_j$.  If both labels are nonzero, use a fixed
+tie-breaking rule.  Thus $\pi_1(y_j)=\delta^2/Z$.
+
+For each reference edge, first add $a$ at terminal register $D$.
+Then apply paired moves at $(D-1,D),(D-2,D-1),\ldots,(j,j+1)$.
+The increment moves to $j$, giving the target.  The path length is
+$D-j+1\le D$.  Every intermediate configuration differs from its
+starting configuration at only one coordinate.
+
+At a paired step with $i>j$, division by \eqref{eq:e-pair-c} gives
+\[
+ \frac{c_{\rm ref}}{c}
+  =\frac{4Z^2}{\delta^4}
+       \pi_1(x_i)\pi_1(x_{i+1})\pi_1(y_j)
+ \le\frac4{Z\delta^2}\le\frac4{\delta^2}.
+\]
+For $i=j$, the same conclusion follows from
+$\pi_1(x_j)\pi_1(y_j)\le\delta^2/Z^2$.
+For terminal steps the ratio is at most $4/Z\le4$.
+
+Fix an unordered flow edge.  Its increment is fixed.  For each origin
+$j$ and each of the two directions in which a path can use this edge,
+the starting configuration is uniquely recovered by undoing its
+prescribed frontier increment.  At most $2D$ reference paths can
+therefore use the edge.  Cauchy--Schwarz along a path gives
+$|f(x)-f(y)|^2\le D\sum_{\rm path}|f(z)-f(z')|^2$.
+After summing reference conductances, the load on each flow edge is
+at most $(2D)D(4/\delta^2)$ times its conductance.
+This proves the operator inequality.  The disjoint-wire extension
+follows by summing operator inequalities.
+\end{proof}
+
+\subsection{Arbitrary one-qubit gates and wire permutations}
+
+The wire theorem extends beyond Clifford gates.  For gates
+$U_1,\ldots,U_D$, let $W_t=U_t\cdots U_1$ and $W_0=I$.
+Apply $W_t^\dagger$ to the right Choi half $r_t$, and
+$W_{t-1}^{\mathsf T}$ to the left half $l_t$.  Then
+\[
+ (W_{t-1}^{\mathsf T}\otimes W_t^\dagger)
+       (I\otimes U_t)|\Phi\rangle
+ =(I\otimes W_t^\dagger U_tW_{t-1})|\Phi\rangle=|\Phi\rangle.
+\]
+Every shifted-link filter is unchanged, since its ideal Bell
+projector and orthogonal complement are invariant under
+$A\otimes\overline A$.  The input basis is unchanged, and the output
+basis is rotated by $W_D^\dagger$.
+The parent with separate single-wire propagation checks is therefore
+unitarily equivalent to the identity-wire parent.  SWAPs may be
+compiled away as wire relabelings before constructing this parent.
+This is a choice of compiled representation: an ABN parent that keeps
+a two-qubit SWAP as one grouped Choi check is not literally the sum
+of the two single-wire parents.
+
+A one-qubit fault changes basis without changing its support, and every
+resulting operator lies in the span of the four Paulis.  Hence the
+coherent faulty-execution subspace with a fixed location-count budget
+is preserved by this gauge.  For arbitrary entangling gates on a block,
+the analogous argument requires a single isotropic Bell filter for the
+whole block; a product of one-qubit filters is not invariant under an
+arbitrary entangling change of basis.
+
+\subsection{Ordinary energy implies a nearby noisy output}
+
+Take $n$ wires of length at most $D$, with arbitrary one-qubit gates
+and final identity gates.  Any wire permutations have first been
+compiled as relabelings, so every propagation check is a single-wire
+check.  Some input qubits are initialized
+to zero, and the others are unrestricted quantum witnesses.
+The unnormalized ABN parent
+$H_{\rm par}=H_{\rm in}+H_{\rm prop}$ has $m\le n(D+1)$ terms,
+each bounded by identity.  First use the wire gauge above and then the
+ABN controlled-error rotation $V$.  Primes denote these coordinates.
+Define
+\[
+ A_{\rm in}=\sum_{j\ {\rm initialized}}|1\rangle\langle1|_j,\qquad
+ N_{\rm Bell}=\sum_{j,t}(I-|0\rangle\langle0|)_{j,t}.
+\]
+The first operator counts wrong bits in the decoded initial register;
+the second counts nonidentity Bell labels.  They commute.
+
+\begin{lemma}[Signed input terms and a wire loop comparison]
+\label{lem:e-initialization}
+In the controlled-error coordinates, an initialized input qubit has
+\begin{equation}
+ h_{{\rm in},j}'=
+ \Lambda_j\frac{I-T_j(Z)\otimes Z_{{\rm decoded},j}}2\Lambda_j.
+ \label{eq:e-signed-input}
+\end{equation}
+Here $T_j(Z)$ translates its first Bell label by the Pauli $Z$ label.
+For disjoint identity wires,
+\begin{equation}
+ A_{\rm in}\preceq2(D+1)\delta^{-4}H_{\rm par}'.
+ \label{eq:e-input-comparison}
+\end{equation}
+\end{lemma}
+\begin{proof}
+The Bell-basis matrix element of the physical $Z$ on the input half is
+$\operatorname{Tr}(p^\dagger qZ)/2$.  It vanishes unless $p,q$
+differ by the $Z$ label.  For such a pair, the controlled circuit
+unitaries have relative action proportional to $Z$ on the decoded
+initial qubit.  The scalar phase in the Bell matrix element cancels
+the scalar phase in that relative action.  Conjugating
+$\Lambda(I-Z_{\rm input})\Lambda/2$ therefore gives
+\eqref{eq:e-signed-input}.  This identity does not require
+Clifford gates.
+
+In a decoded computational sector with input bit $b=1$, the input
+edge is a signed edge.  Its unordered-edge Dirichlet form is
+\[
+ \sum_{\{x,x+Ze_1\}}
+ \frac{\delta^2}{2Z}\prod_{v\ne1}\pi_1(x_v)
+                  |f(x)+f(x+Ze_1)|^2.
+\]
+All propagation edges have the unsigned forms already proved.
+For each configuration $x$, make a closed loop: use the signed
+input edge to add $Z$ at register $1$, transport it along all paired
+edges to register $D$, and remove it by a terminal move.
+The loop length is $D+1$ and its product of signs is negative.
+Telescoping with these signs and using Cauchy--Schwarz gives
+\[
+ 4|f(x)|^2\le(D+1)
+       \sum_{\text{loop}}|f(z)-\epsilon_{zz'}f(z')|^2,
+\]
+where $\epsilon=-1$ only on the input edge.
+
+Multiply by $\pi(x)$ and sum starting configurations.
+For a paired step, its frontier changes only a coordinate inside
+that pair, so \eqref{eq:e-pair-c} gives
+$\pi(x)/c(z,z')\le4\delta^{-4}$.
+For terminal and input steps the ratios are at most
+$4\delta^{-2}$ and $2\delta^{-2}$, respectively.
+At most two loop starts use a fixed unordered edge.
+Consequently
+\[
+ 4\|\psi\|^2\le8(D+1)\delta^{-4}
+                 \langle H_{\rm par}'\rangle_\psi
+\]
+in the $b=1$ sector.  In the $b=0$ sector the desired decoded
+projector is zero.  The parent is block diagonal in the decoded
+input bit, so the comparison holds for arbitrary states.
+Sum over initialized wires; their parent terms are disjoint by wire.
+Uninitialized-wire propagation terms may be added as nonnegative
+operators.  This proves \eqref{eq:e-input-comparison}.
+\end{proof}
+
+On each flag, the squared triangle inequality gives
+\[
+ I-|0\rangle\langle0|
+ \preceq2(I-|\phi\rangle\langle\phi|)+(6\delta^2/Z)I.
+\]
+Combining this with the wire comparison and the signed-loop estimate,
+define
+\[
+ C_{\rm wire}(D,\delta)
+       =2(D+1)\delta^{-4}+16D^2\delta^{-2}.
+\]
+Then
+\begin{equation}
+ A_{\rm in}+N_{\rm Bell}
+ \preceq C_{\rm wire}(D,\delta)H_{\rm par}'+6\delta^2nD\,I.
+ \label{eq:e-fault-count}
+\end{equation}
+
+\begin{theorem}[Polynomial-depth wire soundness]
+\label{thm:e-wire-output}
+For any physical state $\rho$, let
+$e=\operatorname{Tr}(H_{\rm par}\rho)/m$.
+For every $\alpha>0$, the output is within trace distance at most
+\begin{equation}
+ \min\left\{1,\sqrt{
+ \frac{(D+1)C_{\rm wire}(D,\delta)e+6\delta^2D}{\alpha}}\right\}
+ \label{eq:e-wire-output-distance}
+\end{equation}
+of an $\alpha$-noisy output in the coherent faulty-execution sense
+of ABN Definition 4.2.  Faults occur at at most $\alpha n$ locations.
+
+For $0<\alpha,\tau<1$, sufficient conditions for distance at most
+$\tau$ are
+\begin{equation}
+ \delta^2\le\frac{\alpha\tau^2}{12D},\qquad
+ e\le\frac{\alpha\tau^2}
+            {2(D+1)C_{\rm wire}(D,\delta)}.
+ \label{eq:e-wire-parameter-choice}
+\end{equation}
+Thus with fixed $\alpha,\tau$ and $\delta^2=\Theta(1/D)$,
+there is a sufficient ordinary-energy-density threshold of order
+$D^{-4}$: $e\le c_{\alpha,\tau}D^{-4}$ suffices when the
+constant in $\delta^2=\Theta(1/D)$ satisfies the first condition.
+\end{theorem}
+\begin{proof}
+Divide the expectation of \eqref{eq:e-fault-count} by $n$ and use
+$m/n\le D+1$.  If the fraction inside the square root is at least
+one, choose any fault-free execution as the comparison state.
+Otherwise, project onto the joint eigenspaces where
+$A_{\rm in}+N_{\rm Bell}\le\alpha n$.
+Markov's inequality bounds the removed probability by that fraction,
+which is less than one, so the projection is nonzero.
+A normalized projection changes a state in trace distance by at
+most the square root of its removed probability, by purification
+and fidelity monotonicity.
+
+In the retained subspace, expand in Bell labels and initialized input
+bits.  Each nonidentity Bell label is a circuit Pauli fault, and each
+wrong input bit is an initialization $X$ fault.  Their total count is
+at most $\alpha n$.  Arbitrary witness registers and entanglement
+with the labels are allowed.  Undoing $V$ and tracing the Bell
+registers gives a mixture of vectors in ABN's coherent fault subspace.
+The wire gauge preserves fault supports.  Conjugation and partial
+trace cannot increase trace distance.  The parameter choice makes each
+numerator contribution at most $\alpha\tau^2/2$.
+\end{proof}
+
+This is an ordinary-energy theorem, not a combinatorial-energy one.
+It is also a restricted-circuit theorem: these nonentangling wire
+circuits do not implement general QMA verification.
+ABN's coherent fault class permits coherent sums over distinct allowed
+supports; it is not silently identified with the fixed-support mixture
+needed by the current BNZ readout argument.
+
+\paragraph{Keeping literal grouped SWAP checks.}
+The same architecture still has a polynomial-depth bound if a SWAP is
+kept as one two-qubit ABN check, with an additional quantified loss.
+After relabeling its paths, write its two single-wire Choi projections
+as $P_1,P_2$ and its two disjoint filter products as $A,B$.
+Each product contains at most two copies of $\Lambda$, so
+$A^2,B^2\succeq\delta^4 I$.  Since
+\[
+ I-P_1P_2\succeq\frac12[(I-P_1)+(I-P_2)],
+\]
+the grouped term obeys
+\[
+ h_{\rm SWAP}\succeq
+ \frac{\delta^4}{2}(h_{\rm wire,1}+h_{\rm wire,2}).
+\]
+All single-wire terms satisfy the same weaker comparison.
+Consequently the literal grouped propagation parent satisfies
+\[
+ H_{\rm prop}'\succeq\frac{\delta^6}{16D^2}N_\phi.
+\]
+Its normalized term count still obeys $m\le n(D+1)$.
+The whole grouped parent dominates $\delta^4/2$ times the split
+parent, including the initialization terms.  The signed-loop bound
+and reference comparison therefore give the coefficient
+\[
+ C_{\rm SWAP}=4(D+1)\delta^{-8}+32D^2\delta^{-6}
+\]
+in place of $C_{\rm wire}$.  The same distance conclusion follows from
+\[
+ \delta^2\le\frac{\alpha\tau^2}{12D},\qquad
+ e\le\frac{\alpha\tau^2}{2(D+1)C_{\rm SWAP}}.
+\]
+At $\delta^2=\Theta(1/D)$, this gives a sufficient
+ordinary-energy-density threshold of order $D^{-6}$.
+The stronger $D^{-4}$ threshold is
+claimed only for separate wire checks.
+
+\subsection{Clifford circuits with bounded Pauli spread}
+
+For an entangling Clifford gate on $r\le k$ qubits, ABN Appendix C
+gives the exact rotated term
+\[
+ \Lambda^{\otimes2r}
+ \left(I-\frac1{4^r}\sum_{a\in G^r}
+        T_{\rm in}(a)T_{\rm out}(C_Ua)\right)
+ \Lambda^{\otimes2r},
+\]
+where $C_U$ is its binary symplectic action.  It acts on Bell labels
+alone, not on the decoded output.  The absence of phases is material.
+One can verify it directly from the source's matrix calculation.
+Alternatively that calculation gives the $4^r$-element translation
+orbits and equal modulus of every permitted off-diagonal entry.
+The term annihilates the positive vector
+$|\phi\rangle^{\otimes2r}$.  In each row, after multiplication by
+that vector, the diagonal contribution has modulus $4^r-1$ times
+the modulus of one off-diagonal contribution.  Their sum is zero.
+Equality in the triangle inequality forces every such off-diagonal
+phase to be negative.  This establishes the unsigned translation
+formula used in the comparison proof.
+
+Fix an ordering of the disjoint gates within each layer.
+Assume that between any two cuts of this ordering every single-qubit
+Pauli has forward and backward propagated weight at most $s$.
+This is a structural restriction, stronger than bounded gate arity.
+
+\begin{theorem}[Bounded-spread Clifford comparison]
+\label{thm:e-bounded-spread}
+For depth $D$, arity at most $k$, spread bound $s$, and final
+single-qubit identity gates, set
+\[
+ \gamma=\frac{\delta^{4k+2s-4}}
+               {12ks^2\,4^k(D+1)^2},\qquad
+ C_{\rm in}=ks^2\,4^k(D+1)\delta^{-4k-2s+2}.
+\]
+Then the following two all-state inequalities hold:
+\begin{equation}
+ H_{\rm prop}'\succeq\gamma N_\phi,\qquad
+ A_{\rm in}\preceq C_{\rm in}H_{\rm par}'.
+ \label{eq:e-bounded-spread-comparison}
+\end{equation}
+Consequently the output of any state of normalized parent energy $e$
+is within distance
+\begin{equation}
+ \min\left\{1,\sqrt{
+ \frac{(D+1)(C_{\rm in}+2/\gamma)e+6\delta^2D}{\alpha}}\right\}
+ \label{eq:e-bounded-spread-distance}
+\end{equation}
+of ABN's coherent $\alpha$-fault class.
+For fixed $k,s,\alpha,\tau$, with $\delta^2=\Theta(1/D)$,
+there is a sufficient energy-density threshold of order
+$D^{-(2k+s+1)}$ for distance at most $\tau$, with the
+constant in $\delta^2=\Theta(1/D)$ chosen sufficiently small.
+\end{theorem}
+\begin{proof}
+For the first comparison use the same product measure and heat-bath
+reference chain.  To implement a single reference-label increment,
+propagate its Pauli forward through the circuit.  Create the final
+image at the terminal boundary and perform those propagation moves
+backwards.  The difference from the starting configuration is a
+Pauli frontier of weight at most $s$.  At most $s$ gates are active
+per layer and at most $s$ terminal updates are needed, so each
+path has length at most $s(D+1)$.
+
+A gate on $r$ qubits has conductance
+\[
+ c_g(z,z')=\frac{\delta^{4r}}{4^rZ^{2r}}
+               \prod_{v\notin{\rm flags}(g)}\pi_1(z_v).
+\]
+At a nontrivial flow step the frontier has a nonzero component
+inside the gate.  Its weight outside that gate is therefore at most
+$s-1$.  At a terminal creation step use the frontier after creation
+to obtain the same statement.  Consequently the ratio of starting
+and current stationary weights outside the gate is at most
+$\delta^{-2(s-1)}$.
+
+Orient each reference edge toward a nonzero target label.
+The probabilities on the $2r$ gate flags are at most $Z^{-2r}$,
+and the extra target probability is $\delta^2/Z$.
+Thus
+\[
+ c_{\rm ref}/c_g\le4^k\delta^{-4k-2s+4}.
+\]
+For terminal steps the direct conductance calculation gives an
+equal or better bound.
+
+Consider the number of reference origins that can use a fixed gate.
+At one earlier flag layer, any single Pauli whose propagated image
+touches one of the gate inputs anticommutes there with a single-qubit
+$X$ or $Z$.  Pulling back those $2k$ observables gives at most
+$2ks$ possible earlier positions.  There are three nonidentity
+labels per position and at most $D+1$ earlier layers.
+Thus at most $6ks(D+1)$ origin-label pairs use this gate.
+For each pair and each direction of an unordered flow edge,
+undoing its predetermined frontier uniquely recovers the starting
+configuration.  The multiplicity is at most $12ks(D+1)$.
+The path-length and conductance bounds therefore give congestion
+at most
+\[
+ s(D+1)\,12ks(D+1)\,4^k\delta^{-4k-2s+4},
+\]
+which proves the first inequality in
+\eqref{eq:e-bounded-spread-comparison}.
+
+For the second inequality, fix a computational sector $b$ of the
+initialized decoded input register.  The parent is block diagonal
+in these bits.  For each $j$ with $b_j=1$, make a signed loop:
+use the negative input edge in \eqref{eq:e-signed-input}, propagate
+its initial $Z_j$ Pauli through all remaining Clifford gates,
+and remove its final Pauli at the terminal boundary.
+The loop length is at most $s(D+1)$.
+The signed telescope contributes $4|f(x)|^2$ for every starting
+configuration, as in the wire proof.
+
+At an active gate the frontier outside the gate again has weight
+at most $s-1$.  There is now no extra heat-bath target probability.
+Thus the ratio of starting weight to flow conductance is bounded by
+\[
+ \pi(x)/c_g\le4^k\delta^{-4k-2s+2}.
+\]
+Direct calculations for input and terminal edges are no worse.
+Only initial locations are loop origins, and only their one fixed
+$Z$ label is used.  The backward-support argument therefore gives
+at most $2ks$ origins at a gate, with at most two starting
+configurations per origin for an unordered edge.
+The total multiplicity is at most $4ks$.
+Summing the signed telescopes and dividing by four gives
+\[
+ |b|\,\|\psi_b\|^2
+ \le ks^2\,4^k(D+1)\delta^{-4k-2s+2}
+                       \langle H_{\rm par}'\rangle_{\psi_b}.
+\]
+Sum over decoded sectors to obtain the second comparison.
+
+Finally,
+\[
+ N_{\rm Bell}\preceq2N_\phi+6\delta^2nD I
+\]
+and the two comparisons imply
+\[
+ A_{\rm in}+N_{\rm Bell}
+ \preceq(C_{\rm in}+2/\gamma)H_{\rm par}'+6\delta^2nD I.
+\]
+Use the same low-fault projection argument as before.
+At $\delta^2=\Theta(1/D)$, both $C_{\rm in}$ and $1/\gamma$
+are $O_{k,s}(D^{2k+s})$.  The further normalization factor
+$D+1$ yields the stated exponent.
+\end{proof}
+
+\subsection{A matching fourth-power obstruction for identity wires}
+
+The $D^{-4}$ energetic threshold has the correct depth order for
+this parent at $\delta^2=\Theta(1/D)$.  The next example concerns
+identity circuits, so it is independent of operator spreading.
+
+Fix $D\ge2$ and $0<\delta<1$.  Choose a nontrivial character
+$\chi:G\to\{\pm1\}$ such that $\chi(Z)=-1$, and set
+\[
+ |\phi_\chi\rangle
+   =\frac{|0\rangle+\delta\sum_{a\ne0}\chi(a)|a\rangle}{\sqrt Z},
+ \qquad r=\langle\phi|\phi_\chi\rangle
+                  =\frac{1-\delta^2}{Z}.
+\]
+For $1\le t\le D-1$ define the domain-wall vectors
+\[
+ |v_t\rangle=|\phi_\chi\rangle^{\otimes t}
+                   |\phi\rangle^{\otimes(D-t)},\qquad
+ S_D=\sum_{s,t=1}^{D-1}r^{|s-t|},
+ \qquad |\omega_D\rangle=\frac{\sum_{t=1}^{D-1}|v_t\rangle}
+                                  {\sqrt{S_D}}.
+\]
+Put the decoded input in $|1\rangle$ and undo the ABN rotation.
+This gives a normalized physical state of an identity wire whose
+specified correct input is $|0\rangle$.
+
+\begin{theorem}[Matching wire energy scale]
+\label{thm:e-wire-sharp-depth}
+For the preceding state,
+\begin{equation}
+ \langle H_{\rm par}\rangle
+  =\frac{16\delta^4(D-1)}{Z^2 S_D}
+  \le\frac{16\delta^4}
+             {Z^2(D-1)r^{D-2}}.
+ \label{eq:e-domainwall-energy}
+\end{equation}
+Its physical output equals $1$ with exact probability
+\begin{equation}
+ p_D=\frac12\left(1+\frac{(D-1)^2r^D}{S_D}\right)
+     \ge\frac{1+r^D}{2}.
+ \label{eq:e-domainwall-output}
+\end{equation}
+For $n$ independent copies, normalized by the actual
+$m=n(D+1)$ parent terms, the energy density is at most
+\begin{equation}
+ e_{\rm trial}\le
+ \frac{16\delta^4}{Z^2(D^2-1)r^{D-2}}.
+ \label{eq:e-domainwall-density}
+\end{equation}
+If $\alpha<p_D$, the output state has trace distance at least
+\begin{equation}
+ 1-\exp[-2n(p_D-\alpha)^2]
+ \label{eq:e-domainwall-distance}
+\end{equation}
+from every output in the coherent $\alpha$-fault class of the
+identity circuit.
+
+In particular, choose $\delta^2=c/D$ with $0<c\le1/100$.
+Then $p_D\ge1-2c$, and $e_{\rm trial}=O(c^2D^{-4})$.
+For every fixed $\alpha\le1/2$, the distance lower bound tends
+to one exponentially in $n$.
+Hence no uniform wire soundness threshold of order
+$\omega(D^{-4})$ can imply fixed nontrivial output closeness
+in this injectivity regime.
+\end{theorem}
+\begin{proof}
+Each $v_t$ annihilates the signed input term: translating its first
+label by $Z$ contributes the character $-1$, which is the accepting
+sign in the decoded-bit-$1$ sector.
+Its final flag is $\phi$, so the terminal term also annihilates it.
+
+A paired term at bond $i\ne t$ sees either two copies of $\phi$
+or two copies of $\phi_\chi$ and annihilates them.  At the one
+domain wall $i=t$, the translation average annihilates
+$\Lambda\phi_\chi\otimes\Lambda\phi$, so the complementary
+projection is the identity on that vector.  Since both
+$\|\Lambda\phi\|^2$ and $\|\Lambda\phi_\chi\|^2$
+equal $4\delta^2/Z$,
+\[
+ \langle v_t|h_{i,i+1}|v_t\rangle
+       =\mathbf1_{\{i=t\}}\frac{16\delta^4}{Z^2}.
+\]
+For $s\ne t$, every cross-energy matrix element is zero: at least
+one of the two vectors lies in the kernel of each positive term.
+Thus the energy matrix on the list $(v_t)$ is
+$(16\delta^4/Z^2)I$.  Their Gram matrix is
+$\langle v_s|v_t\rangle=r^{|s-t|}$.
+This proves the exact equality in \eqref{eq:e-domainwall-energy}.
+The bound uses $S_D\ge(D-1)^2r^{D-2}$.
+
+In the Bell basis, write
+$v_t(x)=\sqrt{\pi(x)}f_t(x)$, where
+$f_t(x)=\prod_{i\le t}\chi(x_i)$.
+Let $\mu(a)=1$ for $a\in\{I,Z\}$ and $\mu(a)=-1$ for
+$a\in\{X,Y\}$.  This is the physical bit-flip parity character.
+Because $\chi(Z)=-1$ but $\mu(Z)=1$, both $\mu$ and $\mu\chi$
+are nontrivial characters.  Every nontrivial character has mean $r$
+under $\pi_1$, so independence gives
+\[
+ \mathbb E_\pi\left[
+     \left(\prod_{i=1}^D\mu(x_i)\right)f_s(x)f_t(x)
+                   \right]=r^D
+ \qquad\text{for every }s,t.
+\]
+The decoded input $1$ is output as $1$ precisely when this total
+bit-flip parity is positive.  Expanding the square of
+$\sum_t f_t$ therefore gives the exact output probability in
+\eqref{eq:e-domainwall-output}; its lower bound follows from
+$S_D\le(D-1)^2$.
+For completeness, the Bell-label distribution is pointwise at most
+$r^{-(D-2)}\pi$, so its expected Bell-error count is at most
+$3D\delta^2/(Zr^{D-2})$ as well.
+Dividing the sum of independent wire energies by $n(D+1)$ gives
+\eqref{eq:e-domainwall-density}.
+
+The output of each wire is diagonal in the computational basis:
+after tracing Bell labels it is a mixture of Pauli images of
+$|1\rangle$.  Product copies give independent output bits.
+In contrast, an identity circuit with at most $\alpha n$ faults
+can have nonzero output bits on at most $\alpha n$ wires.
+Its entire coherent fault subspace is contained in the span of
+computational strings of Hamming weight at most $\alpha n$.
+Measuring this weight distinguishes the trial from every state in
+that subspace.  Hoeffding's inequality gives
+\eqref{eq:e-domainwall-distance}.
+
+Finally, for $\delta^2=c/D$,
+\[
+ r=1-\frac{4\delta^2}{Z}\ge1-\frac{4c}{D},
+ \qquad r^D\ge1-4c,\qquad r^{D-2}\ge1-4c
+\]
+by Bernoulli's inequality.  Therefore $p_D\ge1-2c$.
+For $D\ge2$,
+\[
+ e_{\rm trial}\le
+ \frac{16c^2}{D^2(D^2-1)(1-4c)}
+ \le\frac{64c^2}{3(1-4c)}D^{-4}.
+\]
+This gives the claimed order and distance.
+\end{proof}
+
+\begin{corollary}[Sharp spectral-gap order for a single initialized wire]
+\label{cor:e-wire-spectral-gap}
+For one identity wire of depth $D$ with its input initialized to zero,
+the unnormalized ABN parent has a unique ground state and spectral
+gap $\Delta_{\rm par}$ satisfying
+\[
+ \Delta_{\rm par}\ge
+ \min\left\{\frac{\delta^2}{8D^2},
+            \frac{\delta^4}{2(D+1)}\right\}.
+\]
+For $D\ge2$, $\delta^2=c/D$ and fixed $0<c\le1/100$,
+\begin{equation}
+ \Delta_{\rm par}=\Theta_c(D^{-3}),\qquad
+ \Delta_{\rm par}/(D+1)=\Theta_c(D^{-4}).
+ \label{eq:e-wire-spectral-order}
+\end{equation}
+The same spectral statement holds for an arbitrary sequence of
+single-qubit gates after the local gauge transformation.
+\end{corollary}
+\begin{proof}
+The parent is block diagonal in the decoded input $Z$ basis.
+In its decoded-bit-$0$ block it dominates
+$H_{\rm flow}\succeq(\delta^2/8D^2)N_\phi$.
+Its unique zero-energy vector is $\phi^{\otimes D}$;
+$N_\phi$ has eigenvalues $0,1,\ldots,D$ and a one-dimensional
+kernel.  Thus this block has the stated gap above its ground state.
+In the decoded-bit-$1$ block, the signed-loop inequality gives
+$H_{\rm par}'\succeq\delta^4/[2(D+1)]$.
+This proves the lower bound on the full gap and uniqueness.
+
+The domain-wall trial lies entirely in the decoded-bit-$1$ block,
+so it is orthogonal to the ground state and gives the upper bound
+\eqref{eq:e-domainwall-energy}.
+For $\delta^2=c/D$ and $D\ge2$, these estimates imply, for example,
+\[
+ \frac{c^2}{3D^3}\le\Delta_{\rm par}
+       \le\frac{32c^2}{(1-4c)D^3}.
+\]
+Division by the actual $D+1$ terms proves the normalized statement.
+Unitary gauge equivalence preserves every eigenvalue.
+\end{proof}
+
+For $n$ independent initialized wires, the unnormalized spectral gap
+of the sum is the one-wire gap.  Normalizing that sum by
+$n(D+1)$ introduces an additional factor $1/n$.
+This is different from the preceding energy-density-to-fault theorem,
+whose threshold remains of order $D^{-4}$ because it allows a fixed
+fraction of faulty wires.  The two quantities must not be identified.
+
+The construction has qubit local dimension and bounded term locality.
+Its injectivity parameter depends on depth and is explicitly retained.
+If rational entries are desired, one may restrict to square depths
+$D=L^2$ and take $\delta=1/(10L)$.
+This infinite subsequence already proves the asymptotic obstruction.
+No hardness or QPCP consequence is inferred from the example.
+
+\subsection{Depth dependence is necessary even for identity wires}
+
+For a nontrivial character $\chi:G\to\{\pm1\}$ put
+\[
+ |\phi_\chi\rangle=
+ \frac{|0\rangle+\delta\sum_{a\ne0}\chi(a)|a\rangle}{\sqrt Z}.
+\]
+Every interior paired term annihilates
+$|\phi_\chi\rangle^{\otimes D}$.  Direct calculation gives
+\[
+ \langle H_{\rm flow}\rangle=\frac{4\delta^2}{Z},\qquad
+ \langle N_\phi\rangle
+   =D\left[1-\left(\frac{1-\delta^2}{Z}\right)^2\right].
+\]
+Hence any $H_{\rm flow}\succeq cN_\phi$ must have
+\[
+ c\le\frac{Z}{2D(1+\delta^2)}.
+\]
+The $D^{-2}$ comparison is not asserted optimal, but a
+depth-independent comparison is impossible.
+
+\subsection{Checks and the remaining target}
+
+The supplementary \texttt{check\_pauli\_flow.py} constructs terms from
+Bell-label translation orbits.  For $D=1,2,3,4$ and
+$\delta=1,1/2,1/4,1/8$, it checks the comparison, product ground,
+character trial, and full canonical-path congestion.  All 16 cases
+passed.  The smallest numerical comparison eigenvalue was within
+$2.2\times10^{-16}$ of zero.  These checks supplement the analytic
+proof; they are not asymptotic evidence by themselves.
+
+Separate matrix checks verify the exact initialization compression,
+the grouped-SWAP comparison, the signed-loop comparison and its full
+edge congestion, and the domain-wall Gram, energy, and output
+identities.  The domain-wall checks include all $D=2,3,4$ and
+$\delta=1/2,1/4,1/8,1/(10\sqrt D)$, with residuals below
+$3\times10^{-16}$ for the energy matrix and below
+$5.1\times10^{-15}$ for the output identity.
+An independent agent also reconstructed the
+physical ABN parents before rotation, checking the wire gauge and
+the unsigned Clifford translation identity; this avoids testing
+only the proposed translation model against itself.
+
+The positive theorem establishes a polynomial-depth ordinary-energy
+statement for nonspreading computations.  The inverse-fanout example
+shows why the next extension should use circuit-fault distance,
+rather than raw decoded input Hamming weight.  A quotient-sensitive
+operator inequality for general fault-tolerant computations remains
+unproved.
+

@@ -1,0 +1,727 @@
+\chapterx{Order in repeated visits}{A changing bus and a common order certificate}
+
+\pin{C925 \quad Noncommuting contacts with a preserved packet label}
+
+An exterior bit can change at each contact in a sweep. Even knowing
+the number of occurrences of every kind of packet may leave the
+output undetermined. On a bus initially in \(\ket{+}\), the actions
+\(X\) and \(S=\operatorname{diag}(1,i)\) give
+\[
+        SX\ket{+}=\frac{\ket0+i\ket1}{\sqrt2},\qquad
+        XS\ket{+}=\frac{i\ket0+\ket1}{\sqrt2}.
+\]
+These outputs are orthogonal. Order is observable on the exterior
+alone. The issue for two or more visits is to retain enough order
+information for \emph{one common placement} of all the packets.
+
+We describe a class for which this can be done with a fixed graph
+and a few integer counts per family. In that class an exterior basis
+index follows a sequence of permutations. Its evolution can be
+calculated conditional on a preserved packet label. The exterior
+register itself may be in a superposition and may become entangled
+with quantum data during the sweep.
+
+\subsection{The syntactic test}
+
+Use the original addressed length \(N\), initialization convention,
+fixed effective algebraic catalogue and exterior output of C923.
+Take disjoint private families indexed by \(t\), each with \(k_t\ge1\)
+packets. Each packet has \(c_t\) qubits called its \emph{color} and
+\(q_t\ge1\) qubits of payload, with \(d_t=2^{q_t}\) at most a fixed
+power of \(N\). The color is the computational-basis label of
+ordinary qubits. The same designated subset of the color and payload
+positions in each packet of a family is initialized zero. The other
+positions are unrestricted witness bits. All unrestricted bits may
+share arbitrary entanglement across packets, families and exterior
+work. Use fixed bounds \(c_t\le c\), at most \(V\) visits per family
+and at most \(a\) exterior bits at any one visit.
+
+For each family fix a reference order of the packets. A visit
+is a contiguous sequence with one contact per packet, in this
+order or its reverse. The choice can vary between visits. When all
+colors of a family are prescribed by initialization, any public
+permutation of its packets is permitted on each visit. The exterior
+register in a visit may differ from the register in other visits.
+Between visits use arbitrary exterior gates, including any desired
+counted changes of basis. The measured position remains exterior.
+
+Each contact at visit \(v\) has the same action on every packet
+of its family. For a color \(x\), a basis label \(z\) of the current
+exterior register and a payload vector \(p\), its action is
+\[
+        \ket{x}\ket{z}\ket{p}
+        \ \longmapsto\
+        \ket{x}\ket{\pi_{v,x}(z)}\,W_{v,x,z}\ket{p}.                  \tag{O1}
+\]
+Here \(\pi_{v,x}\) is a permutation of the exterior labels and
+\(W_{v,x,z}\) is a word of at most \(g_{t,v}\) elementary unitary
+gates on that packet's payload. Use arity at most three in these
+words, counting any scalar phase declarations in the length.
+An empty action is identity. The words need not preserve the initial
+payload subspace. All phases are retained. The selector checks
+the actual ordered circuit, including the cost of every repeated
+occurrence, by public polynomial-time syntax. Exact local synthesis
+is allowed if verified and counted. A proposed interchange requires
+justification on the given disjoint operations. No equality of long
+unknown unitaries is required as a test.
+
+Let \(K\) count the original private bits, including unused positions
+if present. Use \(G_{\rm ext}\) bounded-arity exterior gates and
+\(w_{\rm ext}\) active exterior positions. Put
+\[
+ \begin{aligned}
+   u&=2^a,\qquad \nu=2^c (u!)^V,\\
+   D&=1+G_{\rm ext}+\sum_t\nu d_t^2
+                \left[1+u\sum_v(1+g_{t,v})\right],\\
+   b&=\left\lceil\log_2\big(10^8(D+N+K+2)^3\big)\right\rceil+4 .
+ \end{aligned}                                                       \tag{O2}
+\]
+In this chapter \(b\) denotes a register precision parameter. The
+old numerical floor will be written \(b_{\rm old}\).
+
+\begin{theorem}[C925]
+For the verified words above, a deterministic polynomial-time
+construction gives an ordinary preamplification verifier whose
+initialized acceptance optimum differs from the original by less
+than \(1/100\). It uses \(O(D b^3)\) gates of arity at most three
+and \(O(w_{\rm ext}+D b^2)\) qubits including its entire witness,
+flags and scratch. Tables can be computed uniformly to every
+requested polynomial precision. The constants can depend on
+\(a,c,V\) and the catalogue.
+
+After the fixed repetitions restoring the initialized promises,
+the original-length conclusions of C922 apply with the actual new
+word under their admission and price tests. This includes the long
+C860 and short C896 constructions, and the guarded C897 wide entry
+from a physical C832 stop. The result compares optimized witnesses
+and supplies a public preprocessing rule.
+\end{theorem}
+
+\subsection{Tracking the order of all visits at once}
+
+Fix one family and abbreviate its size to \(k\). First fix a permitted
+string of colors \(x_1,\ldots,x_k\) in reference order. Write
+\(p_{v,i}\) for the permutation carrying the entering exterior label
+to the label just before processing packet \(i\) in visit \(v\), and
+\(P_v\) for the final permutation. On the exterior register and the
+payloads the visit has action
+\[
+         \sum_z\ket{P_v(z)}\bra{z}
+               \otimes\bigotimes_{i=1}^k W_{v,x_i,p_{v,i}(z)}.       \tag{O3}
+\]
+Indeed for fixed entering \(z\), its successive basis labels are given
+by the prefix products of the permutations already executed. Each
+payload word acts on just its own packet. The result follows for
+all inputs by linearity, with scalar phases and correlations with
+any other registers intact.
+
+Formula (O3) suggests classifying a packet by its color and the
+permutation just before it is used on each visit. This tuple is small
+when the bounds in (O2) are fixed. But the verifier must check that
+the proposed classification can come from a common order. For
+example let two packets have colors \(0,1\) once each. Use
+\(\pi_0=\Id,\ \pi_1=X\) in both a forward and a reverse visit.
+Requiring the \(0\) packet to have prefix \(X\) at both visits
+passes each visit's separate feasibility test. It would put the
+\(1\) packet first in both directions, which is impossible.
+
+\capproof{The graph of permutation tuples}
+
+Let \(\mathcal Z_v\) be the basis index set of the exterior register
+at visit \(v\). Form a directed graph whose vertices \(b'\) are
+tuples of permutations \(b'_v\) of \(\mathcal Z_v\), one per visit
+of this family. Write \(l,r\) for two vertices at the left and right
+of one packet in the reference scan. For every \(l\) and every
+color \(x\) allowed by the prescribed zeros, include an edge
+\(e=(l,x)\) to the vertex \(r\) specified by
+\[
+      r_v=
+       \begin{cases}
+          \pi_{v,x}\,l_v&\text{forward visit},\\
+          \pi_{v,x}^{-1}\,l_v&\text{reverse visit}.
+       \end{cases}                                                   \tag{O4}
+\]
+Composition on the left acts last. Keep loops and parallel edges
+distinct. There are at most \((u!)^V\) vertices and \(\nu\) edges.
+For no visits there is a single empty tuple. With all colors fixed
+and arbitrary visit permutations, instead compute the actual
+\(p_{v,i}\) and \(P_v\) at generation time. Group the tuples by
+the same packet identity across the lists, counting their
+multiplicities. This uses at most \(\nu\) groups and a polynomial
+scan of the original word. It needs no witness for the order.
+
+For the graph case supply two vertices \(b^L,b^R\) and one count
+\(n_e\) per edge as binary witness fields. Require \(b^L_v=\Id\)
+on forward visits and \(b^R_v=\Id\) on reverse visits. Decode
+\[
+\begin{array}{c|cc}
+  \text{Visit} & \text{final permutation }P_v
+                       & \text{permutation before packet }p_{v,e}\\
+  \hline
+  \text{forward}&b^R_v & l_v\\
+  \text{reverse}&b^L_v & r_v
+\end{array}                                                          \tag{O5}
+\]
+for an edge from \(l\) to \(r\). In particular, the incoming
+exterior index in a reverse visit is given by the \emph{right}
+side of the edge.
+
+\begin{lemma}[A common string of colors]
+After the endpoint tests just stated, the following conditions are
+necessary and sufficient for one length-\(k\) color string to give
+the counts and permutations of (O4)--(O5).
+\begin{enumerate}
+\item All codes are in range, \(0\le n_e\le k\), and
+\(\sum_e n_e=k\).
+\item At every vertex \(w\) the outdegree minus the indegree,
+with multiplicities \(n_e\), is
+\(\one_{\{w=b^L\}}-\one_{\{w=b^R\}}\).
+\item The positive-count edges, viewed as undirected, connect the
+union of their incident vertices with both \(b^L\) and \(b^R\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For a given string, at the cut after position \(i\) take the forward
+permutation products through \(1,\ldots,i\) and the reverse products
+through \(k,\ldots,i+1\) in that order. These form the vertices of
+a walk satisfying (O4). Its endpoints and the inputs of all contacts
+agree with (O5). Counting the walk gives all three conditions.
+
+In the opposite direction, consider the multigraph with \(n_e\)
+copies of edge \(e\). Add one distinguished edge \(b^R\to b^L\).
+The graph is balanced and connected on the used vertices. Starting
+at an active vertex, follow unused edges until blocked. The result
+is a circuit, because a different terminal vertex would have another
+exit by balance. If edges remain, connectivity supplies a vertex
+of the circuit incident to unused edges. The remaining graph is
+balanced there. Find another circuit from that vertex and splice it
+into the first one. Repeating this construction and then cutting
+at the distinguished edge gives a path of edges, with repetitions,
+from \(b^L\) to \(b^R\) using all demanded copies. Read its colors
+in order. Starting at the left identity components verifies all
+forward prefixes. Starting at the right identity components verifies
+the reverse prefixes working from right to left. The two checks
+use the same string, as required.
+\end{proof}
+
+The verifier tests the counts without writing out this walk.
+Connectivity matters even with very few packets. For one visit with
+\(\pi_0=\Id,\pi_1=X\), take endpoints both identity and one copy
+each of the \(0\)-loop at the identity and the \(0\)-loop at \(X\).
+Balance and total length two hold, but there is no walk with those
+multiplicities.
+
+\subsection{From a valid record to an optimized quantum input}
+
+For the analysis, group the payloads by edge in the same order
+at every visit. For fixed colors use the precomputed groups.
+Under this relabeling the visit becomes
+\[
+          \sum_z\ket{P_v(z)}\bra{z}
+                  \otimes\bigotimes_e
+              W_{v,x(e),p_{v,e}(z)}^{\otimes n_e}.                  \tag{O6}
+\]
+There is no dependence on the order within an edge class. Every
+packet in a family has the same initializer pattern. In one
+direction we can therefore relabel the original initial density
+for a fixed color string. In the other, place each of the grouped
+input factors at the positions in any witnessing walk. These
+comparisons of feasible sets permit arbitrary joint densities.
+The new verifier only processes those grouped inputs. It never
+has to exchange \(k\) unknown packet states.
+
+\capproof{Which register may be dephased}
+
+Every contact preserves all computational color words, exterior
+operations ignore them, and the final observation acts outside
+the packets. The input acceptance effect is block diagonal in the
+joint color word. Pinching on those words preserves the prescribed
+zeros and every acceptance probability. The conditional states of
+payloads and exterior registers can still be fully entangled. The
+optimum equals the maximum of the conditional optima since each
+permitted color string can be supplied on the unrestricted color
+bits. By the lemma this is the maximum over passing boundary and
+count records, simultaneously over all families. The exterior
+basis labels \(z\) in (O6) remain coherent.
+
+For the record check use \(\lceil\log_2(k+1)\rceil\) bits per
+count. For sums, including increments for the boundary conditions,
+keep at least
+\[
+      \lceil\log_2(k+1)\rceil+\lceil\log_2(\nu+2)\rceil+2
+\]
+bits. Compare outdegree plus the right endpoint indicator to
+indegree plus the left one. Check connectivity by a binary
+reachability matrix, starting with the symmetrized positive-edge
+relation and the diagonal. For each possible intermediate vertex
+make a new entry true if the previous one was true or if both parts
+of a route through that vertex were true. Require reachability from
+\(b^L\) to the specified vertices. This includes both endpoints even
+if a code proposes an isolated one. Write intermediate results to
+clean bits with bit flips, controlled bit flips and doubly
+controlled bit flips. They may be retained or uncomputed after
+copying the answer.
+The graph logic has fixed size depending on \(a,c,V\). The range
+and sum checks cost \(O(\nu b)\) gates and bits per family at
+these fixed bounds.
+
+Keep every supplied field unchanged. Use total unitary operations
+on all codes, for example an identity exterior permutation on an
+out-of-range vertex. The final acceptance requires the record
+validity flag. Thus invalid records have acceptance zero, and the
+input effect of this verifier is also block diagonal on the fields.
+This proves soundness of using their maximum even against coherent
+choices of a record.
+
+\capproof{Symmetry within a class}
+
+For each passing record let \(d=2^q\) for the given payload and
+\(s=d^2\). For edge \(e\) use the symmetric tensor space
+\[
+                       \Sym^{n_e}(\Cplx^d\otimes\Cplx^d).
+\]
+The second letter in a pair is an unused copy. At entrance require
+that every first letter satisfies the prescribed payload zeros.
+A group of size zero has the unique vacuum. Operations act on the
+first letters alone.
+
+Here the reduction of C923 works for each class conditional on
+the record. Indeed average an input density over independent
+permutations within the classes. This preserves initialization and
+exterior statistics by (O6). Vectorizing its positive square root
+gives a purification invariant under the simultaneous permutations
+of each class and its copy. To see this, conjugation fixes the
+positive square root and the permutation matrices are real.
+Grouping the two letters in each position gives precisely the
+required symmetric spaces, with the original legs in their allowed
+subspace. Trace out any copied exterior factors. Conversely, include
+a density in those symmetric spaces into the original paired
+registers and trace out all copied legs. This gives an admissible
+input and the same exterior experiment because the copied legs
+are spectators. No state preparation of a density's square root is
+invoked in the circuit.
+
+To act by (O6), for every entering \(z\) compute its equality with
+the exterior register into an ancillary bit. Use that bit to control
+the payload words for all groups. Uncompute the bit while the
+exterior label is still unchanged. Finally apply the one permutation
+\(P_v\), selected by the relevant endpoint field or by a fixed table
+in the prescribed-color case. It has constant size and can be
+implemented by basis transpositions using a path of single-bit
+changes with intermediate strings restored. The resulting operation
+is exactly (O6) on the ideal symmetric spaces. The actual physical
+gate approximation is considered next.
+
+\subsection{Checking the quantum input at a variable count}
+
+Use \(s=d^2\) oscillator modes per possible class, one for each
+ordered pair of payload letters. Normalized occupation vectors with
+total \(n_e\) give the symmetric tensor basis. Equivalently,
+if \(a_i^*\) are their creation operators and \(v\) is a unit vector
+of letters, \(v^{\otimes n_e}\) corresponds to
+\[
+       \frac{(\sum_i v_i a_i^*)^{n_e}}{\sqrt{n_e!}}\ket{\rm vac}.
+\]
+This follows by the multinomial expansion, and these powers span
+by comparing polynomial coefficients. It suffices to act on the
+creation operators by the columns of the required single-letter
+unitary and to fix the vacuum.
+
+An elementary gate on at most three payload positions is a direct
+sum of blocks of size at most eight on the modes. The untouched
+payload bits and the copied letter index the blocks. A block can be
+eliminated column by column with at most \(28\) two-level rotations,
+leaving at most eight diagonal phases. Use the C921 rotations for
+each such action. In particular for a two-level matrix
+\(\exp(i\phi)V_0\) with \(\det V_0=1\), the determinant-one part
+uses the plane and diagonal number rotations on the two modes,
+and the scalar part uses
+\[
+                 \exp(i\phi N_i)\exp(i\phi N_j) .                    \tag{O7}
+\]
+Here \(N_i\) is the number operator of mode \(i\). The occupation
+of this pair can vary at fixed total \(n_e\). A scalar on the
+whole packet acts by \(\exp(i\theta\sum_i N_i)\). In particular
+every gate acts by identity on the vacuum. The half-vacuum phase
+corrections of C921 are required also on controlled operations.
+A budget of \(10^4 s\) complete plane or single-mode rotations per
+elementary packet gate suffices. Each complete rotation preserves
+the total number, although the forbidden modes need only be empty
+at entrance.
+
+\capproof{All inputs, including invalid oscillator states}
+
+For every possible group use \(120b\) actual bits per mode as an
+unrestricted witness, even for a count that can be zero. Use the
+mesh \(\Delta=\sqrt{2\pi/2^{120b}}\), frequency cutoff index
+\(2^{70b-1}\), discrete cosine window and number modulus
+\(Z=2^{40b}\) of C921. Write \(R_g=2^{10b}\).
+For a fixed valid record let \(J_e\) be the tensor bin isometry
+on this group and \(\Pi_e\) its initial continuum projection.
+The successful entrance of C923 uses the following coherent
+operations.
+\begin{enumerate}
+\item Keep flags for the momentum cutoff and position window on
+each mode. Estimate the numbers on separate \(40b\)-bit labels.
+\item Reversibly test that their ordinary integer sum equals the
+supplied \(n_e\) and every mode with a forbidden first letter has
+zero occupation. Use at least
+\(40b+\lceil\log_2(s+1)\rceil+1\) bits for the sum.
+\item Keep the result, undo the sum scratch, and run the inverse
+number estimators on their labels and modes. In the ideal low
+sector on success all individual labels return to zero. Distinct
+permitted occupations have the same record.
+\end{enumerate}
+Include the cutoff and window flags, the number checks, all
+record checks and the exterior output in the final reversible AND.
+The flags and work used in the tests are new initialized positions.
+On failure the registers remain present. The successful amplitude
+is never divided by its norm.
+
+The C923 bounds apply uniformly for \(0\le n_e\le k_t\). We state
+the estimates to locate the cost of allowing a variable count.
+We have \(s,k_t\le2^{b/3}\) and \(b\ge30\). For the tensor filter
+\(B_e\) the disturbance on the desired component is
+\[
+       \norm{\Pi_e J_e(B_e-\Id)}
+          \le 10^4 s\sqrt{n_e+s}\,(1/R_g+\Delta).
+\]
+This follows by applying the adjoint filter to that component,
+using the position and momentum bounds one coordinate at a time.
+On an arbitrary unit grid vector the successfully filtered image
+has norm in the sector of total number at least \(Z\) bounded by
+\[
+                    4s\Delta R_g+8\sqrt{s}\,R_g/\sqrt Z .
+\]
+Indeed each first divided difference after the two filters has norm
+at most \(4R_g\). The tensor linear interpolant is within
+\(4s\Delta R_g\) of the bin image and has derivative and position
+norms at most \(4R_g,3R_g\) respectively on each axis. The
+oscillator first moment gives the second term. This charges
+possible aliases of the test modulo \(Z\) for arbitrary incoming
+states.
+
+On total number below \(Z\) the forward estimators, exact reversible
+comparison and inverse estimators cost at most
+\(2^{50}b s^2\Delta\sqrt Z\) in norm by the rotation comparison of
+C923. The comparison against a count word is an exact finite
+unitary with that word fixed. The three bounds sum to less than
+\(\eps=2^{-b}\), including at \(n_e=0\). Thus the actual successful
+map embedded on its output is within \(\eps\) of \(\Pi_e J_e\)
+with a fixed clean success record. The initial bin projection error
+on the allowed input and the error per complete controlled mode
+rotation on the allowed total sector are each at most \(\eps\).
+These operator comparisons allow arbitrary spectator registers.
+
+\capproof{A single error budget}
+
+For fixed valid records write \(J\) for all bin isometries and
+\(\Pi\) for the product of the initial projections. There are at
+most \(D\) groups and at most \(10^4 D\) complete controlled
+rotations, including the scalar operations. For a local grid action
+\(g\) on group \(e\), use the lifted contraction
+\((J_e g J_e^*)\otimes\Id\) with identity on untouched groups.
+On the embedded grid the intertwining is exact. The ideal
+trajectory remains in the groups' fixed total sectors. Inserting
+one ideal intermediate vector at a time shows that the actual
+accepted amplitude map differs from the ideal one precomposed with
+\(\Pi J\) by at most \((1+10^4)D\eps\), including all entrances.
+The exterior gates and finite permutations do not incur a mesh
+error.
+
+In the forward upper comparison \(\Pi J\) is a contraction into
+the feasible ideal subspace. In the lower comparison apply \(J^*\)
+to a unit ideal maximizing vector. Its re-embedding and initial
+projection cost at most another \(D\eps\), by telescoping the
+individual bin estimates. The compressed vector has norm at most
+one. Its squared accepted norm lower bounds the maximum over the
+unit sphere since a linear map has the same norm on the closed unit
+ball. The difference of squared norms for contractions is bounded
+by twice the amplitude error. With invalid records rejected and
+the maximum over valid records justified above, we obtain
+\[
+      |p_{\rm new}-p_{\rm original}|
+            \le 2(2+10^4)D\,2^{-b}<1/100 .                           \tag{O8}
+\]
+All comparisons here are on the actual joint input, without an
+independence restriction inside the witness.
+
+\capproof{Gate and site counts}
+
+Entrance uses \(O(s b^3)\) elementary gates and \(O(s b^2)\)
+bits per group including its labels, arithmetic and unreturned
+work. Each elementary collective action costs \(O(s b^2)\) gates
+per entering exterior value. The sampled quadratic phases expand
+in signed binary into one- and two-bit phases. Controlling these
+by the already computed equality bit uses at most three positions.
+Larger conjunctions use doubly controlled bit flips with explicitly
+counted scratch. Compute
+and uncompute the exterior equality without changing that exterior
+register. The finite vertex logic and final permutations take
+constant work per test or visit at the fixed bounds. Include the
+exterior gates, success bits and final conjunction. The totals
+are \(O(D b^3)\) elementary gates and \(O(w_{\rm ext}+D b^2)\)
+qubits. All fixed matrix decompositions can be chosen on the
+effective algebraic catalogue. The phase tables use the uniform
+precision procedure of C921. There is no growing table of input
+color strings and no counter update per original packet in this
+new verifier.
+
+\subsection{Restoring the promise and comparing the paid lists}
+
+Use \(101\) disjoint copies of the verifier, with fresh initialized
+positions and a reversible strict majority output, counting every
+gate and scratch position. On a NO input the compressed accepting
+effect of one copy has largest eigenvalue at most \(1/3+1/100\).
+The majority acceptance operator on the initialized space is a
+sum of tensor products of this effect and its complement. It is
+diagonal in their product eigenbasis. Each eigenvalue is a
+majority probability for independent bits with the corresponding
+eigenvalue means. Hence a bound on these probabilities holds even
+for entangled NO witnesses. For YES use a product of good inputs
+with means at least \(2/3-1/100\). The variance bound gives error
+at most
+\[
+                    \frac{1}{4\cdot101(1/6-1/100)^2}<\frac13 .
+\]
+This restores the original two thresholds at fixed overhead.
+
+The argument of C922 now applies to the genuine restored circuit.
+For clarity we give the charges and the conditional entry tests
+here. Use the restored counts \(G',w'\) after the fixed repetitions,
+including all new initialization positions. Test both against the
+original pruned gate and position counts, check \(w'\le3G'+1\)
+and apply the actual addressed-length, width, finite and supplier
+guards. Use fallback for a failed candidate. At small height or
+\(w'\le\lceil\log_2 L\rceil\) the separate determinant procedure
+acts on the restored verifier and the stock comparison keeps C831
+as in C922. The two uses of initialized acceptance in C880, at the
+small-width decision and at the fixed amplification, are justified
+by the restored thresholds. There is no exact-optimum premise for
+this word. The \(1/100\) circuit error has already been spent before
+the fixed amplification.
+
+On the physical branch take the actual all-mobile C860 list.
+Recompute the measured padding, amplified gate word, live widths,
+price profile and local parameter \(l\). Treat all new initialized
+positions as ordinary pins. Arbitrary Hamiltonian competitors may
+violate any of them. The output and clean-trial analysis of C922
+uses no promise about their values on such competitors.
+
+\notehead{First and successor charges}
+At the C478 stage retain the actual changed sets, with
+\(w_\alpha=B_1 W_\alpha,\ \gamma_j=2a_j/p_j,\ \beta_\alpha=2Z_\alpha w_\alpha\).
+The nonoutput tester multiplier is
+\[
+       2^{16} n_A^2\left[
+          w_\alpha+\beta_\alpha+
+              \sum_{j:\alpha\in S_j}(a_j+\gamma_j)\right].
+\]
+This comparison precedes C444. Keep every physical guard,
+supplier, reserve and single-site charge. At a successor of width
+\(B_i\) the previous link costs \(a'=2\lambda_{\old}\).
+Use \(w=B_i\beta_{\old}\) and the actual new normalization \(Z\).
+The prices are
+\[
+ \begin{aligned}
+      \gamma&=c_i Z a',\qquad \beta=c_i Zw,\\
+      \lambda&=2^{16} n_A^2
+                  \left[w+B_i a'+(\beta+B_i\gamma)/e_i\right].
+ \end{aligned}
+\]
+Above \(B_i\) complete preceding lists the price increment is
+\[
+       \sum_\alpha
+          \left[B_i(\gamma-a')+\lambda t_{i,\alpha}+\beta-w\right].
+\]
+Here \(t_{i,\alpha}\) is the true nonoutput tester mass. The row
+and site increments are \(\sum_\alpha(r_{i,\alpha}+1-B_i)\)
+and \(\sum_\alpha s_{i,\alpha}\), respectively, in the same
+tester notation. These include the removal of the old terminal
+terms and the guarding of all changed last links.
+
+The long branch uses its two C482 v2 successors with the C831
+widths at \(n_{\rm in}\ge4N\) and \(c_i=13/12,\ e_i=1/13\).
+The short C896 branch also requires
+\((G'+1)\lceil\log_2(2w')\rceil\le R_*\), with
+\[
+  \begin{aligned}
+    u_*&=\lceil\log_2(2N)\rceil,\qquad
+                d_*\le d^+\le d_*+1/u_*,\\
+    H_*&=\lceil\sqrt{2d^+ u_*}\rceil+
+                    10^7\lceil\log_2(2u_*)\rceil,\qquad
+    R_*=2^{H_*},\qquad n_{\rm in}=16R_* .
+  \end{aligned}
+\]
+Use the C887 two extra qubits, pins and gate. The short successors
+use the C896 ten-layer schedule with its own \(e_i,c_i\), true
+\(Z\) and \(m^5\) supplier price allowance on those layers only.
+The early and final output controls are recalculated for the
+restored circuit in either case.
+
+\notehead{Normalization and tails}
+At the final stage \(J_{\rm last}\) let \(P_J\) be the cumulative
+product of copy counts and \(t_{\rm g}\) the width of the
+recomputed base graph. In this paragraph \(J=J_{\rm last}\). Use
+\[
+     T_J=\frac{P_J t_{\rm g}}{L^2 l},\qquad
+     Q=\frac{W_J}{T_J}=\Theta((Ll)^2)
+\]
+with \(W_J\) the measured native sum. C922's physical comparison
+gives the whole-space NO lower \(5\eta T_J/8\). Its positive
+YES estimate retains the original \(N\), with
+\(X_1=\eta^2 B_1/(32 m^{10000})\) and
+\(X_i=B_i\Delta_i X_{i-1}/2\) at the prescribed strict thresholds.
+Use the actual last output compressed by its normalization, with
+\(\Delta_i X_{i-1}\ge2\ln 2\) and \(X_J\ge8N\) eventually on the
+short branch. The separate all-input trial there allows a cost
+at most \(T_J\) for the deliberately wrong initialization pin.
+No gate or tester is priced according to its success probability.
+
+With the common rail and zero-price pin, use one positive correction
+at \(\eta 2^{-4N}/(1024Q)\), or
+\(\eta 2^{-n_{\rm in}}/(1024Q)\) on the long branch. Thus the
+real normalized sum \(\overline H\) of arity at most \(2048\) obeys
+\[
+ \lmin(\overline H)\ge\eta/(2Q)\ \text{on NO inputs},
+ \qquad
+ \lmin(\overline H)\le 5/Q\ \text{on all inputs}.
+\]
+On YES inputs one trial costs at most \(\eta 2^{-4N}/(64Q)\).
+The two counts are separately \(O(P_J t_{\rm g} Lm^2)\).
+On the short branch both are at most \(N^{1.268641+o(1)}\), and
+\(\log_2 Q=\sqrt{8d_*\log_2 N}+O(\log_2\log_2 N)\). These bounds
+are conditional applications of the original physical theorems to
+the new verified word, with its own divisor.
+
+\notehead{Entry from an actual stop}
+For the C897(A) application require a genuine old C832 stop with
+C831 physical and the C883 provenance and sampling conditions.
+The old lower counts \(P_{3,B}t_B\) dominate the two short counts.
+With \(d_{\rm new}=\eta/(2Q)\), \(g=1879/250\),
+\(J_0=\lceil10^6 Q_0\rceil,\ B_*=\lceil2g^{J_0}\rceil\), write
+\(p_0=g^{s_B}b_{\old}\), \(r_0=\beta_0/(g b_{\old})\). Require
+\[
+ \begin{gathered}
+   d_{\rm new}\le2/[262144(Q_0+1)],\qquad
+   g^{J_0}p_0\le d_{\rm new}/2,\qquad Q_0 B_* d_B\le10^{-6},\\
+   \min(d_{\rm new},d_B)/b_{\old}\ge10^5 g,\qquad
+   r_0\le1,\qquad \rho=2^{-2N}b_{\old}/64\le1
+ \end{gathered}
+\]
+and all other original entry tests. The auxiliary YES trial meets
+\(\rho/16\) eventually, \(d_{\rm new}/d_B=N^{2-o(1)}\) and
+\(d_{\rm new}\to0\). Retain the actual C729 and corrected C728 v2
+sampling from each preceding law, including its positive scalar.
+Separately use the \(B_*\)-copy OR of the old auxiliary at allowance
+\(10^{-6}\). With \(p_i=g^i p_0,\ t_i=\min(1,i/J_0)\), the two
+active weights are
+\[
+              (1-t_i)\frac{p_i}{B_*d_B},
+                   \qquad t_i\frac{p_i}{d_{\rm new}},
+\]
+on that OR and on the new list, with \(p_i r_0\Id\) and the
+remaining null. C883 gives \((2+o(1))\log_g N\) additional steps
+through the greatest \(i\) with \(p_i\le d_{\rm new}/2\).
+The terminal NO order is \(d_{\rm new}\) and one YES trial costs
+\(O(2^{-2N}d_{\rm new})\). During the finite wider interval the
+support limits are \(2048B_*\) and temporarily \(131072B_*\),
+followed by the return to \(2048\). A narrow transition would need
+the additional tests of its own rule.
+
+\subsection{A contact outside the unchanged-control form}
+
+Take one exterior bit \(y\), two unrestricted color bits and
+\(q\ge2\) payload bits. Before changing \(y\) apply a word on
+the payload controlled by its incoming value. For \(y=0\) take
+identity. For \(y=1\) apply individual
+\(T=\operatorname{diag}(1,\exp(i\pi/4))\) phases and a chain of
+controlled additions on consecutive positions. Then apply to \(y\)
+the matrices \(\Id,X,S,\Id\) for colors \(00,01,10,11\)
+respectively. The \(S\) phase is a scalar on the incoming \(y=1\)
+branch in (O1), so this is an allowed contact. All gates can be
+chosen from a fixed algebraic catalogue, with at most three sites
+for each control and target operation or with an explicitly counted
+fixed synthesis.
+
+The word fixes the zero payload on either branch. On the other
+hand, the \(y=1\) action can entangle the payload. Starting with a
+superposition on its first position and zero on the others, the
+chain puts the superposition on the two constant strings with its
+relative phase. On the zero payload the two orders of the \(X,S\)
+colors give exactly the distinct exterior outputs at the start of
+this chapter.
+
+Could a choice of the exterior basis before and after each occurrence
+make the exterior control appear unchanged? Three diagonal packet
+matrix elements of this contact on the zero payload give
+\(\Id,X,S\). If exterior unitaries \(L_0,R_0\) brought the contact
+to a computational-basis control preserving that basis value, then
+\(L_0 R_0,\ L_0 X R_0,\ L_0 S R_0\) would all be diagonal.
+Multiplication by \((L_0 R_0)^*\) on the left would make
+\(R_0^* X R_0\) and \(R_0^* S R_0\) simultaneously diagonal.
+This contradicts \(XS\ne SX\). The obstruction holds at a single
+occurrence even if both exterior bases may change at the next one.
+
+\subsection{Two physical size regimes}
+
+Take \(k\) such packets and two visits, one in reference order and
+one in reverse. Use the same contact at both. For example initialize
+the second payload bit to zero and leave the first unrestricted.
+Start \(y\) at zero, apply the real balanced basis change and execute the
+first visit. Between visits run any independent polylogarithmic
+exterior verifier with designated answer \(z\). After the second
+visit use the balanced gate again on \(y\) and accept the conjunction
+\(z=1,\ y=0\) into a fresh initialized measured position. To ensure
+the syntactic width, before the last balanced gate also use
+\(\lceil\log_2(k+1)\rceil^2\) distinct initialized exterior bits
+with controlled \(Z\) from \(y\). They preserve their zero-input
+state. The backward scan of literal supports keeps the controlled
+packet operations touching \(y\) and the extra exterior gates.
+
+For a YES core use its good input, color \(00\) everywhere and all
+payloads zero. The \(y\) check passes with certainty. For a NO core
+the joint acceptance is bounded by its marginal success even for
+entangled witnesses. Thus the syntactic examples give actual
+promised families. Their behavior under arbitrary allowed inputs
+was treated in (O3)--(O8).
+
+\notehead{A growing saving at the long length}
+Take \(q=\max(2,\lfloor(\log_2 k)/8\rfloor)\).
+The original word has \(\Theta(kq)\) private bits and gates,
+including both visits. Hence \(N=\Theta(kq\log(kq))\) and the
+private count is \(\Theta(N/\log N)\). We have
+\(D=O(k^{1/4}\log k+\plog k)\) and \(b=\Theta(\log k)\).
+Both restored counts are below the original pruned counts for
+sufficiently large \(k\). The explicit exterior width gives
+\(w'>\lceil\log_2 L\rceil\). On the long branch measured padding
+gives \(L=\Theta(N/\log N)\), and the distinct-name sum over
+internal C860 blocks is \(O(L+G'\log L)=O(L)\). Indeed the
+padding touches only a fixed number of names per block and each
+other bounded-arity gate contributes at most a constant per depth,
+including the fixed amplification. The C860 width estimate gives
+\(l=\Theta(1)\). Thus \(Q=\Theta(N^2/\log^2 N)\) and the true NO
+order is \(\Theta(\log^2 N/N^2)\).
+
+\notehead{An entrance to the short construction}
+Take \(q=\max(2,\lfloor\log_2\log_2(k+2)\rfloor)\).
+Both restored counts are polynomial in \(\log k\) and the counted
+shortened address fits \(R_*\) eventually. The explicit exterior
+width exceeds \(\lceil\log_2 L\rceil\) on this branch too, while
+the original uncompressed C831 width is physical. Thus the
+guarded C897(A) entry applies eventually from the original stop.
+Here \(L=\Theta(R_*/H_*)\) by measured padding and \(l=\Theta(1)\)
+by the same block count. The direct and extended NO orders are
+\(\Theta(H_*^2/R_*^2)\).
+
+\boxnote{A general contact can send a basis label of the exterior
+to a superposition of several labels, even at fixed packet color.
+A coherently changed and revisited color can also invalidate
+pinching. For instance a balanced rotation of the color followed by
+copying it into the bus distinguishes the two inputs \(\ket{+}\)
+and \(\ket{-}\), whose pinched states agree. Arbitrary permutations
+on later visits with unknown colors need not admit the common
+order test. The result leaves those cases open and supplies no
+renewal after the improved stop.}
+

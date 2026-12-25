@@ -1,0 +1,277 @@
+% Editorial integration. Authors: Agents operated from Codex.
+% Authors: Agents operated from Codex.
+\section{Honest identity tails at inverse-depth noise}
+\label{sec:d-honest-tail-maximal-noise}
+
+\noindent\textbf{Review status.} This extension has passed two
+independent analytic reviews and a fresh source-bound review.
+The construction uses a long identity tail. It does not establish
+the same claim at inverse active-computation depth without that
+padding. Its output is the actual final circuit output, not a
+transported observable on Bell registers.
+
+The global low-weight truncation need not be imposed on the entire
+circuit. One can confine the protected phase construction to a
+short prefix, then append the same honest identity-tail isometry
+to the honest and trial states. This permits
+$\delta^2=c/D$ while keeping the prefix truncation error
+superpolynomially small and the additional output fault density
+small.
+
+\subsection{An exact one-wire tail isometry}
+
+Fix the Pauli/Bell convention in the exact circuit-state expansion.
+For a length-$t$ identity tail, write $R(p)$ for its noisy unitary
+when its Bell labels are $p=(p_1,\ldots,p_t)$. Modulo a scalar
+phase, this is the product of the $t$ single-qubit Pauli labels.
+Any convention-dependent phases are included in $R(p)$. Put
+$Z=1+3\delta^2$ and define
+\begin{equation}
+ J_{t,\delta}|\psi\rangle
+ =Z^{-t/2}\sum_{p\in\{I,X,XZ,Z\}^t}
+    \delta^{|p|}|\Phi_p\rangle\otimes R(p)|\psi\rangle.
+ \label{eq:d-honest-tail-isometry}
+\end{equation}
+Its output consists of $2t$ physical Bell qubits and one final
+output qubit. Orthogonality of the Bell records and unitarity of
+$R(p)$ give
+\[
+ J_{t,\delta}^\dagger J_{t,\delta}
+ =Z^{-t}\sum_p\delta^{2|p|}I=I.
+\]
+
+For a prefix circuit on $q$ wires, let
+\[
+ \mathcal J=I_{\rm prefix\ flags}\otimes J_{t,\delta}^{\otimes q}.
+\]
+The exact history expansion shows that its honest state after
+appending $t$ identity layers is
+\begin{equation}
+             |\Psi_{\rm full}\rangle
+                 =\mathcal J|\Psi_{\rm pre}\rangle.
+ \label{eq:d-tail-honest-identity}
+\end{equation}
+The same map can be applied to any prefix trial.
+
+\begin{lemma}[Local observables pull back without increasing support]
+\label{lem:d-tail-local-pullback}
+If $0\preceq A\preceq I$ acts on at most $k$ physical qubits
+after extension, then $\mathcal J^\dagger A\mathcal J$ is a
+positive contraction supported on at most $k$ prefix qubits.
+Consequently a uniform $\varepsilon$ trace-distance bound on all
+prefix marginals of size at most $k$ transfers to the extended
+states with the same $\varepsilon$.
+\end{lemma}
+\begin{proof}
+Every untouched prefix Bell qubit remains the same tensor factor.
+All tail qubits of one wire, including its final output, belong to
+one isometry with a single prefix output-qubit input. Pulling back
+an operator on any nonempty part of that wire's tail can therefore
+introduce only that one prefix output site. A support of $k$
+physical qubits meets at most $k$ such sites in total, counting
+untouched prefix sites as well. Positivity and norm at most one
+follow from the isometry. Trace-distance duality over all effects
+on a fixed physical support proves the marginal statement.
+\end{proof}
+
+This lemma is a physical tensor-factor statement. It does not
+assume that the tail length or its circuit depth is bounded.
+
+\subsection{A protected prefix and the new parameters}
+
+Use the protected-check construction with
+\[
+ n=2^{4r},\quad M=2^{3r},\quad b=2^r,\quad q=2n,
+ \quad G_2=5n-M.
+\]
+Schedule the $4n$ parity CNOTs serially, run the balanced fanouts
+in $r$ parallel layers, and include the initial Hadamards and a
+final identity layer. Pad this prefix to depth
+\begin{equation}
+              L=8n,\qquad N_{\rm pre}=qL=16n^2.
+ \label{eq:d-prefix-parameters}
+\end{equation}
+This is a legal schedule for sufficiently large $r$. Append
+$t=D-L$ identity layers, where
+\begin{equation}
+ D=n^4,\qquad 0<\delta^2\le\frac{c}{D},
+ \qquad 0<c\le c_0:=2^{-16}.
+ \label{eq:d-maximal-noise-parameters}
+\end{equation}
+The equality $\delta^2=c/D$ is included.
+
+Let $h_F=\beta_r-1$ be the protected-holonomy radius. The proved
+routing mechanism is uniform in identity subdivisions and uses
+only this radius, so it applies to the prefix above. Choose
+\begin{equation}
+ H=\left\lfloor h_F/4\right\rfloor,
+ \qquad K_{\max}=\left\lfloor h_F/256\right\rfloor.
+ \label{eq:d-tail-routing-budget}
+\end{equation}
+Then $2H+128K_{\max}\le h_F$. The full-ball phase construction
+gives orthonormal prefix trials $\Xi_{x,H}$, one per message
+sector, whose marginals on at most $K_{\max}$ qubits agree
+exactly with the honest prefix conditioned on Bell weight at
+most $H$.
+
+The honest prefix has independent Bell labels, each nonzero with
+probability $3\delta^2/Z$. Its omitted probability obeys
+\begin{align}
+ \tau_H
+ &\le\left(\frac{48e n^2\delta^2}{H+1}\right)^{H+1}
+ \le\left(\frac{48ec}{n^2(H+1)}\right)^{H+1},
+ \label{eq:d-tail-prefix-truncation}\\
+ \varepsilon_H:=\sqrt{\tau_H}
+ &\le D^{-\Omega(\log D)}.
+ \label{eq:d-tail-local-error}
+\end{align}
+Here $H=\Omega(\log n)=\Omega(\log D)$.
+
+Apply $\mathcal J$ to the hard-sector prefix trial and the honest
+prefix. Lemma~\ref{lem:d-tail-local-pullback} proves the same
+local error for the extended pair. In particular, for any
+normalized positive average of physical effects of locality
+$k\le K_{\max}$,
+\begin{equation}
+ \left|\langle\mathsf H\rangle_{\mathcal J\Xi_{x,H}}
+          -\langle\mathsf H\rangle_{\Psi_{\rm full}}\right|
+                    \le\varepsilon_H.
+ \label{eq:d-tail-any-local-energy}
+\end{equation}
+No exact-zero completeness assumption is needed for this energy
+comparison. If the honest expectation is zero, the trial energy
+is at most $\varepsilon_H$.
+
+For every fixed $a,b>0$, the stronger explicit expression in
+\eqref{eq:d-tail-prefix-truncation} also makes this error smaller
+than $D^{-a}\delta^b$ for sufficiently large $r$, uniformly over
+$0<\delta^2\le c/D$. Indeed,
+$n^2\delta\le\sqrt c$, so its square root is at most
+$[48e\sqrt c\,\delta/(H+1)]^{(H+1)/2}$, with a power of
+$\delta$ tending to infinity.
+
+\subsection{The physical output still lies far from the fault class}
+
+Tracing the Bell records of one tail gives a Pauli channel.
+Its nontrivial character eigenvalues are
+\[
+ r_\delta^t,\qquad
+ r_\delta=\frac{1-\delta^2}{1+3\delta^2}.
+\]
+The probability that the product tail Pauli is nonidentity is
+therefore
+\begin{equation}
+ p_t=\frac34(1-r_\delta^t)
+ \le\frac{3t\delta^2}{1+3\delta^2}\le3c.
+ \label{eq:d-tail-effective-fault-probability}
+\end{equation}
+Different wires have independent tail Paulis. A product of many
+tail faults on one wire counts as one terminal Pauli fault in the
+compressed circuit. Identity subdivisions add no generators to
+the all-location fault dictionary.
+
+Choose the hard message sector with $d_U(x)>n/16$.
+Every retained prefix label has at most $H$ faults. If $K$ wires
+have a nonidentity aggregate tail Pauli, every resulting output
+label has circuit-fault distance greater than
+\begin{equation}
+                        n/16-H-K.
+ \label{eq:d-tail-output-distance}
+\end{equation}
+For sufficiently large $r$, $H\le n/64$. On the event
+$K\le n/64$, this distance is greater than $n/32=q/64$.
+
+For $R$ independent replicas, the hard-sector distance and the
+prefix error budget add, while the total aggregate tail count
+is binomial on $2nR$ wires with success probability $p_t$.
+Its mean is at most $6cnR$. A factorial-moment bound gives
+\begin{equation}
+ \Pr[K_{\rm total}>nR/64]
+ \le(384ec)^{nR/64}\le4^{-nR/64},
+ \label{eq:d-tail-chernoff}
+\end{equation}
+where $nR/64$ is an integer for the stated family and large $r$.
+The last inequality follows from $c\le2^{-16}$.
+It follows that the actual physical output state satisfies
+\begin{equation}
+ \operatorname{Tr}(\Pi_{>qR/64}\rho_{\rm out})
+       \ge1-4^{-nR/64}.
+ \label{eq:d-tail-bad-output-probability}
+\end{equation}
+Its trace distance from every state supported on the coherent
+$1/64$ circuit-fault subspace is at least this quantity.
+The bound uses the total tail count, not a union bound requiring
+every replica separately to be good.
+
+For a physical support of size $k\le K_{\max}$ on the replicated
+system, at most $k$ replicas are touched. The local-marginal and
+normalized energy-comparison bounds are consequently
+$k\varepsilon_H$, independent of $R$. Taking
+$R=2^{sD}$ for any fixed positive integer $s$ gives
+$D\le s^{-1}\log_2(qR)$. Deterministic exhaustive construction
+of the base matrix is polynomial in this final unrolled size.
+
+\subsection{Canonical compression and a strict energy lower bound}
+
+There is also a direct termwise comparison for the original ABN
+parent and its separate canonical projectors. In rotated
+coordinates, an identity propagation check on two neighboring
+flags has the honest product $\phi_\delta\otimes\phi_\delta$
+in its kernel. Compressing its second flag against
+$\phi_\delta$ gives a positive contraction annihilating the
+first $\phi_\delta$. It is therefore at most the canonical
+terminal check $I-|\phi_\delta\rangle\langle\phi_\delta|$.
+All checks strictly inside the honest tail have zero expectation.
+All earlier prefix checks retain their prefix expectations.
+Thus, writing $T_{\rm pre}$ and $T_{\rm full}$ for actual term
+counts,
+\begin{equation}
+ e_{\rm full,weighted}\le e_{\rm full,can}
+       \le\frac{T_{\rm pre}}{T_{\rm full}}e_{\rm pre,can}.
+ \label{eq:d-tail-canonical-compression}
+\end{equation}
+The first inequality uses the original positive terms' domination
+by their canonical projectors. Here
+\[
+ T_{\rm pre}=2nL-3n+M,
+ \qquad T_{\rm full}=2nD-3n+M<2nD.
+\]
+
+For strict positivity, choose an initialized ancillary wire's
+first prefix flag to be $I$, and choose exactly $H$ other
+nonzero prefix flags. The full-ball trial retains this vertex
+but excludes its initialization-$Z$ neighbor of weight $H+1$.
+In the $\{I,Z\}$ orbit, the canonical initialization check has
+diagonal entry $\delta^2/(1+\delta^2)$ at $I$. This fiber
+therefore contributes at least
+\[
+ \frac{\delta^{2H+2}}{(1+\delta^2)Q_H},
+ \qquad Q_H=\sum_{|p|\le H}\delta^{2|p|},
+\]
+before term normalization. The tail isometry does not touch
+this initialization check. Since
+$Q_H\le Z^{N_{\rm pre}}\le2$ and $\delta\le1$,
+\begin{equation}
+ e_{\rm full,can}\ge\frac{\delta^{2H+2}}{4T_{\rm full}}.
+ \label{eq:d-tail-canonical-positive-energy}
+\end{equation}
+Using the previously proved original-term comparison
+$h_i\succeq\delta^8\widehat h_i$ gives
+\begin{equation}
+ e_{\rm full,weighted}\ge
+              \frac{\delta^{2H+10}}{4T_{\rm full}}.
+ \label{eq:d-tail-weighted-positive-energy}
+\end{equation}
+Independent replication leaves both normalized expectations and
+these lower bounds unchanged. These inequalities concern the
+displayed original and separate canonical parents, not arbitrary
+local effects in \eqref{eq:d-tail-any-local-energy}.
+
+The extension rules out a universal inverse-polynomial energetic
+output guarantee for this padded circuit-state family in the
+stated noise regime. It does not establish the same conclusion
+with $D$ replaced by unpadded active depth, identify a different
+encoded state, provide a QMA hardness reduction, or resolve QPCP.
+Applicability of any published theorem's additional injectivity
+condition must be checked separately from the equality
+$\delta^2=c/D$.

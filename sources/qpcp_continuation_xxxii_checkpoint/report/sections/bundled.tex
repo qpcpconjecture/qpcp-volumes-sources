@@ -1,0 +1,100 @@
+\section{Recovering the incidence groups}\label{sec:bundled}
+\record{C366, C367 and C372. We prove the distance charge and the common-state comparison used in Theorem~\ref{thm:wirecut}. The simultaneous reports are important even when both marginals have identical noise.}
+
+\subsection{The tests that actually share a wire}
+
+Fix one pool and its $p,q$. In each computational occurrence $(i,w)$, for each outer digit $c$, take the XOR of the five inner digits over all $q$ legs. Require membership in $\mathcal D$. Decode the sign of the outer digit by multiplying all $q$ inner label signs and $\sigma$ of the XOR. The resulting six digits must satisfy $z\in C_u$, and the outgoing sign is the label sign.
+
+Conversely, a Walsh occurrence $y$ checks each of its $6p$ inner legs for membership in the appropriate $C_u$, using the inner label as its outer digit. It requires membership in $\mathcal D$ for the XOR of the five-digit words over the $p$ outer legs. Its outgoing sign is the product of their label signs and $\sigma$ of this XOR. In particular that last validity ignores the $p$ label signs, even when the subsequent output uses them. Combine all validity failures for a single occurrence by OR and write $W$ for the sum of these rejections in the pool. It has one unit term per occurrence. Write $a=\langle W\rangle$ for any state on the full space.
+
+At fixed $w,i,c,d$ the computational tests see the $k$ coordinates through a parity only. Permuting them preserves every intended computational mask. When repairing first coordinates we may therefore keep each unchanged entry at its old $k$ and complete the changed ones to a bijection. The counts agree because every first coordinate has $q$ preimages. This fixes a common frame in which changing $h$ entries changes at most $h$ Walsh masks and costs at most $h$ in operator norm. Any preferred final order of the $k$ coordinates can then be reached by unitary equivalence. Use this argument only on the intended data masks after accounting for incorrect descriptors.
+
+\method{Two tools for the repair.}
+We repeatedly use an effective bound $Q_*=2^{2^{32000}}$ on local inverse gaps. It covers Lemma~\ref{lem:lane} and, by the same integer product argument, sums of at most $100$ dyadic projections on $102$ qubits with denominators dividing $2^{102}$. The latter include two groups of at most nine six-qubit legs sharing at least one leg.
+
+For disjoint codes with projections $P_j$, keep each passing component and replace its failing component by a fixed code vector after tracing out the failed register. For a mask $J$ let $P$ be the product of the projections it touches and $y_0=\langle I-P\rangle$ before replacement. Purifying the original state to $\psi$, the new mask cost satisfies
+\begin{equation}\label{eq:replacewire}
+ \langle J\rangle_{\rm new}
+ \le \norm{JP\psi}^2+y_0
+ \le (\norm{J\psi}+\sqrt{y_0})^2+y_0
+ \le 2\langle J\rangle+3y_0 .
+\end{equation}
+Untouched channels disappear by partial trace. This estimate is linear in the bad probability. It gives one joint state for all the tests.
+
+\subsection{Align the inner digits, then locate their labels}
+
+Set $\rho_i^c=p_i^{c3}$ for the duration of the repair. First align $d=1,\ldots,5$ to $\rho_i^c$. For fixed $i,c$ apply Lemma~\ref{lem:lane} with axes exchanged. The support vertices are the Walsh legs at $y$, of degree one. The frequency vertices are the computational XORs at $w$, of degree $q$. Each lane is simple. The exterior label bits can be resolved for this inequality. Counting the individual checks inside each OR uses at most $6p$ at a Walsh occurrence and six at a computational occurrence. Thus at most $54Q_*a$ first coordinates need changing, and the new cost in the aligned frame satisfies $a_1\le(1+54Q_*)a$.
+
+Attach the label digit $d=0$ of each Walsh leg to the five digits it actually accompanies. For each $(i,w,c)$ the $q$ legs with $\rho_i^c(y)=w$ now form an inner code. These codes are disjoint. The summed bad probabilities are at most $54Q_* a_1$ by the code gap. Each touches at most $q$ outer Walsh tests and $q+1$ outer computational tests, counting contacts even through the labels. Equation~\eqref{eq:replacewire} gives a joint inner-decoded state with outer validity cost
+\[
+             a_2\le2a_1+3(2q+1)54Q_*a_1\le10^4 Q_*a_1 .
+\]
+
+\method{A displaced sign.}
+Consider the computational sign meant to read one digit of group $w$. Its multiplier $\sigma$ acts on the five-digit XOR of that group. But it flips the labels of the $q$ legs with $p_i^{c0}(y)=w$. In the code basis the multiplier exchanges $f_0$ and $f_1$, since it changes the two prescribed Fourier signs of the repeated vector. Its compression alone is $I/2$. Flipping every label of a single group alone compresses to half the logical conjugate Pauli. A nonempty proper subset of labels takes the code to an orthogonal subspace. Therefore the combined compression is
+\[
+ \begin{cases}
+  Z_w, & \text{all flips in the intended group},\\
+  Z_v/4, & \text{all flips in one other group }v,\\
+  0, & \text{flips split between groups}.
+ \end{cases}
+\]
+The notation uses the dual inner code. The factor $1/4$ comes from two overlaps $\ip{f_0}{f_1}=1/2$. This computation also applies with the axes interchanged.
+
+If the flips occupy one group, define $\nu_i^c(w)$ to be its index. The assignments are injective because all label sets have the same size and are disjoint. Complete to a permutation at split sets. A digit is displaced if any of its labels lies outside the intended group. The computational test now measures the six nominal variables $(i,\nu_i^c(w),c)$ with flip probabilities $0,3/8,1/2$ as in the display. These errors are independent conditional on the measured signs because the six families indexed by $c$ are disjoint. Each Walsh inner label acts as its exact logical sign.
+
+\subsection{The outer positions must agree}
+
+In nominal coordinates let $A_{iw}$ be failure of the unflipped outer support and $A_{iw}^{[c]}$ its version with a specified digit toggled. Let $B_y$ be the outer Walsh XOR failure. Retain the no-error outcome, of probability at least $1/64$, and on a leg with a displacement retain a chosen single error, of probability at least $3/256$. Thus
+\[
+  \sum_{i,w}\langle A_{iw}\rangle+\sum_y\langle B_y\rangle\le64a_2,
+   \qquad
+  \sum_{\text{affected }(i,w)}\langle A_{iw}^{[c(i,w)]}\rangle\le256a_2.
+\]
+At $y$ the digit-$c$ address in the nominal indexing is
+$\lambda_i^c(y)=(\nu_i^c)^{-1}\rho_i^c(y)$.
+For each $i$ apply the lane lemma again, now with degrees $q$ on the $A$ side and one on the $B$ side. Resolve the other $i'$ in the Walsh basis for this single comparison. Let $H_2$ count pairs $(i,y)$ where the five addresses for $c\ge1$ disagree. Each $B_y$ is used at most $p\le9$ times. Hence $H_2\le576 Q_* a_2$.
+
+For an affected $(i,w)$ seek a $y$ with $\lambda_i^3(y)=w$ and five equal addresses. If there is none, charge this leg to a distinct discrepancy in $H_2$. Otherwise
+\[
+                  A_{iw}+A_{iw}^{[c(i,w)]}+B_y\ge I/Q_* .
+\]
+Indeed, fix the label and the exterior XOR shifts. Computational phase signs remove the frequency shift. A simultaneous pass would give a vector of Fourier support in $\mathcal D$ and spatial support in $C_u$ intersected with its one-digit translate, or in $C_u\cap C_{1-u}$ if the label changed. The full-rank cases in Section~\ref{sec:lanes} exclude each possibility. A chosen $B_y$ can be used at most $p$ times. Thus the number $L_1$ of affected legs obeys
+\[
+     L_1\le H_2+Q_*(64+256+9\cdot64)a_2\le2000 Q_*a_2 .
+\]
+
+Restore all $d=0$ locations to $\rho_i^c$, changing at most $6qL_1$ entries. A disagreement among the five $\rho_i^c(y)$ with agreement of the $\lambda_i^c(y)$ must use a moved argument of one of the five permutations $\nu_i^c$. Each such argument has $q$ preimages. Hence at most $H_2+5qL_1$ pairs still have disagreement. Align every $c\ge1$ to $T_i$, leaving $c=0$ at $\gamma_i$. The cost in the original state, allowing only the inner-leg reorderings, is at most
+\[
+             a_3=a_1+6qL_1+30(H_2+5qL_1).
+\]
+The temporary decoded state was used to count discrepancies. Returning to the physical state here avoids accumulating a new conditioning error.
+
+\subsection{Fitting the repaired groups together}
+
+Apply the inner replacement again, obtaining outer validity cost $a_4\le10^4Q_*a_3$. The five-digit XOR test at $y$ now reads the set
+\[
+                \mathcal T(y)=\{(i,T_i(y))\mid 1\le i\le p\}.
+\]
+Two unequal sets of this form sharing a leg cannot both pass all their support and XOR tests. On the exact code of the first set, a shared leg has probability at most $1/4$ of matching the five digits on an arbitrary exterior leg. Indeed, conditioned on the repeated label $u$, its distribution is $|f_u(z)|^2$ independent of the exterior. Cross terms vanish upon reading the label. The other set, if it also passed, would force a match with certainty.
+
+Select a pair of unequal sets in each fiber of $T_1$ where some $T_i$ varies. The union uses at most $6(2p-1)\le102$ qubits. The just-proved inconsistency costs at least $1/Q_*$ there. A Walsh test is selected at most once and a computational leg at most $q$ times. Thus at most $9Q_*a_4$ fibers need attention. Replacing $T_i$ by $\alpha_i T_1$ costs at most $30pq$ changes per such fiber. Counting all four groups of changes gives
+\[
+ h_{\mathcal G}\le54Q_*a+6qL_1+30(H_2+5qL_1)
+                     +30pq\cdot9Q_*a_4\le10^{30}Q_*^5a .
+\]
+
+For independent lifts one can take $G=2^{2^{160}}$ in place of $Q_*$ in these individual steps. In the first lane comparison fix also $j$, resolving the other $q-1$ legs as offsets. This uses perfect matchings, at most $6q$ computational charges per occurrence and $6p$ Walsh charges. Changing four digits per exceptional leg costs at most $216Ga$. In the outer comparison fix $i,j$ and use perfect matchings again. The quoted bounds on $H_2,L_1$ still hold with $G$. For the last step compare each set at $(j,t)$ with the $j=1$ set sharing its first leg. Each computational leg appears at most $2q$ times and each Walsh test at most $q+1$ times. Thus at most $18G a_4$ comparisons fail. The final repair costs at most $30p$ entries per failure, with the extension $\tau_{i1}\tau_{11}^{-1}$ prescribed earlier. Substitution gives $h_{\mathcal G}\le10^{25} G^5a\le 2^{2^{256}}a$. In both versions the repaired validity tests have a joint exact pass, which also shows $\lambda_{\min}(W)\le h_{\mathcal G}$ on the original wiring.
+
+\subsection{One state for all the reported signs}
+
+Each intended data mask contains at most twelve original inputs, so the sum of the pool costs is at most $12e_0$. At repaired addresses every elementary validity lives in one group of $36pq\le2916$ qubits. The inner single-leg and XOR tests first give exact inner codes. The outer tests then give the primal code on
+$\{(i,\alpha_i(v))\mid 1\le i\le p\}$ for each $v$. An outer label moved separately can enter a different group, but no outer frequency validity reads it. The joint kernel is therefore the tensor of these encoded qubits.
+
+A group has at most $6pq+6p+p+q\le558$ primitive tests. Clearing denominator $2^{2916}$ and using the integer product bound gives inverse gap at most $\Lambda=2^{2^{4096}}$. At most $55$ primitive tests occur per input in one mask. Thus after the repair the summed bad probability is at most $55\cdot12\Lambda(e_0+h)$. Each group touches at most $2\cdot2916$ masks by disjointness within each basis. Equation~\eqref{eq:replacewire} gives the promised joint decoded state and cost
+\[
+ e_2\le(2+3\cdot5832\cdot55\cdot12\Lambda)(e_0+h)
+      \le10^8\Lambda(e_0+h).
+\]
+
+A Walsh sign uses the five-digit multiplier at $T_1(y)$ and flips one label from each of the groups $\alpha_i^{-1}\gamma_i(y)$. The three cases of the displaced-sign calculation give attenuations $1,1/4,0$ on the selected logical $X$ sign. For the even clocks $p=1$. In a product of even signs, repeated inner representatives act exactly on the same code and cancel by parity. This leaves the label flips at $U_B$ and the multipliers at $V_B$. A group with both implements logical $X$. With only a flip it gives $X/2$, with only a multiplier $I/2$. Tensoring the results gives precisely~\eqref{eq:wiremoments}, proving the joint probability formula and completing the cut comparison.

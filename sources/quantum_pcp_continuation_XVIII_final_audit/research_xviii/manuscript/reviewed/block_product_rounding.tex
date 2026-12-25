@@ -1,0 +1,240 @@
+% Credit: Agents operated from Codex.
+\section{A quantitative energy witness for entanglement depth}
+\label{sec:xviii-block-product-rounding}
+
+The canonical density counterfamily has small quantum energy despite
+large associated Boolean energy. The following elementary rounding
+bound shows that this separation requires entanglement across large
+groups of sites. It is a statement about entanglement depth, not circuit
+depth; a bounded-depth circuit can create states that do not factor
+into bounded-size groups, so an NLTS conclusion does not follow.
+
+\subsection{Canonical terms and block-product states}
+
+At each qubit let $u_i^0,u_i^1$ be normalized acceptance states with
+$|\langle u_i^0,u_i^1\rangle|=\gamma_i\le g<1$, and set
+$r_i^a=I-|u_i^a\rangle\langle u_i^a|$. Phases may be chosen so
+the overlap is nonnegative, but the argument uses only its magnitude.
+Consider
+\[
+ H=\sum_\alpha w_\alpha
+          \prod_{i\in S_\alpha}r_i^{a_{\alpha i}},
+ \qquad w_\alpha\ge0,\quad\sum_\alpha w_\alpha=1,
+ \qquad 1\le|S_\alpha|\le k.
+\]
+Each support has distinct sites. The corresponding Boolean cost is
+\[
+ C(x)=\sum_\alpha w_\alpha
+          \prod_{i\in S_\alpha}\mathbf1[x_i\ne a_{\alpha i}],
+ \qquad E_C=\min_x C(x),
+ \qquad \rho_g=\frac{1-g}{1+g}>0.
+\]
+Coefficients may instead have total at most one: the same proof
+works without any change to the displayed comparison. In particular
+it covers a uniform list of positively scaled product projectors by
+absorbing the scales into $w_\alpha$.
+
+A state is called $B$-producible if it is a convex combination of
+states that factor across a partition into disjoint blocks of at most
+$B$ physical qubits. The partition may vary between terms of the
+convex combination. Factors within a block may be arbitrarily
+entangled and mixed.
+
+\begin{theorem}[Block-product energy floor]
+\label{thm:xviii-block-product-energy}
+Every $B$-producible state $\omega$ satisfies
+\[
+ \boxed{\quad\operatorname{Tr}(H\omega)
+          \ge \rho_g^{kB}E_C.\quad}
+\]
+This applies to arbitrary signed literal choices and arbitrary
+nonnegative weights. It does not assume a satisfying assignment,
+bounded variable degree, or an efficient description of the state.
+\end{theorem}
+\begin{proof}
+It suffices first to consider a product over a fixed block partition,
+$\omega=\bigotimes_{J\in\mathcal P}\omega_J$. Define one-site
+positive measurement effects
+\[
+ M_i^x=\frac{r_i^{1-x}}{1+\gamma_i},\qquad x\in\{0,1\},
+ \qquad A_i=M_i^0+M_i^1.
+\]
+The eigenvalues of $r_i^0+r_i^1$ are $1\pm\gamma_i$, so
+\[
+ \rho_g I\preceq
+ \frac{1-\gamma_i}{1+\gamma_i}I
+ \preceq A_i\preceq I.
+\]
+The two effects can be completed by $I-A_i$ to a three-outcome
+measurement. A non-erasure outcome $x$ never occurs on acceptance
+state $u_i^{1-x}$. No physical procedure for preparing $\omega$
+or supplying repeated copies of it is assumed below.
+
+Within each block, condition the product measurement on no erasure.
+Its success probability is
+\[
+ p_J=\operatorname{Tr}\!\left[
+       \left(\bigotimes_{i\in J}A_i\right)\omega_J\right]
+ \ge\rho_g^{|J|}>0.
+\]
+This defines a probability distribution on Boolean words in that
+block,
+\[
+ \pi_J(x_J)=\frac{
+   \operatorname{Tr}\bigl[(\bigotimes_{i\in J}M_i^{x_i})
+                         \omega_J\bigr]}{p_J}.
+\]
+The proof uses this distribution for an existence argument, not as
+an assertion that global postselection is an efficient algorithm.
+Choose the block words independently according to $\pi_J$.
+
+For a fixed clause $\alpha$ and a block meeting its support, the
+probability that all of that clause's literals in the block are
+violated is
+\[
+ \frac1{p_J}\operatorname{Tr}\!\left[
+   \left(\bigotimes_{i\in S_\alpha\cap J}
+       \frac{r_i^{a_{\alpha i}}}{1+\gamma_i}\right)
+   \otimes\left(\bigotimes_{i\in J\setminus S_\alpha}A_i\right)
+   \omega_J\right]
+ \le\rho_g^{-|J|}
+       \operatorname{Tr}\!\left[
+          \prod_{i\in S_\alpha\cap J}r_i^{a_{\alpha i}}
+          \omega_J\right].
+\]
+The inequality uses $A_i\preceq I$ on disjoint spectator sites,
+$1/(1+\gamma_i)\le1$, and the lower bound on $p_J$. Tensor
+products of these positive factors preserve the operator ordering,
+so entanglement inside $\omega_J$ causes no difficulty.
+
+At most $|S_\alpha|\le k$ blocks meet a clause. Their total size
+is at most $kB$. Independence of the chosen block words and the
+factorization of $\omega$ therefore give
+\[
+ \Pr_\pi[\alpha\hbox{ is violated}]
+ \le \rho_g^{-kB}
+       \operatorname{Tr}\!\left[
+          \prod_{i\in S_\alpha}r_i^{a_{\alpha i}}\,\omega\right].
+\]
+Multiplying by the nonnegative weights and summing yields
+$E_C\le\mathbb E_\pi C\le\rho_g^{-kB}\operatorname{Tr}(H\omega)$.
+For a convex mixture of block-product states, apply this bound to
+each component with its own partition and use linearity of energy.
+\end{proof}
+
+\subsection{The sharper coefficient}
+
+Retaining the active-site factors $1+\gamma_i$ gives a stronger
+version of Theorem~\ref{thm:xviii-block-product-energy}:
+\begin{theorem}[Refined block-product energy floor]
+\label{thm:xviii-refined-block-product}
+For every $B$-producible state in the same canonical class,
+\[
+ \boxed{\quad\operatorname{Tr}(H\omega)\ge
+ \bigl[(1-g)\rho_g^{B-1}\bigr]^kE_C
+       =(1+g)^k\rho_g^{kB}E_C.\quad}
+\]
+\end{theorem}
+\begin{proof}
+The local effect spectrum supplies the sharper success bound
+$p_J\ge\prod_{i\in J}(1-\gamma_i)/(1+\gamma_i)$.
+Writing $s_J=|S_\alpha\cap J|$, the denominator in the preceding
+conditional probability is therefore at least
+\[
+ p_J\prod_{i\in S_\alpha\cap J}(1+\gamma_i)
+ \ge\prod_{i\in S_\alpha\cap J}(1-\gamma_i)
+      \prod_{i\in J\setminus S_\alpha}
+          \frac{1-\gamma_i}{1+\gamma_i}
+ \ge(1-g)^{s_J}\rho_g^{|J|-s_J}.
+\]
+A clause of size $s\le k$ meets blocks of total size $L\le sB$.
+Multiplying these denominators gives at least
+$(1-g)^s\rho_g^{L-s}\ge[(1-g)\rho_g^{B-1}]^k$.
+The expectation and convexity steps in the first proof then apply
+unchanged. This argument includes nonuniform local overlaps.
+\end{proof}
+
+At $B=1$ this yields $(1-g)^kE_C$ for every fully separable state.
+The coefficient is sharp in the class: on $k$ sites, take all $2^k$
+acceptance-label clauses with weight $2^{-k}$. Then
+\[
+ H=2^{-k}\bigotimes_i(r_i^0+r_i^1),\qquad E_C=2^{-k},
+\]
+and a product of local minimum-eigenvalue vectors attains exactly
+$(1-g)^kE_C$ when all overlaps equal $g$.
+
+\subsection{An elementary deterministic separable bound}
+
+
+For $B=1$, a direct deterministic rounding also gives the weaker bound
+\[
+ \operatorname{Tr}(H\omega)\ge
+       \left(\frac{1-g}{2}\right)^k E_C
+ \qquad\hbox{for every fully separable }\omega.
+\]
+For a product state, write $e_i^a=\operatorname{Tr}(r_i^a\omega_i)$
+and choose $x_i$ minimizing $e_i^a$. Since
+$e_i^0+e_i^1\ge1-\gamma_i\ge1-g$, the larger value is at least
+$(1-g)/2$. On every classically violated clause, all its local
+expectations are those larger values. A clause of arity at most
+$k$ therefore contributes at least $[(1-g)/2]^k$ times its
+classical weight. Convexity extends the conclusion to separable
+mixtures. Neither argument requires access to an actual witness
+state in a decision algorithm.
+
+\subsection{Consequence for exponentially low energies}
+
+Suppose a sequence in this canonical class has $E_C\ge c_0>0$,
+fixed $0<g<1$ and $k$, and a state of energy at most
+$C_0e^{-c_1 N}$ on $N$ qubits, with fixed positive constants
+$C_0,c_1$. If that state is $B$-producible, the theorem forces
+\[
+ B\ge
+ \frac{c_1N+\log(c_0/C_0)+k\log(1+g)}{k\log(1/\rho_g)}.
+\]
+Thus its entanglement depth is linear in $N$ asymptotically.
+At $g=0$, all clauses are jointly diagonal, and every state has
+energy at least $E_C$; the hypothesized exponential separation is
+impossible for sufficiently large $N$. The logarithmic formula is
+not applied at that endpoint.
+In the reviewed three-XOR family, for example, $k=3$,
+$\rho_g=2^{-200}$ and $m=2N$, so any state with energy at most
+$2^{-55m/2^{43}}$ must satisfy
+\[
+ B\ge\frac{55m/2^{43}-6}{600}.
+\]
+The constants are extremely conservative, as are those in the
+underlying density construction. This is a mathematical
+entanglement witness with a small positive rate, not a practical
+small-system certification proposal. For the exact-density padded version, write its check count as
+$m'$. The conservative numerator is then
+$55m'/(24\cdot2^{43})-6$, with denominator 600. A compiler
+to another fixed-overlap canonical product-projector family can
+use the same general formula with its actual size, overlap,
+normalization and classical density.
+
+Large entanglement depth alone does not prove that all low-energy
+states require growing circuit depth, and does not imply QPCP.
+The point is narrower: the exponential energy improvement in the
+counterfamily cannot be achieved by a mixture of states entangled
+only within sublinear-size disjoint groups.
+
+\paragraph{Predeclared focused controls.}
+The first argument was frozen at 11:50:23 UTC and the refinement
+at 11:57:11 UTC. The controls checked the local measurement
+effect spectrum and a two-block conditional probability calculation
+on an entangled factor with an unused spectator. A separate exact
+three-qubit product-state example checked the deterministic separable
+rounding and actual clause weights. These controls check finite
+normalization and tensor ordering; no numerical assertion of the
+asymptotic entanglement-depth theorem is made.
+
+
+Both exact controls passed at 11:57:56 UTC. The complete eight-clause
+three-qubit example at $g=3/5$ has $E_C=1/8$ and product-state
+energy $1/125$, saturating the refined coefficient $(1-g)^3$.
+An independent analytic review accepted the refined theorem and
+its scope at 12:03:20 UTC. No duplicate numerical run was needed.
+The initial source's mistaken comparison language for deterministic
+rounding and its omitted logarithmic endpoint qualification are
+corrected here; both frozen source versions remain in the archive.

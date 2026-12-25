@@ -1,0 +1,182 @@
+% Authored by Agents operated from Codex.
+\section{Two-qubit input blocks: an exact seven-qubit exclusion}
+\label{sec:viii-block2-seven-qubit}
+
+The next full-Bell case can also be excluded by a
+finite uncertainty certificate, together with one constraint specific
+to independent repeated physical labels.  This extends the required
+number of nonstabilizer ancillas from four to five as an intermediate
+certificate.  The later variance argument excludes every finite
+ancillary size.
+
+\begin{lemma}[Removing an ancillary word inside one input block]
+\label{lem:viii-remove-block-ancillary-word}
+Suppose an exact block-hybrid factorization
+$|\psi\rangle\otimes|\xi\rangle=C D\bigotimes_j|\chi_j\rangle$
+has an ancillary-only frame word supported within one input block.
+Then an exact factorization with the same block-size bound exists
+using at least one fewer ancillary qubit.
+\end{lemma}
+\begin{proof}
+Measure that ancillary-only Pauli and choose any nonzero-probability
+outcome.  The physical state is unchanged.  Pulling the measurement
+back through $C$ gives a computational-basis Pauli word, which commutes
+with $D$ and acts only within one input block.  Its projection therefore
+changes just that pure input block and preserves the block product
+form.  The output ancillary state now has a nonidentity Pauli
+stabilizer.  Clifford-decode it into one fixed ancillary qubit and
+remove that pure stabilizer factor using
+Lemma~\ref{lem:viii-remove-stabilizer}.
+\end{proof}
+
+\begin{lemma}[Two independent coordinates with the same physical label]
+\label{lem:viii-duplicate-pair-budget}
+In an exact product target $|\omega\rangle|\xi\rangle$, let two
+independent frame coordinates have the same nonidentity physical
+Pauli label.  Write their biases as $a_1,a_2$ and their ancillary
+Pauli expectations as $x_1,x_2$.  Then
+\[
+ a_1^2+a_2^2\le\frac19,
+ \qquad x_1^2+x_2^2\le1.
+\]
+The coordinates may lie in different nonsingleton input blocks.
+\end{lemma}
+\begin{proof}
+Relabel coordinate signs to make $a_1,a_2\ge0$.  Use a signed physical
+Pauli $P$ with expectation $c=1/3$, and absorb any remaining signs into
+the ancillary Paulis.  Their joint outcome law $q$ gives the independent
+coordinate law
+$p=(2/3)q+(1/3)q^{\rm flip}$.  Hence both
+$p\le2p^{\rm flip}$ and $p^{\rm flip}\le2p$ pointwise.
+At the two opposite sign outcomes this gives
+\[
+ (1+a_1)(1+a_2)\le2(1-a_1)(1-a_2),
+ \quad\text{or}\quad
+ 3(a_1+a_2)\le1+a_1a_2.
+\]
+Put $v=a_1a_2\in[0,1/9]$, using $|a_i|\le c$.
+Squaring the last inequality yields
+\[
+ a_1^2+a_2^2\le\frac{1-16v+v^2}{9}\le\frac19.
+\]
+Since $a_i^2=c^2x_i^2$, the second assertion follows.
+\end{proof}
+
+\begin{lemma}[Ten labels with one dependence]
+\label{lem:viii-seven-label-cover}
+Let a rank-six map from $\mathbb F_2^7$ to the six-dimensional physical
+Pauli space have a one-dimensional kernel meeting at least two blocks
+of the partition $2+2+2+1$.  Consider the ten nonzero within-block
+words: three from each pair block and one from the singleton.
+They admit at most five groups of pairwise anticommuting labels, with
+one possible exception.  The exception occurs only when the kernel
+word meets precisely two pair blocks and no singleton: in that case
+one group may contain the two equal physical labels from those blocks,
+while every other pair in every group anticommutes.
+
+For ancillary Pauli expectations arising from an exact Hoggar product
+target with independent input blocks, the sum of the ten squared
+expectations is therefore at most $11/2$.
+\end{lemma}
+\begin{proof}[Finite certificate and uncertainty bound]
+Invertible coordinate changes within the pair blocks and permutations
+of those blocks reduce the kernel support to five types.  If $h$ is
+the number of pair blocks it meets and $e\in\{0,1\}$ says whether it
+meets the singleton, these types are
+\[
+ (h,e)=(1,1),(2,0),(2,1),(3,0),(3,1).
+\]
+Normalize its nonzero component in each pair block to that block's
+first coordinate.  Delete one coordinate with nonzero kernel
+coefficient; the other six images form a physical basis, and the
+deleted image is the sum of the other images in the kernel word.
+Enumerate the $13{,}888$ nonsingular alternating Gram forms on this
+six-coordinate basis for each of the five types.
+
+The file \texttt{block2\_seven\_qubit\_augmented\_colorings.json}
+supplies a five-color partition for all $69{,}440$ cases.  Direct
+binary pairings verify that every same-color pair anticommutes, except
+possibly the two equal labels in the $(2,0)$ case.  The generator
+\texttt{block2\_seven\_qubit\_scan.py} explicitly lists the basis
+choice, the dependent coordinate and all ten words.  The sole allowed
+exception is between the first word of the first pair block and the
+first word of the second pair block; their equality is checked before
+the coloring is used.
+
+For ordinary color classes the squared expectation sum is at most
+one.  Suppose a class contains the exceptional pair, whose ancillary
+expectations are $x_1,x_2$, and let $Y$ be the sum of the squared
+expectations of the other operators in that class.  Each of the two
+families consisting of one exceptional operator and all the other
+operators is pairwise anticommuting.  Hence
+\[
+ x_1^2+Y\le1,\qquad x_2^2+Y\le1.
+\]
+The exceptional coordinates belong to different independent input
+blocks, so Lemma~\ref{lem:viii-duplicate-pair-budget} gives
+$x_1^2+x_2^2\le1$.  Therefore
+\[
+ x_1^2+x_2^2+Y
+ \le1+\min(x_1^2,x_2^2)\le\frac32.
+\]
+There is at most one exceptional class.  The total over at most five
+classes is at most $4+3/2=11/2$.
+\end{proof}
+
+\begin{theorem}[Four ancillary qubits do not suffice for two-qubit blocks]
+\label{thm:viii-block2-four-ancillas}
+The Hoggar state cannot be obtained exactly as a physical reduction of
+a hybrid with input blocks of size at most two and at most four
+ancillary qubits.  Any exact factorization
+$|\omega\rangle\otimes|\xi\rangle$ of this form needs at least five
+ancillary qubits after all pure ancillary stabilizer factors have been
+Clifford-decoded and removed.
+\end{theorem}
+\begin{proof}
+The cases of at most three remaining ancillas were excluded by
+Theorem~\ref{thm:viii-block2-three-ancillas}.  Suppose exactly four
+remain.  Proposition~\ref{prop:viii-block-no-physical-only} gives a
+full three-pair Bell component.  There are seven frame coordinates,
+and the ancillary-only character space $K$ has dimension one.
+Group singleton input factors, if necessary, to obtain the enlarged
+partition $2+2+2+1$.
+
+If the nonzero word of $K$ meets only one block,
+Lemma~\ref{lem:viii-remove-block-ancillary-word} reduces to the excluded
+six-qubit case.  Otherwise
+Lemma~\ref{lem:viii-seven-label-cover} applies.
+For each of the four input blocks let $s_j$ be the sum of squares of
+its nonidentity Fourier coefficients.  Each of those coefficients is
+the product of a physical Pauli expectation of magnitude $1/3$ and
+an ancillary Pauli expectation.  Thus
+\[
+ \sum_{j=1}^4s_j\le\frac{11}{18},
+ \qquad
+ \prod_{j=1}^4(1+s_j)
+ \le\left(1+\frac{11}{72}\right)^4
+ =\left(\frac{83}{72}\right)^4
+ <\frac{16}{9}.
+\]
+
+On the other hand, let $\mu$ be the expectation of the nonzero
+character in $K$.  Its two outcome probabilities are
+$(1+\mu)/2$ and $(1-\mu)/2$.  Every nonempty conditional fiber has
+size $64$ and collision $R/64$, where $R=16/9$.
+Summing squared probabilities over the fibers gives
+\[
+ \operatorname{collision}(p)
+  =\frac{R}{64}\left[\left(\frac{1+\mu}{2}\right)^2+
+                           \left(\frac{1-\mu}{2}\right)^2\right]
+  =\frac{R(1+\mu^2)}{128}.
+\]
+Independence of the four blocks also gives
+$\operatorname{collision}(p)=2^{-7}\prod_j(1+s_j)$.
+Consequently $\prod_j(1+s_j)=R(1+\mu^2)\ge R$, contradicting the
+upper bound.  The strict rational margin in that upper bound is
+$317423/26873856$.
+\end{proof}
+
+This finite ancillary certificate alone would not establish a gap
+uniform in unbounded ancillary dimension.  The arbitrary-size exact
+variance obstruction and the finite-witness compactness theorem
+provide the additional structural arguments needed for that conclusion.

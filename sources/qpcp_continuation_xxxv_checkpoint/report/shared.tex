@@ -1,0 +1,737 @@
+\clearpage
+\section[Reading a count through the same qubits]{Reading a count through the same qubits in two bases}
+\label{sec:shared-count}
+
+For a path of three qubits consider the two signs
+\[
+        P_X=X_1X_2,\qquad P_Z=Z_2Z_3 .
+\]
+They anticommute. On \(b\) copies let a register of \(m\) qubits
+give an approximate count of the negative signs. In the \(X\)
+test read all the copies and the register in \(X\), and do the
+same in \(Z\) for the other test. Both tests use the very same
+physical register. We want to know when one state can pass both,
+and whether the answer in that register can then be used by a
+small row.
+
+Three shared bits already show a distinction between these
+questions. Giving a bin almost its own width of extra tolerance
+on either side permits overlap tending to one, even when a central
+label is missing. Yet in a specific implementation by local
+declarations and balances the cost of reading a shared majority
+sign in both bases stays bounded below. We give the full cost of
+that list, including corrupted declarations.
+
+\subsection{Exact sectors for a finite comparison}
+
+In basis \(X\), allow labels in \(T_i\subseteq\{0,1\}^m\)
+at count \(i\). In \(Z\) use sets \(S_i\). Let \(U,W\) be the
+acceptance projections and \(s=\norm{UW}\). The two unit-price
+rejections are \(I-U,I-W\). If at least one allowed space is
+nonempty, their mean has minimum \((1-s)/2\). Indeed the Gram
+matrix of the two range inclusions has identity diagonal blocks
+and off-diagonal block of norm \(s\), so \(\norm{U+W}=1+s\).
+If both are empty the minimum is one.
+
+\begin{proposition}[C580]
+\label{prop:shared-sector}
+Take \(j=0,\ldots,\lfloor b/2\rfloor\) and \(n=b-2j\).
+For this sector retain rows \((i,a)\) with \(a\in T_{i+j}\)
+and columns \((l,c)\) with \(c\in S_{l+j}\), \(0\le i,l\le n\).
+The overlap is the maximum of the rectangle norms, using zero
+for an empty rectangle, of the matrices with entries
+\begin{equation}
+ 2^{-(n+m)/2}
+ \sqrt{\binom ni/\binom nl}\ K_l(i)(-1)^{a\cdot c},\qquad
+ K_l(i)=[z^l](1-z)^i(1+z)^{n-i}.
+ \label{eq:shared-sector}
+\end{equation}
+Comparison of \(s^2\) to a rational cutoff costs polynomial bit
+time in \(b,2^m\) and the input lengths. With three bits, arbitrary
+separate bijections of the eight labels can be checked on
+\(151200\) representatives for every fixed profile of allowed
+index sets.
+\end{proposition}
+
+\begin{proof}
+The second sign exchanges the positive and negative spaces of
+the first unitarily. Take an orthonormal basis of the positive
+space and its images under the second sign. This identifies the
+two signs with single-qubit Pauli matrices and an identity
+multiplicity. The tests use only those signs and the register,
+so the multiplicity remains unrestricted.
+
+The tensor power of \(b\) qubits decomposes under a common
+two-dimensional unitary into copies of
+\[
+  \operatorname{Sym}^{b-2j}(\mathbb C^2)
+         \otimes (\det)^j,\qquad 0\le j\le\lfloor b/2\rfloor .
+\]
+For a derivation, \(\operatorname{Sym}^h\otimes\mathbb C^2\)
+contains the fully symmetric summand. For \(h\ge1\) its complement
+is the image of \(\operatorname{Sym}^{h-1}\otimes\det\) obtained
+by symmetrizing the first \(h\) positions of a tensor with
+one alternating pair. It is orthogonal to the fully symmetric
+part. The map is injective because, in homogeneous polynomial
+coordinates, the two coefficients along the last factor are
+the original polynomial times the two indeterminates up to
+sign and exchange. The dimensions add to \(2(h+1)\).
+Normalizing the map by its positive Gram operator preserves
+intertwining. At \(h=0\) only the fully symmetric term occurs.
+This proves the decomposition inductively, with every indicated
+sector present.
+
+For \(\diag(1,z)\), \(\abs z=1\), the determinant factor adds
+\(j\) to each weight. For the Hadamard it gives just the scalar
+\((-1)^j\). On a fixed row of weight \(i\) the sum of the signs
+of the binary characters at weight \(l\) is \(K_l(i)\).
+Normalization of the two symmetric weight vectors and tensoring
+the full register Hadamard gives \eqref{eq:shared-sector} up to
+the irrelevant sector sign. Thus no helper position or data
+assignment has been fixed by hand.
+
+Write \(B\) for the integer array
+\(K_l(i)(-1)^{a\cdot c}\), and \(R,C\) for the corresponding
+diagonal row and column binomial factors. The squared block norm
+is at most \(p/q\), \(q>0\), exactly when
+\[
+      p\,2^{n+m} C-q B^{\mathsf T}R B\succeq0 .
+\]
+Positive-pivot elimination with a zero-row check at zero diagonals
+decides this sign. The pivots and remaining entries are ratios of
+minors of polynomial bit length by the determinant bound. Strict
+comparison uses positive definiteness on nonempty blocks.
+
+Finally translate the two label images of index zero to zero.
+Translations change only row and column phases. In three bits a
+simultaneous invertible binary map and its inverse transpose on
+the two label sets preserves the dot products. This action is free
+on the ordered pair of bijections. For example, scan the first
+bijection and send the first successive independent values to
+\(1,2,4\). The count is
+\[
+        \frac{(7!)^2}{7\cdot6\cdot4}=151200.
+\]
+Some representatives can still give equal norms. This quotient
+works for all allowed index sets, including overlapping ones.
+\end{proof}
+
+\subsection{A bound from one-copy expectations}
+
+There is also a comparison which does not require a sector
+calculation. Take any finite data system with two orthonormal bases
+and a reading in \([-1,1]\) in each basis. On \(b\) copies let
+\(A_C(y)\) be the allowed helper labels when the empirical mean
+in basis \(C\) is \(y\). Denote the transition between the two
+helper bases by \(V\). Write \(K\) for the convex set of pairs of
+one-copy expectations in a common state. For \(0<r\le1\), put
+\[
+ E_C(z)=\bigcup_{\substack{y\ \mathrm{attainable}\\ |y-z|\le r}} A_C(y).
+\]
+\begin{theorem}[C581]
+\label{thm:shared-box}
+With no independence assumption on the state tested,
+\[
+ \norm{UW}\le
+ \sup_{z\in K}\norm{V[E_X(z_X),E_Z(z_Z)]}
+                 +2\sqrt{\epsilon},\qquad
+ \epsilon=2e^{-br^2/32}+16(1+1/r)^2 e^{-br^2/128}.
+\]
+Replacing \(K\) by the entire box permits
+\(\epsilon=2e^{-br^2/32}\). Conversely, suppose that for some
+\(z\in K\) there are fixed \(F_C\subseteq A_C(y)\) for every
+attainable \(y\) within \(r\) of \(z_C\). Then
+\[
+ \norm{UW}\ge
+ \norm{V[F_X,F_Z]}-2\sqrt{2e^{-br^2/2}}.
+\]
+\end{theorem}
+
+\begin{proof}
+Independently choose a basis by a fair coin at each copy and
+measure the data in that basis, leaving the entire helper alone.
+Enter twice the reading in the chosen coordinate and zero in
+the other. Call the average \(Z\).
+
+For a vector in \(\operatorname{ran}U\), the joint law of \(Z_X\)
+and the helper's \(X\) label can equivalently be obtained by
+measuring all data in \(X\) and using only the selected outcomes.
+Summing over each unused outcome gives identity. Conditional
+on that whole \(X\) word the allowable label belongs to
+\(A_X(y)\) at its actual mean \(y\), and the independent coin
+resampling gives
+\[
+        \Pr[\abs{Z_X-y}>r/2]\le2e^{-br^2/8}.
+\]
+Each summand has range length at most two under this conditioning.
+Thus the actual marginal event that the label is outside the
+radius-\(r/2\) enlargement at \(Z_X\) has this upper bound.
+The corresponding \(Z\)-basis argument holds on
+\(\operatorname{ran}W\). The two calculations concern different
+marginal laws.
+
+For any input, condition now on previous choices and results
+before exposing the next coin. The conditional two-coordinate
+mean of that observation belongs to \(K\), since the remaining
+copy has a density matrix. Their pathwise average also belongs to
+\(K\). Conditional range length at most four in each coordinate
+gives
+\[
+     \Pr[\operatorname{dist}_\infty(Z,K)>r/2]\le4e^{-br^2/32}.
+\]
+Here and above the bounded-range estimate follows by exponential
+Markov. A centered interval of length \(d\) has log moment at
+\(t\) at most \(t^2d^2/8\), since the second derivative is a tilted
+variance at most \(d^2/4\). Apply this successively in the
+conditional calculation. Map the outcome to one closest point
+in \(K\), with ties broken in advance. Off the two failures
+the required helper label is in \(E_C(z_C)\). The total error is
+at most \(6e^{-br^2/32}\), hence at most the stated \(\epsilon\).
+For the box-only version clip each coordinate to \([-1,1]\).
+Clipping cannot enlarge its distance from the empirical mean
+and the second failure is unnecessary.
+
+Dilate the data measurement to an isometry retaining the outcomes
+and all auxiliary systems. Do this identically on the two vectors
+being compared, leaving the helper unchanged. Each image vector
+is within \(\sqrt{\epsilon}\) of its projection onto the respective
+allowed helper labels controlled by those outcomes. Block by
+block the product norm is bounded by the specified rectangle
+norm, since all other registers remain free. Taking inner products
+and paying the two norm errors proves the upper.
+
+For the lower take independent copies of a state realizing \(z\),
+purifying with an untouched reference if needed. Use this same
+purification in the two comparisons and choose optimizing helper
+vectors in the indicated two label spans. Each projection loses
+squared norm at most \(2e^{-br^2/2}\) by ordinary concentration
+on the data. The two norm losses bound the drop in inner product.
+Identity factors on the reference leave the operator norm unchanged.
+\end{proof}
+
+
+\subsection{A transition at square-root count uncertainty}
+\label{sec:shared-scale}
+
+Return to three actual helper bits and \(b=8a-1\) copies of the
+two anticommuting signs. A bin index \(t=0,\dots,7\) is allowed
+at negative count \(w\) if
+\begin{equation}
+            ta-u\le w<(t+1)a+u,\qquad h=a-u\in\{0,\ldots,a\}.
+ \label{eq:shared-bins}
+\end{equation}
+Choose a bijection from bin indices to labels separately in each
+basis. Here \(h\) measures the shortfall from an extra full bin.
+Write \(s_{\max}\) for the largest overlap among all pairs of
+bijections.
+
+\begin{theorem}[C581, C594 and C597]
+\label{thm:shared-scale}
+For every fixed \(\eta>0\), \(u\le(1/2-\eta)a\) implies
+\(\limsup s_{\max}\le1/\sqrt2\). More generally,
+\[
+\begin{array}{ll}
+ h/\sqrt b\longrightarrow\infty
+     &\displaystyle \limsup s_{\max}\le
+              \frac{1+\sqrt{17}}{2\sqrt8}<0.906,\\[3pt]
+ h/\sqrt b\longrightarrow0
+     &s_{\max}\longrightarrow1 .
+\end{array}
+\]
+The following finite sufficient bounds hold.
+\begin{align*}
+  h\ge9\sqrt b
+       &\quad\Longrightarrow\quad s_{\max}<15/16,\\
+  b\ge2^{109}(h+1)\max(512,h+1)
+       &\quad\Longrightarrow\quad s_{\max}>255/256 .
+\end{align*}
+The second inequality uses fixed permutations and a state accepted
+exactly in \(Z\), with \(X\) rejection below \(7/1000\).
+In particular \(b=2^{120}-1\), \(a=2^{117}\), \(u=a-1\)
+is a certified finite example. The lower estimate also holds
+eventually if \(\limsup h/\sqrt b<2^{-109/2}\). These sufficient
+conditions leave intermediate deficits undecided.
+\end{theorem}
+
+\subsubsection{The small rectangles}
+
+When \(u\le (1/2-\eta)a\), the allowed counts for bins \(t,t+2\)
+are separated by at least \(a+1-2u\ge1+2\eta a\).
+A radius \(r\) on empirical signs spans \(br\) counts. Choose a
+fixed \(0<r<\eta/4\), \(r\le1\). In the box estimate of
+Theorem~\ref{thm:shared-box} either side of a rectangle now has
+at most two labels. Its Frobenius norm is at most \(2/\sqrt8\)
+and the remaining error tends to zero.
+
+For \(h>0\) take \(r=2h/b\). Bins \(t,t+3\) have count separation
+at least \(2h+1\). The rectangles thus have at most three labels
+on either side. Pad to three each. In the unnormalized sign
+matrix no three of these rows agree up to sign on the three
+chosen columns. Indeed the two binary column differences are
+linearly independent, so the set of row differences with constant
+character on those columns has size two. Distinct projective rows
+have dot product of magnitude one. If all three are projectively
+distinct the row Gram matrix has norm at most five by its row sums.
+For two equal up to sign one can rephase to obtain
+\[
+ \begin{pmatrix}3&3&1\\3&3&1\\1&1&3\end{pmatrix},
+        \qquad \lambda_{\max}=\frac{9+\sqrt{17}}2.
+\]
+Taking square roots, dividing by \(\sqrt8\), and including the
+box error yields
+\begin{equation}
+       s_{\max}\le \frac{1+\sqrt{17}}{2\sqrt8}
+                +2\sqrt2\exp\big(-h^2/(16b)\big).
+ \label{eq:shared-rect}
+\end{equation}
+At \(h\ge9\sqrt b\) the last summand is below \(0.03\), since
+\(e^5>100\). This gives both of the remaining upper bounds.
+
+\subsubsection{An exact cross-block identity for the majority sign}
+
+We give a finite-spin construction for both lower assertions.
+It also provides the explicit boundary estimates needed below for
+the cost of reading the register. Put \(b=2m+1\), so now
+\(m=4a-1\) is odd. Choose a unit vector in the positive space of
+the \(Z\) sign and its image by the \(X\) sign as an encoded
+qubit on each path. This subspace suffices for an actual lower
+witness on the physical paths. Let \(e_k\) be the normalized
+symmetric vector of \(Z\) weight \(k\), and \(U_{kl}\) the
+transition to the corresponding \(X\) weight vectors. By
+\eqref{eq:shared-sector},
+\[
+ U_{kl}=2^{-b/2}\sqrt{\binom bk/\binom bl}\,
+                [z^l](1-z)^k(1+z)^{b-k}.
+\]
+It is symmetric, and coefficient reversal gives
+\(U_{k,b-l}=(-1)^k U_{kl}\).
+Write \(J\) for the sign of the \(X\) sum, positive at \(l\le m\).
+Single-bit flips in a uniform weight vector give the recurrence
+\[
+ (b-2k)U_{kl}=d_{l-1}U_{k,l-1}+d_l U_{k,l+1},
+           \qquad d_l=\sqrt{(l+1)(b-l)},
+\]
+with absent entries zero. Multiply two rows of this recurrence
+by the other row entries, subtract and sum over \(0\le l\le m\).
+Only the boundary \(d_m=m+1\) remains. Since
+\(J_{kk'}=2\sum_{l=0}^m U_{kl}U_{k'l}\) for \(k\le m<k'\),
+reflection gives
+\begin{equation}
+ J_{kk'}=(m+1)
+       \frac{(-1)^k-(-1)^{k'}}{k'-k}\,U_{k,m}U_{k',m}.
+ \label{eq:shared-cross}
+\end{equation}
+The central column follows from symmetry and
+\((1-z^2)^m(1+z)\),
+\[
+ U_{k,m}=2^{-b/2}\sqrt{\binom bm/\binom bk}\,
+          (-1)^{\lfloor k/2\rfloor}\binom m{\lfloor k/2\rfloor}.
+\]
+
+Use the even weights \(k_s=m-1-2s=2j\) and reflections
+\(k'_s=b-k_s\). With \(a_n=4^{-n}\binom{2n}n\),
+factorial cancellation gives
+\[
+ (m+1)\abs{U_{k_s,m}}^2
+    =(m-j+1/2)a_j a_{m-j}=(m+1)\abs{U_{k'_s,m}}^2.
+\]
+The bounds \(1/\sqrt{\pi(n+1/2)}\le a_n\le1/\sqrt{\pi n}\)
+for \(n\ge1\) follow by integrating the powers
+\(2n-1,2n,2n+1\) of \(\sin x\) on \([0,\pi/2]\).
+Their integrals are respectively
+\(1/(2na_n),(\pi/2)a_n,1/((2n+1)a_n)\) by integration by parts.
+Hence the displayed central expression is between \(1/\pi\)
+and one for \(m/3\le j\le m/2\) at the large \(m\) used here.
+For the upper use \(3(m+1)/(\pi m)<1\).
+Thus the alternating parity yields
+\begin{equation}
+       \abs{J_{k_s,k'_t}}\ge\frac{1}{\pi(s+t+3/2)} .
+ \label{eq:shared-kernel}
+\end{equation}
+The signs factor into a row and a column sign in
+\eqref{eq:shared-cross}.
+
+\subsubsection{A trial occupying many scales}
+
+For the finite bound choose
+\[
+ R=\max(512,h+1),\qquad T=\frac b{2^{16}(h+1)},\qquad
+ \mathcal L=\log(T/R).
+\]
+The size hypothesis gives \(T/R\ge2^{93}\) and
+\(\mathcal L>64\), using \(\log 2>0.69\) by the series at
+\(2\operatorname{arctanh}(1/3)\). The following estimates also
+hold with larger \(R\) and smaller \(T\) whenever
+\(\mathcal L>64\). On the real line take
+\[
+ F(x)=\sqrt{2/\mathcal L}\,x^{-1/2}
+          \sin\left(\frac{\pi \log(x/R)}{\mathcal L}\right)
+       \quad(R\le x\le T),
+\]
+zero elsewhere. The normalized image under \(x=R e^y\) is
+\(\phi(y)=\sqrt{2/\mathcal L}\sin(\pi y/\mathcal L)\) on
+\([0,\mathcal L]\) and zero elsewhere. Thus
+\(\norm F_2=\norm\phi_2=1\) and
+\(\norm{\phi'}_2^2=\pi^2/\mathcal L^2\). The same substitution
+in both variables gives
+\[
+ \iint\frac{F(x)F(y)}{\pi(x+y)}\,dx\,dy
+   =\int K(v)\langle\phi,\phi(\cdot-v)\rangle\,dv,\qquad
+ K(v)=\frac{1}{2\pi\cosh(v/2)} .
+\]
+The kernel integrates to one by exponential substitution, and
+\(\int v^2 K(v)\,dv\le32/\pi\) by comparison with
+\(e^{-\abs v/2}/\pi\). Since
+\(\norm{\phi-\phi(\cdot-v)}_2\le\abs v\norm{\phi'}_2\),
+the double integral is at least \(1-16\pi/\mathcal L^2\).
+
+For integers \(s\) put \(I_s=[s+1/4,s+5/4)\) with midpoint
+\(x_s=s+3/4\). Let \(z_s=\int_{I_s}F\), \(Z=\sum_s z_s^2\).
+The nonzero indices lie between \(R-1\) and \(T\) and number
+at most \(T\). They obey the bounds on \(j\) above since
+\(T\le b/2^{16}\). Cauchy gives \(Z\le1\). Also
+\[
+ \norm{F'}_2^2\le R^{-2}\int\abs{\phi'-\phi/2}^2
+      =R^{-2}\big(\pi^2/\mathcal L^2+1/4\big)<1/(2R^2).
+\]
+On each unit interval the squared error from replacing a function
+by its average is at most its integrated squared derivative,
+by averaging the differences and applying Cauchy. Hence
+\(Z\ge1-1/(2R^2)>1/2\). Integrating unit translations also gives
+\[
+      \sum_s\abs{z_{s+1}-z_s}^2
+      \le\int\abs{F(x+1)-F(x)}^2\,dx\le\norm{F'}_2^2 .
+\]
+For \(x,y\) in the support and their respective cells,
+\(x_s+x_t\le x+y+1\), giving
+\(1/(x_s+x_t)\ge(1-1/(2R))/(x+y)\).
+Take the orthonormal data vectors
+\[
+ f=\sum_s\operatorname{sgn}(U_{k_s,m})\frac{z_s e_{k_s}}{\sqrt Z},
+ \qquad
+ g=\sum_s\operatorname{sgn}(U_{k'_s,m})\frac{z_s e_{k'_s}}{\sqrt Z},
+\]
+using the nonzero \(z_s\). The signs cancel exactly on
+\eqref{eq:shared-kernel}. The integral estimate and \(Z\le1\)
+give
+\begin{equation}
+ \langle f,Jg\rangle
+     \ge\left(1-\frac{1}{2R}\right)
+        \left(1-\frac{16\pi}{\mathcal L^2}\right).
+ \label{eq:shared-near}
+\end{equation}
+
+\subsubsection{Controlling both excluded regions of the other count}
+
+For either support, \(\abs{U_{k,m}}^2\le1/(m+1)\le2/b\),
+and likewise at \(m+1\). For \(l=m+1,\ldots,m+h\),
+\(d_l\ge b/3\), \(d_{l-1}^2-d_l^2=2l-b\), and
+\(\abs{b-2k}\le3+4T\le5T\).
+Each recurrence step increases the running maximum of consecutive
+magnitudes by at most a factor \(1+20T/b\), since
+\(d_{l-1}/d_l\le1+5/b\) and \(\abs{b-2k}/d_l\le15T/b\).
+The product is at most \(\exp(20hT/b)<2\).
+Reflecting gives \(\abs{U_{kl}}^2\le8/b\) throughout the central
+interval \(m-h\le l\le m+1+h\). For either vector, by Cauchy on
+its at most \(T\) occupied indices,
+\begin{equation}
+     \Pr[m-h\le l\le m+1+h]\le16(h+1)T/b\le1/4096.
+ \label{eq:shared-central}
+\end{equation}
+
+For the far counts consider \(X_{\rm tot}/b\), the normalized
+sum of the encoded \(X\) letters. Its tridiagonal coefficients
+on the supports and their immediate neighbors have
+\(d_k^2=(b+1)^2/4-(k-m)^2\), \(\abs{k-m}\le3T\).
+Thus \(\abs{d_k/b-1/2}\le4T/b\).
+On each vector the action differs from the average of the two
+unit shifts by norm at most \(8T/b\). The signs on successive
+occupied positions of the same parity alternate. The squared
+norm of the shift sum is exactly
+\(\sum_s\abs{z_{s+1}-z_s}^2/Z\le1/R^2\), with the exterior
+zeros included. Both supports lie away from the two boundaries.
+Consequently
+\begin{equation}
+   \Pr[\abs{b-2l}\ge b/3]\le9(1/(2R)+8T/b)^2 .
+ \label{eq:shared-far}
+\end{equation}
+
+\subsubsection{One physical state for the two tests}
+
+Put helper bit one in \(\ket0_Z\), bit two in \(\ket0_X\), and
+the data and third bit in
+\[
+             \frac{f\otimes\ket0_Z+g\otimes\ket1_Z}{\sqrt2}.
+\]
+For \(Z\), send bin indices \(2,3\) to the two labels with
+bits one and three both zero. Send \(4,5\) to the two with
+bit one zero and bit three one. For \(X\) interchange the roles
+of bits one and two. Complete each to a bijection, using increasing
+order within each pair and on the remaining labels. Both choices
+use the full physical Hadamard transition.
+
+In either basis both low-side labels are available on
+\([2a+h,4a-h)\) and both high-side ones on \([4a+h,6a-h)\).
+Our \(Z\) weights are in their respective intervals since
+\(s\ge R-1\ge h\) and \(T\le b/2^{16}\).
+Thus \(Z\) accepts exactly. In \(X\) the probability of sign
+disagreement with bit three is \((1-\langle f,Jg\rangle)/2\).
+The marginal data state is the equal mixture of \(f,g\).
+Outside the central and far exclusions a correct sign suffices
+for acceptance. The sum of the three error estimates is at most
+\begin{align*}
+ &\frac12\left(\frac{1}{2R}+\frac{16\pi}{\mathcal L^2}\right)
+       +\frac{16(h+1)T}{b}+9(1/(2R)+8T/b)^2\\
+ &\hspace{2em}\le
+ \frac{95}{14336}+\frac1{4096}+\frac{729}{67108864}
+        <\frac7{1000}.
+\end{align*}
+Here \(\pi<22/7\), for example by integrating the positive
+function \(x^4(1-x)^4/(1+x^2)\) over \([0,1]\).
+Since \(1-7/1000>(255/256)^2\), the norm of the \(X\)
+projection on this \(Z\)-accepted state proves the finite claim.
+At \(h=1\) the sufficient threshold is \(2^{119}\), below
+\(2^{120}-1\).
+
+For the limit \(h=o(\sqrt b)\), one can use the same estimates
+with \(R=\max(512,h+1,\lceil b^{1/4}\rceil)\) and \(T=\sqrt b\).
+Eventually \(T\le b/[2^{16}(h+1)]\) and \(\log(T/R)\to\infty\).
+All three errors in the first line tend to zero.
+The separate finite condition holds eventually when
+\(\limsup h/\sqrt b<2^{-109/2}\) by direct substitution.
+This completes the proof of Theorem~\ref{thm:shared-scale}.
+
+
+\subsection{Can a small test read the shared majority sign?}
+\label{sec:shared-majority}
+
+Now let \(b=2m+1\) be arbitrary odd and \(H\) a single shared
+helper qubit. Put
+\[
+ S_C=\operatorname{sgn}\left(\sum_{i=1}^b P_C(i)\right),
+ \quad e_C=\E\frac{I-H_C S_C}{2},\qquad
+ \mu_C(q)=\Pr\left[\abs{\sum_i P_C(i)}<2q\right],
+\]
+where \(H_C\) denotes the corresponding Pauli on \(H\).
+A row trying to read \(H_Z\) has effect
+\((I-H_Z R_j)/2\), where \(R_j\) is an arbitrary Hermitian
+contraction on the other systems. Its support on the data copies
+lies in a fixed \(D_j\) with \(\abs{D_j}\le q\). It may use any
+other auxiliary sites. Write \(z\) for its mean error over a
+distribution \(\pi_j\) of such rows.
+
+\begin{theorem}[C604, reading the opposite sign]
+\label{thm:shared-read}
+Set
+\[
+ \eta_\pi=\min_{|L|=m}\sum_{j:D_j\subseteq L}\pi_j,\qquad
+ u=\min\big(\mu_X(q),1-\eta_\pi\big).
+\]
+For every state and all \(\alpha,\beta\ge0\),
+\begin{align*}
+ \alpha e_X+\beta z
+   &\ge \frac{\alpha+\beta-\sqrt{\alpha^2+\beta^2}}{2}(1-u),\\
+ (1-2e_X)^2+(1-2z)^2&\le 1+u .
+\end{align*}
+The same inequalities hold on exchanging \(X\) and \(Z\).
+\end{theorem}
+
+\begin{proof}
+Put \(A=H_X S_X\), \(B_j=H_Z R_j\).
+For each \(j\) resolve the joint eigenspaces of \(P_X(i)\)
+outside \(D_j\). Both \(A\) and \(B_j\) preserve these subspaces.
+The signs inside \(D_j\) could change the majority only if the
+outside sum has magnitude below \(\abs{D_j}\).
+Equality cannot occur since the total length is odd. Call this
+pivotal projection \(\Pi_j\). On its complement the sign is
+constant within each resolved sector, hence \(A\) and \(B_j\)
+anticommute there. This uses no condition on any auxiliary state.
+
+Every word in \(\Pi_j\) has absolute total sum below
+\(2\abs{D_j}\le2q\). Also for an entire \(X\) sign word choose
+a size-\(m\) superset \(L\) of its minority positions. If
+\(D_j\subseteq L\) then the remaining \(m+1\) positions already
+give the majority sign, so that row cannot be pivotal. These
+two pointwise bounds, both in the same commuting \(X\) observables,
+give
+\[
+          p=\sum_j\pi_j\Tr(\Pi_j\rho)\le u.
+\]
+For arbitrary real \(r,s\), the square of \(rA+sB_j\) is at
+most \((r^2+s^2)I\) in the nonpivotal sectors, and its norm
+is at most \(\abs r+\abs s\) elsewhere. Therefore
+\[
+    r(1-2e_X)+s(1-2z)
+       \le(1-p)\sqrt{r^2+s^2}+p(\abs r+\abs s).
+\]
+Take \(r=\alpha,s=\beta\) for the first assertion. For unit
+\((r,s)\) the right side is at most \(1+(\sqrt2-1)p\).
+Its square is at most \(1+p\) by convexity between the endpoints.
+Maximizing over all such \((r,s)\) proves the second assertion.
+\end{proof}
+
+For uniform \(q\)-subsets, \(q\le m\), the fraction
+\(\eta_\pi=\binom mq/\binom bq\) tends to \(2^{-q}\) for
+fixed \(q\). Alternatively one can charge for the pivotal region.
+Give the shared \(X\) test price \(\alpha\), the readouts prices
+\(\beta\pi_j\), and the strip \(\abs{\sum_iP_X(i)}<2q\) a
+rejection at price \(\gamma\). Writing
+\(\kappa=(\alpha+\beta-\sqrt{\alpha^2+\beta^2})/2\),
+the numerator is at least
+\[
+ \kappa(1-\mu_X(q))+\gamma\mu_X(q)\ge\min(\kappa,\gamma)
+ \qquad\text{and also at least }\kappa\eta_\pi.
+\]
+The mass is \(\alpha+\beta+\gamma\). Giving each family total
+price one yields a mean at least \((1-1/\sqrt2)/3\).
+The first-axis tests use up to \(2b+1\) physical qubits, so
+this comparison itself is wide.
+
+\tagline{On the trial of Theorem~\ref{thm:shared-scale}}
+
+Use bit three for \(H\) in the finite sufficient range of the
+lower bound. At \(q\le h+1\) its \(Z\) supports have sign sum
+of magnitude at least \(3+4h\), with exact sign agreement.
+Thus \(e_Z=\mu_Z(q)=0\). Every opposite \(X\) readout has
+mean error exactly \(1/2\) by Theorem~\ref{thm:shared-read}.
+For the other direction \(e_X<7/1000\) by \eqref{eq:shared-near},
+and \(\mu_X(q)\le1/4096\) by \eqref{eq:shared-central}.
+Hence for the \(Z\) readout,
+\[
+      (1-2z)^2\le 4\cdot7/1000+1/4096<1/25,\qquad z>2/5.
+\]
+These conclusions use actual sign agreement in the specified
+trial. Flexible count acceptance alone need not give it.
+
+\tagline{A limitation of the incidence bound}
+
+Take the helper and the first encoded qubit in a Bell state
+stabilized by \(XX\) and \(ZZ\). Pair all remaining encoded
+qubits into singlets. In either basis each singlet yields one
+positive and one negative sign. Thus both majorities are exactly
+readable from the first copy. They agree with the helper,
+but this concentrated access has no nonpivotal guarantee.
+With the two extra helper states of the construction above the
+counts \(m,m+1\) permit the two labels of each corresponding
+side at \(h=0\). At \(h=1\) both labels on that side are no
+longer available together. A corrupted selector pointing to
+one replica in both bases therefore needs its own correctness
+argument. A coherent selector accessing arbitrary copies is
+outside the fixed \(D_j\) assumption.
+
+\subsection{The exact price of two separate declaration registers}
+
+Use the following local implementation of both sign tests. For
+each color give every copy a fresh bit \(d_i^C\) in that basis,
+on separate sites between colors. At unit price check that it
+declares disagreement of \(H_C\) with the sign \(P_C(i)\),
+by the four-site effect
+\[
+         \frac{I-H_C P_C(i)\, C_{d_i^C}}2 ,
+\]
+where \(C_{d_i^C}\) has eigenvalue \((-1)^{d_i^C}\).
+For each \(C,i\) also use the direct three-site effect
+\((I-H_C P_C(i))/2\) of common rational price \(\lambda\ge0\).
+Enforce at most \(m\) declared disagreements per color by
+the network of C569, XXXIV Lemma 20.2.
+
+Use its full side length, the least power of four at least \(b\).
+For completeness the recursive network has an input and an output
+layer at each successive quarter size down to one, with all links
+of the C569 walk support and its two grouped connections to the
+child. Keep each distinct directed arc. Let \(n_v,n_e\) be its
+actual node and arc counts, and
+\[
+                     D=10\cdot16^{128}.
+\]
+The incident arc count at any node is at most \(D\) and
+\(n_v\le11b\). C569 supplies disjoint routes between any two
+equal-sized subsets on opposite sides, with the pairing chosen
+freely. Use one bit per arc and a sink bit on each of the first
+\(m\) outputs. Check outgoing minus incoming flow at every node
+at price \(D+1\), requiring the declared input on the first
+\(b\) inputs, negative sink bit on the first \(m\) outputs and
+zero elsewhere. Every node is included, even if its port is
+unused. The arity is at most \(D+1\). Give the two networks
+separate physical bits in their own bases.
+
+\begin{theorem}[C604, exact local comparison]
+\label{thm:shared-local}
+For this list the total price, number of physical sites and
+normalized minimum are
+\[
+ \begin{aligned}
+ W&=2[(1+\lambda)b+(D+1)n_v],\\
+ n&=3b+1+2(b+n_e+m),\\
+ \lambda_{\min}(H_{\rm list}/W)
+     &=\frac{(1+\lambda)(b-1)}{2W}.
+ \end{aligned}
+\]
+For \(b\ge3\) the minimum is at least
+\((1+\lambda)/[6(1+\lambda+11(D+1))]\).
+All terms have bounded arity and rational tables. The single
+shared helper has growing occurrence.
+\end{theorem}
+
+\begin{proof}
+The displayed charges count one declaration and one direct row
+per site index and color, plus every balance. First, for a word
+in one basis let \(r\) be the true number of disagreements.
+A stale declaration can change the declared count by one.
+Adding all balances cancels every arc and a failed node can
+contribute at most \(D+1\) net units. The sum of declaration and
+balance costs is thus at least \((r-m)_+\), and in particular
+dominates the true majority mismatch of that color. A correct
+word within the cap extends by the C569 disjoint routes. This
+verifies the per-color behavior on corrupted assignments. We
+still need a comparison on the same state for both colors.
+
+Use the full effective-qubit decomposition of
+Proposition~\ref{prop:shared-sector}. Write \(S_x,S_y,S_z\)
+now for the unthresholded sums of the corresponding encoded
+Pauli matrices, and
+\(J=H_X S_x+H_Z S_z\). The swap identity gives
+\[
+  S_x^2+S_y^2+S_z^2
+    =3bI+2\sum_{i<j}(2\operatorname{Swap}_{ij}-I)
+    \le b(b+2)I,
+\]
+with equality on the symmetric subspace. Since
+\([S_x,S_z]=-2\mathrm i S_y\), expansion of \(J^2\) gives
+\[
+ J^2=S_x^2+S_y^2+S_z^2+I-(S_y+H_Y)^2\le(b+1)^2I .
+\]
+For odd \(b\) a symmetric \(Y\)-weight vector with \(S_y=1\)
+and \(H_Y=-1\) attains the squared eigenvalue. The operator
+\(H_Y\) anticommutes with \(J\), so the eigenvalue \(b+1\)
+is attained too.
+
+All declaration bits of both colors and all their network
+registers can be resolved in their own bases as they occupy
+disjoint sites. In a fixed sector the signed sum contributed by
+the declarations has the form
+\[
+        H_X\sum_i s_i\sigma_x(i)+H_Z\sum_i t_i\sigma_z(i).
+\]
+Independent Pauli conjugations on the encoded qubits fix both
+signs \(s_i,t_i\) simultaneously at each \(i\). Thus this
+operator has the same top eigenvalue \(b+1\) in every sector.
+The declarations alone cost at least
+\((2b-b-1)/2=(b-1)/2\). The direct rows separately cost at
+least \(\lambda(b-1)/2\) by the same \(J\), on the entire space.
+All network penalties are positive.
+
+Conversely put every declaration, arc and sink at zero in its
+own basis. Both networks then pass, with all unused nodes and
+sinks present. Use a single top eigenvector of \(J\) with
+arbitrary multiplicity state. This attains both lower bounds
+simultaneously. Division by the actual mass proves the formula.
+\end{proof}
+
+Even at \(\lambda=0\) this particular implementation incurs a
+positive cost bounded away from zero for odd \(b\ge3\).
+The computation identifies exactly where separate records of
+the two disagreement words are expensive. It does not rule out
+other local realizations of an approximate count, or provide an
+initialized gap from the majority comparison.
+

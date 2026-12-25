@@ -1,0 +1,329 @@
+\section{Coherent addressed queries: exact limits and sharp approximate counterexamples}
+\label{sec:queries}
+
+The earlier archive left coherent addressing outside one local-readability
+argument. The exact error-detection algebra closes that exception.
+Approximate local indistinguishability behaves differently: an efficient
+family can be almost private on every growing small region and still
+reveal a classical logical bit perfectly through one coherent addressed
+query. The interference mechanism is established Forrelation
+\cite{aaronsonambainis,girishservedio}; the contribution here is its precise
+subspace-code formulation and its application to this research interface.
+
+\subsection{The exact query theorem}
+
+Let $V:\mathcal H_L\to(\mathbb C^2)^{\otimes n}$ be an encoding with
+distance $d$ in the scalar-compression sense:
+\[
+ V^*EV=c_EI_L
+ \quad\text{for every Pauli }E\text{ of weight }<d.
+\]
+This is the usual error-detection algebra~\cite{knilllaflamme}.
+A query has data Pauli degree at most $k$ if it belongs to
+\[
+ \mathcal B(\mathcal W)\otimes
+ \operatorname{span}\{E:\operatorname{wt}(E)\le k\}.
+\]
+In particular, a coherent address may choose among arbitrary supports
+of size at most $k$ in different branches. Workspace operations between
+queries may mix addresses freely. The initial workspace must be
+independent of the logical input.
+
+\begin{theorem}[Exact coherent-query privacy]
+\label{thm:exact-query}
+After $T$ such queries, if $2kT<d$, the complete workspace-output channel
+is a replacement channel. For every logical-reference state,
+\[
+ (\mathcal N\otimes\id_R)(\rho_{LR})
+ =\sigma_{\mathcal W}\otimes\rho_R.
+\]
+The conclusion allows destructive data operations and positive-probability
+workspace postselection.
+\end{theorem}
+
+\begin{proof}
+Purify the fixed workspace and all workspace operations. The total
+isometry, including its initial workspace vector, has an expansion
+\[
+ U=\sum_\alpha\ket{w_\alpha}\otimes E_\alpha,\qquad
+ \operatorname{wt}(E_\alpha)\le kT.
+\]
+Products add Pauli degree, while workspace-only operations add zero.
+After tracing the data, the output-reference state is
+\[
+ \sum_{\alpha,\beta}
+ \ket{w_\alpha}\bra{w_\beta}\otimes
+ \Tr_L[(V^*E_\beta^*E_\alpha V\otimes I_R)\rho_{LR}].
+\]
+Every paired word has weight at most $2kT<d$ and therefore compresses
+to a scalar. The output factors as a fixed density times $\rho_R$.
+Every workspace event consequently has input-independent probability;
+conditioning on a nonzero event preserves the independence.
+\end{proof}
+
+The factor two is necessary. For a stabilizer logical Pauli $L$ of
+weight $d$, split its support into $L=A^*B$ with
+$\operatorname{wt}(A),\operatorname{wt}(B)\le kT$ and
+$T=\lceil d/(2k)\rceil$. Interfering the two branches that apply the
+$k$-site chunks of $A$ and $B$ measures $L$ in $T$ coherent queries.
+It can disturb the data; undoing the physical Pauli action costs
+additional queries. This is consistent with the standard polynomial
+and parity-query methods~\cite{beals,farhi}, rather than a new general
+quantum query lower-bound technique.
+
+If a fixed initial coherent error process has Pauli degree at most $s$
+and an initially independent environment, the same proof applies when
+$2s+2kT<d$. A syndrome register already correlated with the logical
+label is outside that independence premise.
+
+\subsection{Why an approximate version must charge coherent coefficients}
+
+Fix a logical reference density $\rho_*$ and suppose the actual paired
+words satisfy
+\[
+ \left\|V^*E_\beta^*E_\alpha V-
+ \Tr(V^*E_\beta^*E_\alpha V\rho_*)I\right\|\le\eta.
+\]
+For the displayed expansion let $\Lambda=\sum_\alpha\|w_\alpha\|$.
+Subtracting the actual replacement output $\mathcal N(\rho_*)$ term
+by term gives
+\begin{equation}
+ \|\mathcal N-\Tr(\,\cdot\,)\mathcal N(\rho_*)\|_\diamond
+ \le\min\{2,\eta\Lambda^2\}.
+ \label{eq:charged-approx-query}
+\end{equation}
+The norm is the conventional diamond norm without a factor one-half.
+Choosing the actual reference output ensures a positive normalized
+replacement state. If the premise instead uses arbitrary prescribed
+scalars, recentering them in $\rho_*$ can double the local error.
+
+For a uniform one-query address over $M$ unitaries and logical dimension
+$d_L$, a block Frobenius estimate improves the bound to
+$\min\{2,\eta\sqrt{Md_L}\}$ under the corresponding paired-compression
+premise. Each output block has size at most $\eta/M$ in Hilbert--Schmidt
+norm, and a reference of dimension $d_L$ suffices. The examples below show
+that growing address dependence cannot generally be removed.
+
+\subsection{An exact finite distribution from bent functions}
+
+Let $t=2r\ge2$, $m=2^t$, and index by $\mathbb F_2^t$. Write
+\[
+ H_{xy}=(-1)^{x\cdot y},\qquad U=H/\sqrt m,\qquad
+ q(x)=\sum_{a=1}^r x_{2a-1}x_{2a}\pmod2.
+\]
+For $f_0(x)=(-1)^{q(x)}$, factorization into two-bit sums proves
+$Uf_0=f_0$. Choose uniform $b\in\mathbb F_2^t$ and an independent fair
+sign $c$. Define
+\[
+ f_{b,c}(x)=c(-1)^{q(x)+b\cdot x},\qquad
+ g_{b,c}(y)=c(-1)^{q(y+b)}.
+\]
+The Fourier shift identity gives $g=Uf$ exactly, and all entries are
+signs. Uniform $b$ and $c$ give
+\begin{equation}
+ \mathbb E f=0,\quad
+ \mathbb E ff^T=I,\quad
+ \mathbb E gg^T=I,\quad
+ \mathbb E fg^T=U.
+ \label{eq:bent-moments}
+\end{equation}
+There are only $2m$ equally likely seed pairs $(b,c)$.
+For logical bit $\ell$, let the $2m$ data signs be
+$X(\ell,b,c)=((-1)^\ell f,g)$.
+
+Use the standard five-qubit distance-three code $E_5$~\cite{fivequbit}
+to protect each of the $t+2$ retained label bits $\ell,b,c$. Define
+\begin{equation}
+ W\ket\ell=\frac1{\sqrt{2m}}\sum_{b,c}
+ \ket{X(\ell,b,c)}_X\otimes
+ E_5^{\otimes(t+2)}\ket{\ell,b,c}.
+ \label{eq:bent-encoding}
+\end{equation}
+This is a single isometry, also on arbitrary logical superpositions,
+with
+\[
+ N=2m+5(\log_2m+2)
+\]
+physical qubits. The retained orthogonal labels do not represent cloning
+of an arbitrary unknown state; they are part of the linear encoding.
+
+An exact uniform polynomial-size encoder prepares the fair seed bits,
+reversibly computes the degree-two Boolean sign formulas, converts the
+data bits to the $X$ basis, and encodes the labels with fixed Clifford
+circuits. CNOT and Toffoli suffice for the Boolean computation.
+Temporary scratch is uncomputed. The size is polynomial in final $N$;
+no constant-depth or LDPC-parent claim is made.
+
+\subsection{Complete local channels and perfect one-query leakage}
+
+Every nonidentity Pauli on at most two protected label qubits compresses
+to zero. Data Paulis containing $Y$ or $Z$ have zero diagonal expectation
+in the $X$-basis product states, and distinct labels remove cross terms.
+Thus every one-qubit marginal channel is exactly maximally mixed.
+Every two-qubit marginal is also maximally mixed except a cross-half
+data pair $(x,m+y)$, whose complete channel is
+\begin{equation}
+ \Phi_{xy}(\rho)=\frac{I_4}{4}
+ +\frac{H_{xy}}{4\sqrt m}\Tr(Z\rho)\,X\otimes X.
+ \label{eq:bent-two-channel}
+\end{equation}
+Its nearest-replacement diamond defect is exactly $\eta=1/\sqrt m$.
+The midpoint replacement attains this value, and the trace-norm
+distance $2\eta$ between the two logical basis outputs proves the lower
+bound. The measure-$Z$/prepare-output form validates the norm statement
+with arbitrary references.
+
+Prepare a uniform address over the $2m$ data qubits and apply one
+addressed Pauli query
+\[
+ O=\sum_a\proj a_{\rm address}\otimes X_a.
+\]
+Each branch touches one physical data qubit. Tracing the code gives
+\begin{equation}
+ \sigma_\ell=\frac{I+(-1)^\ell A}{2m},\qquad
+ A=\begin{pmatrix}0&U\\U&0\end{pmatrix},\qquad A^2=I.
+ \label{eq:bent-query-output}
+\end{equation}
+The two output supports are orthogonal, so
+\[
+ \tfrac12\|\sigma_0-\sigma_1\|_1=1.
+\]
+The classical logical $Z$ bit is read perfectly. The channel discards
+logical coherence; it does not recover the full unknown logical qubit.
+The measurement is efficient: $U=H_2^{\otimes t}$ for the normalized
+one-qubit Hadamard $H_2$, and block-controlled Hadamards reduce measuring
+$A$ to measuring the half-selector in the $X$ basis.
+
+The exact code distance is two: every weight-one compression is scalar,
+but a cross-half $X_xX_{m+y}$ compresses to
+$H_{xy}Z/\sqrt m$. Thus there is no conflict with
+Theorem~\ref{thm:exact-query}, whose strict condition fails at $k=T=1$,
+$d=2$. The failure concerns a \emph{dimension-independent approximate}
+extension of the theorem.
+
+\subsection{Growing-region privacy and its exact even-size tradeoff}
+
+The example can hide the logical bit approximately from larger regions.
+For an integer $k\ge1$, encode each label bit using $s$ concatenations
+of $E_5$, where
+\[
+ s=\lceil\log_3(k+1)\rceil,\qquad 3^s>k.
+\]
+The physical size is now
+\begin{equation}
+ N=2m+(\log_2m+2)5^s
+ =2m+O(\log m\,k^{\log_3 5}).
+ \label{eq:growing-code-size}
+\end{equation}
+The data distribution and coherent query are unchanged.
+
+For a physical region $R$, let
+$\delta(R)=\inf_\tau\|\Phi_R-\Tr(\,\cdot\,)\tau\|_\diamond$.
+Scalar compression of every subdistance label operator means its
+complete marginal channel is a fixed replacement channel, even when
+the labels are entangled with the data and a reference. Hence the
+region's output factors as a fixed label density times the data
+marginal. This fixed label density need not be maximally mixed:
+concatenated codes have low-weight stabilizers.
+
+\begin{theorem}[Growing-region privacy with exact one-query leakage]
+\label{thm:growing-region}
+Every physical region of at most $k$ qubits satisfies
+\begin{equation}
+ \delta(R)\le
+ \min\left\{1,\frac{2^{k/2-1}}{\sqrt m}\right\}.
+ \label{eq:growing-privacy}
+\end{equation}
+For every even $2\le k\le\log_2m+2$, the maximum over such regions
+equals $2^{k/2-1}/\sqrt m$. A single coherent addressed query still
+reads logical $Z$ perfectly.
+\end{theorem}
+
+\begin{proof}
+Let the data part of $R$ have $r$ sites, with sites in both halves.
+All basis-output marginals are diagonal in the $X$ basis.
+A moment depends on $\ell$ only if it contains an odd number of left
+factors; averaging the fair global sign forces an even total number.
+Thus both left and right subsets must have odd cardinality.
+There are exactly $2^{r-2}$ such monomials. An odd number of shifted
+quadratic forms leaves $q(b)$ plus a linear form, so each sensitive
+moment has magnitude $1/\sqrt m$ by bent Fourier flatness.
+
+Write the two data densities as $\rho_0,\rho_1$ and
+$D=(\rho_0-\rho_1)/2$. Their full channel has the form
+$\Tr(X)\sigma+\Tr(ZX)D$, and its exact nearest-replacement defect is
+$\|D\|_1$. Orthogonality of Pauli monomials gives
+\[
+ \Tr(D^2)=2^{-r}\frac{2^{r-2}}m=\frac1{4m}.
+\]
+Therefore $\|D\|_1\le\sqrt{2^r\Tr(D^2)}
+=2^{r/2-1}/\sqrt m$. It is also at most one.
+If only one data half is present, every moment is logical-independent
+and the defect is zero. Tensoring the fixed label density adds no norm
+or dimension factor.
+
+For equality at even $k$, use left data positions
+$0,e_1,\ldots,e_{k-2}$ and right position0.
+Ratios of left signs reveal $b_1,\ldots,b_{k-2}$; the left0/right0
+product is $(-1)^{\ell+q(b)}$. Since $k-2$ consists of whole symplectic
+pairs, the unobserved quadratic sign has conditional bias
+$2^{-(t-k+2)/2}$, with the same magnitude for every revealed prefix.
+This is precisely the trace-distance and replacement-defect value
+$2^{k/2-1}/\sqrt m$.
+\end{proof}
+
+For fixed $\epsilon\in(0,1)$ and
+$k=\lfloor(1-\epsilon)\log_2m\rfloor$, every such region has defect at
+most $\frac12m^{-\epsilon/2}$, tending to zero. At the endpoint
+$k=\log_2m+2$, a small classical region already reads the logical bit
+perfectly; no privacy claim is made there.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.93\linewidth]{figures/coherent_regional_privacy.pdf}
+\caption{Exact privacy tradeoff for one fixed bent key code with
+$m=2^{16}$ and three levels of label-code concatenation, giving label
+distance27 and total length133322. For the even region sizes shown,
+the largest regional defect is exactly the blue curve. One coherent
+addressed query has nearest-replacement defect one throughout. The
+endpoint18-site region already reveals the classical logical bit;
+this is a boundary of the regional privacy claim.}
+\label{fig:query-privacy}
+\end{figure}
+
+\subsection{The earlier finite majority construction}
+
+An independent exact construction, preceding the bent specialization
+during this session, uses a Hadamard matrix and independent fair signs
+$S_i,T_j$:
+\[
+ Y_j=\operatorname{sign}\!\left(\sum_iH_{ij}S_i\right),
+\]
+with $T_j$ used to break a zero tie. Its cross correlation is exactly
+$\eta_mH_{ij}$, where
+$\eta_m=\binom{m}{m/2}/2^m$. Different right coordinates have zero
+correlation: for two Hadamard columns their sums are $U+V$ and $U-V$
+with independent identically distributed $U,V$, and swapping them
+reverses the product of their mean-zero signs.
+Protecting $\ell,S,T$ with five-qubit blocks gives $12m+5$ physical
+qubits, an efficient exact encoder, two-local defect $\eta_m$, and
+one-query leakage $\sqrt m\,\eta_m\ge1/\sqrt2$.
+
+The bent construction is stronger and smaller; the majority construction
+is retained as an independent finite-distribution check. The first
+Gaussian-sign existence example is likewise superseded for efficient
+encoding, without becoming false.
+
+\input{sections/06b_quantum_recovery}
+\input{sections/06c_parent_degeneracy}
+
+\scope{These are explicit obstructions to an approximate inference.
+They assert neither qLTC soundness nor a bounded-weight parent, a growing
+exact code distance, a hard logical Hamiltonian, or a QPCP reduction.
+A coherent address oracle has growing ordinary circuit cost. One oracle
+query is not a constant-local Hamiltonian interaction.}
+
+\audit{agents/decoder_completion.md; agents/query_adversary.md;
+agents/root_bent_query_counterexample.md; agents/efficient_query_adversarial_review.md;
+agents/growing_region_bent_privacy.md; agents/root_growing_privacy_review.md.}
+

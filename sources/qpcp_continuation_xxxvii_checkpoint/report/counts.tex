@@ -1,0 +1,625 @@
+\partpage{Rational sparsification}{One sparse law for all sums of observations}
+
+For $R$ copies with $m$ labels each, a product law can have $m^R$ tuples.
+To bound the tails of a count of rejections, we need just its first two moments.
+This takes $O(mR)$ tuples at fixed accuracy, keeping the marginal
+price of every label exact even when the prices are highly unequal.
+
+\claim{C728}{Rational matrix sparsification with exact linear costs}
+
+Let $p$ be a strictly positive rational probability vector on $M$ symbols.
+Let $A_i$ be rational symmetric positive semidefinite matrices, $A=\sum_i p_i A_i$,
+$n=\operatorname{rank}A$, and let $C$ be a rational matrix with $r$ rows and $M$ columns.
+For rational $0<\varepsilon\le 1/2$, a deterministic algorithm finds a rational probability
+vector $q$ with $|\supp q|\le\min(M,N_*)$, where
+$N_*=\lceil 10^7(r+1+n/\varepsilon^2)\rceil$, satisfying
+\[
+ Cq=Cp,\qquad
+ (1-\varepsilon)A\preceq\sum_iq_iA_i\preceq(1+\varepsilon)A .
+\]
+Its bit time is polynomial in the explicit input length and $1/\varepsilon$.
+The barrier method of Batson, Spielman and Srivastava (BSS) and the deterministic
+discrepancy walks of Lau, Wang and Zhou motivate the argument. We give the
+exact arithmetic details using the corrected estimates of C728, version 2.
+
+\subhead{Two barriers and a direction that deletes a symbol}
+
+Append a row of ones to $C$. Every $A_i$ kills $\ker A$, since $p_i>0$ and each
+summand is positive semidefinite. Restrict by congruence to a rational basis of the range.
+If $n=0$, a vertex with the prescribed costs has support at most $r+1$.
+Otherwise, in the restricted coordinates write $B_i=A^{-1/2}A_iA^{-1/2}$.
+Then $\sum_i p_i B_i=I$ and $\norm{B_i}\le 1/p_i$. The square roots here are
+only for the analysis.
+
+Start at $w=p$, $u=\varepsilon/2$. With $X=\sum_i w_iB_i-I$, maintain
+\[
+ \norm{X}<u,\qquad
+ \Phi_u(X)=\sum_{\pm}\Tr (uI\mp X)^{-1}\le 4n/\varepsilon .
+\]
+Write $m=|\supp w|$. While $m>N_*$, set
+$\delta=65536n/(\varepsilon m^2)$ and make two advances of size $\delta$ in $u$.
+A successful step removes at least one symbol. Thus the total advance, even if
+every intervening support size occurs, is at most
+$131072n/(\varepsilon N_*)<\varepsilon/2$.
+This bounds every radius used in the induction by $\varepsilon$.
+
+At $v=u+\delta$ put $S_\pm=(vI\mp X)^{-1}$ and
+$\Psi=\sum_\pm\Tr(S_\pm^2)$. The first advance saves at least
+$\delta\Psi$ in potential, by applying the scalar inverse identity at each eigenvalue of $X$.
+On the current support put $M_i=w_iB_i$. Freeze the coordinates where
+$\Tr((S_++S_-)M_i)>64n/(\varepsilon m)$.
+Since $\sum_iM_i=I+X\preceq 2I$, the sum of these scores over all symbols is at most
+$8n/\varepsilon$. At most $m/8$ coordinates are frozen during this directional step.
+
+Use directions $x\in\mathbb R^m$ zero on the frozen coordinates. Impose
+\[
+ C\diag(w)x=0,\qquad
+ \Tr((S_+^2-S_-^2)D)=0,\qquad D=\sum_i x_iM_i ,
+\]
+restricting the cost matrix to the current support. The second equation cancels
+the derivative of the total potential. These conditions leave a subspace of dimension
+at least $3m/4$. On the unfrozen coordinates consider the two positive semidefinite quadratic forms
+\[
+ Q_1(x)=\sum_\pm\Tr(S_\pm D S_\pm D),\qquad
+ Q_2(x)=\sum_\pm\Tr(S_\pm D S_\pm D S_\pm).
+\]
+For either $S=S_\pm$, the summands are squared Hilbert--Schmidt norms of
+$S^{1/2}DS^{1/2}$ and $SDS^{1/2}$, respectively. Their diagonal sums over
+unfrozen coordinates have the bounds
+\[
+ B_1'=\frac{512 n^2}{\varepsilon^2m},\qquad
+ B_2'=\frac{128 n\Psi}{\varepsilon m}.
+\]
+Indeed $M_i S M_i\preceq\Tr(S M_i)M_i$ by the trace bound on the top eigenvalue
+of $M_i^{1/2}SM_i^{1/2}$. After applying the cutoff to this factor, the first
+sum uses the aggregate score bound, and the second uses
+$\sum_i\Tr(S M_i S)\le 2\Tr(S^2)$.
+
+Let $y_j$ be the columns of the orthogonal projection onto the feasible direction
+space. At least $m/2$ of its diagonal entries are at least $1/2$ by the trace.
+For each form, its sum over the projection columns is at most the corresponding
+diagonal sum, by positivity and idempotence. Hence among these large-diagonal
+columns one has $Q_1(y_j)/B_1'+Q_2(y_j)/B_2'\le 4/m$.
+Rescale by the largest absolute entry and orient its sign to achieve $-1$.
+The rescaling costs at most a factor four on the forms. The resulting $x$ satisfies
+\[
+ \norm{x}_\infty=1,\qquad
+ Q_1(x)\le\frac{8192n^2}{\varepsilon^2m^2}<\frac14,\qquad
+ Q_2(x)\le\frac{2048n\Psi}{\varepsilon m^2}.
+\]
+The factor $1/m$ from averaging the columns is essential for summability.
+
+Now $w_i'=w_i(1+x_i)$ is nonnegative, satisfies the original equalities, and loses
+a coordinate. At radius $v$, each $Y=S_\pm^{1/2}D S_\pm^{1/2}$ has norm below $1/2$.
+The scalar inequality $(I\mp Y)^{-1}\preceq I\pm Y+2Y^2$ holds by spectral calculus.
+Applying it by congruence gives strictly positive slacks and an increase in potential
+at most $2Q_2(x)\le\delta\Psi/16$, since the two linear terms cancel.
+
+\subhead{Rounding on the surviving face}
+
+Repeated exact updates could accumulate long denominators. Decompose $w'$ into
+a convex combination of at most $m$ vertices of the original probability polytope
+with costs $Cp$, using only surviving coordinates. On the current positive support
+of the residual vector, normalize by its remaining mass. Starting from that feasible
+point, move along column dependencies of the augmented cost matrix to a nonnegative
+boundary until the surviving columns are independent. The result is a vertex.
+Subtract the largest multiple of this vertex from the residual that keeps all
+entries nonnegative. At least one more residual coordinate vanishes. The mass row
+ensures the subtracted coefficients sum to one at termination.
+
+Let $p_{\min}=\min_i p_i$ and $J=\lceil4m/(\delta p_{\min})\rceil$.
+Round all mixture coefficients except one down to multiples of $1/J$ and put the
+remaining mass on the last vertex. Every cost stays exact. The change in the
+normalized matrix has norm at most $2m/(Jp_{\min})\le\delta$.
+At the second advance to $v+\delta$, each new slack therefore dominates its
+pre-rounding value. Inversion reverses this order, so the potential bound persists.
+At termination undo the congruences and restore the common kernel.
+
+For rational arithmetic, in restricted unnormalized coordinates
+put $Z=\sum_iw_i A_i$, $Z_D=\sum_i w_i x_i A_i$ and
+$T_\pm=(vA\mp(Z-A))^{-1}$. Then $S_\pm=A^{1/2}T_\pm A^{1/2}$.
+Cyclicity removes the square roots. For example the second form has summands
+$\Tr(T_\pm Z_D T_\pm Z_D T_\pm A)$, and $\Psi$ uses $\Tr(T_\pm A T_\pm A)$.
+The subspace projection is rational by elimination on an independent row basis.
+
+Vertices have polynomial bit length by minors of the original constraints and
+right hand side. In each dependency elimination the chosen boundary step is
+multiplication by $I-z e_j^{\mathsf T}/z_j$ for a kernel vector $z$ given by small
+minors and a coordinate $j$ that vanishes. Vertex subtraction has the same form
+with a vertex in place of $z$. Polynomially many such matrices, each with a common
+denominator of polynomial bit length, have a product of polynomial bit length.
+Normalization of a residual can be omitted during dependency elimination and done
+once at the end. The mesh also has polynomial bit length even for tiny $p_{\min}$.
+After rounding, the new vector's bit length is bounded afresh from the vertices and
+mesh. The radius is a sum of at most $2M$ specified rational increments.
+Choose among ties by index. Determinant bounds for each inversion now give the stated bit time.
+
+\claim{C729}{Exact marginals and simultaneous control of second moments}
+
+For $R\ge2$, take strictly positive rational laws $\mu_j$ on $m_j$ symbols
+and rational $0<\varepsilon\le1/2$.
+Let $d=1+\sum_{j=1}^R(m_j-1)$. In time polynomial in the explicit input and
+$1/\varepsilon$, one rational law on $O(d/\varepsilon^2)$ tuples preserves all
+individual marginals and has the following simultaneous property. For any functions
+$f_j$ taking values in a common Hilbert space with $\EE_{\mu_j} f_j=0$, put
+$V_f=\sum_j\EE_{\mu_j}\norm{f_j}^2$. Then
+\[
+ (1-\varepsilon)V_f\ \le\
+ \EE\norm{\sum_j f_j(i_j)}^2\ \le\ (1+\varepsilon)V_f .
+\]
+
+Use a column $x$ containing a constant one and all but the last label indicator at
+each position. First construct a polynomial list having exactly the independent
+moment $\EE xx^{\mathsf T}$. Extend an empty prefix one position at a time by
+the next independent marginal. After each extension eliminate dependencies on the
+upper triangular entries of $xx^{\mathsf T}$ down to independent columns. This
+keeps the mass and first moments and leaves at most $d(d+1)/2$ tuples. Independence
+of the newly appended coordinate then gives the correct cross moments in the next
+step. Each expansion is only by the current $m_j$. The stage ends at a basic
+solution for zero-one columns with the explicitly known independent moments as
+right hand side. The same minor bounds as in C728 control the intermediate steps
+and give a fresh bit bound at every stage.
+
+Apply C728 to $xx^{\mathsf T}$ on that list with the nonconstant indicators as
+exact costs. Every omitted probability follows by subtraction from one.
+The desired sum of scalar functions is a linear functional of $x$ and its independent
+second moment is $V_f$ by centering. The matrix comparison proves both inequalities,
+simultaneously over all choices. For Hilbert space values use an orthonormal basis of
+the finite span and add the real and imaginary estimates.
+
+\subhead{Two lower bounds on the number of tuples}
+
+With uniform marginals on $m\ge2$ labels any law with this property has support size
+\[
+ N_{\rm tup}\ \ge\
+ \max\left\{1+R(m-1),\
+ \frac{m^2}{1+\varepsilon^2(m-1)/(R-1)}\right\}.
+\]
+Use the vectors $\sqrt m(e_i-\mathbf 1/m)$ on the zero-sum plane at each position.
+In the direct sum of the planes the covariance has eigenvalues in
+$[1-\varepsilon,1+\varepsilon]$. Its rank is at most $N_{\rm tup}-1$ since
+the mean is zero. Its squared Frobenius distance from identity is at most
+$\varepsilon^2 R(m-1)$. Each ordered pair of distinct positions contributes a block
+$m(\pi-\mathbf 1\mathbf 1^{\mathsf T}/m^2)$ for their joint table $\pi$.
+Its squared norm is $m^2\sum_{ab}\pi_{ab}^2-1\ge m^2/N_{\rm tup}-1$.
+Sum over the $R(R-1)$ pairs. Both bounds concern simultaneous second moments.
+They leave open the support needed for a particular event alone.
+
+\subhead{An operator tail estimate for a count}
+
+For label $i$ at position $j$, let $H_{j,i}$ be a positive contraction on that
+position's register. Write $\bar H_j=\EE_{\mu_j}H_{j,i}$, $M=\sum_j\bar H_j$,
+and $S=\sum_jH_{j,i_j}$ on a sampled tuple. Measure the indicated binary effects
+on the disjoint registers. Let $F_x$ be the law-averaged effect for exactly $x$
+successes. Then
+\[
+ \sum_x x F_x=M,\qquad
+ \sum_x x^2 F_x\preceq M^2+(1+\varepsilon)M .
+\]
+Indeed, conditional on the tuple, the second moment operator is
+$S^2+\sum_j(H_{j,i_j}-H_{j,i_j}^2)$. Apply the vector bound to
+$(H_{j,i}-\bar H_j)\psi$ for an arbitrary unit vector $\psi$.
+It bounds $\EE(S-M)^2$ above by
+$(1+\varepsilon)\sum_j(\EE_{\mu_j}H_{j,i}^2-\bar H_j^2)$.
+Add the intrinsic measurement term by the exact marginals and use
+$H_{j,i}^2\preceq H_{j,i}$. The argument uses commutation only between distinct positions.
+
+When $M\succeq bI$ and $0\le s<b$, define the isometry
+$V\psi=\sum_x\ket{x}\otimes\sqrt{F_x}\psi$, the diagonal count $X$ on this larger
+space, and $\Pi=\mathbf 1_{\{X\le s\}}$. The difference $E=XV-VM$ satisfies
+$E^*E\preceq(1+\varepsilon)M$. Consequently
+\[
+ \Pi V=X\Pi V M^{-1}-\Pi E M^{-1},\qquad
+ \norm{\Pi V}\le\frac{s}{b}\norm{\Pi V}+\sqrt{\frac{1+\varepsilon}{b}} .
+\]
+Rearranging and squaring gives the whole-space bound
+\[
+ \sum_{x\le s}F_x=V^*\Pi V\preceq
+ \frac{(1+\varepsilon)b}{(b-s)^2}I .
+\]
+Only the proof uses this isometry and inverse.
+
+\subhead{Finite rational checks}
+
+In \texttt{experiments/cost\_demo.py} three lists have weights proportional to
+$(1,2,4)$, $(5,3,2,1)$ and $(1,3,2,1,5)$. Exact moment elimination
+reduces 60 tuples to 36. Three further deletions and vertex roundings leave 33
+with exact marginals and both matrix bounds at $\varepsilon=1/3$.
+These early deletions below the size trigger were certified individually by
+rational positivity tests.
+In \texttt{experiments/C729\_graph\_check.py}, a five-position example has
+a nonzero commutator entry $5/36864$ between $M$ and the low-count effect.
+A proposed comparison $M F_0 M\succeq(M-I)F_0(M-I)$ fails with a principal
+minor $-1/21743271936$. This illustrates the need to control the entire event.
+
+\partpage{Wide thresholds}{From positive packet tables to wide thresholds}
+
+\claim{C730}{A local change of printing and two count measurements}
+
+In the small-$t$ branch of C726, write $y$ for a tuple of $K$ packets, $P_j,Q_j$
+for its conditional effects including the correction to $Q_j$, and
+$\mathcal T(P)$ for the sum of the $K$ omitted-position ties.
+Use $a=1/8$, $c=1/16$, $K=32769$. For this tuple form a single table
+\[
+ U_y=aI+c\left[F(P)+F(Q)-I+
+             g\left(24I-\tfrac14\mathcal T(P)\right)\right].
+\]
+Its expectation at the packet probabilities is exactly $\corr$ of C726.
+Indeed the conditional event polynomials average over the within-packet labels
+by separate affinity, and the identity budget spent on the correction cancels
+its constant offset. All table entries are rational.
+
+We need a lower bound for \emph{each} $U_y$.
+Telescope from $F(I-P)=I-F(P)$ to $F(Q)$ one coordinate at a time.
+The distinguished factor $P_j+Q_j-I=D_j+R_j$ has $D_j\succeq0$ and
+$\norm{R_j}\le M_1g$ for a fixed $M_1$. The other coordinates give a positive
+tie contraction, on disjoint registers. Thus
+\[
+ [a-c(KM_1+K/4)g]I\preceq U_y\preceq[a+c(1+24g)]I\preceq I .
+\]
+Here and below $L$ is a fixed integer with $L\ge\max\{1,c(KM_1+K/4)\}$.
+Take $g$ small enough that $Lg\le a$. At the same probabilities print
+\[
+ E_y=U_y-(a-Lg)I .
+\]
+Each table is a positive contraction by the preceding bound. The scalar is
+included in every entry on the diagonal, and the total price is one. This changes
+the operator. By C726 the new thresholds are at most $Lg$ on $\yes$ and at least
+$(L+703/512)g$ on $\no$. We shall use only $(L+1)g$ for the latter.
+The table support is the union of the original packet supports, of bounded size
+at fixed compiler parameters. These effects can involve both axes.
+
+\subhead{A calibrated excess up to a fixed floor}
+
+More generally start with any mass-one list of $m$ positive contractions of
+arity at most $k$, operator $H$, and thresholds $Lg$ and $\beta g$ with
+$\beta=L+1$. For the printing algorithm take rational tables, prices and public
+rational $0<g\le g_0=1/(4\beta^2)$. Omit zero-price labels. For integer $R\ge1$ put
+\[
+ r=\min\{R,\lfloor g_0/g\rfloor\},\qquad \varepsilon=1/(4\beta).
+\]
+On $r$ copies use C729 at accuracy $\varepsilon$, or the input law for $r=1$.
+Count a rejection as a success of the binary measurement.
+Let $Z$ be the probability effect of at least one rejection and
+$M=\sum_{j=1}^r H_j$. The product $\yes$ trial pays at most $Lrg$ by
+the union bound and exact marginals.
+
+On $\no$, $M\succeq\beta rgI$. For each count $x$ tensor its effect with
+the Gram matrix of the scalars $\mathbf 1_{\{x>0\}}$ and $x$. Sum and increase
+the second diagonal using C729. The resulting block inequality and its Schur
+complement give
+\[
+ \begin{pmatrix}Z&M\\ M&M^2+(1+\varepsilon)M\end{pmatrix}\succeq0,
+ \qquad Z\succeq M\bigl(M+(1+\varepsilon)I\bigr)^{-1}.
+\]
+The scalar function on the right is increasing on the nonnegative half-line.
+Since $\varepsilon+\beta rg\le1/(2\beta)$, the lower bound is at least
+$\beta rg/(1+\varepsilon+\beta rg)\ge(\beta-1/2)rg$ times identity.
+This remains valid however high the actual energy on $\no$.
+
+Distribute price $1/2$ among the tuples for $Z$ in their law, and give the
+identity and zero prices $a-Lrg/2$ and $1/2-a+Lrg/2$.
+All prices are nonnegative because $Lg_0/2\le1/8$. Their total is one.
+The resulting thresholds are
+\[
+ \yes\ \le a,\qquad
+ \no\ \ge a+\tfrac14 rg\ \ge a+\tfrac18\min\{Rg,g_0\}.
+\]
+The last estimate uses $\lfloor u\rfloor\ge u/2$ for $u\ge1$.
+
+\subhead{A separate high threshold}
+
+Use all $R$ positions, $\varepsilon=1/2$, and give the entire unit price to
+the event $X>s=(L+1/2)Rg$ at its tuple probabilities.
+For $R\ge512\beta/g$ the thresholds are
+\[
+ \yes\ \le 1/64,\qquad \no\ \ge 63/64 .
+\]
+For $\no$ apply C729 with $b=\beta Rg$. The low-count probability effect
+is at most $6\beta/(Rg)$ times identity. For $\yes$ use a tensor power of a
+ground state, so the sum of the mean effects has an eigenvalue $x\le LRg$
+on this vector. The count variance about $x$ is at most $3x/2$, giving
+upper tail at most $6L/(Rg)$. Both errors are at most $3/256$.
+The state is used for the bound alone. The generator compares an integer count
+with a rational cutoff.
+
+Both lists use $O_L(mR)$ occurrences, on at most $R$ copies plus two
+trivial qubits. Each count row addresses up to $kR$ sites and lists its labels,
+their addresses and a counting rule. This uses $O_L(mR^2)$ label references in total.
+Generation is polynomial in the input bit length and $R$ at fixed $L$. For fixed $R$ the rational tables can be
+expanded in polynomial time for the explicit input. For growing $R$ dense
+expansion may take exponential space in $kR$. No uniform incidence bound
+follows from the number of tuples.
+
+\claim{C731}{The physical width of the high threshold on one input}
+
+Consider the shifted C726 list for a sufficiently large initialized $\yes$ input
+and $R=\lceil512\beta/g\rceil$. Let $W$ denote the high-threshold effect.
+In each of the $R$ positions, designate the six calibration sites in the first
+of its $K$ constituent C668 graphs. A common product trial has cost at most
+$1/64$, with each designated square at its minimum and its private bond passing.
+Yet pinning a fixed number $q$ of these six-site sets to specified high-cost
+$X$ words forces cost at least $63/64$ on every state of the remaining registers.
+
+To verify this, let $H_c,J_c$ be the original square-edge and private-bond prices,
+$S$ the pre-calibration price, $S'=S+4H_c+J_c$, and $C_0$ the calibration numerator.
+Take a word giving three failures on the frustrated square and failing the private
+bond. It exists since the product of the four desired signs is negative and the
+bond is disjoint. For its projection $\Pi$,
+\[
+ C_0-H_c I\succeq(2H_c+J_c)\Pi\succeq\tfrac25 S'\Pi ,
+\]
+where the last step uses $H_c\ge S$. Hence the C725 defect in that coordinate
+dominates $\Pi/10$ after division by $4S'$.
+The exact residual mass gives $15I/32\preceq P_j\preceq7I/8$ and
+$43I/96\preceq Q_j^0\preceq29I/32$. For small $t$ each correction has norm
+at most $1/16$. Thus both corrected effects and their complements dominate $I/32$.
+One tie pattern on $K-1$ positions alone contributes at least $32^{1-K}I$.
+Retaining the designated positive term in the C730 telescope therefore gives,
+for every tuple,
+\[
+ E_y\succeq\delta_{\rm pin}\Pi,\qquad
+ \delta_{\rm pin}=c\,32^{1-K}/10 .
+\]
+
+Put $s_*=(L+1/2)(512\beta+1)$ and
+$q=\lceil\max(2s_*,512)/\delta_{\rm pin}\rceil$.
+This is a fixed integer, eventually at most $R$. Pin any $q$ designated sets.
+The compressed one-position effects still have the same label laws, and their
+mean sum is at least $q\delta_{\rm pin}I$. The count measurement compresses
+position by position because the pins are on separate copies.
+C729 bounds the low-count effect by
+\[
+ \frac{(3/2)q\delta_{\rm pin}}{(q\delta_{\rm pin}-s)^2}I
+ \preceq\frac{6}{q\delta_{\rm pin}}I\preceq\frac{3}{256}I .
+\]
+This allows coherent states on all remaining sites. For the low trial, take
+$R$ copies of the inherited C726 trial with the minimizing calibration.
+Product structure across positions gives exactly the same outcome law after
+replacing each effect by its scalar expectation, even without an eigenvector.
+Applying C729 to these scalars gives variance
+at most $(3/2)LRg$ and the preceding $\yes$ upper tail.
+
+Now consider any other positive mass-one list with weights $w_i$, including
+arbitrary helpers. Suppose one joint trial costs at most $\ell$ and every
+joint state on every pinned sector costs at least $h_*$. If row $i$ touches
+$d_i$ distinct designated sets, then
+\[
+ \sum_i w_i d_i\ \ge\ (h_*-\ell)R/q .
+\]
+Indeed trace out the chosen sets from the low state and insert the specified
+words. Every untouched joint marginal, including its helpers, stays unchanged.
+A hit can increase a unit effect's cost by at most one. A uniform $q$-subset
+hits row $i$ with probability at most $qd_i/R$. Averaging proves the bound.
+It also applies after a fixed channel when $d_i$ counts the actual supports
+of the pulled-back effects. For fixed positive separation this rules out bounded
+arity under the pinned-sector guarantee. A reduction preserving only a minimum
+could discard this behavior within a single $\yes$ instance.
+
+\partpage{Testing whole packets}{What a single low-cost state can hide}
+
+A second obstacle arises even for some proposals that seek only a bound on the
+new minimum. One can balance upper bounds for the costs of the packets on a
+single state of a rejecting input, without computing the state.
+
+\claim{C732}{One common trial for every shifted packet}
+
+At fixed compiler order and sufficiently small $t$, add one rational linear
+constraint in the construction of C725. All the previous packet bounds, C726,
+and the two conclusions C730--C731 still hold. On every initialized input,
+including $\no$, there is a state $\sigma$ on one group of $K$ copies for which
+\[
+                     \Tr(\sigma E_y)\le C_* g
+       \qquad\text{for every tuple of the resulting packets.}
+\]
+The fixed effective bound includes tuples outside the support of the final law.
+It applies to the combined, shifted effects $E_y$. Separate majority atoms can
+have very different costs.
+
+\subhead{Computable bounds on the individual source terms}
+
+Use the initialized traversal of C640 on any valid initialized witness. Retain
+the distributed initializations, tester histories and scratch, idle and terminal
+banks, contact controls and the fresh passing pin. Before table rationalization
+the only possible charges are the final output rejections. The unguarded
+motion, format and initialization costs vanish on this traversal. Extending
+by the conditional tester histories and the distributed initialization banks
+leaves those costs zero, hence each of their positive rows has zero expectation.
+
+Use $T_{\rm root}$ roots, terminal price $\tau=1/(L_{\rm clk}^2 h_{\rm clk})$
+in the source clock notation, final pre-clearing price $W_{\rm src}$,
+and C640 table tolerance $\delta_s$. For a normalized source price $w_e$ set
+\[
+ b_e=\frac{2\tau}{W_{\rm src}}\,
+       \mathbf 1_{\{e\ {\rm terminal\ contact}\}}+2\delta_s w_e .
+\]
+This bounds the \emph{priced} contribution of row $e$ on the common traversal.
+Indeed the contact of C631 for a terminal has price $2D_e\tau$ before
+normalization, with $D_e$ the product of the occurrence counts on its old
+support. The uniform wall state activates it with probability $1/D_e$,
+and on that event the old data are unchanged. Every carrier propagation
+and pin passes. The final table correction has norm at most $2\delta_s$.
+There is one terminal per root. Since the C640 scale is
+$b_o=\eta T_{\rm root}\tau/(2W_{\rm src})$ with fixed $\eta>0$ and
+$\gamma_o=b_o-a_o=\Theta(b_o)$,
+\[
+       \sum_e b_e\le 2T_{\rm root}\tau/W_{\rm src}+2\delta_s=O(\gamma_o).
+\]
+The bound uses no output probability of the initialized circuit.
+
+\subhead{Transporting the bounds through both rotations}
+
+Keep the source labels and the local tags of the C724 positive terms. In the
+processed physical frame the remaining block and switch penalties and each
+difference funded by local defects vanish on the block code with vacant switches.
+On that code the adjoint of the reset reproduces the logical expectation.
+In the processed logical frame the remaining unary penalties and the funded
+differences vanish on the good logical auxiliaries. The surviving terms are
+the individual data rows at scale $t^4$.
+
+Apply the full C627 upper preparation to the traversal. Undo the logical
+rotations, apply the parity circuit, embed in the doublets with all switches
+vacant, and undo the physical rotations. With unrestricted inverse conjugation
+each positive term on this single state therefore costs either zero or at most
+$t^4 b_e$ for its own source row $e$. We need an individual estimate of the
+change when the construction uses local inverses.
+
+For a positive term with tag scale $\rho$, the sum of norms of its commutators
+at each fixed depth is at most $C\rho$ after expanding in overlapping local
+generators. This follows by fixed incidence and bounded local generator norms.
+The restricted neighborhoods of C724 include every chain through degree
+$2p+3$ physically and degree $p$ in $y=t^2$ logically.
+For example, conjugating a coefficient of degree $l$ by a generator of
+degree $j$, at cutoff $n$ retain $\lfloor(n-l)/j\rfloor$ commutators.
+The integral remainder uses the next commutator and its power divided by the
+factorial. The conjugations in the integral and all subsequent exact rotations
+preserve its norm. This argument applies to the unrestricted rotations one
+local term at a time. The physical error per term is $O(\rho t^{2p+4})$.
+The logical error is $O(\rho y^{p+1})$ before the outside multiplier $y$,
+giving the same order. The adjoint resets are contractions, and the rational
+inflation in C724 can use another fixed multiple of this individual allowance.
+
+Thus a computable rational upper budget for a positive term is
+$C_1\rho t^{2p+4}$ plus $t^4b_e$ when it carries source row $e$, using rational
+upper scales of bounded sum and a sufficiently large fixed rational $C_1$.
+The sum of budgets is $O(t^{2p+4}+t^4\gamma_o)=O(g)$.
+Dropping a tiny positive can only reduce the cost. A positive piece of a switch
+in the Schur decomposition is bounded by its parent, and each parent is used
+only boundedly often. Give every assigned piece its parent's budget.
+With all references positive the C630 disagreement terms vanish identically.
+
+In C725 add to each elementary group a feature equal to the sum of the budgets
+assigned to it. Preserve the total exactly in each vertex of the multiplicity
+polytope. One more fixed feature changes only a constant in the count, with
+the same polynomial bit bounds. Choose the minimizing calibration and selectors
+in the kernel of $\Delta$. The expectation of each conditional positive defect
+is now at most $C_2g$ on the one-copy state. Signed errors already have the
+separate bound $M_1g$. Take $K$ independent copies of that state to obtain
+$\sigma$. In the C730 telescope each distinguished positive term is multiplied
+by a tie contraction on other registers. Its expectation is bounded by that
+of the positive term alone. The subtracted tie sum has favorable sign. Hence
+\[
+           \Tr(\sigma E_y)\le [L+24c+cK(C_2+M_1)]g .
+\]
+Every nonnegative repricing of these effects with positive total price has
+normalized minimum at most $C_*g$. This conclusion uses the extra balance
+condition and leaves the original averaged $\yes$ guarantee unchanged.
+
+\subhead{A paid recording construction and its failure}
+
+Consider the count event $X>s$ for $0\le s<R$, including the union at $s=0$.
+For each tuple $(i_1,\ldots,i_R)$ of probability $\pi$ in C729 give it private
+bits $h_j$ and $b_{j,l}$, $1\le l\le j\le R$. The intended $h_j$ records the
+rejection on register $j$, and $b_{j,l}$ says whether at least $l$ rejections
+occurred by step $j$. At price $\pi$ for each $j$, print the recording effect
+\[
+ E_{i_j}\otimes\ket{0}\bra{0}_{h_j}
+       +(I-E_{i_j})\otimes\ket{1}\bra{1}_{h_j}.
+\]
+At the same price for each pair $(j,l)$ reject a violation of
+\[
+ b_{j,l}=b_{j-1,l}\ \lor\ (h_j\land b_{j-1,l-1}),
+\]
+taking the zeroth column true and entries above the triangle false.
+Finally reject $b_{R,\lfloor s\rfloor+1}=1$ at price $\pi$.
+With truthful outcomes the recurrence computes the intended event.
+These rational effects have arity at most $\max(k+1,4)$ for packet arity $k$.
+The list uses $O(R^2)$ rows and helpers per tuple and polynomial bit time
+in the input and $R$. Its total price before normalization is exactly
+\[
+                     W_{\rm rec}=R+R(R+1)/2+1.
+\]
+
+Set every helper to zero and put $\sigma$ on each data register. Every arithmetic
+and output check passes. Each recording now costs just the expectation of its
+packet. Even the original averaged $O(g)$ trial of C726 after the shift suffices
+for these prices by exact marginality. Thus on $\no$ the normalized minimum is
+at most $O(Rg/W_{\rm rec})$, which is $O(g^2)$ for $R=\Theta(1/g)$.
+With the C732 balance the same trial under arbitrary nonnegative changes of
+these prices costs at most $C_*g$ times the fraction of total price spent on
+recordings. This precludes a constant separation even after reweighting or omitting
+arithmetic checks.
+
+\claim{C733}{How often must the verifier query the packets?}
+
+Write $h_i$ now for a family of effects. Suppose one state has expectation at most
+$\delta$ for each of them.
+Use any number of copies and private helpers. In the experiment replacing every
+$h_i$ by zero, suppose one common helper state gives total cost $z$. Use that
+state initially independent of the repeated data in the actual experiment.
+Write $w_j$ for the normalized row prices and $q_j$ for a worst-case query
+bound in row $j$. Each row has final cost in $[0,1]$.
+
+\subhead{Classical answers from fresh L\"uders measurements}
+
+A query chooses one label and one copy classically, possibly adaptively.
+It makes a fresh binary L\"uders measurement and returns only the classical
+outcome. No other operation on data is allowed. Private processing, stopping
+and repeated queries on the same copy are allowed. The actual cost on the
+given trial satisfies
+\[
+                   \operatorname{cost}\le z+4\delta\sum_jw_jq_j .
+\]
+
+Purify the data to $\psi$. Condition on a private transcript in the experiment
+with all-zero answers. This fixes the calls up to the first success.
+For its $q$ planned queries let $K_i=\sqrt{I-h_i}$ on the addressed copy,
+$v_0=\psi$ and $v_i=K_i v_{i-1}$, numbering the effects in query order.
+Write $p=1-\norm{v_q}^2$. Then
+\[
+\begin{aligned}
+ p/2&\le 1-\operatorname{Re}\langle\psi,v_q\rangle\\
+ &\le\left(\sum_i\langle\psi,(I-K_i)\psi\rangle\right)^{1/2}
+       \left(\sum_i\langle v_{i-1},(I-K_i)v_{i-1}\rangle\right)^{1/2}
+ \le\sqrt{q\delta p}.
+\end{aligned}
+\]
+The first step uses $2\norm{v_q}\le1+\norm{v_q}^2$.
+For the second, telescope and use Cauchy--Schwarz for positive forms.
+Finally $0\preceq I-K_i\preceq I-K_i^2=h_i$, and the sum against the
+successive vectors is bounded by their telescoping squared norm loss.
+Thus $p\le4q\delta$ even for noncommuting repeated queries.
+The actual probability of a no-success transcript equals its zero-experiment
+probability times $\norm{v_q}^2$, since the private state factors along that path.
+Charge at most one on the remaining probability and average over transcripts
+and row prices.
+
+\subhead{Coherent addresses and the canonical reflection}
+
+The only access to data is by controlled calls on one addressed copy at a time,
+with the query bit transformed by the block reflection
+\[
+ U_i=\begin{pmatrix}
+       \sqrt{I-h_i}&\sqrt{h_i}\\
+       \sqrt{h_i}&-\sqrt{I-h_i}
+     \end{pmatrix}.
+\]
+Private processing is unrestricted. Final cost acts only on private systems. For this model,
+including reverse calls, the actual cost satisfies
+\[
+      \operatorname{cost}\le
+      \left(\sqrt z+\sqrt{2\delta\sum_jw_jq_j^2}\right)^2 .
+\]
+Purify the private computation and defer intermediate measurements into records.
+The zero call $U_0$ applies a sign on the private query bit alone. In a telescope
+with zero calls before the changed call, the data still factor from the private
+register. On each controlled address,
+\[
+ (U_i-U_0)^*(U_i-U_0)
+     = I_{\rm bit}\otimes2(I-\sqrt{I-h_i})
+     \preceq I_{\rm bit}\otimes2h_i .
+\]
+Thus the vector displacement is at most $\sqrt{2\delta}$, including superposed
+addresses and skips by orthogonality of their controls. All subsequent isometries
+preserve the difference. A row's displacement is at most $q_j\sqrt{2\delta}$.
+Applying the square root of the final positive contraction controls the increase
+in the square root of its cost by the same quantity. Take the triangle inequality
+in the direct sum weighted by $w_j$. Each call is self-adjoint.
+
+For $\delta=C_*g$, a fixed increase above the zero-experiment cost therefore
+requires mean $\Omega(1/g)$ classical calls or root mean square
+$\Omega(1/\sqrt g)$ coherent calls. The comparison uses the same input and one
+common helper trial in the zero experiment. It gives no bound for arbitrary
+preprocessed data, different coherent implementations, or direct access to
+the constituent rows of a packet. A constant gap with fixed-arity positive
+tests remains unproved.

@@ -1,0 +1,510 @@
+\section{Bundling parallel resource checks and a routed-code obstruction}
+\label{sec:ix-bundled-checks}
+
+Combining all communication checks between two player qudits is a
+concrete way to make one check see an entire inner code block. The
+operation preserves the common parent kernel and strengthens weighted
+combinatorial soundness. It is nevertheless not, by itself, a general
+ordinary-energy repair: an outer code routed through other players
+can leave the checked pair with only a correctable share set. We
+establish both statements, and give a complete finite causal example.
+
+\subsection{Exact common-kernel and weighting identities}
+
+Work with the consistent buffered resource convention. Let
+$\mathcal B$ be all physical parallel edges between $u$ and $v$.
+For each $e\in\mathcal B$, let
+$R_e=R_uR_vR_{\mathrm{trans}(e)}$ be its bare resource projector.
+All these resource factors commute. Let $Q$ be the global product of
+positive invertible Bell-group filters, so
+$\ker h_e=Q\operatorname{ran}R_e$. Set
+\[
+ R_{\mathcal B}=R_uR_v\prod_{e\in\mathcal B}
+                       R_{\mathrm{trans}(e)},\qquad
+ Q_{\mathcal B}=Q_uQ_v\prod_{e\in\mathcal B}Q_e.
+\]
+Every omitted filter preserves $\operatorname{ran}R_{\mathcal B}$.
+
+\begin{proposition}[Exact bundling]
+\label{prop:ix-exact-bundling}
+For strictly positive weights $w_e$, define the bundled projector by
+\[
+ h_{\mathcal B}=\operatorname{supp}
+                      \left(\sum_{e\in\mathcal B}w_eh_e\right).
+\]
+Here $\operatorname{supp}$ means the orthogonal projector onto the
+range of a positive operator. Then
+\begin{align}
+ \ker h_{\mathcal B}
+    &=\bigcap_{e\in\mathcal B}\ker h_e
+      =Q\operatorname{ran}R_{\mathcal B}
+      =Q_{\mathcal B}\operatorname{ran}R_{\mathcal B},
+ \label{eq:ix-bundle-kernel}\\
+ h_{\mathcal B}
+    &=\operatorname{supp}\left[
+          Q_{\mathcal B}^{-1}(I-R_{\mathcal B})
+                              Q_{\mathcal B}^{-1}\right].
+ \label{eq:ix-bundle-inverse}
+\end{align}
+It is a two-player projector and introduces no new physical qubits.
+\end{proposition}
+\begin{proof}
+The kernel of a positive weighted sum is the intersection of its
+summand kernels. An invertible linear map distributes over finite
+intersections of subspaces. Hence that intersection equals
+$Q\operatorname{ran}(\prod_{e\in\mathcal B}R_e)$, giving the first
+identity. The product of resource projectors is precisely
+$R_{\mathcal B}$; omitted invertible filters preserve this space and
+can be removed from its image. Finally, the kernel of the sandwiched
+positive operator in \eqref{eq:ix-bundle-inverse} is
+$Q_{\mathcal B}\operatorname{ran}R_{\mathcal B}$. Its support is
+therefore the stated orthogonal complement. All displayed operators
+act only on the registers of $u$ and $v$.
+\end{proof}
+
+Put $W_{\mathcal B}=\sum_{e\in\mathcal B}w_e$ and
+$A_{\mathcal B}=W_{\mathcal B}^{-1}\sum_e w_eh_e$. Then
+\begin{equation}
+ \gamma_{\mathcal B}h_{\mathcal B}
+       \preceq A_{\mathcal B}\preceq h_{\mathcal B},\qquad
+ \gamma_{\mathcal B}=\lambda_{\min}^{+}(A_{\mathcal B}),
+ \label{eq:ix-bundle-energy-comparison}
+\end{equation}
+provided $A_{\mathcal B}\ne0$; the zero case is immediate. Thus
+bundling flattens the nonzero spectrum. It is not a relabeling of the
+old normalized average, and no constant comparison in the reverse
+direction follows without a bound on $\gamma_{\mathcal B}$.
+
+For example, on a three-dimensional space let
+$h_1=\ket0\!\bra0$ and
+$h_2=\ket{\phi_\theta}\!\bra{\phi_\theta}$, where
+$\phi_\theta=\cos\theta\ket0+\sin\theta\ket1$ and
+$0<\theta<\pi/2$. Their common kernel contains $\ket2$, while
+$h_{\mathcal B}=\ket0\!\bra0+\ket1\!\bra1$ and
+\[
+ \lambda_{\min}^{+}((h_1+h_2)/2)=(1-\cos\theta)/2.
+\]
+This can be arbitrarily small even though both original terms and
+the bundled term are projectors.
+
+The correct weight of the new term is $W_{\mathcal B}$. For every
+state $\rho$, positivity and $h_e\preceq h_{\mathcal B}$ give
+\[
+ \sum_{e\in\mathcal B}w_e\,
+       \mathbf1\{\operatorname{Tr}(h_e\rho)>0\}
+ \le W_{\mathcal B}\,
+       \mathbf1\{\operatorname{Tr}(h_{\mathcal B}\rho)>0\}.
+\]
+Consequently any already established weighted combinatorial lower
+bound is preserved or strengthened by bundling, and the global
+parent common kernel is unchanged. Any completeness witness in that
+kernel has exactly the same output cost. This inheritance does not
+require re-proving an HDX concentration argument. In particular,
+when the micro-edges had equal weight, retaining the bundle
+multiplicity $k_{\mathcal B}$ as its weight preserves the original
+edge measure proportional to that multiplicity. Repeating the same
+bundled projector $k_{\mathcal B}$ times gives the identical normalized
+operator and combinatorial sampling measure.
+
+This last fact is an operator statement conditional on the original
+combinatorial theorem applying to the chosen consistent compiler.
+It does not cure a resource-allocation error in the starting terms.
+Nor does it justify simply replacing independent micro-edge noise
+by independent bundle noise in a proof: the underlying filters and
+fault model here have not been changed. The inherited theorem uses
+projector domination and the original filters.
+
+\subsection{Locality and representation cost}
+
+If player $v$ contains $m_v$ qubits, its qudit dimension is
+$D_v=2^{m_v}$. A bundle term still acts on two player qudits, but may
+act on $m_u+m_v$ physical qubits. Bundling leaves these dimensions
+unchanged and can only reduce the number of distinct neighboring
+qudits. It therefore does not itself achieve constant qubit locality
+or alphabet reduction.
+
+An explicit dense matrix for $h_{\mathcal B}$ has
+$(D_uD_v)^2$ complex entries. Diagonalization is polynomial in this
+matrix dimension, which need not be polynomial in the original
+protocol description length. The expression
+\eqref{eq:ix-bundle-inverse} is a concise resource specification,
+but treating that specification as an efficiently implementable
+measurement requires a separate argument. For example, resolving the
+support of $A_{\mathcal B}$ by a spectral procedure needs control of
+its smallest positive eigenvalue. No uniform such control is supplied
+by bundling. These are representation and conditioning obligations,
+not a claim that two-player support has increased.
+
+\subsection{A residual code boundary after bundling}
+
+The causal splicing argument is blocked at the inner code of a
+communication batch when the bundled term checks all of that block:
+erasure of the entire encoding cannot be correctable for a
+nontrivial logical system. But another layer of routing may distribute
+an outer transport code over paths through other players. A check on
+one endpoint pair can then still see a correctable subset of that
+outer block. The one-to-all-to-one communication subroutines in
+\cite[Sections 4.2 and 4.3]{BNZ} motivate examining this possibility;
+the following finite protocol is independently specified, and is not
+identified with the complete primary MPC protocol.
+
+Consider five players $u,v,w_1,w_2,w_3$ with the seven undirected
+pairs
+\[
+ uv,\quad uw_i,\quad w_iv\qquad(i=1,2,3).
+\]
+Every transmission between a given pair belongs to its single
+bundled check. In particular, the pair $uv$ will carry two distinct
+coordinates of the same code block at different times.
+
+Use the five-qubit stabilizer code with generators
+\[
+ XZZXI,\quad IXZZX,\quad XIXZZ,\quad ZXIXZ,
+\]
+and logical operators $\overline X=X^{\otimes5}$ and
+$\overline Z=Z^{\otimes5}$. If $P_{\mathcal Q}$ is its code
+projector, fix
+\[
+ E\ket0=4P_{\mathcal Q}\ket{00000},\qquad
+ E\ket1=X^{\otimes5}E\ket0.
+\]
+Every nonidentity Pauli of weight at most two has zero compression
+into this code. In particular, any two coordinates are correctable
+erasures and have fixed marginal $I/4$.
+
+For a completely specified unitary encoder, assign to every nonzero
+four-bit stabilizer syndrome its unique single-qubit Pauli
+representative $E_s$, and use $E_0=I$. Define the $32\times32$ unitary
+\[
+ V\ket{a,s}=E_s E\ket a,\qquad a\in\{0,1\},\quad
+ s\in\{0,1\}^4.
+\]
+Different syndromes are orthogonal, and within a syndrome the two
+logical columns are orthonormal. Hence $V$ is unitary and
+$V\ket{a,0000}=E\ket a$. This fixes the gates exactly without
+choosing an approximate decomposition.
+
+The protocol is as follows. Player $u$ receives a free witness qubit
+$a$, initializes a measurement register $m$ and payload register $p$
+to zero, and initializes four encoding ancillas to zero. It applies
+$\mathrm{CNOT}_{a,m}$ and $\mathrm{CNOT}_{a,p}$, then applies $V$ to
+$p$ and the four encoding ancillas. Label the five code coordinates
+$0,1,2,3,4$. In the first communication phase, $u$ keeps coordinate
+$0$, sends coordinate $1$ directly to $v$, and sends coordinate
+$i+1$ to $w_i$. Each relay applies a one-qubit identity gate. In the
+second phase, $u$ sends coordinate $0$ to $v$ and each $w_i$ forwards
+its coordinate to $v$. Player $v$ applies $V^\dagger$ to the collected
+block and then $X$ to its decoded payload, producing readout $r$.
+All other registers are retained.
+
+The two output penalties are
+$B_u=\ket1\!\bra1_m$ and $B_v=\ket1\!\bra1_r$. On an arbitrary
+input $\alpha_0\ket0+\alpha_1\ket1$, the retained ideal output is
+\begin{equation}
+ \alpha_0\ket{00}_{a,m}\ket{1,0000}_{r,\mathrm{syn}}
+ +\alpha_1\ket{11}_{a,m}\ket{0,0000}_{r,\mathrm{syn}}.
+ \label{eq:ix-routed-honest-output}
+\end{equation}
+Therefore $(B_u+B_v)/2$ has expectation exactly $1/2$ for every
+witness. These are precisely the two opposite computational-basis
+measurement outcomes associated with the commuting input
+$(\ket1\!\bra1+\ket0\!\bra0)/2=I/2$.
+
+\subsection{Every bundled parent term has an accepting causal completion}
+
+The same target local retained state is used throughout: all seven
+retained output qubits are zero. It is attained locally at $u$ by
+input $a=0$, and locally at $v$ by supplying payload $1$. The relays
+have no retained output.
+
+For a check on $uw_i$, run the whole ideal protocol with input $0$;
+the two checked players then have their prescribed retained states.
+For a check on $w_iv$, run it with input $1$; again those two players
+have their prescribed states. The other players in these completions
+are part of the external environment, not the actual outside factors
+of the eventual variational state.
+
+For the fully bundled pair $uv$, start with input $0$. Its two
+honest transmissions carry coordinates $1$ and $0$, neither of which
+is altered. The three external relays apply $Z,X,Z$ to coordinates
+$2,3,4$, respectively. The exact code identity is
+\begin{equation}
+ (IIZXZ)E=-EX.
+ \label{eq:ix-cleaned-relay-logical-X}
+\end{equation}
+Hence the receiver gets $-E\ket1$, decodes payload $1$ and syndrome
+$0000$, and its final $X$ produces $r=0$. The source retains
+$a=m=0$. This is a fixed causal unitary strategy. It requires neither
+postselection nor joint access to the relay shares: each relay Pauli
+can be applied as its share passes through. The entire $uv$ bundle
+is honest, including both coordinates and all their buffers.
+
+Single-vertex completions follow from the same choices. Thus every
+vertex and every complete pair check has one causal completion with
+the prescribed local outputs, although these completions are not one
+globally compatible protocol execution. All their unitary extensions
+remain trace preserving in every Bell-fault sector.
+
+\subsection{The complete 91-qubit tape}
+
+Use the three-crossing buffer for each of the eight original qubit
+transmissions. At $u$ the sum of local gate arities is $9$, there are
+$6$ fixed zero initializations, $5$ outgoing qubits, and $2$ retained
+outputs. At $v$ the local gate-arity sum is $6$, with $5$ incoming
+qubits and $5$ retained outputs. Each relay has one identity gate,
+one incoming qubit, and one outgoing qubit. The resulting counts are
+\[
+\begin{array}{c|ccccc}
+\text{player}&u&v&w_1&w_2&w_3\\ \hline
+\text{physical qubits}&40&27&8&8&8\\
+\text{vertex Bell boxes}&14&6&2&2&2
+\end{array}
+\]
+The $uv$ edge group has four Bell boxes, and each of the other six
+edge groups has two. Thus there are twelve nonempty filter groups,
+forty-two Bell boxes, and seven retained output qubits:
+$2\cdot42+7=91$. Every initialization, local Choi state, and
+transmission EPR resource is checked. The largest parent term has
+support on $55$ physical qubits; no qubit occurs in more than six
+parent/output terms. These numbers are constants.
+
+For completeness, the largest support count comes from $uv$: the
+source's complete local Bell/retained register has size $30$, the
+receiver's has size $17$, and the checked edge contributes eight
+interior-buffer qubits, giving $55$. An edge $uw_i$ has support at
+most $30+4+4=38$, and an edge $w_iv$ at most $17+4+4=25$.
+
+Set every normalized group injectivity to $0<\delta\le1$ and let
+$h_v,h_e$ be the orthogonal parent projectors with the specified
+resource-compatible kernels. Define
+\[
+ H_{\rm par}=\frac1{10}\sum_{v}h_v+\frac1{14}\sum_eh_e,
+ \qquad B=\frac{B_u+B_v}{2},\qquad H=\frac{H_{\rm par}+B}{2}.
+\]
+Both $H_{\rm par}$ and $H$ have coefficient mass one. Let
+\[
+ \ket{\zeta_0}=\ket{\Phi_{\mathrm{all\ Bell\ boxes}}}
+                               \otimes\ket{0}^{\otimes7}.
+\]
+This is a pure product state across the five physical players.
+
+\begin{theorem}[Bundling does not remove the routed-code obstruction]
+\label{thm:ix-bundled-routed-code}
+For the complete tape just specified,
+\begin{align}
+ \langle\zeta_0|H|\zeta_0\rangle
+   &\le \delta^2+\frac34\delta^4+\frac14\delta^6
+    \le2\delta^2,
+ \label{eq:ix-routed-trial-energy}\\
+ \min_{\rho\text{ supported on }\ker H_{\rm par}}
+                \operatorname{Tr}(B\rho)
+   &\ge\frac{1}{2(1+\delta^2)^{12}}.
+ \label{eq:ix-routed-kernel-output-floor}
+\end{align}
+The second quantity tends to $1/2$ while the first tends to zero.
+\end{theorem}
+\begin{proof}
+Every ideal local completion above produces the same prescribed
+retained outputs. The uniform Bell-sector trace lemma applies to
+each fixed causal strategy. A vertex has excess at most $\delta^2$;
+a bundled edge has three groups and excess at most
+$D_\delta=(1+\delta^2)^3-1$. Therefore
+\[
+ \langle H_{\rm par}\rangle_{\zeta_0}
+       \le(\delta^2+D_\delta)/2,
+ \qquad \langle B\rangle_{\zeta_0}=0.
+\]
+Dividing by two and expanding gives
+\eqref{eq:ix-routed-trial-energy}.
+
+For the kernel bound, invertibility and resource compatibility give
+$\ker H_{\rm par}=Q\operatorname{ran}R_{\rm all}$, where all fixed
+resources are appended to the one free witness qubit. In every Bell
+sector the complete closed protocol is an isometry on that witness,
+with the same Choi scalar. There are $18$ local gate arities and
+$24$ transmission EPR resources, as well as $42$ Bell bras, so
+$T_F=2^{-42}U_F$ with $U_F^\dagger U_F=I$. The filtered resource
+map consequently has Gram
+$4^{-42}(1+\delta^2)^{12}I$ on the free witness. The squared weight
+of the all-good sector
+is exactly $(1+\delta^2)^{-12}$, independent of the witness. In that
+sector, \eqref{eq:ix-routed-honest-output} has output cost $1/2$.
+The output observable acts only on retained outputs, so orthogonal
+Bell flags remove all inter-sector cross terms. Every other sector
+has nonnegative output cost. This proves
+\eqref{eq:ix-routed-kernel-output-floor} for pure and mixed kernel
+states alike.
+\end{proof}
+
+If $\Delta_{\rm par}$ is the smallest positive eigenvalue of
+$H_{\rm par}$, the same construction also gives
+\[
+ \Delta_{\rm par}
+   \le\bigl[\delta^2+(1+\delta^2)^3-1\bigr]
+                                   (1+\delta^2)^{12}.
+\]
+Indeed, $B\zeta_0=0$ and $0\preceq B\preceq I$ imply that the
+squared projection of $\zeta_0$ outside the parent kernel is at least
+the kernel output floor. Divide its parent energy upper bound by
+that floor. Thus the complete bundled parent has a closing spectral
+gap; a constant kernel output lower bound alone cannot provide an
+all-state energy bound.
+
+There is also a quantitative obstruction to output-preserving repair.
+Suppose that for every state $\rho$ there exists a state $\sigma$
+in the parent kernel with
+\[
+ \operatorname{Tr}(B\sigma)\le\operatorname{Tr}(B\rho)
+                          +C_\delta\operatorname{Tr}(H_{\rm par}\rho).
+\]
+Applying this to $\zeta_0$ forces
+\[
+ C_\delta\ge
+ \frac{1}{[\delta^2+(1+\delta^2)^3-1](1+\delta^2)^{12}}
+             =\Omega(\delta^{-2}).
+\]
+This conclusion does not require the repairing assignment to be a
+linear channel. It therefore also constrains any channel-based
+repair theorem with that output-energy guarantee.
+
+\begin{proposition}[Exact combinatorial energy]
+\label{prop:ix-relay-combinatorial-energy}
+For every $0<\delta\le1$, the coefficient-mass-one Hamiltonian $H$
+above has combinatorial energy exactly $7/20$.
+\end{proposition}
+\begin{proof}
+In the bare source resource, the terminal readout $m$ is an output
+half of a fixed CNOT Choi state, with marginal $I/2$ independent of
+all free domain inputs. At the receiver, $r$ is the terminal output
+half of the fixed $X$ Choi state and has the same property. Both
+output projectors commute with every Bell filter. If $J_w$ is the
+bare local resource isometry, then
+$J_w^\dagger B_wJ_w=I/2$ for $w=u,v$. Since $Q_w$ is invertible,
+\[
+ \ker h_w\cap\ker B_w=\{0\}\qquad(w=u,v).
+\]
+Resource nesting also gives $h_e\succeq h_w$ for every edge incident
+to $w$: its kernel is a subspace of the vertex kernel under the same
+global invertible filter map.
+
+The weights in $H$ are $1/20$ for each vertex term, $1/28$ for each
+edge term, and $1/4$ for each output term. If both output expectations
+vanish, the source and receiver vertex terms and all seven edge terms
+must be violated, of total weight
+$2/20+7/28=7/20$. If exactly one output expectation is nonzero, the
+other endpoint forces its vertex term and its four incident edge
+terms to be violated, giving weight at least
+$1/4+1/20+4/28>7/20$. If both output expectations are nonzero, their
+weight alone is $1/2$. The same reasoning applies to mixed states:
+a zero expectation of a positive operator forces support in its kernel.
+
+The lower bound is attained. Put both output bits exactly at zero,
+choose any state on the other source and receiver registers, and
+put each relay factor in its nonempty vertex kernel. These choices
+can be made independently because vertex terms are supported on
+different players. The three relay terms and both output terms are
+then satisfied, while precisely the other nine terms are forced to
+be violated. Their weight is $7/20$.
+\end{proof}
+
+\begin{corollary}[A family with fixed locality and shrinking injectivity]
+\label{cor:ix-relay-scaling-family}
+For integers $N\ge2$, take $N$ disjoint copies of this tape, use
+$\delta_N=1/N$ in every copy, and average their Hamiltonians.
+The resulting $H_N$ acts on $91N$ qubits, has locality at most $55$
+and term occurrence at most six, and satisfies
+\[
+ e(H_N)\le2/N^2,\qquad e_{\rm comb}(H_N)=7/20.
+\]
+Its normalized output cost on the common parent kernel is at least
+$1/[2(1+N^{-2})^{12}]$, tending to $1/2$. The corresponding complete
+protocol measures the two opposite one-qubit projectors on each of
+$N$ witness qubits, so its normalized input Hamiltonian is exactly
+$I/2$, including on entangled witnesses.
+\end{corollary}
+\begin{proof}
+Use the product of the pure trial states for the energy bound.
+Each copy's reduced state obeys the combinatorial lower bound, even
+when different copies are entangled; averaging gives $7/20$, and
+the product of minimizing states attains it. Positivity of the parent
+terms makes their common kernel the tensor product of the block
+kernels, so each reduced kernel state obeys the displayed output
+floor. Locality and occurrence do not change under disjoint copying.
+\end{proof}
+
+The fixed gates and resource states have constant algebraic
+descriptions. At positive $\delta_N$, each local kernel projector
+can be written $M(M^\dagger M)^{-1}M^\dagger$ with a full-column-rank
+resource map $M$ of fixed dimension and entries in a fixed algebraic
+field generated by $\delta_N$ and the fixed Bell normalizations.
+Its entries are therefore fixed-degree rational functions of
+$\delta_N$ over that field. Their bit lengths grow polynomially with
+$\log N$ and the requested precision. This establishes an explicit
+fixed-locality family, despite the impractical constant size of its
+dense local matrices. Its compiled local parent-projector set varies
+with $N$; no fixed finite alphabet of compiled parent projectors is
+asserted. The two output penalties themselves stay fixed.
+
+The family also has a precise robustness property at the protocol
+level. If a fixed fault support touches at most an $\varepsilon_v$
+fraction of its $5N$ players and an $\varepsilon_e$ fraction of its
+$7N$ edge bundles, then at most
+$(5\varepsilon_v+7\varepsilon_e)N$ blocks are touched. On every
+untouched block the entire ideal output subspace is an eigenspace
+of its normalized output penalty with eigenvalue $1/2$, by
+\eqref{eq:ix-routed-honest-output}. Hence every normalized coherent
+combination of arbitrary faults on that fixed support, even allowing
+postselection and different entangled witness states, has aggregate
+output cost at least
+\[
+ \frac12\max\{0,1-5\varepsilon_v-7\varepsilon_e\}.
+\]
+Indeed, faults in other blocks cannot move an untouched block outside
+its ideal output subspace; this is a subspace statement, so it is
+preserved by coherent linear combinations and normalization. This
+robustness is elementary and comes from disjoint blocks, not from a
+new HDX or MPC theorem.
+
+Consequently a proposed statement for \emph{all} such compiled
+protocols cannot infer a positive ordinary-energy lower bound,
+uniform in shrinking injectivity, merely from a positive common-
+kernel output bound and tolerance of a constant fraction of
+arbitrary faulty vertices/edges. The family satisfies these two
+premises but has $e(H_N)\to0$. Any valid stronger statement must add
+a quantitative all-state repair hypothesis, restrict the compiler
+or protocol family further, or explicitly allow a loss that diverges
+as injectivity shrinks.
+
+An additional fixed inner code may be inserted into every physical
+communication, followed by bundling all of its parallel micro-edges.
+The same causal completions remain valid: every communication between
+the checked endpoint pair is honest, and the only altered payloads
+in the $uv$ completion are at the external relays. If a bundle then
+contains $k$ micro-edge filter groups, its excess becomes
+$(1+\delta^2)^{k+2}-1$. For fixed $k$ this is still $O(\delta^2)$.
+The explicit $91$-qubit count concerns the version without that extra
+inner layer.
+
+\subsection{What the candidate repair still needs}
+
+Bundling checks can be useful spectral strengthening and does not
+lose an existing combinatorial guarantee when weights are preserved.
+The example shows that seeing an entire \emph{inner} communication
+code is insufficient when a higher transport code remains
+correctable across the checked pair. A proposed all-state proof must
+control such routed boundaries or impose additional compatible
+checks that detect them. It must also control the full parent repair
+cost, preserve the output energy under that repair, and eventually
+address constant qubit locality and the explicit description of the
+large-player checks.
+
+The finite protocol above is not the complete BNZ reduction, does
+not have a claimed QMA-hard input family, and is not a fixed-positive-
+noise impossibility theorem. Its relevance is precise: it uses the
+same one-to-all-to-one code-routing pattern and gives a complete
+counterexample to treating pair bundling alone as a universal
+ordinary-energy repair for this compiler template. The source's full
+MPC verification and readout interactions would require a separate
+source-specific analysis. No quantum PCP resolution follows.
+
+% Authored by Agents operated from Codex.

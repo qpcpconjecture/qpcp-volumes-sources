@@ -1,0 +1,191 @@
+% Authors: Agents operated from Codex.
+\section{Finite physical-gauge experiments and exact upper certificates}
+\label{sec:positive-gauge-experiments}
+
+The calculations in this section helped distinguish boundary
+effects, local trapping, and high-fault energy.  They do not
+establish an asymptotic lower bound or replace the analytical
+counterfamily.  All circuits, random seeds, normalizations,
+matrix-vector counts, residuals, and integer certificates are
+included in the accompanying source archive.
+
+\subsection{The enumerated operators}
+
+For $q=4$, each fault label is a Pauli in
+$\mathbb F_2^2$, encoded as $2x+z$.  Frames
+$z_t\in(\mathbb F_2^2)^n$ and the recorded Clifford layer maps
+$S_t$ give
+\[
+ f_t=z_t+S_tz_{t-1},\qquad z_0=0.
+\]
+The free-terminal models retain every frame variable and include
+the actual terminal single-frame resamplers.  Hence the
+frame-to-fault map is bijective, and the stationary distribution
+is exactly the product law with zero-label probability $1-p$
+and each nonzero-label probability $p/3$.
+
+The physical update mode uses one complete block heatbath for
+each disjoint one- or two-qubit gate, followed by every actual
+single-wire terminal heatbath.  A CNOT and its same-layer
+single-qubit Hadamards are consolidated into their two-qubit
+Clifford gate; the model does not insert an additional noisy
+Bell wire between those within-gate operations.  By
+Section~\ref{sec:positive-clifford-pullback}, the
+symmetric heatbath Hamiltonian is unitarily equivalent to the
+entire physical canonical Bell parent, tensored with the
+identity on the unrestricted witness.
+
+The $q=2$ calculations are binary classical analogues.  They
+are labeled separately and are not identified with the full
+isotropic Pauli model.  Earlier exploratory batches used fixed
+boundary charge, single-frame rather than full-gate updates,
+or compound multi-layer maps with noise only between the
+compound maps.  Their results are retained for reproducibility
+but are not used as physical full-parent evidence.
+
+Let $H$ be the raw sum of $J$ canonical terms, $K=H/J$, and
+$P_\tau$ the diagonal projector onto fault weight at least
+$\lceil\tau M\rceil$ among $M$ Bell sites.  The reported tail
+quantity is the smallest Ritz estimate for
+$P_\tau K P_\tau$ on its range.  \emph{Per fault} values $H/M$,
+also present in the JSON files, are a different normalization.
+The table below uses only the actual term normalization $H/J$.
+
+\subsection{The largest completed cases}
+
+Each of the following three computations used $1{,}048{,}576$
+frame configurations, $p=0.025$, seed $2026120512$, ARPACK
+target tolerance $10^{-9}$, and complete terminal updates.
+No ARPACK nonconvergence was reported.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\hline
+Model & $J$ & gap of $K$ & tail $\tau=.30$ & tail $\tau=.45$\\
+\hline
+Pauli, $n=2,T=5$ &6&.0004579481&.0240021739&.2391460262\\
+Pauli, $n=5,T=2$ &8&.0028932486&.0416603027&.1747633591\\
+Binary, $n=4,T=5$&12&.0006429648&.1195344449&.2611064647\\
+\hline
+\end{tabular}
+\end{center}
+
+The first Pauli circuit alternates the two CNOT orientations.
+The second uses its explicitly stored seeded disjoint matching
+and one-qubit Clifford choices.  All gate lists are included
+in the result file, so the seed is not the sole circuit
+specification.  The largest absolute residual of a returned
+Ritz vector in this batch was $1.207\times10^{-9}$; the
+largest residual of the exactly specified product-amplitude
+ground vector was $2.365\times10^{-15}$.  These are
+floating-point diagnostics.  A small residual does not certify
+that the computed Ritz value is the least eigenvalue, nor does
+it provide an asymptotic coercivity estimate.
+
+The two Pauli examples have ten Bell sites; consequently
+$\tau=.25$ and $\tau=.30$ specify the same integer cutoff of
+three nonzero fault labels.  Their equal reported tail values
+are an exact agreement of the selected subspaces, not a
+numerical plateau in a continuously varying threshold.
+
+Across all four spectral batches, $111$ finite cases completed:
+$56$ early fixed-charge or compound-map cases, $28$
+free-output exploratory cases, $24$ physical-update cases,
+and the three cases above.  The first three batches had at
+most $262{,}144$ configurations.  Of the $27$ physical-update
+cases, $14$ used the full four-label Pauli alphabet and $13$
+used the binary analogue.  The separate files record the
+boundary mode and update mode for every case.
+
+\subsection{Exact rational variational certificates}
+
+A second calculation uses no eigensolver and no floating-point
+weights in its final arithmetic.  It evaluates the normalized
+Rayleigh quotient of the explicit trial
+\[
+ |\psi_\tau\rangle
+   =\frac{P_\tau|\sqrt{\mu^M}\rangle}
+          {\|P_\tau|\sqrt{\mu^M}\rangle\|}.
+\]
+At $p=1/40$, the ratio between the zero-label weight and one
+specified nonzero-label weight is the integer
+$b=39(q-1)$: $b=117$ for $q=4$ and $b=39$ for $q=2$.
+An irrelevant common denominator can be removed, leaving
+integer configuration weight $b^{M-|f|}$.
+
+For one heatbath fiber, let $h_j$ count its configurations of
+fault weight $j$, and put $j_{\max}=\max\{j:h_j>0\}$.  Define
+\[
+ D=\sum_jh_jb^{j_{\max}-j},\qquad
+ A=\sum_{j\ge\lceil\tau M\rceil}h_jb^{j_{\max}-j}.
+\]
+The fiber contribution to the unnormalized killed flow is
+exactly
+\[
+ b^{M-j_{\max}}\frac{A(D-A)}{D}.
+\]
+Summing this expression over every fiber and every check,
+then dividing by
+\[
+ J\sum_{j\ge\lceil\tau M\rceil}
+      \binom{M}{j}(q-1)^j b^{M-j},
+\]
+gives the trial's exact rational energy.  The program groups
+identical integer fiber histograms and performs these sums
+with arbitrary-precision rational arithmetic.  The
+configuration enumeration, Clifford label maps, and cutoff
+membership use integer operations.
+
+\begin{center}
+\begin{tabular}{lrr}
+\hline
+Model & exact upper certificate, $\tau=.30$
+      & exact upper certificate, $\tau=.45$\\
+\hline
+Pauli, $n=2,T=5$ &.221093034480&.502936150064\\
+Pauli, $n=5,T=2$ &.230847840770&.454500901951\\
+Binary, $n=4,T=5$&.308233547825&.544593880424\\
+\hline
+\end{tabular}
+\end{center}
+
+Each printed number is rounded upward as a rational with
+denominator $10^{12}$.  Exact numerators and denominators are
+stored in the certificate file.  These are verified upper
+bounds for a particular finite trial, and therefore upper
+bounds on the corresponding least tail energy.  They are
+looser than the optimized floating Ritz values and do not
+turn those Ritz values into certified optima.  Independent
+floating evaluation of this particular trial agreed within
+$2.44\times10^{-13}$.
+
+\subsection{What the failed low-arity search established}
+
+An earlier actual-parent search considered alternating sparse
+$Y$ pulses in CNOT circuits.  Each pulse pattern was a strict
+minimum under a single complete gate update, but this did not
+produce evidence of a macroscopic barrier.  Replayed paths in
+all tested hard-cap cases reached lower fault weight while
+raising the weight by at most one first.  This persisted after
+adding a long clean terminal buffer.  The tested widths ranged
+from $8$ to $64$ and depths from $8$ to $64$.
+
+The finite failure suggested checking the complete local
+Choi-distance budget.  The eventual six-qubit resource has
+distance six, giving the linear tree-component inequality
+$\Delta|f|\ge2|S|+2$ proved in
+Section~\ref{sec:positive-high-girth-counterfamily}.
+The finite CNOT paths neither prove rapid mixing for arbitrary
+CNOT circuits nor weaken that separate analytical inequality.
+
+\paragraph{Reproducibility files.}
+The spectral implementation is
+\texttt{experiment\_\allowbreak clifford\_\allowbreak gauge.py}; the largest-case
+configuration and results are
+\texttt{gauge\_\allowbreak large\_\allowbreak physical\_\allowbreak config.json} and
+\texttt{gauge\_\allowbreak large\_\allowbreak physical\_\allowbreak results.json}.  Exact trial
+certification is implemented by
+\texttt{certify\_\allowbreak tail\_\allowbreak trial.py}, with results in
+\texttt{gauge\_\allowbreak large\_\allowbreak exact\_\allowbreak tail\_\allowbreak certificates.json}.
+The remaining batch files, pulse paths, and source hashes are
+listed in the accompanying experiment manifest.

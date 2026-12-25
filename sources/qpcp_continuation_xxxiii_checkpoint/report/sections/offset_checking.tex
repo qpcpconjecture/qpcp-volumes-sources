@@ -1,0 +1,129 @@
+\subsection{A second finite program and exact tests of the boundary terms}
+
+The replay \path{experiments/C449_offset16.py} uses a different
+implementation at $t=16$.  Its purpose is to check the complete
+zero locus of the format tests and the cost of fixing a reference
+for each offset in \eqref{eq:offset-energy}.  The numerical profile
+is the same dyadic construction.  All block heights are zero or one,
+so the samples at the endpoints and midpoints of the roots give
+every layer integer.  They are
+\[
+  (0,-2,-4,-5,-6,-7,-7,-7,-7,-7,-7,-7,-6,-5,-4,-2,0).
+\]
+The first pulse sends the scalar to the smaller of the two adjacent
+amplitudes, and the second pulse restores the desired next value.
+
+\paragraph{A compiler with nine alternatives.}
+A one-bit root buffer per shell gives the block's ordinal.
+When the shell has four edges, a two-bit input to the leaf
+specifies the block and branch.  On all shorter shells the
+root buffer suffices.  Leaf truth tables of at most two inputs
+give the nine one-hot bits indexed by $-4,\ldots,4$.
+All alternatives are charged, including those with no legal use.
+This address scheme is specific to the finite example.
+Use exponent $p=8$ for the prices.  With $L$ forward instructions,
+$f$ calls and $q$ scratch bits per program, the traversal counts
+are as follows.
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\toprule
+Program & Number & $L$ & $f$ & $q$ & Total visits & Steps per visit\\
+\midrule
+Root & 1 & 36 & 12 & 8 & 1 & 85\\
+Height one & 2 & 10 & 2 & 2 & 4 & 23\\
+Leaf & 8 & 21 & 0 & 9 & 16 & 43\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last column excludes steps inside the children.  There are
+$1+85+4\cdot23+16\cdot43=866$ phases, $341$ program bits,
+$3120$ format effects and $723$ propagation effects.  With both
+charts the bank has $357$ bits and the weighted list has $8113$
+occurrences.
+
+\paragraph{Exhausting the format constraints.}
+The program prints each local rejection as a set of forbidden
+assignments on its support.  A separate search first checks for
+the literal invalid-status and adjacent-unary tests.  It can
+therefore enumerate the three remaining statuses, directions
+and prefixes.  Given the parent's scratch word, it substitutes
+these values into the local tests and searches the residual
+scratch assignments.  The only parent constraints still involving
+a child refer to one child's status at a time.  The search checks
+this property on the printed masks.  It can now combine the
+child solutions by Cartesian product, caching each subtree by
+its program and parent input.
+
+The search uses $49$ different contexts, $5898$ control candidates
+and $898536$ scratch candidates.  Its entire solution set equals
+the $866$ distinct words from a direct traversal.  Matching the
+two sides of all local rules at every legal word gives $2210$
+incident directed comparisons before choosing the activation
+value.  This equals twice the number of ordinary steps plus
+$2\cdot16$ for each of the $16$ data steps.
+Each comparison has the required neighbor, price and multiplier.
+
+Of $295306$ single-bit changes with multiplicity, $1962$ land on
+another legal word.  Two particular changes test the necessity
+of the guards.  Immediately after the first call entry, replace
+the running child by an inactive one.  The suspended parent now
+has no live child, and only the corresponding child test rejects.
+Immediately before the first pulse, erase the unique active
+indicator.  Only one trace test rejects, and no forward pulse
+rule applies.  Thus each indicated omission would enlarge the
+zero locus of the format tests.
+
+\paragraph{Exact tridiagonal comparisons.}
+With the longer leaf computation, direct sums give
+\[
+ B=\frac{1075693}{8192},\qquad
+ R=\frac{5012979589483}{480480},\qquad
+ J_0=10433408 .
+\]
+For offset $a$ take scalar amplitudes $A_p u_p$ in the changed
+work frame, constant over activations of weight $k_p-a$ at
+phase $p$.  Write
+\[
+ \mu_{a,p}=\binom{16}{k_p-a}A_p^2,\qquad
+ u^*L_a u=\sum_{e=(p,q)} g_{a,e}|u_q-u_p|^2
+\]
+on the interval of allowed phases.  For $a\ne0$, the reference
+word violates $|a|$ endpoint bit tests and has
+$\binom{16}{|a|}$ possible activations.  In the units of
+\eqref{eq:offset-energy}, put
+\[
+  d_a=|a|\binom{16}{|a|}\quad(a\ne0),\qquad d_0=1.
+\]
+The replay tests the form
+\[
+   2BRL_a+2B d_a e_s e_s^*-\operatorname{diag}(\mu_{a,p})
+\]
+by exact integer arithmetic.  Here $e_s$ is the unit vector
+at the chosen reference phase.  Test both choices at $a=0$,
+the first for $a<0$ and the last for $a>0$.
+Even the offsets $-16$ and $16$ give dimensions $13$ and $72$,
+respectively, owing to ordinary motion at fixed rank.
+
+After clearing positive denominators and ordering from the
+reference end, leading determinants are computed by the
+tridiagonal recurrence
+\[
+ D_0=1,\qquad D_1=h_{11},\qquad
+ D_j=h_{jj}D_{j-1}-h_{j,j-1}^2D_{j-2}.
+\]
+All $15588$ leading minors across the $34$ comparisons are
+positive.  On deleting the reference term, the all-ones vector
+has value $-\sum_p\mu_{a,p}<0$ in every comparison.
+These finite matrices test only amplitude vectors constant
+within the indicated Hamming layers.  The permutation argument
+in \eqref{eq:offset-energy} covers unrestricted competitors.
+
+\paragraph{A compatible and an incompatible pair.}
+Give the work factors at zero-based indices $1,5,14$ sign $-1$,
+and every other factor sign $+1$.  The replay checks the work
+frame on all $16\cdot2^{15}$ oriented activation edges.
+With $\Gamma_0=1/2$, $\Gamma_2=1/7$ and $u_0=10/3$, the two
+choices $u_2=-35/3$ and $u_2=3/2$ yield energies $0$ and
+$6241/3528$ under the common extension rule.  In each case
+the only possible costs are the two soft links, and direct
+summation gives squared interior norm $\kappa |m|^2$.

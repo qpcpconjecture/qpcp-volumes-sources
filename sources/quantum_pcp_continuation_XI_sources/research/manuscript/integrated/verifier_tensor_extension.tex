@@ -1,0 +1,194 @@
+% Editorial integration. Authors: Agents operated from Codex.
+% Authors: Agents operated from Codex.
+\section{Adjoining protected registers to an arbitrary shallow verifier}
+\label{sec:f-arbitrary-verifier-tensor-extension}
+
+The full-output obstruction survives adjoining a genuine verifier,
+including non-Clifford gates and an arbitrary quantum witness.
+The verifier's readout remains exactly unchanged. This separates
+the scope of a full-output representation theorem from the
+acceptance question required for a QMA soundness argument.
+
+\paragraph{Parameters and inherited protected-register statement.}
+Let $V_N$ be a uniformly described unitary verifier on $N$ wires, of
+bounded gate arity and depth $d_V\le c_V\log_2N$, where
+$c_V>0$ is fixed. Its input is $|0\rangle_A\otimes|\psi\rangle_W$;
+retain all its output wires, including garbage. For sufficiently
+large $N$, choose the least admissible integer $r$ such that
+\[
+ n=2^{4r},\qquad D=n^4=2^{16r}\ge c_V\log_2N.
+\]
+Then $D<2^{16}c_V\log_2N$ and
+$n=\Theta((\log N)^{1/4})$. Set
+\begin{equation}
+ R=\left\lceil\frac{N}{2n}\right\rceil,\qquad
+ q_P=2nR,\qquad Q=N+q_P.
+ \label{eq:f-verifier-widths}
+\end{equation}
+For large $N$,
+$N\le q_P<N+2n\le2N$, and, more importantly, $Q\le2q_P$.
+
+Use $R$ independent protected blocks from the honest identity-tail
+construction, each with prefix depth $8n$, total depth $D$, and
+\[
+ 0<\delta^2\le 2^{-16}/D.
+\]
+Pad $V_N$ to the same depth. Throughout, use the original
+per-wire-filter ABN encoding, which factors over disjoint circuits.
+Write $P_r$ for one protected circuit,
+$\rho_P$ for its honest physical state, and $\sigma_P$ for its
+hard-sector trial after the honest tail. With
+$h_F=\beta_r-1$, put
+\[
+ H=\lfloor h_F/4\rfloor,\qquad
+ K=\lfloor h_F/256\rfloor=\Theta(\log D),\qquad
+ \varepsilon=
+ \left(\frac{48en^2\delta^2}{H+1}\right)^{(H+1)/2}
+ \le D^{-\Omega(\log D)}.
+\]
+The established protected construction gives trace distance at
+most $\varepsilon$ on every physical marginal of size at most
+$K$. Its replicated output satisfies
+\begin{equation}
+ \operatorname{Tr}\!\left[
+   \Pi_{>q_P/64}\,(\sigma_P^{\otimes R})_{\rm out}
+ \right]\ge1-\eta,
+ \qquad \eta=4^{-nR/64}.
+ \label{eq:f-verifier-inherited-tail}
+\end{equation}
+Here the projector uses the exact coherent circuit-fault space,
+including every input, intermediate, and terminal one-wire Pauli
+location. These are the physical final outputs, not transported
+observables. Trace distance means $\tfrac12\|\cdot\|_1$.
+
+\begin{proposition}[Verifier augmentation]
+\label{prop:f-arbitrary-verifier-augmentation}
+For $C_N=V_N\otimes P_r^{\otimes R}$ and every witness state,
+including a mixed witness entangled with an arbitrary reference,
+there are an honest physical circuit state $\rho$ and a trial
+$\sigma$ with the following properties.
+
+Every physical marginal on at most $k\le K$ qubits has trace
+distance at most $k\varepsilon$. The same bound holds for effects
+with at most $k$ protected physical sites and arbitrary support
+on the verifier and reference. Their entire verifier/reference
+marginals are identical. Nevertheless the trial's full output is
+at trace distance at least $1-\eta$ from every state in the
+coherent $\alpha Q$-fault class of $C_N$, with
+\[
+                         \alpha=1/128.
+\]
+Consequently any normalized positive average of $k$-local effects
+has expectation difference at most $k\varepsilon$, uniformly in
+the witness. If its honest expectation is zero, the trial energy
+is at most $k\varepsilon=D^{-\Omega(\log D)}$.
+The augmented verifier has exactly the original ideal acceptance
+probabilities and witness register.
+\end{proposition}
+
+\begin{proof}
+Let $\omega_{WE}$ be an arbitrary witness/reference density
+operator. The normalized ABN circuit-state map $T_V$ of the padded
+verifier is an
+isometry on the witness, for arbitrary unitary gates: in its
+Bell expansion, orthogonal records have coefficients proportional
+to $\delta^{|p|}$ and conditional output maps are unitary.
+The normalization is therefore independent of the witness.
+Set
+\[
+ \Gamma_V(\omega)=(T_V\otimes I_E)\omega(T_V^\dagger\otimes I_E),
+ \quad
+ \rho=\Gamma_V(\omega)\otimes\rho_P^{\otimes R},
+ \quad
+ \sigma=\Gamma_V(\omega)\otimes\sigma_P^{\otimes R}.
+\]
+Here $\rho$ is exactly the honest state of the disjoint circuit.
+The protected inputs are initialized pure ancillas;
+they are not part of the arbitrary witness.
+
+A support containing at most $k$ protected sites meets at most
+$k$ protected blocks. On each touched block its marginal error
+is at most $\varepsilon$. The tensor-product triangle inequality
+gives $k\varepsilon$, and tensoring the common verifier/reference
+marginal leaves the trace norm unchanged. This proves the claim
+also for nonfactorized effects crossing the two registers.
+Effect duality and convex averaging give the energy comparison.
+With no protected support the difference is exactly zero, so
+every verifier-only readout, including an arbitrary subsequent
+channel on that register and the reference, is identical.
+
+For a depth-$D$ circuit $U$, let $\mathcal F_t(U)$ be the span
+of all faulty outputs with total one-wire Pauli count at most
+$t$, allowing arbitrary witnesses and coherent sums over fault
+patterns, as in ABN Definition~4.2. Every fixed fault pattern in
+the disjoint circuit factors into verifier faults and protected
+faults. Its protected part has at most $t$ faults. Therefore
+\begin{equation}
+ \mathcal F_t(C_N)\subseteq
+ \mathcal H_{V,\rm out}\otimes
+             \mathcal F_t(P_r^{\otimes R}).
+ \label{eq:f-verifier-fault-inclusion}
+\end{equation}
+Taking the coherent span permits entanglement between the factors
+but does not change this inclusion; allowing a reference simply
+adds its Hilbert space to the first factor. This argument also
+allows the witness to vary between summands.
+
+For $t=\lfloor Q/128\rfloor$, equation
+\eqref{eq:f-verifier-widths} gives $t\le q_P/64$. Thus the
+effect $I_V\otimes\Pi_{>q_P/64}$ annihilates every allowed
+global faulty output, whereas its expectation on the trial is
+at least $1-\eta$ by \eqref{eq:f-verifier-inherited-tail}.
+This measurement lower-bounds trace distance from every mixed
+state supported on the allowed coherent subspace. Finally, the
+ideal circuit also factors, so reading only $V_N$ preserves its
+acceptance probability for every witness exactly.
+\end{proof}
+
+\paragraph{Uniform description and the logarithmic-depth constant.}
+The chosen degree-four matrix can be found by enumerating
+$\binom{2^{3r}}4^n=2^{O(n\log n)}$ candidates and checking all
+column sets of size at most $10r$ in
+$2^{O((\log n)^2)}$ time per candidate. Its existence was proved
+in the protected-check construction. The full intermediate fault
+palette has $O(n)$ columns; breadth-first search on
+$2^{2n}$ binary labels finds the hard sector in $2^{O(n)}$ time.
+Both costs are $N^{o(1)}$ under the selected parameters.
+The augmented circuit has $O(N\log N)$ explicit gates, including
+identities, and $O(N\log N)$ physical circuit-state qubits.
+For a fixed finite gate set, the choice
+$\delta=2^{-8r-8}$ realizes equality in the noise bound with an
+$O(\log D)$-bit rational description. The mathematical estimates
+hold throughout the displayed positive interval of $\delta$;
+uniform finite descriptions use a specified rational parameter.
+These are description-time statements, not a claim of preparing
+an arbitrary unknown witness.
+
+If a prescribed constant $\kappa>0$ requires
+$D\le\kappa\log_2Q'$, take $S=\lceil N^a\rceil$ disjoint
+copies of the entire augmented circuit, where the fixed integer
+$a\ge0$ satisfies
+$2^{16}c_V/(a+1)\le\kappa$. Only the first verifier receives the
+original witness; initialize every additional verifier witness
+register to zero, and read only the first verifier's output.
+Thus no witness is copied and the original promise problem and
+ideal completeness and soundness are unchanged. The new width is
+$Q'=SQ$, the depth remains $D$, and
+$\log_2Q'\ge(a+1)\log_2N$. All descriptions remain polynomial
+in $N$. There are now $SR$ protected blocks; the local bound is
+unchanged, and the output error bound improves to
+$4^{-nSR/64}$. The same fault-space proof applies with the total
+protected width and total global budget.
+
+\paragraph{Scope.}
+This is a closure result for any given shallow verifier family;
+it does not supply a new parallelization or QMA hardness reduction.
+The obstruction is carried by initialized registers that the
+verifier ignores. Tracing out those registers recovers exactly
+the honest verifier state. In particular, the trial does not
+increase acceptance on a NO instance relative to that honest
+state, and it is not a false-acceptance certificate. The result
+rules out the specified universal full-output energetic guarantee
+even for these augmented verifier circuits. It does not rule out
+a guarantee modulo ignored registers, a different encoding, or a
+readout-specific argument. It does not resolve QPCP.

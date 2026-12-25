@@ -1,0 +1,376 @@
+% Authors: Agents operated from Codex.
+\section{Coherently joining two classical proof encodings}
+\label{sec:xiv-classical-join}
+
+\subsection{The macro coherence check can be moved, not discarded}
+
+For an $r$-qubit unknown witness, let $U=H^{\otimes r}$ and
+\[
+ J_\pm\psi=\frac{|0\rangle\psi+|1\rangle U\psi}{\sqrt2},
+ \quad Q=\frac{I-X_b\otimes U}{2},\quad
+ B=|0\rangle\langle0|\otimes\Pi_Z+
+                  |1\rangle\langle1|\otimes\Pi_X.
+ \tag{CJ1}
+\]
+The actual source is
+$A=J_\pm^\dagger BJ_\pm=(\Pi_Z+U^\dagger\Pi_XU)/2$.
+Both $\Pi_Z,\Pi_X$ are the specified computational-basis rejection
+predicates; they may have large rank.
+
+Conjugating by
+$C_U=|0\rangle\langle0|\otimes I+|1\rangle\langle1|\otimes U$
+gives the exact normal form
+\[
+ J_\pm\mapsto|+\rangle_b\otimes I,\qquad
+ Q\mapsto| -\rangle\langle -|_b,\qquad
+ B\mapsto |0\rangle\langle0|\otimes\Pi_Z+
+             |1\rangle\langle1|\otimes U^\dagger\Pi_XU.
+ \tag{CJ2}
+\]
+The decoder is simply the partial trace over $b$.  The existing
+normalized macro comparison is unchanged:
+\[
+ \frac35| -\rangle\langle -|_b+\frac25 B'
+   \succeq\frac15 I_b\otimes A,
+ \qquad
+ (\langle+|\otimes I)H'(|+\rangle\otimes I)=\frac25A.
+ \tag{CJ3}
+\]
+Indeed the image projection $P=|+\rangle\langle+|\otimes I$
+satisfies $I_b\otimes A\preceq PB'P+(I-P)\preceq2B'+3(I-P)$.
+The first inequality follows from equality on $P$ and $A\preceq I$
+on its orthogonal block; the second is the squared triangle
+inequality for $B'^{1/2}P$.
+
+A predicate depending on $k$ logical bits still occupies at most
+$k+1$ physical qubits in (CJ2).  Thus the support of $Q$ alone
+is not a locality-invariant obstruction.  The growing amplified
+predicate remains to be realized in both branches while retaining
+their shared unknown witness.  The following results test the
+natural proposal to adjoin two coherent classical proof computations.
+
+\subsection{Raw data words and arbitrary auxiliary proof states}
+
+Let $d=2^r$, and let $c_0,c_1:\{0,1\}^r\to\{0,1\}^M$ be
+injective maps.  Their minimum within-branch Hamming distances
+are $D_0,D_1$.  Auxiliary states may depend arbitrarily on the
+label and need not be classical or mutually orthogonal.  Define
+isometries
+\[
+ E_b|x\rangle=|c_b(x)\rangle_D|p_{b,x}\rangle_R,
+ \qquad
+ F(|0\rangle|x\rangle)=|0\rangle E_0|x\rangle,
+ \quad F(|1\rangle|y\rangle)=|1\rangle E_1|y\rangle.
+ \tag{CJ4}
+\]
+Every $p_{b,x}$ is normalized.  Orthogonality of the raw data
+words and branch flag makes $F$ an isometry, independently of
+all auxiliary overlaps.
+
+Let $U$ be a specified unitary on the logical space and put
+\[
+ L_U=\frac1{\sqrt2}\binom{I}{U},\qquad J=FL_U,
+ \qquad \mu=\max_{x,y}|U_{yx}|<1.
+ \tag{CJ5}
+\]
+For the complementary basis, $U=H^{\otimes r}$ and
+$\mu=d^{-1/2}$.  The honest map $J$ preserves every unknown
+witness and every retained reference.  No list of known accepted
+pure states replaces this entire $d$-dimensional input space.
+
+Let
+\[
+ K=\sum_a w_a h_a,\qquad w_a\ge0,\quad\sum_aw_a=1,
+ \quad0\preceq h_a\preceq I,\qquad J^\dagger KJ\preceq a I.
+ \tag{CJ6}
+\]
+Each term acts on at most $q$ raw data qubits.  It may act
+arbitrarily on the branch flag and the entire auxiliary register.
+This generous convention strengthens the obstruction.  A parent
+of total locality $q$ is a special case.  The quantity $a$ is
+the actual normalized, uniform honest-parent energy bound.
+
+\begin{lemma}[Support blocks for one local term]
+\label{lem:xiv-local-join-blocks}
+If $D_0,D_1>q$, the compression $F^\dagger h_aF$ is a direct
+sum of positive blocks of size at most two.  Each block contains
+at most one label from each branch.
+\end{lemma}
+\begin{proof}
+Fix the raw support $S_a$ of the term.  A matrix element can
+be nonzero only if the two raw words agree outside $S_a$.
+Within either branch, at most one codeword has any specified
+outside word: two such words would differ on at most $q$ sites.
+Group the branch-labelled basis vectors by their outside word.
+Each group has at most two members, and different groups have
+zero matrix elements.  Compressing a positive term preserves
+positivity.  Arbitrary operations on the auxiliary states cannot
+change an orthogonality factor on an untouched raw data qubit.
+\end{proof}
+
+\begin{theorem}[Exact and approximate classical-join obstruction]
+\label{thm:xiv-classical-join-obstruction}
+Under (CJ4)--(CJ6), the following statements hold.
+\begin{enumerate}
+\item If $D_0,D_1>q$ and $a=0$, then $KF=0$: the parent
+annihilates every state in each separate branch, including all
+coherent superpositions within either branch.
+\item If $D_0,D_1>2q$, then
+\[
+ \boxed{\qquad
+ 0\preceq F^\dagger KF\preceq\frac{2a}{1-\mu}I.
+ \qquad}                                                     \tag{CJ7}
+\]
+\item Suppose only $D_0,D_1>q$.  Let $\Delta$ be the maximum
+degree of the bipartite graph joining labels whose raw words
+have Hamming distance at most $q$.  If $2\mu\sqrt\Delta<1$,
+then
+\[
+ \boxed{\qquad
+ F^\dagger KF\preceq
+          \frac{4a}{1-2\mu\sqrt\Delta}I.
+ \qquad}                                                     \tag{CJ8}
+\]
+One may use the explicit upper bound
+$\Delta\le\sum_{j=0}^{\min(q,M)}\binom Mj$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For a block with one row $\langle x|$ from branch zero and
+one row $\langle y|U$ from branch one, the restriction $L_T$
+of $L_U$ has row Gram matrix
+\[
+ L_TL_T^\dagger=
+ \frac12\begin{pmatrix}1&\overline{U_{yx}}\\U_{yx}&1\end{pmatrix}
+ \succeq\frac{1-\mu}{2}I.
+ \tag{CJ9}
+\]
+A singleton has row Gram $1/2$.  If $C\succeq0$ is such a
+block and $L_T^\dagger C L_T\preceq aI$, the nonzero spectra
+of that compression and $C^{1/2}L_TL_T^\dagger C^{1/2}$ agree.
+Consequently $C\preceq2aI/(1-\mu)$.
+
+For exact completeness, positivity and the actual nonnegative
+weights imply $J^\dagger h_aJ=0$ for every positive-weight term.
+Apply (CJ9) to each block in the lemma, with $a=0$.  Its entire
+compression vanishes.  Positivity then gives $h_aF=0$, proving
+the first assertion without any size assumption.
+
+For the sharper approximate statement, the distance $>2q$
+condition makes the support graph a \emph{global} partial matching.
+For any fixed $c_0(x)$, two words $c_1(y),c_1(y')$ within
+distance $q$ of it would be within distance $2q$ of each other;
+the same argument holds in the other direction.  This matching
+contains every possible cross-branch matrix element of every
+term, irrespective of its support.  Hence the whole compression
+$\mathcal M=F^\dagger KF$ is a direct sum of the same singleton
+and pair components.  Every positive component contributes a
+positive operator to $L_U^\dagger\mathcal M L_U\preceq aI$.
+Apply (CJ9) componentwise to obtain (CJ7).
+
+For the third assertion, use the positive one-term blocks of the
+lemma, retaining their actual weights.  A positive two-by-two block
+$\left(\begin{smallmatrix}a_e&c_e\\\bar c_e&b_e\end{smallmatrix}\right)$
+satisfies $|c_e|^2\le a_eb_e$ and is at most
+$2\operatorname{diag}(a_e,b_e)$.  Summing gives
+\[
+ \mathcal M\preceq2\operatorname{diag}\mathcal M.
+ \tag{CJ10}
+\]
+Write its two diagonal branch blocks as $A,D$; both are diagonal.
+Let $D_*=$ the largest entry in either block.  At a fixed
+branch-zero vertex $x$, the edge budgets give
+\[
+ \sum_y|C_{xy}|
+ \le\sum_{e\ni x}\sqrt{a_eb_e}
+ \le\sqrt{\left(\sum_{e\ni x}a_e\right)
+            \left(\sum_{e\ni x}b_e\right)}
+ \le \sqrt\Delta\,D_* .                                  \tag{CJ11}
+\]
+Here the first budget is at most $A_{xx}$; the other is at most
+the sum of the at-most-$\Delta$ neighboring diagonal entries of
+$D$.  The same estimate holds for columns.  If $D_*=A_{xx}$,
+evaluate (CJ6) on $|x\rangle$ and drop the nonnegative contribution
+from $U^\dagger DU$:
+\[
+ 2a\ge D_*-2\mu\sum_y|C_{xy}|
+       \ge(1-2\mu\sqrt\Delta)D_*.
+\]
+If the largest entry is in $D$, evaluate instead on
+$U^\dagger|y\rangle$.  Combining the result with (CJ10) proves
+(CJ8).  Finally every neighbor has a distinct raw word in the
+Hamming ball of radius $q$, proving the stated degree bound.
+\end{proof}
+
+For complementary bases, polynomial raw length $M$ and fixed $q$
+make $\mu\sqrt\Delta$ tend to zero as $r$ grows.  The broader
+bound therefore approaches $4a$, while the stronger-distance
+bound approaches $2a$.  Exact completeness needs only distance
+$>q$ and has no polynomial-size qualification.  The hypotheses
+concern a parent that is small on \emph{every} unknown honest
+witness.  They do not forbid a different, instance-dependent
+quantum encoding or an aggregate Hamiltonian with substantial
+honest-parent frustration.
+
+\subsection{A constant number of branches}
+
+The same matching proof has a useful finite-branch extension.
+Take $B$ branches, each with raw distance $>Bq$, and honest map
+$J=B^{-1/2}\sum_b|b\rangle E_bU_b$.  Suppose every overlap
+between rows of distinct bases has absolute value at most $\beta$,
+with $(B-1)\beta<1$.  The global support graph has components
+of size at most $B$, containing at most one vertex per branch.
+To see this, choose a pair of distinct same-branch vertices with
+globally minimum graph distance, and a shortest path between them.
+No branch repeats internally along that
+path, so it has length at most $B$; the endpoint words would
+then be within distance $Bq$, a contradiction.
+
+The component row Gram has diagonal $1/B$ and off-diagonal
+entries of magnitude at most $\beta/B$.  The sum of the absolute
+off-diagonal entries in each row is at most $(B-1)\beta/B$.
+The elementary diagonal-dominance bound for a Hermitian matrix
+therefore gives minimum eigenvalue at least
+$[1-(B-1)\beta]/B$.  The same positive-component argument yields
+\[
+ F^\dagger KF\preceq
+       \frac{Ba}{1-(B-1)\beta}I.                          \tag{CJ12}
+\]
+No mutual-unbiasedness assumption is implicit: the actual row
+overlap bound must be supplied.  The two-branch theorem is
+sufficient for the amplified XZ source.
+
+\subsection{A high-rank amplified countercheck with actual readout}
+
+This concrete family has many unknown-witness principal-angle
+sectors, rather than two known accepting vectors.  On three bits,
+let $S=\{000,001,010,100\}$ and $P_S$ be its rank-four projection.
+The rejection predicate is majority of the three bits.  Restricted
+to $S$, the normalized Hadamard matrix is
+\[
+ T_S=\frac1{\sqrt8}
+ \begin{pmatrix}
+ 1&1&1&1\\1&-1&1&1\\1&1&-1&1\\1&1&1&-1
+ \end{pmatrix}.
+ \tag{CJ13}
+\]
+Its unscaled eigenvalues are $1+\sqrt3$, $1-\sqrt3$, $-2,-2$.
+Thus its largest singular value is
+\[
+ s_* =\frac{1+\sqrt3}{\sqrt8}
+      =\frac{\sqrt6+\sqrt2}{4}<1.
+ \tag{CJ14}
+\]
+The other singular values are $1/\sqrt2,1/\sqrt2$ and
+$(\sqrt6-\sqrt2)/4$, so this is not a single-angle model.
+
+For $u$ copies, use $r=3u$ witness qubits and let $f_u$ be the
+OR of the $u$ majority rejection predicates.  The two accepting
+projections are $P_S^{\otimes u}$ and
+$H^{\otimes r}P_S^{\otimes u}H^{\otimes r}$, both of rank
+$4^u$ in dimension $8^u$.  Their maximum principal cosine is
+$s_*^u$, since the overlap matrix is $T_S^{\otimes u}$.
+The actual ordinary source has
+\[
+ A_u=I-\frac12\left(P_S^{\otimes u}+
+ H^{\otimes r}P_S^{\otimes u}H^{\otimes r}\right),
+ \qquad E_0(A_u)=b_u=\frac{1-s_*^u}{2}>0.
+ \tag{CJ15}
+\]
+The formula follows by the two-projection block calculation
+on each singular pair; their complement has energy one.
+At $u=1$, $b_1=(4-\sqrt6-\sqrt2)/8>1/64$.
+The family is tractable, but its high rank, nonuniform angles,
+amplified predicate, and actual readout are fully specified.
+
+Here is a concrete attempted classical proof realization.
+Repeat every input bit five times, giving $M=15u$ raw data bits
+and code distance five.  Append a computational proof of $f_u$.
+For each three-bit block compute its three pairwise ANDs and
+then two ORs; join the $u$ block outputs by $u-1$ further ORs.
+There are $6u-1$ proof bits.  The normalized parent includes
+all $12u$ repetition-equality checks and all $6u-1$ Boolean gate
+checks, each with weight $1/(18u-1)$.  A Boolean gate check is
+the diagonal projection onto its invalid input/output triples.
+Every term is at most three-local and touches at most two raw
+data bits.  The actual readout $B_{\rm phys}$ is the one-qubit
+projection onto one on the final proof-output bit.
+
+Let $E|x\rangle=|c(x)\rangle|p(x)\rangle$ be this coherent
+classical computation, and use
+\[
+ J\psi=\frac{|0\rangle E\psi+
+                   |1\rangle E H^{\otimes r}\psi}{\sqrt2}.
+ \tag{CJ16}
+\]
+There are $1+15u+(6u-1)=21u$ physical qubits.  The ordinary
+readout identity is exact:
+$J^\dagger B_{\rm phys}J=A_u$.  The known reversible encoder
+circuit, its inverse with ancilla trace, controlled logical
+$H^{\otimes r}$, and branch trace give a full-space CPTP decoder
+recovering every honest unknown input and reference.
+
+Every displayed consistency term annihilates $J$ and both
+separate branch images.  Any further positive term touching at
+most four raw data bits and annihilating every honest witness
+also annihilates those branches by Theorem~\ref{thm:xiv-classical-join-obstruction}.
+In particular, no additional three-local perfect-completeness
+check repairs the construction.  This exact statement uses only
+distance $5>q$, rather than the stronger approximate hypothesis.
+Nevertheless the physical state $|0\rangle E|0^r\rangle$ has
+zero consistency energy and zero actual rejection.  Hence every
+such perfect-completeness completion, with any normalized weights,
+has
+\[
+ E_0\bigl(\theta K+(1-\theta)B_{\rm phys}\bigr)=0,
+ \qquad E_0(A_u)=b_u>0.                                  \tag{CJ17}
+\]
+No full-space decoder can satisfy a positive ordinary-energy
+comparison for this physical Hamiltonian, since unitality would
+give $\mathcal D^*(A_u)\succeq b_uI$.
+
+For a uniformly imperfect parent whose terms touch at most two
+raw data bits and with $J^\dagger KJ\preceq aI$,
+the same accepted branch word and (CJ7) give
+\[
+ E_0\bigl(\theta K+(1-\theta)B_{\rm phys}\bigr)
+ \le\frac{2\theta a}{1-2^{-3u/2}}.
+ \tag{CJ18}
+\]
+Thus any all-state comparison coefficient $c$ is at most
+$2\theta a/[b_u(1-2^{-3u/2})]$.  This statement retains the
+actual parent weight; it does not silently replace an imperfect
+parent by a frustration-free one.
+
+The same theorem applies to any specified hard XZ predicate pair
+with a positive source ground energy and a separately accepting
+classical branch, provided the proposed encoder has the raw-word
+form (CJ4) and the stated parent completeness.  Equation (CJ15)
+is an exact verification model, not a hardness premise.
+
+\subsection{A separate classical-certificate diagnostic}
+
+When every auxiliary proof state in (CJ4) is itself a computational
+basis string, the stronger-distance hypothesis has a consequence
+even without perfect parent completeness.  Compress any explicitly
+given fixed-locality target Hamiltonian to $F$.  Its global matching
+blocks have size at most two.  If any honest state has energy at
+most $a$, at least one block has minimum eigenvalue at most $a$.
+The associated variational state is supported on at most two
+physical computational strings.
+
+Those two strings are a polynomial-size classical certificate.
+From the local matrices one can compute the associated two-by-two
+compression and its least eigenvalue to inverse-polynomial precision.
+No code-label decoding, efficient encoder, or verification that the
+strings belong to the code is needed: a low variational energy is
+already a valid YES certificate, while an actual NO Hamiltonian
+rejects every such state.  Under classical polynomial-time reduction
+conventions, a QMA-hard reduction whose honest YES encodings always
+have this form would therefore imply $\mathsf{QMA}=\mathsf{NP}$.
+This is a conditional complexity diagnostic, not an asserted
+separation.  Arbitrary quantum auxiliary proof states do not give
+this NP certificate conclusion.  With the constant-$B$ hypotheses
+of (CJ12), the same reasoning gives a certificate of at most $B$
+physical strings.

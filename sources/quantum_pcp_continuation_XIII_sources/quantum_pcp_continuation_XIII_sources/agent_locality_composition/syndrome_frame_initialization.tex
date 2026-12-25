@@ -1,0 +1,186 @@
+% Authors: Agents operated from Codex.
+% Continuation XIII; exact all-state initialization with retained syndrome.
+\section{Decoded zero initialization with retained syndrome records}
+\label{sec:syndrome-frame-initialization}
+
+This construction initializes a known decoded logical
+state with a local, normalized Hamiltonian. Its data
+register is not assumed to remain in the reference code
+space. Retaining the coherent syndrome records is crucial.
+The final decoded predicate is nonlocal; the construction
+does not expose a local output bit or encode an arbitrary
+unknown quantum witness.
+
+Let $H_X\in\mathbb F_2^{m\times N}$ and
+$H_Z\in\mathbb F_2^{r\times N}$ define a binary CSS code,
+with $H_ZH_X^T=0$. Put
+$G_X=\operatorname{im}H_X^T\subseteq\ker H_Z$.
+Set $k=N-\operatorname{rank}H_Z-\operatorname{rank}H_X$.
+Choose a surjective linear logical-label map
+$L:\ker H_Z\to\mathbb F_2^k$ with kernel $G_X$.
+Suppose a deterministic syndrome correction map
+$S:\operatorname{im}H_Z\to\mathbb F_2^N$ obeys
+\[
+ H_ZS(\sigma)=\sigma,
+ \qquad e+S(H_Ze)\in G_X\quad\text{whenever }|e|\le t.
+                                                        \tag{SI1}
+\]
+Outside its guaranteed radius, a partial decoder can be
+completed by any fixed Gaussian-elimination solution of
+the syndrome equation. Define a total logical-label map
+\[
+ \ell(z)=L(z+S(H_Zz)).
+\]
+It is invariant under translations by $G_X$ and equals
+zero on every string of weight at most $t$.
+
+The decoded-logical-nonzero projector on the data is
+\[
+ B_{\rm bad}=\sum_{z:\ell(z)\ne0}|z\rangle\langle z|.
+                                                        \tag{SI2}
+\]
+This is a valid full logical-zero test for a quantum CSS
+decoder: for each syndrome, write the corrected codeword
+uniquely as a chosen logical representative plus an element
+of $G_X$, and coherently map the computational basis to
+logical label, syndrome, and gauge coordinates. Tracing
+the latter two registers defines a CPTP map recovering all
+reference code states exactly. The pullback of
+$I-|0^k\rangle\langle0^k|$ is (SI2). This decoder may be
+nonlocal, and no bounded-query implementation is asserted.
+
+\subsection{The preparation circuit and its exact local parent}
+
+There is one record qubit $R_a$ per row of $H_X$.
+Let $C$ be the product of CNOT gates from $R_a$ to data
+$D_i$ for every nonzero entry $(H_X)_{ai}$. All these
+CNOT gates commute. Define
+\[
+ U=H_R^{\otimes m}\,C\,H_R^{\otimes m}.
+\]
+For records initially zero, this coherently measures the
+$X$ stabilizer generators:
+\[
+ U(|\psi\rangle_D|0^m\rangle_R)
+   =\sum_s\Pi_s^X|\psi\rangle_D|s\rangle_R,
+\]
+where impossible syndromes have zero projector. No
+independence of the stabilizer rows is required.
+
+Put $D_0=N^{-1}\sum_i|1\rangle\langle1|_{D_i}$ and
+$R_0=m^{-1}\sum_a|1\rangle\langle1|_{R_a}$, assuming
+$m>0$. For a fixed $0<\alpha<1$, define
+\[
+ K_{\rm init}=U\bigl(\alpha D_0+(1-\alpha)R_0\bigr)U^\dagger.
+                                                        \tag{SI3}
+\]
+It is the normalized positive Hamiltonian
+\[
+ K_{\rm init}
+ =\frac\alpha N\sum_i\frac{I-A_i}{2}
+  +\frac{1-\alpha}{m}\sum_a\frac{I-B_a}{2},
+\]
+where
+\[
+ A_i=Z_{D_i}\prod_{a:(H_X)_{ai}=1}X_{R_a},
+ \qquad
+ B_a=Z_{R_a}\prod_{i:(H_X)_{ai}=1}X_{D_i}.
+\]
+All these projectors commute, being unitary conjugates
+of one-qubit $Z$ projectors. If $H_X$ has row weight at
+most $q_X$ and column weight at most $\Delta_X$, their
+locality is at most $1+\max(q_X,\Delta_X)$. The incidence
+graph is bipartite, so its CNOT edges can be scheduled
+in $\max(q_X,\Delta_X)$ layers; the full circuit has
+depth at most $\max(q_X,\Delta_X)+2$.
+
+\begin{theorem}[All-state normalized initialization coercivity]
+\label{thm:syndrome-frame-init}
+For every physical state on the data and records, including
+arbitrary entanglement with further spectators,
+\[
+ K_{\rm init}\succeq
+        \alpha\frac{t+1}{N}(B_{\rm bad}\otimes I_R).
+                                                        \tag{SI4}
+\]
+The unique zero-energy state is
+$U|0^{N+m}\rangle$, and its decoded logical data state
+is exactly $|0^k\rangle\langle0^k|$.
+If $t\ge\tau N-1$ for a constant $\tau>0$, every
+physical state of energy $e$ has decoded-logical-nonzero
+probability at most $e/(\alpha\tau)$.
+\end{theorem}
+\begin{proof}
+The map $\ell$ is invariant under every row of $H_X$:
+the syndrome does not change under that row and $L$
+annihilates it. Hence $B_{\rm bad}$ commutes with every
+controlled $X$ stabilizer in $C$, and also with record
+Hadamards. Therefore
+\[
+ U(B_{\rm bad}\otimes I_R)U^\dagger=B_{\rm bad}\otimes I_R.
+\]
+By (SI1), $B_{\rm bad}$ vanishes on all computational
+strings of weight at most $t$. Consequently
+\[
+ B_{\rm bad}\preceq{\bf1}_{[t+1,N]}(ND_0)
+                 \preceq\frac{N}{t+1}D_0.
+\]
+Conjugating by $U$ and using
+$K_{\rm init}\succeq\alpha UD_0U^\dagger$ proves
+(SI4). The unconjugated Hamiltonian in (SI3) has the
+unique ground state $|0^{N+m}\rangle$. Its image is
+therefore the unique ground state. The same operator
+inequality forces its decoded bad probability to be zero,
+which means that its decoded logical state is the pure
+zero state. The energy-to-probability statement follows
+directly from the operator inequality; no projection or
+square-root trace-distance loss is used.
+\end{proof}
+
+An equivalent classical check of the key inequality is
+available in the joint basis consisting of data $Z$ and
+record $X$ outcomes. If those outcomes are $z$ and $r$,
+the first part of the parent has energy
+$\alpha|z+H_X^Tr|/N$. A mismatch of weight at most $t$
+implies $\ell(z)=\ell(z+H_X^Tr)=0$. This explains why
+the result is uniform over record states and why the
+syndrome-correction choice outside its promised radius
+does not matter.
+
+\subsection{Physical scope and fault locations}
+
+The theorem itself is an all-state statement and does
+not assume a stochastic fault model. If one separately
+introduces Pauli faults before or after the constant-depth
+preparation, its bounded arity and depth give a constant
+support-spread bound. More specifically, input record
+$Z$ errors propagate to products of $X$ stabilizers on
+the data, while input data $X$ errors remain data $X$
+errors. Data $Z$ errors and all record errors cannot
+directly change the computational-basis logical-zero
+predicate. Thus coherent spans of data $X$ errors within
+the radius in (SI1) remain exactly decoded zero. Faults
+at later computation or decoding locations require their
+own analysis; no such locations are included here.
+
+The construction does not keep the data in the reference
+code space. If $u=\operatorname{rank}H_X$, the ground
+state's data marginal is
+\[
+ \rho_D=2^{-u}\sum_{v\in G_X}|v\rangle\langle v|,
+\]
+and its weight in the reference CSS code space is exactly
+$2^{-u}$. In syndrome branches it has the same logical
+zero state but potentially dense $Z$ frames. There is
+therefore no contradiction with scalar logical compression
+for parents acting below the distance on one fixed
+protected code sector.
+
+One must not append a classically computed global frame
+label to the honest state for free: that operation can
+dephase the retained syndrome coherence or enlarge the
+support of the conjugated parent. Nor does (SI4) make
+the decoded predicate local. Its value is an initialization
+ingredient whose compatibility with subsequent code
+switching, arbitrary-witness encoding, and actual local
+readout remains to be proved.

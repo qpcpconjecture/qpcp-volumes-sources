@@ -1,0 +1,53 @@
+\chapterx{Testing spectator parity}{A finite test of spectator parity}
+\tagline{Numerical diagnostic for C927\quad Two visits and both input channels}
+
+The first visit ends with the bus on the right. Its transverse observables then contain the total parity. The second visit returns the bus to the left, but an intervening exterior gate can already have recorded a difference. To test this mechanism we compare the literal visits with two shorter programs. One carries the parity of inactive witness modes on a single qubit. The other deliberately omits that qubit.
+
+\subsection{An instance passing both size tests}
+
+Take \(k=608\) private names in two opposite sweeps. The original \(1{,}216\) contacts all involve the measured bus. The two C927 selection bounds are \(4v+4=12\) private positions and \(200v(v+1)=1{,}200\) gates at \(v=2\). Both are covered. The only candidate group contains the two sweeps, with the unchanged word as fallback.
+
+Let \(H(c,s)\) fix \(\ket{00},\ket{11}\) and have matrix
+\[
+                         \begin{pmatrix}c&-s\\s&c\end{pmatrix}
+                \quad\text{on the ordered basis }(\ket{10},\ket{01}).
+\]
+At positions \(1,\ldots,5\) and \(604,\ldots,608\) use \(H(3/5,4/5)\) in increasing moving order and \(H(5/13,12/13)\) in decreasing moving order. In physical bus-and-name order print \(S H\) for the increasing sweep and \(H S\) for the decreasing sweep, where \(S\) is ordinary swap. At each of the \(598\) remaining positions per visit print \(S\), giving identity in moving order. These number-preserving rotations apply the same real mode matrix to both kinds of axes in C927. The diagnostic checks the conjugations in both directions and commutation with \(ZZ\).
+
+Set positions \(2,5,605,607\) and \(8,\ldots,602\) to initialized zero. The other nine are witness inputs. In the literal simulation a table tracks which state axis occupies each physical wire. Each pure swap exchanges two table entries. At every other contact the actual physical matrix acts on the two named amplitudes. The initially empty modes \(8,\ldots,602\) can be omitted from the vector because they only move by swaps. The simulation checks that a nontrivial gate or exterior read never acts on an omitted axis. With the bus \(B\), a reference \(A\) and an exterior qubit \(E\), the vector has just 16 qubit axes.
+
+\subsection{Constructing the shorter visits}
+
+Separately multiply the real mode matrices in moving order to obtain the pulled bus rows. Project the private parts onto the witness and initialized spaces separately. Two witness modes and two initialized modes span the active private parts. The numerical basis change puts these four first. In lifting neighboring mode rotations to qubits the one-particle action is the displayed matrix and the doubly occupied state receives the determinant. This accounts for signs in the mode change. Ordinary tensor-coordinate swaps at the visit boundaries are performed separately.
+
+The seven inactive witness modes contribute one parity bit. With this bit last, complete the prescribed row at each boundary to an orthogonal mode matrix of positive determinant and factor it into adjacent rotations and single-mode signs. Use the first prefix for visit one and the second prefix composed with the adjoint of the first for visit two. Including the boundary permutations, the program uses five private qubits and \(13+17=30\) visit gates. Omitting the parity bit and repeating the completion gives four private qubits and \(9+13=22\) gates for the negative control. Neither count includes unchanged exterior gates.
+
+\subsection{Probing a coherent exterior}
+
+Prepare \(B,A\) in \(\sqrt{0.7}\ket{00}+\sqrt{0.3}\ket{11}\). For each direction take a normalized complex Gaussian vector on the freely supplied witness positions together with \(E\). Between visits apply a Hadamard on \(B\), controlled \(Z\) on \(B,E\), a swap of \(B,E\), then \(e^{-i\pi X/8}\) on \(B\) and \(\operatorname{diag}(1,e^{i\pi/4})\) on \(E\). This exterior operation can mix parity sectors.
+
+\notehead{Forward input}
+Use seed \(92701\) for the original witnesses and \(E\). Apply the private basis change to a copy and compute the parity of inactive witness occupations into one of their positions by reversible XOR. Retain the others as a purification, untouched by the compressed visits. The even and odd probabilities were \(0.505225\) and \(0.494775\).
+
+\notehead{Reverse input}
+Use seed \(92702\) for the compact witnesses, including the parity qubit, together with \(E\). Embed that qubit into one inactive witness with every other inactive witness zero. Undo the private basis change to obtain the original input. This coherent embedding preserves the two parity sectors used by the pulled algebra. The parity probabilities were \(0.512429\) and \(0.487571\). Both directions gave zero measured amplitude leakage into forbidden initializer occupations.
+
+At each completed visit compare the full \(8\)-by-\(8\) reduced density matrices on \(B,A,E\). The table gives \(\tfrac12\norm{\rho-\rho_{\rm literal}}_1\) for each program, rounded.
+
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcrr@{}}
+\toprule
+Input direction&Visit&With parity&Parity omitted\\
+\midrule
+Forward&1&\(8.99\cdot10^{-17}\)&0.051858\\
+Forward&2&\(1.88\cdot10^{-16}\)&0.031544\\
+Reverse&1&\(2.08\cdot10^{-16}\)&0.298540\\
+Reverse&2&\(3.12\cdot10^{-16}\)&0.163794\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The phase-sensitive differences from omitting parity survived the return to the left in both cases. With parity, the largest entry discrepancy was below \(1.67\cdot10^{-16}\). All consistency residuals were below \(9\cdot10^{-16}\), within the prescribed \(10^{-10}\) tolerance. Both parity populations exceeded \(10^{-3}\) in each direction and the negative control exceeded the predicted \(10^{-4}\) distance in each direction.
+
+Two single-thread double-precision runs produced identical result bytes with peak resident size below \(36\) MB. This calculation was designed after the proof. It tests two fixed inputs and a number-preserving family with a long sequence of literal swaps. The general process equality and the exact arithmetic requirements still rely on C927.

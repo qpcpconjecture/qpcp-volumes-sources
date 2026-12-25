@@ -1,0 +1,112 @@
+% Authors: Agents operated from Codex.
+\section{Rational-density singleton obstructions in every dimension}
+\label{sec:ix-finite-field-targets}
+
+The modular obstruction need not depend on finding a Gaussian-integer
+vector of prime norm. A finite-field construction gives a terminating
+deterministic recipe for a rational-density target on every number
+$n\ge2$ of qubits. The recipe is explicit; no efficiency in $n$ or
+novelty claim is made.
+
+\begin{theorem}[A modular family in every qubit dimension]
+\label{thm:ix-finite-field-targets}
+For every $n\ge2$, there is a constructible vector
+$z\in\mathbb Z[i]^{d}$, $d=2^n$, and an odd prime $p>d^2-1$ such that
+\[
+ p\mid N:=z^\dagger z>0,
+ \qquad p\nmid z^\dagger Pz
+       \quad\text{for every nonidentity Hermitian Pauli }P.
+\]
+One may take every real and imaginary coordinate of $z$ in
+$\{0,\ldots,p-1\}$, so $N\le2d(p-1)^2$.
+Consequently $\psi=z/\sqrt N$ has rational complex density-matrix
+entries and violates every restricted reciprocal equation. It has
+a positive ancillary-uniform fidelity gap against the closed convex
+hull of singleton-hybrid reductions.
+\end{theorem}
+\begin{proof}
+Choose a prime $p\equiv1\pmod4$ with $p>d^2-1$, and choose
+$\tau\in\mathbb F_p$ with $\tau^2=-1$. Such primes can be found by
+finite search. For an elementary existence argument, let
+$B=d^2-1$ and $m=2B!$. Every prime divisor of $m^2+1$ exceeds $B$,
+and $-1$ is a square modulo it; hence that divisor is $1$ modulo $4$.
+
+Interpret the usual Hermitian Pauli matrices over $\mathbb F_p$ by
+replacing $i$ with $\tau$, and write them as $P(\tau)$. Each nonidentity
+matrix squares to the identity and has trace zero. Its two eigenspaces
+therefore have dimension $d/2$: the characteristic is odd, and $p>d$
+excludes a nonzero multiplicity difference with zero residue modulo $p$.
+The union of all these eigenspaces contains at most
+\[
+                    2(d^2-1)p^{d/2}<p^d
+\]
+vectors. Choose $u\in\mathbb F_p^d$ outside the union. In particular,
+$u\ne0$ and $P(\tau)u$ is not proportional to $u$ for any nonidentity
+Pauli.
+
+The hyperplane $H=\{v:v^{\mathsf T}u=0\}$ has dimension $d-1$.
+For each nonidentity Pauli, the functional
+$v\mapsto v^{\mathsf T}P(\tau)u$ is nonzero on $H$; otherwise
+$P(\tau)u$ would lie in $H^\perp=\operatorname{span}\{u\}$.
+Its zero set in $H$ has $p^{d-2}$ elements. Since $d^2-1<p$, the union
+of these zero sets cannot cover $H$. Choose $v\in H$ for which every
+one of the functionals is nonzero.
+
+In $\mathbb F_p^d$ put
+\[
+       a=(u+v)/2,\qquad b=(u-v)/(2\tau),
+\]
+and lift their coordinates to $\{0,\ldots,p-1\}\subset\mathbb Z$.
+Let $z=a+ib$. Under reduction modulo $p$ with $i\mapsto\tau$, its
+ket becomes $u$ and its conjugate row becomes $v^{\mathsf T}$. Hence
+\[
+ z^\dagger z\equiv v^{\mathsf T}u=0\pmod p,
+ \qquad z^\dagger Pz\equiv v^{\mathsf T}P(\tau)u\ne0\pmod p.
+\]
+The integer norm is positive because $u\ne0$. Hermitian Pauli
+expectations are real Gaussian integers, and are therefore integers.
+The displayed congruences supply precisely the generalized modular
+certificate after Proposition~\ref{prop:ix-prime-norm-obstruction}.
+Indeed, $p$ divides neither $d-1$ nor $d-2$.
+That proposition's argument excludes all reciprocal equations, and
+the ancillary-uniform separation follows from the singleton gap
+theorem. The coordinate and norm bounds are immediate from the lifts.
+\end{proof}
+
+\subsection{A deterministic implementation with short finite-field steps}
+
+The existence proof already gives a terminating enumeration. The
+following choices avoid enumerating all vectors in either finite space.
+Choose a primitive element $g\in\mathbb F_p^\times$ and set
+\[
+                         u_j=g^j\quad(0\le j<d).
+\]
+Because $p-1>4(d-1)$ for $d\ge4$ and $p>d^2-1$, this vector is not
+an eigenvector of any nonidentity Pauli. For a nonzero $X$ mask
+$x\in\{1,\ldots,d-1\}$, the zeroth coordinate of an alleged Pauli
+eigenvector equation would imply $g^{2x}\in\{1,-1\}$, which is
+impossible for an element of order $p-1>4(d-1)$. A nonidentity
+diagonal $Z$ mask has both signs on the nonzero coordinates of $u$,
+so cannot have $u$ as an eigenvector either.
+
+Since $u_0=1$, write
+\[
+ v_j=y_j\ (1\le j<d),\qquad
+ v_0=-\sum_{j=1}^{d-1}u_jy_j.
+\]
+Each forbidden equation is a nonzero linear form in the $d-1$
+variables $y_j$. Assign those variables in order. When assigning
+$y_j$, consider the forms whose last nonzero coefficient is at $j$.
+Each forbids exactly one value; there are at most $d^2-1<p$ forms in
+total. Choose the least residue not forbidden. Previously completed
+forms remain nonzero and future forms still have an unassigned
+nonzero coefficient. This constructs an admissible $v$ after $d-1$
+steps.
+
+All choices can be made deterministic: use the least suitable prime,
+the least square root of $-1$, the least primitive element, and the
+least allowed residue at each step. The accompanying script implements
+this recipe and checks the integer Pauli moments directly. It does not
+claim a polynomial-time construction in the qubit count. These
+explicit targets remain obstructions to singleton preparations;
+their existence is not a QMA-hardness reduction.

@@ -1,0 +1,632 @@
+% Authors: Agents operated from Codex.
+% Standalone mathematical contribution; external construction theorems are hypotheses.
+\section{Constructive decoding for compatible cubical cosheaves}
+\label{sec:x-constructive-adapter}
+
+\paragraph{Claim status.}
+The results in this section are proved below from explicitly listed local
+filling, mixing, and chain-homotopy hypotheses.  Those hypotheses are the
+statements proved in Sections~6--9 of Gay--Jeronimo v2~\cite{XGJ}; their
+arithmetic realization in that paper is an external input, not an
+independently certified construction in this investigation.
+The argument supplies the decoder interface absent from a bare statement of
+good qLTC parameters.  It does not turn combinatorial soundness into ordinary
+Hamiltonian energy, and does not resolve Hamiltonian QPCP.
+
+\subsection{Why a direct substitution into Nguyen--Pattison is insufficient}
+
+Nguyen--Pattison~\cite[Definitions~6.1 and~6.3]{XNP} formulate their cubical
+decoder using globally commuting permutation sets and coefficient spaces
+depending only on face type.  Their noisy sequential and parallel guarantees
+are Propositions~6.23 and~6.30, with a separate treatment of the transpose
+sector.  Gay--Jeronimo~\cite[Definition~4.8]{XGJ} permit compatible upward
+charts, unequal directional degrees, and coefficient dimensions depending
+also on endpoint labels.  A statement of membership in the same broad
+class of cubical codes does not identify these models.
+
+We use the local-correction and finite-lightcone ideas from
+Nguyen--Pattison, but give a proof in the compatible-chart model itself.
+No global choice of commuting permutations, equality of directional
+degrees, or globally constant local matrix is used.  The needed ingredients
+are local filling, a face-walk estimate, and a local chain homotopy.
+
+\subsection{Hypotheses and explicit constants}
+
+Let $\mathbb F$ be a fixed finite field of characteristic two.  Let $X$ be a
+regular $t$-dimensional cubical complex in the sense of
+\cite[Definition~4.1]{XGJ}, with fixed directional degrees
+$2\le n_1\le\cdots\le n_t$ and $n_t/n_1\le\tau$.
+Let $C^j=C^j(X;\mathcal F)$ be the cochain complex of a compatible
+$\mathbb F$-cosheaf, with differential $\delta^j$, and let
+$Z_j=|X(j)|$.  Each face is one block; $|x|_{\mathrm b}$ counts nonzero
+blocks, irrespective of the fixed dimension of an individual block.
+All stalk dimensions and all local data are independent of $|X(0)|$.
+
+For $0\le\ell\le j\le t$, set
+\[
+ U_{\ell j}=\binom{t-\ell}{j-\ell}n_t^{j-\ell},
+ \qquad S_j=U_{0j},
+ \qquad c_{j\ell}=\binom j\ell 2^{j-\ell}.
+\]
+Thus a fixed $\ell$-face has at most $U_{\ell j}$ cofaces of dimension $j$,
+and a $j$-face has exactly $c_{j\ell}$ subfaces of dimension $\ell$.
+In particular $U_{jj}=U_{00}=1$.
+
+We assume the following two quantitative facts.  They follow from universal
+product expansion and compatible charts in
+\cite[Theorems~6.1 and~7.1]{XGJ}.
+
+\begin{enumerate}
+\item There is a fixed $\kappa>0$ such that, for every $\ell$-face $v$ and
+every local cochain $z$ of degree $j-\ell$ in its upward star,
+\begin{equation}
+ |\delta_v z|_{\mathrm b}\ \ge\ n_1\kappa
+       \min_y |z+\delta_v y|_{\mathrm b}
+ \qquad (0\le\ell\le j<t).
+ \label{eq:x-adapter-local-filling}
+\end{equation}
+\item The face walks $W_{j\ell}$ defined in \cite[Section~7]{XGJ} satisfy
+\begin{equation}
+ \langle\mathbf1_B,W_{j\ell}\mathbf1_B\rangle
+ \le\lambda |B|+C_{\mathrm{mix}}|B|^2/Z_j
+ \label{eq:x-adapter-mixing}
+\end{equation}
+for every $B\subseteq X(j)$ and $0\le\ell\le j<t$, where
+$C_{\mathrm{mix}}>0$ is fixed.
+\end{enumerate}
+
+For example, with the notation of Gay--Jeronimo one can take
+\[
+ \kappa=\min_{1\le r\le t,\,0\le u<r}\kappa_{r,u},\qquad
+ \kappa_{r,u}=\begin{cases}
+ \rho,&u=0\text{ or }u=r-1,\\
+ \kappa_{r-1,u}\kappa_{r-1,u-1}/(\tau+1),&0<u<r-1.
+ \end{cases}
+\]
+This depends on $t,\rho,\tau$, but not on the absolute directional degrees.
+Define
+\[
+ b_{j\ell}=c_{j\ell}(t-\ell)\binom{t-\ell}{j-\ell}
+     (j-\ell)!(\tau/\kappa)^{j-\ell+1},
+ \qquad L=\max_{1\le j<t}\sum_{\ell=0}^j b_{j\ell}.
+\]
+We impose the slightly stronger expansion condition
+\begin{equation}
+ \lambda L\le\tfrac14.
+ \label{eq:x-adapter-expansion-margin}
+\end{equation}
+The arithmetic parameter choice in \cite[Section~14.6]{XGJ} allows this:
+its product-expansion constant is fixed before the absolute local degrees
+are chosen, while its spectral parameter is at most $2/\sqrt{q_1}$.
+Thus replacing its prescribed spectral upper bound by
+$\min\{\lambda_0,1/(4L)\}$ only changes fixed family constants.
+
+For $1\le j<t$, put
+\begin{align}
+ a_{j\ell}&=\frac{(j-\ell)!}{(n_1\kappa)^{j-\ell+1}},\notag\\
+ K_j&=\sum_{\ell=0}^j a_{j\ell}c_{j+1,\ell}U_{\ell j},
+ &J_j&=n_1\kappa\sum_{\ell=0}^j
+              a_{j\ell}U_{\ell j}^{\,2}U_{0\ell},\notag\\
+ A_j&=2K_j,& B_j&=2J_j,
+ &R_j&=\frac{Z_j}{4C_{\mathrm{mix}}L}.
+ \label{eq:x-adapter-constants}
+\end{align}
+These are deliberately coarse constants.  In particular $J_j\ge S_j\ge1$.
+
+\subsection{A robust local-minimality inequality}
+
+For $x\in C^j$, call a vertex $v$ \emph{flippable} if there is a
+$y\in C^{j-1}$ supported on $X_{\ge v}(j-1)$ with
+$|x+\delta y|_{\mathrm b}<|x|_{\mathrm b}$.  Write $F(x)$ for the set of
+flippable vertices.  This definition uses exact block-weight improvement,
+not a normalized local improvement threshold.
+
+\begin{lemma}[Robust local minimality]
+\label{lem:x-robust-local-minimality}
+Under \eqref{eq:x-adapter-local-filling}--\eqref{eq:x-adapter-expansion-margin},
+every $x\in C^j$, $1\le j<t$, with $|x|_{\mathrm b}\le R_j$ obeys
+\begin{equation}
+ |x|_{\mathrm b}\le A_j|\delta^j x|_{\mathrm b}+B_j|F(x)|.
+ \label{eq:x-robust-local-minimality}
+\end{equation}
+In particular, a small nonzero cocycle has at least
+$|x|_{\mathrm b}/B_j$ flippable vertices.
+\end{lemma}
+
+\begin{proof}
+Put $B=\operatorname{supp}_{\mathrm b}x$ and $F=F(x)$.  For an
+$\ell$-face $v$, let $O_v$ be the set of $j$-faces disjoint from $v$ which
+share a $(j+1)$-coface with it.  Let $N_v$ consist of the $j$-faces which
+meet $v$, do not contain $v$, and share such a coface.  These are the sets
+used in \cite[Lemma~8.3]{XGJ}.
+
+If $v$ contains a vertex $a\notin F$, the restriction $x_v$ to the upward
+star of $v$ is locally minimum modulo its local coboundaries.  Indeed a
+local correction above $v$ extends by zero to a correction above $a$;
+its global coboundary is supported above $v$.  Local filling then gives
+$n_1\kappa |B\cap X_{\ge v}(j)|\le|\delta_vx_v|_{\mathrm b}$.
+Each nonzero output of $\delta_vx_v$ either is a nonzero output of
+$\delta x$, or has a supported contributing facet outside the star of
+$v$.  The latter facet belongs to $O_v\cup N_v$.  For fixed $v$ and such
+a facet, its common $(j+1)$-coface is unique by the intersection axiom
+for the cubical complex.  Consequently
+\[
+ n_1\kappa |B\cap X_{\ge v}(j)|
+ \le |B\cap O_v|+|B\cap N_v|
+       +|\operatorname{supp}_{\mathrm b}(\delta x)\cap X_{\ge v}(j+1)|.
+\]
+If instead all vertices of $v$ lie in $F$, the left side is at most
+$n_1\kappa U_{\ell j}$.  Thus for \emph{every} $v\in X(\ell)$ the preceding
+inequality is valid after adding to its right side
+\[
+ T_v=n_1\kappa U_{\ell j}
+                 \sum_{a\in X_{\le v}(0)}\mathbf1_F(a).
+\]
+
+Fix $f\in X(j)$ and sum this inequality over its $\ell$-subfaces.  Put
+\[
+ H_\ell(f)=\sum_{v\le f,\,\dim v=\ell}|B\cap X_{\ge v}(j)|,
+ \quad O_\ell(f)=\sum_{v\le f,\,\dim v=\ell}|B\cap O_v|.
+\]
+Let $V_\ell(f)$ and $T_\ell(f)$ denote the corresponding sums of the
+$\delta x$ terms and of $T_v$.  For $\ell\ge1$, the map
+$(v,g)\mapsto(v\cap g,g)$ shows that the sum of the $N_v$ terms is at
+most $(j-\ell+1)H_{\ell-1}(f)$; for vertices it is zero.  Iterating gives
+\[
+ \mathbf1_B(f)=H_j(f)
+ \le\sum_{\ell=0}^j a_{j\ell}
+        \bigl(O_\ell(f)+V_\ell(f)+T_\ell(f)\bigr).
+\]
+Multiply by $\mathbf1_B(f)$ and sum over $f$.  The path-counting step in
+\cite[Proposition~8.4]{XGJ} bounds the $O$ contribution by
+$\sum_\ell b_{j\ell}\langle\mathbf1_B,W_{j\ell}\mathbf1_B\rangle$.
+For the two new contributions we may discard the multiplier
+$\mathbf1_B(f)\le1$.  Each supported $(j+1)$-face of $\delta x$ contains
+$c_{j+1,\ell}$ choices of $v$, and each such $v$ is contained in at most
+$U_{\ell j}$ choices of $f$.  This bounds the $V$ contribution by
+$K_j|\delta x|_{\mathrm b}$.  For the $T$ contribution, a fixed vertex
+$a\in F$ is contained in at most $U_{0\ell}$ choices of $v$, and each
+$v$ is contained in at most $U_{\ell j}$ choices of $f$.  Including the
+factor in $T_v$ gives $J_j|F|$.
+
+Using mixing, we obtain
+\[
+ |B|\le\lambda L|B|+C_{\mathrm{mix}}L|B|^2/Z_j
+              +K_j|\delta x|_{\mathrm b}+J_j|F|.
+\]
+The first two terms together are at most $|B|/2$ under the stated
+expansion margin and support bound.  Moving them to the left proves
+\eqref{eq:x-robust-local-minimality}.
+\end{proof}
+
+\subsection{A polynomial-time single-shot decoder}
+
+Fix a data degree $1\le k\le t-2$ and write $j=k+1$.
+The data stabilizer space in this sector is
+$\mathcal B^k=\operatorname{im}\delta^{k-1}$, and
+\[
+ |e|_R=\min_{b\in\mathcal B^k}|e+b|_{\mathrm b}.
+\]
+Assume, as furnished by \cite[Theorem~8.2]{XGJ}, that
+\begin{equation}
+ \min_{z\in\ker\delta^k\setminus\mathcal B^k}|z|_{\mathrm b}\ge d_k,
+ \qquad
+ \operatorname{dist}_{\mathrm b}(z,\ker\delta^k)
+                   \le K|\delta^kz|_{\mathrm b},
+ \label{eq:x-adapter-distance-soundness}
+\end{equation}
+where $d_k=\Theta(Z_k)$ and $K$ is fixed.  When the nontrivial cohomology
+is empty the first inequality is read as an infinite distance bound.
+The explicit choices from that theorem are
+\[
+ d_k=\frac{Z_k}{2C_{\mathrm{mix}}L},\qquad
+ K=\left[\min\left\{
+ \frac1{\operatorname{sym}_k(n_1,\ldots,n_t)},
+ \frac{\operatorname{sym}_{k+1}(n_1,\ldots,n_t)}
+      {4C_{\mathrm{mix}}L\operatorname{sym}_k(n_1,\ldots,n_t)}
+                      \right\}\right]^{-1}.
+\]
+Set
+\[
+ D=(t-k)n_t,\quad E=(t-k-1)n_t,\quad P=S_k,
+ \quad U=K(A_{k+1}E+1).
+\]
+These bounds ensure $|\delta^k e|_{\mathrm b}\le D|e|_{\mathrm b}$,
+$|\delta^{k+1}s|_{\mathrm b}\le E|s|_{\mathrm b}$, and at most $P$ data
+blocks in one local correction.
+
+On observed syndrome $y=\delta^ke+s$, initialize $x=y$, $f=0$.
+While a vertex is flippable for $x$, choose a local correction $a$
+which strictly decreases $|x|_{\mathrm b}$, and set
+$x\leftarrow x+\delta^ka$, $f\leftarrow f+a$.
+Use fixed deterministic tie-breaking.  Local search is exhaustive over a
+fixed finite set; the algorithm terminates after at most $|y|_{\mathrm b}$
+updates.  Checking all vertices after every update is already polynomial.
+A queue of flippable vertices, updated in bounded neighborhoods, makes the
+running time linear in the number of blocks after the incidence tables
+are available.
+
+\begin{theorem}[Sequential decoder]
+\label{thm:x-sequential-adapter}
+Let $r=|e|_R$.  If
+\begin{equation}
+ Dr+|s|_{\mathrm b}\le R_{k+1},\qquad
+ (1+PD)r+(P+U)|s|_{\mathrm b}<d_k,
+ \label{eq:x-sequential-domain}
+\end{equation}
+the correction returned above satisfies
+\begin{equation}
+ |e+f|_R\le U|s|_{\mathrm b}.
+ \label{eq:x-sequential-conclusion}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Replace $e$ in the analysis by a minimum representative of its stabilizer
+coset, which does not change $y$ or the decoder output.  Monotonicity
+keeps $|x|_{\mathrm b}\le Dr+|s|_{\mathrm b}\le R_{k+1}$.
+At termination $F(x)$ is empty and $\delta^{k+1}x=\delta^{k+1}s$.
+Lemma~\ref{lem:x-robust-local-minimality} therefore gives
+$|x|_{\mathrm b}\le A_{k+1}E|s|_{\mathrm b}$.
+Since $\delta^k(e+f)=x+s$, its weight is at most
+$(A_{k+1}E+1)|s|_{\mathrm b}$.
+By \eqref{eq:x-adapter-distance-soundness}, there is a $u$ with the same
+syndrome as $e+f$ and $|u|_{\mathrm b}\le U|s|_{\mathrm b}$.
+
+There were at most $Dr+|s|_{\mathrm b}$ updates, so
+$|f|_{\mathrm b}\le P(Dr+|s|_{\mathrm b})$.
+The vector $e+f+u$ is a cocycle of weight at most the second left side of
+\eqref{eq:x-sequential-domain}.  Its weight is below $d_k$, so it is a
+stabilizer.  Hence $|e+f|_R\le|u|_{\mathrm b}$.
+\end{proof}
+
+For an explicit common input/output constant, one may take
+\[
+ \alpha_{\mathrm{seq}}=
+       \max\{1,U,(P+U)/(1+PD)\},
+ \quad
+ \beta_{\mathrm{seq}}=
+       \min\left\{\frac{R_{k+1}}{2DZ_k},
+                    \frac{d_k}{2(1+PD)Z_k}\right\}.
+\]
+Then $r+\alpha_{\mathrm{seq}}|s|_{\mathrm b}
+\le\beta_{\mathrm{seq}}Z_k$ implies the theorem, and the residual is at
+most $\alpha_{\mathrm{seq}}|s|_{\mathrm b}$.  Both constants are independent
+of the family size.
+
+\subsection{A constant-depth suppressor}
+
+Make a graph on $X(0)$ in which two vertices are adjacent when their
+data patches $X_{\ge v}(k)$ intersect or their syndrome patches
+$X_{\ge v}(k+1)$ intersect.  A closed neighborhood has at most
+\[
+ C=1+(2^k-1)S_k+(2^{k+1}-1)S_{k+1}
+\]
+vertices.  A greedy coloring uses at most $C$ colors and can be
+computed once as part of constructing the decoder.  Fix such a coloring
+with $\chi\le C$ colors.
+
+One sweep processes the colors in order.  At each color, every vertex
+simultaneously performs its best strictly improving local correction, or
+does nothing if none exists.  Patches of the same color are disjoint,
+so these are independent fixed-size operations.  Accumulate all data
+corrections into $f$.  Define
+\[
+ q=1-\frac1{B_{k+1}C}\in(0,1).
+\]
+
+\begin{lemma}[Geometric decrease of a clean syndrome]
+\label{lem:x-colored-contraction}
+If $x$ is a cocycle with $|x|_{\mathrm b}\le R_{k+1}$, one sweep produces
+$x'$ with $|x'|_{\mathrm b}\le q|x|_{\mathrm b}$.
+\end{lemma}
+
+\begin{proof}
+At the beginning of the sweep there are at least
+$|x|_{\mathrm b}/B_{k+1}$ flippable vertices.
+Each such vertex either updates at its color, or its local input was
+changed by an earlier update at a neighbor.  If no earlier neighboring
+vertex updated, its local syndrome is still its initial one, so it is
+still flippable.  Charge each initially flippable vertex to one of these
+updates.  One update receives at most $C$ charges.
+Thus at least $|x|_{\mathrm b}/(B_{k+1}C)$ updates occur.  Each decreases
+the global block weight by an integer at least one, and disjoint updates
+at one color have additive weight changes.  This proves the claim.
+\end{proof}
+
+Fix any target $0<\zeta<1$ and choose the constant number of sweeps
+\begin{equation}
+ T\ge\max\left\{1,\left\lceil
+           \frac{\log(KD/\zeta)}{-\log q}\right\rceil\right\}.
+ \label{eq:x-adapter-sweep-count}
+\end{equation}
+The circuit is defined on every input syndrome, including inputs outside
+the promised decoding region.
+
+\begin{theorem}[Constant-depth suppression with adversarial syndrome noise]
+\label{thm:x-suppressor-adapter}
+Let $r=|e|_R$ and assume
+\begin{equation}
+ Dr\le R_{k+1},\qquad (1+PD+KD)r<d_k.
+ \label{eq:x-suppressor-domain}
+\end{equation}
+The $T$-sweep correction on $y=\delta^ke+s$ satisfies
+\begin{equation}
+ |e+f(y)|_R\le\zeta r+L_T|s|_{\mathrm b},
+ \qquad L_T=(S_{k+1}+P+1)^{\chi T}.
+ \label{eq:x-suppressor-conclusion}
+\end{equation}
+It is computable by a circuit of constant depth, bounded fan-in,
+bounded fan-out, and linear size.  The depth and size constant depend
+on the fixed local data and on $\zeta$.
+\end{theorem}
+
+\begin{proof}
+First run the circuit on the clean syndrome.  All successive syndromes
+are cocycles with nonincreasing weight.  By
+Lemma~\ref{lem:x-colored-contraction}, the final syndrome has weight
+at most $q^TDr$.  The number of strictly improving updates over all
+sweeps is at most $Dr$, so the total correction has block weight at
+most $PDr$.  A minimum filling $u$ of its final syndrome has
+$|u|_{\mathrm b}\le Kq^TDr\le KDr$.
+The residual plus $u$ is a cocycle of weight at most
+$(1+PD+KD)r<d_k$ and therefore a stabilizer.  The clean residual is
+at most $Kq^TDr\le\zeta r$.
+
+Now compare the clean and noisy circuits with identical deterministic
+local rules and initial accumulated correction zero.  A color phase
+has disjoint syndrome and data patches.  A changed syndrome block can
+affect at most one local operation of that color, whose affected
+outputs comprise at most $S_{k+1}$ syndrome blocks and $P$ correction
+blocks.  Differences in the old accumulated correction also persist
+through addition.  Hence one color phase increases the number of
+differing syndrome/correction blocks by at most a factor
+$S_{k+1}+P+1$.  Initially there are exactly $|s|_{\mathrm b}$ differing
+blocks.  After $\chi T$ phases, the correction difference has weight
+at most $L_T|s|_{\mathrm b}$.  The triangle inequality for the quotient
+weight proves \eqref{eq:x-suppressor-conclusion}.
+
+Each local operation is a function on a fixed finite alphabet and a
+fixed number of blocks; a finite Boolean circuit implements it with
+fixed depth and bounded fan-in.  Its bounded number of inputs and
+outputs gives bounded fan-out after explicit copying.  The coloring
+and constant number of phases give constant depth and linear size.
+The face and incidence tables are constructed in polynomial time.
+Greedy coloring and the local lookup circuits are then constructed in
+polynomial time and wired into the decoder circuit.  The claim is a
+polynomial-time constructible circuit family of constant online depth;
+it does not require finding a coloring within that online depth.
+If coherent evaluation is required, retain the intermediate local
+inputs and reversibly compute the outputs with constant ancillas per
+block; the constant number of phases keeps depth constant.  Applying
+the final classically controlled single-qubit Pauli corrections adds
+only constant depth.
+\end{proof}
+
+For example, choose
+\[
+ \beta_{\mathrm{sup}}=
+   \min\left\{\frac{R_{k+1}}{2DZ_k},
+       \frac{d_k}{2(1+PD+KD)Z_k}\right\},\qquad
+ \alpha_{\mathrm{sup}}=\max\{1,L_T\}.
+\]
+The premise $r+\alpha_{\mathrm{sup}}|s|_{\mathrm b}
+\le\beta_{\mathrm{sup}}Z_k$ is sufficient, with output
+$\zeta r+\alpha_{\mathrm{sup}}|s|_{\mathrm b}$.  We do not need a sharp
+noise threshold for the lightcone argument; it holds for every $s$.
+
+\subsection{The transpose sector: the homotopy correction is essential}
+
+Let $C_p=(C^p)^*$ and $\partial_p=(\delta^{p-1})^*$.
+The second CSS error sector is a chain-decoding problem.
+Gay--Jeronimo construct a dual compatible cosheaf $\mathcal K$ with
+local codes $C_{f,i}^{\perp}$ and maps
+\[
+ \phi_p:C_p\longrightarrow C^{t-p}(X;\mathcal K),\quad
+ \psi_p:C^{t-p}(X;\mathcal K)\longrightarrow C_p,\quad
+ h_p:C_p\longrightarrow C_{p+1}
+\]
+satisfying
+\begin{align}
+ \delta_{\mathcal K}\phi_p&=\phi_{p-1}\partial_p,&
+ \partial_p\psi_p&=\psi_{p-1}\delta_{\mathcal K},\notag\\
+ \psi_p\phi_p+I&=\partial_{p+1}h_p+h_{p-1}\partial_p.
+ \label{eq:x-adapter-homotopy}
+\end{align}
+These are \cite[Lemma~9.3 and Proposition~9.5]{XGJ}.
+The theorem's block-norm bound alone would not ensure bounded fan-in.
+Its actual construction does: elementary maps operate within the lower
+cube of one upper face, within the bounded upward star of one anchor,
+or along one incidence.  Both row and column block degrees are bounded.
+Only a bounded number of compositions and sums occur.
+
+More explicitly, put $B_0=(3(1+n_t))^t$.  An upper cube has at most
+$3^t$ faces, an upward star at most $(1+n_t)^t$ faces, and the one-step
+incidence degrees are at most $2t$ or $tn_t$.  Thus $B_0$ bounds both
+row and column block degrees of the elementary maps
+$\Delta,\nabla,i_C,p_C,h_C,i_K,p_K,h_K$ in the proof of Proposition~9.5.
+The contractions there use sums of $t+1$ terms, with at most $2t+1$
+elementary factors in each term.  The choices
+\[
+ \phi=P_Ki_C,\quad \psi=P_Ci_K,\quad h=P_CH_Ki_C,
+ \qquad M=(t+1)^2B_0^{4t+3}
+\]
+therefore give the common coarse bound $M$ for both row and column
+block degrees of $\phi,\psi,h$.  They in particular have block operator
+norm at most $M$.  Computing the contractions only requires linear
+algebra in fixed-size spaces at individual anchors.  These maps have
+polynomial-time constructible, constant-depth bounded-fan-in circuits.
+
+\begin{theorem}[Decoder transport through a local chain homotopy]
+\label{thm:x-homotopy-decoder-transport}
+Suppose a decoder for degree $t-p$ of $\mathcal K$ has the guarantee
+\[
+ r_D+\alpha_D|s_D|_{\mathrm b}\le R_D
+ \quad\Longrightarrow\quad
+ |e_D+f_D|_{R,D}\le\eta_Dr_D+\gamma_D|s_D|_{\mathrm b}.
+\]
+On input $y=\partial_pe+s$, compute the dual observed syndrome
+$y_D=\phi_{p-1}y$, run that decoder, and output
+\begin{equation}
+ f_C=\psi_pf_D+h_{p-1}y.
+ \label{eq:x-homotopy-decoder}
+\end{equation}
+Then
+\begin{equation}
+ r_C+\alpha_D|s|_{\mathrm b}\le R_D/M
+ \quad\Longrightarrow\quad
+ |e+f_C|_{R,C}
+       \le M^2\eta_D r_C+(M^2\gamma_D+M)|s|_{\mathrm b}.
+ \label{eq:x-homotopy-decoder-guarantee}
+\end{equation}
+Polynomial running time and constant depth, when present, are preserved.
+\end{theorem}
+
+\begin{proof}
+The dual error is $e_D=\phi_pe$ and the dual syndrome noise is
+$s_D=\phi_{p-1}s$.  Since $\phi$ maps boundaries to coboundaries,
+$r_D\le Mr_C$; also $|s_D|_{\mathrm b}\le M|s|_{\mathrm b}$.
+The premise thus implies the dual decoding premise.
+Using \eqref{eq:x-adapter-homotopy} in characteristic two,
+\[
+ e+f_C
+ =\psi_p(\phi_pe+f_D)+\partial_{p+1}h_pe+h_{p-1}s.
+\]
+The middle term is an original stabilizer.  The map $\psi$ sends dual
+stabilizers to original stabilizers, so minimizing over the dual
+stabilizer coset bounds the quotient weight by
+$M(\eta_Dr_D+\gamma_D|s_D|_{\mathrm b})+M|s|_{\mathrm b}$.
+This is \eqref{eq:x-homotopy-decoder-guarantee}.
+The circuit claims follow by composing the local linear maps with the
+given decoder.  Omitting the $h_{p-1}y$ term would leave the generally
+non-stabilizer term $h_{p-1}\partial_pe$; it is not a valid shortcut.
+\end{proof}
+
+When $2\le k\le t-2$, both $k$ and $t-k$ lie in the range needed for the
+cochain decoder.  If the primal and dual local codes satisfy the
+product-expansion hypotheses, the preceding theorems therefore cover
+both CSS sectors.  To reach a desired suppression factor $\zeta_C$ in
+the transported sector, use the dual suppressor with
+$\eta_D\le\zeta_C/M^2$; this increases the fixed number of sweeps but
+does not change its asymptotic depth.
+
+\subsection{Binary normalization and the nice-qLTC interface}
+
+Write $\mathbb F=\mathbb F_{2^s}$ and let $b_*$ be the largest dimension
+over $\mathbb F_2$ of any data block in the primal or transported
+representation.  It is a fixed constant.  For every vector, and also
+after minimization over a stabilizer subspace,
+\begin{equation}
+ |x|_{\mathrm b}\le |[x]|_2\le b_*|x|_{\mathrm b},\qquad
+ |x|_{R,\mathrm b}\le |[x]|_{R,2}
+                      \le b_*|x|_{R,\mathrm b}.
+ \label{eq:x-adapter-binary-weights}
+\end{equation}
+The binary transpose sector must use the trace-dual field basis:
+\cite[Lemma~10.1]{XGJ} identifies the binary transpose of a field-linear
+map with the field transpose expressed in that dual basis.  Using the
+same arbitrary basis on both sides without this change is unjustified.
+The basis changes are fixed local maps and preserve constant depth.
+
+Choose cochain suppression factors at most
+$1/(100b_*M^2)$; this suffices for binary factor $1/100$ in both sectors.
+Multiply the block noise coefficients by $b_*$, and take their maximum
+together with the input noise coefficients and $1$.  Call the resulting
+fixed number $\alpha$.
+The block counts $Z_k,Z_{t-k}$, the binary length $N$, and the number of
+listed checks are all within fixed positive factors of $|X(0)|$.
+Choose a fixed $\delta_*>0$ below all the decoding radii after these
+conversions, and below the normalized binary tester soundness.
+We obtain, for each binary Pauli sector $P$,
+\[
+ |e_P|_R+\alpha|s_P|\le\delta_*N
+ \quad\Longrightarrow\quad
+ \begin{cases}
+ |e_P+f_P|_R\le\alpha|s_P|,&\text{polynomial-time decoder},\\[2pt]
+ |e_P+f_P|_R\le |e_P|_R/100+\alpha|s_P|,
+                   &\text{constant-depth suppressor}.
+ \end{cases}
+\]
+This is the decoder content of BNZ Definition~4.1 and Assumption~4.2
+with a constant $\delta_*$~\cite{XBNZ}.  CSS syndrome extraction itself
+can also be done in constant depth using bounded check weight and
+bounded occurrence, by coloring overlapping checks and using a constant
+number of ancillas per check.  The final Pauli correction is parallel.
+
+\paragraph{The number of logical qubits.}
+The good family has $K=\Theta(N)$ logical qubits.  BNZ explicitly permits
+using one logical qubit of such a code and disregarding the remaining
+logical systems immediately after Assumption~4.2.  The decoder above
+corrects errors modulo the original stabilizer and therefore preserves
+\emph{all} logical information in its promised region.  Selecting one
+logical subsystem is consequently compatible with its guarantee.
+No additional high-weight logical checks are introduced.  If a protocol
+instead required a literal two-dimensional stabilized subspace with all
+other logical systems constrained by its local checks, that would be a
+different requirement; it is not established here by simply fixing an
+encoding input.  The invocation of BNZ uses their stated subsystem
+convention.
+
+\paragraph{Available blocklengths.}
+The explicit tower in \cite[Lemma~14.2]{XGJ} has
+$N_\nu=N_*|Q_\nu|$ for fixed $N_*>0$, where the successive congruence
+kernels inject into an additive space of fixed size $3^{4D_0}$,
+$D_0=[\mathbb K:\mathbb Q]$.  Hence
+$N_{\nu+1}/N_\nu\le3^{4D_0}$.
+The injection is induced by
+$1+3^\nu a\mapsto a\bmod3$; the product cross term vanishes modulo
+$3^{\nu+1}$ for $\nu\ge1$, and its kernel is the next congruence level.
+Put $C_*=3^{4D_0}$.  Choosing the largest available $N_0\le n$ gives
+$n/C_*\le N_0\le n$ for every sufficiently large $n$.
+
+Exact target lengths can be supplied by adding $n-N_0$ qubits in
+$|0\rangle$, each with its own single-qubit $Z$ check.  The distance
+and number of logical qubits remain those of the $N_0$-qubit block,
+so their ratios to $n$ lose at most the fixed factor $C_*$.
+For completeness, if the original normalized tester satisfies
+$H_0\ge(\sigma_0/N_0)D_0^{\mathrm{code}}$ and has $m_0$ checks, the
+new unnormalized tester is
+$m_0H_0+D_{\mathrm{pad}}$.
+The distance observable for this product stabilizer code is
+$D_0^{\mathrm{code}}+D_{\mathrm{pad}}$, since minimum Pauli-coset
+weights add across the two disjoint subsystems.
+Its normalized soundness is therefore at least
+\[
+ \frac{n}{m_0+n-N_0}
+       \min\{m_0\sigma_0/N_0,1\}=\Omega(1).
+\]
+On a padded qubit, the $X$-error correction is its observed $Z$ syndrome;
+the residual error is exactly that syndrome's noise, while a $Z$ error
+is already a stabilizer.  Combining this trivial parallel decoder with
+the original decoder preserves the claimed single-shot bounds after
+reducing the input radius by $C_*$ and increasing the noise coefficient
+to at least one.  Bounded weights, bounded occurrence, polynomial
+construction, and constant depth are preserved.
+If the auxiliary condition $m\ge n$ used in BNZ Proposition~4.4 is
+needed, repeat every listed check the same fixed number of times.
+Normalized soundness is unchanged; a decoder may use one designated
+copy, whose noise weight is no greater than the total input noise.
+
+\begin{theorem}[Conditional family consequence]
+\label{thm:x-conditional-nice-qltc}
+Assume the local filling, mixing, and local chain-homotopy statements of
+Gay--Jeronimo v2, together with their polynomial-time arithmetic
+realization and normalized binary soundness theorem.  Choose the fixed
+arithmetic parameters to satisfy \eqref{eq:x-adapter-expansion-margin}.
+Then their family admits the polynomial-time single-shot decoder and
+the bounded-fan-in constant-depth $1/100$ error suppressor required in
+BNZ Assumption~4.2, with constant noise coefficient and a positive
+constant decoding radius, under BNZ's one-logical-subsystem convention.
+\end{theorem}
+
+\paragraph{Scope of the conditional consequence.}
+This closes a concrete algorithmic interface, conditional on the cited
+construction statements.  Combined with BNZ's theorem, it supports the
+constant \emph{combinatorial} output-gap regime with the output locality,
+alphabet, and degree resources stated in that theorem.  No inequality
+comparing that combinatorial quantity to the output's ordinary ground
+energy is supplied by a decoder.  Such an energy comparison, and the
+required fixed-resource reduction, remain separate mathematical tasks.
+The independent Chen--Huang--Liu--Tang construction is not needed for
+this implication and has not been substituted for any of the listed
+hypotheses in this proof.

@@ -1,0 +1,242 @@
+\section{The actual amplified source and private-tree resets}
+\label{sec:source}
+
+\subsection{Flattened clauses and shallow bases}
+
+The structured source motivating this investigation is a normalized sum
+\[
+ H=\sum_{\chi=1}^{g}w_\chi H_\chi,
+ \qquad H_\chi=\frac1{m_\chi}\sum_{i=1}^{m_\chi}P_i^\chi,
+ \qquad \sum_\chi w_\chi=1.
+\]
+Each \(P_i^\chi\) is a projector. Within one color the terms commute;
+the bounded-degree starting family permits the stronger condition that
+their supports are disjoint. A length-\(r\) tensor amplification samples
+indices \(f(1),\ldots,f(r)\) in one color and emits
+\begin{equation}
+ Q_f^\chi=I-\bigotimes_{j=1}^{r}(I-P_{f(j)}^\chi),
+ \label{eq:flat-or}
+\end{equation}
+with the factors on distinct copies. Regular-walk sampling gives a uniform
+original-index marginal at every position. These are the structural
+features of the BMVZ construction used here.\cite{BMVZ}
+
+\begin{proposition}[Flattening and colorwise depth-one diagonalization]
+After successive such amplifications of lengths \(r_1,\ldots,r_s\), every
+final clause is an OR of \(R=\prod_a r_a\) original projectors on distinct
+copies. Each fixed leaf has a uniform original-index marginal in its color.
+If original supports are disjoint within a color and have size at most
+\(k_0\), all final clauses of that color are diagonalized by one parallel
+layer of gates of size at most \(k_0\) on each original copy.
+\end{proposition}
+
+\begin{proof}
+An acceptance operator is a tensor product of previous acceptance
+operators. Substitution at each round gives a tensor product indexed by the
+outer-copy and inner-copy coordinates. No two factors are moved past
+noncommuting operators on one register. A uniformly chosen walk vertex is
+a uniformly chosen previous clause, so induction gives the marginal
+statement, including clause multiplicities. Finally, diagonalize each
+original projector on its own support. The within-color supports are
+disjoint, so these gates form one layer; applying that layer on every copy
+diagonalizes every leaf and therefore every final OR.
+\end{proof}
+
+There is no assertion of a common basis across colors. Nor do amplified
+terms have disjoint supports simply because their original leaves did.
+The useful remaining opportunity is a constant number of classical
+constraint systems in different shallow bases. A single quantum
+completeness witness compatible with all of them is still required.
+
+\subsection{Uniform private trees have an exact cheap physical state}
+
+For commuting input projectors \(A,B\), write
+\[
+ R(A,B)=A+B-AB,\qquad
+ C(A,B;z)=R(A,B)\otimes\ket0\bra0_z
+ +(I-R(A,B))\otimes\ket1\bra1_z.
+\]
+Use a full binary tree with \(r\) quantum leaves, one private flag for each
+internal node, its consistency projector \(C\), and one root-output
+projector. Internal inputs are child-flag projectors. The tree has exactly
+\(r\) unit terms: \(r-1\) consistency terms and one output term. Different
+clauses have separate flags, while their data registers remain shared.
+Let \(G_f^\chi\) denote this sum and normalize by its actual mass:
+\[
+ K=\frac1r\sum_\chi w_\chi\mathbb E_f G_f^\chi.
+\]
+
+\begin{theorem}[Uniform private-tree non-amplification]
+For every tree shape and every clause distribution with the stated
+uniform leaf marginals,
+\begin{equation}
+ \frac1r\Ezero(H^{(r)})\le\Ezero(K)\le\Ezero(H).
+ \label{eq:uniform-tree-sandwich}
+\end{equation}
+The upper bound permits arbitrary noncommutation between colors.
+\end{theorem}
+
+\begin{proof}
+The tree constraints plus output penalty cost at least one on every
+classical sector with a true leaf, giving \(G_f^\chi\succeq Q_f^\chi\)
+and the lower bound. For the upper bound, place a source ground state
+\(\rho\) on every data copy and set every private flag of every clause to
+zero. This is a single consistent physical trial state. Flag-only gates
+and root outputs cost zero. A gate with one leaf restricts to that leaf;
+a gate with two leaves restricts to their OR. If \(B(T)\) is the set of
+leaf pairs sharing a parent, the exact compressed operator is
+\[
+ \bra{0}G_f^\chi\ket{0}_{\mathrm{flags}}
+ =\sum_jP_{f(j)}^{\chi,(j)}
+ -\sum_{(a,b)\in B(T)}P_{f(a)}^{\chi,(a)}P_{f(b)}^{\chi,(b)}.
+\]
+Each subtracted operator is positive. With
+\(p_i^\chi=\Tr(\rho P_i^\chi)\), the trial expectation is exactly
+\[
+ \Tr(H\rho)-\frac1r\sum_\chi w_\chi\mathbb E_f
+ \sum_{(a,b)\in B(T)}p_{f(a)}^\chi p_{f(b)}^\chi
+ \le\Tr(H\rho).
+\]
+Uniform marginals establish the first term. This proves the upper bound.
+\end{proof}
+
+The flattening proposition makes this conclusion apply after any number
+of amplification rounds if the private tree is built on the original
+leaves. Thus a favorable fixed amplification length cannot repair this
+particular unit-weight reset. Arbitrary weights require a different
+argument, and in fact they can give a gain on some noncommuting sources.
+
+\subsection{Weighted trees: an exact positive family}
+
+Let \(u,v\) be unit qubit vectors, \(c=|\braket uv|\), and
+\[
+ P_u=I-\ket u\bra u,\quad P_v=I-\ket v\bra v,
+ \quad H_c=(P_u+P_v)/2,\quad\Ezero(H_c)=(1-c)/2.
+\]
+On two data copies set \(A_a=\ket{aa}\bra{aa}\), \(Q_a=I-A_a\), and
+attach one private flag per color. Give its consistency projector weight
+one and its root output weight \(b>0\):
+\[
+ G_a=Q_a\otimes\ket0\bra0+A_a\otimes\ket1\bra1
+       +bI\otimes\ket1\bra1,
+ \qquad K_{c,b}=\frac{G_u+G_v}{2(1+b)}.
+\]
+
+\begin{proposition}[Exact weighted-tree spectrum]
+\begin{equation}
+ \Ezero(K_{c,b})=
+ \frac{\min\{(1-c^2)/2,\ b,\ [1-\sqrt{1-c^4}+b]/2\}}{1+b}.
+ \label{eq:weighted-two-color}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Both flags are conserved. Before dividing by \(1+b\), the data blocks
+for flag strings \(00,11,01,10\) are respectively
+\[
+ I-(A_u+A_v)/2,\quad (A_u+A_v)/2+bI,\quad
+ (I-A_u+A_v+bI)/2,\quad(I+A_u-A_v+bI)/2.
+\]
+The two accepted vectors have overlap \(c^2\). Consequently the nonzero
+eigenvalues of their sum are \(1\pm c^2\), and those of their difference
+are \(\pm\sqrt{1-c^4}\). The four block minima give the formula, including
+all flag sectors.
+\end{proof}
+
+For the fixed choice \(b=3/8\) and \(c\ge1/\sqrt2\),
+\[
+ \Ezero(K_{c,3/8})=\frac{4(1-c^2)}{11},\qquad
+ \frac{\Ezero(K_{c,3/8})}{\Ezero(H_c)}=\frac{8(1+c)}{11}>1
+ \quad(c<1).
+\]
+The gain tends to \(16/11\) as the input energy tends to zero. The optimal
+weight within this exactly solved family, for \(c<1\), is
+\[
+ b_*(c)=\max\{(1-c^2)/2,\ \sqrt{1-c^4}-c^2\},
+\]
+whose gain tends to two. This is an easy varying-angle family, not a
+hardness construction. Its consistency test has locality \(2k+1\) for a
+\(k\)-local source and therefore does not reset locality under iteration.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.94\linewidth]{figures/weighted_tree_gain.pdf}
+\caption{Exact gain in the solved two-projector family. The uniform tree
+loses density, whereas a smaller root weight gives a genuine gain in a
+specified range. Optimization is within this family only.}
+\end{figure}
+
+\subsection{A sensitivity budget for arbitrary positive tree weights}
+
+Let internal consistency coefficients be \(a_v>0\), let the root weight
+be \(b>0\), and let \(W_T=b+\sum_va_v\). On a classical leaf string \(x\),
+minimize the weighted cost over the private flags and call the result
+\(F_T(x)\). For leaf \(j\) define its path bottleneck
+\[
+ c_j=\min\bigl(\{b\}\cup\{a_v:v\text{ lies between }j\text{ and the root}\}\bigr).
+\]
+
+\begin{lemma}[Path-cut budget]
+\begin{equation}
+ F_T(x)\le\sum_jc_jx_j,\qquad \sum_jc_j\le W_T.
+ \label{eq:tree-budget}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Every true leaf must either reach a true root, paying its output term,
+or meet a node that changes a true input to a false output, paying that
+node's consistency coefficient. These violated forward implications
+form a cut of all true-leaf-to-output paths. Conversely, a path cut is
+implemented by setting a flag true exactly when it can be reached upward
+from a true leaf without crossing the cut. This introduces no additional
+reverse violation. Thus the minimum flag cost is the minimum cut cost.
+Taking the union of a cheapest path cut for each true leaf proves the
+first inequality.
+
+For the second, integrate the number of leaves whose entire path has
+coefficient at least \(t\). If \(b<t\), that count is zero. Otherwise the
+surviving root-connected binary subtree with \(L\) original leaves has
+at least \(L-1\) internal nodes. Therefore the count is at most
+\(\mathbf1[b\ge t]+\sum_v\mathbf1[a_v\ge t]\). Integrating over
+\(t\ge0\) gives the claimed coefficient budget.
+\end{proof}
+
+This yields an adaptive obstruction on a concrete source. Take an even
+cycle of Boolean variables with equality on every edge except one
+inequality. It is a two-local diagonal projector system with degree two,
+two disjoint-support colors, and unweighted ground energy one. For every
+edge \(j\), an assignment exists that violates precisely \(j\).
+
+Allow any collection of private weighted OR trees whose leaves refer to
+these original edge constraints on separate copies. The tree shapes,
+weights, repetitions, and distributions may depend on the input. Let
+\(\theta_j\) be the sum of bottleneck charges of all leaves labeled \(j\),
+with the actual emitted coefficients included. By
+\eqref{eq:tree-budget}, \(\sum_j\theta_j\le W\), the total mass. Choose an
+edge with \(\theta_j\le W/n\), put its single-violation assignment on every
+data copy, and minimize each private flag set. The output density is at
+most \(1/n\), equal to the source density. Thus arbitrary reweighting does
+not give a uniform amplifier on all such inputs. This does not exclude a
+different hard family, shared auxiliary proofs, or a changed encoding.
+
+\subsection{Unary flags and the shared-completeness obstacle}
+
+There is a related simple boundary. Suppose every quantum interface tests
+one source projector against a syndrome flag, and the auxiliary-only
+system has a fixed zero-cost word independent of the source assignment,
+whose syndrome flags tested by the quantum interfaces all represent zero
+violation.
+If its weighted leaf marginals reproduce the source, putting a source
+ground state on each copy and that fixed word in the auxiliaries costs
+only the interface mass times the source density. Since auxiliary terms
+add to the normalization, the normalized output cannot exceed that
+density. The positive example above avoids this particular argument by
+testing two quantum leaves together; its locality consequently grows.
+
+Recording a full basis assignment is not a free alternative: its
+assignment-dependent proof can dephase a different color. Recording only
+an accepted syndrome preserves an accepted state, but the all-zero
+physical syndrome can be cheap outside the encoded subspace. These are
+the concrete compatibility and ordinary-soundness obligations for a
+shared classical proof construction.

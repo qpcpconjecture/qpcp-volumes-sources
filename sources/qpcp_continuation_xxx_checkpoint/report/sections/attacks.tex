@@ -1,0 +1,87 @@
+\section{Tests that separate the remaining cases}\label{sec:attacks}
+
+\subsection{Two disjoint products, with damping}
+
+Consider C124 on the same disjoint C117 source with parameters $n,m,k,\beta,\delta$. The copy count in this subsection changes. Add a private bit $h_i$ per $Z$ failure $f_i$. In one copy define
+\[
+ U=\prod_i (I-2f_i n(h_i)),\qquad
+ V_\eta=\prod_{j=1}^{2m}[I-(2-\eta)E_j],\qquad V=V_0 ,
+\]
+where $n(h_i)$ is the computational one projection. The $E_j$ are the $m$ data $X$ rejections and the $m$ minus pins of the private bits. Within each product all supports are disjoint. For rational $0\le\eta\le1$ and $R$ copies put
+\[
+ \mathsf U=U^{\otimes R},\quad\mathsf V=V^{\otimes R},\quad
+ K_\eta=(2I-\mathsf U-V_\eta^{\otimes R})/4,\qquad
+ s_\ast=2\left\lceil(k^2+\beta)/\beta\right\rceil .
+\]
+This uses $R(n+m)$ qubits and two whole positive contractions of normalized weights $1/2$ each.
+
+\begin{proposition}[C124]
+The NO minimum is at least $\min(1,\eta R/s_\ast)/64$ and the YES minimum is at most $R\delta/2$.
+\end{proposition}
+\begin{proof}
+In one copy let $P$ enforce the entire $X$ pass and all plus pins. Compressing $U$ to the plus pins gives exactly $P_Z$ because a nonempty failure pattern averages to zero. Hence $\|PUP\|=\|P_XP_ZP_X\|\le1-1/s_\ast$ in NO by the projection estimate of Section~\ref{sec:field}.
+
+Take any $q=\min(R,s_\ast)$ copies and require $P$ on those copies by $P_S$. For $A=(I-\mathsf U)/2$,
+\[
+ \|(I-A)P_S\|^2\le(1+e^{-q/s_\ast})/2,\qquad
+              A+I-P_S\ge qI/(8s_\ast).
+\]
+These are the compression of $I-A$ and the sum-of-projections inequality. On $w$ failed $X$ tests including pins, $B=(I-V_\eta^{\otimes R})/2$ has eigenvalue at least $\min(\eta w,1)/4$. The mean failure of $P_S$ for a random $S$ is at most $\min(qw/R,1)$. Therefore
+\[
+           B\ge \tfrac14\min(\eta R/q,1)\,\E_S(I-P_S).
+\]
+Adding $A$ and dividing by two gives the result. No $Z$ value was jointly assigned to an $X$ measurement.
+
+Project the one-copy YES witness onto $X$ pass and normalize in analysis. The perpendicular distance of the result to the original line equals the original $X$ failure amplitude. Hence its squared $Z$ failure is at most $2\delta$. With the private bits in plus, $V_\eta$ fixes the vector and $U$ has expectation at least $1-2\delta$. Tensoring $R$ copies proves the upper bound.
+\end{proof}
+
+Take an integer $d_0\ge1$, $L=[s_\ast(n+m)]^{d_0}$, $R=s_\ast L$ and $\eta=1/L$. Then $\eta=[R(n+m)]^{-d_0/(d_0+1)}$. Increase the exponent 32 of the preparation and synthesis together to $\max(32,12+6d_0)$ and enforce $R\delta\le1/64$. Since $R=O_{d_0}(u^{4+6d_0})$, this terminates with the original polynomial schedule. The two thresholds are $1/128$ versus $1/64$. Thus arbitrarily weak individual deviations from the undamped factors still support a fixed gap in a pair of \emph{global} costs.
+
+The converse in C124 explains the scale. For even $R$ start with the real $X$-passing decreasing history from C121. On legal time $t$ its amplitude is proportional to $l-\lfloor t/2\rfloor$ for $P=2l+1$. The paired odd steps agree, the last amplitude is zero, and the raw $Z$ cost is $\Delta=l/(4\sum_{j=1}^l j^2)=3/[P(P+1)]$. With plus bits appended call it $\theta$. Put $C=[1+4(k+1)(k+2)]^2$. The trial summing $((UV)^t\theta)^{\otimes R}$ over $-T\le t\le T$ gives
+\[
+       E_0(K_\eta)\le\frac{1}{2(2T+1)}
+                       +\frac{\eta(2T+1)R C^T\Delta}{4}.
+\]
+Indeed the orbit is reflected by either letter, with one boundary discrepancy for $U$. Its Gram entries are nonnegative by reality and even repetition. The raw sum of all data failures and private minus pins grows by at most $\sqrt C$ per letter, by telescoping only the at most $k+1$ overlapping factors per check and summing with the same incidence bound. The orbit sum is fixed by $\mathsf V$, where the damped cost is at most $\eta/2$ times the total failure count before the final average. Cauchy--Schwarz gives the stated estimate. It tends to zero on all inputs when $\eta R/P^2\to0$ by letting $T$ grow sufficiently slowly.
+
+\subsection{How many private sites must a local insertion touch?}
+
+Theorem~\ref{th:insert} applies if $2mR\eta$ is bounded because $I-(2-\eta)E=(I-2E)(I-\eta E)$. The phase provision holds by Proposition~\ref{pr:phase}, since $\tr(I-2 f_i n(h_i))=1-\tr f_i>0$. At the hard parameters, applying the same technique to preserve all input values would require large insertions.
+
+\begin{proposition}[C170]
+Put $H=mR$ and $d=2\lceil1/(2\eta)\rceil\le H$ for $\eta>0$. Use a data $X$-passing vector, with private bits in plus. Change any even subset $S$ of private bits by $Z_S$. Suppose a mass-one simulation is accurate within $e$ on the original vector and all size-$d$ changes. Allow optimization over a common family of auxiliary strategies as in Section~\ref{sec:leader}. Each cost is local, or a rejection of the Hermitian part of an ordered product of local contractions and arbitrary words in $\mathsf U,\mathsf V$. Let $b$ bound the mean number of distinct private bits in the local factors per occurrence in every fixed strategy. Then
+\[
+             2e+bd/H\ \ge\ [1-(1-\eta)^d]/4 .
+\]
+For $e\le1/32$ this forces $b\ge H\eta/48$, in particular $b\ge m s_\ast/48$ at the hard parameters.
+\end{proposition}
+\begin{proof}
+The even shift commutes with $\mathsf U$ and $\mathsf V$, also in words of unbounded length. The damped eigenvalue changes from one to $(1-\eta)^d$. Every occurrence missing the changed bits in its local factors is unchanged. Keep one near minimizer at the empty subset, use it at all other subsets and average. The chance of touching a given set of size $j$ is at most $jd/H$. Let the optimization error decrease to zero. This proves the inequality, and $d\le3/\eta$, $(1-\eta)^d\le\exp(-1)<1/2$ give the consequence.
+
+For the matching scale, leave the first half of $K_\eta$ alone. In the second half apply $\mathsf V$ together with the product of $(I-E_j)$ on a random subset of all $2H$ factors, each included independently with probability $\eta$. Taking expectations gives the exact operator with mean private support $H\eta/2$ over the whole list. The enumeration can be exponential. This comparison concerns specified states on a fixed instance and does not bound an arbitrary simulation of the minimum.
+\end{proof}
+
+\subsection{One physical proximity test can already remove the other sector}
+
+Here is a stronger diagnosis for Construction A. Even if the second measurement is allowed to be the exact decoded logical test, the obstruction persists for a broad family of corrections. We state the key estimate of C164, which contains no assumption about the distribution of a proposed trial.
+
+Write $R$ for the number of mixed-clock blocks in that construction. In each block use $l+1$ odd and $l\ge2$ even clocks, padding identities before the public length test when necessary. Let $A$ require odd computational prefixes, $P\le A$ also require every active interior $Z$ sign, and $B$ require all even Walsh prefixes and their selected odd flips with the data signs. These are analytical projections. Write $w$ for all even Walsh labels and $j$ for an orthonormal basis index of the remaining junk. For an isometry $W$ into the physical space compress a unit-mass list $F$ to $F_A=AW^\ast FWA$ on $\operatorname{ran}A$. Let $Q_s$ be its $[0,s]$ projection there, and suppose $Q_{<\tau}\le P$. Assume each pulled-back complement is an absolute coefficient sum at most $K$ of contractions mapping
+\[
+             (w,j)\ \longmapsto\ (w+\gamma_j,\pi(j))
+\]
+with a permutation $\pi$ and binary masks allowed to differ across summands. For $0\le s<\tau\le1$, positive integers $p,d,g$ with $d,g\le R$, and $\chi=\sqrt{127/128}$, C164 gives
+\[
+   \|B Q_s\|^4\le
+   \frac{(3/4)^d+(1-\tau)^p+K^p(\chi^g+dg/R)}{(1-s)^p}.
+\]
+
+\method{One block.} With one even Walsh prefix $b$ fixed, passing $B$ pairs odd words via a flip at $b+1$ and a unitary on data. The two amplitudes have equal norms. Only the odd prefixes $b,b+1$ form a wholly formatted pair. At an interior odd length the active $Z$ sign fails with probability $1/2$ on that fixed Walsh word. Hence at most $3/4$ survives $P$. With two possible even prefixes one still has an upper bound $127/128$. On wholly formatted pairs with nonadjacent lengths the losses add. For adjacent lengths and pair norms $x,y$ the common interior length loses at least $(x-y)^2/4$, and an outer interior length loses $y^2/4$ after naming the pairs suitably. Together these cost at least $(x^2+y^2)/16$. The remaining pairs lose at least half their squared norm by format. If their norm is at least $1/8$ this suffices. Otherwise the triangle inequality gives loss amplitude greater than $\sqrt{63}/32-1/8>1/\sqrt{128}$, including possible interference.
+
+\method{All blocks.} For $x$ a unit low vector set $y=ABx$. Dephase $d$ random blocks in their entire even Walsh words. By the one-prefix bound the surviving $P$ probability is at most $(3/4)^d$. Each term of $(A-F_A)^p$ retains the shift form, with all intermediate $A$ projections in place. If fewer than $g$ blocks shift, a term is removed with probability at most $dg/R$. Otherwise at most two input prefixes on each shifted block can remain prefixes under that nonzero shift. The adjoint of the two-prefix estimate on $x=Px$, tensorized over changed blocks, bounds that contribution by $\chi^g$. Sum over junk by Cauchy--Schwarz using the permutation. The total absolute coefficient cost is at most $K^p$. Now $(A-F_A)^p$ is at most $P+(1-\tau)^p I$ on the dephased vector, and its expectation on $y$ is at least $(1-s)^p|\ip{x}{y}|^2=(1-s)^p\|Bx\|^4$. This proves the inequality. Choose $p$, then $d,g$, then $R$ large to make the bound arbitrarily small.
+
+\method{Actual decoder.} Write $t$ for the data and odd computational labels, $e$ for even computational bits. In a near computational syndrome coset use a stored word $J_Z(t,e)+h+K_0 b$, where $h$ is the minimum coset leader of weight at most $\ell/1024$ and $K_0$ parametrizes the CSS gauge. Fourier-transform $b$ and the proof to labels $\xi,\beta$. The original correction contributes the phase $(-1)^{f\cdot J_Z(t,e)}$ for the chosen representative $K_0^\top f=\xi$. Even after multiplying by an arbitrary phase on $t,h,\xi,\beta$ and a factor $(-1)^{e\cdot c(h,\xi,\beta)}$, a physical $Z$ character gives a single even Walsh shift per junk label. The reason is that its frequency update is $(\xi,\beta)\mapsto(\xi+K_0^\top u,\beta+v)$ for its data and proof masks $u,v$. The coefficient of $e$ in the resulting phase is independent of $t$.
+
+The $q$-bit decision effects furnish $K=2^q$ by Pauli expansion. CSS quotient distance and the classical proximity bound put the whole low spectrum of $F_Z$ inside these cosets, with formatted odd words and the active signs satisfied. Thus $\|BW^\ast 1_{[0,s]}(F_Z)\|\to0$ on all inputs. There is no second physical verifier in this estimate. Arbitrary entangled proofs and joint frequency-controlled label flips are covered. An even mask depending on the odd prefix can fall outside the shift assumption.
+
+\record{C124 and C170 in \path{aggregate/two_products_proof.md} and \path{proofs/attenuation_proof.md}. C164 in \path{angle/reverse_clock_proof_v1.md}, reviewed in \path{fresh/review_reverse_clock.md}. C160--C161 contain the separate information bounds on selected slices and the actual history distribution.}
+

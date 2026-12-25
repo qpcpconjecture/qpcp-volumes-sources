@@ -1,0 +1,312 @@
+% Credit: Agents operated from Codex.
+\section{A deterministic signed-ball construction from a supplied CSS tester}
+\label{sec:xviii-css-signed-ball}
+
+The random regular construction supplies explicit numerical constants,
+but its good instances are not efficiently certified. This section
+gives a different, deterministic route from supplied binary CSS code
+matrices with quantitative distance and testability guarantees. Its
+transfer proof is self-contained. An application to an asymptotically
+good family uses that family's external coding theorem; it does not
+reprove the construction of such codes.
+
+The key change is to require only that short dependencies have a
+consistent sign. Small stabilizer dependencies are then harmless.
+Distance to a syndrome fiber replaces the weight of a particular
+preimage in the boundary estimate. This makes the construction
+compatible with local stabilizer relations.
+
+\subsection{An abstract binary template}
+
+Let $A\in\mathbb F_2^{n\times m}$ have exactly three nonzero entries
+in every column, on distinct rows, and no zero rows. Let
+$b\in\mathbb F_2^m$. Assume fixed constants
+$\epsilon,\delta,\kappa>0$, with $\delta\le1$, such that
+\begin{align}
+ \operatorname{dist}(b,\operatorname{row}A)&\ge\epsilon m,
+       \label{eq:xviii-cssball-far}\\
+ Av=0,\quad b\cdot v=1&\Longrightarrow |v|\ge\delta m,
+       \label{eq:xviii-cssball-signed-distance}\\
+ |Av|&\ge\kappa\operatorname{dist}(v,\ker A)
+       \quad\hbox{for every }v\in\mathbb F_2^m.
+       \label{eq:xviii-cssball-testing}
+\end{align}
+The middle condition permits arbitrarily many short dependencies
+$Av=0$ as long as their sign $b\cdot v$ vanishes.
+
+Use the canonical three-XOR Hamiltonian from
+Section~\ref{xviii-canonical-three-xor}, with $m$ parity checks,
+four forbidden-word projectors per check, and actual projector
+weight $1/(4m)$. Put $r=(1-\gamma)/(1+\gamma)\in(0,1)$ and
+$t=\lfloor\delta m/4\rfloor$. For all sufficiently large $m$,
+\begin{equation}
+ E_C\ge\epsilon/4,\qquad
+ 0<E_Q\le\binom mt r^{\kappa t}.
+ \label{eq:xviii-cssball-main}
+\end{equation}
+
+\begin{proof}
+The classical assertion follows directly from
+\eqref{eq:xviii-cssball-far}. Let
+\[
+ \mathcal B_t=\{Av:|v|\le t\},\qquad
+ f(Av)=(-1)^{b\cdot v}\ (|v|\le t),\qquad f=0\text{ elsewhere}.
+\]
+If $Av=Aw$ with $|v|,|w|\le t$, their difference is a kernel
+vector of weight at most $2t<\delta m$. Condition
+\eqref{eq:xviii-cssball-signed-distance} implies
+$b\cdot(v+w)=0$, so $f$ is well defined even without injectivity.
+If $Av+a_e=Aw$ and both vertices belong to the ball, then
+$A(v+w+\mathbf1_e)=0$ with weight at most $2t+1<\delta m$.
+Thus $f(Av+a_e)=(-1)^{b_e}f(Av)$ and all internal transitions
+cancel in the exact signed Dirichlet form.
+
+Write $d_A(x)=\min\{|v|:Av=x\}$. A boundary vertex has
+$d_A(x)=t$: any preimage of weight at most $t-1$ would put every
+one-column neighbor inside the ball. Also
+$d_A(Av)=\operatorname{dist}(v,\ker A)$, so
+\eqref{eq:xviii-cssball-testing} gives $|x|\ge\kappa t$ on
+the boundary. For the same product measure
+$\mu(x)=\mu(0)r^{|x|}$, its mass there is at most
+$\mu(0)r^{\kappa t}$. There are at most $\binom mt$ boundary
+vertices, because each has a weight-$t$ preimage; repeated preimages
+only overcount. Normalize the physical trial vector as
+$\psi=\sqrt\mu f/\sqrt{\mu(\mathcal B_t)}$.
+The boundary sum, $\mu(\mathcal B_t)\ge\mu(0)$, and
+$m^{-1}\sum_e q_e(x)\le1$ prove the upper bound in
+\eqref{eq:xviii-cssball-main}. Strict positivity follows from
+the canonical kernel correspondence and the positive classical
+distance. All signs and all weights are those of the actual
+Hamiltonian; no unnormalized spectral gap is substituted.
+\end{proof}
+
+Choose a fixed $r$ with $r^\kappa\le\delta/64$. For
+$m\ge8/\delta$, we have $t\ge\delta m/8$ and $m/t\le8/\delta$.
+Using $e<4$ in $\binom mt\le(em/t)^t$ gives
+\begin{equation}
+ 0<E_Q\le2^{-t}\le2^{-\delta m/8}.
+ \label{eq:xviii-cssball-exponential}
+\end{equation}
+The fixed parameter may be rational with a rational acceptance
+sine: take $r=2^{-2s}$ for a sufficiently large fixed integer $s$,
+then $\gamma=(2^{2s}-1)/(2^{2s}+1)$ and
+$\sqrt{1-\gamma^2}=2^{s+1}/(2^{2s}+1)$.
+
+\subsection{Obtaining the template from binary CSS data}
+
+Suppose a binary CSS code on $L$ qubits has matrices $H_X,H_Z$,
+$H_XH_Z^T=0$, at least one logical qubit, and distance at least
+$d_0L$, for fixed $d_0>0$. Both check weights and total check
+incidences per qubit are at most a fixed $w$. Let its actual
+uniform tester, on $M$ listed checks, obey
+\[
+ K\succeq\frac{\sigma}{L}D_{\mathcal Q},\qquad\sigma>0.
+\]
+Here $D_{\mathcal Q}$ is the minimum-Pauli-weight syndrome
+distance operator. These are supplied, quantitative hypotheses.
+
+Set $A=H_X$ and choose
+$b\in\ker H_Z\setminus\operatorname{row}H_X$ by binary linear
+algebra. Every vector in $b+\operatorname{row}A$ is a nontrivial
+logical $X$ operator. Therefore its weight is at least $d_0L$.
+If $Av=0$ and $b\cdot v=1$, then $v\notin\operatorname{row}H_Z$,
+because $b\in\ker H_Z$. Such a $v$ is a nontrivial logical $Z$
+operator, so again $|v|\ge d_0L$.
+
+For any code state and any pure $Z$ error $v$, the tester energy
+is $|Av|/M$. The minimum Pauli weight with this full syndrome
+equals $\operatorname{dist}(v,\ker A)$: the $Z$ component of
+any correction must lie in the same $A$-syndrome fiber, and adding
+an $X$ component cannot reduce its support; a pure $Z$ correction
+attains the minimum. The operator tester inequality hence implies
+\begin{equation}
+ |Av|\ge\frac{\sigma M}{L}
+             \operatorname{dist}(v,\ker A).
+ \label{eq:xviii-cssball-css-testing}
+\end{equation}
+For distance at least two, every qubit participates in some check,
+so $Mw\ge L$. We may consequently use the uniform coefficient
+$\kappa_0=\sigma/w$ in \eqref{eq:xviii-cssball-css-testing}.
+
+Zero columns of $A$ can be deleted at this stage. Indeed a
+weight-one $Z$ on such a coordinate is a normalizer element; distance
+at least two makes it a stabilizer, so its unit vector lies in
+$\operatorname{row}H_Z$ and $b$ is zero there. Deleting these
+coordinates preserves the coset distance and the testing inequality
+on the remaining coordinates. A signed kernel vector on the
+remaining coordinates extends by zero and retains the same lower
+distance. Write $L_0$ for their number. Then $L_0\le L$, and
+$L_0\ge d_0L$ because the chosen nontrivial coset is supported there.
+Zero check rows can be omitted.
+
+\subsection{An explicit degree-three column conversion}
+
+The retained matrix need not have column weight three. Duplicate
+each of its rows once. This changes neither its row space nor
+kernel, doubles syndrome weights, and gives every column $j$ a
+weight $q_j$ satisfying $2\le q_j\le Q:=2w$.
+Replace column $j$ by $q_j$ binary coordinates, one for each
+incident duplicated row. Put that coordinate into its assigned
+old row, and add the $q_j$ parity checks comparing consecutive
+coordinates on a cycle. When $q_j=2$, the two cycle checks are
+identical as binary rows but remain separate listed rows.
+Each new column belongs to one old row and two distinct listed
+cycle rows, and thus has exactly three nonzero entries.
+
+Call the resulting matrix $A'$, its column count
+$m=\sum_jq_j$, and its row count $n$. Every row has weight at
+most $D:=\max\{w,2\}$, and no row is zero. There are $m$ cycle
+rows, and at most $m$ old rows, so
+\[
+ 2L_0\le m\le QL_0\le QL,\qquad m\le n\le2m.
+\]
+Define $b'$ by putting $b_j$ on one designated coordinate of
+block $j$ and zero on its other coordinates.
+
+Let $\pi$ take the parity of each block. The cycle rows span
+$\ker\pi$, and the parity images of the old rows are precisely
+the duplicated original rows. It follows that
+\begin{equation}
+ \operatorname{dist}(b',\operatorname{row}A')
+ =\operatorname{dist}(b,\operatorname{row}A)\ge d_0L.
+ \label{eq:xviii-cssball-coset-conversion}
+\end{equation}
+For one direction, block parity never increases weight. For the
+other, any representative in the original coset can be lifted with
+exactly one nonzero coordinate in each odd block; the difference
+from a chosen lift is in the cycle-row span.
+
+A kernel vector of $A'$ is constant on every cycle block and
+therefore is a repetition of some $v\in\ker A$. Its pairing with
+$b'$ is $b\cdot v$. Every sign-inconsistent kernel vector thus
+has weight at least $2d_0L$, in particular at least $d_0m/Q$.
+
+For the testing bound, take an arbitrary word $z'$ and split its
+syndrome into old-row and cycle-row parts $p_{\rm old},p_{\rm cyc}$.
+Repair each inconsistent cycle block to a constant word, using
+at most $Q|p_{\rm cyc}|$ coordinate changes in total. A block
+with no cycle violation was already constant; every other block
+has at least one such violation. Each changed coordinate occurs
+in exactly one old row, so the old syndrome of the repaired word
+has weight at most $|p_{\rm old}|+Q|p_{\rm cyc}|$.
+Decode its constant block values as $z$. The duplicated old tester
+has coefficient $2\kappa_0$, so $z$ is within
+$(|p_{\rm old}|+Q|p_{\rm cyc}|)/(2\kappa_0)$ of $\ker A$.
+Repeating that correction in every block costs at most $Q$ times
+as much. Consequently
+\[
+ \operatorname{dist}(z',\ker A')
+ \le\frac{Q}{2\kappa_0}|p_{\rm old}|
+   +\left(Q+\frac{Q^2}{2\kappa_0}\right)|p_{\rm cyc}|.
+\]
+Thus the template holds with fixed constants
+\begin{equation}
+ \epsilon=\delta=\frac{d_0}{Q},\qquad
+ \kappa=\left(Q+\frac{Q^2}{2\kappa_0}\right)^{-1},
+ \qquad \kappa_0=\frac\sigma w.
+ \label{eq:xviii-cssball-converted-constants}
+\end{equation}
+All conversion operations are classical and polynomial time in
+the supplied check-matrix size. They require no minimum-distance
+or minimum-weight decoding computation.
+
+\subsection{Deterministic monotone output and actual uniform weights}
+
+Apply the six-rail compiler of Section~\ref{xviii-monotone-encoding}
+to this exactly-three-local mixed-label source. Choose a fixed
+rational physical overlap $a=(R-1)/(R+1)$ with $R$ a square
+power of two, and rational sine $2\sqrt R/(R+1)$.
+For $\gamma=a^6$ the source bias obeys
+$(1-\gamma)/(1+\gamma)\le6/R$. A sufficiently large fixed $R$
+makes this bias satisfy the condition used in
+\eqref{eq:xviii-cssball-exponential}.
+
+Let $d_i$ be row $i$'s weight in $A'$, so $1\le d_i\le D$,
+and put $T=(\sum_{j=0}^5a^{2j})^3<216$. In the raw target sum
+$\mathcal A+\mathcal P$, each mapped source projector has weight
+$T/(4m)$ and each of the 36 code projectors for block $i$ has
+weight $d_i/m$. Since $\sum_i d_i=3m$, the normalization is
+again $Z=T+108<324$. Hence
+\[
+ E_{C,\rm target}\ge\frac{\epsilon}{4Z}>0,\qquad
+ 0<E_{Q,\rm target}\le Z^{-1}2^{-\delta m/8}.
+\]
+The target has $6n$ qubits and $M_{\rm list}=4m+36n$ terms,
+with $40m\le M_{\rm list}\le76m$. Every term acts on exactly
+three distinct qubits. Row $i$ gives $2d_i$ source occurrences
+of each acceptance polarity. Distributing these over three
+equivalent rails bounds the final degree by
+$18+\lceil2D/3\rceil$, counting multiplicity.
+
+For a uniform list of positive contractions define
+\[
+ c=\min\{1,T/(4D)\}.
+\]
+Use effect $cP$ for every mapped source projector $P$, and effect
+$(4cd_i/T)P$ for a code projector on block $i$. Every coefficient
+is in $(0,1]$, belongs to a fixed finite rational set, and the
+uniform average is exactly
+\begin{equation}
+ H_{\rm unif}
+ =\frac{4mc}{T M_{\rm list}}(\mathcal A+\mathcal P)
+ =\frac{4mcZ}{T M_{\rm list}}H_{\rm target}.
+ \label{eq:xviii-cssball-uniform}
+\end{equation}
+Its classical minimum is at least
+$[4mc/(T M_{\rm list})](\epsilon/4)\ge c\epsilon/(76T)$,
+a positive constant. Its quantum upper bound, with the actual prefactor, is
+\[
+ 0<E_{Q,\rm unif}\le
+ \frac{4mc}{T M_{\rm list}}2^{-\delta m/8}
+ \le\frac{c}{10T}2^{-\delta m/8}.
+\] Locality and the degree bound are unchanged;
+no integer-denominator replication is used.
+
+This is a deterministic polynomial-time transfer from the supplied
+code family, its certified constants, and a logical coset found
+by linear algebra. The good-CSS-tester theorem of Gay--Jeronimo
+states explicit binary families of the required kind
+\cite{xviii-gj}, including polynomial-time construction of their
+check matrices (Theorems 4.13--4.14). Using that theorem gives a
+deterministic family along its blocklength sequence. The present
+analysis does not independently certify the full external coding
+construction or supply optimized numerical constants for it.
+
+The result is an energy-comparison counterfamily. It supplies
+neither an ordinary-QMA-hard source nor a constant-gap reduction.
+The signed trial state is an existence witness, with no asserted
+efficient preparation algorithm. Its many small stabilizer
+dependencies do not invalidate the argument: their signs are
+consistent, and the tested quotient distance controls its boundary.
+
+\paragraph{Predeclared finite controls.}
+The proof was frozen at 12:25:21 UTC. The controls used the four-qubit CSS code
+$H_X=(1100;0011)$, $H_Z=(1111)$ and logical $b=1010$.
+The first verified the coset and signed-kernel distances, performed the
+explicit duplicate-row/cycle conversion, and enumerated its 256
+binary words to check column support, row support, parity quotient,
+and the claimed testing coefficient. The second used its radius-one
+signed ball at diagnostic $r=1/16$ to check well-defined signs,
+internal cancellation, the exact boundary expression and actual
+classical normalization. These are finite convention checks; they
+do not verify the external asymptotically good-code theorem.
+
+
+Both exact control groups passed at 12:27:49 UTC. The converted
+eight-column, twelve-row matrix had coset distance two and signed
+kernel distance four; its best testing ratio was one, above the
+conservative $1/136$ coefficient. The direct and boundary energies
+of the radius-one trial both equaled $277/20162952$.
+
+An independent analytic review was frozen at 12:43:12 UTC and accepted
+the theorem under its supplied-code hypotheses. One targeted exact
+control passed at 12:44:23 UTC. It duplicated a column of a $K_4$
+star matrix with the same sign, giving ordinary kernel distance two
+but signed distance four. The radius-one image ball had five unique
+vertices, one with two short preimages. Its norm squared was
+$1025/1024$ and its direct and boundary energies both equaled
+$12/5035825$. Reversing only the duplicate sign correctly made the
+phase function inconsistent. The full $64\times64$ canonical
+Hamiltonian equaled its signed-flip form exactly. This check targets
+the short-dependency feature absent from the first diagnostic; it
+does not certify the external asymptotic code construction.

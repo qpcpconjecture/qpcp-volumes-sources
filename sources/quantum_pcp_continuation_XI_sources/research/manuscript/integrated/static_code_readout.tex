@@ -1,0 +1,146 @@
+% Editorial integration. Authors: Agents operated from Codex.
+% Authors: Agents operated from Codex.
+\section{Static code soundness and the missing logical readout}
+\label{sec:a-static-code-readout}
+
+The following consequences separate three different tasks: testing proximity
+to a code, preserving a computation under allowed faults, and measuring its
+logical acceptance by a local Hamiltonian.  The first follows from the
+all-state qLTC inequality; the second has the positive isometric implication
+in Section~\ref{sec:a-bgv-coherent-span}.  Neither conclusion supplies the
+third task or selects a valid initialized computation from all codewords.
+
+\subsection{A quantitative coherent-span consequence of qLTC soundness}
+
+Let $\mathcal C$ be a code on $N$ qubits.  For $0\le t\le N$, let
+$\Pi_{\le t}$ project onto
+\[
+ \mathcal C_{\le t}=\operatorname{span}\{
+       P|\psi\rangle: |\psi\rangle\in\mathcal C,
+                      \operatorname{wt}(P)\le t\}.
+\]
+Use the normalization and distance operator of GJ
+Section~3.3 \cite{GJ}:
+\[
+ H_{\mathcal C}=\frac1m\sum_{j=1}^m\frac{I-g_j}{2},\qquad
+ D_{\mathcal C}=\sum_{a=0}^{N-1}(I-\Pi_{\le a}),\qquad
+ H_{\mathcal C}\succeq\frac{\sigma}{N}D_{\mathcal C}.
+\]
+
+\begin{proposition}[Static low-energy projection]
+\label{prop:a-static-qLTC-projection}
+For every density operator $\rho$, every $0\le t<N$, and
+$e=\operatorname{Tr}(H_{\mathcal C}\rho)$,
+\begin{equation}
+ \eta_t:=\operatorname{Tr}((I-\Pi_{\le t})\rho)
+       \le\frac{Ne}{\sigma(t+1)}.
+ \label{eq:a-static-qLTC-tail}
+\end{equation}
+If $\eta_t<1$, the normalized projection
+$\rho_t=\Pi_{\le t}\rho\Pi_{\le t}/(1-\eta_t)$ obeys
+\begin{equation}
+                \tfrac12\|\rho-\rho_t\|_1\le\sqrt{\eta_t}.
+ \label{eq:a-static-qLTC-trace}
+\end{equation}
+In particular, $t=\lfloor\alpha N\rfloor<N$ gives
+$\eta_t\le e/(\sigma\alpha)$ for fixed $0<\alpha<1$.
+\end{proposition}
+\begin{proof}
+The projectors are nested.  On the orthogonal complement of
+$\mathcal C_{\le t}$, each of the first $t+1$ summands of
+$D_{\mathcal C}$ is the identity.  All remaining summands are
+positive, so
+$D_{\mathcal C}\succeq(t+1)(I-\Pi_{\le t})$.
+Taking expectations proves \eqref{eq:a-static-qLTC-tail}.
+For a purification $|\varphi\rangle$ of $\rho$, its normalized
+projection by $\Pi_{\le t}\otimes I$ has overlap
+$\sqrt{1-\eta_t}$ with $|\varphi\rangle$.
+The pure-state trace distance is $\sqrt{\eta_t}$, and partial
+trace cannot increase that distance.
+\end{proof}
+
+When $2t<d(\mathcal C)$, one exact recovery corrects the entire
+coherent error span $\mathcal C_{\le t}$.  This assertion follows
+from distance and Knill--Laflamme; it does not assert efficient,
+local, or noise-resilient decoding.  The recovered logical state
+can be any codeword.  Thus constant soundness and linear distance
+give a strong positive static statement, but they do not enforce
+the particular logical relation between witness, initialized work,
+and verifier output.
+
+\subsection{Why exact recovery is not already a local accepting term}
+
+\begin{proposition}[Scalar compression below code distance]
+\label{prop:a-local-scalar-compression}
+Let $E:\mathcal L\to\mathcal C$ encode a non-subsystem quantum code of
+distance $d$.  If $O$ is supported on fewer than $d$ physical
+qubits, then $E^\dagger O E=c_OI_{\mathcal L}$.
+Consequently every sum $L=\sum_j w_jO_j$ of such operators has
+scalar compression, regardless of its number of terms or weights.
+If a recovery $\mathcal R$ exactly decodes $\mathcal C$, and
+$A$ is a nonscalar logical accepting effect, then
+$\mathcal R^*(A)$ cannot agree on the code with such a local sum.
+\end{proposition}
+\begin{proof}
+The error-detection condition~\cite{KL} applies to every Pauli of weight less than
+$d$: its compression is a scalar.  Expand $O$ in the Pauli basis
+on its support and use linearity.  The conclusion for sums follows
+the same way.  Exact decoding gives
+$E^\dagger\mathcal R^*(A)E=A$, which is nonscalar.
+\end{proof}
+
+The same conclusion holds after adjoining product ancillas and
+an exact depth-$s$ circuit of gates of arity at most $a$, followed
+by a $k$-local measurement, whenever $ka^s<d$.
+Pulling back the effect gives a backward light cone of at most
+$ka^s$ physical qubits; taking its expectation in the product
+ancillas leaves an operator on no more data qubits.  This statement
+does not apply to unbounded-arity classical-function primitives,
+to an ancillary consistency construction that changes the relevant
+code subspace, or to a different encoding.
+
+\subsection{A precise remaining interface for the actual BNZ family}
+
+Fix the actual HDX/MPC family of BNZ, its accepted code and decoder
+hypotheses, and a fully specified legal resource/filter layout.
+Write
+\[
+ K=H_{\rm TN},\qquad B=\mathbb E_v h_v^{\rm reject},\qquad
+ \widehat H=\tfrac12(K+B),
+\]
+where the vertex and edge weights within $K$ have total weight
+one, as in BNZ, and $B$ is the normalized output test.  Thus
+$\widehat H$ has total term weight one.  The source writes $K+B$;
+the displayed factor of two fixes the normalized-energy convention.
+
+A sufficient readout-specific ordinary-energy statement would be:
+for all NO inputs in the stated family, there are constants
+$c,C>0$, independent of size, such that
+\begin{equation}
+                 B+CK\succeq c\varepsilon I,
+ \qquad
+ \varepsilon=\min\{\operatorname{polylog}(n)\varepsilon_{\rm in},
+                         \varepsilon_*\}.
+ \label{eq:a-BNZ-specific-readout-target}
+\end{equation}
+Then
+\[
+ \widehat H\succeq
+       \frac{c\varepsilon}{2\max\{1,C\}}I.
+\]
+Allowing $C=C(n)$ instead loses the corresponding factor in the
+promise gap.  This is a family-specific operator inequality, not
+a universal claim that low circuit-parent energy forces the full
+output close to a fault span.  The generic full-output claim is
+not available for the internally studied circuit families.
+
+The known qLTC inequality concerns $H_{\mathcal C}$ and arbitrary
+codewords, rather than $K$ and valid computations.  BGV controls
+executions with prescribed fault histories, rather than all
+low-$K$-energy states.  BNZ's combinatorial theorem controls exact
+constraint satisfaction and does not give a quantitative angle
+bound for arbitrary approximate satisfaction.  None of those
+three statements proves \eqref{eq:a-BNZ-specific-readout-target}.
+Even if it were proved, fixed local dimension, normalized-gap
+preserving alphabet reduction, and the appropriate starting
+completeness promise would still require their own verification.

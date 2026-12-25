@@ -1,0 +1,162 @@
+
+\section{A stratified law for the majority step (C720)}
+\label{sec:strata}
+Use $K$ disjoint copies. At position $j$, the atom distribution
+$\mu_j$ is a positive rational law on $m_j$ labels. Partition it into
+nonempty strata $s$, with stratum probabilities $p_{j,s}$ and
+conditional distributions $\mu_{j|s}$. Let $h$ bound the number of
+strata at each position.
+
+\begin{theorem}[All pattern probabilities and exact marginals]
+For fixed $K,\lambda$, there is one rational tuple law $L$ with
+$O_{K,\lambda}(h^{K-1}\sum_jm_j)$ supported tuples. Every stratum
+pattern has exactly its independent-product probability, and within
+each pattern every single-coordinate marginal is the specified
+conditional law. For any Boolean event $f$ on $K$ Bernoulli outcomes
+with positive-contraction effects $E_{j,i}$ on the separate copies,
+write $F_f(L)$ for the average event effect. Let
+\[
+ V_{j,s}=\sum_i\mu_{j|s}(i)(E_{j,i}-\bar E_{j,s})^2,\quad
+ \bar V_j=\sum_s p_{j,s}V_{j,s}.
+\]
+If $\beta$ bounds the probability at each position of strata in
+which the effects are not constant across labels, then
+\[
+ -\lambda K^2\beta\sum_j\bar V_j
+ \preceq F_f(L)-F_f(\text{independent})
+ \preceq \lambda K^2\beta\sum_j\bar V_j.
+ \tag{4}
+\]
+The construction is independent of the effect matrices and of $f$.
+It is deterministic polynomial bit time at fixed $K,\lambda$ and
+fixed local arity. It also applies to an event ignoring a position.
+\end{theorem}
+\begin{proof}
+Enumerate all stratum patterns, giving each its exact product
+probability. For a fixed pattern start with the first conditional
+distribution, then repeatedly couple the existing prefix law to the
+next conditional distribution using C719. This retains the whole
+previous prefix marginal, not merely its single-coordinate marginals.
+If its support has size $L_{r-1}$, the next support is bounded by
+$C_\lambda(L_{r-1}+m_{r,s_r})$ for a constant $C_\lambda$.
+Induction gives $O_{K,\lambda}(\sum_jm_{j,s_j})$ tuples for that
+pattern. Summing over all patterns proves the count. No assumption of
+equal probabilities or equal cardinalities of strata is required.
+The rational bit bounds are iterated only $K-1$ times.
+
+For completeness, the event effect is
+\[
+ F_f(E)=\sum_{x:f(x)=1}\ \bigotimes_{j=1}^K
+           \bigl[x_j E_j+(1-x_j)(I-E_j)\bigr].
+\]
+It is separately affine and is a positive contraction. Its partial
+derivative at one position is a Hermitian contraction on the other
+positions, being the difference of two event effects. A mixed
+derivative has norm at most two, being a difference of two sums
+of two event effects each.
+
+Compare the prefix laws one step at a time, leaving all later
+positions independent. For a particular step $r$, the derivative
+$D_r$ is a Hermitian contraction on all positions other than $r$,
+depending on the random prefix, with independent suffix effects
+averaged. Telescope replacing prefix effects by their marginals.
+Each summand is $(E_{j,i_j}-\bar E_{j,s_j})$ times a mixed derivative
+of norm at most two acting off that position. For a sum of $r-1$
+Hermitian terms, its square is bounded by $r-1$ times the sum of
+the squares, by Cauchy--Schwarz on an arbitrary vector.
+Taking the prefix expectation, whose individual marginals are
+exact, yields
+\[
+ V_{D_r}\preceq4(r-1)\sum_{j<r}V_{j,s_j}.
+\]
+The centered variance is no greater than the second moment around
+the fixed derivative with all prefix factors averaged: their
+difference is the square of the difference of the two means.
+All operators here can have the unused tensor factors attached.
+
+Fix any state and set $v_j=\langle V_{j,s_j}\rangle$.
+C719 now bounds the absolute error in step $r$ by
+\[
+ 2\lambda\sqrt{(r-1)(\sum_{j<r}v_j)v_r}.
+\]
+Sum over $r$; it is at most
+$2\lambda\sqrt{K-1}\sum_{j<r}\sqrt{v_jv_r}$.
+Next average over the exact independent pattern probabilities.
+If $M_j=\sum_sp_{j,s}\sqrt{\langle V_{j,s}\rangle}$,
+the pair averages factor as $M_jM_r$. By Cauchy--Schwarz
+$M_j^2\le\beta\langle\bar V_j\rangle$ since constant strata
+have zero variance. Using $2ab\le a^2+b^2$ gives an error at most
+$\lambda(K-1)^{3/2}\beta\sum_j\langle\bar V_j\rangle$,
+which implies (4). This argument compares quadratic forms on every
+state, not only product states, so gives the operator inequalities.
+\end{proof}
+
+\subsection{Exact bill and the remaining C718 condition}
+Keep C623 exactly as printed in XXXV, with
+\[
+ a=1/8,\quad c=1/16,\quad K=32769,\quad g=\min(\gamma,K^{-2}).
+\]
+For each copy the atom labels have probabilities $w_i/4$ for
+every old row (weights normalized by $S'$) and $3/4$ for the
+residual. Use the original signed rejections in the indicated
+axis and zero in the other axis. Keep $S_X,S_Z$, including the
+control qubit in $S_Z$, unchanged. In particular their effects
+are not replaced by their expectations. The law in the theorem
+can be shared by both colors because the label probabilities agree.
+
+Use a distinct singleton stratum for each of the four calibration
+square edges and the passing bond, one singleton for the selector
+residual, and separate strata for the two pre-calibration axes.
+There are at most eight strata. All old-position masks, axes and
+calibration identities then have the product distribution exactly.
+This keeps the five calibration edge prices as specified by C668.
+Further subdivision by price class is valid but costs
+$h^{K-1}$ in the displayed bound; an unbounded number of distinct
+classes does not establish $O_K(m)$.
+
+Let $F$ be strict majority and $D(P)$ the sum of its single
+partials. The unchanged ideal list is
+\[
+ T=aI+c\{F(P)+F(Q)-I+g[24I-D(P)/4]\},
+ \quad
+ P=\tfrac12I+(A-S_X)/4,\quad
+ Q=\tfrac12I+(B-aI+S_Z)/4.
+\]
+Print the two majority events at prices $c$ each, the complement
+of each omitted-position tie at price $cg/4$, and the identity
+and null at prices
+\[
+ a-c+24cg-Kcg/4,\qquad 1-a-c-24cg.
+\]
+For every event distribute its price according to the tuple law;
+for omitted-position ties use its marginal (or retain the
+duplicated printed occurrences). Every local effect is in $[0,I]$
+and the total price is exactly one. At most $(K+2)|L|+2$ rows
+and $K(n_{\rm old}+2)+2$ qubits suffice; arity is at most
+$K\max(k,2)$. This is a linear-count list at fixed strata and
+$\lambda$, not a bounded-occurrence guarantee. The generated
+local tables and all probabilities are rational with polynomial
+bit length; the constants at this $K$ are exceptionally large.
+
+Define $V^X_j,V^Z_j$ as the stratum-weighted variances and
+$\beta_X,\beta_Z$ as the nonconstant-stratum mass bounds.
+Applying (4) to each majority and tie gives
+\[
+ -\mathcal D\preceq T'-T\preceq\mathcal D,\qquad
+ \mathcal D=\lambda K^2c
+ \sum_{j=1}^K\bigl[(1+Kg/4)\beta_XV^X_j+\beta_ZV^Z_j\bigr].
+ \tag{5}
+\]
+For C718 let
+\[
+ B_{\rm sur}=\sum_j[H_j-(a+g)I+\Delta_j],
+ \quad \Delta_j=(S_Z-S_X)_j,\quad
+ \kappa=\tfrac c4(3/32)^{K-1}.
+\]
+It would suffice to show $\mathcal D\preceq\kappa B_{\rm sur}+gI/8$
+on NO and $\langle\mathcal D\rangle\le g/2$ on the inherited
+YES trial. The resulting soundness would be
+$a+(703/512)g$, exceeding $a+5g/4$. The next section shows why
+this particular sufficient variance certificate fails at fixed
+$\lambda$ on the actual initialized graph. It does not show that
+the true error $T'-T$ violates C718.

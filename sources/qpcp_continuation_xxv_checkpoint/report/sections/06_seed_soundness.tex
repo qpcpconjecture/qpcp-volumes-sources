@@ -1,0 +1,111 @@
+\section{A stronger certificate for the unchanged hard seed}
+
+This is a positive improvement to the certified starting promise. It is neither an amplification step nor a locality return. General inverse-quadratic Feynman--Kitaev soundness is prior work of Bausch--Crosson and Caha--Landau--Nagaj. The new item here is the explicit proof for the actual distributed-input, bounded-occurrence seed, without replacing its input tests by a high-occurrence endpoint check.
+
+\subsection{The actual input and its mass}
+
+The inherited seed uses the alternating-basis clock, exact fresh-wire transport, distributed initialization and independent balancing pins. Write
+\[
+T=2a+2R+3,\qquad L=T+1,\qquad W=2(T+a),
+\]
+where $a$ is the initialized-ancilla count and $R$ the transformed verifier gate count. Locality six, occurrence seven, two balanced commuting layers and the finite rational template list are inherited. The first $2a+2$ circuit positions are identities. Ancilla $j$ is checked by
+\[
+B_j=n_j\proj1_{c_{2j-1}}\proj0_{c_{2j+1}},
+\]
+which acts at the two legal clock times $2j-1,2j$. The final pin checks rejection at time $T$. Honest raw YES energy remains at most $\eta/L$.
+
+Let $P=\prod_j(\Id-n_j)$ be correct initialization and $Q=U^*P_{\rm accept}U$. The actual NO promise, including arbitrary dirty spectators, gives $\|PQ\|\le\sqrt s$ for $s\le1/3$. With $\beta=1-\sqrt s$,
+\begin{equation}
+(\Id-P)+(\Id-Q)\succeq\beta\Id.
+\label{eq:two-projections}
+\end{equation}
+
+\begin{theorem}[Distributed-input quadratic raw soundness]
+On the entire physical Hilbert space,
+\[
+\Ezero(K)\ge\min\left\{\frac14,
+\frac1{L/\beta+TL(1+2/\sqrt\beta)^2}\right\}.
+\]
+For $s\le1/3$, put $\beta_0=1-1/\sqrt3$. In particular,
+\[
+\Ezero(K)\ge\frac1{20T(T+1)},\qquad
+\epsilon(K)\ge\frac1{40(T+a)T(T+1)}.
+\]
+All original atoms and all completeness and resource statements are unchanged.
+\end{theorem}
+
+\begin{proof}
+Untwist the legal-clock block and write an arbitrary normalized vector as $\sum_{t=0}^T\ket{\widehat t}x_t$, with $\sum_t\|x_t\|^2=1$. The work vectors may be entangled with a reference. Define $\delta_e=x_e-x_{e-1}$ and
+\[
+E_{\rm prop}=\tfrac12\sum_{e=1}^T\|\delta_e\|^2,
+\quad
+E_{\rm in}=\sum_j\left(\|n_jx_{2j-1}\|^2+\|n_jx_{2j}\|^2\right),
+\quad
+E_{\rm out}=\|(\Id-Q)x_T\|^2.
+\]
+The identity prefix ensures that every pulled-back input operator is the original $n_j$.
+
+The essential step uses the orthogonal first-bad-ancilla projectors
+\[
+E_j=n_j\prod_{\ell<j}(\Id-n_\ell),\qquad
+\sum_jE_j=\Id-P.
+\]
+Let $t_j=2j-1$. In the orthogonal direct sum over $j$,
+\[
+E_jx_0=E_jx_{t_j}-E_j\sum_{e\le t_j}\delta_e.
+\]
+The first term has squared norm at most $E_{\rm in}$. Orthogonality gives
+\[
+\sum_j\left\|E_j\sum_{e\le t_j}\delta_e\right\|^2
+\le\sum_jt_j\sum_{e\le t_j}\|E_j\delta_e\|^2
+\le T\sum_e\|\delta_e\|^2=2TE_{\rm prop}.
+\]
+Therefore
+\[
+\|(\Id-P)x_0\|\le\sqrt{E_{\rm in}}+\sqrt{2TE_{\rm prop}}.
+\]
+The overlapping projectors $n_j$ would not justify this estimate without an ancilla-count loss. The first-bad partition is what removes that loss. Transporting the output constraint similarly gives
+\[
+\|(\Id-Q)x_0\|\le\sqrt{E_{\rm out}}+\sqrt{2TE_{\rm prop}}.
+\]
+Taking their direct sum and using~\eqref{eq:two-projections},
+\[
+\sqrt\beta\,\|x_0\|
+\le\sqrt{E_{\rm in}+E_{\rm out}}+2\sqrt{TE_{\rm prop}}.
+\]
+
+The full vector norm is controlled by
+\[
+1\le\sqrt L\,\|x_0\|+
+\left(\sum_t\|x_t-x_0\|^2\right)^{1/2}
+\le\sqrt L\,\|x_0\|+\sqrt{TL E_{\rm prop}},
+\]
+since $\sum_{t=1}^Tt\sum_{e\le t}\|\delta_e\|^2\le TL\sum_e\|\delta_e\|^2/2$. With $E_b=E_{\rm in}+E_{\rm out}$,
+\[
+1\le\sqrt{L/\beta}\sqrt{E_b}
++\sqrt{TL}(1+2/\sqrt\beta)\sqrt{E_{\rm prop}}.
+\]
+Two-dimensional Cauchy--Schwarz proves the stated legal-block denominator.
+
+For $\beta_0$, the rational estimates $\beta_0\ge5/12$ and $1/\sqrt{\beta_0}\le31/20$ give
+\[
+L/\beta_0+TL(1+2/\sqrt{\beta_0})^2
+\le(1921/100)TL<20TL.
+\]
+The inherited clock theorem gives $H_{\rm prop}+H_{\rm format}\succeq\Id/4$ on the bad-clock block. Good and bad clock spaces are invariant under every actual term; adding positive input/output tests cannot weaken that bound. The balancing pins are positive and have a common zero state. Taking the minimum of the blocks and dividing by the actual mass $W$ completes the proof.
+\end{proof}
+
+\subsection{What improves, and what does not}
+
+The old explicit raw certificate was $1/[L(L^2+2)]$, of order $T^{-3}$. The new raw order is $T^{-2}$, and the normalized order improves from $T^{-4}$ to $T^{-3}$. The two explicit constants need not be ordered for the smallest values of $T$, so both valid lower bounds can be retained by taking their maximum.
+
+The matching taper upper bound is inherited. A correctly initialized legal history with amplitudes $f_t=T-t$ has no output amplitude and propagation energy
+\[
+\Ezero(K)\le\frac3{(T+1)(2T+1)}.
+\]
+It vanishes on formatting, input and balancing tests. Together with the new lower estimate this identifies the raw $\Theta(T^{-2})$ and normalized $\Theta(T^{-3})$ orders on the NO family. The taper mechanism and its coefficient are not counted again as new progress.
+
+A tighter starting promise reduces artificial slack in later comparisons. It does not reset growing clause support, eliminate the private-return mass, or supply an ordinary-energy multiplier above one. Rebuilding a circuit-to-Hamiltonian seed after each amplification would still incur size-dependent losses.
+
+\paragraph{Proof and review records.}
+The frozen author packet is \packet{agents/distributed_input_quadratic_soundness.md}. Its fresh review is \packet{agents/seed_soundness_adversarial_review.md}. The reviewer independently reconstructed the transport Gram identity, full clock compatibility, finite constants and charged mass, without reading the author checker. The reduced exact examples are controls of the proof, not separately compiled QMA-hard instances.

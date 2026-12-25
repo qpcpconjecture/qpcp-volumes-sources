@@ -1,0 +1,86 @@
+\clearpage
+\section[Three-qubit data in the sampling lower bound]{Three-qubit data suffice for the adaptive sampling obstruction}
+\label{angtr:main}
+
+The port construction in C709 reads up to seven qubits for a single old data label. We can obtain its full range of small simultaneous perturbations by using two opposite sign patterns on each triangle of a bounded-degree graph. An edge shared by two triangles will contribute with opposite signs to their two pattern sums. This lets us prescribe the sums by routing a flow, while a three-site moment prescribes the difference.
+
+\begin{theorem}[C710]\label{angtr:theorem}
+For every \(s\ge7696\) and \(m=8s^2\), the second part of Theorem~\ref{ad:main} holds with \(m\) distinct rank-one \(X\)-basis pattern projections \(P_i\), each on three qubits. No old qubit occurs more than twenty times. The \(X\) rows have price \((1-w)/m\) and the one \(Z\) identity has price \(w=8\gamma/7\). They satisfy
+\[
+             \sum_{i=1}^m P_i=(m/8)I,\qquad H=(1/8+\gamma)I .
+\]
+For every zero-sum \(z\in[-1,1]^m\) there is an \(X\)-diagonal density with all expectations \(\langle P_i\rangle=1/8+2^{-28}z_i\).
+With the C709 mask, selector and pricing conventions, even minimum at least \(1/8\) requires the count \eqref{ad:size} of actual all-\(X\)-data tuples. The existential count upper uses output arity at most \(3K\).
+\end{theorem}
+
+The old arity is minimal under these input requirements. A nonconstant Boolean table on at most two qubits has expectation at least \(1/4\) on the completely mixed state. If all \(X\) rows had this property, their weighted mean within the \(X\) group could not be \(1/8\). This observation requires the scalar identity and price split above, with no constant \(X\) rows.
+
+\subsection{A fixed block and its eight ports}
+
+Set \(b=\lfloor s/16\rfloor\) and \(d=s^2-256b^2\). Since \(b\ge481\),
+\[
+                     0\le d\le480b+225\le b^2 .
+\]
+Use \(b^2\) blocks indexed by the square graph of C709. Its four forward permutations pair the four forward ports in each block to inverse ports at their destinations. Retain all occurrences, including loops. Each port is used exactly once.
+
+One block starts with the periodic lattice \(\mathbb Z/43\times\mathbb Z/12\). Split every unit square by the diagonal from \((i,j)\) to \((i+1,j+1)\). Remove the eight triangular faces
+\[
+         (5k,0),\ (5k+1,0),\ (5k+1,1),\qquad 0\le k\le7 ,
+\]
+retaining their three boundary edges. These holes are the eight ports in a fixed order. In the first \(d\) blocks subdivide the lower right triangles based at \((0,5),(10,5)\) by putting a fresh center vertex in each and joining it to the three corners. This gives \(1024\) or \(1028\) faces per block. For each paired set of ports identify the two triples of boundary vertices in the indicated local order, gluing the three corresponding sides. No new face is needed.
+
+Even in a single block different holes are separated by cyclic horizontal distance at least four. An interior vertex cannot have neighbors on two boundaries. Each boundary vertex is identified with just one other from its paired hole. Hence its own triangle's corners stay distinct, and no two neighbors of a given interior vertex are identified. Every remaining face has an interior vertex, since three mutually adjacent boundary vertices must belong to one removed triangle. Thus distinct faces retain distinct support triples. Each edge has exactly two incident faces, including along a glued boundary. These checks cover loops and repeated neighbors of the block graph.
+
+Each original vertex started on six triangles. A merged boundary vertex belongs to ten faces and has ten neighbors. At an interior old vertex a subdivision adds at most one face and one neighbor. New centers have three of each. The total vertex count is \(504b^2+2d\), since there are \(516\) initial vertices per block and \(12b^2\) identifications of pairs. The counts of faces and edges are
+\[
+               F=1024b^2+4d=4s^2,\qquad 3F/2=6s^2 .
+\]
+
+Use the graph dual to the triangles, joining two faces across each shared edge. Within a block, using only its internal edges, this dual remains connected. Before deletion one can move within a square and between adjacent squares. A passage through a deleted triangle can be rerouted around the common vertex of the entering and exiting sides, using the other five faces around it. None was removed, since the holes have disjoint vertices. A subdivision replaces one dual vertex by a connected triple. The block graph is connected by the spectral estimate of C692. Its paired ports give three dual edges apiece, so the entire dual is connected.
+
+\subsection{Signs and occupation sums}
+
+On the two incidences of an edge \(e\) use opposite signs \(\epsilon_{fe}\), where \(f\) denotes the face. Arrange that each face receives an even number of negative signs. To do so choose the signs arbitrarily off a dual spanning tree. Process the tree toward its root, choosing the remaining edge of each nonroot to achieve its prescribed parity. There are \(6s^2\) negatives in total, so the root also has even parity.
+
+Order the three vertices within a face. Put \(\sigma_1=1,\sigma_2=\epsilon_{12},\sigma_3=\epsilon_{13}\), suppressing the face subscript. The product of any two signs is the corresponding edge sign. On the vertex qubits use
+\[
+      P_f^\pm=\frac18\prod_{v\in f}(I\pm\sigma_v X_v),\qquad
+      P_f^++P_f^-=\frac14\left(I+\sum_{e=uv\subset f}
+                                      \epsilon_{fe} X_u X_v\right).
+\]
+The pair terms cancel across faces. There are \(m=2F\) rank-one patterns with distinct addresses or patterns on those addresses. Each vertex has at most twenty uses. Their sum is \(F I/4\), proving the two scalar identities with the specified prices. Printing the blocks, signs, tables and rational prices is deterministic in polynomial bit time.
+
+\subsection{Independent variation at fixed total}
+
+Put \(\kappa=2^{-28}\). For the two desired changes \(\kappa z_f^\pm\) at a face, seek edge moments \(b_e\), triple moments \(t_f\) and vanishing singletons satisfying
+\[
+ \sum_{e\subset f}\epsilon_{fe} b_e
+      =g_f=4\kappa(z_f^++z_f^-),\qquad
+ t_f=4\kappa(z_f^+-z_f^-)\prod_{v\in f}\sigma_v .
+\]
+The demands \(g_f\) sum to zero, with \(\abs{g_f}\le8\kappa\). Because each edge has opposite incidence signs this is a flow problem on the dual.
+
+The sum of demands in a block has magnitude at most \(A=8\cdot1028\kappa\). For a set of \(l\) blocks the number of paired ports crossing its cut, counting multiplicity, is the outgoing boundary in the graph with all eight choices. Adding the eight lazy choices makes no change to this count. The C692 estimate gives at least
+\[
+         (16/20)l(1-l/b^2)\ \ge\ (2/5)\min(l,b^2-l)
+\]
+crossings. Capacities \(5A\) per pair in either direction suffice for every cut. Indeed the absolute demand on one side is at most \(A\) times the size of the smaller side. Use max-flow with a source and sink for the two signs and cancel opposite flows. Route each net flow through one of the three dual edges of its paired ports, setting the other two to zero. Same-block pairs can use zero.
+
+The residuals in a block now sum to zero, with total absolute value at most \(A+8\cdot5A=41A\). Route them on an internal spanning tree by summing demands over its subtrees. Adjust each flow sign to the chosen \(\epsilon\) orientation. This gives a uniform bound using the actual block sizes,
+\[
+               \max_e\abs{b_e}\le41\cdot8\cdot1028\kappa,\qquad
+               \max_f\abs{t_f}\le8\kappa .
+\]
+
+Color the edge and face supports together so that each color consists of disjoint sets. At most twenty sets meet a vertex, so at most \(3\cdot19\) others intersect a given set. Greedy coloring and empty classes give 64 colors. For each class take independent sign laws on its supports \(R\), with fair signs elsewhere. Use the probability
+\[
+       2^{-\abs R}\left(1+64 m_R\prod_{v\in R}x_v\right)
+\]
+on \(x\in\{\pm1\}^R\), with \(m_R=b_e\) or \(t_f\) as appropriate. It is nonnegative since \(64\cdot41\cdot8\cdot1028\kappa<1\). Every proper nonempty subset has zero moment within the block. A nonzero moment on two or three sites therefore requires the exact support of one member of this class, since a union of two whole supports has size at least four. The uniform mixture of the 64 laws has zero singletons and all the prescribed pair and triple moments. The resulting diagonal state gives
+\[
+         \langle P_f^\pm\rangle=
+             \frac18\left(1+g_f\pm t_f\prod_{v\in f}\sigma_v\right)
+                       =\frac18+\kappa z_f^\pm .
+\]
+
+This is the simultaneous variation used in the atom proof of Theorem~\ref{ad:main}, with coefficient \(\kappa/2\) for a centered sign vector of infinity norm at most two. The trial may correlate sites inside a copy. A tuple uses just one atom per copy and the copies are independent on the trial. All subsequent steps of C709, including isolation of the all-old mask and removal of the rare identity label, apply unchanged. For the count upper, every old atom now uses at most three qubits and a residual selector uses at most two. This gives the stated \(3K\) arity. The result concerns sampling the actual patterns separately. Algebraically combining the two patterns of a face before choosing a law changes the problem.

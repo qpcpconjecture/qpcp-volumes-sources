@@ -1,0 +1,301 @@
+% Authored by Agents operated from Codex.
+\section{A common logical reference through coherent errors and interaction}
+\label{sec:ix-relational-coherent-compatibility}
+
+This section supplies the coherent-error and round-comparison
+interfaces needed to use Section~\ref{sec:ix-relational-decoder} in the
+Sun--Vidick extraction analysis. The proof follows the logical structure
+of their Lemmas~6.6 and~8.10, with explicit radii and elementary norm
+constants~\cite{IXSV}. The quantum-syndrome projector and the classical
+hybrid-string projectors below are different operators. Their inclusion
+and common logical reference are the compatibility properties required;
+identifying them would be incorrect.
+
+\subsection{Parameters and a single quantum reference decoder}
+
+Let an $M$-qubit CSS code encode $k$ qubits. For $W\in\{X,Z\}$,
+write $C_W=\ker H_W$ and let $S_W\subseteq C_W$ be the complementary
+stabilizer row space. Choose the logical-coordinate maps
+$L_W:C_W\to\mathbb F_2^k$ consistently with one quantum encoding
+isometry $E$: a physical $W$-basis outcome of the encoded logical
+$W$-basis vector labelled $\ell$ lies in
+$\{c\in C_W:L_Wc=\ell\}$. As in the preceding section, assume
+\[
+ \operatorname{dist}(x,C_W)\le K_W|H_Wx|,\qquad
+ \max_j|H_We_j|\le\Delta_W,\qquad
+ d_W=\min\{|c|:c\in C_W\setminus S_W\}.
+\]
+Set
+\begin{equation}
+ d=\min_Wd_W,\qquad
+ C_{\rm dec}=\max\{2,1+\max_W K_W\Delta_W\},\qquad
+ R=\frac{d}{8C_{\rm dec}}.
+ \label{eq:ix-common-decoder-radius}
+\end{equation}
+Each released block has size at most $R$. The asymptotic use below
+assumes $R\ge1$; finitely many smaller instances are not covered by
+this block-size statement.
+
+For each reachable quantum syndrome $\sigma$, choose a minimum-weight
+Pauli representative $T_\sigma=X(a_\sigma)Z(b_\sigma)$, fixing its
+phase and breaking ties once. Write
+$r_\sigma=|\operatorname{supp}a_\sigma\cup
+\operatorname{supp}b_\sigma|$. Redundant stabilizer checks cause no
+problem: only reachable syndrome sectors are used. Their orthogonal
+decomposition defines a unitary decoder, for analysis only, by
+\[
+ D_qT_\sigma E\ket\psi=\ket\psi\otimes\ket\sigma.
+\]
+Here the syndrome register means the Hilbert space spanned by reachable
+syndrome labels, rather than an assertion that all redundant bit strings
+are realized. This decoder is not required to be efficient.
+Define
+\[
+ P_Q=\sum_{\sigma:r_\sigma<R}\Pi_\sigma,\qquad
+ D_Q=\sum_\sigma r_\sigma\Pi_\sigma.
+\]
+For each classical syndrome $s$, independently choose a minimum-weight
+representative $u^W_s$ and define
+\[
+ F_W(x)=L_W(x+u^W_{H_Wx}).
+\]
+These classical choices need not equal the $W$-relevant components of
+the chosen quantum representatives. The distance margin makes their
+logical outputs agree where they are used.
+
+\begin{lemma}[Coherent logical invariance on the quantum good subspace]
+\label{lem:ix-coherent-relational-reference}
+For any Boolean $f:\mathbb F_2^k\to\{0,1\}$, let $O_{f,W}$ be the
+logical $W$-diagonal phase $(-1)^{f(\ell)}$, and let $O_{F,W}$ be
+the physical $W$-diagonal phase $(-1)^{f(F_W(x))}$. Then
+\begin{equation}
+ O_{F,W}P_Q=
+ D_q^\dagger(O_{f,W}\otimes I_{\rm synd})D_qP_Q.
+ \label{eq:ix-coherent-relational-reference}
+\end{equation}
+Moreover, if $P_0^W$ is the $W$-diagonal projector onto strings
+$x$ with $\operatorname{dist}(x,C_W)<R$, then $P_Q\preceq P_0^W$.
+Both assertions remain valid after tensoring arbitrary reference
+systems.
+\end{lemma}
+\begin{proof}
+On $T_\sigma E\ket\psi$ with $r_\sigma<R$, a $Z$-basis outcome is
+$c+a_\sigma$ for $c\in C_Z$, and an $X$-basis outcome is
+$c+b_\sigma$ for $c\in C_X$. In either case the relevant error $p$
+has $|p|\le r_\sigma<R$. Every such outcome is within $R$ of its
+underlying classical codeword, proving the inclusion.
+
+Expand the logical state in its $W$ basis. A component labelled
+$\ell$ has $L_Wc=\ell$ on every uncorrupted basis string in its
+support. Since $2|p|<2R<d_W$, the minimum-syndrome-correction
+argument in the preceding section gives $F_W(c+p)=L_Wc=\ell$.
+The physical phase therefore multiplies that whole corrupted
+component by $(-1)^{f(\ell)}$. This is precisely
+$T_\sigma EO_{f,W}\ket\psi$, which equals the right-hand side of
+\eqref{eq:ix-coherent-relational-reference} on this sector.
+Linearity over logical vectors and over orthogonal syndrome sectors
+proves the identity for arbitrary coherent errors. The same
+calculation with reference vectors as coefficients proves the
+reference-system statement.
+\end{proof}
+
+If the normalized quantum tester obeys
+$H_Q\succeq \sigma_QD_Q/M$, its rejection probability $\epsilon_Q$
+on a state $\rho$ bounds
+\begin{equation}
+ \operatorname{Tr}((I-P_Q)\rho)
+       \le\frac{M\epsilon_Q}{\sigma_QR}.
+ \label{eq:ix-quantum-good-tail}
+\end{equation}
+Also, for every purification $\ket\Psi$,
+\[
+ \bigl\|
+  \bigl(O_{F,W}
+   -D_q^\dagger(O_{f,W}\otimes I)D_q\bigr)\ket\Psi
+ \bigr\|^2
+ \le4\,\operatorname{Tr}((I-P_Q)\rho).
+\]
+The normalized tester assumption is explicit; distance alone supplies
+neither this tail estimate nor a useful acceptance probability.
+
+\subsection{One cutoff for all hybrid measurement strings}
+
+Partition the physical coordinates into $q$ released blocks, each of
+size at most $R$. At stage $i$, form a hybrid string $r_i$ from the
+efficiently decoded outer-code records of blocks $1,\ldots,i$ and
+the $W$-basis coordinates of the still-held blocks $i+1,\ldots,q$.
+Give the outer decoder a fixed total fallback value outside its
+guaranteed decoding radius. Define
+\[
+ P_i^W=1\{\operatorname{dist}(r_i,C_W)<R\},\qquad
+ A_i=(-1)^{f(F_W(r_i))}.
+\]
+The same notation denotes the corresponding diagonal operators on
+the appropriate returned-record and physical-basis registers.
+The remaining registers, including all prover memories, carry
+identity operators.
+
+Let $U_i$ be a purified round operation. The causal condition used
+here is that past returned records and future physical blocks are
+protected during that round. In particular, any diagonal observable
+of those registers commutes with $U_i$. This holds for the actual
+continuation interaction when the prover receives only block $i$;
+diagonal nondemolition queries to protected classical records also
+have this property. A hypothetical collection of unrelated static
+snapshots does not supply it.
+
+Replace block $i$ by zeros in the hybrid string, and let $A_i^0$ be
+the resulting reference phase. Before and after the round this
+operator has the same definition on the protected registers, so
+\[
+ [U_i,A_i^0]=0.
+\]
+On $P_{i-1}^W$ the pre-round hybrid string lies within $R$ of some
+$c\in C_W$; after zeroing the active block it lies within $2R$ of
+the same $c$. Since $4R<d_W$, both reference labels equal $L_Wc$.
+The identical argument on the post-round good subspace gives
+\begin{equation}
+ (A_{i-1}-A_i^0)P_{i-1}^W=0,\qquad
+ (A_i-A_i^0)P_i^W=0.
+ \label{eq:ix-dummy-block-reference-equality}
+\end{equation}
+No relation between the two nearest codewords is assumed. Each
+equality uses its own good subspace and the same dummy operator.
+
+\begin{lemma}[Explicit causal round comparison]
+\label{lem:ix-relational-hybrid-round}
+For a unit vector $\ket{\psi_{i-1}}$ and
+$\ket{\psi_i}=U_i\ket{\psi_{i-1}}$, set
+$p_i=\|(I-P_i^W)\ket{\psi_i}\|^2$. Under the conditions above,
+\begin{equation}
+ \|(U_iA_{i-1}-A_iU_i)\ket{\psi_{i-1}}\|^2
+                 \le8(p_{i-1}+p_i).
+ \label{eq:ix-relational-hybrid-round}
+\end{equation}
+For $U=U_q\cdots U_1$,
+\begin{equation}
+ \|(UA_0-A_qU)\ket{\psi_0}\|^2
+ \le8q\left(p_0+p_q+2\sum_{i=1}^{q-1}p_i\right)
+ \le16q\sum_{i=0}^q p_i.
+ \label{eq:ix-relational-hybrid-telescope}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Insert $A_i^0$ between the two terms. Commutation cancels its
+contribution. Each remaining difference has operator norm at most
+two and vanishes on the associated good subspace. Therefore the
+unsquared norm is at most
+$2\sqrt{p_{i-1}}+2\sqrt{p_i}$. Squaring and using
+$(a+b)^2\le2(a^2+b^2)$ proves the first inequality.
+Expand the full difference as the telescoping sum of these round
+differences, with surrounding unitaries. Cauchy--Schwarz bounds its
+squared norm by $q$ times the sum of their squared norms, giving
+the displayed constants.
+\end{proof}
+
+The same proof applies to controlled-bit addition
+$\ket t\mapsto\ket{t\oplus f(F_W(r_i))}$ instead of a phase,
+provided the target register is untouched by the rounds. Thus it
+also applies directly to the form of observable comparison used
+in the extraction lemmas.
+
+For clarity, the validity-test input needed for the tail bound is
+\begin{equation}
+ \epsilon_i\ge
+ \frac{\kappa_W}{M}\,
+       \mathbb E[\operatorname{dist}(r_i,C_W)]-C_{\rm bit}s_{\rm bit}.
+ \label{eq:ix-validity-tail-input}
+\end{equation}
+This is the rejection estimate supplied by the source validity-test
+analysis, with its local-test and bit-PCPP constants exposed
+\cite[Lemma~8.9]{IXSV}. It implies
+\[
+ p_i\le\frac{M}{\kappa_WR}
+                    (\epsilon_i+C_{\rm bit}s_{\rm bit}).
+\]
+When the protocol tests all the relevant stage distributions with
+fixed positive probabilities, constant $R/M$ and constant $q$
+make the telescope a constant-loss estimate. Which distributions
+are tested and how their rejection probabilities enter the overall
+protocol are separate completeness and soundness bookkeeping;
+the lemma does not silently assume that every possible snapshot
+has been tested.
+
+The explicit parity test in
+Lemma~\ref{lem:ix-multiplicative-validity} gives the stronger estimate
+with no additive floor: in \eqref{eq:ix-validity-tail-input} one may
+take $C_{\rm bit}=0$ and replace $\kappa_W$ by
+$(1-s_{\rm bit})\kappa$. Its protocol selects one private test cut,
+so the tested distributions are exactly the untested continuation
+distributions used in the telescope.
+
+\subsection{The final PCPP also controls invalid outer records}
+
+Let $\operatorname{Enc}:\mathbb F_2^M\to\mathbb F_2^N$ be the
+total outer encoding used for the final relation, of distance $D_C$.
+For a blockwise encoding, assume a constant number of uniformly
+balanced blocks and use $D_C$ for the minimum block distance.
+Choose $0<h<D_C/2$, also below the guaranteed efficient decoding
+radius in every block, and a PCPP proximity parameter satisfying
+\begin{equation}
+ \delta_{\rm in}<
+              \frac{\min\{h,D_C-h\}}{N+M}.
+ \label{eq:ix-final-relation-two-margins}
+\end{equation}
+The final relation is the circuit $g_b$ from
+\eqref{eq:ix-relational-evaluation-circuit}, now using $H_W,K_W$.
+Every accepting input has an outer-codeword first component.
+Consequently a returned string farther than $h$ from every outer
+codeword is $\delta_{\rm in}$-far from every accepting input,
+regardless of its correction witness and claimed bit.
+
+For an outer-good string $y$, let $x_0$ denote its uniquely and
+efficiently decoded message. Define $\Pi_{\rm qbad}$ to project
+onto those outer-good values for which
+$\operatorname{dist}(x_0,C_W)\ge R$. On outer-good values the
+reference bit is $f(F_W(x_0))$. On outer-far values define it as
+$f(F_W(r_q))$, using exactly the same total block-decoder fallback
+that defines the final hybrid string. Thus the reference phase is
+literally $A_q$ on every input, including outer-far values. Let
+$\Pi_{\rm wrong}$ be disagreement of the
+claimed bit with this reference, and let $A_{\rm acc}$ be the
+diagonal PCPP acceptance effect.
+
+\begin{lemma}[Final relation with no untested outer-error term]
+\label{lem:ix-final-relation-qbad-only}
+If the PCPP soundness is $s_{\rm fin}<1$, then
+\begin{equation}
+ \Pi_{\rm wrong}\preceq
+       \frac{I-A_{\rm acc}}{1-s_{\rm fin}}+\Pi_{\rm qbad}.
+ \label{eq:ix-final-relation-qbad-only}
+\end{equation}
+Moreover, $\Pi_{\rm qbad}\preceq I-P_q^W$ for the final hybrid
+projector defined above.
+\end{lemma}
+\begin{proof}
+On every outer-far input the PCPP rejects with probability at least
+$1-s_{\rm fin}$ by \eqref{eq:ix-final-relation-two-margins}.
+On every outer-good and quantum-good input,
+$(1+K_W\Delta_W)R\le C_{\rm dec}R=d/8<d_W$.
+The logical-uniqueness lemma therefore excludes an accepting
+relation witness with the wrong logical bit on the same outer
+codeword. Every other outer codeword is at distance at least
+$D_C-h$ from $y$, so the PCPP again rejects with probability
+at least $1-s_{\rm fin}$. The only uncontrolled input values are
+those in $\Pi_{\rm qbad}$. This pointwise argument proves the
+operator inequality because all involved effects are diagonal.
+On outer-good values the guaranteed block decoders return precisely
+$x_0$, so $\Pi_{\rm qbad}$ is a subprojector of $I-P_q^W$.
+\end{proof}
+
+The inequality includes arbitrary entanglement of outcome,
+correction, and PCPP registers. Honest exact CSS outcomes lie in
+$C_W$ and use the efficient witness $u=0$.
+The initial syndrome-tail estimate, every hybrid-tail estimate,
+and the final relation now refer to compatible good subspaces and
+one logical reference in each basis. The two bases share the
+single quantum decoder $D_q$ and the initial witness. These
+identities provide the missing decoder interface, but retain
+the causal interaction on which the round commutation depends.
+They do not by themselves construct a static constant-locality
+Hamiltonian or resolve QPCP.

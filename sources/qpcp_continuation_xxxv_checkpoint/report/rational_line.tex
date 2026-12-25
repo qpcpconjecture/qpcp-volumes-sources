@@ -1,0 +1,333 @@
+\clearpage
+\section[Exact rational directions]{A nearly unit rejection factor with an exact kernel}
+\label{sec:exactline}
+
+Approximating a direction can give a spurious positive cost on its
+orthogonal complement. Here the direction is exact throughout.
+The approximation affects one positive scalar, which can be computed
+exactly and included in the price. This is a circuit construction,
+prior to the costs of realizing the computation in a Hamiltonian.
+
+\begin{theorem}[C646]
+\label{thm:exactline}
+Let \(v\ne0\) be an integer column of dimension \(2^k\), \(k\ge1\),
+\(V=\max_x|v_x|\), \(h=\max(1,\lceil\log_2 V\rceil)\).
+For any integer precision \(b\ge1\) a deterministic algorithm
+produces an initialized real circuit with one terminal rejection
+bit, with exactly the effect
+\[
+ \eta P_v,\qquad P_v=\frac{vv^{\mathsf T}}{\norm{v}^2},
+ \qquad 1-2^{-b}\le\eta\le1 .
+\]
+The rational number \(\eta\) is computed exactly. The number of
+initialized bits apart from the data is at most \(h+6\). Circuit
+length, bit lengths and generation time are polynomial in
+\(2^k,h,b\).
+
+The alphabet consists of \(X,Z\), CNOT, rotations through
+\(\pm2\theta\) conditional on one bit, and ordinary Hadamards, where
+\(\cos\theta=2/\sqrt5,\ \sin\theta=1/\sqrt5\).
+The Hadamards have alternating positive scales \(\sqrt2,1/\sqrt2\)
+under the C661 instruction convention. These and all other
+instructions have exact rational scaled matrices.
+\end{theorem}
+
+A nonzero column of a real rational rank-one projector supplies
+\(v\) by clearing denominators. At a required weight \(w\),
+the circuit price \(w/\eta\le w/(1-2^{-b})\) gives precisely
+\(wP_v\) in the numerator. No knowledge of a realizing state is
+used. This conclusion concerns the price of the circuit effect.
+It does not include the format, propagation and consistency rows
+of a later physical compilation.
+
+\subsection{Conditional rotations in three real coordinates}
+
+The first step shares the balanced commutator approach of C665.
+We give the construction needed here with a particular coarse
+angle and a separate, high-accuracy last orientation.
+On a two-bit flag use the coordinates
+\[
+ e_0=\ket{00},\quad e_1=\ket{10},\quad e_2=\ket{01}.
+\]
+Complete operations on this three-space fix \(\ket{11}\).
+Let \(R_\omega\) rotate the first two coordinates through angle
+\(\omega\), so \(R_\omega e_0=\cos\omega\,e_0+\sin\omega\,e_1\).
+Define \(\gamma=4\theta\). Then
+\[
+ \cos\gamma=-7/25,\qquad \sin\gamma=24/25,\qquad
+ \cos(\gamma/2)=3/5 .
+\]
+
+For one external literal let \(A\) rotate the first flag bit by
+\(2\theta\) conditional on this literal. Let \(D\) flip that bit
+when the second flag bit is zero. The product
+\(ADA^{-1}D\) gives \(R_\gamma\) if the literal is true and the
+identity otherwise. Indeed the flip inverts a real rotation by
+conjugation. Surround a control by \(X\) operations as appropriate
+for a negative literal. The control bit is restored.
+
+We will also use C655's constructive approximation to an
+\emph{unconditional} element of \(\mathrm{SO}(3)\) of bounded
+algebraic degree. Its letters rotate the \(e_0,e_1\) and
+\(e_0,e_2\) planes by \(\pm2\theta\), since
+\(\cos(2\theta)=3/5,\ \sin(2\theta)=4/5\).
+Each letter is a zero-controlled rotation on one flag bit with
+the other as control. These words need no extra initialized
+workspace. They have exact rational matrices. Precision
+\(\epsilon\) costs length polynomial in \(\log(2/\epsilon)\)
+and bit time polynomial in that quantity and the input bit length.
+
+For a list of \(2^j\) literals we construct a conditional word with
+successful matrix \(W_j\) independent of the literal names and
+polarities. Failure of any condition returns the flag exactly
+unchanged. All controls are preserved, so repeated control variables
+are permitted. Start with \(W_0=R_\gamma\), and maintain
+\[
+ \norm{W_j-R_\gamma}\le1/100 .
+\]
+At the next step use two children with the same successful
+matrix \(W=W_j\), orient them by unconditional words \(S,T\),
+and take the group commutator. Its successful value is
+\[
+ (SWS^{\mathsf T})(TWT^{\mathsf T})
+    (SW^{\mathsf T}S^{\mathsf T})(TW^{\mathsf T}T^{\mathsf T}).
+\]
+If a child fails, the two occurrences of the other child's
+oriented word cancel. This is exact for any actual \(S,T\)
+when inverse words are taken literally.
+
+\subsubsection{Orienting the two rotations}
+
+We claim that the ideal commutator can be \(R_\omega\) for either
+\(\omega=\gamma\) or \(\omega=\pi/3\). Write \(\alpha\in(0,\pi)\)
+for the angle of \(W\), \(c=\cos(\alpha/2)\),
+\(s=\sin(\alpha/2)\). The trace bound gives
+\[
+ 16/25-3/400\le s^2\le16/25+3/400 .
+\]
+In particular \(s^2>3/5\). For rotation axes \(u,v\) at angle
+\(\beta\) the unit quaternions are \((c,su),(c,sv)\).
+The scalar of their commutator is
+\[
+ c^2+s^2(R_{\alpha,u}v)\cdot v=1-2s^4\sin^2\beta .
+\]
+For verification the product of \((p,x),(q,y)\) has scalar
+\(pq-x\cdot y\) and vector \(py+qx+x\times y\).
+Conjugating \((0,v)\) by \((c,su)\) gives the rotated vector
+\(R_{\alpha,u}v\), whose dot product with \(v\) is
+\(\cos\alpha+(1-\cos\alpha)(u\cdot v)^2\). Multiplying the
+conjugate by \((c,-sv)\) gives the displayed scalar.
+
+Set
+\[
+ \sin^2\beta=\frac{1-\cos(\omega/2)}{2s^4}.
+\]
+This lies strictly in \((0,1)\) for either target because the
+numerator is at most \(2/5\). The commutator now has scalar
+\(\cos(\omega/2)\) and vector of length \(\sin(\omega/2)\).
+A common conjugation takes this vector direction to \(e_2\),
+giving \(R_\omega\).
+
+The choices are effective. Recover the oriented axis of \(W\)
+from \(W-W^{\mathsf T}\) and the positive \(\sin\alpha\).
+First use \(u=e_2,\ v=\cos\beta\,e_2+\sin\beta\,e_0\)
+with positive roots. Complete oriented frames to map the old
+axis to these two axes. For each frame project the least aligned
+coordinate onto the perpendicular plane, normalize it and take
+a cross product for the other direction. Use the computed
+commutator axis for the final common conjugation. These are
+boundedly many bounded-degree operations with exact comparisons.
+
+In an ordinary step choose \(S,T\) by C655 within \(1/1000\)
+of the ideal conjugators for \(\gamma\). The eight appearances
+of those words and their transposes give error at most \(8/1000\)
+by telescoping, restoring the desired bound. The child matrix in
+this calculation is the \emph{actual} rational \(W_j\). Thus
+errors from old levels are already included when selecting the
+new orientations. The length obeys \(L_{j+1}\le4L_j+O(1)\)
+and hence is \(O(4^j)\). Each matrix is computed by rational
+three-coordinate products with bit lengths polynomial in \(2^j\).
+No algebraic extension from an earlier orientation calculation
+needs to be retained.
+
+For a special last step with target \(\pi/3\) take conjugator
+precision \(\kappa/16\) where \(\kappa=2^{-b-12}\).
+Obtain one rational successful matrix \(M\) with
+\[
+ \norm{M-R_{\pi/3}}\le\kappa .
+\]
+Use the same leaf count and the same successful words in every
+application of this matrix. A nonempty conjunction shorter than
+the prescribed number of leaves is padded by repetitions of one
+of its literals. The special word has length polynomial in the
+leaf count and \(b\).
+
+\subsection{An exact rank-one effect from address interference}
+
+Use \(h\) initially zero path bits and two initially zero two-bit
+flags \(f,o\). Take the first power of two at least \(k+h+2\) as
+the common leaf count of the ordinary conjunctions in this step.
+Let \(W_*\) be their successful matrix and
+\(w_*=\langle e_1,W_* e_0\rangle\). By construction
+\(w_*\ge24/25-1/100\ge9/10\).
+
+Apply Hadamards to the path bits to make the uniform superposition.
+For each data address \(x\), partition the first \(|v_x|\)
+path addresses into at most \(h+1\) disjoint binary prefix
+intervals. Use the powers in the binary expansion of \(|v_x|\)
+in decreasing order, so the start of each interval is divisible
+by its length. Length \(2^h\) fixes no path bits. For an
+interval, apply the ordinary word to \(f\) conditional on data
+address \(x\) and the corresponding path prefix. Pad with repeats
+of an already specified data bit. Use the ordinary word for a
+positive coefficient. For a negative coefficient conjugate the
+same word by \(Z\) on the first bit of \(f\), which negates the
+selected \(e_0\)-to-\(e_1\) amplitude exactly while preserving the
+identity in the failed branch. Inversion of a general approximating
+rotation need not negate that particular entry.
+
+Every address satisfies at most one of the conditions. On an
+arbitrary input \(\sum_x\ket{x}\psi_x\), allowing complex vectors
+on external registers, the component with \(f=e_1\) at each
+selected address is \(2^{-h/2}w_*\operatorname{sign}(v_x)\psi_x\).
+Now apply Hadamards to all \(k+h\) address bits. At the all-zero
+address the \(f=e_1\) component is
+\[
+ 2^{-k/2-h}w_*\sum_x v_x\psi_x .
+\]
+Apply another ordinary conjunction on \(o\) when the addresses
+are all zero and \(f=e_1\), with the same number of leaves.
+Use the first bit of \(o\) for rejection. Only \(o=e_1\) can
+contribute, since \(\ket{11}\) is absent at the end of the word.
+This adds the factor \(w_*\) to the preceding amplitude.
+
+Write \(A_0\) for the entire unitary so far, before measurement.
+Let \(P\) be the projection onto the all-zero word of the \(h+4\)
+work bits, \(Q\) the projection onto output one, and \(R\)
+the projection onto the normalized direction \(v/\norm{v}\)
+tensored with the zero work word. We have proved
+\begin{equation}
+ P A_0^* Q A_0 P=\eta_0 R,\qquad
+ \eta_0=2^{-k-2h}w_*^4\norm{v}^2\ge2^{-k-3}.
+ \label{eq:line-initial}
+\end{equation}
+The inequality uses \(V\ge2^{h-1}\). Unitarity gives
+\(\eta_0\le1\). All address operations take time polynomial
+in \(2^k,h\). In particular we did not tabulate \(2^h\)
+amplitudes.
+
+\subsection{One shared auxiliary flag for the two phase operations}
+
+We use the selective-phase recursion of Grover, \emph{A different
+kind of quantum search}, Eq.~(1) and Sections 2--4. We prove the
+needed estimates for the actual rational rotations. There are two
+rotating eigenspaces and a residual fixed-axis component, and all
+three must be included in the output probability.
+
+Initialize one more two-bit flag at \(e_0\).
+For both phase operations use the same special matrix \(M\)
+constructed above, with leaf count the first power of two at least
+\(h+4\). Extend \(M\) by the identity on \(\ket{11}\).
+The two operations are exactly
+\[
+ S_{\rm in}=I+P\otimes(M-I),\qquad
+ S_{\rm out}=I+Q\otimes(M-I).
+\]
+The input condition uses all \(h+4\) old work bits. The output
+condition repeats the one rejection bit. Neither condition includes
+the new flag. Start with \(A_0\otimes I\) and iterate
+\[
+ A_{j+1}=A_j S_{\rm in} A_j^* S_{\rm out} A_j .
+\]
+There is no measurement, reset or postselection inside the iteration.
+
+On the three-dimensional flag space the eigenvalues of \(M_3\)
+are \(1,\exp(\pm i\phi)\), with rational
+\[
+ c=\cos\phi=\frac{\Tr M_3-1}{2},\qquad |2c-1|\le3\kappa .
+\]
+The rotating eigenvalues are nonreal. All completed operations
+preserve these eigenspaces. On one such sector write \(\chi\)
+for its eigenvalue and \(A\) for the current unitary on the old
+bits. Suppose
+\[
+ P A^* Q A P=uR .
+\]
+This holds at the start by \eqref{eq:line-initial}. For any vector
+\(\psi\) in the range of \(P-R\) we have \(QA\psi=0\), so its
+new output is \(\chi A\psi\) and rejection remains zero.
+For a unit vector \(\xi\) spanning \(R\), put \(a=A\xi\).
+Then \(A P A^* Q a=u a\) by the assumed compression. It follows that
+\begin{align*}
+ &A[I+(\chi-1)P]A^*[I+(\chi-1)Q]a\\
+ &\hspace{12mm}=[\chi+(\chi-1)^2u]a+(\chi-1)Q a .
+\end{align*}
+Thus the failure probability \(x=1-u\) becomes
+\[
+ x'=x\left|\chi+(\chi-1)^2(1-x)\right|^2 .
+\]
+All other initialized directions still have zero output-one
+amplitude, so the new compression is again a scalar times \(R\).
+At eigenvalue one the probability is unchanged. In either rotating
+sector we obtain the same rational recurrence
+\begin{equation}
+ x'=x\big[(2c-1)+(2-2c)x\big]^2 .
+ \label{eq:line-rec}
+\end{equation}
+This calculation proves the effect identity on arbitrary complex
+superpositions and under adjoining any external registers.
+
+\subsection{Iteration count, precision and prices}
+
+Let \(D=2-2c\), so \(|D-1|\le3\kappa\le2^{-b}/256\).
+In particular \(3/4\le D\le5/4\). In terms of success the
+recurrence is
+\[
+ u'=u+(1-u)D u(2-Du)\ge u .
+\]
+For \(u\le1/2\), \(u'\ge(5/4)u\). Thus \(4(k+4)\) steps
+suffice to reach \(u\ge1/2\) in the rotating sectors by
+\((5/4)^4>2\) and \eqref{eq:line-initial}.
+For \(2^{-b}/4\le x\le1/2\), the absolute bracket in
+\eqref{eq:line-rec} is at most
+\(x+3\kappa\le(1+1/64)x\), so \(x'\le x^2\).
+Another \(\lceil\log_2(b+2)\rceil\) steps give
+\(x\le2^{-b-2}\). Once below that threshold it stays there.
+
+Let \(n\) be a unit fixed axis of \(M_3\).
+Since \(\norm{(R_{\pi/3}-I)n}\le\kappa\) and the two planar
+singular values of \(R_{\pi/3}-I\) equal one,
+the projection of \(n\) into the rotating coordinate plane
+has norm at most \(\kappa\). The weight of this fixed
+axis in the initial flag is therefore
+\[
+ p=|\langle n,e_0\rangle|^2\le\kappa^2,\qquad
+ p=\left\langle e_0,
+      \frac{M_3+M_3^{\mathsf T}-2c I}{2-2c}\,e_0\right\rangle .
+\]
+The second formula follows by spectral decomposition and computes
+\(p\) rationally. The fourth coordinate has no initial weight.
+The terminal test ignores the phase flag, giving the exact factor
+\[
+ \eta=p\eta_0+(1-p)(1-x)\ge1-2^{-b-2}-\kappa^2\ge1-2^{-b}.
+\]
+
+For \(r=4(k+4)+\lceil\log_2(b+2)\rceil\) iterations the number
+of uses of the base word and conditional phases is \(O(3^r)\),
+a polynomial in \(2^k,b\). Flatten the circuit, taking inverses
+by reversing the gate order and inverting each instruction. Assign
+the Hadamard scales in their actual final order, alternating
+\(\sqrt2\) and \(1/\sqrt2\). The logical unitary is unchanged
+and all prefix scales lie in the required bounded interval.
+The \(h\) path bits and the three two-bit flags include the
+output bit itself. No additional initialized positions appear.
+
+For exact bit cost, the flag words have common denominators
+dividing powers of five with exponent at most their lengths.
+All starting scalar data, \(c,p,\eta_0\), have polynomial bit
+length. A fraction of length \(L\) and constants of length
+\(L_0\) in \eqref{eq:line-rec} give a new fraction of length at
+most \(3L+O(1+L_0)\) by using a common denominator. The final
+length and computation of \(\eta\) therefore remain polynomial in
+the stated resources, as does the adjustment of any rational input
+price. This proves Theorem~\ref{thm:exactline}.

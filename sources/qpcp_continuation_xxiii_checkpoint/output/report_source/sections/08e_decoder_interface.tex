@@ -1,0 +1,173 @@
+\section{A current decoder interface, with the code family fixed explicitly}
+\label{sec:decoder}
+
+The initial code-source audit did not establish the absence of a robust
+decoder elsewhere in the literature. A later primary-source search
+changes that verdict. Yuan's December 1 paper gives an exact-syndrome
+decoder for the GJ family, while Han--Liu's September version supplies
+noisy-syndrome suppression for a particular GJ-derived cubical family
+\cite{yuan,hanliu}. Those are different statements. This section records
+their distinction and a separately reviewed transfer to a newly selected
+family in the December 2 GJ construction.
+
+\subsection{The metric and the literature boundary}
+
+For one CSS error sector, let \(H\) be the measured syndrome matrix
+and let \(\operatorname{im}G\) be its stabilizer subspace. Put
+\[
+ |e|_R=\min_{g\in\operatorname{im}G}|e+g|.
+\]
+This preserves logical errors. It differs from
+\(\min_{z\in\ker H}|e+z|\), which also allows logical changes.
+A deterministic suppressor must be
+defined on every supplied binary record, including records outside
+\(\operatorname{im}H\), and satisfy
+\[
+ |e|_R+\alpha|m|\le\beta n
+ \quad\Longrightarrow\quad
+ |e+D(He+m)|_R\le\eta|e|_R+\gamma|m|.
+ \tag{D1}\label{eq:noisy-suppressor}
+\]
+Dependent and zero check rows remain in the measurement interface.
+Replacing the list by an independent basis needs its own transfer.
+
+Yuan's Theorem 74 supplies linear sequential time on valid exact
+syndromes and stability under bounded physical-error updates. Its
+stated domain alone does not supply (D1) for arbitrary measurement noise
+or constant circuit depth. Han--Liu's Lemmas 6.8 and 6.11 do supply
+(D1), for any fixed positive contraction \(\eta\), on their specified
+six-dimensional, degree-two family. The constant-depth circuit has
+bounded fan-in and fan-out. Its code dependency is the September 23
+Li--Li--Liu version; the later October version changes title and authors
+but continues to state good-qLTC results \cite{lililiuv2,lilihanliuv3}.
+A title change is not evidence that local testability was withdrawn.
+
+These are attributed primary results. This continuation does not certify
+the complete external papers. The new deduction below uses their stated
+local lemmas and checks the interface rather than substituting one
+family merely because both are called cubical qLTCs.
+
+\subsection{A selected GJ-v2 family meets the cochain proof's hypotheses}
+
+Choose GJ dimension \(t=6\) and physical degree \(p=2\). The reviewed
+map retains its actual face components, simultaneous upward-star
+coordinate charts, and exact check lists. The local ingredients used
+by the Han--Liu cochain proof are provided by GJ's cubical intersection
+and incidence properties, bounded directional degree ratio, expansion
+of parallel-face components with the stated modes removed, and
+universal primal and dual product expansion. The canonical kernel
+cosheaf has the corresponding dual local data.
+
+The order of parameter choices is essential. GJ's realization proof
+fixes the dimension, directional ratio and positive local robustness
+before increasing a fixed residue-field parameter to decrease the
+spectral bound. One may therefore impose the stronger decoder margin
+\(\lambda\Lambda_j(\epsilon_0)<1\) in degrees \(j=2,4\), using
+the constants for this construction. The numerical constants published
+for Han--Liu's original family are not copied across. This proves an
+existence and construction statement for a \emph{newly chosen fixed
+parameter family}; it does not prove the statement for every previously
+chosen GJ parameter or check list.
+
+Local flip tables have fixed finite size as blocklength grows. The
+bounded-incidence star intersection graph has a constant coloring,
+and each local update is a fixed finite classical circuit. Both input
+and output incidence are controlled, so evaluating and applying a
+prescribed constant number of rounds has bounded fan-in, bounded
+fan-out and constant depth in the unrestricted-connectivity model.
+The classical correction computation is noiseless in this interface;
+\(m\) denotes corruption of the supplied measurement record. Additional
+faults during the computation or correction application require the
+separate fault-tolerance argument of the consuming protocol.
+This gives the cochain suppressors in degrees two on the original
+cosheaf and four on the canonical kernel cosheaf.
+
+\subsection{The chain sector follows through the actual local homotopy}
+
+GJ-v2 Proposition 9.5 provides local maps, over characteristic two,
+with
+\[
+ \delta_K\phi_p=\phi_{p-1}\partial_p,\qquad
+ \partial_p\psi_p=\psi_{p-1}\delta_K,
+\]
+\[
+ \psi_p\phi_p+I
+ =\partial_{p+1}h_p+h_{p-1}\partial_p.
+ \tag{D2}
+\]
+Let \(A\) bound their support spread and their input/output incidence,
+including fixed binary-coordinate conversion. If \(D_K\) is the
+kernel-cosheaf suppressor, define, on every measured record \(y\),
+\[
+ D_C(y)=\psi_pD_K(\phi_{p-1}y)+h_{p-1}y.
+ \tag{D3}
+\]
+For \(y=\partial_pe+m\), the residual modulo chain stabilizers is
+\[
+ e+D_C(y)\equiv
+ \psi_p\!\left[\phi_pe+
+ D_K(\delta_K\phi_pe+\phi_{p-1}m)\right]+h_{p-1}m.
+\]
+The chain-map identities preserve stabilizer equivalence. Taking reduced
+representatives therefore yields
+\[
+ |e+D_C(y)|_R\le A^2\eta_K|e|_R+
+                         (A^2\gamma_K+A)|m|.
+ \tag{D4}
+\]
+Choose \(\eta_K\) sufficiently small and shrink the radius by the
+fixed conversion constants. This supplies any required constant
+contraction in the physical chain sector. A column-weight bound alone
+would not prove constant depth; the anchored local maps and bounded
+row incidence are also used. No assumption that \(y\) is an attainable
+exact syndrome enters the algebra.
+
+\subsection{Repeated suppression on the same corrupted record}
+
+The efficient zero-contraction decoder need not be imported as a
+second unproved algorithm. Fix \(0<\eta<1\) in (D1) and start from
+\(y_0=He+m\). After correction
+\(f_t\), update the \emph{same} record by
+\(y_{t+1}=y_t+Hf_t\). The unknown measurement-error vector stays
+exactly \(m\). If \(z_t\) is the residual reduced weight, then
+\[
+ z_{t+1}\le\eta z_t+\gamma|m|,
+ \qquad z_t\le\eta^tz_0+\Gamma|m|,
+ \quad \Gamma=\frac\gamma{1-\eta}.
+ \tag{D5}
+\]
+The stronger initial promise
+\(z_0+(\alpha+\Gamma)|m|\le\beta n\) keeps every iterate inside
+the original suppressor promise. Choose \(T=O(\log n)\) with
+\(\eta^Tn<1\). If \(m=0\), integrality gives \(z_T=0\).
+Otherwise \(|m|\ge1\) gives
+\(z_T\le(1+\Gamma)|m|\). Thus the repeated algorithm has zero
+contraction, a constant residual-noise coefficient, and polynomial
+work. The bounded-row/column syndrome update also has constant depth
+per round. Increasing one common coefficient and reducing one common
+radius fits the decoding clauses of BNZ Assumption 4.2, alongside
+the constant-depth \(\eta=1/100\) suppressor.
+
+\subsection{What this changes, and what it leaves open}
+
+The same-list decoder interface for a selected family is a substantive
+conditional composition accepted by an independent reviewer. The
+bibliographic correction itself receives no mathematical novelty credit.
+The stronger exact syndrome-repair assertion in Han--Liu Lemma 6.12
+is not needed for the deduction above and is not transferred here.
+
+This result concerns adversarial data and syndrome errors in the stated
+classical correction interface. It does not turn combinatorial
+violation support into ordinary expectation energy. It does not make
+a growing qudit alphabet a fixed qubit alphabet, preserve constant
+degree through an amplification iteration, or prove honest
+positive-completeness behavior. Selecting one logical input also does
+not remove the other logical directions from the tester's kernel.
+The conditional readout and normalization obligations in
+Section~\ref{sec:qltc} remain. In particular, the below-distance
+physical-pinching obstruction is unaffected by the existence of a
+better decoder.
+
+\audit{notes/current_decoder_followup.md;
+sources/current_decoder_followup.json;
+reviews/current_decoder_transfer_independent_review.md}

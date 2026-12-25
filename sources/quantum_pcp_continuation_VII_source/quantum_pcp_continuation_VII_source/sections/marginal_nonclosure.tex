@@ -1,0 +1,197 @@
+\section{Discarding one qubit can escape every small-block convex decomposition}
+\label{sec:marginal-nonclosure}
+
+The certificate class is sensitive to whether ancillary qubits may be
+discarded. In particular, exact pure-factor tensorization does not imply
+closure of its convex hull under partial trace. We give a concrete
+counterexample, certified by a finite calculation with exact integers,
+rational polynomials, and binary linear algebra. The certificate checker
+uses only the Python standard library and does not import the program
+that generated the certificate.
+
+Write $\mathcal B_{n,s}$ for pure states obtained by applying an arbitrary
+$n$-qubit Clifford to a product of pure blocks of at most $s$ qubits.
+Different members of a convex decomposition may use different Cliffords
+and different block partitions.
+
+\begin{theorem}[Exact marginal counterexample]
+\label{thm:marginal-nonclosure}
+There is an explicit pure state $|\Psi\rangle\in\mathcal B_{5,1}$
+whose four-qubit marginal $\rho$ satisfies
+\begin{equation}
+ \rho\notin\operatorname{conv}(\mathcal B_{4,3}).
+ \label{eq:marginal-nonclosure}
+\end{equation}
+In fact $\rho$ has rank two and every nonzero pure vector in its range
+has Clifford-product width exactly four.
+\end{theorem}
+
+\subsection{An explicit five-qubit preparation}
+
+Let $(r_1,r_2,r_3,r_4,r_5)=(2,3,5,7,11)$, and prepare
+\[
+ |\alpha\rangle=\bigotimes_{j=1}^5
+        \frac{|0\rangle+r_j|1\rangle}{\sqrt{1+r_j^2}}.
+\]
+First apply the four CNOTs $j\to5$ for $j=1,2,3,4$, then the four
+CNOTs $5\to j$. Denote this Clifford by $D$, and put
+$|\Psi\rangle=D|\alpha\rangle$. Discard qubit five.
+
+For $y\in\mathbb F_2^4$, let $|y|$ mean its Hamming weight and set
+\begin{equation}
+ v_s(y)=\left(\prod_{j=1}^4r_j^{y_j\oplus s}\right)
+            r_5^{(|y|\bmod2)\oplus s},\qquad s=0,1.
+ \label{eq:marginal-vectors}
+\end{equation}
+The CNOT action gives
+\[
+ |\Psi\rangle=
+       \frac{|v_0\rangle|0\rangle+|v_1\rangle|1\rangle}
+            {\sqrt{7930000}},\qquad
+ \rho=\frac{|v_0\rangle\langle v_0|+|v_1\rangle\langle v_1|}
+                 {7930000}.
+\]
+The denominator is $\prod_j(1+r_j^2)$. The two vectors are linearly
+independent. Their components, with $y_1$ the least significant bit,
+are
+\begin{align*}
+ v_0={}&(1,22,33,6,55,10,15,330,77,14,21,462,35,770,1155,210),\\
+ v_1={}&(2310,105,70,385,42,231,154,7,30,165,110,5,66,3,2,11).
+\end{align*}
+Let $\mathcal S=\operatorname{span}\{v_0,v_1\}$.
+
+\subsection{A necessary quadratic equation for a Clifford product cut}
+
+On two copies of an $n$-qubit pure state $|\psi\rangle$, Bell sampling
+has probabilities proportional to
+$|\psi^{\mathsf T}P_{a,b}\psi|^2$, where
+$a,b\in\mathbb F_2^n$. The global swap has Bell eigenvalue
+$(-1)^{q_{\rm all}(a,b)}$, with
+\[
+ q_{\rm all}(a,b)=\sum_{j=1}^n a_jb_j.
+\]
+Thus $q_{\rm all}$ vanishes on every same-copy Bell support.
+
+If $|\psi\rangle$ is a product across a proper nonempty physical cut
+$A\mid A^c$, the partial swap also fixes $|\psi\rangle^{\otimes2}$.
+Its Bell eigenvalue is $(-1)^{q_A}$, where
+$q_A(a,b)=\sum_{j\in A}a_jb_j$. Therefore $q_A$ vanishes on the
+Bell support and is independent of $q_{\rm all}$.
+
+A global Clifford $C$ maps Bell labels by an invertible affine
+symplectic transformation. One direct way to see this is that
+$CC^{\mathsf T}$ is a Pauli up to phase, so
+$CP_{a,b}C^{\mathsf T}$ is another Pauli up to phase, with affine
+dependence of its label. Substitution by this affine transformation
+preserves Boolean degree at most two and linear independence of
+functions. It also preserves $q_{\rm all}$ because $C\otimes C$
+commutes with global swap. Consequently,
+\begin{equation}
+ \text{a nontrivial Clifford product cut}
+ \quad\Longrightarrow\quad
+ \dim\{\text{quadratics vanishing on the Bell support}\}\ge2.
+ \label{eq:cut-quadratic-necessity}
+\end{equation}
+This necessity is elementary; it does not assume an efficient learning
+algorithm or a stability theorem for approximate Bell equations.
+
+\subsection{Finite exact certificate for the entire two-dimensional range}
+
+Every projective vector in $\mathcal S$ has the form
+$v(z)=v_0+zv_1$ for $z\in\mathbb C$, or the point at infinity $v_1$.
+Up to an irrelevant nonzero Pauli phase, its Bell amplitude at $(a,b)$
+is the rational-coefficient polynomial
+\begin{equation}
+ p_{a,b}(z)=\sum_{x\in\mathbb F_2^4}
+       (-1)^{b\cdot x}
+       [v_0(x)+zv_1(x)]
+       [v_0(x+a)+zv_1(x+a)].
+ \label{eq:range-bell-polynomial}
+\end{equation}
+It has degree at most two. The $120$ amplitudes with $a\cdot b=1$
+vanish identically; the remaining $136$ polynomials are nonzero.
+
+There are exactly $47$ distinct monic irreducible factors over
+$\mathbb Q$ among the nonzero polynomials: three linear factors
+$z$, $z-1$, $z+1$, and $44$ quadratic factors, including $z^2+1$.
+For a finite $z$, either none of these factors vanishes, or exactly
+one irreducible factor does. Both complex roots of an irreducible
+quadratic have the same Bell support, since every amplitude has
+rational coefficients. Including the point at infinity gives $49$
+possible support classes.
+
+For each support, evaluate the $37$ Boolean monomials
+\[
+ 1,\quad x_i\ (1\le i\le8),\quad x_ix_j\ (1\le i<j\le8),
+ \qquad x=(a,b).
+\]
+The exact binary evaluation ranks are as follows.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Support class & Number of classes & Support size & Rank\\
+\midrule
+Generic finite $z$ & 1 & 136 & 36\\
+Forty quadratic-factor classes & 40 & 135 & 36\\
+Three quadratic-factor classes & 3 & 134 & 36\\
+$z=0,1,-1$, roots of $z^2+1$, and infinity & 5 & 106 & 36\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every quadratic vanishing space therefore has dimension exactly one,
+spanned by $q_{\rm all}$.
+
+The accompanying certificate records all $256$ amplitude polynomials,
+the factor list, and $36$ independent supported Bell labels for each
+of the $49$ classes. A separate checker performs these exact steps:
+it simulates the CNOT permutation on all $32$ computational basis
+states; regenerates every amplitude polynomial by bilinearity;
+checks that every listed quadratic factor has nonsquare rational
+discriminant; divides each amplitude by the listed factors until a
+nonzero constant remains; verifies each selected Bell label belongs
+to the relevant support; and row-reduces its $36$ evaluation vectors
+over $\mathbb F_2$. It also verifies the normalization and linear
+independence of $v_0,v_1$. No numerical tolerance, root approximation,
+optimization, or floating-point arithmetic is used.
+
+The generating program is \texttt{rank2\_bell\_certificate.py}; the
+independent standard-library verifier is
+\texttt{check\_rank2\_bell\_certificate.py}; and their complete
+certificate and receipt are the correspondingly named JSON files in
+the source package. This is a computer-assisted exact certificate,
+not a claim of proof-assistant verification.
+
+\begin{proof}[Conclusion of Theorem~\ref{thm:marginal-nonclosure}]
+The rank calculation and \eqref{eq:cut-quadratic-necessity} show that
+no nonzero vector of $\mathcal S$ has a nontrivial Clifford product
+cut. Each has width four. If $\rho$ admitted a convex decomposition
+into states from $\mathcal B_{4,3}$, every pure component would lie
+in $\mathcal S$: taking the expectation of the orthogonal projector
+onto $\mathcal S^\perp$ makes this follow from positivity. Each
+component would then have both width at most three and width four,
+a contradiction. The displayed preparation already shows
+$|\Psi\rangle\in\mathcal B_{5,1}$.
+\end{proof}
+
+\subsection{Consequences and limits for energy certificates}
+
+The projector $I-P_{\mathcal S}$ has ground energy zero on $\rho$.
+It has strictly positive minimum energy over
+$\operatorname{conv}(\mathcal B_{4,3})$, because that set is compact
+and contains no state supported on $\mathcal S$. This observation
+does not give a quantified uniform energy-density obstruction as the
+number of qubits grows. In particular, it does not tensorize the
+Hoggar example from Volume VI.
+
+Ancilla-assisted certificates remain easy to evaluate for Pauli
+Hamiltonians: the energy of a discarded marginal equals the energy
+of $H\otimes I$ in its full Clifford-product preparation. The present
+example shows that this efficiently evaluated class is strictly
+larger than the convex hull of the corresponding small-block class
+without discarded ancillas. The finite example alone does not settle
+whether ancillas enable a uniform $(1+\varepsilon)$ approximation.
+The independent robust obstruction in
+Section~\ref{sec:robust-block-obstruction} rules out that universal
+guarantee even with arbitrarily many ancillas and sublinear block size.
+Neither universality nor an energy-density bound follows merely from
+this finite counterexample.

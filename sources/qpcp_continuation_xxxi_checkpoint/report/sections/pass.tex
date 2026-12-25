@@ -1,0 +1,119 @@
+\section{An exponential bound for one ordered pass}\label{sec:pass}
+\record{C263, C265, C266. The exact rational checks in \path{experiments/moments} supplement the proofs.}
+
+An energy lower bound is a statement about testing one state. After a sequence of incompatible measurements, the state at the tenth test may be very different from the state at the first. Can that change hide almost all of the violations? The following bound controls the entire low-count tail in a single sweep. The proof also leads to a useful inequality for imperfect initial records.
+
+Let \(P_1,\ldots,P_m\) be \(m\ge1\) rejection projections, \(Q_i=I-P_i\), and
+\[
+ H=\sum_{i=1}^m P_i,\qquad E=\lambda_{\min}(H),\qquad U=Q_m\cdots Q_1 .
+\]
+The raw energy is \(E\), and the weight of this list is \(m\). Let \(d\ge1\) be an integer upper bound on the maximum degree of the graph joining noncommuting pairs. We may include additional edges. Only the projections themselves have to be self-adjoint. There is no spatial lattice, depth, or finite gate catalogue assumption.
+
+\begin{theorem}[Ordered detectability]\label{thm:ordered}
+Apply the binary projective measurements in the stated order on an arbitrary input. Let \(F\) count rejections. Put \(D=(d+1)^2\), \(L=1+d^2\). Then
+\begin{align}
+ \norm{U}^2 &\le (1+L/d^2)^{-E/L},\label{eq:zero}\\
+ \Pr\{F\le E/(16D)\}&\le \exp[-E/(16D)], \label{eq:few}\\
+ \E F&\ge E/[(d+1)(2d+1)].
+\end{align}
+For any input of raw energy \(a\), \(\Pr\{F>0\}\le 4a\). All the statements permit an external reference.
+\end{theorem}
+
+For comparison, the arbitrary-order detectability lemma of Anshu, Arad and Vidick \cite[Lemma 2]{aav} bounds the squared norm on a given input by \(1/(1+\epsilon_\phi/d^2)\), where \(\epsilon_\phi\) is the energy of the normalized surviving state. A first moment is often sufficient when \(E\) is tiny. Here we need exponential suppression for large \(E/d^2\). Bafna, Nguyen and Zhang \cite[Assumption 7.4, Lemma 7.6 and Appendix A]{bnz} already give exponential tails for the sequential circuit of their fixed-catalogue, bounded-intersection construction. Their result includes robustness to faults on a specified set. The arguments here isolate the degree parameter, allow any order, and give a separate two-sided estimate for coherent inputs on a whole Hamming ball. We make no claim of priority for exponential tails in general.
+
+\subsection{Counting separated witnesses to failure}
+Call a set \(S\) separated if its members have pairwise graph distance at least three. Thus the closed one-step neighborhoods of its members are disjoint. Put
+\[
+ P_S=\prod_{i\in S}P_i,\qquad Z(t)=\sum_{S\ \mathrm{separated}}t^{|S|}P_S,\qquad P_\varnothing=I .
+\]
+These are commuting products inside each summand. Different summands need not commute.
+
+\begin{lemma}[Lower bound from the energy]\label{lem:independence}
+For \(t\ge0\),
+\[
+                  Z(t)\succeq (1+Lt)^{E/L} I.
+\]
+If only subsets in a commuting class with count operator \(C\) are used in the sum, the restricted sum is at least \(\exp[C\ln(1+Lt)/L]\).
+\end{lemma}
+\begin{proof}
+A set \(S\) blocks at most \(L|S|\) indices from addition, since each radius-two ball has size at most \(1+d+d(d-1)\). In \(P_S H P_S\), bound each blocked term by \(P_S\). Every unblocked term is exactly \(P_{S\cup\{i\}}\). Multiply by \(t^{|S|}\) and sum. Each nonempty larger set is generated once per member, so
+\[
+ E Z(t)\preceq (1+Lt)Z'(t).
+\]
+Differentiate \((1+Lt)^{-E/L} Z(t)\) and use \(Z(0)=I\). For the second assertion work in a joint basis of the commuting class. On a given outcome with \(b\) failures one has the same scalar argument on the \(b\) failed vertices, giving \((1+Lt)^{b/L}\).
+\end{proof}
+
+We next bound the same polynomial from above, after a product of local contractions. This is the point at which counting many violations costs no binomial factor. The version below will also be used to connect the restricted Walsh matrix to the physical energy.
+
+\begin{lemma}[Ordered contractions]\label{lem:causes}
+Suppose that contractions \(R_j\) commute with all \(P_i\) other than their own and their neighbors, and for \(a,b\ge0\) satisfy
+\[
+ (I-R_j)^*(I-R_j)\preceq a(I-R_j^*R_j),\qquad
+ R_j^*P_jR_j\preceq b(I-R_j^*R_j).
+\]
+Writing \(R=R_m\cdots R_1\), one has
+\[
+ R^*Z(t)R\preceq I
+ \quad\text{if}\quad (d+1)t(da+b)\le 1,\quad t\ge0.
+\]
+The \(R_j\) need not commute with each other, and they may also act on spectators on which the \(P_i\) act as identity.
+\end{lemma}
+\begin{proof}
+Fix \(S\). In the word \(P_S R_m\cdots R_1\), move the selected factors from left to right, in reverse chronological order. At each step, all selected factors still to be treated are adjacent to the unprocessed part of the word.
+
+If \(j\) is neither pending nor adjacent to a pending index, keep \(R_j\) and commute all pending factors through it. This covers a selected \(j\) already handled by a later neighbor. At the position of a pending \(j\), keep \(P_j R_j\) in the processed part and remove \(j\) from the pending set. Otherwise there is exactly one neighboring pending \(i\), and \(i<j\). Expand
+\[
+                      P_i R_j=P_i-P_i(I-R_j).
+\]
+The first term omits \(j\) and keeps \(i\) pending. The second assigns \(j\) to \(i\), leaves \(P_i(I-R_j)\) on the processed side and removes \(i\). The other pending factors commute with both operators. A self assignment \(i=j\) is allowed. In every resulting product each selected index chooses one of at most \(d+1\) positions. These choices determine all omissions. In forward order the omitted positions for \(i\) are exactly its neighbors strictly \emph{after} the position assigned to it.
+
+For a unit input \(w\), Cauchy--Schwarz applied to the sum of at most \((d+1)^{|S|}\) vectors costs this factor in squared norm. Put \(c=(d+1)t\). Now run one tree of linear operations on \(w\), in forward order. At any nonomitted \(j\) the alternatives are
+\[
+ R_j,\qquad \sqrt c\,P_jR_j,\qquad
+      \sqrt c\,P_i(I-R_j)\quad(i<j\text{ adjacent to }j).
+\]
+Their sum of \(K^*K\) is at most \(R_j^*R_j+c(b+da)(I-R_j^*R_j)\preceq I\). Assigning \(i\) at position \(j\) omits exactly those neighbors \(k\) of \(i\) with \(k>j\). When \(i<j\), its own position \(i\) has already used the ordinary gate. Discard repeated assignments or ones spoiling separation. The sum of the squared norms of all complete paths is at most one. Every product in the expansion appears as a distinct path up to its sign and the factor \(c^{|S|/2}\). The recorded assignments recover \(S\) and all its choices. No assignment can preempt a different required position, since the selected closed neighborhoods are disjoint. Thus the paths for \(S\) pay at least \(t^{|S|}\norm{P_S R w}^2\). This includes the empty set. Summation proves the claim.
+\end{proof}
+
+For \(R_j=Q_j\) a pending self assignment vanishes. There are at most \(d^{|S|}\) products, and only the \(d\) earlier-neighbor alternatives besides \(Q_j\). Use \(c=dt\). This gives the stronger \(t=1/d^2\) in \eqref{eq:zero}. At a fixed size \(k\ge1\), the argument also gives
+\[
+ \sum_{\substack{S\ \mathrm{separated}\\ |S|=k}} U^*P_S U
+                  \preceq d^{2k}(I-U^*U).
+\]
+Indeed the first assignment requires a failure before any omission has taken place. The extra factor \(d^k\) beyond the amplitude bound comes from the choices of the earlier neighbor at each failure. The forward construction is a proof about the original ordered product. It adds no adaptive test to the physical list.
+
+\subsection{All outcome strings at once}
+For \(x\in\{0,1\}^m\), let \(U_x\) apply \(P_i\) at a one and \(Q_i\) at a zero, in chronological order. We prove the operator version of the generating-function inequality
+\begin{equation}
+  \sum_x s^{|x|} U_x^* Z(t) U_x\preceq I,
+  \qquad s+(d+1)t[d+(d+1)s]\le 1,\quad s\in[0,1],\ t\ge0 .
+  \label{eq:mgf}
+\end{equation}
+Use \(0^0=1\). In the preceding reverse expansion, a neighboring \(P_j\) now forces an assignment to the pending \(i\). A neighboring \(Q_j\) is omitted or yields \(-P_iP_j\). At a still-pending self position, a zero kills the branch and a one keeps \(P_iP_i=P_i\). A previously resolved position is treated normally. For example \(P_1=\ket0\bra0,\ P_2=\ket+\bra+\) give \(P_1 Q_2 Q_1\ket1=-\ket0/2\). The assignment to \(1\) occurred at \(2\), so \(Q_1\) remains. Once more, the assignment choices determine the path at fixed \(x,S\).
+
+Set \(c=(d+1)t\). In forward time an omitted position reports zero without acting. At all others measure \(Q_j,P_j\). The first outcome reports zero. On a failure, use exactly the following alternatives, with the indicated probabilities per choice. Any unused probability aborts.
+\begin{center}\small
+\begin{tabular}{@{}lcl@{}}
+\toprule
+Action after seeing \(P_j\) & Probability & Reported bit\\
+\midrule
+No assignment & \(s\) & one\\
+Assign an earlier neighbor or self & \(sc\) & one\\
+Assign an earlier neighbor & \(c\) & zero\\
+\bottomrule
+\end{tabular}
+\end{center}
+On any assignment to \(i\) project immediately onto \(P_i\), with its success probability additional. As before, require separation, discard repeats and omit exactly the neighbors \(k>j\) of the index assigned at \(j\). The requested probabilities sum to at most one by \eqref{eq:mgf}. The complete history specifies the reported string, the set and its assignments. A product \(T\) in the expansion receives probability \(c^{|S|}s^{|x|}\norm{Tw}^2\). Cauchy--Schwarz covers the signs, and summation gives \eqref{eq:mgf}.
+
+Combining with Lemma~\ref{lem:independence} yields \(\E s^F\le(1+Lt)^{-E/L}\). Use equality in the guard and let \(s\) increase to one to get the mean. For \(s=1/2\) use \(t=1/(4D)\). Then \(Lt\le1/4\), so \(\ln(1+Lt)/L\ge 1/(5D)\). Markov's inequality for \(2^{-F}\) yields \eqref{eq:few}.
+
+For the positive-completeness direction, write \(w_i=Q_iw_{i-1}\), \(w_0=w\), \(p=\norm{w_m}^2\). Telescoping and Cauchy--Schwarz give
+\[
+ \frac{1-p}2\le 1-\Rea\ip{w}{w_m}
+   =\sum_j\Rea\ip{P_j w}{P_j w_{j-1}}
+   \le \sqrt a\sqrt{1-p}.
+\]
+This completes the proof of Theorem~\ref{thm:ordered}.
+
+\method{Scale check.}
+Take \(d+1\) qubit lines at angles \(j\pi/(d+1)\), \(0\le j\le d\), in this order, and let \(Q_j\) pass line \(j\). Their rejecting sum is \((d+1)I/2\) by summing roots of unity. From the first line, all checks pass with probability \(\cos^{2d}(\pi/(d+1))\). Repeat on independent blocks. For \(d\ge3\), integrating \(\tan x\le2x\) up to \(\pi/4\) gives probability at least \(\exp(-4\pi^2 E/d^2)\). Thus even when \(E/d^2\) grows, the dependence in the exponent is necessary up to constants. This is the rotating-line mechanism of the ordinary detectability example, with repetitions testing the exponential regime.

@@ -1,0 +1,328 @@
+% Authors: Agents operated from Codex.
+\section{A verifier-specific macro comparison with explicit decision weights}
+\label{sec:xiv-verifier-macro}
+
+This section gives a positive, exact finite construction for one
+specified verifier.  Its ordinary-energy comparison holds on the
+entire physical Hilbert space with one completely positive,
+trace-preserving decoder, including reference-entangled states.
+The remaining locality cost is displayed rather than hidden.
+
+\subsection{The verifier image and an all-state decoder}
+
+Let $V$ be a specified unitary verification circuit acting on a
+witness $W$ and $a$ initialized ancillas.  Let $B$ be its actual
+final rejection effect, $0\preceq B\preceq I$, ordinarily a
+one-qubit projector.  Define
+\[
+ J_Vu=V(u\otimes|0^a\rangle),\qquad
+ P=J_VJ_V^\dagger,
+ \qquad Q=I-P,
+ \qquad A=J_V^\dagger BJ_V.
+\]
+Thus $A$ is the actual logical rejection operator for this
+verifier.  The image and its projector depend on the whole
+verifier, including all initialization data.  There is no
+requirement that the same $J_V$ work for other verifiers or
+for all translated computational- and Hadamard-basis tests.
+
+For any fixed efficiently preparable logical state $\sigma$,
+define the single decoder
+\begin{equation}
+ \mathcal D_\sigma(\rho)
+   =J_V^\dagger\rho J_V+\operatorname{Tr}(Q\rho)\sigma.
+ \label{eq:xiv-macro-decoder}
+\end{equation}
+It applies $V^\dagger$, tests whether all initialized ancillas
+are zero, retains the witness on success, and prepares
+$\sigma$ on failure.  It is CPTP on every physical state.
+Its adjoint satisfies
+\[
+ \mathcal D_\sigma^*(A)
+ =PBP+\operatorname{Tr}(A\sigma)Q\preceq PBP+Q.
+\]
+There is also an efficient decoder without the image test or
+fallback preparation:
+\[
+ \mathcal D_V(\rho)=\operatorname{Tr}_{\rm anc}(V^\dagger\rho V).
+\]
+Its adjoint is $\mathcal D_V^*(A)=V(A\otimes I_{\rm anc})V^\dagger$.
+This operator commutes with $P$, has $P$ block equal to $PBP$,
+and has $Q$ block bounded above by $Q$.  Consequently
+$\mathcal D_V^*(A)\preceq PBP+Q$ as well.  This decoder
+explicitly depends on the verifier and recovers every honest
+input exactly.  Either decoder below is fixed once for the
+entire specified instance.
+
+\begin{theorem}[A normalized ordinary-energy macro bridge]
+\label{thm:xiv-macro-bridge}
+For either $\mathcal D\in\{\mathcal D_\sigma,\mathcal D_V\}$,
+the normalized Hamiltonian
+\begin{equation}
+ H_{\rm macro}=\frac35Q+\frac25B
+ \label{eq:xiv-macro-H}
+\end{equation}
+satisfies the full operator inequalities
+\begin{equation}
+ H_{\rm macro}\succeq\frac15\mathcal D^*(A),
+ \qquad
+ J_V^\dagger H_{\rm macro}J_V=\frac25A.
+ \label{eq:xiv-macro-comparison}
+\end{equation}
+Consequently
+\[
+ \frac15E_0(A)\le E_0(H_{\rm macro})\le\frac25E_0(A).
+\]
+All statements remain valid after tensoring with the identity
+on an arbitrary reference register.
+\end{theorem}
+
+\begin{proof}
+For every vector $\psi$, the elementary squared triangle
+inequality gives
+\[
+ \|B^{1/2}P\psi\|^2
+ =\|B^{1/2}\psi-B^{1/2}Q\psi\|^2
+ \le2\langle\psi|B|\psi\rangle
+       +2\langle\psi|Q|\psi\rangle.
+\]
+Hence $PBP+Q\preceq2B+3Q=5H_{\rm macro}$.
+Combine this with the decoder adjoint formula.  The honest
+identity follows from $QJ_V=0$.  Because the comparison is an
+operator inequality, entanglement with a reference introduces
+no extra assumption or factor.
+\end{proof}
+
+This construction includes positive-energy and frustrated
+sources.  It does not assume a known satisfying witness.
+Source thresholds $a_0,b_0$ give the sufficient target gap
+$(b_0-2a_0)/5$, positive when $b_0>2a_0$.  Exponentially small
+completeness and constant soundness meet that condition.
+
+If $B$ is a nontrivial projector, a sharper ground-energy
+formula is available.  For $0<\theta<1$, let
+$H_\theta=\theta Q+(1-\theta)B$.  If $a_*=E_0(A)$, then
+\begin{equation}
+ E_0(H_\theta)
+ =\frac{1-\sqrt{1-4\theta(1-\theta)a_*}}2.
+ \label{eq:xiv-macro-exact-ground}
+\end{equation}
+For $0<a<1$, a principal-angle block of $P,B$ has matrices
+\[
+ P=\begin{pmatrix}1&0\\0&0\end{pmatrix},\qquad
+ B=\begin{pmatrix}a&\sqrt{a(1-a)}\\
+                  \sqrt{a(1-a)}&1-a\end{pmatrix}.
+\]
+The two eigenvalues of $H_\theta$ are the roots of
+$\lambda^2-\lambda+\theta(1-\theta)a=0$; the smaller root
+increases with $a$.  The one-dimensional intersection blocks
+have energies $0$, $\theta$, $1-\theta$, or $1$ and give the
+same endpoint formula.  For $a_*=1$, nontriviality of $B$
+ensures a nonzero $\ker B\subseteq\ker P$, so the lower
+endpoint $\min(\theta,1-\theta)$ is attained.  This proves
+\eqref{eq:xiv-macro-exact-ground} without ignoring an exterior
+sector.
+
+\subsection{An actual amplified XZ source has such a macro verifier}
+
+The two-basis hard source used by Sun--Vidick has efficiently
+described diagonal predicates in either the computational or
+Hadamard basis, with amplified soundness and small completeness
+\cite[Section~5]{sv}.  We use that primary-source hardness
+statement only as an external premise; no new hardness proof
+or exact small locality value is claimed here.
+
+Write a specified sampled version of such a source as
+\begin{equation}
+ A_x=\mathbb E_{\chi,r}\,
+ S_\chi^\dagger\Pi_{f_{x,\chi,r}}S_\chi,
+ \quad S_Z=I,\quad S_X=H^{\otimes N},\quad
+ \Pi_f=\sum_{z:f(z)=1}|z\rangle\langle z|.
+ \label{eq:xiv-hard-xz-source}
+\end{equation}
+The random seed $r$ specifies the sampled local predicates or
+their amplified conjunction.  Each $f_{x,\chi,r}$ is a Boolean
+predicate with a polynomial-size classical circuit.  For
+example, the rejection of a tensor product of commuting local
+acceptance tests is the OR of their individual rejection
+predicates on the corresponding witness blocks.  The unknown
+$N$-qubit witness may be entangled across all those blocks.
+
+Here is one explicit coherent verifier for
+\eqref{eq:xiv-hard-xz-source}:
+\begin{enumerate}
+\item Prepare the basis and sampling registers in the coherent
+state with amplitudes equal to square roots of the specified
+sampling probabilities.
+\item Apply controlled-$H$ to each witness qubit when the
+basis register equals $X$.
+\item Reversibly evaluate $f_{x,\chi,r}(z)$, XOR its value into
+one initially zero decision bit, and optionally uncompute the
+work registers.
+\item Measure the actual decision bit in the computational
+basis, rejecting on one.
+\end{enumerate}
+Orthogonality of the basis and sampling registers implies
+\[
+ J_{V_x}^\dagger|1\rangle\langle1|_{\rm decision}J_{V_x}=A_x
+\]
+as an operator identity, not only on product witnesses.
+The circuit stores the one coherently selected branch; it
+does not store simultaneous classical outcomes of incompatible
+sharp measurements on the same unknown state.
+
+If the sampler uses $R$ unbiased bits and the Boolean
+evaluation circuit has $S_f$ gates and workspace $W_f$, this
+construction uses $N+O(R+W_f+1)$ qubits and
+$O(N+R+S_f)$ bounded-arity gates, apart from the explicitly
+specified sampler implementation.  Uniform binary sampling
+needs only Hadamards; a general sampler is implemented by its
+given classical reversible circuit.  Irrational sampling
+amplitudes or a restricted finite gate set require the usual
+stated approximation tolerance.  If the entire implemented
+isometry differs from the intended one by operator norm
+$\eta$, the rejection compression changes by at most $2\eta$.
+No exact gate-set claim is needed for the finite controlled-$H$
+model below.
+
+The macro Hamiltonian therefore has a polynomial-size circuit
+description and one actual one-qubit readout, with the exact
+weights $3/5$ and $2/5$.  However,
+\begin{equation}
+ Q_x=V_x\bigl[I-I_W\otimes|0^a\rangle\langle0^a|\bigr]V_x^\dagger
+ \label{eq:xiv-macro-locality-cost}
+\end{equation}
+can act on every verifier qubit.  An implicit efficient circuit
+description of this projector is not a polynomial list of
+fixed-locality Hamiltonian terms.  This displayed macro
+construction therefore does not prove QPCP.
+
+\subsection{A transparent two-basis coherence special case}
+
+For one basis choice without additional random seeds, put
+\[
+ J_\pm u=\frac1{\sqrt2}
+       \bigl(|0\rangle u+|1\rangle H^{\otimes N}u\bigr),
+ \quad
+ B_{x}=|0\rangle\langle0|\otimes\Pi_{f_{x,Z}}
+       +|1\rangle\langle1|\otimes\Pi_{f_{x,X}}.
+\]
+Then
+\[
+ J_\pm^\dagger B_xJ_\pm
+  =\tfrac12(\Pi_{f_{x,Z}}
+          +H^{\otimes N}\Pi_{f_{x,X}}H^{\otimes N}),
+ \qquad
+ Q_\pm=\frac{I-X_{\rm basis}\otimes H^{\otimes N}}2.
+\]
+These are concrete finite matrices for the relevant source,
+initialization, and readout.  The nonlocal coherence check is
+one specified product observable.  A local classical checker
+for the branch predicates does not by itself enforce this
+coherence check.  Conversely, the existence of this coherent
+macro model shows why a requirement to store both measurement
+outcomes as commuting records is unnecessary.
+
+\subsection{The missing local inequality, with every weight retained}
+
+Suppose a proposed physical compiler for this \emph{one}
+verifier provides an isometry $\widetilde J_x$, a single CPTP
+decoder $\widetilde{\mathcal D}_x$, an actual normalized local
+parent
+\[
+ K_x=\sum_jw_jk_j,\qquad \sum_jw_j=1,
+\]
+and the complete normalized physical rejection effect
+\[
+ B_x^{\rm phys}=\sum_\ell\lambda_\ell b_\ell,
+ \qquad\sum_\ell\lambda_\ell=1.
+\]
+All preparation, propagation, code, and auxiliary consistency
+tests must be included in $K_x$ with their real $w_j$.
+Every retained output must be included in $B_x^{\rm phys}$
+with its real $\lambda_\ell$.
+
+A sufficient output-sensitive ordinary-energy interface is
+\begin{align}
+ \widetilde{\mathcal D}_x^*(A_x)
+    &\preceq c_K K_x+c_B B_x^{\rm phys}+\epsilon I,
+       \label{eq:xiv-needed-output-interface}\\
+ \widetilde J_x^\dagger K_x\widetilde J_x
+    &\preceq\epsilon_{m in}I,\qquad
+ \widetilde J_x^\dagger B_x^{\rm phys}\widetilde J_x
+      \preceq\beta A_x+\epsilon_{m out}I.
+       \label{eq:xiv-needed-honest-interface}
+\end{align}
+The constants $c_K,c_B,\beta$ must be bounded independently
+of the verifier length and amplification arity, with errors
+small enough for the desired promise.  All inequalities are
+on the full Hilbert space and therefore include coherent
+fault superpositions and reference entanglement.
+
+Choose the actual normalized target
+\[
+ H_x=\theta K_x+(1-\theta)B_x^{\rm phys},\qquad
+ \theta=\frac{c_K}{c_K+c_B}.
+\]
+Then the source thresholds $a_0,b_0$ imply
+\begin{align*}
+ E_0(H_x)\big|_{\rm NO}
+   &\ge\frac{b_0-\epsilon}{c_K+c_B},\\
+ E_0(H_x)\big|_{\rm YES}
+   &\le\frac{c_K\epsilon_{m in}
+          +c_B(\beta a_0+\epsilon_{m out})}{c_K+c_B}.
+\end{align*}
+Thus the exact sufficient numerator of the promise gap is
+\[
+ b_0-\epsilon-c_K\epsilon_{m in}
+       -c_B\epsilon_{m out}-c_B\beta a_0.
+\]
+The macro construction proves this interface with
+$(c_K,c_B,\beta)=(3,2,1)$ and zero errors.  It does so at the
+nonlocal cost \eqref{eq:xiv-macro-locality-cost}.  The new work
+does not establish its fixed-locality replacement.
+
+One stronger sufficient replacement, $K_x\succeq\gamma
+(I-\widetilde J_x\widetilde J_x^\dagger)$ with constant
+$\gamma$, would also work after adjusting the parent/readout
+weights to $3/(3+2\gamma)$ and $2\gamma/(3+2\gamma)$.
+It is generally too strong for a bounded-degree normalized
+code parent: a single correctable physical error can have
+energy of order $1/N$ while lying outside the exact code
+space.  An output-sensitive recovery comparison such as
+\eqref{eq:xiv-needed-output-interface} can accommodate that
+error without declaring its logical witness invalid.  Good
+qLTC distance control and full-spectator transversal gate
+identities must still be connected to this actual decision
+comparison; neither alone supplies it.
+
+\subsection{Finite positive example and limits}
+
+For the two-qubit controlled-$H$ verifier in
+Section~\ref{sec:xiv-instance-cut-reset}, $J_V=CH
+(|+\rangle\otimes I)$ and $B=I\otimes|1\rangle\langle1|$.
+The displayed source matrix has ground energy
+$0.1464466094\ldots$.  With equal parent/readout weights,
+the exact macro ground energy is $0.0380602337\ldots$,
+matching \eqref{eq:xiv-macro-exact-ground} to below
+$2\cdot10^{-16}$ in the executable check.  The full operator
+comparison is checked by its smallest eigenvalue, including
+states outside the honest image.  Principal-angle blocks
+approaching a singular endpoint are also tested.
+With the displayed $3/5,2/5$ weights the ground energy is
+$0.0364778174\ldots$, and the smallest eigenvalue of
+$H_{\rm macro}-\mathcal D_{I/2}^*(A)/5$ is
+$0.0053674203\ldots>0$.  One hundred independently sampled
+subspaces and effects in dimension eight also pass the full
+operator comparison; fifty projector effects agree with the
+exact ground formula to below $8\cdot10^{-16}$.
+
+This example is an actual verifier-specific noncommuting
+ordinary-energy bridge, but its small dimension makes it
+tractable.  The amplified hard-source version has a genuine
+hardness premise and an explicit polynomial circuit, but its
+macro check is nonlocal.  The native fixed-locality history
+version has all real initialization and readout terms, but
+the cut-reset trials obstruct an unjustified constant bound
+for histories with many accepting suffix cuts.  None of these
+statements is a resolution of the QPCP conjecture.

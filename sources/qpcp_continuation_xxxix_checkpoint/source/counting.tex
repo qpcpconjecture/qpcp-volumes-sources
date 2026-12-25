@@ -1,0 +1,239 @@
+\chapterx{Counting measurement responses}{How many gates does pointwise witness preservation require?}
+
+\pin{C891} The global reduction preserves a response for every
+witness. The difference between that requirement and preservation
+of the maximum is substantial even for descriptions lying entirely
+within the NO promise. We count pointwise responses in a model
+allowing arbitrary continuous gate parameters.
+
+In this chapter $r$ is a number of witness variables. Write
+$x=(x_1,\ldots,x_r)$ and $z=(z_1,\ldots,z_4)$. For four independent
+choices of homogeneous square-free quadratic forms over $\mathbb F_2$
+put
+\[
+ q_j(x)=\bigoplus_{1\le i<k\le r} a_{j,i,k} x_i x_k,\qquad
+ f(x,z)=\bigoplus_{j=1}^4 z_j q_j(x) .
+\]
+Every sum in this predicate is XOR. Consider the two diagonal
+acceptance effects with entries $f(x,z)$ and $f(x,z)/4$ respectively.
+
+\begin{theorem}[A restriction for the witness interface]
+Both families have a uniform fixed-catalogue construction from the
+coefficients with $O(r^2/\log_2 r)$ gates, $\Theta(r)$ named
+positions and addressed length $O(r^2)$. Without the optional
+simplifications of \pin{C890}, the literal numbers of non-Clifford
+gates are $4r+4$ and $4r+6$.
+
+Allow an evaluator to choose an invertible binary linear permutation
+of the $r+4$ witness bits and any active coordinates, taking exactly
+their marginal, with relabeling allowed. It may add arbitrary clean
+work and use arbitrary unitary gates on at most three qubits apiece,
+then make an ordinary one-bit measurement. Require accuracy $1/16$
+in acceptance probability on every witness. For some absolute
+$c>0$ and all sufficiently large $r$, in each family all but a
+fraction at most
+\[
+ 2^{-r^2/2+2r}
+\]
+of the coefficient arrays require more than
+$\lfloor c r^2/\log_2(r+2)\rfloor$ gates. All but a fraction
+$2^{-\Omega(r)}$ also require $\Omega(r^2)$ support bits in the
+literal fixed-width addressed convention after pruning. The
+$f/4$ family is entirely NO.
+\end{theorem}
+
+The evaluator may depend on the coefficient array. Its only
+witness input is the indicated marginal. In particular one cannot
+supply an additional witness-dependent function at measurement
+time or implement a nonlinear permutation for free. The proof
+already uses just computational-basis inputs.
+
+\subsection{Uniform circuits for the coefficient arrays}
+
+Define
+\[
+ L_{j,i}(x)=\bigoplus_{k>i}a_{j,i,k} x_k,\qquad
+ q_j(x)=\bigoplus_i x_i L_{j,i}(x).
+\]
+Allocate $4r$ separate zero targets for the forms $L_{j,i}$. Divide
+$x$ into consecutive blocks of
+$h=\max(1,\lfloor\log_2 r\rfloor)$ bits with the last possibly
+shorter. Within one block prepare all nonempty subset parities
+on distinct temporary zeros in increasing subset size. For a
+singleton copy its bit. For each larger set copy the parity with
+its last element removed, then add that last bit by CNOT. Each
+entry takes at most two CNOTs. For each target $L_{j,i}$ add the
+one block parity selected by its coefficient mask, skipping empty
+masks. The block table has at most $2^h-1$ targets and its reads
+cost at most $4r$ CNOTs. Reverse its construction now, keeping all
+the form targets. Since every read preserved its controls, the
+block table is restored to zero on all basis inputs and hence
+coherently. Reuse those positions for the next block.
+
+The resulting CNOT count, including uncomputation, is at most
+\[
+ \left\lceil\frac rh\right\rceil
+       \big(4(2^h-1)+4r\big)=O(r^2/\log_2 r).
+\]
+For each $j$ use one further zero target and $r$ Toffoli gates
+with controls $x_i,L_{j,i}$. Accumulating into that target gives
+$q_j$ without modifying any input or linear form. Keep even the
+literal gates for zero forms. Four more Toffoli gates with controls
+$z_j,q_j$ accumulate the result into an initially zero measured
+position. All work may remain present.
+
+For the second effect make two fresh plus states by Hadamards,
+write their conjunction on a zero target by Toffoli and AND this
+with the previous result into a new zero measured position by one
+more Toffoli. For basis inputs the probability of one is $f/4$.
+Since the original $x,z$ remain intact, the acceptance observable
+has zero off-diagonal entries. This proves the claimed effects on
+all witnesses, also with external references. The norm of the
+second is at most $1/4$, within the NO promise.
+
+Every Toffoli here is a true non-Clifford catalogue entry. For
+example, conjugating $X$ on a control yields a control flip together
+with a CNOT on the other control and target, which is not a Pauli.
+All other gates used are Clifford. The count is thus literal even
+when some controls are zero on the initialized subspace. The
+construction uses $\Theta(r)$ names, so fixed-size tags and
+$O(\log_2 r)$ bits per position give addressed length $O(r^2)$.
+The masks, order, table construction and gate list are deterministic
+polynomial-time operations on the coefficients.
+
+\subsection{Counting in the presence of continuous gate entries}
+
+There are $2^{4\binom r2}=2^{2r^2-2r}$ arrays. For two distinct
+arrays, choose a coefficient where they differ. Set only its two
+$x$ bits and the associated one $z$ bit to one. The two basis
+responses differ by one in the first family and by $1/4$ in the
+second.
+
+Fix an integer budget $G\le r^2$. For the input choice allow all
+$2^{(r+4)^2}$ binary matrices as an upper bound on the invertible
+ones. A choice of active positions and an ordered relabeling within
+the witness can be allowed $2^{O(r\log_2(2r))}$ further possibilities.
+Equivalently leave the unused coordinates present and untouched.
+The marginal is then implemented by ignoring them. There is no
+need to charge a numerical range of arbitrary names for additional
+work. At most $3G+1$ clean positions can be used, counting the
+measured site, and they can be named in order of first use.
+All wiring from active inputs is specified by using their labels
+at the chosen ports. Thus with $D=r+4+3G+1$ available names,
+a gate has at most $3D^3$ choices of arity and ordered support.
+There are at most $D$ choices for the measured position.
+
+For each arity partition the real and imaginary parts of the entries
+in the bounded unitary cube into boxes of side
+\[
+ \delta_0=\frac1{2048(G+1)} .
+\]
+In dimension at most eight there are at most
+$(C(G+1))^{128}$ boxes for a fixed absolute $C$. Select one unitary
+representative per occupied box. This is a finite cover for counting,
+so no procedure for recognizing occupied boxes is needed. The
+Frobenius distance of two matrices in the same box bounds the
+operator distance by $8\sqrt2\,\delta_0$. Tensoring spectator
+identities preserves the operator bound. All the representatives
+are unitary. Telescoping through the circuit gives total operator
+error at most
+\[
+ 8\sqrt2\, G\delta_0<1/128 .
+\]
+For each final projection $\Pi$, expand the difference of
+$U^*\Pi U$ and $\widetilde U^*\Pi\widetilde U$ in the two factors.
+The probability error on any input is less than $1/64$.
+
+A successful evaluator thereby has a finite description approximating
+all its required basis responses within $1/16+1/64$. Two arrays in
+the same family cannot share a description because
+\[
+ 2(1/16+1/64)=5/32<1/4 .
+\]
+The logarithm to base two of the number of descriptions of any
+length up to $G$ is bounded by
+\begin{align*}
+ &(r+4)^2+O(r\log_2(2r))+\log_2((G+1)D)\\
+ &\hspace{12mm}
+   +G\big(\log_2(3D^3)+128\log_2(C(G+1))\big)\\
+ &\qquad\le (r+4)^2+O(r\log_2(2r))
+                    +C'(G+1)\log_2(r+2)
+\end{align*}
+for an absolute $C'$. This includes arbitrary amounts of untouched
+clean storage and arbitrary continuous local tables. Take
+$G=\lfloor c r^2/\log_2(r+2)\rfloor$ with $c$ fixed sufficiently
+small. The bound is at most $3r^2/2$ for all large $r$. Divide by
+the array count after exponentiating to obtain the stated
+$2^{-r^2/2+2r}$ exceptional fraction. Simultaneous gate hardness
+in both families loses at most a factor of two by the union bound.
+This proves existence without an algorithm to identify a particular
+extremal array.
+
+\subsection{How many witness addresses survive?}
+
+A gate-count bound alone could allow shorter addresses if very few
+positions survived the choice of input coordinates. To account
+for this possibility consider the translation symmetry space
+\[
+ \mathcal R=\{v\in\mathbb F_2^{r+4}\mid
+              f(w+v)=f(w)\text{ for every }w\}.
+\]
+It is a vector space. Every direction discarded by the evaluator
+belongs to $\mathcal R$. Indeed the two basis inputs give the
+same active marginal and hence identical evaluator probabilities.
+The allowed two errors sum to $1/8$, strictly below the smallest
+nonzero separation $1/4$. This includes active input labels that
+are subsequently pruned as unused.
+
+If $(a,0)\in\mathcal R$ then for every $j$ we have
+$q_j(x+a)=q_j(x)$ by taking $z$ supported on $j$. In particular
+$q_j(a)=0$ and the polar form
+\[
+ B_j(x,a)=q_j(x+a)+q_j(x)+q_j(a)
+\]
+vanishes identically in $x$. For one uniformly chosen square-free
+quadratic its polar matrix is uniform among symmetric zero-diagonal
+matrices over $\mathbb F_2$. These are the alternating forms.
+For fixed nonzero $a$ choose an invertible basis beginning with $a$.
+Congruence is a bijection of this space of forms, so the $r-1$
+off-diagonal entries of the first row remain independent uniform
+bits. The probability that $a$ is in the radical is
+$2^{-(r-1)}$. By the four independent choices and a union bound,
+the probability of any nonzero such common direction is at most
+\[
+ (2^r-1)\,2^{-4(r-1)}.
+\]
+Outside this event the projection $\mathcal R\to\mathbb F_2^4$
+onto the $z$ coordinates is injective. Thus
+$\dim\mathcal R\le4$, so at least $r$ of the $r+4$ transformed
+witness coordinates must remain active. This estimate applies
+regardless of the gate budget.
+
+Combining with the gate-count bound leaves at most a
+$2^{-\Omega(r)}$ exceptional fraction. For all remaining arrays
+the pruned width $w$ is at least $r$, making each literal named
+position cost $\lceil\log_2 w\rceil$ bits. The required number of
+gates entails $\Omega(r^2)$ addressed support bits even if one
+counts just one position per gate. This conclusion uses the
+specified explicit convention. A lower on arbitrary succinct
+descriptions or on the precision of a gate table is outside it.
+
+\notehead{Scope of the matching order}
+The construction with $p=4r+4$ or $4r+6$ and the global
+\pin{C890} upper reach the gate order in this test. Even a
+simplification that preserves this same interface before
+\pin{C890} cannot leave $p=o(r)$ on such a sequence of hard
+arrays. For $p\le\sqrt r$ the constructive count is already
+$O(r)$, while for $\sqrt r<p=o(r)$ the denominator
+$\log_2(p+2)$ is at least $(\log_2 r)/2$, again giving
+$o(r^2/\log_2 r)$. The argument requires that the combined
+input rule still be an allowed linear change followed by a
+marginal. Any stronger requirement preserving the measured bit
+jointly with a reference includes the responses used here.
+
+On the all-NO subfamily the promise answer alone is given by a
+constant rejection. The many different measurement responses
+are required only by the pointwise witness interface. The count
+does not prove a gate lower bound for preserving only the optimum
+and supplies no $N^{-2}$ energy ceiling on general reductions.
+

@@ -1,0 +1,209 @@
+\section{Retained classical records can prevent the small-filter collapse}
+\label{sec:persistent-record-gap}
+
+The unrecorded two-hop example does not justify a universal
+wrong-output construction for grouped circuit parents. A concrete
+countercheck exposes a protective mechanism: local records that
+remain physically distinguishable after the Bell filters are applied.
+We prove this in a fixed-size model. The model uses the same
+vertex-filter allocation as Section~\ref{sec:two-hop-energy-separation};
+it is not asserted to be the full BNZ protocol.
+
+\subsection{A recorded two-hop protocol}
+
+The source initializes a data bit and a copy bit to $0$, applies a
+CNOT from data to copy, retains the copy, and transmits the data to
+the relay. The relay initializes a fresh copy bit to $0$, applies
+another CNOT from the received data to its copy, retains that copy,
+and transmits the data to the terminal. The ideal terminal bit is
+therefore $0$. Again, terminal outcome $0$ incurs the output penalty
+$B=\ket0\!\bra0$.
+
+Here is a complete tensor specification. The source register is
+$(a,b,A,B,C,D,p)$, its local resource is
+$\ket0_a\ket0_b\ket{\Phi_{\mathrm{CNOT}}}_{ABCD}$, its outgoing
+port is $p$, its retained copy is $D$, and its Bell pairs are
+$(a,A),(b,B),(C,p)$. The relay register is
+$(q,c,E,F,G,H,r)$, its local resource is
+$\ket0_c\ket{\Phi_{\mathrm{CNOT}}}_{EFGH}$, its incoming and
+outgoing ports are $q,r$, its retained copy is $H$, and its Bell
+pairs are $(q,E),(c,F),(G,r)$. The terminal is one qubit $o$.
+The two transmission resources are $\ket\Phi_{pq}$ and
+$\ket\Phi_{ro}$. There are fifteen physical qubits and three grouped
+registers of dimensions $128,128,2$.
+
+On each nonterminal register the Bell filter is the single grouped
+operator $Q_v(x)=P_v+x(I-P_v)$, where $P_v$ projects its three Bell
+pairs onto $\ket\Phi^{\otimes3}$ and acts trivially on its retained
+copy. The source uses $x=s$ and the relay $x=t$. As before, the
+vertex term checks all local resources, and an edge term checks
+both endpoint local resources and its transmission resource, with
+all incident vertex inverse filters. Each term is replaced by its
+orthogonal support projector.
+
+Let $J_s,J_r$ be the isometric resource embeddings from the free
+port spaces to the two local physical registers. Thus the source
+port space has dimension $2$, and the relay port space has dimension
+$4$. Direct contraction of the three Bell pairs gives
+\begin{equation}
+ J_s^\dagger P_sJ_s=\frac1{32}\ket0\!\bra0,
+ \qquad
+ J_r^\dagger P_rJ_r=
+       \frac1{32}(\ket{00}\!\bra{00}+\ket{11}\!\bra{11}).
+ \label{eq:recorded-local-ideal-grams}
+\end{equation}
+These identities are the key distinction from the unrecorded relay:
+its two possible logical bit values survive in orthogonal retained
+records, instead of contracting onto a single Bell vector.
+
+Put $M_s=Q_s(s)J_s$ and $M_r=Q_r(t)J_r$. Their Gram matrices are
+\begin{align}
+ G_s=M_s^\dagger M_s&=\operatorname{diag}(a_s,b_s),\\
+ G_r=M_r^\dagger M_r&=
+                  \operatorname{diag}(a_t,b_t,b_t,a_t),
+ \label{eq:recorded-local-grams}
+\end{align}
+where
+\[
+ a_x=\frac{1+31x^2}{32},\qquad b_x=x^2,
+ \qquad \rho_x=\frac{b_x}{a_x}
+                 =\frac{32x^2}{1+31x^2}.
+\]
+The polar maps $V_s=M_sG_s^{-1/2}$ and $V_r=M_rG_r^{-1/2}$ are
+isometries onto the exact vertex kernels. After these isometries,
+the two edge kernels are obtained by applying
+$G_u^{1/2}\otimes G_v^{1/2}$ to the virtual EPR constraint on the
+corresponding ports. This follows directly from
+$M_u\otimes M_v=(V_u\otimes V_v)(G_u^{1/2}\otimes G_v^{1/2})$;
+no approximation or state-dependent encoding is involved.
+
+\subsection{An exact sixteen-dimensional compressed problem}
+
+Use four virtual qubits $A,B,C,D$ for the source port, relay incoming
+port, relay outgoing port, and terminal, respectively. The first
+edge projector has kernel spanned on $ABC$ by
+\begin{align*}
+ \ket{e_0}&=
+  \frac{\ket{000}+\sqrt{\rho_s\rho_t}\ket{110}}
+       {\sqrt{1+\rho_s\rho_t}},\\
+ \ket{e_1}&=
+  \frac{\sqrt{\rho_t}\ket{001}+\sqrt{\rho_s}\ket{111}}
+       {\sqrt{\rho_s+\rho_t}}.
+\end{align*}
+The second has kernel spanned on $BCD$ by
+\begin{align*}
+ \ket{f_0}&=
+   \frac{\ket{000}+\sqrt{\rho_t}\ket{011}}
+        {\sqrt{1+\rho_t}},\\
+ \ket{f_1}&=
+   \frac{\sqrt{\rho_t}\ket{100}+\ket{111}}
+        {\sqrt{1+\rho_t}}.
+\end{align*}
+Let $\widehat h_1,\widehat h_2$ be the complementary projectors.
+The compressed output penalty is still $B=\ket0\!\bra0_D$.
+
+\begin{theorem}[A constant bound with retained records and balanced filters]
+\label{thm:persistent-record-gap}
+For the recorded two-hop construction, put
+\[
+ r=\rho_t/\rho_s,\qquad
+ \Gamma(s,t)=1-\frac1{\sqrt{1+r}}
+ -\sqrt{\frac{\rho_s\rho_t}{1+\rho_s\rho_t}}
+ -\sqrt{\frac{\rho_t}{1+\rho_t}}.
+\]
+Then
+\begin{equation}
+ \widehat h_1+\widehat h_2+B\ge\Gamma(s,t)I.
+ \label{eq:recorded-compressed-lower-bound}
+\end{equation}
+In particular, for $s=t=x\le1/64$,
+\[
+ \widehat h_1+\widehat h_2+B\ge\frac16I.
+\]
+The full physical Hamiltonian, including the two vertex projectors,
+therefore obeys
+\begin{equation}
+ \frac{h_s+h_r+h_1+h_2+B}{5}\ge\frac1{30}I
+ \qquad(0<s=t\le1/64).
+ \label{eq:recorded-full-lower-bound}
+\end{equation}
+As $s=t\to0$, the smallest eigenvalue of the raw compressed
+edge-plus-output operator converges exactly to $1-1/\sqrt2$.
+\end{theorem}
+
+\begin{proof}
+First replace $e_0$ by $\ket{000}$, replace $f_0,f_1$ by
+$\ket{000},\ket{111}$, and retain $e_1$ with its actual ratio $r$.
+Call the resulting raw Hamiltonian $A_0(r)$. It commutes with the
+terminal computational basis. On terminal value $0$, its output
+penalty alone is $1$. On terminal value $1$, it is the sum of two
+complementary projectors, one with kernel
+\[
+ \operatorname{span}\left\{\ket{000},
+ \frac{\sqrt r\ket{001}+\ket{111}}{\sqrt{1+r}}\right\}
+\]
+on $ABC$, and the other with kernel
+$\mathcal H_A\otimes\ket{11}_{BC}$. Their largest principal
+cosine is $1/\sqrt{1+r}$. They have no common kernel. Consequently
+\[
+ \lambda_{\min}(A_0(r))=1-1/\sqrt{1+r}.
+\]
+The projector onto $e_0$ differs from that onto $\ket{000}$ in
+operator norm by $\sqrt{\rho_s\rho_t/(1+\rho_s\rho_t)}$.
+The two mutually orthogonal $f$ branches give a second difference
+of norm $\sqrt{\rho_t/(1+\rho_t)}$. Weyl's variational inequality
+proves \eqref{eq:recorded-compressed-lower-bound}.
+
+For $s=t=x\le1/64$, one has $\rho_s=\rho_t=\rho\le1/128<1/100$.
+Thus the total perturbation is at most $\rho+\sqrt\rho<11/100$,
+and $1-1/\sqrt2-11/100>1/6$. It also tends to zero as $x\to0$,
+proving the stated limiting eigenvalue.
+
+To lift this bound to the full physical space, observe that the
+first edge kernel lies in both vertex kernels, and the second edge
+kernel lies in the relay vertex kernel. This nesting is exact for
+this vertex-filter construction. Thus all edge and output terms
+commute with the two vertex-kernel projectors. In a sector outside
+the source kernel, $h_1=I$; outside the relay kernel,
+$h_1=h_2=I$. The raw edge-plus-output Hamiltonian is therefore at
+least $1$ on all vertex-bad sectors. In the vertex-good sector the
+preceding compressed lower bound applies. This proves
+$h_1+h_2+B\ge I/6$ on the full physical space. Adding the vertex
+terms and dividing by five proves
+\eqref{eq:recorded-full-lower-bound}.
+\end{proof}
+
+\paragraph{Why balancing matters.}
+The same recorded model admits the virtual trial
+\[
+ \ket{1111}_{ABCD}.
+\]
+Its physical image satisfies the vertex and output constraints
+exactly. Its raw edge energy is
+\begin{equation}
+ \frac{\rho_t}{\rho_s+\rho_t}
+       +\frac{\rho_t}{1+\rho_t}.
+ \label{eq:recorded-unbalanced-upper-bound}
+\end{equation}
+Thus the bound collapses if $\rho_t/\rho_s\to0$ and $\rho_t\to0$.
+Both features matter: retaining distinguishable branches, and
+controlling the relative Gram weights of those branches. Raw Bell
+filter singular values do not by themselves determine those weights.
+For example, the group normalization
+$t=\delta/\sqrt{4^k-1}$ can compensate for exponentially small
+ideal Bell-contraction probabilities when a group contains $k$
+Bell pairs. This possibility must be calculated for the relevant
+local resources, not presumed from $t$ alone.
+
+\paragraph{Implication for the main research direction.}
+This finite model rules out a blanket inference that every grouped
+parent with small injectivity parameters admits arbitrary cheap
+wrong outputs. It supplies a possible positive mechanism for the
+classical violation records in a distributed protocol. Extending the
+bound requires control of the full network, all retained quantum
+outputs, the local Gram spectra and branch overlaps, and the actual
+boundary-filter convention. The calculation supplies none of those
+facts for the full BNZ instance, and it is not a quantum PCP theorem.
+The exact limiting spectrum and independent numerical comparison
+are recorded in \texttt{persistent\_records\_exact.py} and
+\texttt{persistent\_records\_numeric.py}.

@@ -1,0 +1,124 @@
+\chapterx{Free slots on a finite cut}{Free slots, delegated residents and a false address}
+
+\pin{C854} In C848 a physical insertion takes a vacant slot. Its comparison with the occupied-prefix graph can relabel a job already assigned farther down. These two operations have different counts. A second concern arises when a dormant or incorrect tag survives a control test. It could select a real gate at the wrong root. We examine both points on small cuts with the original physical slot and tag rules. This is finite evidence for the combinatorial ingredients used in C848 and C853. The pressure and full-space verification arguments of those results are separate.
+
+\subsection{Two levels and four terminal blocks}
+
+Take $r=2$, $d=5$, and $n$ distinct incoming jobs at a two-call switch. Freeze their incoming addresses and parent tags. The two child switches have two calls each, leading to four terminal blocks. Each call has $s$ physical slots. Unused inputs are vacant. We consider $(s,n)=(2,5),(3,5),(3,6)$, all within the local capacity $ds$. Only moves inside this cut are allowed. These values specify a finite specialization of the transition rules, outside the large-parameter regime of the asymptotic theorem.
+
+Write $(s)_{\underline k}=s!/(s-k)!$ for $0\le k\le s$, zero for larger $k$. The number of arrangements at a switch with $v$ labeled jobs, two call loads $k,l$ and no choices of descendants yet made is
+\[
+ H(v,k,l)=\binom vk\binom{v-k}{l}\,
+                  3^{v-k-l}(s)_{\underline k}(s)_{\underline l}.
+\]
+Use only nonnegative loads with $k+l\le v$. The binomials select the jobs, the power of three chooses waits, and the falling factorials count injections into labeled slots with arbitrary gaps. For a lower switch put
+\[
+ Q(k,a,b)=H(k,a,b)\,2^{a+b},\qquad F(k)=\sum_{a,b}Q(k,a,b).
+\]
+There are two terminal waits for each of its $a+b$ assigned jobs. The total number of words is
+\[
+                         \sum_{k,l}H(n,k,l)F(k)F(l).
+\]
+Each word determines its vacancies, counts, role and assignment bits and tag values. Extra permutations of the unused slots would overcount physical words.
+
+\notehead{Predicting the directed counts}
+The separate counting reconstruction distinguished one job and placed all the others. With $k$ other jobs at the selected upper call and $l$ at the other, and $a,b$ terminal loads below the selected one, define
+\[
+       R=n H(n-1,k,l)\,F(l)\,Q(k,a,b)\,(s-k),\qquad k<s .
+\]
+The last factor chooses the distinguished job's physical upper slot. An upper insertion contributes $4R$ at post-load $k+1$ from the two calls and two sides. There are $k$ possible displaced residents in a virtual ordering, of which $a+b$ already have a terminal assignment. For a lower insertion the distinguished job already holds that upper slot. Summing symmetrically over the two terminal calls below it gives $8R(s-a)$ at post-load $a+1$. A single direction of a terminal gate gives $4R(s-a)$, since its initial wait is now fixed. Each reverse count agrees by inversion. These formulas are summed over the admissible loads. They count choices and require no assumption of uniform time under the weighted traversal.
+
+\begin{center}
+\small
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+$(s,n)$ & Words & Upper arrivals & Lower arrivals & Gates one way\\
+\midrule
+$(2,5)$ & $6\,856\,623$ & $4\,971\,240$ & $16\,670\,880$ & $8\,335\,440$\\
+$(3,5)$ & $588\,062\,673$ & $419\,824\,620$ & $2\,033\,051\,400$ & $1\,016\,525\,700$\\
+$(3,6)$ & $12\,419\,234\,199$ & $10\,387\,052\,496$ & $48\,349\,698\,336$ & $24\,174\,849\,168$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Streaming the actual words}
+
+A job record $(A,B)$ uses $A=0,1,2$ for an upper wait with $B=-1$. Otherwise $A=3+j$, where $j$ is the upper physical slot across the two calls, numbered from zero. Use $B=0,1,2$ for a lower wait or $B=3+2f+e$ for a lower physical slot $f$ and terminal wait $e\in\{0,1\}$. Three disjoint occupancy masks, one at each switch, exclude collisions. Recursing in the order of incoming names visits each word once. The resulting address of every active terminal is checked back to its upper assignment. Since a name can select just one terminal, distinct active gates use distinct roots. This support check permits entanglement between the corresponding payloads.
+
+At each word the scan enumerates all adjacent wait sides and free positions, the reverse moves from the appropriate extreme waits and every directed terminal gate. It decodes again after changing the selected record. An upper wait $\ell$ has completed $2\ell$ gates. A lower wait $\ell$ under upper call $c$ has completed $2c+\ell$, and terminal wait $e$ in its lower call $a$ has completed $2c+a+e$, using zero-based calls. Reservations leave this coordinate fixed, and gates change it by $+1$ or $-1$ at exactly one root. The inverse selector recovers the pre-word. The other records keep their roles and physical addresses, including the particular descendant $f$ of a delegated resident.
+
+For the probability check let $n_0,n_1,n_2$ be the three wait counts, $N_w$ their sum, and $k,l$ the loads. Write $v=N_w+k+l$. The exact local weight per specified injection is
+\[
+ \frac{3^{N_w}\prod_{i=0}^2(s)^{\overline{n_i}}}
+ {(3s)^{\overline{N_w}} Z_v (s)_{\underline k}(s)_{\underline l}},
+ \qquad
+ Z_v=\sum_{\substack{i,j\le s\\i+j\le v}}
+      \binom vi\binom{v-i}j3^{v-i-j}.
+\]
+Here the overline denotes a rising factorial. The weight for adding a wait of type $i$ is $g_i=3(s+n_i)/(3s+N_w)$ and the three such factors sum to three. The terminal law has a further $1/2$ per live terminal.
+
+An insertion to post-load $K$ removes a wait factor $g_{\rm own}$ evaluated without the arriving job. Its owner-side ratio is $1/[g_{\rm own}(s-K+1)]$. At the next switch multiply by $g_{\rm child} Z_v/Z_{v+1}$ for the entering wait at old size $v$, or by $1/2$ at a terminal. The scan uses exact rational local weights and signed $128$-bit cross products for the owner and nonterminal child comparisons. At terminals it checks the count change, address and direction. The terminal factor $1/2$ is included explicitly in the separate small rational tests below. It was absent from the large scan's numerical quotient test.
+
+\notehead{Virtual ordering}
+For the compacted comparison replace $s-K+1$ by $K$ in the ratio. The pre and post ordering multiplicities at the affected call are
+\[
+                 (K-1)!(s-K+1)!,\qquad K!(s-K)! .
+\]
+Their quotient $K/(s-K+1)$ changes the compacted ratio into the physical one. For a given receiving slot take any old order with that slot at index $K$. The arriving job can then be put at any of $K$ indices. At the last index it appends directly. Otherwise the previous occupant is relabeled to $K$ without changing its physical slot or outgoing $f$. Interchanging those two indices again recovers the old order. The stream checks the multiplicity identity and all individual resident and delegated alternatives. The separate local tests enumerate the permutations. The stream did not enumerate the entire product of orderings over each large word.
+
+\begin{center}
+\small
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+$(s,n)$ & All directions & Displacements & Delegated & Slot zero\\
+\midrule
+$(2,5)$ & $59\,955\,120$ & $7\,633\,440$ & $3\,214\,080$ & $21\,642\,120$\\
+$(3,5)$ & $6\,938\,803\,440$ & $1\,489\,350\,240$ & $485\,896\,320$ & $1\,635\,250\,680$\\
+$(3,6)$ & $165\,823\,200\,000$ & $42\,212\,579\,760$ & $13\,972\,616\,640$ & $39\,157\,833\,888$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The middle columns count alternatives per direction, with the same total on reversal. The last column counts both directions of reservations at the first slot of their call. A physical edge with several possible virtual residents contributes just one physical move.
+
+\subsection{The partition and independent checks}
+
+The original execution completed $1+17+251=269$ disjoint parts. All had successful exit and empty error output. Together they cover $13\,014\,153\,495$ words and $172\,821\,958\,560$ directed moves. The results agree in both directions at each load. For example the six-job run has the following finer counts.
+\begin{center}
+\small
+\begin{tabular}{@{}crr@{}}
+\toprule
+Post-insertion load & Upper, each way & Lower, each way\\
+\midrule
+1 & $117\,736\,416$ & $25\,887\,478\,176$\\
+2 & $2\,615\,943\,600$ & $20\,634\,549\,120$\\
+3 & $7\,653\,372\,480$ & $1\,827\,671\,040$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The initial specification included the three target word totals. A separate reviewer derived the multinomial formulas and directed counts and completed a direct two-job enumeration before opening the stream or small-check sources. At capacities one and two the two-job enumeration visited respectively $191$ and $1661$ legal words and $640$ and $7680$ directed events. It checked exact rational weights including the terminal factor, actual addresses and inverses, disjointness, and all local ordering choices. The second case has $304$ displacement choices, $128$ already delegated. It also classified individual missing, extra and vacant tag errors without varying every other predicate together with each error.
+
+A subsequent comparison used the now known partition rule. With $(A_i,B_i)$ the first two job records, put each word in the part indexed by
+\[
+    256(16A_1+B_1+1)+16A_2+B_2+1
+            \pmod{\text{number of parts}} .
+\]
+For a fixed admissible pair the suffix counts depend just on the six call loads. One new job has three upper waits. In upper call $c$ it has $s-k_c$ choices of slot, followed either by one of three lower waits or by one of $2(s-k_f)$ choices at each lower call $f$ below $c$. Increment the corresponding loads and iterate. For prefix jobs one can count their events at each final load vector. For suffix jobs distinguish the third job explicitly and multiply by $n-2$ by symmetry. A specified slot zero already occupied cannot receive a new job. Otherwise its count follows by symmetry among the slots free at that prefix.
+
+This separately implemented recurrence matched the arithmetic fields in every individual part, including the load splits and slot-zero counts. It used the partition after source access. The order-dependent rolling values were recorded without an independent prediction. The reviewer compared the stored large outputs and did not run a second full stream.
+
+\newpage
+\subsection{Testing the actual selectors and removing one implication}
+
+At $s=2$ the long counters have length $ds=10$. Test every binary string for the unary order and sentinels at lengths $2$ and $10$, including every permissible adjacent change and reversal. At a fixed choice of owner, side, call, slot and incoming name, the two decrementing wait counters and incrementing call count give $10^2\cdot2=200$ terminal triples. Three further incrementing child counters give $10^5\cdot2=200\,000$ nonterminal tuples. All have defined positive ratios. Across the two tests $175\,890$ choices already fail elementary consistency conditions such as an individual wait count exceeding the total. They are still printed alternatives.
+
+For one call the permutation check varied the occupied set, free receiving slot, live and unused orderings and the insertion index. It verified the inverse and the $K!(s-K)!$ post images. At $s=2,3$ respectively it found $6,36$ local ordering actions and $8,108$ checks with a specified delegated pointer. The reviewer's additional local tests after source access included $376$ terminal insertion checks per law and $232$ terminal flips at $s=3$. Its upper ordering test with actual resident roles had $14\,838$ actions, including $9\,828$ displacements and $7\,632$ delegated choices. These count different local contexts from the single-call permutation test.
+
+For a direct tag test fix two live inputs of the last switch with distinct incoming tags. Keep the other inputs vacant. On the resulting two-name alphabet enumerate the legal one-hot roles, row and column equations and assignments, then all $2^8$ output tag masks for each surviving configuration. There are $9$ configurations with no call, $48$ with one active input and $48$ with two. Of the $26\,880$ candidate masks, $25\,911$ violate a vacancy condition. Of the other $969$, exactly $105$ are valid, $863$ are ordinary owner failures and one is kept as the negative control. The valid weights sum to one exactly. All $144$ insertions match their reversals and the full rational quotient. There are $72$ gate moves in each direction.
+
+\boxnote{\pin{C854} Number tag bits by $4b+p$ for root $b$ and slot $p$. At the first call let slots $0,1$ be assigned respectively to roots $0,1$, both at terminal wait zero, with the other slots vacant. The correct assignment and tag masks are both $33$. Remove just the implication equating the root-zero tag at slot $1$ to its incoming value under the assignment of input $1$. Exactly one extra mask, $35$, survives in this fixed context. Root zero can then be selected at both slots.}
+
+The ancestor final-wait guards are off in that example. On the two ends of the slot-one gate take amplitudes $(1,-1)/\sqrt2$ and use $X$ eigenvalues $-1,+1$ for roots zero and one. The normalized projector on a selected eigenvalue $\lambda$ has expectation $(-1-\lambda)^2/4$. The false address gives zero and the true one gives one. The true gate remains present. The example isolates an incorrect address and its sign under weakened format constraints. It gives no zero-energy state of the entire sum.
+
+The large scan uses implicit forced tags and counts on legal record words. The explicit binary tests cover just the cuts specified above. They do not enumerate all invalid large-register words, superpositions, private clocks or equality histories. C848 supplies the quantum comparison including the legal projections, and C853 supplies the subsequent verification and measured price.
+

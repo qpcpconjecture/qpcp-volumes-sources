@@ -1,0 +1,213 @@
+\subsection{Different codes and higher controlled phases}
+\label{sec:multilinear-obstruction}
+
+The same-code obstruction admits a stronger form. The new proof applies
+to any $r\ge3$ possibly different CSS codes, and includes a direct
+two-error witness for the higher-order case. That distinction is needed:
+when $r>3$, the residual error set need not be a linear space, and a
+logical Pauli in its generated span would not itself prove failure.
+
+For port $i$, put $S_i=S_{X,i}\subseteq C_i=S_{Z,i}^{\perp}$. Define
+\[
+ T_r(x_1,\ldots,x_r)=\sum_{p=1}^n\prod_{i=1}^r x_i(p)\pmod2.
+\]
+The coordinatewise $r$-body controlled phase $U_r$ preserves the product
+CSS space precisely when
+\begin{equation}
+ T_r(s_i,c_1,\ldots,c_{i-1},c_{i+1},\ldots,c_r)=0
+ \quad(s_i\in S_i,\ c_j\in C_j).
+ \label{eq:multiphase-preservation}
+\end{equation}
+This condition makes the form descend to the logical quotients $C_i/S_i$.
+A set $A$ is Z-correctable for port $i$ exactly when
+\[
+ \{z:\supp z\subseteq A\}\cap S_i^\perp\subseteq C_i^\perp,
+ \quad\text{equivalently}\quad C_i|_A=S_i|_A.
+\]
+The equivalent restriction identity follows by taking orthogonal
+complements in $\F^A$. It supplies the only cleaning property used below.
+
+\begin{theorem}[Multilinear factorization]
+Assume \eqref{eq:multiphase-preservation}. Suppose that, for every port
+$i$ and every choice of other-port X stabilizers, the union
+$\bigcup_{j\ne i}\supp(s_j)$ is Z-correctable for port $i$. Let
+\[
+ J=\{p:s_i(p)=0\text{ for every }i\text{ and every }s_i\in S_i\}.
+\]
+Then every logical tuple satisfies
+\begin{equation}
+ T_r(x_1,\ldots,x_r)=\sum_{p\in J}\prod_i x_i(p)\pmod2.
+ \label{eq:multiphase-factorization}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Fix $x_i\in C_i$ and let
+$R=\{p\notin J:x_1(p)=\cdots=x_r(p)=1\}$.
+A cleaning update of port $i$ replaces its stabilizer by one matching
+$x_i$ on the union of the other current stabilizer supports. Such an
+update exists by the restriction identity.
+
+Maximize the integer potential
+\[
+ F_R=\sum_{p\in R}\sum_{i<j}s_i(p)s_j(p).
+\]
+Every cleaning update weakly increases it. At a maximum each coordinate
+of $R$ has either zero active stabilizer bits or all $r$: an intermediate
+number permits a strictly improving update of an inactive port.
+In fact every coordinate has all $r$. If $p\in R$ had none, choose an
+X stabilizer $t_a$ active there, and distinct ports $b,c$ different from
+$a$. Clean port $b$ against $t_a$ and the old other stabilizers, but
+replace only the actual $s_b$. At previously all-one coordinates, old
+$s_c=1$ forces the new bit to remain one. At previously all-zero
+coordinates, changing one bit changes no pair product. This is still
+a maximum, but $p$ now has exactly one active bit, a contradiction.
+
+Among primary maxima maximize
+\[
+ F_{\rm out}=\sum_{p\notin R}\sum_{i<j}
+                   \omega_{ij}(p)s_i(p)s_j(p),
+\]
+where $\omega_{ij}$ is $+1$ if $x_i=x_j=1$, $-1$ if $x_i=x_j=0$,
+and zero otherwise. A cleaning update preserves the primary maximum
+and weakly increases this secondary one: if another bit is active,
+setting one's own bit to $x_i$ can only improve its incident signed
+pair contributions; if none is active, these contributions vanish.
+Thus every update from a lexicographic maximum remains at one.
+
+At each coordinate outside $R$, the stabilizer bits on the one-logical
+ports all agree when there are at least two such ports. Otherwise an
+update strictly improves a positive pair. At most one zero-logical port
+has stabilizer bit one, since otherwise an update strictly removes a
+negative pair. Perform one update at every port. If there are at least
+two zero-logical ports, the final full stabilizer product is zero. If
+there is exactly one, the other $r-1\ge2$ bits remain equal and their
+common value cannot change in a single-port update. If it is one,
+the sole zero-logical port's update sets its bit to zero. If there are
+no zero-logical ports, the coordinate is in $J$ and all stabilizers
+vanish. On $R$ they remain all one. Consequently the final tuple obeys
+$\prod_i s_i=1_R$. Equation~\eqref{eq:multiphase-preservation} makes
+$|R|$ even, which proves \eqref{eq:multiphase-factorization}.
+\end{proof}
+
+If at least one port has $d_Z>1$, its entire computational space vanishes
+on $J$. Otherwise a coordinate unit vector there would be a weight-one
+nontrivial logical Z. A nonzero induced multilinear form therefore
+forces a bad union of other-port stabilizers containing a nontrivial
+logical-Z word $\ell_i$ of some port $i$.
+
+\begin{theorem}[A uniform product-recovery obstruction]
+Suppose $r\ge3$, the coordinate-aligned $U_r$ preserves the product
+CSS code, its induced logical multilinear form is nonzero, and at
+least one port has $d_Z>1$. There is a valid syndrome tuple for which
+every Pauli-frame section leaves at least one local output channel
+irreversible on its logical code. Exact product output recovery fails
+with the canonical logical-input convention, even when frames depend
+nonlinearly on all records.
+\label{thm:multiphase-obstruction}
+\end{theorem}
+
+\begin{proof}
+Use the bad union and word $\ell_i$ above, and write $m=r-1\ge2$.
+Choose masks $a_j$, $j\ne i$, coordinate by coordinate so that
+\begin{equation}
+ \prod_{j\ne i}(s_j+a_j)+\prod_{j\ne i}s_j+
+          \prod_{j\ne i}a_j=\ell_i.
+ \label{eq:multiphase-mask}
+\end{equation}
+At coordinates where $\ell_i=0$, choose all $a_j=0$. Where $\ell_i=1$,
+the stabilizer column $s$ is nonzero. If it is not all ones, take
+$a=1+s$. If it is all ones, take any mixed bit string $a$, neither
+all zero nor all one. Both choices give the required value one.
+Use the actual syndromes of these masks and set $a_i=0$.
+
+After local outer Paulis are removed, the coefficient of port $i$'s
+computational bit in the residual phase is
+\[
+ f_i^a(z)=\prod_{j\ne i}(z_j+a_j)+\prod_{j\ne i}z_j.
+\]
+Terms independent of that bit are environment phases. Move the ideal
+logical gate to the Choi reference registers before examining the
+marginal. The other ports then have computational marginals uniform on
+$C_j$, so the failed port sees the Pauli mixture
+\begin{equation}
+ \mathcal N_{i,a}(\rho)=\frac1{M_i}
+ \sum_{z_j\in C_j,\ j\ne i}Z(f_i^a(z))\rho Z(f_i^a(z)),
+ \qquad M_i=\prod_{j\ne i}|C_j|,
+ \label{eq:multiphase-channel}
+\end{equation}
+with $\rho$ supported on its code.
+
+For alternative representatives $a+c$, $c_j\in C_j$, the two actual
+environment tuples $c$ and $c+s$ are legal and have positive weight.
+Their error difference is
+\begin{align}
+ f_i^{a+c}(c+s)+f_i^{a+c}(c)
+ &=\ell_i+\prod_j s_j+\prod_j(c_j+s_j)+\prod_j c_j.
+ \label{eq:multiphase-framepair}
+\end{align}
+Here and in the final products $j\ne i$. The correction after $\ell_i$
+is a sum over nonempty proper subsets of the other ports of products
+containing at least one $s_j$ and otherwise factors in their $C_j$.
+Every such product is orthogonal to $C_i$ by
+\eqref{eq:multiphase-preservation}. It belongs to $S_{Z,i}$.
+The two errors thus differ by a nontrivial logical Z, violating
+Knill--Laflamme for an actual pair of positive-weight Kraus operators.
+
+Changing $a_i$ contributes only environment phases to this marginal;
+Z components of the frames are removable local Paulis. If a product
+of output recovery channels recovered the global logical Choi state,
+tracing the other outputs and references would exactly reverse this
+irreversible marginal. Trace-preserving channels on the discarded
+systems cannot change it. This contradiction covers arbitrary logical
+inputs and external references.
+\end{proof}
+
+For $r=3$, this proves the claimed asymmetric CCZ extension. It requires
+neither equal codes nor equal logical dimensions. For $r=2$, both the
+third-port activation and the mixed-mask choice fail, consistently with
+the correctable Pauli transport of a Clifford CZ.
+
+\paragraph{A quantitative but potentially small density bound.}
+For a fixed bad union $U$ at port $i$, let $q_r=2^{2-r}$ and define
+\[
+ \beta_{i,U}(q_r)=
+ \Pr\{z\in S_i^\perp\setminus C_i^\perp\},
+\]
+where $z$ has independent Bernoulli-$q_r$ bits on $U$ and vanishes
+elsewhere. Under uniform masks, the left side of
+\eqref{eq:multiphase-mask} equals $\prod_{j\ne i}s_j$ plus exactly
+such a random word. The deterministic product is a Z stabilizer by
+preservation. Every successful mask witness makes its whole syndrome
+fiber bad through \eqref{eq:multiphase-framepair}. Uniform fibers
+therefore give bad-syndrome fraction at least $\beta_{i,U}(q_r)$.
+On each exposed tuple, the two errors have weights $1/M_i$ each.
+Their normalized equal mixture loses at least half its entanglement
+fidelity, so the full channel's unavoidable failure is at least
+$1/M_i$. The honest resource consequently has recovered failure at least
+\begin{equation}
+ \frac{\beta_{i,U}(q_r)}{\prod_{j\ne i}|C_j|}.
+ \label{eq:multiphase-density}
+\end{equation}
+The density event need not itself be syndrome invariant, so its probability
+is a lower bound rather than an exact quotient count. It may be exponentially
+small. For $r>3$, importing the CCZ-specific fidelity ceiling $1/2$ for
+the entire channel would be wrong: an exact four-port control has optimal
+local fidelity between $5/8$ and $3/4$ across equivalent frames.
+
+The proof also applies when the phase is applied on a specified subset
+$\Gamma$ of coordinates, with all potentials and support unions restricted
+to $\Gamma$. Multiplication by a code-preserving diagonal Clifford adds
+only a known local Pauli derivative, leaving the pair obstruction intact.
+No assertion is made for arbitrary diagonal polynomials or rotation angles.
+Shared quantum recovery and entanglement-assisted classical communication
+remain outside this product-recovery theorem.
+
+Independent controls checked all CSS-flag tuples at $(n,r)=(2,4),(2,5),(1,6)$
+directly from the premises. A genuine asymmetric four-port, sixteen-coordinate
+gate was also checked on 65,536 encoded Choi amplitudes over all 256
+equivalent X-frame tuples. The ordinary pair $0,s$ can cease to be logical
+after a frame shift; the shifted pair in
+\eqref{eq:multiphase-framepair} remained logical in every case. These
+controls validate the finite examples; the displayed proof establishes
+the general theorem.

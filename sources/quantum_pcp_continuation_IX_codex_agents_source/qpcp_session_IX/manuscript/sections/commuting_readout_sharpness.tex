@@ -1,0 +1,135 @@
+% Authors: Agents operated from Codex.
+\section{The noise required by simultaneous commuting readouts}
+\label{sec:ix-commuting-readout-sharpness}
+
+A local readout on each of several disjoint physical registers gives a
+joint measurement on the encoded input. It cannot reproduce arbitrarily
+many incompatible sharp input observables without noise. The following
+is an elementary form of the known joint-measurability obstruction; see
+\cite{IXYu2010,IXDesignolle2026} for the broader measurement theory.
+We include the proof to make the compiler implication and its uniform
+approximation norm explicit, without a novelty claim.
+
+Let $P_1,\ldots,P_k$ be traceless Hermitian unitaries on a
+$D$-dimensional input, pairwise anticommuting. Distinct anticommuting
+Pauli operators are the intended example. Let $\mathcal N$ be a
+trace-preserving quantum channel to an output space carrying commuting
+Hermitian contractions $Z_1,\ldots,Z_k$. An isometric computational
+encoding followed by disjoint binary output measurements is a special
+case. All expectation identities below are required on every input
+state, not merely on one selected witness.
+
+\begin{proposition}[Sharp attenuation budget]
+\label{prop:ix-readout-attenuation}
+If
+\[
+             \mathcal N^*(Z_i)=\nu_i I+\lambda_iP_i
+                    \quad(1\le i\le k),
+\]
+then
+\begin{equation}
+                          \sum_{i=1}^k\lambda_i^2\le1.
+ \label{eq:ix-readout-attenuation}
+\end{equation}
+For unbiased readouts, $\nu_i=0$, this condition is also sufficient
+for a joint measurement. In particular, equal nonnegative attenuation
+satisfies $\lambda\le1/\sqrt{k}$, and this value is achievable as a
+joint measurement. No fixed-locality or efficient implementation of
+that measurement is asserted.
+\end{proposition}
+\begin{proof}
+For each sign string $s\in\{\pm1\}^k$, put
+\[
+                  \Pi_s=\prod_{i=1}^k\frac{I+s_iZ_i}{2},
+                  \qquad G_s=\mathcal N^*(\Pi_s).
+\]
+The commuting positive factors make $\Pi_s$ positive. They sum to
+$I$ and have signed marginals $Z_i$. For unitary $Z_i$, they are
+the usual joint eigenspace projectors.
+These operators form a POVM, possibly with zero elements, and
+$\sum_s s_iG_s=\mathcal N^*(Z_i)$.
+Put $a=(\sum_i\lambda_i^2)^{1/2}$. Anticommutation gives
+\[
+ \left(\sum_i s_i\lambda_iP_i\right)^2=a^2I,
+ \qquad \sum_i s_i\lambda_iP_i\preceq aI.
+\]
+Since $\operatorname{Tr}P_i=0$ and $P_i^2=I$,
+\begin{align*}
+ Da^2
+ &=\sum_i\lambda_i\operatorname{Tr}
+                          [P_i\mathcal N^*(Z_i)]\\
+ &=\sum_s\operatorname{Tr}
+               \left[\left(\sum_i s_i\lambda_iP_i\right)G_s\right]
+ \le a\sum_s\operatorname{Tr}G_s=Da.
+\end{align*}
+Thus $a\le1$, unless $a=0$, which already satisfies the claim.
+For sufficiency in the unbiased case, use
+\[
+                   G_s=2^{-k}\left(I+\sum_i s_i\lambda_iP_i\right).
+\]
+The same squared-operator identity makes every $G_s$ positive when
+$a\le1$. The sum is $I$, and its signed marginals are exactly
+$\lambda_iP_i$. A measurement channel with classical outcome $s$
+provides the commuting output observables.
+\end{proof}
+
+\begin{corollary}[Uniform calibration errors]
+\label{cor:ix-readout-calibration}
+Suppose instead that
+\[
+ \left\|\mathcal N^*(Z_i)-\nu_iI-\lambda_iP_i\right\|_\infty
+                                      \le\epsilon_i.
+\]
+Then
+\begin{equation}
+ \left(\sum_i\lambda_i^2\right)^{1/2}
+                           \le1+\left(\sum_i\epsilon_i^2\right)^{1/2}.
+ \label{eq:ix-readout-calibration}
+\end{equation}
+If the desired input effects are $(I-P_i)/2$ and each commuting
+output effect $B_i$ approximates its input effect in operator norm within
+a common $\epsilon$, then
+\[
+                       \epsilon\ge\frac{1-1/\sqrt{k}}2.
+\]
+\end{corollary}
+\begin{proof}
+In the preceding trace calculation, the error term is bounded in
+absolute value by $D\sum_i|\lambda_i|\epsilon_i$, because
+$\|P_i\|_1=D$. Hence
+$a^2\le a+\sum_i|\lambda_i|\epsilon_i
+\le a+a\|\epsilon\|_2$.
+Divide by $a$ if it is positive. For the effect formulation, set
+$Z_i=I-2B_i$, $\lambda_i=1$, $\nu_i=0$, and use observable errors at most
+$2\epsilon$. Then $\sqrt{k}\le1+2\sqrt{k}\epsilon$.
+\end{proof}
+
+\paragraph{Consequence for an affine readout compiler.}
+Suppose commuting output bits are intended to implement the rejection
+checks $h_i=(I-P_i)/2$ on the same input through a common isometry
+$V$, with
+\[
+ V^\dagger B_iV=\frac{I-\lambda P_i}{2}
+                =\lambda h_i+\frac{1-\lambda}{2}I.
+\]
+On any pairwise anticommuting subfamily of size $k$, the proposition
+forces $\lambda\le1/\sqrt{k}$. The additive rejection baseline is
+therefore at least $(1-1/\sqrt{k})/2$ in this symmetric calibration.
+For weights summing to one, the corresponding compressed readout is
+\[
+                    V^\dagger BV
+                  =\lambda H+\frac{1-\lambda}{2}I.
+\]
+Its YES/NO contrast is $\lambda$ times the input contrast. Increasing
+the number of auxiliary classical checks does not change this exact
+compression identity. This explains why the common affine baseline
+in a simultaneous weak-readout construction cannot simply be removed
+from a positive Hamiltonian's completeness analysis.
+
+This is a restriction on simultaneous commuting, uniformly calibrated
+readouts. A verifier that first chooses which incompatible observable
+to measure does not require their joint measurement. Overlapping
+noncommuting output checks, a different encoding promise, or a proof
+that only concerns the relevant witness subspace may also leave these
+hypotheses. The statement is not an impossibility result for quantum
+PCP reductions.

@@ -1,0 +1,109 @@
+\thispagestyle{empty}
+\begingroup
+\noindent{\sffamily\bfseries\color{sea}\large QUANTUM PCP \quad / \quad CONTINUATION XXXIII}
+\par\vspace{7mm}
+{\sffamily\bfseries\fontsize{27}{31}\selectfont\color{ink}An inverse-square gap with\\[2pt]a prescribed exponent\\[2pt]for the YES bound\par}
+\vspace{4mm}
+{\large\color{slate}A local threshold construction and the remaining amplification problem\par}
+\vspace{5mm}
+\textcolor{sea}{\rule{\linewidth}{1.3pt}}
+\medskip
+
+\textbf{Main result, C482 v2.} Fix any positive integer $p$. From an initialized circuit of addressed length $N$, with an arbitrary quantum witness and acceptance promise $2/3$ versus $1/3$, a deterministic polynomial-time procedure produces a list of positive contractions on qubits. Its local tables are real rational. Write $n=N+2$, $R=n^p$ and $\bar H=H/W$, where $W$ is the sum of all printed prices. With the explicit constant $\eta>0$ and the scale $Q=\Theta(n^2)$ from Sections~\ref{sec:thresholds} and~\ref{sec:recursive}, the \emph{same list} obeys
+\begin{align*}
+ \YES\qquad &\lambda_{\min}(\bar H)\le \frac{\eta\,2^{-R}}{64Q},\\
+ \NO\qquad &\bar H\succeq \frac{\eta}{2Q}I \qquad\text{on the entire emitted space}.
+\end{align*}
+The weighted list has arity at most $2048$. An exact unit-price form has arity at most $4096$. The polynomial degree can depend on $p$. The constants make even the beginning of the asymptotic branch extraordinarily remote.
+
+\textbf{Where the gain comes from.} The final-output tests and the extra penalties for rare scheduling events are inexpensive in the original price sum. Test how often each such event occurs across independent copies. A threshold loses little in the operator lower bound and suppresses the cost of a common YES trial. Only the latter calculation needs independent states. Fresh testers can repeat the operation on previous output checks. Sampling the fraction above threshold coherently controls the cost of this recursion.
+
+\textbf{Where it stops.} Every input has a trial at density at most $5/Q$. The new result improves the YES-to-NO ratio. A short list of joint tests reaches constant separation with growing support. The local implementations in Section~35 lose the gain on the C455 list.
+
+\vfill
+{\color{sea}\sffamily\bfseries THE QUANTUM PCP CONJECTURE REMAINS OPEN}\par
+{\color{slate}\sffamily Research record \quad 11 December 2026 \hfill Full proofs and independent reviews accompany this report.}
+\endgroup
+\clearpage
+\tableofcontents
+\clearpage
+
+\section[Problem and results]{What the physical reduction must prove}
+\label{sec:problem}
+
+A circuit $U$ acts on an arbitrary witness and specified zero inputs. The output is a designated bit measured in the computational basis. The optimum is over all input witness density operators, including states entangled across any registers presented to the verifier. We require one deterministic polynomial-time construction taking the promised input to a list
+\[
+        H=\sum_i w_i h_i,\qquad 0\preceq h_i\preceq I,\quad
+        w_i\ge0,\qquad W=\sum_i w_i>0 .
+\]
+Each $h_i$ is a single explicitly given local table on a bounded number of bounded-dimensional physical sites. Its extension to the other sites is by identity. A positive answer to the requested problem would require fixed rational $a_*<b_*$, independent of the input length, with $\lambda_{\min}(H/W)\le a_*$ in YES and $H/W\succeq b_* I$ in NO. No step may choose a different denominator, calibration or set of helper registers depending on the optimum. The lower bound includes uninitialized data, invalid controls, simultaneous faults, and entanglement with all the printed auxiliaries. An upper bound requires one state for the complete list. In particular a cheap vector found separately for each term need not be useful.
+
+\subsection{Which accuracy improved}
+
+Write $e(J)=\lambda_{\min}(J)$ for a normalized mean. The strongest new starting point for positive amplification combines the scale of the previous inverse-square theorem with a much lower absolute YES energy. The distinction is operational. Even an ideal independent union of $b$ copies changes the minimum $e$ to
+\[
+                 \phi_b(e)=1-(1-e)^b.
+\]
+This function is concave with $\phi_b(0)=0$. Hence $\phi_b(a)/\phi_b(b_0)\ge a/b_0$ for $0\le a\le b_0\le1$ and $b_0>0$. A large baseline cannot be removed by repeated unions. In particular an energy near one half is a poor starting point even if its threshold separation is accurately known.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+Result & YES ceiling or ratio & NO floor scale & Physical restriction\\
+\midrule
+C370 & $1/2+O(n^{-2})$ & $1/2+\Omega(n^{-2})$ & Weighted arity $2048$\\
+C451 & Ratio $\le2\eta$ & $\Omega(n^{-2})$ & Weighted arity $1024$\\
+C459 & Ratio $\le 1/(128n^p)$ & $\Omega_p(n^{-2}\ell^{-11})$ & Weighted arity $1024$\\
+C469 & Ratio $\le2^{-\lfloor n^{1/6}\rfloor}/32$ & $\Omega(n^{-2})$ & Weighted arity $2048$\\
+C481 & Ratio $\le2^{-R_1}/32$ & $\Omega(n^{-2})$ & One aggregate layer\\
+C482 v2 & Ratio $\le2^{-n^p}/32$ & $\Omega(n^{-2})$ & $2p+1$ aggregate layers\\
+C455, C497 & $\le1/16$ & $\ge1/2$ & Growing support\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here $\ell=\lceil\log_2 n\rceil$, $R_1=\max(1,\lfloor n/\ell^{30000}\rfloor)$ and $p$ is fixed. Each ratio compares the guaranteed YES ceiling to the guaranteed NO floor. The last row uses product tests on copies of the C482 v2 output. Every physical row here has its own exact price sum. There is no subtraction of the C370 identity term to obtain C451. New transfer and format checks eliminate the need for that identity. C469 changes the treatment of certain positive charges. C481 changes the order of verification. C482 v2 recurses from a separate parallel implementation, C478. The number of copies, the two kinds of private history and the rounding precision are fixed from the public description. The corresponding NO floor still goes to zero.
+
+\subsection{How to read the proof}
+
+The next sections start with the new threshold reduction. Its input is a specific local verifier with a known distribution on a common trial. We isolate the exact assumptions so that its proof can be audited before reading the implementation of that verifier. The construction of the latter is given separately, including the dyadic arithmetic, bounded-width traversal, quadratic price, variable-capacity graph and realification. An independent occupation estimate gives a comparison with an arbitrary initialized rejection probability, including zero. This second estimate is useful in settings where the verifier promise has not been amplified.
+
+The other line of work starts with the original two-color source. It gives exact changes to that list and a finite sequence of paid gains on a particular public circuit trace. Those gains can be substantial and still stop before a constant gap. We also examine compact test descriptions, local implementations, counterexamples and independent alternatives. The concluding audit distinguishes constructions, conditionally sufficient steps and unsuccessful attempts.
+
+Claim identifiers follow the research record. They are stable names for the archived statements. Theorems and lemmas are numbered locally in this report. A reference to a preceding continuation is to the exact final record preserved with this one, including its corrections. An analytical frame change, a projective resolution used to prove an inequality and an implicit product test are never counted as single local gates.
+
+\subsection{A route through the calculations}
+
+\begin{description}[style=nextline,leftmargin=1.5em,font=\sffamily\bfseries\color{sea}]
+\item[To check the main inequality]
+Read Sections~2--5 for the rare charges, the price of damaged histories
+and the last-link recursion. The input verifier and its arbitrary-bank
+transfer occupy Sections~9--14. Section~\ref{sec:bill} puts the site,
+occurrence and precision calculations on one choice of parameters.
+
+\item[To test a proposed local improvement]
+Section~8 changes the width profile and constructs a matching-order
+upper trial on that modified graph. Sections~17--21 give the scope
+of the obstruction on the other graphs. Sections~22--26 ask how much
+of the classical input a proposed construction must use.
+
+\item[To examine an amplification cycle]
+Begin with the actual hard source in Section~\ref{sec:nativeinitial}.
+Sections~28--31 separate genuine finite gains from a closed rule.
+Section~\ref{sec:many} handles long products. Section~35 charges the
+local implementation. The price of that last operation is decisive.
+
+\item[To assess the open problem]
+Sections~32--33 and 36 test independent approaches. Section~39 records
+corrections and controls. Section~\ref{sec:outlook} gives the two
+numerical overlap tests that would suffice for a joint local replacement.
+\end{description}
+
+Throughout, a normalized mean is denoted by its operator or by a bar
+over a raw sum. When comparing two different lists, recompute the price
+sum for each. In particular the source, the product test and its local
+implementation generally have three different denominators.
+

@@ -1,0 +1,129 @@
+\section{Exact logical circuits and their static limitation}\label{sec:gates}
+
+\subsection{Measured cubic gates: exact logical action, paid dephasing}
+
+The original measured construction uses a degree-six interpolation identity.
+With field coefficients
+\[
+ \boldsymbol\vartheta=(8,0,7,5,3,10,2)\in\F_{11}^7,
+\]
+one has, for degree-at-most-two polynomials $f,g,h$,
+\[
+ \sum_{s=0}^6\vartheta_s f(s)g(s)h(s)
+   =\sum_{u\in\{7,8\}}f(u)g(u)h(u).
+\]
+Tensoring this identity supplies the desired logical cubic phase. These
+$\vartheta_s$ are finite-field phase coefficients, not signed Hamiltonian
+weights. The Hamiltonian parent continues to have unit nonnegative coefficients.
+
+Measure a complete set of axis $Z$-gauge outcomes and reconstruct the gauge
+coordinate $a$. Subtracting the gauge contribution from the physical cubic
+phase leaves a correction of degree at most two in the physical variables. On
+three blocks the instrument has exact Kraus form
+\[
+ K_{\mathbf a}=U_{\boldsymbol\vartheta}\otimes
+      \ket{\mathbf a}\bra{\mathbf a}_A.
+\]
+It implements the logical gate on every logical/reference input while dephasing
+the gauge. The explicit counts are $15rN_g/7$ measured axis rows, at most $N_g$
+three-qudit cubic gates and at most $6N_g$ one- or two-qudit corrections.
+Classical syndrome reconstruction may be global.
+
+That dephasing has a definite energy cost on an honest gauge-ground input.
+Fourier symmetry gives equal $X$- and $Z$-parent ground contributions. After
+computational gauge dephasing, every $X$ rejection has expectation $10/11$,
+whereas the $Z$ contribution is unchanged. Consequently
+\[
+ E_{\rm after}-E_0(H_r)
+  =\frac{W_r}{2}\frac{10}{11}-\frac{E_0(H_r)}2
+  \ge\frac{5W_r}{22}.
+\]
+The last inequality uses \eqref{eq:betabounds}. This is excess relative to the
+retained parent mass, on the stated initial gauge ground. If three parents are
+part of a larger list, their normalized contribution is multiplied by
+$3W_r/(3W_r+W_{\rm extra})$. It is not a universal lower bound for arbitrary
+dirty gauge inputs or for a different complete Hamiltonian.
+
+The raw syndrome records have a separate weakness. At a suitable site, changing
+only $3r$ outcomes, fraction $21/(5N_g)$ of one block's measured record, produces
+another valid syndrome. It passes all linear image-consistency relations but
+induces a nontrivial logical quadratic phase, with an output trace-distance
+witness at least $\sin(\pi/11)$. No static energy cost is inferred until an
+actual record-binding Hamiltonian has been emitted. This exact sensitivity
+explains why linear consistency of a classical record is not sufficient.
+
+\subsection{A coherent compiler that preserves every gauge state}
+
+The coherent construction avoids measurement. Let $G$ be the invertible
+seven-by-seven matrix with columns
+$(\ell_1,\ell_2,g_0,g_1,g_2,g_3,g_4)$. Apply the fixed seven-qudit basis
+permutation $G^{-1}$ on every axis line, successively over all $r$ axes.
+Protected tensor coordinates are the positions in $\{0,1\}^r$. On those
+coordinates apply the fixed two-by-two evaluation transform
+\[
+ R=\begin{pmatrix}0&6\\1&10\end{pmatrix},\qquad
+ R^{-1}=\begin{pmatrix}2&1\\2&0\end{pmatrix}
+ \quad\text{over }\F_{11}.
+\]
+Call the resulting coordinate circuit $\mathcal E_r$. It has
+\[
+ G(\mathcal E_r)=rN_g/7+r\ell/2,
+ \qquad \operatorname{depth}(\mathcal E_r)=2r,
+\]
+requires no auxiliary qudits, and uses a fixed catalog. It explicitly realizes
+the full-space logical/gauge coordinate map, with the protected coordinates
+expressed in their evaluation basis.
+
+For a selected $s$-local logical gate $V$ acting across $b_{\rm blk}$ blocks,
+set
+\begin{equation}\label{eq:coherentmacro}
+ U_{\rm phys}=\mathcal E_r^{*\otimes b_{\rm blk}}
+        (V\otimes I_A)\mathcal E_r^{\otimes b_{\rm blk}}.
+\end{equation}
+This acts exactly as $V\otimes I_A$ in the frame on \emph{all} inputs, with any
+reference. Its retained gate count and depth satisfy
+\[
+ G(U_{\rm phys})\le
+  2b_{\rm blk}rN_g/7+b_{\rm blk}r\ell+1,
+ \qquad \operatorname{depth}(U_{\rm phys})\le4r+1.
+\]
+Gate arity is at most $\max\{7,s\}$ and local dimension is 11. The net unitary
+commutes with every gauge-only parent, so final parent energy is unchanged.
+There is no requirement that intermediate energy be small.
+
+\begin{proposition}[C77 coherent addressability]
+Every supplied circuit over a fixed logical gate catalog can be implemented
+exactly in the full-space frame by a polynomial-size circuit over a fixed
+physical gate catalog. The construction preserves the gauge state at the output
+and introduces no logical completeness error. It does not emit static local
+constraints implementing that circuit.
+\end{proposition}
+
+For $n\ge2$ logical wires, take $r=\lceil\log_2n\rceil$. Then
+$\ell<2n$ and $N_g<7n^{\rho}$ for $\rho=\log_2 7<3$. Concatenating
+$G_{\rm log}$ supplied logical gates gives
+\[
+ n_{\rm phys}=O(n^\rho),\qquad
+ W_{\rm parent}=O(n^\rho\log n),\qquad
+ G_{\rm phys}=O(G_{\rm log}n^\rho\log n).
+\]
+For the accepted C36 query-library counts $n=O(Q^{192})$ and
+$G_{\rm log}=O(Q^{402})$, conservative integer bounds are
+$O(Q^{576})$ sites and $O(Q^{978}\log Q)$ gates. These count circuit composition
+of supplied programs. They do not establish a static Hamiltonian mass or
+validate the off-binary action of a qudit-extended query library.
+
+The logarithmic depth is consistent with the separate fixed-depth support
+obstruction C75. A net exact logical observable remains physically extensive;
+its decomposition into bounded-arity gates does not make the observable a
+bounded-support Hamiltonian term. Since \eqref{eq:gaugefactor} is independent
+of the logical program and preserved by \eqref{eq:coherentmacro}, a static hard
+instance needs new source-sensitive constraints or readouts.
+
+\packet{stream_b/new_binding/gauge_syndrome_cubic_gate_proof_v1.md}
+\packet{packets/root/symmetric_gauge_dephasing_energy_proof_v1.md}
+\packet{stream_a/symmetric_gauge_dephasing_energy_review_v1.md}
+\packet{stream_b/new_binding/symmetric_gauge_sparse_syndrome_proof_v1.md}
+\packet{reviews/fresh/symmetric_sparse_syndrome_distinct_review_v1.md}
+\packet{packets/root/symmetric_gauge_coherent_compiler_proof_v1.md}
+\packet{reviews/fresh/symmetric_coherent_compiler_distinct_review_v1.md}

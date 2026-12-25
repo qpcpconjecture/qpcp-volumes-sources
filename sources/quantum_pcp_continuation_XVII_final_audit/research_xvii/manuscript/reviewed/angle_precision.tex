@@ -1,0 +1,134 @@
+% Credit: Agents operated from Codex.
+\section{Numerical precision for a target specified by principal angles}
+\label{xvii-root-angle-precision}
+
+The changed-encoding construction can reduce a pair of source
+projectors to a target pair once the relevant accepting-space
+overlap is known. Numerical sensitivity of that target and the
+complexity of finding the overlap are distinct questions.
+The following accounting addresses the first question. It does
+not supply an algorithm for obtaining the required spectral data.
+
+The following norm lemma is a statement about canonical qubit
+operators for arbitrary parameter lists.  When applying it to the
+exact source reduction, each modeled block must have both acceptance
+projectors nonzero.  Blocks with one or both acceptance spaces zero
+use the scalar constant labels of the extremal-overlap theorem and
+are handled separately before forming these parameter lists.  Merely
+setting $\gamma_j=0$ does not encode those branches.  Identifying the
+relevant branches is part of the source-reduction input contract.
+
+For each target block $j$, define the canonical qubit rejections
+\[
+ r_j^0=|1\rangle\langle1|,\qquad
+ r_j^1(\gamma_j)=I-|w_{\gamma_j}\rangle\langle w_{\gamma_j}|,\qquad
+ |w_\gamma\rangle=\gamma|0\rangle+\sqrt{1-\gamma^2}|1\rangle,
+ \quad 0\le\gamma\le1.
+\]
+Let
+\[
+ T_\gamma=\sum_\alpha w_\alpha
+   f_\alpha((r_j^{a_\alpha}(\gamma_j))_{j\in C_\alpha}),
+ \qquad w_\alpha\ge0,\quad\sum_\alpha w_\alpha=1,
+\]
+where each $f_\alpha$ is a Boolean predicate on disjoint block
+projectors and $a_\alpha\in\{0,1\}$.
+Set
+\[
+ L_j=\sum_{\alpha:\,a_\alpha=1,\ j\in C_\alpha}w_\alpha,
+ \qquad L_{\rm tot}=\sum_jL_j.
+\]
+Thus $L_{\rm tot}\le\sum_\alpha w_\alpha|C_\alpha|$.
+
+\begin{lemma}[Weight-sensitive angle error]
+For any two lists of overlaps $\gamma_j,\Gamma_j\in[0,1]$,
+\[
+ \|T_\gamma-T_\Gamma\|
+ \le \sum_jL_j d(\gamma_j,\Gamma_j),
+\]
+where
+\[
+ d(\gamma,\Gamma)=
+ \left|\gamma\sqrt{1-\Gamma^2}
+       -\Gamma\sqrt{1-\gamma^2}\right|
+ =\sin|\arccos\gamma-\arccos\Gamma|
+ \le\sqrt{2|\gamma-\Gamma|}.
+\]
+The bound does not require monotonicity of the Boolean predicates.
+\end{lemma}
+\begin{proof}
+The norm difference of two rank-one projectors on unit vectors
+is the sine of their angle, giving the stated exact expression.
+For $\eta=|\gamma-\Gamma|$, the two canonical vectors have
+squared distance
+\[
+ (\gamma-\Gamma)^2+
+ (\sqrt{1-\gamma^2}-\sqrt{1-\Gamma^2})^2
+ \le \eta^2+|\gamma^2-\Gamma^2|
+ \le 2\eta.
+\]
+Here $\gamma+\Gamma\le2-\eta$. Projector norm distance is
+at most the distance of these nonnegatively phased unit vectors.
+
+For one clause, hold every block but $j$ fixed. Its operator is
+\[
+ I_j\otimes f_\alpha(0,\cdot)+
+ r_j^{a_\alpha}\otimes
+       (f_\alpha(1,\cdot)-f_\alpha(0,\cdot)).
+\]
+The second factor has norm at most one, since the remaining
+projectors commute and its eigenvalues lie in $\{-1,0,1\}$.
+Changing the $j$th projector therefore changes that term by at
+most its projector norm distance. Telescope over changed blocks,
+then sum with the normalized weights. Family-zero terms are
+unchanged, which gives the weights $L_j$ above.
+\end{proof}
+
+In particular, if all overlap errors are at most $\eta$, the
+ground-energy error is at most $L_{\rm tot}\sqrt{2\eta}$.
+For $L_{\rm tot}>0$, additive energy error at most $\varepsilon$
+is ensured by
+\[
+ \eta\le\frac{\varepsilon^2}{2L_{\rm tot}^2}.
+\]
+When the exact target is known to preserve the source minimum,
+a promise with thresholds $a,b$ transfers to thresholds
+$a+\varepsilon,b-\varepsilon$. Taking
+$\varepsilon\le(b-a)/4$ retains at least half the original gap.
+The choice
+$\eta\le(b-a)^2/(32L_{\rm tot}^2)$ suffices.
+
+At $\gamma=1$, the canonical qubit pair has an unused state
+rejected by both families. Keeping that state instead of a
+one-dimensional joint-accepting target does not lower a
+monotone Hamiltonian's minimum: resetting it to the common
+accepting state decreases every such term. Thus the displayed
+canonical convention also covers that endpoint for the
+monotone energy comparison.
+
+An upper approximation $\Gamma_j\ge\gamma_j$ has a further
+one-sided interpretation whenever the extremal-angle channel
+hypotheses hold. The channel comparison still decreases energy,
+but an unrealized larger overlap can introduce an artificially
+low target energy. The norm bound above controls this loss only
+when the upper estimate is also close to the actual maximum.
+An arbitrary upper bound, such as replacing every overlap by
+one, has no useful soundness guarantee.
+
+For polynomially bounded clause arity and inverse-polynomial
+desired energy error, this accounting requires only polynomial
+bit precision in the overlap values. It does not make growing
+clause arity constant, and it does not imply that those values
+can be computed in polynomial time from succinct source
+projectors. Any exact or approximate reduction using them
+must justify that separate algorithmic step.
+
+\paragraph{Predeclared finite controls.}
+The analytic statements are frozen before testing. The planned
+controls compare the exact two-projector distance with its closed
+formula and bound, including endpoints and near-coincident
+overlaps. A separate small weighted many-block Hamiltonian with
+nonuniform weights and mixed monotone and nonmonotone predicates
+will test the weight-sensitive operator bound and ground-energy
+bound. These finite controls do not prove the general lemma or
+the complexity of obtaining spectral data.

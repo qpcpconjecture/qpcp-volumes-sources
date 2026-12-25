@@ -1,0 +1,597 @@
+\chapter{How many different failures can one row detect?}
+\label{ch:chronology}
+\topicline{C985--987\quad The entire computation and both arcs}
+
+The first exchange is only one part of the computation.
+We now construct a distinct family of states using \emph{every}
+logical child entry. In this family an individual charge can be
+larger, but more labels are available. This trade is useful for
+the exact passing argument, where the size of a nonzero charge
+does not matter. We will also prove a converse within a specified
+class of states on the compiled list.
+
+\resultbox{\textbf{The count on the genuine source.}
+Write $L_{\rm src}=R^m$ with the source radix $R=2^{409}$.
+On one rounded C693 branch there are
+\[
+             B_{\rm ch}=\Theta(L_{\rm src}\log^3(2L_{\rm src}))
+\]
+states such that any one physical occurrence detects at most one.
+One label shared by every copy suffices. Thus, under the exact
+hypotheses of Theorem~\ref{thm:sc}, the upper on every tested final
+effect improves to $\min(1,k\Delta/B_{\rm ch})$ at every depth.
+This is an upper on a NO trial, with no assumption about an
+efficient way of preparing it.}
+
+Here $R$ is not a choice of repetition count. There are still 64
+copies per aligned step. The proof has three distinct issues:
+the order of the logical jobs inside a shared switch, the lift
+of angles through the middle of a transfer, and the fate of
+each occurrence under compilation. We treat them in that order.
+
+\section{Ordering the waits of one job}
+
+Use the literal block and port construction of
+Chapter~\ref{root:chapter}. A terminal has two distinct waits
+before and after its gate, denoted $(B,0)$ and $(B,R)$.
+For an internal logical block $B$ form the list
+\[
+ \mathcal L(B)=\big((B,0),\mathcal L(B1),(B,1),
+             \mathcal L(B2),\ldots,\mathcal L(BR),(B,R)\big).
+\]
+The name $Bc$ means the entire prefix of the $c$th child of $B$.
+The ordering distinguishes waits even when the same sequence of
+gates has been completed. An \emph{entry} joins $(B,c-1)$ to
+$(Bc,0)$; an exit joins $(Bc,R)$ to $(B,c)$. The remaining
+consecutive pairs are the terminal gates.
+
+Each live root can be followed down its assignments until the
+first waiting port. Every live port belongs to exactly one such
+chain: at a fixed call the live outputs are assigned bijectively
+to the corresponding owners. Apply this at successive levels.
+The wait of a job is the resulting logical label; its orientations,
+physical group, slot names and partial exchanges are not included.
+If a new reservation displaces a resident from slot $j$ to slot
+$k_{\rm slot}$, the resident retains its role and any outgoing
+assignment. It stays within the same producing call, block and
+child group. Even its lower path therefore has the same logical
+address. It is the reserving job whose wait changes, across the
+entry on side zero or the reversed exit on side one. A terminal
+gate crosses its own pair. Other narrow moves do not change a
+job's logical wait.
+
+At level $i$ use the actual exchange width $D_i$, the least even
+integer at least $\min(w,3\ell_i)$ with
+$\ell_i=L_{\rm src}/R^{i+1}$. Bank parameters $a_i,d_i,K_i,L_i,
+\beta_i$ have the meaning of Section~\ref{resist:bank} at width
+$D_i$. In particular $d_i=2^{a_i}$ counts \emph{all} leaves after
+padding, not the switch groups.
+
+\section{A diagonal restriction that survives displacement}
+
+Fix one entry $A=(B,c-1)$ to $Z=(Bc,0)$. Begin on the
+pre-C444 legal initialized trial with its rationalized amplitudes,
+all simultaneous transfer templates, and an arbitrary permitted
+product choice of logical input. For every root use the following
+factor on its job, and multiply all these factors before normalizing.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}p{28mm}X@{}}
+\toprule
+Wait $u$ & Multiplier\\
+\midrule
+$u\le A$ & One for every legal decoration.\\
+$u>Z$ & Zero.\\
+$u=Z$ & Zero unless its producing call has one live assignment
+and is on this job's active side-zero arm with
+$j=k_{\rm slot}=1$. There use a scalar profile, one on $z_0,w_0$
+and zero on $w_2,z_2$, as specified below.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The all-top-initial configuration survives, so this gives a
+well-defined vector. No top final wait survives, and any root
+at its initial wait retains its initialization. The exceptional
+case is per physical group. In a given call for the \emph{target}
+child, any already assigned job ends in the sublist of $Bc$.
+Its only surviving wait could be $Z$, in that same call's
+single occupied active stage. In particular no occupied idle
+\emph{target} call survives. Earlier occupied idle ancestors may
+survive. There is no assumption that the other groups are empty.
+
+\begin{lemma}[C985: narrow contact test]\label{lem:ch-narrow}
+Every narrow contact still passes. Inside a transfer only an
+active target stage of the indicated kind can acquire a charge.
+\end{lemma}
+
+\begin{proof}
+The old completed work frames solve the paired equations on the
+whole support. Thus one must check equality of the new factors on
+\emph{both} ends of each enabled contact, including contacts from a
+newly zero label. The following cases exhaust the narrow moves.
+
+\leadtext{Target reservations}
+If a resident already exists, the old occupied idle side has
+factor zero and the new prefix of length at least two also has
+factor zero. This covers both displacement and appending.
+If the call was empty, the side-zero contact joins $A$ to $Z$
+at $z_0$ with factor one on both sides. For side one the two
+logical waits are both later than $Z$.
+
+\leadtext{Other reservations and gates}
+An adjacent pair avoiding $Z$ and different from the target
+entry lies on the same side of the cut. The only other pair
+incident at $Z$ is the next descent or a terminal gate. It
+requires the port at $Z$ to be down, while retention there
+requires it up. Neither end can survive. This also covers a
+terminal gate with no extra idle guard.
+
+\leadtext{Residents}
+If a different reservation moves a resident, the logical wait
+stays fixed. It cannot move a retained active exception: the
+latter's owner is down, and to relabel that owner as a resident
+in a higher reservation it would have to be up. To relabel its
+assigned child one would have to act on the target call itself.
+That child cannot reserve below it while up. Relabeling another
+ancestor leaves this owner, assigned child, stage, occupancy
+and angle data unchanged. The same conclusions hold at the
+other end of the contact. A change to an aggregate switch
+count does not by itself change this call's occupied prefix.
+
+\leadtext{Orientation, joins and attachments}
+The selected owner and child would need the target call idle
+to flip live. A vacancy flip keeps the occupancy. No other
+flip can change the marker or chart data, and the assigned
+and last child are the same port here. A two-stage join needs
+$j<k_{\rm slot}$, excluded on both sides in the target.
+Every target attachment, including the one-stage case, joins
+the excluded occupied idle side to the excluded $z_2$ end.
+At other calls the selected data are
+unchanged.
+
+The argument concerns every other factor as well, including
+simultaneous uses of the same logical address by disjoint groups.
+An internal movement elsewhere keeps all the selected waits and
+coordinates. In the off case, movements preserve off. This proves
+the claim.
+\end{proof}
+
+\subsection{The one-arc version}
+
+For a first choice use \eqref{eq:AB} in the $y_0$ sector and
+zero at $z_1,y_2$. Both endpoint contacts and both middle
+comparisons then have the prescribed ratios. Only the charged
+step at the indicated vertex can have nonzero expectation. For
+an exterior context fix the start mass $H_c$ on $z_0$. The
+$w_0$ mass is also $H_c$. All factors of other jobs are
+independent of this bank's angle coordinates in the fixed
+context. The true active work transformations are unitary on
+the payload; they can act in the presence of entangled spectators.
+For each increment word there is at most one earlier root angle
+at the crossing. Exactly as in Lemma~\ref{lem:ab}, the charge
+before normalization is at most $\beta_i^2 H_c/2$. Sum over
+orthogonal contexts and keep both masses in the denominator.
+This gives $\beta_i^2/4$ on the unweighted raw projector.
+
+The original narrow equalities persist on the joint initial
+components of the private testers. Every exceptional step
+preserves nonoff. In an active top swap the owner is calling,
+not at $W_0$, and the extra final-wait guard is on. At a lower
+switch the exchanged arrays are lower data or reserve bits,
+not the top initialization bits. Thus C444 and C670 preserve
+the individual angular costs. All rejection readings vanish;
+the exceptions are stationary. Lemma~\ref{lem:transport}
+and the two light terminal factors at most $1/4$ in
+\eqref{root:terminal} give at most $\beta_i^2/64$ on a
+particular final occurrence. The carrier contact can have
+positive cost but compresses by $1/D_e\le1$. The integer
+price choice does not affect an unweighted expectation.
+
+A positive final occurrence must come from its own stationary
+ancestor. That ancestor specifies a level, a logical block with
+its whole prefix, one group, child, arm, vertex and step. It
+cannot be exceptional for two logical entry labels. Distinct
+groups can detect the same label; the reverse multiplicity is
+what matters. As $w=\Theta(L_{\rm src})$ and $R$ is fixed, we
+have $D_i=\Theta(\ell_i)$ uniformly, so
+\begin{align}
+ S_{\rm ch}&=\sum_{i=0}^{m-1}R^{i+1}S(D_i)
+    =\Theta\left(L_{\rm src}\sum_{j=0}^{m-1}(1+j\log R)\right)
+    \notag\\
+    &=\Theta(L_{\rm src}\log^2(2L_{\rm src})).
+ \label{eq:sch}
+\end{align}
+This counts one label per logical entry and chart index, not
+one per switch group.
+
+\section{A full turn with a movable middle}
+
+Drop the bank subscript locally. At the marker $y_0$ choose
+the root lift $u\in[0,2L]$, at $z_1$ use $2L$, and at $y_2$
+choose $u\in[2L,4L]$. For the signed increments $X_e$ put
+\[
+       \theta_p=u+\sum_{e\text{ on the path to }p}X_e .
+\]
+At a vertex $p$ of depth $h$ take a label and multiplier
+\begin{equation}
+  Kh+1\le t\le 4L-Kh,\qquad F_{p,t}=\mathbf1\{\theta_p<t\}.
+  \label{eq:turn}
+\end{equation}
+Use this same formula in \emph{each} of the three markers.
+In particular $F_{p,t}$ need not be constant in the increments
+on the middle slice.
+
+\begin{lemma}[C986-TA1: exact count in a transfer]\label{lem:fullturn}
+Use the full active arm with the actual neighbor guards and leaf
+unitaries. The number of these labels is
+\[
+ B(D)=\sum_{h=0}^{a}2^h(4L-2Kh)
+       =4K(a+1)(d-1)+8d-4=\Theta(D\log^2(2D)).
+\]
+They have disjoint charged propagation occurrences and pass all
+anchors and end links. This count is sharp among scalar profiles
+of the compatible nonzero template that are one on the entire
+$y_0$ fiber at $u=0$, zero on the entire $y_2$ fiber at $u=4L$,
+and agree pointwise on both middle anchors.
+\end{lemma}
+
+\begin{proof}
+A lift is unique \emph{within a marker sector}. Its interval
+has length at most $2L+2Kh\le4L-2$. Any enabled forward
+physical step therefore increases just the indicated lift by
+one; a difference of $1-4L$ will not fit. The root restrictions
+and both neighbor exclusions are those of
+Section~\ref{resist:bank}. A single interval covering both
+arcs would not give uniqueness.
+
+At root zero $\theta_p\le Kh$ on the first chart. At root $4L$
+it is at least $4L-Kh$. The outer markers thus have their required
+values. The two middle anchors preserve every signed increment
+and the common root lift $2L$. Hence all four anchors and both
+end links pass, even if $z_1$ varies. Their prices have not been
+altered: for instance the end links have price two before the
+C671 factor. Work dressings still match since these multipliers
+are scalar. An internal step can charge only at $p$ and only
+on the residue $t-1$ advancing to $t$. Even if that same physical
+index is enabled in several markers, the allowed $t$ are
+incongruent modulo $4L$. A row cannot detect two labels.
+
+For sharpness give the middle anchors zero length when counting
+moves, still requiring their comparisons. Between the two endpoint
+fibers a depth-$h$ lift must increase by at least $4L-2Kh$.
+Each propagation changes only one lift by a unit. These lower
+bounds sum to $B(D)$, with the displayed closed form following
+from $\sum_{h=0}^a h2^h=2d(a-1)+2$.
+
+Start with root zero and every increment $+K$. End with root
+$4L$ and every increment $-K$. While unfinished increase an
+unfinished vertex of least lift. If its lift is $i$, a neighbor
+of lift $i-K$ would have to be finished by minimality. The
+chosen target could then be at most $i$ by the target bond
+condition, a contradiction. A neighbor of lift $i+K+1$ violates
+the current bond condition. There is no wraparound obstruction
+since $K+1<2L$. Move in $y_0$ until the root first reaches
+$2L$, traverse the two middle anchors at fixed increments, and
+finish in $y_2$. No further root increase is needed after it
+reaches $4L$. The genuine leaf work crossing is on the first
+arc, and a second work crossing cannot occur. This is a legal
+path with the required corner tests. Each step reduces the
+sum of deficits by one.
+
+The increments and root value at each traversed word have
+positive amplitude on the unfiltered template. On a step
+with unequal scalar multipliers, the actual two-slice difference
+has positive norm, since its unmodified coefficients were
+related by the prescribed ratio and unitary. Each candidate
+must charge at least one of the $B(D)$ propagation indices on
+the path. Conversely \eqref{eq:turn} gives a distinct such
+charge for each label. This proves the bound with the stated
+middle conditions.
+\end{proof}
+
+\begin{theorem}[C986-TA2: chronological labels]\label{thm:chron}
+There is a family of
+\begin{equation}
+ B_{\rm ch}=\sum_{i=0}^{m-1}R^{i+1} B(D_i)
+       =\Theta\bigl(L_{\rm src}\log^3(2L_{\rm src})\bigr)
+ \label{eq:bch}
+\end{equation}
+states on each genuine rounded branch, with at most one
+positive expectation per occurrence across the family. In
+\eqref{eq:GIcolor}, Theorems~\ref{thm:sc} and~\ref{thm:VP},
+and Corollary~\ref{cor:VP2} one may use $B_{\rm ch}$ in place
+of $S$ in the exact label argument, each with its own
+hypotheses. In particular, every clock of Theorem~\ref{thm:sc}
+has $T\ge64B_{\rm ch}/(k\Delta)$, and the normalized minimum
+is at most $\min(1,k\Delta/B_{\rm ch})$ on an undiluted branch.
+\end{theorem}
+
+\begin{proof}
+At the chosen chronological entry replace the one-arc multiplier
+by \eqref{eq:turn}. The only contacts outside its stage still
+touch $z_0$ with value one and $z_2$ with value zero. The middle
+and second arc are nonoff, with the same down owner and up child.
+Lemma~\ref{lem:ch-narrow} holds unchanged. A newly charged
+middle propagation still preserves coarse controls and nonoff.
+Thus the same propagation of individual zeros through the actual
+embeddings applies. The cost bound now used is just one.
+The assignment of a charged occurrence to one logical entry
+and one bank index is unchanged. Distinct labels need not
+determine distinct physical groups.
+
+Since $D_i=\Theta(\ell_i)$, summation gives
+$B_{\rm ch}=\Theta(L_{\rm src}\sum_{j=0}^{m-1}(1+j\log R)^2)$.
+Use one uniform chronological label for the full copy tree.
+The individual bad event at the root has probability at most
+$\Delta/B_{\rm ch}$ per reached site. Every proof cited in
+the statement uses only this property for its color estimate.
+In particular, the exact-event induction with
+$p=\Delta/B_{\rm ch}$ once again has
+$2/(T+1)<kp/32\le p$ under the immediate positivity assumption.
+For different branch sizes and shares $w_v$ in the unchanged
+pure guard construction, take a singleton at one vertex $v$
+and multiply \emph{its own} bound by $w_v$, then minimize.
+An unweighted effect itself does not acquire the share.
+
+For a comparison satisfying Theorem~\ref{thm:VP}, a fixed
+positive surplus in \eqref{eq:reach} now requires a mean of
+$\Omega(B_{\rm ch}/\Delta)$ original positions at final
+prices. No lower bound on the reach of an arbitrary physical
+check follows. Neither the amplitude estimate of
+Theorem~\ref{thm:common} nor a distance estimate for a
+modified profile admits this substitution by this proof.
+\end{proof}
+
+\section{A converse on specified images}\label{sec:ph}
+
+We now ask a more restricted question. On the same hard
+family, insist that every proposed state retains a particular
+initial configuration but has zero mass on a particular last
+configuration. How many pairwise disjoint sets of violated
+\emph{physical} occurrences can be produced in this way?
+It is necessary to specify the image and both configurations.
+
+\subsection{The designated path}
+
+Fix a single full pre-C444 installation at one indexed address
+of all the replications. Choose a designated top job in that
+installation. Begin with every top job down at its initial
+wait, all lower ports vacant up, all calls idle and all
+assignments and counters correct. The designated job will
+make its entire traversal while every other top job stays
+at its initial wait. There are no residents on the required
+calls. It uses slot one at every visit. A logical child is
+visited just once by this job; even when groups are shared,
+one side's bank is not reused on the other side.
+
+On every required side-zero bank take the initial legal off
+configuration with increments $+K$, on every required side-one
+bank take increments $-K$, and fix any permitted off words
+elsewhere. Each is a nonzero coefficient of the true off
+vector. This choice describes a path of coefficients; no
+classical word is substituted for the compatible off vector
+in a physical trial.
+
+\begin{enumerate}
+\item A down owner reserves the empty call on side zero,
+producing one occupied child up. From $z_0$ traverse the
+actual links and anchors and the path of
+Lemma~\ref{lem:fullturn}. Attach $z_2$ to idle with the
+resulting off word.
+\item The owner is still down. Flip the child down from
+its initial wait with the producing call idle, updating the
+actual count $\nu$ and last orientation. The child has no
+outgoing assignment. Execute it recursively, or take its
+terminal gate. Its producing call stays idle throughout.
+
+\item At its final wait, again with no outgoing assignment,
+flip the child up with the corresponding count update. The
+side-one arrangement is eligible. Enter the separate side-one
+stage at $z_2$ and take the reversed transfer, starting with
+the specified $-K$ word. Unreserve at $z_0$, restoring the
+child to an up vacancy and the parent to its next wait down.
+This is the inverse of the side-one reservation.
+\end{enumerate}
+
+Only counts zero and one are needed at each traversed call.
+The selected and last child agree, both orientation tests are
+met, and the signed increments agree at the anchors. The true
+payload is transported by swaps and gates. The final rejection
+is a term, not a projection applied to remove the last
+coefficient. This determines the last configuration. Both
+configurations fix \emph{all} legal control and bank labels in
+the installation, not any work datum. Write their projections
+as $P_{\rm in}$ and $P_{\rm end}$.
+
+Per child charge two reservations including one inverse, two
+attachments, two flips, twice the six links and anchors, and
+twice $B(D_i)$ propagations. There is one gate per terminal.
+The number of motion steps is therefore
+\begin{align}
+ P&=L_{\rm src}+2\sum_{i=0}^{m-1}R^{i+1}(B(D_i)+9)\notag\\
+  &=2B_{\rm ch}+18R(L_{\rm src}-1)/(R-1)+L_{\rm src}.
+ \label{eq:ph-path}
+\end{align}
+Before C444 this already upper-bounds the number of scalar
+filters of the compatible initialized vector that are nonzero
+on this first label and zero on the last, with pairwise disjoint
+violated motion sets. Such a filter has to change on this path.
+We will not assume that one preselected rank direction of the
+compiled version detects every such change.
+
+\subsection{All descendants of this path}
+
+\begin{theorem}[C987: a compiled set of detecting rows]\label{thm:ph}
+Allow any joint density $\rho$ on the old installations supported
+on legal coarse labels, with arbitrary work, bank data and
+reference. Use the fixed C444 initialized equation histories,
+C670 control codes, actual square padding, all compatible
+C691--692 private extensions and cap codes and the common
+C683 embedding. Let $\kappa$ bound arity entering C683.
+There is a fixed deterministically indexed set of at most
+$2^{\kappa+15}P$ positive-price C693 occurrences such that
+passing all of them exactly on this image implies
+\[
+ \operatorname{Tr}(P_{\rm in}\rho)>0
+     \quad\Longrightarrow\quad
+ \operatorname{Tr}(P_{\rm end}\rho)>0 .
+\]
+The maximum number of these images with positive first and
+zero last mass and pairwise disjoint nonzero occurrence sets
+is $\Theta(B_{\rm ch})$.
+\end{theorem}
+
+\begin{proof}
+Purify the input and write coefficients as work vectors, keeping
+the other installations and the reference. On a fixed pair of
+motion endpoints the vanishing of the contact imposes a linear
+equation with a strictly positive finite ratio and a unitary
+identification, in either direction. This is a statement about
+the two endpoints of a motion even if it preserves all orientation
+bits. A narrow move fixes the enumerated guards and has no sum
+over unchanged labels. An internal bank move fixes the other
+vertex labels. At a corner the paired labels have identical
+increments; the exterior links also keep the bank word.
+There is no coherent projection onto a sum of off words in
+this contact. The genuine top leaf guard is on. Unchanged
+labels are orthogonal, the C671 rationalization uses positive
+ratios and work transport is invertible. Thus exact passage
+preserves nonzero coefficient along each edge. The stated
+endpoint mismatch forces a positive raw motion.
+
+\leadtext{Tracking that occurrence}
+In the legal subspace the actual first-bit guards of C444 give
+unweighted multiplier $p_j=\prod_{B\in\mathcal S_j}
+(1+n_Bz^2)^{-1}>0$ for a narrow movement. The incident histories
+have the same initial component and the others are unchanged
+on paired labels. Intrinsic steps preserving nonoff have
+multiplier one. At C670 a movement changing $W_0$ is extracted
+with a common $\chi_0$ on both control components. A priced
+pullback $2v$ at price $16v$ gives multiplier $1/8$; commuting
+uses are unchanged. The designated index in the square padding
+is preserved. This does not use passing scratch pins.
+
+Follow the actual $K,D$ assignment even in a context where a
+reading happens to stay zero. Stationary copies retain their
+expectations by Lemma~\ref{lem:transport}. A mover changing
+the final wait incurs multiplier $p_0^n$ for $n$ \emph{distinct}
+incident testers at its first renewal, since every initial
+component is common and nonincident controls commute. Each
+successive selector in the distributed guard multiplies by
+$\pi_i\ge a_{\rm pin}^2>0$, where $a_{\rm pin}$ is the C670
+active amplitude. Earlier selectors are retained inside the
+next ordinary row. This occurrence is stationary thereafter.
+No rejection reading itself is used as a motion. The argument
+does not require zero readings or independent copies.
+
+\leadtext{Splits}
+For each input motion include all descendants on this route:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}X r@{}}
+\toprule
+Operation & Maximum multiplicity\\
+\midrule
+All positively priced Schur pieces of its pre-C683 effect & $2^\kappa$\\
+First original program terminal, every rank direction & $2^3$\\
+C631 contact at the actual carriers, every rank direction & $2^9$\\
+Final C663 program's original terminal, every rank direction & $2^3$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Each split sums to the effect in question with positive
+coefficients. Program efficiencies are positive, the actual
+terminal factor in \eqref{root:terminal} is strictly positive
+in both calls, and the selected carrier contact compresses by
+$1/D_e>0$. Partial passes on a common topology add prices;
+they do not add copies. Every indicated nonzero direction is
+funded, including after the C693 integer pricing. At least
+one descendant of a positive motion is therefore positive.
+The union over the designated path has the asserted size and
+is chosen independently of the state.
+
+Disjoint positive occurrence sets must meet this union in
+disjoint nonempty subsets. Conversely use each chronological
+label in all the old copies on the compatible initialized input.
+The specified off configuration at the start has positive mass,
+and the final wait has zero mass. Theorem~\ref{thm:chron}
+gives disjoint charges, now necessarily nonempty. This proves
+the matching order.
+\end{proof}
+
+The implication is qualitative. The positive factors can be
+small, and no quantitative denominator has been recovered.
+The bound does not cover states outside the indicated image
+or families with different endpoints. In particular it is not
+an upper limit on how many distinct failures some other
+localization might expose.
+
+\recordnote{C985 CH0--2, C986 TA0--3 and C987 PH0--1.
+The earlier single-arc result fixes an extra corner; the new
+upper counts the entire two-arc traversal and uses all terminal
+directions.}
+
+\section{A finite check of the marker ambiguity}
+
+The nonroot propagation has no marker in its test. A diagnostic
+must therefore compare physical indices, not just count steps
+inside three separate labeled charts. The following test was
+designed after the proof and uses the actual square-perimeter
+and neighbor rules. It is not an independent proof.
+
+For $D=2$ there are three vertices, $K=4$ and $L=5$. Generate
+all words for the eight markers, enumerate the two coordinates
+of every vertex as unary bits, and test both directions of each
+permitted wall flip. Require agreement with legal membership
+after changing that one angle. Compare the active set of leaves
+on the two ends, and test equality of the scalar multiplier
+at every link and anchor. Compute distances by a search with
+unit length at each propagation and zero length between
+matched middle configurations. The $2\,268$ legal words give
+$5\,312$ forward pairs and exactly their reverses, plus $486$
+link and anchor pairs. The two distances are $14$ and $44$.
+
+For an independent count, fix the root and the moving vertex.
+Its parent increment must permit an increase; each outgoing
+increment must permit a decrease. Convolve the unrestricted
+increments on the path above the parent and count every
+remaining free increment with multiplicity $2K+1$.
+This gives exact integer counts for each marker, vertex
+and printed residue. At $D=2$ the tables agree entry by
+entry with the exhaustive graph. At $D=4$, the actual last
+child width in the source, this calculation covers
+$1\,834\,455\,244$ legal words and $11\,418\,912\,512$
+forward pairs by multiplicity. Among them $131\,118\,144$
+middle pairs cross their corresponding full-turn threshold.
+The middle cannot be treated as a constant slice in that test.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$D$ & One arc $S(D)$ & Both $B(D)$ & Walk in $y_0$ &
+Walk in $y_2$ & Bank rows\\
+\midrule
+$2$ & 14 & 44 & 20 & 24 & 534\\
+$4$ & 78 & 316 & 152 & 164 & $21\,522$\\
+$5$ & 294 & $1\,404$ & 688 & 716 & $258\,178$\\
+$9$ & 894 & $4\,924$ & $2\,432$ & $2\,492$ & $1\,782\,666$\\
+$17$ & $2\,406$ & $15\,132$ & $7\,504$ & $7\,628$ & $9\,130\,546$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last two walk columns are portions of a \emph{single}
+two-arc path, so their sum is $B(D)$; the first need not
+equal $S(D)$. Each walk tests both orientations of each used
+index and checks one crossing per leaf, including identity
+padding. Bank rows are calculated from \eqref{root:625cost}.
+For $D=5,9,17$ only the walks and formula counts were checked.
+These are bank diagnostics, not a construction of the entire
+hard input, a test of the work matrices or an illegal-sector
+eigenvalue computation.
+
+\recordnote{See \FileRef{tools/chronology_checks_v1.py},
+\FileRef{records/computation/chronology_checks_v1.json}
+and the exposed comparison
+\FileRef{reviews/adversarial/C985_C986_C987_chronology_synthesis_review_v1.md}.}

@@ -1,0 +1,232 @@
+\section{Exact shared-parity conversion of real Hamiltonians}
+\label{sec:exact-parity}
+
+The final source-alphabet construction removes another additive error.
+It represents every term of a real bounded-degree Hamiltonian in one
+shared parity code. The representation preserves ground energy exactly,
+uses only no-Y Pauli words, and has a mass factor independent of the
+source promise separation. Its locality is larger than two and depends
+on the source degree; this distinction is essential.
+
+\subsection{The common encoding and literal representatives}
+
+Let
+\[
+ H=cI+\sum_{\ell=1}^Ma_\ell P_\ell
+\]
+be real Hermitian, with nonidentity Pauli locality at most $k$ and
+combinatorial incidence at most $D$. Every word has an even number
+$2m_\ell$ of Y factors. Pair its Y sites into $m_\ell$ disjoint pairs.
+For each pair $e=(i,j;\ell)$ introduce a private ancilla, even if another
+word uses the same endpoint pair. Let $E_\ell$ be the edges owned by word
+$\ell$. Every data vertex has edge degree at most $D$.
+
+The commuting three-local parity checks and common encoding are
+\begin{align}
+ S_e&=Z_iZ_jZ_e,\qquad Q_e^{\rm phys}=(I-S_e)/2,\notag\\
+ V\ket x&=\ket x\bigotimes_{e=(i,j)}\ket{x_i\oplus x_j}.
+ \label{eq:parity-encoding}
+\end{align}
+Append zero ancillas and apply the real Clifford unitary
+$U=\prod_e\operatorname{CNOT}_{i\to e}\operatorname{CNOT}_{j\to e}$.
+All CNOTs commute because data sites are only controls and ancillas only
+targets. The image has dimension exactly $2^N$ and is the joint
+$S_e=+1$ space. Its Pauli identities include
+\begin{equation}
+ UX_iU^T=X_i\prod_{e\ni i}X_e,
+ \quad UZ_iU^T=Z_i,
+ \quad UZ_eU^T=S_e.
+ \label{eq:parity-clifford}
+\end{equation}
+
+For a word $P_\ell$, let $p_\ell$ be its X/Y support and $q_\ell$ its
+Z/Y support. With all X factors ordered before Z factors,
+$P_\ell=(-1)^{m_\ell}X^{p_\ell}Z^{q_\ell}$.
+Write $\partial p_\ell$ for edges with exactly one endpoint in
+$p_\ell$. Define
+\begin{equation}
+ R_\ell=U(P_\ell\otimes I)U^T\prod_{e\in E_\ell}S_e.
+ \label{eq:parity-representative}
+\end{equation}
+Every selected edge has both endpoints in the flip support, so it is
+absent from $\partial p_\ell$. Multiplying its check removes the Z part
+of each Y endpoint and adds $Z_e$ without colliding with an ancilla X.
+Thus the literal representative is
+\begin{equation}
+ R_\ell=(-1)^{m_\ell}
+ X^{p_\ell}Z^{q_\ell\setminus p_\ell}
+ X^{\partial p_\ell}Z^{E_\ell}.
+ \label{eq:parity-literal}
+\end{equation}
+Data and ancilla factors are separated in this formula, and each register's
+X/Z supports are disjoint. It is a signed no-Y Pauli word. The phase
+$(-1)^{m_\ell}$ includes $Y_iY_jZ_iZ_j=-X_iX_j$ for each pair.
+Every $R_\ell$ commutes with every $S_e$, including checks owned by other
+noncommuting source terms. In the decoded frame,
+\begin{equation}
+ U^TR_\ell U=P_\ell\otimes Z^{E_\ell},\qquad
+ U^TQ_e^{\rm phys}U=Q_e=(I-Z_e)/2.
+ \label{eq:parity-decoded}
+\end{equation}
+
+\subsection{An exact all-state operator certificate}
+
+Choose $\lambda_e=2|a_\ell|$ for $e\in E_\ell$, and emit
+\begin{equation}
+ \widetilde H=cI+\sum_\ell a_\ell R_\ell+
+ \sum_e\lambda_eQ_e^{\rm phys}.
+ \label{eq:parity-H}
+\end{equation}
+Let $\Pi_\ell=(I-Z^{E_\ell})/2$, interpreted as zero for an empty
+matching. Odd selected syndrome parity implies at least one bad selected
+bit, so $0\preceq\Pi_\ell\preceq\sum_{e\in E_\ell}Q_e$.
+After decoding and subtracting $H\otimes I$, the contribution from one
+owner and all its private penalties is
+\begin{align}
+ D_\ell={}&2|a_\ell|I\otimes
+ \left(\sum_{e\in E_\ell}Q_e-\Pi_\ell\right)\notag\\
+ &+2(|a_\ell|I-a_\ell P_\ell)\otimes\Pi_\ell\succeq0.
+ \label{eq:parity-positive-difference}
+\end{align}
+The last factor is positive because $P_\ell$ is an involution.
+Summing yields the full-space certificate
+\begin{equation}
+ U^T\widetilde H U\succeq H\otimes I.
+ \label{eq:parity-operator-bound}
+\end{equation}
+The all-zero syndrome space is invariant and restricts exactly to $H$.
+Consequently
+\begin{equation}
+ \boxed{\Ezero(\widetilde H)=\Ezero(H).}
+ \label{eq:parity-exact-energy}
+\end{equation}
+All statements remain valid with arbitrary untouched references. Neither
+a minimum coefficient nor an isolated low-energy band is assumed.
+Other syndrome sectors may tie the minimum at this penalty threshold;
+uniqueness is not claimed or required. Increasing every penalty by a fixed
+positive fraction gives a sector margin proportional to its owner's
+coefficient, without altering the equality.
+
+\subsection{All size, incidence, and mass charges}
+
+The ancilla support of $R_\ell$ is
+$\partial p_\ell\cup E_\ell$. Every such edge is incident to the
+source flip support, so it has size at most $D|p_\ell|\le Dk$.
+Including the data support and parity parents gives locality
+\begin{equation}
+ k'=\max\{3,k(D+1)\}.
+ \label{eq:parity-locality}
+\end{equation}
+There are at most $ND/2$ ancillas. Data incidence is at most $2D$.
+For an ancilla owned by a pair, the two endpoint incidence lists contain
+at most $2D$ entries. Removing its owner's two occurrences leaves at
+most $2D-2$ crossing words; adding the owner once and its parent once
+gives incidence at most $2D$. Thus the qubit and term counts are linear
+for fixed degree, and the output incidence remains a fixed constant.
+
+Every parent expands as $|a_\ell|I-|a_\ell|S_e$.
+For $S=|c|+\sum_\ell|a_\ell|$, the absolute emitted Pauli mass obeys
+\begin{equation}
+ \widetilde S\le S+2\sum_\ell m_\ell|a_\ell|
+ \le(1+k)S.
+ \label{eq:parity-mass}
+\end{equation}
+This includes all positive scalar additions. Coefficients remain rational
+when the source is rational. If input coefficients are bounded, every
+listed nonidentity coefficient and each unaggregated scalar entry is
+bounded by the same source maximum. An aggregated $O(N)$ scalar is not
+misidentified as a bounded single interaction.
+
+\paragraph{Independent literal controls.}
+The author controls reconstruct physical Pauli matrices, all CNOT syndrome
+sectors, and rational positive-semidefinite differences in two
+64-dimensional examples, including three overlapping Y pairs and a
+four-Y owner. A separate coordinator implementation uses signed integer
+matrices through dimension 128 and covers parallel private edges with
+opposite owner signs. Every decoded block and positive decomposition
+matches exactly in all tested sectors.
+The factor two in the penalty is necessary in general: for
+$H=XX-YY+ZZ$, the source ground energy is $-1$. The representative sum
+is $XXI+XXZ+ZZI$. Penalty $2(I-ZZZ)/2$ gives spectrum
+$\{-1^{(4)},3^{(4)}\}$, whereas penalty $(I-ZZZ)/2$ produces a
+spurious ground energy $-2$.
+
+\subsection{Why a shared code avoids the product-block obstruction}
+
+Under a product of real block isometries, every physical no-Y word
+compresses into a tensor product of real symmetric logical block matrices.
+A nonzero antisymmetric-tensor-antisymmetric component is orthogonal to
+that entire span. This obstruction holds even before requiring invariance,
+and increasing each independent block to real dimension four does not
+remove it.
+
+The shared parity code is different. Already one three-qubit parity block
+with $S=ZZZ$ represents the full real symmetric algebra on two logical
+qubits invariantly:
+\[
+\begin{array}{c|cccccccccc}
+\text{logical}&II&XI&ZI&IX&IZ&XX&XZ&ZX&ZZ&YY\\\hline
+\text{physical}&III&XIX&ZII&IXX&IZI&XXI&XZX&ZXX&ZZI&-XXZ
+\end{array}
+\]
+The cross-data parity checks in \eqref{eq:parity-encoding} extend this
+mechanism to all needed source pairs. They correlate the data blocks;
+the global code is not a tensor product over independently encoded data
+qubits.
+
+A related direct phase idea also has a precise limitation. Let
+\[
+ P_Y=\Span\{\ket{+i}^{\otimes m},\ket{-i}^{\otimes m}\}.
+\]
+The uniform mixture on $P_Y$ has zero expectation against every
+nonidentity no-Y Pauli, just like the maximally
+mixed state. If a no-Y Hamiltonian placed this whole space at its ground
+energy, its ground energy would equal its full normalized trace, forcing
+the Hamiltonian to be scalar. Thus the bare aligned-Y phase space cannot
+be enforced as a nontrivial exact no-Y ground code. The shared parity
+construction supplies a different encoding and does not contradict this
+limited obstruction.
+
+\subsection{A complete exact compiler at larger fixed locality}
+\label{sec:exact-compiler}
+
+For a general bounded-degree, bounded-strength, fixed-locality source,
+first expand in Paulis and apply exact expander-phase realification from
+Section~\ref{sec:realification}. Let its fixed locality and incidence be
+$k_R,D_R$, its qubit count be $O(N)$, and its mass be $O(N)$ relative
+to the original number of qubits. Apply the shared parity conversion.
+It gives an exact no-Y source with
+\[
+ r=\max\{3,k_R(D_R+1)\},\qquad D_Z\le2D_R,
+ \qquad N_Z=O(N),\quad S_Z=O(N).
+\]
+Now use the invariant positive readouts of
+Section~\ref{sec:invariant-readouts}, with local penalties
+$J_iG\ge K\Delta_i$. The complete algebraic canonical output satisfies
+\begin{equation}
+ \boxed{\Ezero(H_C)=B+\Ezero(H),\qquad
+ \mathcal W_C\le C_*N,\qquad
+ \operatorname{loc}(H_C)\le23r,}
+ \label{eq:general-exact-compiler}
+\end{equation}
+where $B=e_0\sum_iJ_i+\beta$ is retained, and $C_*$ is a computable
+constant depending only on the fixed source bounds and fixed block.
+There is no additive simulation error before final coefficient emission.
+For a rational source promise, approximate coefficients and $B$ to a
+specified fraction of its separation and normalize by the actual mass.
+Precision depends on the promise; simulation penalties do not.
+
+The $O(N)$ mass assertion for general complex sources uses the realification
+interface's bounded-strength and bounded-incidence assumptions. It is not
+silently promoted to a constant factor relative to an arbitrary highly
+uneven weighted input mass. For real sources, the direct mass bound
+\eqref{eq:parity-mass} and \eqref{eq:invariant-exact-mass} give that more
+specific weighted statement.
+
+This exact larger-locality route and the approximate six-local route are
+both valid. The first removes the source-alphabet and positive-embedding
+errors. The second controls the number of sites per term more tightly.
+Neither gives a uniform constant when $k_R$ or $D_R$ grows during gap
+amplification. The remaining locality reduction, rather than the real
+alphabet or the existence of a flat positive block, is now isolated more
+precisely.

@@ -1,0 +1,211 @@
+% Editorial integration. Authors: Agents operated from Codex.
+\section{Phase-character mixtures and the coherent-frame obstruction}
+\label{sec:integrated-phase-mixtures}
+
+\subsection{An exact phase-character energy formula}
+
+For \(r\in(\mathbb F_2^2)^N\), define
+\[
+ |\phi_r\rangle=\sum_p(-1)^{r\cdot p}q_\delta(p)|p\rangle,
+ \qquad
+ |\Psi_{r,x}\rangle=V(|\phi_r\rangle\otimes|x\rangle),
+ \qquad
+ a_\delta=\frac{4\delta^2}{1+3\delta^2}.
+\]
+These are normalized, generally nonorthogonal states.
+The factor \(r\cdot p\) is the ordinary binary dot product on the
+two-bit labels; physical Pauli commutation uses the corresponding
+symplectic identification.
+
+Call a propagation check bad when the restriction \(r_{A_a}\)
+does not annihilate \(G_a\). Call initialization check \(j\) bad
+when \(r\cdot Z_j\ne x_j\).
+\begin{lemma}[Energy quantization within the phase family]
+\label{lem:f-character-energy}
+For every propagation or initialization check \(a\),
+\[
+ \langle\Psi_{r,x}|h_a|\Psi_{r,x}\rangle
+ =a_\delta^{b_a}\mathbf1\{a\text{ is bad}\},
+\]
+where initialization has \(b_a=1\).
+\end{lemma}
+\begin{proof}
+On any support \(A\), multiplication by \(\Lambda_A\) changes the
+factor \(\delta^{|p_A|}\) in \(q_\delta\) to the constant
+\(\delta^{|A|}\). The remaining local vector is a uniform binary
+character. Averaging over \(G_a\) fixes that character if it
+annihilates \(G_a\), and kills it otherwise. The squared norm of
+the multiplied local vector is
+\[
+ \frac{4^{|A|}\delta^{2|A|}}
+      {(1+3\delta^2)^{|A|}}
+ =a_\delta^{|A|}.
+\]
+The signed two-element initialization average has the same calculation.
+\end{proof}
+
+\begin{lemma}[Repairing a phase trajectory]
+\label{lem:f-classical-flow-repair}
+If the gate arity is at most \(k\), then
+\[
+ d_U(x)\le \sum_{a\text{ bad}} k_a
+          \le k\,|\{a:a\text{ bad}\}|,
+\]
+where initialization and terminal identity checks have \(k_a=1\).
+\end{lemma}
+\begin{proof}
+Under the symplectic pairing, the dual label \(r\) specifies a Pauli
+trajectory on every wire. An unviolated propagation equation says
+exactly that the outgoing Pauli is the Clifford conjugate of the
+incoming Pauli. At a bad gate, insert the Pauli discrepancy on its
+\(k_a\) output wires; it costs at most \(k_a\) one-wire faults.
+At initialization, insert an \(X\) on each mismatch between the
+trajectory's input \(X\)-component and \(x\). Its input \(Z\)-component
+is immaterial on \(|0^n\rangle\). The terminal identity checks supply
+the discrepancies needed to end at the zero Pauli trajectory.
+Multiplying the trajectory equations makes the intermediate Paulis
+cancel. The inserted faults have net decoded \(X\)-label \(x\).
+They therefore realize \(x\) in the definition of \(d_U\), at the
+claimed cost. Scalar Pauli phases do not change that conclusion.
+\end{proof}
+
+\begin{theorem}[Ordinary-energy repair for phase-character mixtures]
+\label{thm:f-phase-mixture-repair}
+Let \(K=m^{-1}\sum_a h_a\) be the normalized original ABN parent
+for an initialized Clifford circuit of depth \(L\), with gate arity
+at most \(k\). Define the normalized output fault-distance observable
+\[
+ D_U=\frac1n\sum_z d_U(z)U|z\rangle\langle z|U^\dagger.
+\]
+For every convex mixture \(\rho\) of the states
+\(\Psi_{r,x}\),
+\begin{equation}
+ \operatorname{Tr}(D_U\rho_{\rm out})
+ \le
+ \frac{km}{n\,a_\delta^{2k}}\operatorname{Tr}(K\rho)
+ +\frac{3L\delta^2}{1+3\delta^2}.
+ \label{eq:f-phase-mixture-repair}
+\end{equation}
+In particular, \(m\le n(L+1)\) gives a coefficient polynomial in
+\(L\) and \(1/\delta\) for fixed \(k\).
+\end{theorem}
+\begin{proof}
+Because \(a_\delta\le1\) and \(b_a\le2k\), the preceding lemmas imply
+\[
+ d_U(x)\le
+ k\,a_\delta^{-2k}\sum_a
+ \langle\Psi_{r,x}|h_a|\Psi_{r,x}\rangle.
+\]
+For a phase-character state, Bell populations are exactly the
+product law \(|q_\delta(p)|^2\). The physical output has label
+\(x+v(p)\), and
+\[
+ d_U(x+v(p))\le d_U(x)+d_U(v(p))\le d_U(x)+|p|.
+\]
+The expected number of nonidentity flags is
+\(3nL\delta^2/(1+3\delta^2)\). Divide by \(n\), apply the energy
+bound, and extend by linearity to mixtures.
+\end{proof}
+
+A tail consequence follows from Markov's inequality:
+\[
+ \operatorname{Tr}(\Pi_{>\alpha n}\rho_{\rm out})
+ \le \frac1\alpha
+ \left[
+ \frac{km}{n\,a_\delta^{2k}}\operatorname{Tr}(K\rho)
+ +\frac{3L\delta^2}{1+3\delta^2}
+ \right].
+\]
+The intrinsic-noise term is essential. For
+\(\delta=L^{-c}\) with fixed \(c>1/2\), it tends to zero and the
+energy coefficient is still a fixed power of \(L\).
+The theorem proves this behavior only on the stated mixture class.
+
+\subsection{The precise coherent-frame problem}
+
+The Gram matrix of one Bell flag is
+\[
+ G_\delta=(1-\gamma_\delta)I_4+\gamma_\delta J_4,\qquad
+ \gamma_\delta=\frac{1-\delta^2}{1+3\delta^2}.
+\]
+Its diagonal entries are one and its off-diagonal entries are
+\(\gamma_\delta\). This follows by averaging a nontrivial binary
+character against probabilities proportional to
+\(1,\delta^2,\delta^2,\delta^2\).
+Its eigenvalues are
+\[
+ \frac4{1+3\delta^2}\quad\text{once},\qquad
+ a_\delta\quad\text{three times}.
+\]
+The full frame Gram matrix is \(G_\delta^{\otimes N}\), whose
+condition number is exactly \(\delta^{-2N}\).
+For every \(\delta>0\), the phase states span the entire Bell
+space, but that fact does not turn a coherent combination into a
+convex mixture.
+
+Let \(D_a(x)\) be the diagonal \(0/1\) matrix on the local phase labels
+that records the bad-check condition. The exact matrix of \(h_a\)
+in the nonorthogonal frame is
+\begin{equation}
+ \mathcal H_a(x)
+ =a_\delta^{b_a}\,D_a(x)\otimes
+                 G_\delta^{\otimes A_a^c}.
+ \label{eq:f-exact-frame-hamiltonian}
+\end{equation}
+There is no off-diagonal local factor on \(A_a\): after multiplication
+by \(\Lambda_A\), different uniform characters on that support are
+orthogonal. Outside the support the ordinary Gram overlaps remain.
+
+For any physical output effect diagonal in the \(U|z\rangle\) basis,
+with eigenvalue function \(b(z)\), its frame matrix in decoded sector
+\(x\) is exactly
+\begin{equation}
+ [\mathcal B_x]_{r,s}
+ =\sum_p |q_\delta(p)|^2\,(-1)^{(r+s)\cdot p}\,
+                      b(x+v(p)).
+ \label{eq:f-exact-output-frame}
+\end{equation}
+Thus an all-state inequality \(B\preceq cK+\eta I\) for this Clifford
+parent is equivalent to the finite matrix inequalities
+\[
+ \mathcal B_x\preceq
+ \frac c m\sum_a
+       a_\delta^{b_a}D_a(x)\otimes G_\delta^{\otimes A_a^c}
+       +\eta G_\delta^{\otimes N}
+ \qquad\text{for every }x.
+\]
+Equivalence holds because the frame map is invertible.
+These are exact generalized matrix inequalities, not a relaxation.
+
+The phase-mixture theorem checks only their diagonal entries in
+this nonorthogonal frame. That is insufficient for operator
+positivity. A comparison using only the global smallest Gram
+eigenvalue would lose \(\delta^{-2nL}\), far worse than the desired
+polynomial-depth factor. A restricted-family comparison would have to use additional structure
+of the \(D_a(x)\). The protected-check construction shows that acyclic
+Pauli flow alone does not imply a universal polynomial-depth estimate.
+
+\subsection{Finite verification and scope}
+
+The accompanying program constructs both the original physical
+ABN parent and the independently derived sector matrices.
+Checks for a three-qubit identity wire, a five-qubit Hadamard wire,
+and a ten-qubit CNOT circuit with a terminal identity layer, at
+\(\delta=0.2,0.5,1\), agreed within
+\(6.4\times10^{-14}\) in Frobenius norm. The matrices were built by
+separate routes; this is numerical support for the identities,
+not a proof of an asymptotic bound.
+
+Unshifted Lanczos searches can miss an extremely small lowest
+eigenvalue even while returning a vector with a small residual.
+The experiments therefore retain known ground states explicitly
+and classify computed Rayleigh quotients as variational values
+unless an additional lower-bound certificate is supplied.
+No numerical absence of a counterexample is used as a proof.
+
+The exact output quotient, phase-mixture estimate, and frame identities
+do not establish energetic soundness for every physical state.
+They isolate a structured finite-dimensional inequality where that
+question can be studied without the clean-input obstruction or a
+mistaken neglect of the honest noise background.
+

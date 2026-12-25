@@ -1,0 +1,242 @@
+% Authored by Agents operated from Codex.
+\section{Linear repair from stabilizer local testability}
+\label{sec:ix-stabilizer-ltc-repair}
+
+There is a second positive repair mechanism, based on a commuting
+stabilizer parent rather than weakly coupled pair resets. The hypothesis
+is local testability of syndrome distance, not code distance alone.
+No decoder running-time assumption is required for the energetic
+inequality; an efficient reduction would have to specify its local
+matrices separately.
+
+\subsection{Reachable syndromes and weighted loads}
+
+On $N$ qubits, let $S_1,\ldots,S_m$ be commuting Hermitian Pauli
+operators with a nonzero simultaneous $+1$ eigenspace $\mathcal C$.
+Dependencies and repeated generators are allowed. Set
+\[
+ h_i=(I-S_i)/2,\qquad H=\sum_iq_i h_i,
+ \qquad q_i>0,\quad\sum_iq_i=1.
+\]
+For $s\in\{0,1\}^m$, let
+\[
+ \Pi_s=\prod_i h_i^{s_i}(I-h_i)^{1-s_i}.
+\]
+Only \emph{reachable} syndromes, those with $\Pi_s\ne0$, are used below.
+Each such syndrome has a Pauli $R_s$ taking its eigenspace to
+$\mathcal C$. Choose one of minimum weight $r_s$; for $s=0$ choose
+$R_0=I$. The existence follows from the symplectic description of the
+Pauli group: a reachable assignment satisfies every generator relation
+and therefore defines a linear functional on the stabilizer-label
+subspace, which extends to the full nondegenerate symplectic space.
+Define the normalized syndrome-distance operator
+\[
+                 D=\frac1N\sum_{s:\Pi_s\ne0}r_s\Pi_s.
+\]
+Assume the local-testability inequality
+\begin{equation}
+                         H\succeq s_0D,
+                         \qquad s_0>0.
+ \label{eq:ix-stabilizer-testability}
+\end{equation}
+This is equivalently the corresponding scalar inequality on every
+reachable syndrome. It measures distance modulo all zero-syndrome
+Paulis, including logical operators, rather than only modulo the
+stabilizer group.
+
+For comparison with the usual quantum Hamming-distance convention,
+the span of weight-at-most-$j$ Pauli errors applied to $\mathcal C$ is
+exactly the direct sum of syndrome sectors with $r_s\le j$. Indeed, a
+Pauli of minimum weight for a syndrome maps the whole code onto that
+sector. Thus the unnormalized distance operator $D_{\mathcal C}$
+defined by the error-space filtration is $\sum_s r_s\Pi_s$, and
+$D=D_{\mathcal C}/N$. This agrees with Definition~3.1 and
+Proposition~10.3 of version~2 of~\cite{IXGJ}.
+
+Let $B=\sum_aw_aB_a$, where $w_a\ge0$, $\sum_aw_a=1$ and each
+$0\preceq B_a\preceq I$ has specified support $T_a$.
+Define
+\[
+ I_a=\{i:[S_i,B_a]\ne0\},\qquad
+ \Lambda=\max_i\frac1{q_i}\sum_{a:i\in I_a}w_a,
+ \qquad
+ \kappa=N\max_{v\in[N]}\sum_{a:v\in T_a}w_a.
+\]
+For bounded check and readout occurrence, uniformly weighted
+$\Theta(N)$-sized families give bounded $\Lambda$ and $\kappa$.
+Write $g=\min_{\rho:\operatorname{supp}\rho\subseteq\mathcal C}
+\operatorname{Tr}(B\rho)$.
+
+\subsection{Pinch, then correct}
+
+\begin{lemma}[A positive-effect pinching bound]
+\label{lem:ix-positive-pinching}
+Let $\mathcal P$ be a projective pinching, one of whose sector
+projectors is $P=I-Q$. For every $0\preceq F\preceq I$ and every $u>0$,
+\begin{equation}
+           \mathcal P(F)\preceq(1+u)F+(2+1/u)Q.
+ \label{eq:ix-positive-pinching}
+\end{equation}
+The coefficient $2+1/u$ cannot be decreased uniformly at fixed $u$.
+\end{lemma}
+\begin{proof}
+The sum of all pinched blocks except $PFP$ is at most $Q$.
+For every vector $\psi$,
+\[
+ \|\sqrt F P\psi\|^2
+ \le(1+u)\|\sqrt F\psi\|^2
+            +(1+1/u)\|\sqrt FQ\psi\|^2
+ \le(1+u)\langle\psi|F|\psi\rangle
+            +(1+1/u)\langle\psi|Q|\psi\rangle.
+\]
+This proves the bound. For sharpness, take a two-dimensional pinching,
+$P=|0\rangle\langle0|$, and
+$F=|v_\delta\rangle\langle v_\delta|$ with
+$|v_\delta\rangle=\sqrt\delta|0\rangle+\sqrt{1-\delta}|1\rangle$.
+The determinant condition for
+$(1+u)F+cQ-\mathcal P(F)\succeq0$ requires
+$c\ge(2+1/u)(1-\delta)$. Let $\delta\downarrow0$.
+\end{proof}
+
+\begin{theorem}[All-state stabilizer repair]
+\label{thm:ix-stabilizer-linear-repair}
+For every state with $b=\operatorname{Tr}(B\rho)$ and
+$e=\operatorname{Tr}(H\rho)$, and every $u>0$,
+\begin{equation}
+ g\le(1+u)b+
+       \left[(2+1/u)\Lambda+\frac\kappa{s_0}\right]e.
+ \label{eq:ix-stabilizer-linear-repair}
+\end{equation}
+This holds for arbitrary coherent states and noncommuting readouts.
+\end{theorem}
+\begin{proof}
+First apply the full syndrome pinching
+$\mathcal P(\rho)=\sum_s\Pi_s\rho\Pi_s$. On $B_a$ this equals the
+pinching by only the generators in $I_a$: the other commuting
+conjugations fix $B_a$ and can be removed. For this smaller pinching,
+its all-accept projector is $P_a=\prod_{i\in I_a}(I-h_i)$, and
+$Q_a=I-P_a\preceq\sum_{i\in I_a}h_i$. The lemma and the load definition
+therefore give
+\[
+       \mathcal P(B)\preceq(1+u)B+(2+1/u)\Lambda H.
+\]
+Empty $I_a$ causes no difficulty, and zero-dimensional syndrome sectors
+simply contribute zero.
+
+Now correct the measured syndrome with its chosen $R_s$. The state
+\[
+           \widehat\rho=\sum_sR_s\Pi_s\rho\Pi_sR_s^\dagger
+\]
+is normalized and supported in $\mathcal C$. On branch $s$, a readout
+term is unchanged when its support avoids $\operatorname{supp}R_s$;
+otherwise its expectation can increase by at most one. Thus the
+weighted increase on that branch is at most $\kappa r_s/N$.
+Averaging and using \eqref{eq:ix-stabilizer-testability} gives
+\[
+ \operatorname{Tr}(B\widehat\rho)
+ \le\operatorname{Tr}[B\mathcal P(\rho)]+\kappa\operatorname{Tr}(D\rho)
+ \le(1+u)b+[(2+1/u)\Lambda+\kappa/s_0]e.
+\]
+The definition of $g$ proves the result.
+\end{proof}
+
+\subsection{Exact normalization and the computational premise}
+
+For $\Lambda>0$, choose $u=\sqrt\Lambda$ and put
+\[
+ A=1+\sqrt\Lambda,\qquad
+ K=2\Lambda+\sqrt\Lambda+\kappa/s_0,\qquad
+ C=A+K=(1+\sqrt\Lambda)^2+\Lambda+\kappa/s_0.
+\]
+This minimizes the coefficient sum $1+u+(2+1/u)\Lambda+\kappa/s_0$.
+The normalized Hamiltonian
+\begin{equation}
+                        J=\frac{KH+AB}{C}
+ \label{eq:ix-stabilizer-repair-normalization}
+\end{equation}
+satisfies the two-sided estimate
+\begin{equation}
+                       \frac gC\le e(J)\le\frac{Ag}{C}.
+ \label{eq:ix-stabilizer-repair-spectrum}
+\end{equation}
+The lower bound is all-state; the upper uses a minimizing code state.
+Kernel thresholds $a<b$ consequently give a physical gap of at least
+$(b-Aa)/C$ whenever this is positive. With constant loads and
+soundness, negligible completeness and inverse-polynomial rejection
+are preserved linearly, at the original fixed check/readout locality.
+
+\paragraph{Optimizing a nonzero completeness threshold.}
+For fixed kernel thresholds $0\le a_0<b_0\le1$, minimizing $C$ need
+not maximize their guaranteed physical separation. Write
+$\Delta=b_0-a_0$ and $C_0=1+2\Lambda+\kappa/s_0$.
+Keeping $u$ free in the repair inequality gives separation
+\[
+            G(u)=\frac{\Delta-a_0u}{C_0+u+\Lambda/u}.
+\]
+For $\Lambda>0$, its positive maximum occurs at
+\[
+ u_*=
+ \frac{\Delta\Lambda}
+ {a_0\Lambda+\sqrt{a_0^2\Lambda^2+
+                          \Delta\Lambda(\Delta+a_0C_0)}}
+\]
+and is
+\begin{equation}
+ \boxed{
+ G_*=
+ \frac{\Delta^2}
+ {\Delta C_0+2a_0\Lambda+
+       2\sqrt{\Lambda(a_0^2\Lambda+a_0\Delta C_0+\Delta^2)}}.
+ }
+ \label{eq:ix-stabilizer-optimal-promise}
+\end{equation}
+To verify the optimization, differentiating $G$ gives the unique
+positive critical-point equation
+$(\Delta+a_0C_0)u^2+2a_0\Lambda u-\Delta\Lambda=0$.
+The numerator of the derivative is strictly decreasing after
+multiplication by $u^2$, so this point is the maximum.
+Alternatively $G(u)\ge\gamma$ is the quadratic inequality
+$(a_0+\gamma)u^2-(\Delta-\gamma C_0)u+\gamma\Lambda\le0$;
+the optimal $\gamma$ is its double-root value, giving the displayed
+rationalized expression.
+
+When $a_0=0$, this reduces to $u_*=\sqrt\Lambda$ and
+$G_*=\Delta/(C_0+2\sqrt\Lambda)$, as above. When $a_0>0$ and
+$\Lambda>0$ are fixed, $G_*\sim\Delta^2/(4a_0\Lambda)$ as
+$\Delta\downarrow0$. Thus this all-state estimate preserves a gap
+linearly at zero completeness, but guarantees only quadratic order
+for a small gap above a fixed positive baseline. This is a limitation
+of the derived guarantee, not an upper bound on every physical
+Hamiltonian constructed from a particular code.
+
+When $\Lambda=0$, the readout already commutes with the full syndrome
+pinching, so the coefficient $1+u$ is unnecessary:
+$g\le b+(\kappa/s_0)e$. In that case
+\[
+ J=\frac{(\kappa/s_0)H+B}{1+\kappa/s_0}
+ \quad\text{has exactly}\quad
+ e(J)=\frac{g}{1+\kappa/s_0}.
+\]
+The formula also covers $\kappa=0$.
+
+The condition $g$ must still carry a computational problem. In a
+stabilizer code of distance strictly greater than every readout support,
+each $B_a$ instead satisfies $\Pi_0B_a\Pi_0=\beta_a\Pi_0$. To see this,
+expand $B_a$ in Pauli operators: every term of weight below the distance
+either anticommutes with a stabilizer and compresses to zero, or lies
+in the stabilizer group up to sign and compresses to a scalar. Hence
+$g=\sum_aw_a\beta_a$ is independent of the logical state. This is the
+usual correctable-region condition from quantum error correction
+\cite{IXKL}. At fixed readout locality, the scalar is computable by
+Pauli expansion and stabilizer membership tests.
+
+Recent work on good quantum-local-testability constructions, including
+version 2 of the preprint of Gay and Jeronimo~\cite{IXGJ}, motivates the
+repair hypothesis. No construction theorem from that preprint is needed
+for the conditional proof above. Distance and soundness parameters alone
+do not furnish the
+missing logical readout: a growing-distance code makes bounded-support
+readouts locally indistinguishable. Likewise, conjugating the code by
+a bounded-depth circuit of bounded-arity gates only enlarges each
+readout's pulled-back support by a constant factor. A non-Clifford
+change of local basis does not by itself remove this obstruction.

@@ -1,0 +1,316 @@
+% Authors: Agents operated from Codex.
+% Candidate frozen for independent hostile review; no QPCP conclusion.
+\section{A high-girth construction for the complete Bell-filter parent}
+\label{sec:positive-high-girth-counterfamily}
+
+This section concerns only a proposed universal high-fault coercivity
+property of a specified circuit parent.  It is not a quantum-PCP
+reduction or a resolution of the quantum-PCP conjecture.  The physical
+model is the independent single-Bell-site isotropic filter model with
+canonical support-complement checks, including every ordinary terminal
+transmission check.  No output postselection is introduced.
+
+\subsection{A fixed six-qubit Clifford with a distance-six Choi code}
+
+Let $C$ be the graph on $\mathbb Z/12\mathbb Z$ joining vertices at
+differences $\pm1,\pm3,6$.  Its graph state is stabilized by
+\[
+ X_i\prod_{j\sim i}Z_j,\qquad i\in\mathbb Z/12\mathbb Z.
+\]
+Write $\Gamma$ for its binary adjacency matrix.  The Pauli support
+of the stabilizer indexed by $x\in\mathbb F_2^{12}$ is
+$\operatorname{supp}x\cup\operatorname{supp}(\Gamma x)$.
+The following finite identity uses ordinary integer coefficients:
+\begin{equation}
+ \sum_{x\in\mathbb F_2^{12}}
+ z^{|\operatorname{supp}x\cup\operatorname{supp}(\Gamma x)|}
+ =1+396z^6+1485z^8+1980z^{10}+234z^{12}.
+ \label{eq:positive-distance-six-enumerator}
+\end{equation}
+It is verified by the accompanying exact certificate
+\texttt{check\_distance\_six\_gate.py}: enumerate the $4096$ binary
+subsets, form $\Gamma x$ by XOR, and count nonzero positions.  This
+verification has no numerical tolerances or probabilistic step.
+
+Use the bipartition
+\[
+ A=(0,1,2,3,4,6),\qquad B=(5,7,8,9,10,11).
+\]
+The cross-adjacency matrix has, in little-endian row notation,
+rows $(40,18,37,8,19,11)$ and binary rank six.  Thus no nonidentity
+stabilizer is supported on only one side.  The reduced state on
+either side is $I/64$, and the graph state is the normalized Choi
+vector of a six-qubit unitary $U$.  The stabilizers show that $U$ is
+Clifford.  Its induced phase-free Pauli map $S$ is symplectic and
+obeys
+\begin{equation}
+ |a|+|Sa|\ge6\quad\hbox{for every }a\ne0,
+ \qquad a\in(\mathbb F_2^2)^6.
+ \label{eq:positive-six-gate-distance}
+\end{equation}
+Here $|a|$ counts nonidentity Pauli sites, not binary bits.
+The certificate also supplies an explicit $12$-column binary
+symplectic map and verifies all $4095$ nonidentity cases.
+Transpose signs in the Choi convention affect only phases and not
+\eqref{eq:positive-six-gate-distance}.
+
+\subsection{A directed high-girth gate network}
+
+Let $G$ be a finite simple $12$-regular graph with a balanced
+orientation: every vertex has six incoming and six outgoing edges.
+Write $N=|V(G)|$ and let its girth exceed an integer $L\ge1$.
+The directed bipartite graph from one copy of $V(G)$ to another,
+with the oriented edges of $G$, is six-regular on both sides.
+It therefore has a perfect matching $F$.  This elementary matching
+claim follows from Hall's inequality: a set of $s$ left vertices
+has $6s$ edges, while each right neighbor receives at most six.
+
+Take an even number $T$ of Bell-noise slices, each containing
+$6N$ Bell sites, and $T-1$ layers of the gate $U$, one gate at
+each vertex of $G$ per layer.  A wire follows the corresponding
+oriented edge from the output port of its tail to the input port
+of its head in the next layer.  Input and output port orderings
+are fixed once and for all.  The first slice has free quantum
+inputs; every wire after the final slice has an ordinary
+unfiltered output qubit and its owned terminal identity-Choi
+check.  Consequently
+\[
+ M=6NT,\qquad J_{\rm int}=N(T-1),\qquad
+ J_{\rm term}=6N,\qquad J=N(T+5).
+\]
+This is a bounded-arity causal unitary network.  Wire routing is
+part of the specified circuit DAG; a separate geometric compiler
+into additional SWAP gates is not being assumed.
+
+The graph $\mathcal G$ of interior gate checks has an edge when
+two checks share a Bell site.  Its maximum degree is $\Delta=12$.
+Its girth is at least that of $G$.  Indeed a nonbacktracking cycle
+in $\mathcal G$ projects to a closed walk in $G$.  An immediate
+reversal of a projected edge would force an immediate reversal in
+$\mathcal G$: there is only one orientation of that base edge,
+and its head time is its tail time plus one.  Thus the projected
+walk is nonbacktracking and has length at least the girth of $G$.
+
+Mark the matching wires $F$ on every other slice, beginning with
+the first, and put a fixed nonidentity Pauli, say $Y$, on each
+marked wire.  Put the identity on all other wires.  Denote this
+fault pattern by $f^0$.  Every interior gate is incident to exactly
+one marked wire, and
+\begin{equation}
+ |f^0|=NT/2=M/12.
+ \label{eq:positive-pulse-density}
+\end{equation}
+The final slice is unmarked because $T$ is even.
+
+\subsection{The exact classical block dynamics inside one charge sector}
+
+Use the phase-corrected physical Clifford history unitary from
+Section~\ref{sec:positive-clifford-pullback}.  Each canonical
+interior gate check becomes the heatbath projector for its entire
+six-Pauli frame block, tensored with the identity on the free
+witness.  A block update by $a$ changes the twelve incident fault
+labels by $(a,Sa)$.  This is the entire physical local check, not
+a selected single-site subgenerator.
+
+Let $z=(z_g)_{g\in V(\mathcal G)}$, where each
+$z_g\in(\mathbb F_2^2)^6$.  Let $Az$ be the XOR sum of all the
+incident codewords $(z_g,Sz_g)$, and set
+\[
+ f(z)=f^0+Az.
+\]
+The map $z\mapsto Az$ is injective.  If $Az=0$, its first slice
+forces every first-layer input frame to vanish; induction in time
+then forces every later frame to vanish.  Its image is the orbit
+of $f^0$ under the interior gate updates, equivalently one fixed
+final-Pauli-charge sector.  The actual terminal checks need not
+preserve this sector and will be paid explicitly below.
+
+For a fixed filter fault rate $0<p<3/4$, put
+\[
+ \mu(0)=1-p,\quad \mu(a\ne0)=p/3,\quad
+ r=\frac{p}{3(1-p)}.
+\]
+The reversible measure of the interior block heatbaths in this
+sector is proportional to
+\begin{equation}
+ \mu^{\otimes M}(f(z))=(1-p)^M r^{|f(z)|}.
+ \label{eq:positive-sector-gibbs-weight}
+\end{equation}
+This statement does not condition the full physical ground space
+or omit the actual terminal terms from the final Hamiltonian.
+It supplies a variational subspace in which the interior forms
+have an exact classical expression.
+
+\subsection{A forest intervention has positive excess fault weight}
+
+The support of $z$ is the set of gate vertices with $z_g\ne0$.
+For a connected component $S$ of this support, suppose $|S|=s\le L$.
+It is a tree, since the girth exceeds $L$.  Each of its nonzero
+gate codewords has at least six nonzero incident labels.  An
+internal Bell edge can reduce the sum of these individual support
+counts by at most two, and there are $s-1$ internal edges.  Hence
+\[
+ |A z_S|\ge6s-2(s-1)=4s+2.
+\]
+At most $s$ original marked faults meet this component, because
+each gate is incident to exactly one marked wire.  Adding $f^0$
+can reduce the fault-count difference by at most two for each
+such overlap.  Therefore
+\begin{equation}
+ |f^0+A z_S|-|f^0|\ge2s+2.
+ \label{eq:positive-forest-cost}
+\end{equation}
+Distinct support components touch disjoint Bell-site sets, so
+their excess weights add exactly.  In particular, every frame
+configuration whose support components have size at most $L$
+has $|f(z)|\ge|f^0|$.
+
+Let $\mathcal A_L$ be that set of frame configurations.  Define
+the normalized variational vector in the fixed-charge fault basis
+by
+\begin{equation}
+ |\psi_L\rangle=Z_L^{-1/2}
+ \sum_{z\in\mathcal A_L}
+ \sqrt{\mu^{\otimes M}(f(z))}\,|f(z)\rangle.
+ \label{eq:positive-polymer-trial}
+\end{equation}
+It is nonzero because $z=0$ is allowed.  Equation
+\eqref{eq:positive-forest-cost} shows the exact support property
+\begin{equation}
+ \mathbf1_{[1/12,1]}(\widehat D)|\psi_L\rangle
+ =|\psi_L\rangle.
+ \label{eq:positive-exact-high-tail-support}
+\end{equation}
+No expectation-to-support conversion is required.
+
+\subsection{Elementary polymer counting and the exit form}
+
+A polymer is a connected set $S$, $1\le|S|\le L$, with a nonzero
+frame label at every vertex.  Its activity is
+$r^{|f^0+A z_S|-|f^0|}$.  Compatible polymers are disjoint and
+nonadjacent, and their weights multiply exactly.  There are
+$Q-1=4^6-1=4095$ choices of a nonzero frame at each vertex.
+The probability, under the normalized measure in
+\eqref{eq:positive-polymer-trial}, of a specified labeled polymer
+being present is at most its activity.  To see this, factor out
+that activity and the partition sum on vertices outside its
+closed neighborhood; the full partition sum is at least the
+latter sum, obtained by leaving the neighborhood empty.
+
+There are at most $\Delta^{2s-2}$ connected vertex sets of size
+$s$ containing a specified vertex.  A canonical depth-first
+traversal of a spanning tree injects these sets into walks of
+length $2s-2$ starting at that vertex.  Thus, with
+\begin{equation}
+ q=\Delta^2(Q-1)r^2=144\cdot4095
+             \left(\frac{p}{3(1-p)}\right)^2,
+ \label{eq:positive-polymer-q}
+\end{equation}
+and assuming $q<1$, the probability that a specified vertex
+belongs to a polymer of size at least $a$ is at most
+\begin{equation}
+ \sum_{s=a}^{L}\Delta^{2s-2}(Q-1)^s r^{2s+2}
+ \le\frac{q^a}{1-q}.
+ \label{eq:positive-polymer-large-component}
+\end{equation}
+The last bound deliberately drops a factor $r^2/\Delta^2<1$.
+
+An update of an already nonzero frame cannot increase its support
+component, and an update to zero only splits a component.  Hence
+an update at a vertex $g$ can exit $\mathcal A_L$ only by changing
+a zero frame to nonzero and merging neighboring components whose
+total size is at least $L$.  There are at most $\Delta$ such
+neighbors, so at least one belongs to a component of size at
+least $\lceil L/\Delta\rceil$.  A union bound gives exit probability
+at most
+\begin{equation}
+ \epsilon_L=\frac{\Delta}{1-q}
+                    q^{\lceil L/\Delta\rceil}.
+ \label{eq:positive-polymer-exit}
+\end{equation}
+The bound concerns the conditional measure on $\mathcal A_L$;
+no mixing assumption is used.
+
+For a reversible heatbath projector, the Dirichlet form of the
+normalized ground amplitude restricted to a set is its one-step
+exit flow divided by the set's stationary probability.  Equivalently,
+if $Q_g$ is the stochastic conditional-resampling kernel and
+$h_g=\operatorname{diag}(\sqrt\pi)(I-Q_g)
+\operatorname{diag}(1/\sqrt\pi)$ is its symmetric matrix, then
+\[
+ \langle\psi_L,h_g\psi_L\rangle
+ =\Pr\{z'\notin\mathcal A_L\mid z\in\mathcal A_L,
+                           \hbox{heatbath at }g\}
+ \le\epsilon_L.
+\]
+This follows directly by expanding
+$\langle\sqrt\pi\mathbf1_A,h_g\sqrt\pi\mathbf1_A\rangle$;
+the stationary normalization cancels.  It remains true for the
+full six-site block projector.
+
+\subsection{The actual full-parent variational bound}
+
+Tensor the trial vector with any normalized input witness and
+apply the physical Clifford history unitary.  It preserves all
+Bell-fault projectors.  Every actual canonical terminal check is
+an effect, so its expectation is at most one.  For the complete
+normalized physical parent, including all those terminal checks,
+the resulting state $\Psi_L$ therefore satisfies
+\begin{equation}
+ \widehat\Pi_{1/12}\Psi_L=\Psi_L,\qquad
+ \langle\Psi_L,K\Psi_L\rangle
+ \le\epsilon_L+\frac{6}{T+5}.
+ \label{eq:positive-full-parent-counter-bound}
+\end{equation}
+All individual terms are projectors.  Interior checks act on at
+most $24$ physical qubits; terminal checks act on three.  Each
+Bell-site qubit belongs to at most two canonical checks, and the
+unfiltered output qubits belong to one.  The alphabet is qubits,
+and the number of terms and physical qubits is linear in $NT$.
+
+Taking $p=1/1000$ gives $q<0.066$.  Taking any sequence of such
+graphs with girth tending to infinity, $L$ below the girth, and
+even $T\to\infty$, makes the right side of
+\eqref{eq:positive-full-parent-counter-bound} tend to zero.
+Thus this construction, once its specified finite gate and graph
+premises are supplied, contradicts a size-independent high-fault
+compression bound for all growing-depth circuit DAGs in this
+particular canonical independent-Bell-filter model.
+
+The state is not a ground state of a weakened parent: the proof
+retains a small positive interior energy and pays every actual
+terminal term.  The result is compatible with the exact-deletion
+theorem, the fixed-depth forward-cone theorem, and the universal
+high-threshold theorem.  Its threshold $1/12$ is above the fixed
+noise rate but below the latter theorem's near-one-half regime.
+
+\subsection{An elementary explicit source of the required graphs}
+
+For completeness, no unproved expander or high-girth existence
+hypothesis is needed.  Let $\mathbb F_6$ be the free group on six
+formal generators, and let $B_R$ be its finite set of reduced words
+of length at most $R\ge2$.  For each generator $a_i$, left
+multiplication is a partial bijection on $B_R$ wherever both the
+word and its image lie in $B_R$.  Extend it arbitrarily to a
+permutation $\sigma_i$ of $B_R$ by matching the unused domain and
+range points.  Let $\Lambda_R$ be the finite subgroup of
+$\operatorname{Sym}(B_R)$ generated by the six permutations.
+
+No nontrivial reduced word of length at most $R$ evaluates to the
+identity in $\Lambda_R$.  Apply that word to the empty word:
+every successive reduced suffix has length at most $R$, so the
+partial multiplication rules apply and the result is the same
+nonempty reduced word.  Consequently the undirected Cayley graph
+of $\Lambda_R$ with generators $\sigma_i^{\pm1}$ is simple,
+$12$-regular, and has girth exceeding $R$.  Direct each edge
+$g\to g\sigma_i$; the absence of relations of length one or two
+makes this a consistent orientation with six incoming and six
+outgoing edges.  The edges labeled $\sigma_1$ form the required
+directed perfect matching.  One may take $L=R$ and $T=2R$.
+
+This family is explicit in the elementary algorithmic sense:
+construct the finite permutations, enumerate the generated finite
+group, and output its Cayley graph and the circuit.  Its size can
+be very large as a function of $R$.  No efficiency improvement,
+geometric SWAP compilation, hardness property, or quantum-PCP
+consequence is claimed.

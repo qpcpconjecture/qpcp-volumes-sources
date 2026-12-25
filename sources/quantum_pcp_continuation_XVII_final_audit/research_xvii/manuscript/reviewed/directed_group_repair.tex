@@ -1,0 +1,222 @@
+% Credit: Agents operated from Codex.
+% New modified construction. Analytic candidate frozen before its controls.
+\section{A sender-local directed-group repair of parent locality}
+\label{sec:xvii-directed-group-repair}
+
+This is a specifically modified circuit-to-Hamiltonian map. It fixes an
+incoming-gate ownership convention and separates the two communication
+directions of each undirected edge. It is not an interpretation of an
+unresolved literal inverse list. The construction proves graph locality
+and the honest ground space, but does not transfer ordinary or
+combinatorial soundness from the original grouped map.
+
+\subsection{Why the original joint edge filter need not factor by vertex}
+
+Assign each Bell splice to the gate whose Choi input half it uses.
+For a transmission $u\to v$, both that Choi input half and the preceding
+wire register are at sender $u$. For the reverse transmission, both
+halves of its incoming splice are at $v$. Thus a bidirectional
+undirected edge can have nonempty sets of Bell pairs at both endpoints.
+
+Write $P_u,P_v$ for their all-good local pin projectors. The original
+joint edge form is
+\[
+ Q_e=\epsilon I+(1-\epsilon)P_u\otimes P_v,\qquad0<\epsilon<1.
+\]
+On the local good/bad sectors, its coefficient table is
+\[
+ \begin{pmatrix}1&\epsilon\\\epsilon&\epsilon\end{pmatrix}.
+\]
+Its determinant is $\epsilon(1-\epsilon)>0$. When both local pins and
+their complements are nonzero, its operator-Schmidt rank is two, so
+$Q_e$ is not a product of one map at $u$ and one at $v$.
+
+Bidirectionality cannot be discarded from the intended protocols.
+BNZ Protocol 2 distributes encoded shares and returns them through its
+communication subroutine, and its broadcast stage uses communication
+between all players. Protocol 7 also has every player distribute a
+prepared code block \cite[Protocols 2 and 7]{xvii-bnz}. These operations
+do not provide a one-direction-per-undirected-edge premise. The
+grouped edge filter in equation (113) collects transmissions on an
+edge. Incoming ownership alone therefore does not prove that the
+original global grouped filter factors by vertex.
+
+There is also an explicit support mechanism. For a raw subspace
+$\operatorname{im}C_b$ at $b$ and an external pin $P_c$ at $c$,
+\[
+ Q=\epsilon I+(1-\epsilon)P_b\otimes P_c
+\]
+has the range projector
+\[
+ \Pi_{Q(\operatorname{im}C_b\otimes\mathcal H_c)}
+ =
+ \Pi_{Q_b\operatorname{im}C_b}\otimes P_c
+ +C_b\otimes(I-P_c),\qquad
+ Q_b=P_b+\epsilon(I-P_b).
+\]
+If $Q_b$ changes the raw subspace, this projector depends on $c$.
+An edge resource on $a,b$ can consequently acquire dependence on a
+neighbor $c$ under covariant completion. This is a general support
+calculation, not a counterexample to the final BNZ verifier.
+
+\subsection{An explicit modified ownership and filter assignment}
+
+Take a finite causal distributed circuit on $G=(V,E)$. Each elementary
+computation gate acts within a vertex; communication of a qubit across
+an edge is an identity channel with its Choi input at the sender and
+output at the receiver. Dilate operations to unitary gates and retain
+discarded registers. The witness is free; protocol workspace
+initializations are fixed.
+
+Assign every Bell splice to its later gate, exactly once. Put all
+splices entering local gates at $v$ into a local group $g_v$. For each
+ordered adjacent pair $(v,u)$, put all splices entering transmissions
+$v\to u$ into a directed group $g_{v\to u}$. Omit empty groups. Every
+group is supported wholly inside its owner vertex. For a group of
+$s_g>0$ Bell pairs choose
+\[
+ P_g=\Phi^{\otimes s_g},\qquad
+ Q_g=P_g+\epsilon_g(I-P_g),\qquad
+ \epsilon_g=\frac{\delta_g}{\sqrt{4^{s_g}-1}},
+ \quad0<\delta_g\leq1.
+\]
+The splices are disjoint physical pairs. Terminal filters act only on
+exposed measurement outputs, also within their owning vertices, and
+are positive invertible. Define
+\[
+ T_v=A_v Q_{g_v}\prod_{u:\{u,v\}\in E}Q_{g_{v\to u}},
+ \qquad
+ T_{\rm dir}=\bigotimes_{v\in V}T_v .
+\]
+An omitted group contributes identity. This prescription changes both
+the explicit ownership and the filtering of bidirectional edge
+records; it is a new map. It does not add physical registers.
+
+Use the raw projectors of the resource construction: $C_v$ checks
+initializations and local gate Choi states at $v$, and $C_e$, for
+$e=\{u,v\}$, checks the endpoint initialization/local resources and
+the transmission Choi states crossing $e$. These have respectively
+one-vertex and two-vertex support. Their common raw range is
+$\operatorname{im}W$, where $W$ is the isometry adjoining all initialized
+workspace and gate resources to an arbitrary input witness.
+
+\begin{theorem}[Local covariant parent and its complete honest ground space]
+\label{thm:xvii-directed-local-parent}
+For any raw check $C_i$ supported on $S_i\subseteq V$, with
+$|S_i|\leq2$, define $T_{S_i}=\bigotimes_{v\in S_i}T_v$ and
+\[
+ h_i^{\rm dir}
+ =I-\Pi_{T_{S_i}\operatorname{im}C_i}
+\]
+on those vertices, extended by identity outside them. Then this term
+has support on at most the original one or two graph vertices, and
+\[
+ \ker h_i^{\rm dir}=T_{\rm dir}\operatorname{im}C_i
+\]
+as a global subspace. With all raw vertex and edge checks included
+with their positive weights,
+\[
+ K_{\rm dir}
+ =\frac1{2|V|}\sum_{v\in V}h_v^{\rm dir}
+  +\frac1{2|E|}\sum_{e\in E}h_e^{\rm dir},
+ \qquad
+ \ker K_{\rm dir}=T_{\rm dir}\operatorname{im}W .
+\]
+Here $V,E$ are nonempty; any zero term retains its weight. Thus the
+complete ground space consists exactly of the filtered honest
+resources for arbitrary witnesses. Relative to the explicit raw placement
+specified above, neither the interaction graph nor the physical vertex
+register sets are enlarged.
+\end{theorem}
+\begin{proof}
+Write the global raw range as
+$\operatorname{im}C_i|_{S_i}\otimes\mathcal H_{S_i^c}$.
+The invertible factor $T_{S_i^c}$ maps the second factor onto itself.
+It cancels from the range, leaving precisely
+$T_{S_i}\operatorname{im}C_i|_{S_i}\otimes\mathcal H_{S_i^c}$.
+This proves the local/global kernel identity.
+
+An invertible linear map preserves intersections. All raw gate and
+initialization resources are covered by the vertex and edge checks,
+so their common range is $\operatorname{im}W$. The kernel of a positive
+weighted sum of projectors is the intersection of their kernels.
+Applying these two facts proves the asserted complete ground space.
+No assertion about the excited spectrum is used.
+\end{proof}
+
+\subsection{Honest noise and the existing positive-completeness interface}
+
+Let $S=\sum_gs_g$ and omit terminal filtering temporarily. Causal Bell
+contractions give
+\[
+ W^\dagger Q_{\rm dir}^2W
+ =4^{-S}\prod_g(1+\delta_g^2)I.
+\]
+Consequently the normalized honest Bell distribution is a product over
+the new groups, including for input entanglement with an external
+reference. A directed group is nonzero with probability
+\[
+ p_g=\frac{\delta_g^2}{1+\delta_g^2}.
+\]
+For an undirected edge with up to two nonempty directed groups, its
+honest communication-fault event is their union, with probability
+\[
+ 1-\prod_{g\text{ on }e}(1+\delta_g^2)^{-1}
+ \leq\sum_{g\text{ on }e}\delta_g^2
+ \leq2\delta^2
+\]
+if both directed parameters are at most $\delta$. This is a statement
+about the honest preterminal distribution, not adversarial soundness.
+
+There are at most $G_{\rm dir}=|V|+2|E|$ nonempty groups; using the
+actual smaller count is allowed. All-good Bell contraction implements
+the same ideal circuit as before, because every physical Bell pair is
+still selected exactly once. The single-output-defect source's ideal
+terminal tilt and weighted readout calculation are therefore unchanged.
+
+If $A$ is the global terminal operator and the new parameters obey
+\[
+ \max_g\delta_g^2\leq
+ \frac{\zeta}{2G_{\rm dir}\kappa(A)^2},
+ \qquad 0<\zeta\leq1,
+\]
+the previous honest Bell-record argument bounds the total postterminal
+bad mass by $\zeta$. For the previously reviewed two-record source,
+one obtains the existence bound
+\[
+ E_0\!\left(\frac{K_{\rm dir}+B}{2}\right)
+ \leq\frac12\left[
+ e_0+L_{\rm out}
+       \frac{q\Gamma^d}{1-q+q\Gamma^d}
+ +\zeta\right].
+\]
+This uses the exact parent theorem above and so does not assume the
+literal Claim 8.5 ground property. It still assumes the previously
+proved source/readout interface and its declared normalized weights.
+It is a first-application ordinary YES bound only. If no Bell groups
+are present, their noise is zero and the displayed noise choice is
+unnecessary.
+
+\subsection{What this modification has not paid for}
+
+Splitting the grouped filter changes amplitudes of fault strings,
+including strings faulty in both directions. Neither ordinary nor
+combinatorial soundness of the original map is transferred here.
+The full low-energy-to-fault comparison, initialization control,
+terminal conditioning of arbitrary low-energy states, and iteration
+closure still need proofs for this modified parent.
+
+Graph locality is not a constant physical alphabet. If vertex $v$
+has $q_v$ physical qubits, it still has dimension $2^{q_v}$. A dense
+matrix for an edge term on $u,v$ requires
+$2^{2(q_u+q_v)}$ entries. Describing the raw resources, filters, and a
+formal range projector does not by itself give a polynomial-time
+explicit dense-matrix reduction when those dimensions grow too fast.
+
+The noise parameters also retain their ordinary coefficient precision
+cost. Small positive dyadic strengths do not add circuit gates, but
+they may greatly worsen any later spectral or microscopic comparison.
+This packet supplies a specific local covariant construction and an
+honest completeness accounting; it supplies neither a fixed-alphabet
+QPCP reduction nor an ordinary NO gap.
+

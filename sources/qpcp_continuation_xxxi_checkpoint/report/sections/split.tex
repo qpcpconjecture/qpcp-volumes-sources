@@ -1,0 +1,119 @@
+\section{Encoded products and the cost of splitting one}\label{sec:split}
+\record{C244 and C277, using C253 and C259. The order-free estimate below is proved in the special form needed for the middle product.}
+
+\subsection{Making the controls disjoint}
+The shared static bit of Section~\ref{sec:program} could touch many factors of the same color. We remove this problem for the three-product presentation. Use the common layout of that section on \(R=2R_0\) copies. There are two alternatives.
+\begin{itemize}[leftmargin=*]
+\item With external fields use \(D_c\) program variables, one per coded position. Charge one root disagreement per variable at \(1/D_c\). Call this mean \(U\).
+\item With raw marks use \(s\) input variables and \(D_c(s+1)\) variables for running parities of the \(D_c\) linear forms. For output \(\ell\) check its zero start, then \(y_{\ell,j}=y_{\ell,j-1}\oplus a_{\ell,j}z'_j\), with \(a_{\ell,j}\) its fixed coefficient. Use every declared argument even for coefficient zero. The final running values are the coded cells. Include these equations and \(s\) unary checks of the raw input roots against \(z_j\) in the first color. Put \(U=0\).
+\end{itemize}
+For each variable make a path starting at its root, with edges alternating colors, first \(X\). Excluding root pins, assign each occurrence in order an edge of its color, inserting one blank if needed. Each edge adds one node. A blank tests equality. For each occurrence table reject if \emph{either endpoint differs from the other on any of its own assigned edges}, then test the stated predicate on agreed values. Different variables need not agree. Use computational labels always, even in color \(X\).
+
+If \(v\) is the variable count, \(E_p\) the total edge count and \(d_a\) the blank counts by color, use
+\begin{align*}
+ n_1&=Rn+v+E_p,\\
+ m_1&=\max_{a=Z,X}\big[M+d_a+
+            \mathbf1_{a=Z}\mathbf1_{\rm raw}(s+D_c(s+1))\big].
+\end{align*}
+Pad the shorter list with zero failures. Same-color edges are disjoint and the first edge avoids a root pin of that color. A table uses at most \(\max(k+2,6)\) sites. There are at most two path edges per use, and a controlled quantum occurrence needs at most one variable. Hence construction time remains polynomial in the original size.
+
+Apply Section~\ref{sec:triple} with \(n_1,m_1\), positive signs, and add \(U\). The sites number \(n_1+5m_1+2\), the three counts are \(2m_1,m_1,2m_1\), and factor width is at most \(\max(k+3,7)\). Literal mass is one with raw marks and two with external fields. The corresponding counts are three and \(3+D_c\). In a fixed public ordering a raw bit change alters just one \(A\) factor by a commuting \(X\) on its writer target. With fields all three products are independent of the message. Altering the message changes normalized unary load greater than \(1/8\).
+
+In every static assignment with a wrong equality, equation or raw pin, some complete failure is the identity. Otherwise the intended decoding analysis applies at all close words. At a far word \(10U\ge15/32\). With \(K\) the mean of the two new whole failures and \(H\) the three charges of Section~\ref{sec:triple}, we therefore have on NO
+\[
+      K+10U\succeq(15/32)I,\qquad
+      H+U\succeq(K+10U)/3756\succeq2^{-13}I .
+\]
+All static assignments reduce the list, since no writer flips a label. The factor ten is used only in the inequality. The intended path assignment and empty pointers keep the raw YES bound \(2^{-100}\). Divide both endpoints by the stated mass. This implements actual distributed controls with full-space soundness for the compact list.
+
+\subsection{Two simple losses}
+Include also the plain version \(n_1=Rn,\ m_1=M\). In any version choose one of the three charges, replace it by the uniform average of its positive factor rejections with unchanged outer coefficient \(1/3\), and keep the other two charges and any fields. The number of occurrences becomes two plus the relevant factor count and any fields, with no other change to resources. Each split preserves the raw YES ceiling by bounding each writer's cost on empty pointers by half its failure probability and using the original \emph{sum} bound.
+
+For \(P=2d+1\) use the initialized legal histories with either real amplitude profile
+\[
+       d-\lfloor t/2\rfloor,\qquad d+1-\lceil t/2\rceil
+                       \quad (0\le t\le P).
+\]
+Both vanish at the final check. All format and initialized work checks pass. Odd transitions belong to \(X\), even to \(Z\). A nonzero charge is half the squared difference divided by the normalization. Thus the respective \((Z,X)\) costs per copy are
+\[
+   (\Delta,0),\quad (0,\widehat\Delta),\qquad
+   \Delta=\frac3{P(P+1)},\qquad
+   \widehat\Delta=\frac3{(P+1)^2+2}.
+\]
+The squared normalizations are \(2\sum_{i=1}^d i^2\) and \((d+1)^2+2\sum_{i=1}^d i^2\). Every individual charge is \(O(P^{-3})\), including after both exact incidence splits. Use intended static labels, \(R\) copies, and empty pointers. If \(A\) is split, the first trial passes \(C,W\) exactly. If \(W\) is split, the second passes \(A,C\). The respective full raw upper bounds are
+\[
+            \frac{R\Delta}{12m_1},\qquad
+            \frac{R\widehat\Delta}{12m_1}.
+\]
+Both are \(O(P^{-3})\) on every instance.
+
+\subsection{Splitting the pointer motion}
+Keeping both writers looks different. Neither of the two preceding trials passes both writer products. Nevertheless the same loss of constant separation occurs. Use the first trial above with \(q=0\), all pointers zero and an arbitrary fixed vector on untouched auxiliaries. Call this vector \(\psi\).
+
+\begin{theorem}\label{thm:split}
+Replace the \(C\) rejection by effects \(L_i\) with coefficients \(p_i/3\), \(p_i\ge0,\sum p_i=1\). Let \(c_i=\langle L_i\rangle_\psi\) and \(q_i\) count ordinary data copies plus distinct pointer indices touched, with \(q,x_0\) at index zero. Any static and untouched auxiliary sites are allowed. For sufficiently large \(P\) set \(\ell=\lfloor(P/2^{23})^{1/3}\rfloor,\ b=16\ell+2\). Then the raw full-space minimum is at most
+\[
+    \frac13\left[\frac{12}{\ell^2}
+      +\sum_i p_i\min\left\{1,
+        \big(\sqrt{c_i}+40\ell\sqrt{b q_i\Delta}\big)^2\right\}\right].
+\]
+If the original \(M\) tests occupy the first \(M\) indices in both rows in common consecutive copy order, take instead \(\ell=\lfloor\sqrt P\rfloor,\ b=2\). Splitting into the individual \(C\) factors has \(c_i=0,\ q_i\le2\). Thus the upper bound is \(O(P^{-2/3})\) in arbitrary orders and \(O(P^{-1})\) in the indicated aligned order.
+\end{theorem}
+
+\begin{proof}
+For this upper trial compress to the intended static sector. This preserves contraction and calibration without assuming that the \(L_i\) preserve labels. Combine all writes of one data copy in each motion into one gate, a writer. It is identity on that copy's all-pass space with arbitrary pointers. The complementary probability is at most \(\Delta\) by the within-color union bound. All background gates on the pointers and \(q\) fix their prescribed zero inputs. We call these systems the bank. Every background sublayer can propagate by at most one index and the disjoint background gates in each motion together obey the same bound.
+
+Each copy has at most \(2m\) bank indices or ports, and an index is in at most two port sets. Join two copies if their radius-\(4\ell\) port neighborhoods intersect. The maximum degree \(D_g\) satisfies
+\[
+      D_g+1\le4m(16\ell+1)+1\le2720P\ell,\qquad
+      16(D_g+1)\gamma\le1,\quad \gamma=4(4\ell)^2\Delta .
+\]
+Indeed \(16\cdot2720\cdot192<2^{23}\). In the aligned case \(m>8\ell\) eventually and \(D_g+1\le3\), also sufficient.
+
+\method{Positivity of short word expectations.}
+For a fixed word of length at most \(4\ell\) in \(A,W\) and their inverses, let \(F(I)\) be its \(\psi\) matrix element with only copies in \(I\) writing. These values are real by taking real histories, and \(F(\varnothing)=1\). Alternatively every deleted \(W\) fixes this trial and both deleted letters are involutions, so an odd reduced word is Hermitian and an even one is conjugated to its adjoint by the fixing letter. Define
+\[
+     w(J)=\sum_{I\subseteq J}(-1)^{|J|-|I|}F(I),
+     \qquad F(I)=\sum_{J\subseteq I}w(J).
+\]
+For each writer expand \(U=I+(U-I)\). The difference selects at least one nonidentity summand per copy in \(J\). Group by its first and last selected slots, summing the intervening slots back to their full gates without reordering. At the two ends the data of that copy have their original ket and bra. Each difference is supported on the failing projection on both sides. With fresh data each end costs at most \(2\sqrt\Delta\) in norm, a coincident end at most \(2\Delta\). This holds for interleaved ranges since no other gate acts on the given copy's data. There are at most \((4\ell)^2\) pairs of slots per copy. Hence \(|w(J)|\le\gamma^{|J|}\).
+
+Also \(w(J)\) factors over connected components of \(J\). Start with all port sets and data in each such component. During the word, enlarge by every background gate touching these sets. All writers of the component already have their ports included. The enlarged sets remain disjoint by the degree construction. All unreached gates fix the initial bank product. This gives the factorization for every \(F(I)\) with \(I\subseteq J\) and then for the difference.
+
+For \(v\in I\), sort the expansion by its component \(S\) containing \(v\), writing \(N[S]\) for the closed neighborhood. This gives
+\[
+ F(I)=F(I\setminus\{v\})+
+      \sum_{v\in S\subseteq I,\ S\ {\rm connected}}w(S) F(I\setminus N[S]).
+\]
+Inductively the ratio to the first term is at least \(1-\theta\), \(\theta=1/[2(D_g+1)]\). Indeed, assuming this for smaller sets, the final \(F\)-ratio for a component of size \(j\) is at most \((1-\theta)^{-(D_g+1)j}\le2^j\). At most \([4(D_g+1)]^{j-1}\) connected sets occur, by writing an ordered spanning tree as a down-up walk with a neighbor choice per descent. The absolute deviation from one is at most \(2\gamma/(1-8(D_g+1)\gamma)\le\theta\). Thus every required short word has positive expectation.
+\method{A single variational vector.}
+For \(U=WA\) put \(S_j(U)=\sum_{a=0}^{j-1}U^a,\ S=S_\ell(U)\), and \(F_U=S^*S\), now an operator. Take
+\[
+                  \varphi=\frac{(I+A)F_U\psi}{\|(I+A)F_U\psi\|}.
+\]
+For the triangular coefficients \(d_r=(\ell-|r|)_+\), one has \((d*d)_r\ge\ell^2d_r/3\). For \(0\le r<\ell\) use \(d_{r-a}\ge d_r d_a/\ell\) for \(0\le a<\ell\) and sum the squares, then use symmetry. Positivity of the short words in these expansions proves
+\[
+  \|F_U\psi\|\ge(\ell/\sqrt3)\|S\psi\|>0,\qquad
+  \|(I+A)F_U\psi\|\ge\sqrt2\|F_U\psi\| .
+\]
+These estimates hold also for any writer deletion. On the full pair, \(A\varphi=\varphi\), \(AUA=U^{-1}\) and \((U-I)F_U=(U^\ell-I)S^*\). Hence \(\|(W-I)\varphi\|\le2\sqrt6/\ell\). This pays at most \(6/\ell^2\) for the \(W\) rejection, so \(12/\ell^2\) suffices for the sum of both.
+
+\method{Remaining close on any requested support.}
+For a given \(i\) delete every copy touched by \(L_i\) on its data or having a port within \(4\ell\) of a bank index touched there. At most \(u\le b q_i\) copies are deleted by the port counts (at most two per touched index in aligned order). Denote the deleted letters and expressions by primes. Every constituent of the primed vector has the original factors on the touched data and bank sites. Otherwise a last active writer would reach such a bank site through fewer than \(4\ell\) background steps. The extras are untouched. Thus its normalized \(L_i\) expectation is \(c_i\).
+
+On the subspace with deleted data fresh, \(\|A-A'\|\) as a restricted map is at most \(2\sqrt{u\Delta}\). Indeed the disjoint removed writer blocks are identity on their joint pass, whose complement has probability at most \(u\Delta\), independently of bank contents. The same holds for \(W\) and their adjoints. The primed letters preserve freshness. Thus \(U^{\pm1}-U'^{\pm1}\) costs at most \(\zeta=4\sqrt{u\Delta}\) there. Telescope
+\[
+ S-S'=\sum_{a=0}^{\ell-2} U^a(U-U')S_{\ell-1-a}(U').
+\]
+Short-word positivity bounds each \(\|S_j(U')\psi\|\) by \(\|S'\psi\|\) and each \(\|S_j(U')^* S'\psi\|\) by \(\|F_{U'}\psi\|\), by inclusion of the expanded terms. Applying also the inverse-power identity on \(S'\psi\) yields
+\[
+ \|(F_U-F_{U'})\psi\|
+    \le \ell^2\zeta\|S'\psi\|+\ell\zeta\|F_{U'}\psi\|
+    \le(1+\sqrt3)\ell\zeta\|F_{U'}\psi\|.
+\]
+The unnormalized symmetrized vectors therefore differ by at most
+\([2(1+\sqrt3)\ell\zeta+\zeta/2]\|F_{U'}\psi\|\).
+Twice this divided by the primed norm is at most \(40\ell\sqrt{u\Delta}\). Use the triangle inequality for \(\sqrt{L_i}\) and clip at one. The deletion depended on the support only for comparison. The trial \(\varphi\) is unchanged, proving the theorem.
+\end{proof}
+
+The general C259 argument allows interleavings, a bounded number of writers per copy and word insertions. Its second application is to Section~\ref{sec:pair}, using disjoint triple involutions \(B_i\) fixing \(000\) with \(B_2B_1=T\). Write \(B'_i=U_Z B_i U_Z\) so that \(T'=B'_2 B'_1\). First take the three positive rejections of \(S',B'_1,B'_2\) with weight \(1/3\) each, then change one of the two \(B'_i\) rejections to the uniform average of its individual checks. There the aligned and arbitrary-order estimates are respectively \(O(P^{-1})\) and \(O(P^{-2/3})\), with calibration at most \(\Delta\) for a conjugated gate. They do not bound arbitrary substitutions for the \(T'\) projection itself.

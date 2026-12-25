@@ -1,0 +1,43 @@
+\section{Distributed verifier controls}\label{sec:program}
+\record{C165--C168 in the predecessor. C171 here, with the end-to-end check in \path{builders/program/end_to_end_program_audit.md}.}
+
+The matched example C166 has \(s\) slots choosing \(X\) or identity; the circuit accepts exactly the all-zero program by computing NOR. A single change of an original bit can leave a fixed-architecture physical list almost unchanged. With fixed weights and \(r\) relevant bits per occurrence, the sum of normalized incident loads is at most \(r\). On one low-load bit, testing the same state changes the minimum by at most \(r/s\). C165 and C168 also treat specified changes of the two products. Their restrictions on weights, access and product phases are essential. We change the access pattern and use the same architecture for arbitrary verifier inputs.
+
+\subsection{One encoded word, fresh decoding at each use}
+Let \(T\ge2\) be the number of slots and \(s\ge1\) the bit length of the program. Take \(T=O(N+1)\), \(s=O((N+1)\log(N+2))\) after address relabeling, padding and designating the output. Use the least binary field size \(q\ge2s\), so \(q<4s\), with a fixed binary basis. Form the polynomial \(f_z\) with the program as coefficients in degrees \(0,\ldots,s-1\). For every \(u,v\) in the field include the bit
+\[
+                  \langle v,f_z(u)\rangle_{\F_2}.
+\]
+Use \(4T\) copies of this \(q^2\)-bit word. The common computational register \(c\) has \(D_c=4Tq^2\) bits. Let \(p_z(c)\) be its fraction of disagreements with the intended word. Two distinct messages differ in at least \(q-s+1\) evaluations and every differing symbol changes \(q/2\) inner-product bits. The relative distance exceeds \(1/4\). All classical consistency costs are the \(D_c\) unary disagreements, of weight \(3/(7D_c)\) each. Every other test table will be independent of \(z\) for the given public shape.
+
+At slot \(t=0,\ldots,T-1\), omit the \(T\) cyclically consecutive rows starting at \(4t\), and use the other \(3T\). Take a majority at each coordinate. If \(p_z(c)<3/64\), the fraction of wrong bits in the resulting \(q^2\)-bit array is at most \(8p_z(c)/3<1/8\). No favorable behavior of an uninitialized decoder has been assumed.
+
+Here is a deterministic recovery argument. At each evaluation \(u\), choose a closest binary inner word, at relative distance \(e_u\), with reliability \(r_u=\max(0,1-4e_u)\). Let \(\delta_u\) be the relative distance to the true inner word. If one erases where \(r_u\) falls below a common uniform threshold, the expected cost (one for an erasure and two for a retained error) is at most \(4\delta_u\). For a correct guess use \(1-r_u\le4e_u\). For an incorrect one use \(e_u+\delta_u\ge1/2,\ e_u\le\delta_u\), yielding \(1+r_u\le4\delta_u\). Therefore some threshold has \(2e+d<q/2\le q-s\), where \(e,d\) count surviving errors and erasures. Enumerate thresholds on the \(1/q\) grid, retaining equality at the upper endpoint of each interval.
+
+For \(n'=q-d\ge s,\ a'=\lfloor(n'-s)/2\rfloor\), find a nonzero homogeneous solution
+\[
+     A(u)=b_u B(u),\qquad \deg A<s+a',\qquad \deg B\le a'
+\]
+at the retained symbols \(b_u\). On a good pattern the locator of the at most \(a'\) erroneous symbols and its product with \(f_z\) supply such a solution. A solution cannot have \(B=0\) by the root bound. Also \(A=f_zB\) by the same bound on at least \(n'-e\ge s+a'\) correct positions. Check exact division, degree, binary coefficients and distance less than \(1/8\) after re-encoding. Uniqueness follows from relative distance greater than \(1/4\). Use a fixed default on failure.
+
+Read the prescribed cells into initialized work for each slot, reversibly decode and control the addressed gate, then undo the controls, computation and reads. This uses \(3T^2 q^2\) reads and their inverses. There is no shared decoded tape. The linear algebra, table scans and fixed-length controlled selections admit fixed loops with a polynomial number of elementary reversible gates. For example field operations can use enumeration in \(q\), linear solves have polynomial-size fixed elimination networks, and gates can be routed by controlled exchanges to a fixed location. The C171 construction bounds the description length by \(N'=O((N+q+T+s+2)^{14})\), including output copy and uncomputation. Only the elementary \(X\)-or-identity reads depend on \(c\), each on one fixed bit. Far words still specify unitaries.
+
+\subsection{Putting the static word through the reduction}
+Use the schedule of Sections~\ref{sec:source}--\ref{sec:coding} with \(N'\), simultaneously for all choices of \(c\). Keep a common gate position and support for each choice, including identities. Each addressed seed edge has at most one variable instruction. Use both catalogue alternatives for the rank tests and the synthesis length bound. At a Boolean endpoint, load a coefficient bit depending on one static cell using a separate \(X\)-or-identity position. Keep both Hadamards and every inverse read even for the zero choice. Interleave the sign lists by a common padded grid. This is the matched occurrence implementation of C166. It avoids enumerating the exponentially many program words. The common list counts \(P,m,n,R_0\) and support order can be chosen independent of the word, and each motion factor reads at most one fixed program bit. In a fixed sector these factors remain disjoint within each layer. A shared program bit can have unbounded incidence in the combined space.
+
+The gates have been verified on initialized work only where the circuit promise calls for it. For a fixed close \(c\) the initialized circuit is the intended one. Thus the amplified NO analysis for \emph{arbitrary} output vectors applies in that entire block. There is no intermediate assumption that adversarial work was correctly decoded.
+
+Add the 64 direct sums of the \(H_{32}(c)\) occurrences to the pins. There are \(D_c+Rn+2M\) qubits with \(R=R_0\), and \(D_c+64\) charges with total weight \(10/7\). Describing each conjugating prefix separately costs \(2M\sum_{j=0}^{31}j=992M\) factors before adjoints. The code changes a normalized pin load exceeding \(3/40\) under a change of message. This calculation alone gives no spectral lower bound.
+
+For such a bound, every \(c\) has \(H_{\rm or}(c)\succeq0\). The averaged inequality of Section~\ref{sec:leader} gives \(H_{32}(c)\succeq(4-5/32)I/14=123I/448\). If \(p_z(c)\ge3/64\), the pins add at least \(9/448\). Otherwise on NO inputs the intended circuit gives \(33/112\) already. The full list is block diagonal in \(c\), so these estimates include all coherent superpositions. The true word has zero pin cost and the original positive YES trial. We obtain
+\[
+ \begin{array}{c|cc}
+ & \YES\ \text{upper} & \NO\ \text{lower}\\ \hline
+ \text{raw} & 2/7+2^{-15} & 33/112\\
+ \text{density} & 1/5+(7/10)2^{-15} &33/160
+ \end{array}
+\]
+with separation \(2041/327680\). The pins are physical. The first-position scans still require growing support.
+
+A second choice uses the two complete OR failures at weights \(1/2\) in the doubled schedule and pins \(10/D_c\) instead, with mass eleven on \(D_c+Rn\) qubits. Close sectors use \(15/32\) and far sectors alone pay \(10(3/64)=15/32\). The true trial costs at most \(2^{-25}\) before division. This C214 variant does not turn shared controls into independent static bits at different cells. In particular it cannot be substituted silently in the matching proof.
+

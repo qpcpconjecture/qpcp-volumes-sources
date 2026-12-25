@@ -1,0 +1,324 @@
+% Editorial integration. Authors: Agents operated from Codex.
+% Authors: Agents operated from Codex.
+% A modular section; theorem environments and hyperref/url are supplied by the main manuscript.
+\section{Quantitative completeness and the end-to-end reduction ledger}
+\label{sec:a-completeness-ledger}
+
+The formal completeness assumption in BNZ Theorems 1.2 and 9.3 is
+$E_0(H_{\rm in})=0$.  The prose after Protocol 12 also anticipates
+inverse doubly exponential input energy.  The following estimates
+make that extension explicit.  They concern honest-state completeness;
+they do not establish ordinary-energy soundness.
+The primary source is
+\url{https://arxiv.org/html/2610.04952v1}.
+
+\subsection{Sequential measurements and friendly filtering}
+
+\begin{lemma}[Quantitative honest completeness]
+\label{lem:a-approximate-completeness}
+Let $H_{\rm in}=\sum_{i=1}^M h_i$ be a sum of projectors and
+let $\rho$ have normalized energy $a$, so that
+$\operatorname{Tr}(H_{\rm in}\rho)=Ma$.
+Apply BNZ's ideal sequential measurement circuit, its noisy
+repetition readout with $d$ copies per logical outcome and flip
+probability $0\le\gamma\le1/2$, and the output filter
+\[
+ A_\eta=\sqrt\eta\,|0\rangle\langle0|
+       +\sqrt{1-\eta}\,|1\rangle\langle1|,
+ \qquad 0<\eta\le\tfrac12.
+\]
+Define
+\[
+ z_0=(1-\gamma)\eta+\gamma(1-\eta),\quad
+ z_1=\gamma\eta+(1-\gamma)(1-\eta),\quad
+ R_\eta=(z_1/z_0)^{dM}.
+\]
+Let $0\le B\le I$ be the normalized output rejection observable.
+Require that $B$ act only on the noisy repetition-readout registers,
+or, more generally, that it be block diagonal in the retained
+orthogonal logical-outcome and noise records. BNZ's threshold
+checks have the required readout support. Suppose its rejection
+on the all-zero logical branch is at most $t_0$.
+Then its rejection on the filtered honest output is
+at most
+\[
+ t_0+\min\{1,4MaR_\eta\}.
+\]
+If the honest tensor-network parent ground state's reduced output
+is within trace distance $t_{\rm TN}$ of that ideal output, then
+\begin{equation}
+ E_0\bigl((K+B)/2\bigr)
+ \le\frac12\bigl(t_0+t_{\rm TN}+\min\{1,4MaR_\eta\}\bigr),
+ \label{eq:a-completeness-final}
+\end{equation}
+where $K=H_{\rm TN}$ has BNZ's Equation (113) normalization.
+\end{lemma}
+
+\begin{proof}
+Put $P_i=I-h_i$.  The probability $p$ of a nonzero logical
+outcome satisfies Gao's sequential-measurement union bound
+\[
+ p=1-\operatorname{Tr}(P_M\cdots P_1\rho P_1\cdots P_M)
+ \le\min\{1,4Ma\}.
+\]
+Here is a short proof, included to make the dependence explicit.
+Purify $\rho$, set $\psi_i=P_i\psi_{i-1}$, and let
+$F=1-\|\psi_M\|^2$.  Orthogonal projection gives
+$\sum_i\|(I-P_i)\psi_{i-1}\|^2=F$.  Telescoping yields
+\begin{align*}
+ 1-\operatorname{Re}\langle\psi_0,\psi_M\rangle
+ &\le
+ \Bigl(\sum_i\|(I-P_i)\psi_0\|^2\Bigr)^{1/2}
+ \Bigl(\sum_i\|(I-P_i)\psi_{i-1}\|^2\Bigr)^{1/2}\\
+ &=\sqrt{MaF}.
+\end{align*}
+The left side is at least $1-\sqrt{1-F}\ge F/2$; hence
+$F\le4Ma$.  Disjoint-support layers have the same all-zero
+ordered projection, so the estimate applies to BNZ's circuit.
+
+Claim 7.1 of BNZ retains orthogonal records of the logical
+outcome $y$ and the injected readout noise. Tracing these records
+for a readout-supported $B$, or using the stated block-diagonal
+condition, removes cross-branch contributions to its expectation.
+Orthogonality alone would not suffice for an arbitrary observable
+acting coherently on the records. Its branch with
+logical Hamming weight $|y|$ has squared filter norm
+\[
+ z_0^{d(M-|y|)}z_1^{d|y|}.
+\]
+Thus, after normalization, the nonzero-logical-branch mass is
+at most
+\[
+ \frac{pR_\eta}{1-p+pR_\eta}
+ \le\min\{1,4MaR_\eta\}.
+\]
+On the zero branch the readout is independent Bernoulli noise
+with bias $\gamma'=\gamma(1-\eta)/z_0$.  The remaining branch
+has rejection at most one.  This proves the ideal-output bound.
+The honest state has zero parent energy for every input witness;
+trace-distance control adds $t_{\rm TN}$ to the output energy.
+Finally divide $K+B$ by two to normalize its total coefficient
+weight.
+\end{proof}
+
+The quantum union-bound source is Jingliang Gao,
+\emph{Quantum union bounds for sequential projective measurements},
+Phys. Rev. A 92, 052331 (2015),
+\url{https://arxiv.org/abs/1410.5688}.
+For threshold checks with threshold $\tau_{\rm out}>\gamma'$,
+one can take
+\[
+ t_0\le\exp[-2(\tau_{\rm out}-\gamma')^2C_{\min}].
+\]
+For OR checks, $t_0\le\gamma'C_{\max}$ suffices.
+For the scalar filter $\eta=1/2$, the factor $R_\eta$ is exactly
+one.  If $R$ disjoint circuit copies are used, the measured
+input energy in the lemma becomes $RMa$ for the product honest
+witness.
+
+An independent honest-ground estimate follows directly from the
+orthogonal Bell-fault expansion.  With BNZ's grouped parameters,
+the unfiltered probability of any nonzero Bell fault is at most
+\[
+ p_{\rm TN}\le |V|\delta_{\rm vertex}^2
+                     +|E|\delta_{\rm edge}^2.
+\]
+Friendly filtering can multiply its relative weight by at most
+$((1-\eta)/\eta)^{dM}$.  After tracing the Bell flags the output
+is a mixture containing the ideal zero-fault branch, so its trace
+distance from that branch is at most this inflated bad weight,
+capped at one.  This estimate is restricted to the honest ground
+state and gives no low-energy rounding conclusion.
+
+\subsection{Doubly exponential completeness with exact finite gates}
+
+Jeffery--Witteveen's finite-counter amplification gives
+\[
+ \mathsf{QMA}=\mathsf{QMA}(1-2^{-2^r},2^{-r})
+\]
+for polynomial $r$, under the exact-gate conditions in their
+Theorem 1.3.  Their Proposition 5.3 raises completeness to
+$1-2^{-q}$ with $O(\log q)$ additional counter qubits and
+reversible work, while using a constant number of calls to the
+verifier and its inverse.  The publication is
+\emph{Quantum-Merlin-Arthur Problems Have Perfect Completeness with
+an Infinite Counter}, Phys. Rev. Lett. 136, 180601 (2026),
+\url{https://journals.aps.org/prl/abstract/10.1103/pwdd-htbf};
+the detailed preprint is \url{https://arxiv.org/abs/2506.15551}.
+Only the finite truncation is used here.
+
+The exact-gate condition is material.  Start with a bounded-error
+verifier over a fixed inverse-closed algebraic alphabet containing
+the necessary reversible gates.  Perform ordinary error reduction
+to symmetric bounds $c=1-\varepsilon$, $s=\varepsilon$.
+Accepting only when an independent fair coin is one maps these
+bounds to $c/2,s/2$, exactly centered around $1/4$; thus no
+arbitrary balancing rotation is needed.  A power-of-two counter,
+controlled modular increment, and controlled zero-register
+reflection are exactly implementable with a fixed alphabet
+containing Toffoli, $X$, and the requisite phase gates.
+Gate-set approximation must occur before the tiny-completeness
+amplification, or be charged explicitly afterward.
+
+\begin{lemma}[Noncircular conditioning budget]
+\label{lem:a-conditioning-budget}
+Suppose the amplified verifier has size
+$S\le C(n+r)^d$, later resources obey $N\le C'S^e$, and the
+total multiplicative completeness loss satisfies
+$\log L_{\rm cond}\le C''N^f$, with fixed constants.
+For polynomial $r(n)\ge n$,
+\[
+ L_{\rm cond}2^{-2^r}
+ \le\exp\left(
+ C''(C')^f C^{ef}(n+r)^{def}-(\log2)2^r
+ \right),
+\]
+which is smaller than every inverse polynomial for sufficiently
+large $n$.
+\end{lemma}
+
+\begin{proof}
+Substitute the two resource bounds into the logarithm of the
+left side.  The exponential $2^r$ dominates every fixed power
+of $n+r$.  In particular, the dependence of later resources on
+the amplified circuit has already been included.
+\end{proof}
+
+This lemma does not cover arbitrary conditioning losses or
+superpolynomial output descriptions.  It also does not suppress
+additive errors introduced by later rounds.  Grewal--Rudolph's
+September 2026 preprint \emph{QMA has perfect completeness},
+\url{https://arxiv.org/abs/2609.13032}, asserts
+$\mathsf{QMA}=\mathsf{QMA}_1$.  This session has not independently
+certified that proof; the quantitative route above does not need
+to make that fresh assertion an essential premise.
+
+\subsection{A sufficient ordinary-energy interface}
+
+\begin{proposition}[Parent-to-output sufficient condition]
+\label{prop:a-energetic-interface}
+Let $K$ and $B$ be normalized positive local Hamiltonians with
+$0\le B\le I$.  Suppose that every state $\rho$ satisfying
+$\operatorname{Tr}(K\rho)\le e_*$ has output rejection at least
+$\beta-\tau$, where $\tau<\beta$.  Then
+\[
+ E_0((K+B)/2)\ge\tfrac12\min\{e_*,\beta-\tau\}.
+\]
+The output premise follows, for example, if the relevant reduced
+state is within trace distance $\tau$ of a class of executions
+that all reject with probability at least $\beta$.
+\end{proposition}
+
+\begin{proof}
+A state either has parent energy greater than $e_*$ or has
+output energy at least $\beta-\tau$.  Both summands are positive.
+\end{proof}
+
+The specified execution class is part of the premise. A theorem
+for a convex mixture of fixed-support faulty executions does not
+automatically control their coherent span. Section~\ref{sec:a-bgv-coherent-span}
+proves one positive route: a common exact recovery for an isometric
+logical computation corrects the entire coherent Kraus-output span.
+Its application to BGV retains the encoded-input requirement,
+the exact numerical fault thresholds, and the noiseless physical
+classical-function primitives. The protected accepting effect can
+be global. This recovery statement does not supply ordinary-energy
+extraction for the actual grouped parent or a local implementation
+of the protected readout.
+
+There is also a Hamiltonian distinction.  ABN's positive
+sandwiched terms satisfy $0\le h\le I$, while BNZ takes the
+orthogonal support projector $\operatorname{span}(h)$ and groups
+locations into vertex and edge constraints.  For identical
+ungrouped terms, $h\preceq\operatorname{span}(h)$, so lower
+bounds transfer in this direction.  Small-energy variational
+upper bounds need not transfer because nonzero eigenvalues are
+flattened to one.  Grouping and coefficient normalization need
+additional explicit comparisons.
+
+\subsection{What remains in an end-to-end QPCP theorem}
+
+A standard QPCP target has fixed locality, fixed local dimension,
+polynomially described terms of norm at most one, and a constant
+gap between normalized YES and NO energy densities.  A bounded
+interaction degree is an additional restriction when the chosen
+version asks for it; it must not be conflated with constant
+locality.  A sufficient full reduction must supply all of the
+following interfaces with a joint parameter choice:
+
+\begin{enumerate}
+ \item An exact, finite-alphabet, bounded-overlap QMA-hard seed
+ with inverse-polynomial normalized NO density and a quantified
+ YES bound inherited from the amplified verifier.
+ \item A joint application of the code and protocol hypotheses
+ with their actual parameters and physical fault model.
+ Section~\ref{sec:g-compatible-decoder} supplies the decoder and
+ constant-depth suppressor of BNZ Assumption~4.2 under the named
+ GJ premises; the relevant gate, initialization, and protocol
+ interfaces must still be matched to the chosen construction.
+ \item Ordinary-energy rounding for the actual grouped projector
+ parent, with the correct coherent or fixed-support-mixture
+ execution class and useful $e_*,\beta,\tau$ in
+ Proposition~\ref{prop:a-energetic-interface}.
+ \item A composition map that accepts BNZ's structured
+ large-alphabet terms and produces fixed-locality,
+ fixed-dimensional constraints, with a charged normalized gap
+ loss and completeness error.  Treating each qudit as
+ $\log\Sigma$ qubits does not preserve constant locality.
+ \item A polynomial bound on the entire output description and
+ running time, including all iterations, arithmetic precision,
+ and any bounded-degree restoration needed to reapply the
+ input theorem.
+\end{enumerate}
+
+BNZ's $\log\Sigma=\operatorname{polylog}n$ or
+$2^{\operatorname{polyloglog}n}$ can make dense matrices of its
+two-qudit terms superpolynomial in $n$.  Its structured protocol
+construction must therefore be the representation consumed by
+composition.  Neither dense expansion nor a clock gadget with
+an uncharged inverse-polynomial gap loss is a completed alphabet
+reduction.
+
+For completeness, if a full round obeys
+$a_{j+1}\le A_j a_j+\eta_j$, then
+\[
+ a_L\le a_0\prod_{j=0}^{L-1}A_j
+       +\sum_{j=0}^{L-1}\eta_j
+                      \prod_{k=j+1}^{L-1}A_k.
+\]
+The finite-counter amplifier controls the first term under
+Lemma~\ref{lem:a-conditioning-budget}.  Each additive
+$\eta_j$ needs its own downstream budget.  The budgets must be
+jointly compatible with injectivity, readout sampling, running
+time and soundness.  Similarly, a polynomial-size map repeated
+a growing number of times is not automatically polynomial-size:
+iterating $N\mapsto N^c$ gives $N^{c^L}$.
+
+\subsection{Scope of the wire specialization}
+
+The wire bulk in the independent-wire analysis has local projector
+$I-\frac14\sum_{a\in\mathbb F_2^2}T(a)\otimes T(a)$ before
+filtering.  Fourier transformation gives the four-state
+ferromagnetic equality subspace.  Inverse filtering sends its
+four one-site character vectors to
+$|0\rangle+\delta\sum_{a\ne0}\chi(a)|a\rangle$.
+It is therefore within an established locally filtered
+ferromagnet and block-injective MPS family.  Canonical-path
+Dirichlet-form comparison is also an established method.
+
+Relevant primary sources are ABN Appendix C and Theorem~4.16,
+Nachtergaele's parent-gap work, the Witten-conjugation constructions,
+and quantitative MPS parent-gap bounds
+\cite{ABN,Nachtergaele,WKS,RMS}.
+Fixed-parameter MPS gappedness does not by itself give the
+vanishing-injectivity boundary asymptotics at $\delta^2=c/D$.
+The inspected sources did not yield the precise wire statement
+derived in this session.  It should be described as an
+independently derived quantitative specialization, without a
+literature-priority claim.
+
+These estimates repair the completeness bookkeeping under
+explicit resource premises.  They leave the required verifier-specific ordinary-energy theorem
+and quantum composition analysis unresolved. The unrestricted
+implication considered in Part~I is ruled out by the constructions
+proved there.

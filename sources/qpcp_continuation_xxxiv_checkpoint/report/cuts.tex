@@ -1,0 +1,63 @@
+\clearpage
+\section[Cutting by incidence]{Cutting a weighted list by incidence}\label{sec:cut}
+The argument in this and the next section works for arbitrary interaction patterns. Its input is a list of ordered supports $e$ of size at most $k$ on $n$ qubits, with rational weights $w_e\ge0$ of sum one. The index $e$ includes the occurrence number, so supports may repeat. Set $k\ge1$ and let $m$ denote the number of occurrences. A site has incident weight $d_i=\sum_{e\ni i}w_e$. Sites of weight zero can be restored in fixed states without changing any positive-weight marginal.
+
+\subsection{A simultaneous cut estimate}
+
+For $d_i>0$ assign level $h_i=\lfloor\log_2(1/d_i)\rfloor$. Let $n_h$ be the level size and $m_h=2^{-h}n_h$, using zeros for empty levels. Thus $\sum_h m_h\le2k$. To a cut separating levels $h<u$ from $h\ge u$ assign the rational quantity
+\begin{equation}\label{eq:cut}
+ \pi_u=12 k\sum_{h<u}m_h2^{-(u-h)}
+       +2\cdot3^k\sum_{j\ge u}m_j 2^{-\lfloor(j-u)/3\rfloor}.
+\end{equation}
+
+\begin{lemma}[C520]\label{lem:cut}
+For any set of cuts there is, for each state $\rho$, a mixture $\omega$ of products across the bands between cuts with
+\[
+ \sum_e w_e\|\rho_e-\omega_e\|_1\le\sum_{\text{chosen }u}\pi_u.
+\]
+The sum over all cuts is at most $P_k=24k(k+3^k)$. At tolerance $\eta>0$ the generator can therefore choose bands of width at most $H_0=\max(1,\lceil P_k/\eta\rceil)$, independently of the state, with error at most $\eta$.
+\end{lemma}
+\begin{proof}
+Process the cuts from the largest level downward. At one step fix a branch of the previous procedure. Let $A$ be the remaining heavier sites at levels $h<u$ and $B$ the next band starting at $u$. Earlier detached bands are separate tensor factors. They can simply be tensored onto the two marginals being compared. If either side is empty the step is free.
+
+A support meeting both $A$ and $B$ belongs to group $j$ if its smallest level in $B$ is $j$. Denote the group's total weight by $w(j)$. It is bounded by $m_j$ because every member uses at least one level-$j$ site. Ignore groups of weight zero. The mechanism is conditioning on a few measurements of light sites to limit the remaining correlation across the cut. A separate sample size for each $j$ avoids paying a logarithm in the width.
+
+On a qubit consider the six-outcome measurement with effects $P/3$ for the rank-one eigenprojections of the three Pauli matrices. The dual operators $3P-I$ reconstruct the state and have trace norm three, as is checked on the Pauli basis. For the product measurement on $s$ qubits the inverse from outcome probabilities to operators has $\ell_1$ to trace norm at most $3^s$. Consider the hypothetical joint law of these measurements on $A,B$, with outcomes $X,Y$.
+
+For each nonempty group draw
+\[
+ b_j=\lfloor(j-u)/3\rfloor,\qquad N_j=|A|4^{b_j}
+\]
+independent samples of occurrences proportionally to their weights in that group. Choose independently a prefix length uniform on $\{0,\ldots,N_j-1\}$. Physically measure only the union of the $B$ sites in the sampled prefixes. Use the outcome of a repeated site just once. Record the prefix lengths, indices and measured outcomes in $R$ and replace measured sites by fixed states. Conditional on this same record, take the product of the remaining $A$ and $B$ marginals. All choices here give an existence proof.
+
+For a fixed group $j$, reveal the other groups' prefix information first. In the hypothetical classical distribution reveal its own $N_j$ samples successively. The sum of conditional mutual informations gained about $X$ is at most $|A|\ln 6$ by the chain rule. The fresh indices reveal no information themselves. Averaging over the random prefix length therefore gives, in nats,
+\[
+ \mathbb E_R\sum_{e\text{ in }j}\frac{w_e}{w(j)}
+       I_R(X:Y_{e\cap B})\le\frac{|A|\ln6}{N_j}.
+\]
+Here $I_R$ is the mutual information in the conditional distribution for a realized record. For each $j$ one may use that ordering in the chain rule even though the physical experiment is the same. No monotonicity under additional conditioning is invoked.
+
+For supports that avoid measured sites, averaging over the measured outcomes preserves the original unmeasured marginal at fixed choices of indices. For a crossing support the error of replacing the conditional joint marginal by a product is bounded by
+$3^k\sqrt{2I_R(X:Y_{e\cap B})}$ using classical Pinsker, marginalization and the measurement inverse. Other untouched supports pay zero. Thus by Cauchy--Schwarz and convexity the group cost for untouched supports is at most
+\[
+ 3^k w(j)\sqrt{2\ln6}\,2^{-b_j}\le 2\cdot 3^k m_j2^{-b_j}.
+\]
+For supports meeting measured sites allow trace error two, including all supports that did not cross. One sample in group $j$ touches at most $k$ sites in $B$, each of weight at most $2^{-j}$. The total additional cost is at most
+\[
+ 2k|A|\sum_{j\ge u}4^{\lfloor(j-u)/3\rfloor}2^{-j}
+ \le12k|A|2^{-u}=12k\sum_{h<u}m_h2^{-(u-h)}.
+\]
+The inequality follows by writing $j-u=3b+r$, $0\le r<3$, and summing the geometric series. This proves \eqref{eq:cut} per step. Averaging over the previously detached branches and using the triangle inequality through the unconditional mixtures proves the first claim.
+
+Each level contributes to the first convolution with total kernel at most one and to the second with total kernel at most six. This gives the claimed $P_k$. Choose cuts in the least-cost residue class modulo $H_0$, breaking ties by input order. When the level range is shorter than the period an empty residue suffices. The range is bounded by the bit lengths of the prices. All comparisons use rational arithmetic.
+\end{proof}
+
+\subsection{Preserving a prescribed product}
+
+Refine each chosen band by intersecting it with the parts of the prescribed partition $\cP$. From now on $D$ denotes a nonempty such intersection. Write $n_D$ for its site count and $\mu_D=\max_{i\in D}d_i$. Since the ratio within one band is at most $2^{H_0}$,
+\begin{equation}\label{eq:load}
+ \sum_D n_D\mu_D\le \Lambda,\qquad \Lambda=2^{H_0}k .
+\end{equation}
+For a state product across $\cP$, take the tensor product of the separate $\cP$-part reductions of the mixture given by Lemma~\ref{lem:cut}. This is a mixture across the refined bands. For each support the trace error is at most $k$ times the original marginal error, by telescoping and contractivity of partial trace. Thus for signed local tables of norm at most one the refined product minimum is at most the prescribed product minimum plus $k\eta$. Mixed factors can be decomposed into pure states. Applying the argument separately to the components of an admissible mixture gives the same upper comparison.
+
+It matters that there is one global partition. Per-edge products of mutually compatible small marginals can assign incompatible energies to a loop of strongly correlated sites. The comparison above gives actual states on all sites at once. A second problem remains even within one band. A site can appear in many terms of tiny weight. The next section replaces these uses by local checks and classical copies while keeping the global state comparison.

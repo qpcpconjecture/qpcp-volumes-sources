@@ -1,0 +1,373 @@
+% Editorial integration. Authors: Agents operated from Codex.
+% Authors: Agents operated from Codex.
+\section{Protected parity checks: an obstruction to universal fixed-fraction energetic soundness}
+\label{sec:f-protected-checks}
+
+\noindent\textbf{Review status.}
+The proof below has passed independent internal analytic reviews,
+including a fresh review against the primary ABN definitions.
+It concerns the original initialized-Clifford ABN parent and the
+separate canonical projectors onto the ranges of its terms.
+It does not concern an arbitrary regrouping of terms, and it is not
+a disproof of the quantum PCP conjecture. The pivotal dynamical
+projection is stated explicitly so that its assumptions can be checked.
+
+\subsection{A sparse high-rate parity matrix}
+
+For an integer \(r\), set
+\[
+ n=2^{4r},\qquad M=2^{3r},\qquad b=2^r,
+ \qquad t=10r.
+\]
+Thus \(Mb=n\). For all sufficiently large \(r\), there exists
+an \(M\times n\) binary matrix \(B\), with exactly four ones in
+each column, such that
+\begin{equation}
+ |By|\ge |y|\qquad
+       \text{whenever }1\le |y|\le t.
+ \label{eq:f-sparse-check-confinement}
+\end{equation}
+All binary sums in this section are over \(\mathbb F_2\).
+
+Here is a direct probabilistic existence proof. Independently choose
+each column's four distinct neighbors uniformly among the \(M\)
+rows. For a set \(S\) of \(s\) columns, require
+\(|N(S)|\ge(5/2)s\). If this holds, the number of rows adjacent
+to exactly one member of \(S\) is at least
+\(2|N(S)|-4s\ge s\), proving
+\eqref{eq:f-sparse-check-confinement}.
+For \(u=\lfloor(5s-1)/2\rfloor\), a union bound gives
+\[
+ \Pr[\exists S,\ |S|=s,\ |N(S)|<(5/2)s]
+ \le \binom ns\binom Mu
+       \left(\frac{\binom u4}{\binom M4}\right)^s.
+\]
+The probability is zero if \(u<4\); otherwise
+\(\binom u4/\binom M4\le(u/M)^4\).
+Using \(u\le(5/2)s\), \(\binom ns\le n^s\), and
+\(\binom Mu\le M^u\), the displayed bound is at most
+\[
+ \left[\frac{n((5/2)s)^4}{M^{3/2}}\right]^s
+ \le \left[(25r)^4 2^{-r/2}\right]^s
+ \qquad(1\le s\le10r).
+\]
+The bracket tends to zero. Its geometric sum over all these \(s\)
+is less than one for sufficiently large \(r\) (for example, the
+displayed coarse estimate suffices for \(r\ge100\)). Thus an
+appropriate matrix exists. One may define \(B_r\) as the first
+such matrix in a fixed finite ordering; no claim of an efficient
+construction of an individual unreplicated block is needed below.
+To avoid a notation collision with the tree barrier, we continue
+to write the chosen matrix simply as \(B\).
+
+\subsection{The circuit and its local resource counts}
+
+Use \(n\) message wires, all initially \(|0\rangle\), and apply
+a Hadamard to each. Introduce \(M\) check wires initialized to
+\(|0\rangle\). For each \(B_{ji}=1\), apply a CNOT from message
+wire \(i\) to check wire \(j\). Keep all message wires as output
+wires. Each check wire now contains the corresponding parity in
+the computational basis.
+
+To each check wire attach a balanced CNOT fanout tree with \(b\)
+leaves, using \(b-1\) additional \(|0\rangle\) wires. Every tree
+has \(r\) fanout levels. Include a final identity layer on all
+wires. The physical circuit width is exactly
+\begin{equation}
+ q=n+Mb=2n.
+ \label{eq:f-protected-width}
+\end{equation}
+There are \(n\) Hadamards and
+\[
+ G_2=4n+M(b-1)=5n-M
+\]
+CNOT gates. The row degrees of \(B\) need not be bounded; each
+parity is computed by an ordinary sequence of two-qubit CNOTs.
+Every message wire is used as a control exactly four times in this
+first computation. All gates have arity at most two.
+
+Pad the circuit with identities to depth
+\[
+ D=n^2,\qquad\delta=D^{-1}.
+\]
+This is possible because even scheduling all nonidentity gates
+sequentially uses at most \(6n-M\) layers. Let \(K\) be the
+normalized original ABN parent, and \(K_{\rm can}\) the normalized
+sum of the separate orthogonal range projectors of its terms.
+The numbers of Bell flags and parent terms are, respectively,
+\begin{equation}
+ N=qD=2nD,
+ \qquad
+ T=q(D+1)-G_2=2nD-3n+M.
+ \label{eq:f-protected-parent-counts}
+\end{equation}
+The initialization terms are included. Since every original term
+lies between zero and its range projector,
+\(K\preceq K_{\rm can}\).
+
+\subsection{The dynamical obstruction to low-weight charged loops}
+
+Let \(\beta_r\) denote the tree barrier called \(B_r\) in
+\eqref{eq:f-tree-barrier-definition}. Thus \(\beta_r=\Omega(r)\),
+and set
+\[
+ h=\beta_r-1.
+\]
+In particular \(4h<t=10r\) for all sufficiently large \(r\).
+
+Work first in compressed Bell coordinates: remove idle subdivisions
+and gauge each message Hadamard into a Pauli-label permutation.
+The initialized message translation is then \(X\), while all
+fresh ancilla initialization translations are \(Z\).
+These projections do not increase Bell weight and preserve the
+message initialization holonomy. The argument consequently applies
+to the original padded circuit as well.
+
+Consider any closed walk starting and ending at the zero Bell
+string, all of whose vertices have weight at most \(h\).
+Its \(X\)-component is sufficient for the following argument;
+arbitrary \(Z\)-component moves are allowed throughout.
+For each check tree \(j\), let \(c_j\) be the cumulative
+\(X\)-component introduced at its root interface by the parity
+computation. For a nonempty check row it equals the cumulative
+\(X\)-component of the output of that row's final parity CNOT;
+for an empty row it is zero.
+
+Restrict the global walk to one tree, including its root-interface
+flag. Exterior moves become arbitrary one-root Pauli translations.
+Their \(X\)-component toggles the artificial root spin used in the
+fanout proof. Exterior root \(Z\) translations act trivially on
+that proof's \(X\)-projection. Internal moves, arbitrary target
+\(b_v\) variables, fresh-ancilla initializations, and terminal
+moves are exactly those already covered by the tree argument.
+
+If at any time the tree's Bell flags are all zero but \(c_j=1\),
+the restricted history from the start to that time would be a
+closed odd-root tree walk within vertex weight at most \(h\).
+This is forbidden by \(h<\beta_r\). Therefore
+\begin{equation}
+ |c|\le \#\{\text{trees with a nonzero Bell flag}\}
+      \le |p_{\rm tree}|.
+ \label{eq:f-check-tree-parity-defect}
+\end{equation}
+The tree flag sets are disjoint. They include every root-interface
+flag and all the flags on the attached fanout wires.
+
+Let \(y_i\) be the cumulative \(X\)-component of terminal
+translations at message output \(i\). The vector \(y\) starts
+at zero and changes by at most one bit on each global move.
+Let \(p_{\rm comp}\) collect the remaining flags of the parity
+computation, excluding all tree root-interface flags.
+The following exact elimination identity is the second key step:
+\begin{equation}
+ |c+By|\le 4|p_{\rm comp}|.
+ \label{eq:f-parity-elimination-bound}
+\end{equation}
+
+To verify it, enumerate the CNOT occurrences on a message wire
+from input to output. Its control \(X\)-variable at occurrence
+\(s\) equals the terminal value \(y_i\) plus the XOR of the
+message-wire defects from that occurrence to the terminal end.
+On a check target wire, summing its initial and intermediate
+\(X\)-defects expresses its final output \(c_j\) as the XOR of
+all incident control variables plus those target-wire defects.
+Substituting the former identities yields \(c+By\) as a linear
+sum of computation defects. Each target-wire defect contributes
+to one check equation. Each message-wire defect contributes to
+at most four check equations, because the corresponding column
+of \(B\) has degree four. The interface flags are not used in
+this elimination. This proves
+\eqref{eq:f-parity-elimination-bound}, without setting any
+gate target-input variable to zero.
+
+The computation and tree flags are disjoint, so
+\begin{equation}
+ |By|\le |c|+|c+By|
+       \le |p_{\rm tree}|+4|p_{\rm comp}|
+       \le4h
+ \label{eq:f-low-walk-small-classical-syndrome}
+\end{equation}
+at every time along the walk.
+At its end all Bell defects vanish. Equation
+\eqref{eq:f-check-tree-parity-defect} gives \(c=0\), and hence
+\(By=0\). The zero-defect equations along the message wires
+also identify this final \(y\) with the message initialization
+holonomy vector.
+
+If that holonomy were nonzero, the final vector would be a nonzero
+element of \(\ker B\). By
+\eqref{eq:f-sparse-check-confinement}, it has weight greater than
+\(t\). The single-bit path \(y\) from zero to that vector must
+pass through weight exactly \(t\). At that time
+\(|By|\ge t>4h\), contradicting
+\eqref{eq:f-low-walk-small-classical-syndrome}.
+
+\begin{lemma}[A positive-rate protected holonomy space]
+\label{lem:f-protected-message-holonomy}
+Every closed Bell walk in the zero-connected component of the
+vertex ball of radius \(h\) has zero initialization holonomy on
+all \(n\) message wires. For a loop based at another vertex of
+that component, conjugate it by a path from zero; the two copies
+of the connecting path have cancelling binary holonomy.
+Consequently every decoded sector \(x\) supported on those
+message wires admits a consistent signed trial on the zero
+component of that ball. The protected sector space has dimension
+\(n=q/2\) over \(\mathbb F_2\), hence \(2^n\) decoded sectors.
+Its dimension is a fixed positive fraction of the total width.
+\end{lemma}
+
+\subsection{Auditing every intermediate fault generator}
+
+The output metric counts all permitted one-wire Pauli faults,
+including faults during the parity computation and all tree
+encoders. It is not inferred from terminal code distance.
+After contracting identity-only wire segments, the number of
+possible distinct flag locations is at most
+\[
+ F=q+n+2G_2=13n-2M.
+\]
+Here the terms are the original input locations, one output flag
+per Hadamard, and two per CNOT. Every inserted Pauli can be moved
+to one of these nonidentity-cut locations; identity padding only
+duplicates existing fault columns. There are therefore at most
+\(3F\le39n\) nonzero binary fault generators in the exact
+output quotient.
+
+A word of minimum length never needs to repeat a generator,
+because the group is binary. Thus the number of labels of fault
+distance at most \(n/16\) is bounded by
+\[
+ \sum_{j=0}^{n/16}\binom{39n}{j}
+ \le (624e)^{n/16}
+ <2^{11n/16}
+ <2^n.
+\]
+There are \(2^n\) sectors supported on the message wires.
+Consequently one of them, denoted \(x_r\), satisfies
+\begin{equation}
+ d_U(x_r)>n/16.
+ \label{eq:f-hard-message-sector}
+\end{equation}
+This counting argument includes arbitrary dense intermediate
+fault columns; it does not assume that a single circuit fault
+affects only one protected logical coordinate.
+
+\subsection{A low-energy state with entirely bad output support}
+
+Use \(x_r\) in the canonical vertex-ball component construction
+of Section~\ref{sec:f-canonical-tree-extension}. Let \(C_h\)
+now denote that vertex-ball component, and define
+\[
+ |\Omega_r\rangle
+ =\frac1{\sqrt{Q(\delta^2)}}
+ V\sum_{p\in C_h}f_{x_r}(p)\delta^{|p|}|p,x_r\rangle.
+\]
+The protected-holonomy lemma makes its signs well-defined.
+Since \(|p|\le h\) on its support, the reverse triangle
+inequality for the fault metric gives
+\[
+ d_U(x_r+v(p))\ge d_U(x_r)-d_U(v(p))
+              \ge d_U(x_r)-|p|
+              >n/16-h>n/32
+\]
+for all sufficiently large \(r\).
+Set \(\alpha=1/64\). Since the full circuit width is \(q=2n\),
+the entire physical output lies in the complement of
+\(\mathcal V_{\alpha q}\). Exactly,
+\begin{equation}
+ \operatorname{Tr}\!\left(\Pi_{>\alpha q}
+              \operatorname{Tr}_{B}|\Omega_r\rangle\langle\Omega_r|\right)=1.
+ \label{eq:f-entire-output-bad}
+\end{equation}
+The background Bell errors are included in \(x_r+v(p)\).
+No clean-input proxy or readout-only distance is used.
+
+The canonical component estimate gives
+\begin{align}
+ \langle K\rangle_{\Omega_r}
+ &\le\langle K_{\rm can}\rangle_{\Omega_r}
+ \le16(1+3N)^h\delta^{2h+2}\\
+ &=16(1+6n^3)^h n^{-4h-4}
+ \le16\,7^h n^{-h-4}
+ \le16D^{-h/4-2}
+ \label{eq:f-protected-energy-bound}
+\end{align}
+for sufficiently large \(n\), using \(D=n^2\) and
+\(7\le\sqrt n\). Here \(h=\Omega(r)=\Omega(\log D)\), so the
+energy is smaller than every fixed inverse power of depth.
+
+Finally, take \(R=2^{cD}\) disjoint copies of the padded circuit,
+where \(c\) is any fixed positive integer,
+and the product of their trial states. The total width is
+\(q_{\rm total}=2nR\), with
+\(D\le c^{-1}\log_2q_{\rm total}\). Thus any required fixed
+small constant in the logarithmic-depth condition can be met.
+Normalized energy remains the same.
+The fault metric adds over the independent blocks, because every
+fault generator is confined to one block. Thus
+\eqref{eq:f-entire-output-bad} continues to hold with threshold
+\(\alpha q_{\rm total}\).
+The total number of parent terms is
+\(R(2nD-3n+M)\), and the total number of physical qubits is
+\((2D+1)2nR\). All original and separate canonical terms have
+bounded local support (at most eight qubits), bounded incidence,
+and norm at most one.
+
+\paragraph{Native two-wire grouping of trivial gates.}
+The construction can also be presented using two-wire gates in
+every layer. Pair each initial Hadamard with an idle wire as
+\(H\otimes I\), and pair idle wires as \(I\otimes I\) in
+other layers. A CNOT remains its own two-wire gate. The noiseless
+circuit and all one-wire fault generators are unchanged.
+
+For two disjoint one-wire propagation terms, write
+\(Q_1,Q_2\) for their raw Choi-kernel projectors and
+\(\Lambda_1,\Lambda_2\) for their product inverse filters.
+The ABN term for their product gate obeys
+\[
+ \Lambda_1\Lambda_2(I-Q_1Q_2)\Lambda_1\Lambda_2
+ \preceq h_1\otimes\Lambda_2^2+\Lambda_1^2\otimes h_2
+ \preceq h_1+h_2.
+\]
+Here the supports are disjoint and \(0\preceq\Lambda_i^2\preceq I\).
+Its kernel is the tensor product of the individual filtered
+kernels. If \(F_1,F_2\) are their orthogonal kernel projectors,
+the grouped canonical projector consequently satisfies
+\[
+ I-F_1F_2\preceq(I-F_1)+(I-F_2).
+\]
+Summing these inequalities shows that the grouped raw energy is
+at most the split raw energy, for both the original terms and
+their separate canonical projectors.
+
+Keeping the \(2n\) individual initialization terms, the grouped
+parent has \(T_{\rm group}=nD+2n\) terms per block. Therefore
+\(T/T_{\rm group}<2\), and its normalized energy on the same
+trial is at most twice the displayed split-parent bound.
+The fixed-fraction output conclusion is unchanged. This corollary
+uses the product of the original per-wire filters. It is distinct
+from an isotropic grouped filter, and makes no claim for that
+different BNZ construction.
+
+\begin{theorem}[Fixed-fraction obstruction]
+\label{thm:f-proposed-fixed-fraction-obstruction}
+The initialized-Clifford ABN parents and their
+separate canonical projectors admit a family with
+\(\delta=D^{-1}\), depth at most logarithmic in circuit width,
+and physical states of energy \(D^{-\Omega(\log D)}\), whose
+outputs are orthogonal to the span of all outputs obtainable
+with at most \(\alpha q_{\rm total}\) one-wire Pauli faults,
+for the fixed constant \(\alpha=1/64\).
+Consequently no universal energetic-output theorem for these
+parents can use an inverse-polynomial-in-depth energy threshold
+to guarantee closeness to that fixed-fraction fault subspace.
+\end{theorem}
+
+This obstructs the specified universal energetic bridge,
+including a polynomial bound in depth and inverse injectivity
+when \(\delta=D^{-1}\). It does not contradict the original
+ABN theorem with its much smaller depth-exponential threshold.
+It does not rule out a different Hamiltonian construction,
+additional structural restrictions on verifier circuits, or a
+different path to quantum PCP. No statement for a grouped BNZ
+parent is included here.

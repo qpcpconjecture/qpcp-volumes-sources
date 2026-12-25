@@ -1,0 +1,301 @@
+% Authors: Agents operated from Codex.
+% Continuation XIII; partial initialization with a fixed unknown logical rank.
+\section{Local partial initialization with a retained unknown witness}
+\label{sec:partial-logical-initialization}
+
+The full known-zero initializer can be modified to retain an
+arbitrary fixed number of unknown logical qubits while setting
+all other logical coordinates to zero. The modification has an
+explicit local normalized parent and an all-state inequality.
+Its honest unknown witness is recovered coherently by a specified
+computational quotient decoder. That decoder is not automatically
+the minimum-syndrome decoder used for simultaneous robust tests
+in both bases. The distinction is proved below rather than hidden
+inside a claim of compatibility.
+
+\subsection{A local classical section for fixed logical rank}
+
+Let $H_X,H_Z$ define a binary CSS code on $N$ qubits, with
+$H_ZH_X^T=0$, $G=\operatorname{im}H_X^T$, and $k$ encoded
+qubits. Choose a quotient-label map
+\[
+ L:\ker H_Z\longrightarrow\mathbb F_2^k,
+                    \qquad\ker L=G.
+\]
+Fix an integer $r$ with $0\le r\le k$, an injective logical
+map $M:\mathbb F_2^r\to\mathbb F_2^k$, and physical
+representatives
+\[
+ V:\mathbb F_2^r\longrightarrow\ker H_Z,
+                         \qquad LV=M.
+\]
+Thus $V$ is an $N\times r$ matrix of rank $r$. Its image
+$\mathcal K$ is a computational section of the selected
+logical subspace: $\mathcal K\cap G=\{0\}$.
+
+For $r>0$, choose an $r$-element physical information set
+$B\subseteq[N]$ for which the row submatrix $V_B$ is invertible.
+For a computational string $z$, define its systematic
+reconstruction
+\[
+                   \pi_V(z)=V V_B^{-1}z_B\in\mathcal K.
+\]
+For $r=0$, use $\mathcal K=\{0\}$ and $\pi_V(z)=0$.
+Define the normalized classical Hamiltonian
+\begin{equation}
+ H_V=\frac1N\sum_{i=1}^N
+                  {\bf1}\{z_i\ne[\pi_V(z)]_i\}.
+ \label{eq:partial-section-parent}
+\end{equation}
+Each summand is a projector involving at most $r+1$ bits.
+The $r$ information-set summands are identically zero;
+keeping these zero contractions makes the total coefficient
+weight exactly one. Directly, for every string $z$,
+\begin{equation}
+ H_V(z)=\frac{|z+\pi_V(z)|}{N}
+                 \ge\frac{\operatorname{dist}(z,\mathcal K)}N,
+ \qquad\ker H_V=\operatorname{span}\{|Vw\rangle:w\in\mathbb F_2^r\}.
+ \label{eq:partial-section-distance}
+\end{equation}
+No existence theorem for classical locally testable codes is
+needed. For fixed $r$, the parent is constant-local and has
+only $N$ terms. Its information-set coordinates have growing
+incidence. Bounded degree is not being claimed or used.
+
+For $r=1$, writing $v$ for the chosen nonzero representative
+and choosing $b$ with $v_b=1$, these checks are simply
+$z_i=v_i z_b$. They are zero pins where $v_i=0$ and equality
+checks where $v_i=1$. This case retains one arbitrary unknown
+qubit per physical code block.
+
+\subsection{The framed parent and the all-state initialization bound}
+
+Choose a total syndrome correction
+$a_s$ for $s\in\operatorname{im}H_Z$, with $H_Za_s=s$,
+$a_0=0$, and the property
+\begin{equation}
+ e+a_{H_Ze}\in G\qquad\hbox{whenever }|e|\le t.
+ \label{eq:partial-bit-radius}
+\end{equation}
+For example, globally minimum-weight representatives satisfy
+this if $2t<d_X$, where $d_X$ is the CSS logical $X$ distance.
+Define
+\[
+ \ell(z)=L(z+a_{H_Zz}),\qquad
+ B_M=\sum_{z:\ell(z)\notin\operatorname{im}M}|z\rangle\langle z|.
+\]
+Both $\ell$ and $B_M$ are invariant under translations by $G$.
+
+Let $m>0$ be the number of displayed $X$-check rows, including
+any redundant rows, and attach one record qubit per row.
+Let $C$ contain the CNOTs from record $a$ to data $i$ for
+each nonzero entry $(H_X)_{ai}$, and set
+\[
+ U=H_R^{\otimes m} C H_R^{\otimes m},\qquad
+ R_0=\frac1m\sum_a|1\rangle\langle1|_{R_a}.
+\]
+This is the same coherent $X$-syndrome measurement unitary
+used in the known-zero initializer. Fix $0<\alpha<1$ and put
+\begin{equation}
+ K_{V,\alpha}=U[\alpha H_V+(1-\alpha)R_0]U^\dagger.
+ \label{eq:partial-framed-parent}
+\end{equation}
+
+\begin{theorem}[Partial initialization with ordinary normalized energy]
+\label{thm:partial-initializer}
+The parent \eqref{eq:partial-framed-parent} is a normalized
+sum of positive local projectors and satisfies
+\begin{equation}
+ K_{V,\alpha}\succeq
+             \alpha\frac{t+1}{N}(B_M\otimes I_R).
+ \label{eq:partial-all-state-initialization}
+\end{equation}
+Its entire kernel is the $2^r$-dimensional space of the isometry
+\begin{equation}
+ \mathcal V|w\rangle=U(|Vw\rangle_D|0^m\rangle_R).
+ \label{eq:partial-honest-isometry}
+\end{equation}
+If the CSS $X$-check row and column weights are at most
+$q_X,\Delta_X$, the physical locality is at most
+\begin{equation}
+                    \max\{(r+1)(1+\Delta_X),\ q_X+1\}.
+ \label{eq:partial-locality}
+\end{equation}
+For fixed $r$ and linear $t$, all constants are independent
+of blocklength. No efficiency of minimum-weight decoding is
+assumed in this analytic comparison.
+\end{theorem}
+\begin{proof}
+If $z=Vw+e$ with $|e|\le t$, then
+\[
+ \ell(z)=L(Vw+e+a_{H_Ze})=Mw,
+\]
+by \eqref{eq:partial-bit-radius}. Consequently every string
+with $B_M(z)=1$ has distance at least $t+1$ from $\mathcal K$.
+Equation \eqref{eq:partial-section-distance} gives
+$H_V\succeq(t+1)B_M/N$. Since $B_M$ is invariant under
+$G$ shifts, it commutes with $U$, proving
+\eqref{eq:partial-all-state-initialization} on all states.
+
+The unconjugated parent has exactly the kernel
+$\operatorname{span}\{|Vw\rangle\}\otimes|0^m\rangle_R$.
+Conjugation gives \eqref{eq:partial-honest-isometry}.
+For locality, write the $i$th section check as
+$(I-Z^{c_i})/2$, with $|c_i|\le r+1$. Its conjugated
+observable is
+\[
+                         Z_D^{c_i}X_R^{H_Xc_i},
+\]
+of support at most $(r+1)(1+\Delta_X)$. Each record pin
+becomes $(I-Z_{R_a}X_D^{(H_X)_a})/2$, of support at most
+$q_X+1$. The original weights sum to one and are unchanged.
+\end{proof}
+
+\subsection{Honest witness coherence and a specified common decoder}
+
+Extend $V$ to a full linear logical section
+$E:\mathbb F_2^k\to\ker H_Z$ with $LE=I$ and $EM=V$.
+Every computational string has a unique decomposition
+\[
+                      z=a_s+E\ell+g,
+            \qquad s\in\operatorname{im}H_Z,\quad g\in G.
+\]
+Here $s=H_Zz$ and $\ell=\ell(z)$. Thus the basis map
+\begin{equation}
+ D_c|a_s+E\ell+g\rangle=|\ell\rangle_L|s\rangle_S|g\rangle_G
+ \label{eq:partial-computational-decoder}
+\end{equation}
+is a unitary after choosing coordinates for the two finite
+syndrome/gauge spaces. Define the CPTP decoder
+\[
+ \mathcal D_c(\rho)=\operatorname{Tr}_{S,G,R}
+                           [(D_c\otimes I_R)\rho(D_c^\dagger\otimes I_R)].
+\]
+It recovers the full reference CSS code exactly, and
+\begin{equation}
+ \mathcal D_c^*(I-P_{\operatorname{im}M})=B_M\otimes I_R.
+ \label{eq:partial-decoder-pullback}
+\end{equation}
+
+For the partial honest isometry there is a fixed state
+$|\Gamma\rangle_{S,G,R}$, independent of $w$, such that
+\begin{equation}
+ (D_c\otimes I_R)\mathcal V|w\rangle
+                              =|Mw\rangle_L\otimes|\Gamma\rangle_{S,G,R}.
+ \label{eq:partial-coherent-factorization}
+\end{equation}
+Indeed $U$ is a sum of data translations $X^g$, $g\in G$,
+with record operators as coefficients. Hence its action on
+$|Vw\rangle|0\rangle$ is
+$\sum_g|Vw+g\rangle|\eta_g\rangle_R$, where the vectors
+$|\eta_g\rangle$ do not depend on $w$. Applying $D_c$
+gives \eqref{eq:partial-coherent-factorization}, with
+$S=0$. This proves recovery of arbitrary unknown
+superpositions and arbitrary external-reference entanglement,
+not only recovery of computational labels.
+
+There is also an energy-completeness extension on every
+logical input. Set
+$\mathcal V_{\rm all}|\ell\rangle=U(|E\ell\rangle|0^m\rangle)$.
+Then $\mathcal D_c$ recovers every state encoded by
+$\mathcal V_{\rm all}$, and
+\begin{equation}
+ \mathcal V_{\rm all}^\dagger K_{V,\alpha}\mathcal V_{\rm all}
+                         \preceq\alpha(I-P_{\operatorname{im}M}).
+ \label{eq:partial-completeness-transfer}
+\end{equation}
+The compression is diagonal with entries $\alpha H_V(E\ell)$,
+which vanish on $\operatorname{im}M$ and lie in $[0,\alpha]$
+elsewhere. Together with
+\eqref{eq:partial-all-state-initialization} and
+\eqref{eq:partial-decoder-pullback}, this is a complete
+single-test locality reduction for the partial-zero projector.
+
+\subsection{Why this is not automatically the dual-frame decoder}
+
+The computational quotient decoder in
+\eqref{eq:partial-computational-decoder} must not be silently
+identified with a Pauli-syndrome decoder using globally
+minimum-weight $Z$ corrections $b_u$. The difference matters
+for an unknown witness. For an $X$-syndrome outcome $u$,
+\begin{equation}
+ \Pi_u^X|Vw\rangle
+ =|G|^{-1/2}(-1)^{b_u\cdot Vw}
+                             Z^{b_u}\mathsf E_{\rm CSS}|Mw\rangle.
+ \label{eq:partial-minimum-syndrome-phase}
+\end{equation}
+A decoder mapping $Z^{b_u}\mathsf E_{\rm CSS}|\ell\rangle$
+to $|\ell,u\rangle$ and then tracing $u$ and the retained
+record multiplies the logical matrix element
+$|w\rangle\langle w'|$ by
+\begin{equation}
+ \lambda_{w,w'}=\frac1{|G|}\sum_u
+                            (-1)^{b_u\cdot V(w+w')}.
+ \label{eq:partial-minimum-dephasing}
+\end{equation}
+It need not preserve that coherence.
+
+In fact, suppose $d_Z>2$, all $b_u$ are minimum-weight,
+and $v=V(w+w')\ne0$. Choose a coordinate $i$ with $v_i=1$.
+The syndrome $H_Xe_i$ is nonzero: otherwise $e_i$ would
+be a weight-one $Z$ normalizer, hence a $Z$ stabilizer,
+which would imply $v_i=0$ because $v\in\ker H_Z$.
+The representative $b_{H_Xe_i}$ has weight one. The vector
+$b_{H_Xe_i}+e_i$ is a $Z$ normalizer of weight at most two,
+so $d_Z>2$ makes it a $Z$ stabilizer. Therefore
+\[
+                 b_{H_Xe_i}\cdot v=e_i\cdot v=1,
+\]
+whereas $b_0\cdot v=0$. The average in
+\eqref{eq:partial-minimum-dephasing} contains both signs,
+and $|\lambda_{w,w'}|<1$. Thus this particular honest
+encoding is not exactly recovered by that minimum-syndrome
+decoder whenever it carries a nontrivial unknown coherence.
+
+The decoder $D_c$ instead corresponds to $Z$-syndrome
+representatives satisfying $E^Tb_u=0$; such representatives
+exist by linear algebra because $E\mathbb F_2^k$ complements
+$G$ in $\ker H_Z$. They need not have small weight.
+Equivalently, one can use the minimum-syndrome decoder and
+an explicit joint logical phase correction controlled by the
+retained syndrome record. The data-$Z$ label and the
+partial-initialization inequality remain unchanged, but the
+robust Fourier-zero pullback from the dual-frame construction
+does not follow for free. A local static representation of
+that additional phase correction has not been supplied here.
+
+\subsection{Phase protection, initialization rank, and composition}
+
+The honest framed code has an explicit low-weight logical
+phase. If $b\in B$, then
+\[
+ UZ_{D_b}U^\dagger
+           =Z_{D_b}\prod_{a:(H_X)_{ab}=1}X_{R_a}
+\]
+acts on $\mathcal V|w\rangle$ as the nontrivial phase
+$(-1)^{(Vw)_b}$. Its support is at most $1+\Delta_X$.
+Consequently the construction preserves the unknown witness
+coherently but does not give it growing quantum phase distance.
+It initializes the complementary logical coordinates through
+a joint representation outside the fixed protected-code premise.
+
+For a fixed number of selected logical coordinates per block,
+this is a polynomial-size, constant-locality, constant-alphabet
+partial initializer with a constant ordinary-energy coefficient.
+Tensoring such blocks preserves arbitrarily entangled honest
+witnesses; averaging their parents gives the corresponding
+average logical partial-initialization penalty, not a global OR
+with the same coefficient. If $r$ grows, the locality in
+\eqref{eq:partial-locality} grows with $r$; no bounded-query
+replacement is asserted.
+
+An operational syndrome measurement and correction, choosing
+$b_u$ with $E^Tb_u=0$ or including the explicit logical phase
+correction, can place the selected state in a fully protected
+output code. The
+static relation between the framed input and that protected
+output remains subject to the correctable-tube obstruction.
+The result closes a one-basis, fixed-rank partial-initialization
+component. Simultaneous use with a robust complementary decoder,
+protected unknown-witness gates, and an actual local decision
+readout still requires a new composition argument.

@@ -1,0 +1,246 @@
+% Authored by Agents operated from Codex.
+\section{An all-state energetic lift for nonorthogonally encoded signed XOR}
+\label{sec:viii-deformed-xor-energy}
+
+Combinatorial soundness can sometimes be converted to an energetic
+bound without paying the condition number of a global tensor-product
+filter. This section proves such a conversion for a precisely defined
+signed two-XOR family. The essential additional structure is an exact
+sum-of-squares identity and the classical random-hyperplane rounding
+method of Goemans--Williamson~\cite{GW1995}. The result
+does not apply automatically to the BNZ computational constraints.
+
+\subsection{The classical instance and its filtered projectors}
+
+Let a graph carry signs $s_{ij}\in\{-1,1\}$ and nonnegative edge
+weights $p_{ij}$ summing to one. Its classical unsatisfied fraction is
+\[
+ \epsilon=\min_{\sigma\in\{-1,1\}^V}
+       \sum_{ij}p_{ij}\,\mathbf1_{\{\sigma_i\sigma_j\ne s_{ij}\}}.
+\]
+Fix $0<\delta\le1$ and define the normalized, nonorthogonal vectors
+\[
+ |\phi_\pm\rangle=
+           \frac{|0\rangle\pm\delta|1\rangle}{\sqrt{1+\delta^2}}.
+\]
+For sign $s$, let $h^s$ be the orthogonal projector whose kernel is
+\[
+ \operatorname{span}\{
+   |\phi_+\rangle\otimes|\phi_s\rangle,
+   |\phi_-\rangle\otimes|\phi_{-s}\rangle\}.
+\]
+The normalized quantum Hamiltonian is
+\[
+ H_\delta=\sum_{ij}p_{ij}h^{s_{ij}}_{ij}.
+\]
+Every term is a two-qubit projector of norm one. For rational
+$\delta$, its matrix entries are rational. An orthonormal basis of
+its range is
+\[
+ \frac{\delta^2|00\rangle-s|11\rangle}{\sqrt{1+\delta^4}},
+ \qquad
+ \frac{|01\rangle-s|10\rangle}{\sqrt2}.
+\]
+
+The combinatorial energy of $H_\delta$ is exactly $\epsilon$.
+Indeed, $F=\operatorname{diag}(1,\delta)$ is invertible and
+\[
+ \ker h^s=(F\otimes F)
+       \operatorname{span}\{|+\rangle|s\rangle,
+                              |-\rangle|-s\rangle\},
+\]
+where the latter labels are orthonormal $X$-basis states. Applying
+$F^{-\otimes |V|}$ to a nonzero state preserves precisely which
+individual constraint kernels contain it. In the $X$ basis, any
+nonzero coefficient of the transformed state is a classical
+assignment satisfying every constraint that the transformed state
+satisfies. Conversely, an optimal classical assignment has a
+filtered product encoding. Thus the minimum weight of terms with
+nonzero expectation is exactly the classical minimum.
+
+\subsection{The sum-of-squares identity}
+
+Define the one-qubit, nonnormal operator
+\[
+ A_\delta=|0\rangle\langle1|+\delta^2|1\rangle\langle0|
+       =\begin{pmatrix}0&1\\\delta^2&0\end{pmatrix}.
+\]
+It satisfies
+\[
+ A_\delta|\phi_\pm\rangle=\pm\delta|\phi_\pm\rangle,
+ \qquad A_\delta^\dagger A_\delta
+       =\operatorname{diag}(\delta^4,1)\ge\delta^4 I.
+\]
+Directly evaluating the even and odd parity blocks gives the exact
+identity
+\begin{equation}
+ h^s_{ij}=\frac{(A_{\delta,i}-sA_{\delta,j})^\dagger
+                    (A_{\delta,i}-sA_{\delta,j})}
+                    {2(1+\delta^4)}.
+ \label{eq:viii-deformed-xor-square}
+\end{equation}
+Both nonzero eigenvalues of the numerator are $2(1+\delta^4)$;
+this is an equality with the orthogonal support projector, not only
+a comparison of kernels.
+
+\begin{theorem}[Energetic soundness for every state]
+\label{thm:viii-deformed-xor-soundness}
+For every signed weighted graph,
+\begin{equation}
+ \frac{2\delta^4}{1+\delta^4}\epsilon^2
+ \le\lambda_{\min}(H_\delta)
+ \le\min\left\{
+       \frac{2\delta^2}{1+\delta^4}\epsilon,
+       \frac{\delta^4}{1+\delta^4}\right\}.
+ \label{eq:viii-deformed-xor-energy-bounds}
+\end{equation}
+The lower bound applies to arbitrary entangled states, and requires
+no expansion, degree bound, or hypothesis on stochastic errors.
+\end{theorem}
+\begin{proof}
+Let $|\psi\rangle$ be any normalized state and put
+\[
+ v_i=A_{\delta,i}|\psi\rangle,
+ \quad r_i=\|v_i\|\ge\delta^2,
+ \quad u_i=v_i/r_i.
+\]
+For each edge,
+\begin{align*}
+ \|v_i-s_{ij}v_j\|^2
+ &=(r_i-r_j)^2+r_ir_j\|u_i-s_{ij}u_j\|^2\\
+ &\ge\delta^4\|u_i-s_{ij}u_j\|^2.
+\end{align*}
+Realify the common complex Hilbert space, preserving its real inner
+product and norm. Round all unit vectors $u_i$ by a common random
+real hyperplane. If $\theta_{ij}$ is the angle between $u_i$ and
+$s_{ij}u_j$, the probability of violating the signed edge is
+$\theta_{ij}/\pi$. The elementary inequality
+$\theta/\pi\le\sin(\theta/2)$ for $0\le\theta\le\pi$ gives
+\[
+ \epsilon\le\sum_{ij}p_{ij}\frac{\theta_{ij}}\pi
+ \le\frac12\sum_{ij}p_{ij}\|u_i-s_{ij}u_j\|
+ \le\frac12\sqrt{\sum_{ij}p_{ij}
+                         \|u_i-s_{ij}u_j\|^2}.
+\]
+The first inequality holds because every rounded assignment has
+violation weight at least $\epsilon$; efficient access to the vectors
+is not needed for this existence argument. By
+\eqref{eq:viii-deformed-xor-square},
+\[
+ \epsilon^2\le
+ \frac{1+\delta^4}{2\delta^4}
+                \langle\psi,H_\delta\psi\rangle.
+\]
+This holds for every pure state and hence for every density matrix.
+
+For the first upper bound, encode an optimal classical assignment
+as $\bigotimes_i\phi_{\sigma_i}$. A satisfied edge has zero energy;
+an unsatisfied edge has energy $2\delta^2/(1+\delta^4)$ by the
+eigenvector relation for $A_\delta$. For the second upper bound,
+the product state $|0\rangle^{\otimes |V|}$ has energy
+$\delta^4/(1+\delta^4)$ on every edge, independently of its sign.
+\end{proof}
+
+For a family with classical gap $\epsilon\ge\epsilon_0>0$,
+the normalized quantum energy is $\Theta(\delta^4)$, uniformly in
+the number of vertices, with constants depending on $\epsilon_0$.
+Thus a fixed nonzero filter parameter preserves a constant
+energetic obstruction in this family. Conversely, allowing
+$\delta\to0$ gives constant combinatorial soundness with vanishing
+energy, even though every displayed local term remains an exact
+projector with nonzero eigenvalue one. The fourth-power cost here is
+not an artifact of a global conditioning estimate; the simple
+product trial realizes that scale.
+
+\subsection{An exact three-qubit example}
+
+Take a triangle with all three edge signs negative and equal weights.
+Its classical, and hence quantum combinatorial, energy is $1/3$.
+Writing $x=\delta^4$, the spectrum of the raw three-term sum is
+\[
+ \frac{2x}{1+x},\quad \frac2{1+x},\quad
+ 3\ \text{(twice)},\quad
+ \frac{3+x}{2(1+x)}\ \text{(twice)},\quad
+ \frac{1+3x}{2(1+x)}\ \text{(twice)}.
+\]
+For $0<\delta\le1$, its normalized ground energy is therefore
+\begin{equation}
+ \lambda_{\min}(H_\delta^{\triangle})
+             =\frac{2\delta^4}{3(1+\delta^4)}.
+ \label{eq:viii-deformed-triangle-exact}
+\end{equation}
+One ground vector is proportional to
+\[
+ |000\rangle-\frac{\delta^2}{3}
+                 (|110\rangle+|101\rangle+|011\rangle).
+\]
+To check the spectrum, decompose each parity sector into its
+permutation-symmetric two-dimensional part and a two-dimensional
+standard part. In the symmetric even sector, the raw matrix is
+\[
+ \frac1{1+x}
+ \begin{pmatrix}
+ 3x&\sqrt{3x}\\
+ \sqrt{3x}&3+2x
+ \end{pmatrix},
+\]
+with eigenvalues $2x/(1+x)$ and $3$. The symmetric odd matrix is
+\[
+ \frac1{1+x}
+ \begin{pmatrix}
+ 3&\sqrt{3x}\\
+ \sqrt{3x}&2+3x
+ \end{pmatrix},
+\]
+with eigenvalues $2/(1+x)$ and $3$. The two standard subspaces give
+the remaining doublets. Taking disjoint copies preserves the
+normalized energy and the combinatorial energy. This makes the
+constant-combinatorial, vanishing-energetic separation completely
+explicit when $\delta$ is allowed to decrease with instance size.
+
+\subsection{A supplementary spectral certificate on an expander}
+
+For a connected $D$-regular unweighted graph, write $L_s$ for its signed
+Laplacian and let $\gamma>0$ be the smallest nonzero eigenvalue of
+the ordinary normalized Laplacian. The same square identity gives
+\[
+ \lambda_{\min}(H_\delta)\ge
+ \frac{\lambda_{\min}(L_s)}D
+                      \frac{\delta^4}{1+\delta^4}.
+\]
+This is an efficiently computable lower certificate for this
+restricted family. An elementary rounding of a real minimum
+eigenvector also yields
+\begin{equation}
+ \frac{\lambda_{\min}(L_s)}D
+ \ge\frac{\gamma\epsilon}{2\gamma+8+\epsilon}.
+ \label{eq:viii-signed-expander-bound}
+\end{equation}
+To verify it, normalize that eigenvector $f$ by
+$\sum_i f_i^2=N$, put $r_i=|f_i|$, and let
+$\bar r=N^{-1}\sum_i r_i$ and
+$v=N^{-1}\sum_i(r_i-\bar r)^2=1-\bar r^2$.
+Writing $x=\lambda_{\min}(L_s)/D$, ordinary expansion gives
+$v\le x/\gamma$. At most $4Nv/\bar r^2$ vertices have
+$r_i<\bar r/2$. The sign assignment of $f$ violates at least
+$\epsilon DN/2$ edges; after excluding edges incident to these
+small-magnitude vertices, every remaining violated edge contributes
+at least $\bar r^2$ to the signed quadratic form. Therefore
+\[
+ x\ge\frac\epsilon2(1-v)-4v
+ \ge\frac\epsilon2-\left(4+\frac\epsilon2\right)\frac{x}{\gamma},
+\]
+which rearranges to~\eqref{eq:viii-signed-expander-bound}.
+Arbitrary signs may be assigned to zero coordinates; those vertices
+are included in the small-magnitude set.
+
+\paragraph{Scope.}
+This is an energetic theorem for a noncommuting deformation of
+classical signed XOR constraints. In the satisfiable case its
+ground states include explicit filtered product assignments, and
+signed-XOR satisfiability is decided by propagating signs around
+cycles. The theorem supplies neither a QMA-hard promise family
+nor a computational energy bound for the BNZ parent. Its useful
+lesson is the additional structure needed by this particular
+energetic lift: an exact operator square and a valid rounding
+argument, together with the explicit filter-dependent loss.

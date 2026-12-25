@@ -1,0 +1,153 @@
+\subsection{Local postselection ratios from explicit circuit cones}
+\label{sec:local-postselection}
+
+The global flag-condition-number factor can be replaced by a local one for
+an explicitly compiled circuit. This is first a circuit theorem, independent
+of any parent Hamiltonian. Its parent application retains the separate
+kernel and correctable-support premises.
+
+Let $V_0,V_F$ be isometries with a common input and output space. Select
+$N_f$ visible flags, set
+\[
+ D_j=\eta\ket0\bra0+(1-\eta)\ket1\bra1,
+ \quad D=\bigotimes_jD_j,
+ \quad0<\eta\le\tfrac12,
+ \quad r=(1-\eta)/\eta,
+\]
+and let $C$ contain $b$ flags. If the complete output channels on the
+complementary flags agree for every input operator, then
+\begin{equation}
+ r^{-b}V_0^\dagger DV_0\preceq V_F^\dagger DV_F
+ \preceq r^bV_0^\dagger DV_0.
+ \label{eq:local-postselection-order}
+\end{equation}
+Both pullbacks of $I_C\otimes D_{C^c}$ are the same positive operator $T$,
+and both full effects lie between $\eta^bT$ and $(1-\eta)^bT$.
+Comparing those intervals proves the assertion without inverting $T$ or
+requiring the effects to commute. Tensoring a reference identity gives
+the same operator inequality. No independent-flag assumption is used;
+normalized postselection is not being called a linear channel.
+
+For a fixed circuit, complementary-channel equality follows from a
+forward-cone certificate. Pull any complementary-flag observable backward.
+It never meets a replaced operation; there it is identity, and the adjoint
+of a trace-preserving local replacement fixes identity. Retain environments
+to make all executions isometries on the same padded output space.
+A global halt or control broadcast belongs to the cone and cannot be
+ignored. The singular terminal effect at $\eta=0$ is excluded.
+
+\paragraph{A bounded-interface implementation.}
+For fixed source locality $k$ and a fixed number $\ell$ of measurement
+layers, treat each source measurement with its noisy readout as one module.
+It has at most $k$ outgoing data codeblocks and emits $d$ flags. A complete
+predetermined routing path is a one-input, one-output block module.
+Allocate fresh private work to each invocation, retain discarded systems,
+and never reuse terminal work as a control in another module. Unweight
+each communication inside its owning module.
+
+Totalize aborts locally: retain the status and old work, send scheduled
+fixed-size dummy messages where needed, and continue the fixed schedule.
+A failed boundary state may be arbitrary. No coordinated path-wide abort
+or global broadcast is required. This agrees with the original isometry
+on its no-abort subspace. On the intended ideal encoded-input domain,
+the auxiliary-verification abort branches have zero amplitude under the
+constituent gadgets' stated exact ideal behavior. If another implementation
+has honest abort probability, its unconditional output factorization must
+be established anew.
+
+Let $C_{k,\ell}=\sum_{j=0}^{\ell-1}k^j$. A fault in one module reaches
+at most $dC_{k,\ell}$ flags. A unary whole routing path does not multiply
+this branching count. For a Bell group with $s_g$ locations,
+\begin{equation}
+ b_g\le dC_{k,\ell}s_g.
+ \label{eq:local-cone-coarse}
+\end{equation}
+This coarse bound still requires the private-work, bounded-interface, and
+local-continuation assumptions.
+
+The literal separately allocated readout/routing implementation yields a
+stronger work charge. Every module touching a player consumes at least
+$c_\alpha d$ of its total computation/communication work, for a fixed
+$c_\alpha>0$. A readout gathers a full $d$-qubit first register at each
+player. A routing source or destination outside the intermediate clique
+sends or receives $\alpha d$ shares. An intermediate player receives one
+share from every source coordinate, with at most its own share local.
+Distinct module invocations consume distinct work. Input and zero-length
+connectors belong to their next measured module, or have empty flag cone.
+Consequently, for maximum compiled work $m$,
+\begin{equation}
+ b_v\le\frac{C_{k,\ell}}{c_\alpha}m_v,
+ \qquad b_e\le\frac{C_{k,\ell}}{c_\alpha}(m_u+m_v)=O(m).
+ \label{eq:local-cone-work}
+\end{equation}
+All retained registers, coherent controls, schedule padding, and unweighting
+count in $m$; peak memory is not a substitute. The independent review checked
+the role counts and required the explicit local-abort and connector
+conventions above. If the work charge is unavailable, use
+\eqref{eq:local-cone-coarse}; if the causal-interface assumptions fail,
+neither bound follows without a direct wiring calculation.
+
+\paragraph{Summing every grouped fault pattern.}
+Use the exact orthogonal Bell-label expansion, with good-label coefficient
+one and each nonidentity coefficient $\delta_g/\sqrt{4^{s_g}-1}$.
+For an active group set $S(F)$, the norm ratio is bounded by
+$\prod_{g\in S(F)}r^{b_g}$. Summing all labels gives
+\begin{align}
+ R_{\rm loc}&=\prod_g(1+\delta_g^2r^{b_g})-1,\notag\\
+ \frac{1-p_{\rm good}}{p_{\rm good}}&\le R_{\rm loc},
+ \qquad1-p_{\rm good}\le\frac{R_{\rm loc}}{1+R_{\rm loc}}.
+ \label{eq:local-bell-odds}
+\end{align}
+This includes patterns with arbitrarily many active groups. There is no
+exceptional tail requiring the global flag count, and no claim that the
+postselected labels themselves are independent. If
+$S_{\rm loc}=\sum_g\delta_g^2r^{b_g}\le1$, then
+$R_{\rm loc}\le e^{S_{\rm loc}}-1\le2S_{\rm loc}$.
+
+Tracing the Bell record gives a mixture whose ideal postselected component
+has weight $p_{\rm good}$. Therefore, retaining any input reference,
+\begin{equation}
+ D(\rho_{\rm TN,out},\rho_{\rm ideal,postselected})
+ \le\frac{R_{\rm loc}}{1+R_{\rm loc}}.
+ \label{eq:local-output-distance}
+\end{equation}
+This output-closeness theorem needs no parent-kernel hypothesis. It concerns
+one fixed-input tensor-network state, not arbitrary coherent combinatorial
+states with input witnesses varying across branches.
+
+\paragraph{Conditional ordinary-energy consequence.}
+Now assume the corrected parent $K=\sum_iw_i h_i$ has the advertised
+common-kernel vector, the honest output factorization holds, and every
+actual parent support erases correctable subsets of every encoded bulk
+block. Set $\overline\kappa=\sum_iw_i p_*^{-s_i}\le p_*^{-s_{\max}}$.
+The globally defined all-zero-flag state from the domination theorem gives
+\begin{equation}
+ \Ezero(H_\theta)\le
+ \theta\overline\kappa\frac{R_{\rm loc}}{1+R_{\rm loc}},
+ \qquad H_\theta=\theta K+(1-\theta)B.
+ \label{eq:local-forged-energy}
+\end{equation}
+The displayed grouped masses use $\theta=1/2$; no reweighting is inserted.
+A sufficient common injectivity precision for target $0<\epsilon\le1$ is
+\begin{equation}
+ \log(1/\delta_{\max})\ge\frac12
+ \left[\log\frac{2N_{\rm group}}\epsilon
+ +s_{\max}\log\frac1{p_*}+b_{\max}\log r\right].
+ \label{eq:local-precision}
+\end{equation}
+For $0<\gamma,\eta\le1/2$, $p_*\ge\gamma\eta$. With
+$s_{\max}\le2m$ and \eqref{eq:local-cone-work}, this logarithm is
+\[
+ O\!\left(\log N_{\rm group}+\log(1/\epsilon)
+ +m[\log(1/\gamma)+\log(1/\eta)]\right).
+\]
+The vertex/edge balancing ray still charges
+$\max\{1,|E|/|V|,|V|/|E|\}$ to the largest exponent. The functional
+precision class agrees with the stated small-injectivity regime, but an
+unspecified polynomial in that regime is not identified with this explicit
+threshold.
+
+Independent exact controls cover noncommuting input effects, all 64 labels
+of a two-group example with an entangled reference, and a global-broadcast
+negative control. They do not settle the printed-parent incidence and
+correctable-support interface, which remains a separate open premise.

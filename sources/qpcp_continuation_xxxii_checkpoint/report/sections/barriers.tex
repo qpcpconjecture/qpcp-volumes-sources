@@ -1,0 +1,42 @@
+\section{A bit-complexity proof for the matrix step}\label{sec:barriers}
+\record{C381. The argument follows the two-barrier method of Batson, Spielman and Srivastava, with one update for a whole positive matrix and an explicit reciprocal grid.}
+
+Let rational positive semidefinite $B_i$ have nonzero sum $B$ of rank $r$. For fixed rational $0<\eta\le1/4$ there is a deterministic polynomial bit-time choice of $t_i\ge0$ with
+\[
+       (1-\eta)B\preceq\sum_i t_i B_i\preceq(1+\eta)B,\qquad
+            |\{i:t_i>0\}|\le\lceil r/a^2\rceil,\qquad a=\eta/16 .
+\]
+Select $r$ coordinate vectors spanning a nonsingular principal compression of $B$ by exact elimination. These and the kernel span the entire space, and every summand kills the kernel. It suffices to prove the inequality on the compression. Write $M_i=B^{-1/2}B_iB^{-1/2}$ there, so $\sum_i M_i=I$. This notation is for the proof.
+
+Start $Y=0$ between strict barriers $l=-r/a$ and $u=r/a$, keeping
+\[
+        \tr(Y-lI)^{-1}\le a,\qquad \tr(uI-Y)^{-1}\le a .
+\]
+Set $l'=l+1$ and $u'=u+1+8a$. Since the starting lower gap at each step is at least $1/a$, both $Z=Y-l'I$ and $X=u'I-Y$ are positive definite. Define
+\begin{align*}
+ \Delta_L&=\tr Z^{-1}-\tr(Y-lI)^{-1},&
+ \Delta_U&=\tr(uI-Y)^{-1}-\tr X^{-1},\\
+ L_i&=\tr(Z^{-2}M_i)/\Delta_L-\tr(Z^{-1}M_i),&
+ U_i&=\tr(X^{-2}M_i)/\Delta_U+\tr(X^{-1}M_i).
+\end{align*}
+The denominators are strictly positive. Scalar reciprocal differences give $\Delta_L\le\tr Z^{-2}$, $\Delta_U\ge(1+8a)\tr X^{-2}$ and $\tr Z^{-1}\le a/(1-a)$. Thus
+\[
+        \sum_i L_i\ge1-\frac a{1-a},\qquad
+        \sum_i U_i\le\frac1{1+8a}+a .
+\]
+The first exceeds the second by at least $3a$ for $a\le1/64$. With $m$ input matrices choose the first index with $L_i-U_i\ge3a/m$. Take $x$ the least grid point strictly larger than $U_i$ at spacing $a/m$. Then $0<x<L_i$, $x\le2$. Add $M_i/x$ to $Y$.
+
+For the upper barrier the norm of $X^{-1/2}M_iX^{-1/2}$ is at most $\tr(X^{-1}M_i)<x$. Diagonalizing this matrix in the inverse update, the upper inverse trace increase is at most
+\[
+            \frac{\tr(X^{-2}M_i)}{x-\tr(X^{-1}M_i)}\le\Delta_U .
+\]
+Likewise the lower inverse trace decrease is at least $\tr(Z^{-2}M_i)/(x+\tr(Z^{-1}M_i))\ge\Delta_L$. These follow by bounding the denominators of each eigenvalue's contribution using the corresponding trace. In particular the updates work for matrices of arbitrary rank. Both invariants persist at the shifted barriers.
+
+After $q=\lceil r/a^2\rceil$ updates divide by $q$. The final endpoints obey $l/q\ge1-a$ and $u/q\le1+9a$. This proves the bound.
+
+For actual arithmetic write $Y=B^{-1/2}Y_0 B^{-1/2}$ and $V=(u'B-Y_0)^{-1}$. Use
+\[
+ \tr X^{-1}=\tr VB,\qquad \tr X^{-1}M_i=\tr V B_i,\qquad
+                  \tr X^{-2}M_i=\tr V B V B_i .
+\]
+Apply the same substitution with the appropriate sign for the lower barrier and previous potentials. No numerical diagonalization is required. The reciprocal updates have $O(\log m+\mathrm{bits}(a)+1)$ bits independently of earlier denominators. A product common denominator bounds the bit sizes of the running rational sum by a polynomial, and the minors of a cleared matrix bound the costs of all inverses and comparisons.

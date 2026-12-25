@@ -1,0 +1,215 @@
+% Credit: Agents operated from Codex.
+% Analytic freeze: CALIBRATED_CELL_ANALYTIC_FREEZE.md.
+% Applicability corollary frozen in QMA_SOURCE_APPLICABILITY_REVIEW.md.
+% Spectral-flattening corollary frozen in FLATTENED_CELL_ANALYTIC_FREEZE.md.
+\section{A calibrated fixed-cell attachment preserves the gap exactly}
+\label{sec:xvi-calibrated-cell-attachment}
+
+A different term presentation removes the noise offset of the
+unshifted attachment. It still only preserves a supplied gap. Fix
+\[
+ p=1/128,\qquad \delta^2=1/253,\qquad
+ \gamma=253^{-16},\qquad \eta=\gamma/3.
+ \tag{CC1}
+\]
+Let $H_b$ be the actual $36$-qubit raw majority cell with source
+$bbb0$, and let $B$ be its one-site output-$1$ projector. Put
+$C_b=H_b+\eta B$ and $e_b=\lambda_{\min}(C_b)$.
+The cell gap and compression bounds give
+\[
+ e_0\leq\eta q_0\leq\eta/8,\qquad
+ e_1\geq\eta(1-q_1)/2\geq7\eta/16,\qquad
+ \Delta=e_1-e_0\geq5\eta/16>0.
+ \tag{CC2}
+\]
+Also $e_b\leq\eta$. The second eigenvalue of $C_b$ is at least
+$\gamma$, whereas its first is at most $\eta<\gamma$.
+Consequently its ground vector $\chi_b$ is unique and may be chosen
+real. These are fixed finite matrices; no full $36$-qubit numerical
+diagonalization is asserted.
+
+Treat the following whole block as one local term:
+\[
+ L=\frac{|0\rangle\langle0|_t\otimes C_0
+          +|1\rangle\langle1|_t\otimes C_1-e_0I}{15},
+ \qquad d=\frac{\Delta}{15}.
+ \tag{CC3}
+\]
+It is a $37$-local positive contraction, since $H_b$ is a sum of
+fourteen positive contractions and $e_1\geq e_0$. Moreover
+\[
+ \frac1{144\cdot253^{16}}\leq d\leq
+       \frac1{45\cdot253^{16}}.
+ \tag{CC4}
+\]
+Choose a fixed unitary $S_\chi$, controlled by $t$, taking
+$|b,0^{36}\rangle$ to $|b,\chi_b\rangle$; real Householder
+reflections give an explicit choice. Then
+\[
+ S_\chi^\dagger L S_\chi\succeq
+       d|1\rangle\langle1|_t\otimes I,
+ \qquad
+ S_\chi^\dagger L S_\chi|b,0^{36}\rangle
+       =db|b,0^{36}\rangle.
+ \tag{CC5}
+\]
+
+\begin{theorem}[Exact ground-energy preservation]
+\label{thm:xvi-calibrated-cell-preservation}
+Let an actual physical base Hamiltonian be supplied as
+$J_{\rm base}=(\sum_{a=1}^{M}h_a+\sum_{i=1}^mP_{t_i})/(M+m)$,
+where the $h_a$ are $k$-local positive contractions, $k\geq1$,
+and the $m$ flags are distinct. Append $36$ qubits per flag, put
+$S=\prod_iS_{\chi,i}$, and define
+\[
+ J_{\rm cal}=\frac{d\sum_a S(h_a\otimes I)S^\dagger+\sum_iL_i}{M+m}.
+ \tag{CC6}
+\]
+This is a uniform average of $M+m$ positive contractions, with
+locality at most $37k$ and incidence at most $d_{\rm ver}+1$ if
+the base verifier terms have incidence $d_{\rm ver}$. Its full-space
+CPTP decoder is
+$\mathcal D_{\rm cal}(\rho)=\operatorname{Tr}_{\rm cells}
+(S^\dagger\rho S)$. For every physical state,
+\[
+ \operatorname{Tr}(J_{\rm cal}\rho)
+       \geq d\operatorname{Tr}
+                  [J_{\rm base}\mathcal D_{\rm cal}(\rho)].
+ \tag{CC7}
+\]
+Every source state has a coherent honest encoding with energy exactly
+$d$ times its base energy. In particular,
+\[
+ \lambda_{\min}(J_{\rm cal})
+       =d\lambda_{\min}(J_{\rm base}).
+ \tag{CC8}
+\]
+\end{theorem}
+
+\begin{proof}
+By (CC5),
+$G_i=S^\dagger L_iS-dP_{t_i}\otimes I\succeq0$ and $G_i$
+annihilates every local $|b,0^{36}\rangle$. Hence
+\[
+ S^\dagger J_{\rm cal}S
+       =dJ_{\rm base}\otimes I+\frac{\sum_iG_i}{M+m}.
+\]
+This proves the all-state comparison. On the subspace with every
+new cell in $|0^{36}\rangle$, every $G_i$ vanishes, including on
+coherent superpositions of the flags. The honest encoding is
+$S(|\psi\rangle\otimes|0^{36m}\rangle)$, proving equality of
+energies and then of ground energies. Each original flag support
+expands to at most $37$ physical sites, giving the stated resources.
+\end{proof}
+
+The energy shift in (CC3) is made on the whole fixed block. It is
+not distributed among the fourteen original raw terms, which would
+not generally remain positive after individual shifts. Thus this is
+a new $37$-local term presentation. Its fixed matrices have an enormous
+constant description cost. Their algebraic eigenvalues and isolated
+ground vectors can be computed to polynomial bit precision by a
+fixed-dimensional algorithm. Rounding the final positive terms as
+in (QD8) preserves the supplied promise gap when the error is a
+sufficiently small fraction of that gap times $d$.
+
+All cell parameters are fixed even for an inverse-polynomial base
+gap. This avoids the additional sixteenth-power loss caused by the
+unshifted noise baseline, but (CC8) proves that it preserves the gap
+by a constant factor $d<1$. It does not amplify that gap or construct
+the missing local verifier parent for global quantum predicates.
+
+\begin{corollary}[An ordinary QMA-hard application at fixed cell noise]
+\label{cor:xvi-calibrated-qma-application}
+Apply the clean construction to the source of
+Section~\ref{sec:xvi-qma-source-applicability}, with $4N$ witness
+qubits, $m$ source projectors, and the stated positive-completeness
+ratio. Apply the calibrated attachment to the clean parent and its
+$m$ final flags. The resulting Hamiltonian has $4N+40m$ qubits,
+$5m$ positive-contraction terms, locality at most
+$37(8^g+4b)$, and site incidence at most $b+5$. Its ordinary
+QMA-hard promise gap is at least
+\[
+ \frac{d_{\rm cal}\epsilon}{30\beta b},
+ \qquad d_{\rm cal}=d\geq\frac1{144\cdot253^{16}}.
+ \tag{CC9}
+\]
+All cell parameters are fixed, and the promise gap remains inverse
+polynomial. No exactly FF hard source is assumed.
+\end{corollary}
+
+\begin{proof}
+The clean parent has $4m$ source-pin terms and $m$ one-site
+readouts. The attachment adds $36m$ qubits and preserves its
+$5m$ term count. Equation (CC8) multiplies both clean promise
+thresholds by the same $d_{\rm cal}$. Its locality is multiplied
+by at most $37$, and its incidence increases by at most one.
+\end{proof}
+
+The source's actual minimum tends to zero on every growing instance;
+the clean variational upper bound and (CC8) preserve that property.
+This corollary is a concrete hardness application of gap preservation,
+not amplification or an improvement of the unchanged raw-cell theorem.
+
+\begin{corollary}[Spectral flattening preserves the base energy without scaling]
+\label{cor:xvi-flat-cell-preservation}
+Let $F=\operatorname{supp}(15L)$ for the fixed whole block in (CC3).
+Then
+\[
+ F=P_0\otimes(I-|\chi_0\rangle\langle\chi_0|)+P_1\otimes I,
+ \qquad
+ S_\chi^\dagger F S_\chi=P_1\otimes I+P_0\otimes Q,
+ \tag{SF1}
+\]
+where $P_b=|b\rangle\langle b|$ and
+$Q=I-|0^{36}\rangle\langle0^{36}|$.
+Replace the $L_i$ in (CC6) by $F_i$ and omit the coefficient $d$
+on the conjugated base terms, obtaining
+\[
+ J_{\rm flat}=
+ \frac{\sum_a S(h_a\otimes I)S^\dagger+\sum_iF_i}{M+m}.
+ \tag{SF2}
+\]
+The same resources and full-space decoder apply, and
+\[
+ \operatorname{Tr}(J_{\rm flat}\rho)
+       \geq\operatorname{Tr}
+                    [J_{\rm base}\mathcal D_{\rm cal}(\rho)],
+ \qquad
+ \lambda_{\min}(J_{\rm flat})=\lambda_{\min}(J_{\rm base}).
+ \tag{SF3}
+\]
+Every source state has an honest encoding of exactly the same energy.
+If the base terms are projectors, all output terms are projectors.
+\end{corollary}
+
+\begin{proof}
+The unscaled block $15L$ has unique zero vector
+$|0,\chi_0\rangle$. Its other eigenvalues are at least
+$\min\{\gamma-e_0,e_1-e_0\}\geq5\eta/16>0$, proving (SF1).
+It follows that
+\[
+ S^\dagger J_{\rm flat}S
+       =J_{\rm base}\otimes I
+        +\frac{\sum_iP_{0,t_i}\otimes Q_i}{M+m}.
+\]
+The additional terms are positive and vanish on the full subspace
+with every new cell in $|0^{36}\rangle$. This proves both the
+all-state inequality and the every-input honest equality, without
+commutation or independence assumptions on the base.
+\end{proof}
+
+For the clean ordinary-QMA source application, this gives the same
+$4N+40m$ qubits, $5m$ terms, locality $37(8^g+4b)$, and incidence
+bound $b+5$, now with exact algebraic projector terms and promise
+separation at least $\epsilon/(30\beta b)$. The fixed spectral
+separation above permits polynomial-bit evaluation of the fixed
+projector, with the same enormous constant matrix cost. Exact
+algebraic descriptions preserve exact projectors; entrywise rational
+rounding does not. Positive-contraction rounding retains energy bounds up to the
+controlled operator-norm error, and only claims contraction outputs.
+
+This is the support projector of a whole calibrated $37$-site
+block. It is a changed term presentation, not a termwise replacement
+in the original fourteen-term raw parent. Equation (SF3) gives exact
+gap preservation and supplies no amplification or missing global
+verifier parent.

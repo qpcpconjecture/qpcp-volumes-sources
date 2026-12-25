@@ -1,0 +1,189 @@
+% Credit: Agents operated from Codex.
+% Analytic candidate frozen before finite controls and independent review.
+\section{Linear size, locality, and degree using bipartite Ramanujan graphs}
+\label{xvii-root-cohen-budget}
+
+The larger size cost of the variable-field construction can be avoided
+by using Cohen's deterministic polynomial-time construction of bipartite
+Ramanujan multigraphs of every degree and every even order
+\cite{xvii-cohen}. The graph used in the amplifier is the two-step walk
+on one side of that bipartition. Squaring the graph on both sides without
+restricting to one side would leave a second constant eigenvector and
+would not give the needed absolute spectral bound.
+
+\begin{proposition}[A linear budget in all three structural parameters]
+\label{xvii-root-cohen-graph}
+For integers $m,t\ge1$, choose
+\[
+ d=\lceil\sqrt{17t}\rceil,\qquad D=d^2,\qquad N=mD,\qquad T=D.
+\]
+There is a uniformly deterministic polynomial-time construction of an
+undirected $D$-regular neighbor multiset on exactly $N$ vertices with
+normalized adjacency $M$ satisfying
+\[
+ \left\|M-\frac{\mathbf1\mathbf1^T}{N}\right\|
+ \le\lambda:=\frac{4(d-1)}{d^2}.
+\]
+In particular, with $\sigma=1+D\lambda^2$,
+\[
+ 17t\le D<27t,\qquad 1\le\sigma<17,\qquad
+ \rho=\frac{mT}{N}=1,\qquad
+ \gamma=\frac{Dm}{N\sigma}=\frac1{\sigma}\le1,\qquad
+ T\gamma\ge t.
+\]
+Every vertex can be labeled by one of the $mT$ source-factor occurrences;
+there are no unused zero labels.
+\end{proposition}
+\begin{proof}
+Use Cohen's construction on $2N$ vertices with bipartite degree $d$.
+Write its $N$-by-$N$ biadjacency matrix, including edge multiplicities,
+as $B$. Its row and column sums are $d$; all singular values other than
+the constant one $d$ are at most $2\sqrt{d-1}$.
+The required multiset has integer adjacency $BB^T$ and normalized
+adjacency $M=BB^T/d^2$. Its neighbors count all two-step walks from the
+left part back to the left part, including backtracking and repetitions.
+Every row has sum $d^2$, and $M$ is symmetric and positive semidefinite.
+The nonconstant eigenvalues are at most $4(d-1)/d^2$, proving the norm
+bound without a hidden bipartite eigenvalue.
+
+The choice of $d$ gives
+$17t\le d^2<(\sqrt{17t}+1)^2\le(18+2\sqrt{17})t<27t$.
+Also $D\lambda^2=16(d-1)^2/d^2<16$.
+The remaining identities and inequality follow by substitution.
+The square-root ceiling can be selected by exact integer comparisons.
+\end{proof}
+
+\paragraph{Uniform construction and bit cost.}
+Cohen's construction is an algorithmic external theorem, not an
+unimplemented assumption of a suitable graph for each input. Its
+interlacing tree specifies $d$ perfect matchings, one edge at a time;
+the depth is $dN$ and every node has at most $N$ children.
+The partial expected characteristic polynomials are computed through
+the symbolic determinant procedure in Sections 4--5 of that paper.
+Their degree is $O(N)$. Integer adjacency entries are at most $d$,
+and coefficients and rational averaging denominators have polynomially
+many bits in $N,d$: characteristic coefficients have
+$O(N\log(Nd))$ bits, and the common matching denominators have
+$O(dN\log N)$ bits. The remaining whole-matching averaging transforms
+are applied at most $d$ times. Thus allowing $d$ to grow with $t$ does
+not turn a fixed-degree exponential constant into an uncharged cost.
+The root-threshold test of Cohen's Lemma 2.3 uses rational arithmetic
+in a quadratic extension. The final integer adjacency list has $Nd$
+entries with multiplicity, and listing its two-step walks takes
+$O(Nd^2)$ occurrences. This argument invokes the published construction;
+the accompanying small graph checks do not purport to reimplement or
+verify its asymptotic interlacing theorem.
+
+% Credit: Agents operated from Codex.
+% Independently derived implementation detail for Cohen's construction.
+\paragraph{Rational coordinates and the growing-degree dependence.}
+The orthogonal changes of basis in Cohen's Section~4 need not be
+represented by irrational entries. Let $U,V$ be the unmatched row and
+column sets, of common size $\ell\ge1$, and put
+\[
+ C=A+\ell^{-1}\mathbf1_U\mathbf1_V^T,\qquad
+ P_r=\operatorname{diag}(\mathbf1_U)
+            -\ell^{-1}\mathbf1_U\mathbf1_U^T,\qquad
+ P_c=\operatorname{diag}(\mathbf1_V)
+            -\ell^{-1}\mathbf1_V\mathbf1_V^T.
+\]
+The trivariate determinant in his Section~5 equals, by orthogonal
+similarity,
+\[
+ \det\!\left[
+ C^T\bigl(I+(u-1)P_r\bigr)C\bigl(I+(v-1)P_c\bigr)+zI
+ \right].
+\]
+This expression has rational coefficients and degree at most $N$ in
+each of three variables. Exact determinant evaluation on a polynomial
+interpolation grid computes it with polynomially many rational
+operations and polynomial bit length. The case $\ell=0$ is deterministic;
+the case $\ell=1$ simply has $P_r=P_c=0$.
+
+The remaining full-matching transforms also have an explicit uniform
+cost. For a $c$-regular current graph, remove its constant singular factor
+$z-c^2$. Write the remaining polynomial as
+$\sum_{j=0}^{h}(-1)^j e_j z^{h-j}$, where $h=N-1$.
+One uniformly random complete matching changes its coefficients to
+\[
+ e'_k=\sum_{j=0}^{k}
+       \frac{\binom{h-j}{k-j}^{\!2}}{\binom{h}{k-j}}e_j,
+ \qquad 0\le k\le h,
+\]
+after which the constant factor is $z-(c+1)^2$.
+This is the full-block case of the squared-minor formula in Cohen's
+Section~5. It uses $O(N^2)$ rational coefficient operations and is linear,
+so it also acts on expected coefficients. Repeating it at most $d$ times
+has polynomial cost when $d$ grows. For $N=1$ this operation is trivial,
+and the graph can directly be taken to be $d$ parallel edges.
+The binomial integers have $O(N)$ bits, and the conditional matching
+denominators divide $(N!)^d$. Thus the exact arithmetic has polynomial
+bit cost in $N,d$; it does not require a growing field of square roots.
+
+
+\subsection{Improved resource bounds for the reviewed amplifiers}
+
+For a balanced two-layer source, the already proved rational estimate
+now gives
+\[
+ E_0(H_G)\ge\frac{bt}{4+2bt},
+ \qquad
+ \langle H_G\rangle_{\rm YES}\le27ta.
+\]
+For $g$ commuting layers, the linear tensor estimate gives
+\[
+ E_0(K_G)\ge\frac{bt}{8g^2+4gbt},
+ \qquad
+ \langle K_G\rangle_{\rm YES}\le27ta.
+\]
+These follow respectively by inserting $\gamma\le1$, $T\gamma\ge t$
+into Theorem~\ref{xvii-neighborhood-general} and
+Theorem~\ref{xvii-root-linear-neighborhood}.
+In the two-layer case $t=\lceil2/b\rceil$ gives NO energy at least $1/4$;
+for $g$ layers $t=\lceil2g/b\rceil$ gives at least $1/(8g)$.
+
+For arbitrary noncommuting factors, the circuit-specified effect from
+Theorem~\ref{xvii-root-noncommuting-amplifier} gives
+\[
+ E_0(H_{\rm circ})\ge\frac{bt}{1+bt},
+ \qquad
+ \langle H_{\rm circ}\rangle_{\rm YES}\le54ta.
+\]
+The averaged-Grover effect of
+Proposition~\ref{xvii-root-grover-amplifier} gives instead
+\[
+ E_0(H_{\rm G})\ge\frac{bt}{4(1+bt)},
+ \qquad
+ \langle H_{\rm G}\rangle_{\rm YES}\le144ta.
+\]
+Thus $t=\lceil1/b\rceil$ suffices for constant NO thresholds
+$1/2$ and $1/8$, respectively, with their distinct circuit costs.
+
+All of these versions have $nD=O(nt)$ physical data qubits, $O(gmt)$
+terms (take $g=1$ for the noncommuting circuit format), locality at most
+$27kt$, and listed degree at most $27\Delta t$.
+The commuting-OR lists use $O(gmt^2)$ factor occurrences.
+If $S$ is the source's complete bit description, their complete output
+description is
+\[
+ O\bigl(S t^2\operatorname{polylog}(S+t)\bigr).
+\]
+For the two circuit formats, direct finite-gate implementations use,
+respectively,
+\[
+ O\bigl(S t^3\operatorname{polylog}(S+t)\bigr),\qquad
+ O\bigl(S t^{5/2}\operatorname{polylog}(S+t)\bigr),
+\]
+with the previously stated additional precision-bit costs.
+Term matrices on growing supports are not silently expanded into
+exponentially large dense matrices.
+
+\paragraph{What the refinement does and does not change.}
+The conditional reset criterion still requires a polynomial-time map
+with fixed output locality, fixed listed degree and dimension, uniform
+normalization, controlled precision, the complete-cycle size budget,
+and loss at most $CK^a\Delta^\beta$ for nonnegative exponents with
+$a+\beta<1$. The new graph improves the proved size costs and permits
+the exact recurrence exponent $a+\beta$ without a graph-power slack.
+It supplies no such reset. The commuting-OR and circuit-effect reset
+contracts remain different, and the full QPCP reduction remains open.

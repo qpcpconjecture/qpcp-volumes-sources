@@ -1,0 +1,332 @@
+% Credit: Agents operated from Codex.
+% Frozen before controls in GENERAL_TREE_ANALYTIC_FREEZE_01.
+\section{Exact adjoints for a general read-once tree and its internal readouts}
+\label{sec:xvii-proof-general-tree-adjoint}
+
+The canonical subtree repair has local adjoints even when its
+upper gates are nonmonotone and the root sign is arbitrary.
+The proof must retain the correlations introduced when several
+touched data pairs share one measured faulty cut root.  An
+explicit classification formula does so and gives exact
+ground-energy preservation at logarithmic locality.
+
+\subsection{Encoding and the canonical repair}
+
+There are $m$ disjoint two-data-bit AND features on $k=2m$
+qubits.  A binary read-once tree of arbitrary nonconstant
+two-input Boolean gates joins those features.  Let $D$ be the
+maximum upper depth.  The proof stores every internal output,
+including the bottom AND flags, and has $k-1$ qubits.
+Write $J$ for the coherent graph isometry.
+
+The permutation $W$ changes physical proof flags $p$ into
+the bottom flags $b$ and all upper gate syndromes $e$.
+For a bottom feature $j$, define $U_j=W^\dagger X_{b_j}W$.
+It has a local implementation on the ancestor path and its
+sibling roots.  If a path enters the first input of a gate $g$,
+the propagation derivative is $g(0,s)\oplus g(1,s)$; for the
+second input it is $g(s,0)\oplus g(s,1)$.  These derivatives
+depend only on off-path sibling flags.  The controlled ancestor
+flips therefore commute for a fixed $j$ and implement $U_j$
+on all invalid as well as valid records.  In particular,
+\[
+ W^\dagger X_{b_j}W=U_j,\qquad
+ W^\dagger Z_{b_j}W=Z_j,\qquad
+ W^\dagger Y_{b_j}W=iU_jZ_j.
+\]
+Each represented bottom Pauli touches at most $1+2D$ proof sites.
+
+Here is the complete decoder $\mathcal D_F$ used below.
+First measure $e$ in the $W$ coordinates.  Take the faulty
+upper nodes with no faulty ancestor; their subtrees are
+disjoint.  At each such cut root $u$, measure its supplied
+output bit and replace all data in that subtree by a fixed
+computational assignment $r_u(t)$ whose honest subtree output
+equals the measured value $t$.  Every subtree is surjective:
+the children are independently surjective and their gate is
+nonconstant.  The assignment can therefore be found recursively.
+
+Each remaining good pair and its bottom flag are decoded by
+the channel $\mathcal C$ with Kraus operators
+\[
+ L_0=\sum_x|x\rangle\langle x,f(x)|,
+ \qquad L_x=|r_{1-f(x)}\rangle\langle x,1-f(x)|,
+ \qquad f(x)=x_1x_2,\quad r_0=00,\quad r_1=11.
+\]
+These obey $\sum_\alpha L_\alpha^\dagger L_\alpha=I$.
+The channel coherently inverts the honest pair graph and
+sends its feature projector to the supplied flag projector
+in the adjoint.  Discard the remaining proof information.
+All operations define a polynomial-circuit CPTP map, and
+\begin{equation}
+ \mathcal D_F(J\rho J^\dagger)=\rho
+ \label{eq:xvii-proof-general-tree-left-inverse}
+\end{equation}
+holds with every external reference system.
+
+The top root is preserved exactly.  Outside replaced subtrees
+the gate records are consistent; at every cut the replacement
+preserves its measured root bit.  Expanding the root predicate
+in the commuting good-feature and cut-root projectors makes
+this an operator identity.  Thus for either requested sign
+$s\in\{0,1\}$,
+\begin{equation}
+ \mathcal D_F^*(R_s)=\widehat R_s,
+ \label{eq:xvii-proof-general-tree-root-equality}
+\end{equation}
+where $R_s$ is the honest source root rejection and
+$\widehat R_s$ reads the physical root flag.
+
+\subsection{A local formula that retains shared-cut correlations}
+
+Let $\Sigma_v$ denote the diagonal projector onto upper
+syndrome $e_v=1$.  Let $h$ be a positive contraction on $q$
+source data sites, and let $S$ be the $r\le q$ bottom pairs it
+touches, including their unused data partners when necessary.
+In a syndrome sector, each touched pair is good or belongs
+to its highest faulty ancestor.  A nonzero classification
+pattern $\pi$ consists of an antichain $A_\pi$ of relevant
+cut roots and the touched good pairs $G_\pi$.  Every cut
+contains at least one pair in $S$; all remaining touched
+pairs outside those cuts are good.
+
+The selector for $u$ to be a highest faulty node is
+\[
+ \Sigma_u\prod_{v\text{ strictly above }u}(I-\Sigma_v).
+\]
+The selector for a pair to be good is the product of
+$(I-\Sigma_v)$ over its upper path.  Multiplying the indicated
+cut and good-pair selectors gives $P_\pi$.  Inconsistent
+patterns give zero and may be omitted.  The remaining
+$P_\pi$ are orthogonal and sum to identity.  Every selector
+uses only the union of the touched paths and their sibling roots.
+
+For cut output values $t=(t_u)_{u\in A_\pi}$, define
+\[
+ \Pi_{\pi,t}=\prod_{u\in A_\pi}
+                         \operatorname{proj}[p_u=t_u].
+\]
+Restrict the canonical assignments $r_u(t_u)$ to the touched
+bad data pairs, and take the corresponding computational
+matrix element of $h$.  Call the resulting positive
+contraction on the touched good data $h_{\pi,t}$.
+Let
+\[
+ M_{\pi,t}=
+       \left(\bigotimes_{j\in G_\pi}\mathcal C\right)^*(h_{\pi,t}),
+ \qquad
+ \operatorname{Rep}(M)=W^\dagger(M\otimes I_{\rm other})W.
+\]
+The representation is explicitly implemented by the bottom
+Pauli substitutions above.
+
+\begin{lemma}[General-tree local adjoint]
+\label{lem:xvii-proof-general-tree-local-adjoint}
+For every positive contraction $h$ as specified,
+\begin{equation}
+ \mathcal D_F^*(h)=
+   \sum_\pi P_\pi\sum_t
+           \Pi_{\pi,t}\operatorname{Rep}(M_{\pi,t}).
+ \label{eq:xvii-proof-general-tree-adjoint-formula}
+\end{equation}
+This is an actual positive contraction on the full physical
+space.  Its support is contained in at most $2r$ data sites
+and the union of the $r$ proof paths and sibling roots, hence
+\begin{equation}
+ |\operatorname{supp}\mathcal D_F^*(h)|\le3r+2rD.
+ \label{eq:xvii-proof-general-tree-adjoint-support}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix a syndrome sector and its relevant classification.
+Untouched good channels and untouched bad-subtree channels
+send identity to identity in the adjoint, so their operations
+cancel.  A relevant bad-subtree channel measures its cut bit
+and prepares $r_u(t_u)$.  Its action on $h$ is therefore the
+sum of that cut-value projector times the computational
+matrix element of $h$ in the prepared state.  Several
+touched pairs in the same bad subtree use the same measured
+bit.  This gives $h_{\pi,t}$ and retains their correlations.
+Applying the remaining good-pair adjoints gives $M_{\pi,t}$.
+Regrouping the sectors by their local classification yields
+\eqref{eq:xvii-proof-general-tree-adjoint-formula}.
+
+Every good touched pair lies outside every selected bad
+subtree.  Its updater $U_j$ thus leaves the selected physical
+cut-root flags unchanged.  It also preserves all syndromes.
+Consequently $\operatorname{Rep}(M_{\pi,t})$ commutes with
+both its classification and cut-value projectors.  Those
+projectors form orthogonal sectors, and each $M_{\pi,t}$ is
+a positive contraction.  This proves positivity and the
+upper bound by identity on every invalid record as well.
+
+The classification selectors, cut-root flags, and represented
+good-pair matrices all use the touched paths and their sibling
+roots.  The local data matrices can use both qubits of a
+touched pair.  Their union gives
+\eqref{eq:xvii-proof-general-tree-adjoint-support}.
+\end{proof}
+
+There are at most $(D+1)^r$ touched-pair classifications and
+at most $2^r$ relevant cut-value patterns.  For fixed $r$,
+the conditional channel matrices have constant dimension.
+Dense local-term materialization is polynomial when
+$D=O(\log N)$; for growing depth or source support the
+$2^{3r+2rD}$ output-size cost must be charged explicitly.
+The formula does not replace a shared bad-subtree channel
+by independent pair resets, nor does it retain coherence
+between distinct measured cut values.
+
+\subsection{Exact energy, with the same decoder for both root signs}
+
+\begin{theorem}[Exact general-sign single-tree compiler]
+\label{thm:xvii-proof-general-tree-exact-energy}
+Let $H_Q=\sum_aw_ah_a$, where $w_a\ge0$, $\sum_aw_a=1$,
+and each $h_a$ is a positive contraction on at most $q$ data
+sites.  Complex quantum terms are allowed.  For either sign,
+put $H_s=(H_Q+R_s)/2$ and use the explicit target
+\[
+ T_s=\frac12\left(\sum_aw_a\mathcal D_F^*(h_a)+\widehat R_s\right),
+\]
+where every quantum adjoint is implemented by
+\eqref{eq:xvii-proof-general-tree-adjoint-formula}.  Then the
+same decoder satisfies
+\begin{equation}
+ T_s=\mathcal D_F^*(H_s),\qquad
+ J^\dagger T_sJ=H_s,\qquad E_0(T_s)=E_0(H_s).
+ \label{eq:xvii-proof-general-tree-exact-energy}
+\end{equation}
+There is no consistency parent, attenuation, or normalization
+loss.  The target has $2k-1$ qubits, positive-contraction
+terms with the specified weights, and the support bound
+\eqref{eq:xvii-proof-general-tree-adjoint-support}.
+\end{theorem}
+
+\begin{proof}
+The first identity follows from
+\eqref{eq:xvii-proof-general-tree-root-equality}; the second
+follows from the reference-preserving decoder left inverse.
+If $H_s\succeq\lambda I$, unitality of the adjoint gives
+$T_s\succeq\lambda I$.  Encoding a source ground state gives
+the reverse minimum-energy inequality.
+\end{proof}
+
+\subsection{Every internal feature also has an exact path-local pullback}
+
+Let $F_v$ be the honest subtree feature at any internal node
+$v$, including a bottom flag.  Only a faulty \emph{strict}
+ancestor can change this feature under the canonical repair.
+If no strict ancestor is faulty, the supplied $p_v$ is
+preserved, even when $v$ itself is a cut root.  If $u$ is its
+highest faulty strict ancestor, the decoded feature is the
+known bit $a_{u,v}(p_u)$ obtained by evaluating subtree $v$
+on $r_u(p_u)$.
+
+Let
+\[
+ \Omega_{\emptyset,v}=
+       \prod_{u\text{ strictly above }v}(I-\Sigma_u),
+ \qquad
+ \Omega_{u,v}=\Sigma_u
+       \prod_{w\text{ strictly above }u}(I-\Sigma_w).
+\]
+For $u$ ranging over the strict ancestors of $v$, these
+projectors and $\Omega_{\emptyset,v}$ partition identity.
+One therefore has the explicit diagonal projector
+\begin{equation}
+ \mathcal D_F^*(F_v)
+ =\Omega_{\emptyset,v}\,p_v+
+      \sum_{u\text{ strictly above }v}\Omega_{u,v}\,a_{u,v}(p_u).
+ \label{eq:xvii-proof-general-tree-internal-feature}
+\end{equation}
+Here a flag bit denotes its root-one projector.  The support
+is the path from $v$ to the top root and its sibling roots,
+at most $1+2\operatorname{depth}(v)$ proof sites.
+
+To justify the operator identity, expand in physical proof
+words.  Each decoded bottom-feature label is a deterministic
+function of the supplied proof record: good pairs preserve
+their supplied labels and bad subtrees prepare the measured
+canonical labels.  The decoder is thus multiplicative on
+the commuting feature algebra.  Formula
+\eqref{eq:xvii-proof-general-tree-internal-feature} follows
+from the two cases just described, including all coherences.
+A bounded-arity Boolean function of internal features is
+compiled by the same function of their commuting compiled
+projectors, with union support charged.
+
+Consequently arbitrary nonnegative weighted signed node
+readouts from the shared tree have an exact compiler by
+substituting \eqref{eq:xvii-proof-general-tree-internal-feature}.
+The complete target again equals $\mathcal D_F^*(H)$ and
+has the same minimum energy.  This changed target uses
+logarithmic-support decoded readouts.  The earlier
+strict-descendant-load theorem concerned bare one-flag
+readouts, and its load cost does not constrain this substitution.
+Different overlapping trees still require a compatible
+decoder or a separate one-sided domination argument.
+
+\subsection{Counts, interface limits, and controls}
+
+If $H_Q$ and the classical readout average have uniform lists
+of lengths $M,N$, an exact uniform target uses $2MN$ terms
+by cross-repetition.  Each output term is a positive contraction.
+There is no bounded-incidence conclusion: an upper proof
+flag can occur in adjoints of many quantum terms whose
+data supports are below it or its sibling subtree.
+
+The structural premises remain restrictive.  Bottom data
+blocks are disjoint, the formulas belong to one shared
+read-once tree, and complementary quantum terms have bounded
+source support.  General neighborhood clauses from an
+amplifier need not be laminar nodes of one tree.  In the
+separate monotone multiple-formula compiler, membership
+$\Delta$ must still be included in the support
+$O(q\Delta\log\text{scope})$; it cannot be dropped when
+amplification makes one feature occur in many neighborhoods.
+No constant-locality or bounded-degree QPCP reset follows
+from either exact energy theorem.
+
+\paragraph{Controls.}
+The analytic formula was frozen before numerical execution.
+A global decoder is built independently through its
+Stinespring environment labels on every input basis word:
+honest good-pair words share the coherent branch, invalid
+good-pair words have separate repair labels, and bad-subtree
+input words are traced after their cut-dependent preparation.
+This is compared to the local classification and physical
+cut-root construction.
+
+The full 32768-dimensional operators agree exactly in the
+implemented arithmetic for a complex local term with a
+remote cut, a term spanning two pairs sharing one measured
+cut, and a complex term spanning separate bad subtrees.
+Their charged supports are 7, 9, and 11 sites.  All outside
+support $X/Z$ checks pass.  All 14 nonconstant binary truth
+tables and both input orientations pass updater tests.
+Every internal feature and several nonlinear two-feature
+readouts pass the strict-ancestor formula on all small proof words.
+
+The positive ground-energy controls give the following source and
+target minima.
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+Readout & Source minimum & Target minimum\\
+\midrule
+NAND, first sign & $0.17033141413566588$ & $0.1703314141356657$\\
+NAND, second sign & $0.043933982822017895$ & $0.043933982822017804$\\
+Signed internal nodes & $0.09844654953134446$ & $0.09844654953134506$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A complex coherent XOR-YES state has encoded energy below
+$8\times10^{-17}$ and proof reduced purity $1/2$.
+The shared-cut control has zero individual $Z$ means but
+$\langle ZZ\rangle=1$, distinguishing it from independent
+pair marginals.  A coherent input across two cut values has
+complex-projector overlap $1/2$ and zero cross matrix element
+after the actual measurement, whereas a falsely coherent
+preparation would predict overlap one.

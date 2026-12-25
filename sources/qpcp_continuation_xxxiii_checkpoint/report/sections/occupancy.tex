@@ -1,0 +1,472 @@
+\section[Occupation without penalties]{Occupation without extra diagonal penalties}
+\label{sec:occupancy}
+
+An honest traversal of a perfectly accepting verifier must cost exactly zero if one wants a bound proportional to its rejection probability. In the earlier occupation comparison C368, the extra diagonal terms could be rare on that traversal and still have positive expectation. C452 omits them entirely. The price is a factor depending on the height $m$ in the lower bound. The main question here is how slowly that factor can decay while every possible competing state is still covered. C460 and C461 sharpen the comparison, and C462 applies them to reduce the height loss to a power of $\log(m+2)$. All four statements passed separate reconstruction and matched review.
+
+\subsection{The scalar graph and the two scales}
+
+We use the single-root graph of C368 with the following explicit parameters. The large fixed constants ensure that the cited count estimates apply uniformly.
+\begin{align*}
+ r&=2^{409}, & d&=2r+1, & A&=2^{d^4}, & C&=2^{A^{1000}},\\
+ m&\ge C^{1000000}, & x&=m+2, & L&=r^m, & s&=A^{100}\lceil\log_2 x\rceil.
+\end{align*}
+The height $m$ is an integer and the width $w$ is an integer greater than $\log_2 L$. Put
+\[
+ h=1+\lceil\log_r(w+1)\rceil,\quad
+ t=d^{m-1},\quad g=d/r,\quad
+ \tau=\frac{1}{L^2h},\quad u=t\tau,\quad H=2+ds.
+\]
+At depth $0\le i<m$ each of $r^i$ chronological blocks has one switch per consecutive group of $d^i$ roots. This gives $N_i=t g^{-i}$ switches. There is exactly one job in each initial switch. A later switch receives the outputs of $d$ predecessor switches for its block. A fixed observation has disjoint incoming trees. Different observations need not be independent.
+
+A switch assigns its live jobs to the ordered roles $W_0,C_1,W_1,\ldots,C_r,W_r$. A wait has no capacity limit and a call holds at most $s$ jobs. With $n_b$ jobs at wait $b$, $N$ total jobs waiting and $R_w=r+1$, the labelled role mass before normalization is
+\[
+ w_{\rm role}(\omega)=
+ \frac{R_w^N\prod_b s^{\overline{n_b}}}{(R_w s)^{\overline N}},
+ \qquad
+ g_b(\omega)=\frac{R_w(s+n_b)}{R_ws+N},
+\]
+where the overline denotes a rising factorial and $g_b$ is the insertion weight at that wait. Write $Z_n$ for the total mass on $n$ labels and $\overline D=Z_n/Z_{n-1}$ for $n>0$. Summing over wait names gives the same labelled call assignments as a uniform choice from the $d$ roles conditioned on the call caps. In particular $1/3\le g_b\le1+d$ and $\overline D\le d$ by the valve identities of Continuation XXXII.
+
+A call of occupancy $k$ uses a uniform permutation on its first $k$ slots. Inserting a waiting job allows any position $j\le k$ of the new prefix. Move the old resident of $j$ to $k$ if $j<k$, keeping its role and deeper assignment, and insert the new job at $j$ in the corresponding extreme child wait. Deletion reverses this operation. Terminals have two equiprobable roles connected by an edge. The product of the successive conditional laws gives the fully supported measure $\mu$ on the canonical labels $z$. For an insertion from $z$ to $z'$,
+\begin{equation}
+ \frac{\mu(z')}{\mu(z)}
+ =\frac{g_{\rm child}}{\overline D_{\rm child}\,k\, g_{\rm owner}}.
+ \label{eq:occ-ratio}
+\end{equation}
+Both insertion factors are evaluated with the moving job removed. At a terminal replace $g_{\rm child}/\overline D_{\rm child}$ by $1/2$. The displaced resident only changes its slot name. Its own outgoing assignment has the same probability after the move.
+
+For $i<m$ put $\theta_i=\min(1,w r^i/L)$ and set $\theta_m=1$. Use
+\[
+ b_i=\frac{(dr)^i}{L^2\theta_i},\qquad b_e=b_i M_e^{-J},\qquad J=1024.
+\]
+Here $M_e$ is two plus the largest actual input count on either endpoint within switch-graph distance ten of the moving switch. A terminal uses the last predecessor as center and price index $m$. Thus $M_e\le H$. We have $\sum_{i<m}\theta_i\le h+2$ by summing the unsaturated geometric progression, and $d\le b_{i+1}/b_i\le dr$.
+
+Fix a symbol string $c\in\{0,1\}^t$. Let $N_z(c)$ count the roots waiting at $W_0$ with symbol zero or at $W_r$ with symbol one. For arbitrary complex amplitudes $a_{z,c}$, the scalar form is
+\begin{align}
+ E_0(a)&=\sum_c\left[\sum_{e:z\to z'} b_e
+ \left|a_{z',c}-\sqrt{\mu(z')/\mu(z)}\,a_{z,c}\right|^2
+ +\tau\sum_z N_z(c)|a_{z,c}|^2\right].
+ \label{eq:occ-form}
+\end{align}
+Each edge appears once, toward its occupied end on an insertion. The terminal ratio is one. The motion part vanishes for $a_{z,c}=\sqrt{\mu(z)}$ at fixed $c$.
+
+\begin{theorem}[C452]
+On the entire scalar space,
+\[
+ E_0(a)\ \ge\ C^{-1000}x^{-9} u\,\norm{a}^2 .
+\]
+\end{theorem}
+
+The proof uses the corrected sensitivity hypothesis of XXXII. We give it first so that this estimate stands on its own. The later improvement C462 changes the proof parameters and keeps \eqref{eq:occ-form} exactly.
+
+\subsection{A potential and a signed current from the first layer}
+
+Use $D=2^{26}$, $\varepsilon=2^{-100}$ and $K=2^{32}$. Each job starts with scores $U=V=1$. At a switch let $F$ be the event of at least one full call and write bars for averages over live inputs. For a job $j$ entering call $b$ set
+\begin{align*}
+ P_b(U)&=\frac{\mathbf1_{\{b\ {\rm full}\}}}{s}
+ \sum_{a\ {\rm in\ adjacent\ waits}}\frac{U_a}{g_{\mathrm{wait}(a)}(\omega-a)},\\
+ E_{j,b}&=D\mathbf1_F(U_j+\overline V+P_b(U)),\\
+ U'_j&=U_j+D(V_j+\overline V)+E_{j,b},
+ & V'_j&=\varepsilon(V_j+\overline V)+E_{j,b}.
+\end{align*}
+An empty input has empty output. The valve bounds give $P_b(U)\le\min(6\max U,3d\overline U)$. The recursion is positive linear for each fixed assignment, respects relabelling and preserves $0\le V\le U$. The maximum input $U$ at level $i$ is at most $K^i$. Omitting every full-call increment would give the common input scores
+\[
+ u_i=1+2D\sum_{q<i}(2\varepsilon)^q,\qquad v_i=(2\varepsilon)^i .
+\]
+They are lower bounds for the true scores.
+
+Write $X_v=\sum_{j\ {\rm at}\ v}U_j^2$, $Y_v=X_v-n_v u_i^2\ge0$, where $n_v$ is the live count. For $p=J+2$ use
+\[
+ T_v=(2+n_v)^p+H^pY_v,\qquad
+ \mathcal R=th+\sum_{i<m}\theta_i g^i\sum_{v\ {\rm at}\ i}T_v,\qquad
+ G=\E_\mu\mathcal R.
+\]
+The key difference from the earlier cutoff is that the initial supplies are deterministic singletons. There is no early random history left in $G$.
+
+For clarity, the sparse-forest estimate through (4) of XXXII's \texttt{concentrated\_partial.md} applies as follows. For a prescribed call with count $k$, the factorial bounds give $\E[(1+y)^k\mid n]\le(1+y/d)^n$ for $y\ge0$. Merge the $d$ independent groups in one incoming tree to get $\E(1+y)^{n_v}\le\exp(y)$ at every observation. Thus $\E(2+n_v)^p\le A3^p$ and $\Pr(F)\le r\exp(-s/3)$. To estimate $Y_v$, telescope the score products with an ideal prefix, a single full-call increment, and the actual suffix. Each increment has both entries at most $A\mathbf1_F$. For a fixed distance $j$ from the layer immediately after that increment, condition through the increment layer. The mixed-moment estimate of XXXII bounds the expected scalar product of one marked contribution with the entire contribution of that layer by
+\[
+ A^2 C^{20}s^2(m+1)d^{-j}\mathbf1_F.
+\]
+There are $d^{j+1}$ possible marked locations. Summing gives a bound on the expected squared norm of their sum. Cauchy--Schwarz over at most $m$ distances, and then against the no-cap vector of norm at most $(1+4D)\sqrt{ds}$, yields $\E Y_v\le C^{40}x^6 e^{-s/6}$. Hence $H^p\E Y_v\le1$ and
+\begin{equation}
+ G\le C^{300}th.
+ \label{eq:occ-mean}
+\end{equation}
+This calculation designs the comparison. It makes no distributional assumption on the tested state.
+
+
+Expose switches one at a time in level order, from depth zero. The increments $f_v$ of the conditional expectation of $\mathcal R$ sum to $\mathcal R-G$. Given the earlier levels, same-level draws are independent. Each $f_v$ is therefore centered over $v$ even with every other same-level assignment fixed. Relabelling the prefix positions, with the scores carried by the jobs, preserves the future law and $\mathcal R$. The increment depends only on the role assignment within the exposed switch.
+
+The corrected sensitivity estimate of XXXII, including its separate first-moment and whole-supply amendments, bounds the change of $\E X_v$ after replacing one deterministic supply at distance $\ell$ by
+\[
+ C^{150}(m+1)^8(s+1)^{10} B^2 d^{-\ell}
+\]
+when all starting $U$ are bounded by $B\ge1$. Its norm is $\max U+4D\max V$ on the entire supply. This norm does not increase on forwarding without a cap, grows by at most a fixed factor on a cap and is subadditive on disjoint unions. The positive recursions are dominated by the mixed-moment recursions of XXXII, including the marked first moment. For the count part of $T_v$, a one-job monotone coupling retains its count difference with probability at most $1/d$ per step. At most $ds$ unit changes and the bound $n_v\le ds$ give a change of $\E T_v$ at most
+\[
+ C^{160}(m+1)^8 H^{p+10}B^2 d^{-\ell}.
+\]
+An exposure at level $i$ changes at most $r$ supplies at $i+1$, all with $B=K^{i+1}$. There are at most $r^\ell$ affected observations per supply a further $\ell$ steps away. The three factors $g^\ell r^\ell d^{-\ell}$ cancel. Keeping $\sum\theta_j\le h+2$ in the sum over future levels gives the pointwise estimate
+\begin{equation}
+ |f_v|\le C^{170}(m+1)^8 H^{p+10}K^{2i+2}g^{i+1}h.
+ \label{eq:occ-exposure}
+\end{equation}
+
+At each switch add a centered role current with normalized divergence $\zeta f_v/h$, using $\zeta=C^{-400}x^{-9}$. A pressure is the signed outgoing current on an edge divided by the configuration mass. For each fixed exterior write $\norm{f_v}_\infty$ for the maximum absolute increment over the switch assignments. The role-only centering lemma of XXXII bounds the absolute occupied pressure of this correction, divided by $d^{i+1}$, by
+\begin{equation}
+ \frac{A(s+1)^4\zeta \norm{f_v}_\infty}{h\,d^{i+1}}
+ \le C^{180}\zeta(m+1)^8H^{p+14}(K^2/r)^{i+1}
+ \le \varepsilon^{i+1}/4 .
+ \label{eq:occ-correction}
+\end{equation}
+Indeed $K^2/r=2^{-345}$ and $H^{10000}\le x$ from the stated threshold on $m$. The latter follows by bounding $s\le2A^{100}\log_2 x$ and using monotonicity of $x/(\log_2 x)^{10000}$ in this range. In particular \eqref{eq:occ-correction} holds at the first layer.
+
+\paragraph{Local transport.}
+Start with $A_j=\mathbf1_{\{c_j=0\}}$, $B_j=-\mathbf1_{\{c_j=1\}}$. The ordinary valve current of XXXII for incoming signed pairs has normalized divergence
+\[
+ \sum_j\left[
+ A_j\left(1-\frac{\overline D\,\mathbf1_{\{j\in W_0\}}}{g_{W_0}}\right)
+ - B_j\left(1-\frac{\overline D\,\mathbf1_{\{j\in W_r\}}}{g_{W_r}}\right)
+ \right].
+\]
+Add the centered current and forward the occupied pressure toward the left as $A'_j$ and the negative of the one toward the right as $B'_j$. For each job at depth $i$,
+\begin{equation}
+ \max(|A_j|,|B_j|)\le d^i U_j,\qquad
+ |A_j-B_j|/2\le d^i V_j.
+ \label{eq:occ-individual}
+\end{equation}
+For the induction, the discrepancy plus its mean in the valve bound is at most $2d^i(V_j+\overline V)$ and the cap expression at most $d^i\mathbf1_F(U_j+2\overline V+P_b(U))$. With $\overline D/d\le1$ and $2^{20}/d\le\varepsilon/4$, the normalized outgoing absolute and half-difference costs before correction are bounded by
+\[
+ U_j+\tfrac12[D(V_j+\overline V)+E_{j,b}],
+ \qquad
+ \tfrac12[\varepsilon(V_j+\overline V)+E_{j,b}].
+\]
+The slack covers \eqref{eq:occ-correction} since $V_j\ge\varepsilon^i$. Only the unit bounds on the initial magnitudes and half-differences enter this induction.
+
+On an actual edge from occupied $z'$ toward $z$ set the current $\mathcal F(z',z)$ to $\mu(z')$ times its signed pressure times $\overline D_{\rm child}/g_{\rm child}$ at the required extreme wait. At a terminal use multiplier two. The opposite current is its negative. Equation \eqref{eq:occ-ratio} makes the sum over the $k$ transposed insertions recover the unguarded divergence at $z$. At $z'$ the missing divergence of each forwarded job is exactly its next valve target. At the terminal it is supplied by pressure $-A'_j-B'_j$ at the left terminal wait and its opposite on the right. Therefore
+\[
+ \frac{\sum_{z'}\mathcal F(z,z')}{\mu(z)}
+ =t-T_z^{\rm root}+\frac{\zeta}{h}(\mathcal R(z)-G),
+ \qquad 0\le T_z^{\rm root}\le3d N_z(c).
+\]
+
+\paragraph{Payment on both endpoints.}
+For $c_e=b_e\mu(z')$ on an insertion, or either endpoint at a terminal, we need
+\begin{equation}
+ \sum_{e\ni z}\frac{|\mathcal F_e|^2}{\mu(z)c_e}
+ \le C^{100}L^2\mathcal R(z).
+ \label{eq:occ-price}
+\end{equation}
+Before restoring the factor $M_e^J$, a single moving switch $v$ on level $i$ costs at most $A L^2\theta_i g^i X_v$. Indeed \eqref{eq:occ-individual} uses $U'_j\le(1+5Dd)(U_j+\overline U)$, the guard costs at most $3d$, and at the unassigned endpoint each of the $k$ choices introduces a ratio at most $3(1+d)/k$. The incoming scores coincide on both slices. Use $n_v\overline U^2\le X_v$ and $d^{2i+2}/(dr)^i=d^2g^i$. The terminal has just one additional fixed factor.
+
+On either endpoint $M_e\le 3+\max_{v'}n_{v'}$, with the maximum in the radius-ten ball of $v$, since only the immediate child count can change by one. Its $J$th power multiplying $Y_v$ is bounded in cost by $A H^pY_v$. Its product with $n_v u_i^2$ is at most $A\sum_{v'}(2+n_{v'})^p$ over that ball. Each switch appears in at most $(2d)^{11}$ balls and $\theta_i g^i\le d^{10}\theta_j g^j$ within them. All those levels occur in $\mathcal R$, which proves \eqref{eq:occ-price}.
+
+For fixed $c$ write $a_{z,c}=\sqrt{\mu(z)}\,y_z$. Multiply the divergence by $\alpha\tau\mu(z)|y_z|^2$ with $\alpha=C^{-600}x^{-9}$ and sum. Antisymmetry and Young's inequality charge the motion energy plus at most
+\[
+ \frac{C^{100}}{2}\alpha^2\frac{\tau}{h}
+ \sum_z\mu(z)\mathcal R(z)|y_z|^2 .
+\]
+The positive $\mathcal R$ term absorbs this since $\zeta\ge C^{100}\alpha/2$. The endpoint subtraction fits the root charges since $3d\alpha\le1$. Equation \eqref{eq:occ-mean} gives $\zeta G/h\le t/2$. This leaves $\alpha u/2$ times the squared norm and proves C452 after summing over $c$.
+
+\subsection{C460. The count distribution on a surviving path}
+
+The factor $(m+1)^8$ in \eqref{eq:occ-exposure} came from the earlier single-supply estimate. The next argument removes this height factor for the actual recursion above. We begin with the distribution of a designated call given one extra job. It matters which jobs remain paired as well as how many are present.
+
+Here any integer $s\ge A^{100}$ is allowed. Write $K(n)$ for the call count at total $0\le n\le ds$, distinct from the score constant $K$, and $q_n=\Pr(K(n)=s)$. For $n\ge1$ couple $K_+=K(n)$ and $K_-=K(n-1)$ by increasing quantiles. The XXXII capacity lemma gives $K_+-K_-\in\{0,1\}$. Let $J_+$ be the event of difference one. Its joint law with $K_+$ is the same for any such coupling since $\Pr(J_+,K_+=k)=\Pr(K_+\ge k)-\Pr(K_-\ge k)$.
+\begin{lemma}[C460]
+For any nonnegative nondecreasing test $\varphi$ on $0,\ldots,s$, extended constantly beyond $s$,
+\begin{equation}
+ d\,\E[\mathbf1_{J_+}\varphi(K_+)]
+ \le \E[\mathbf1_{\{K_-<s\}}\varphi(1+K_-)] .
+ \label{eq:occ-survive}
+\end{equation}
+The assignment coupling can be chosen so that on $J_+$ the low set is a subset of the high set, and otherwise they coincide or differ by exchanging the extra job for one low job. The union of either assignment having a full call and disagreement between extra-job inclusion and $J_+$ has probability at most $(2r+2s)q_n$. For $n\ge2$, if $\Gamma$ is retention in the low set of a prescribed common job, then
+\begin{equation}
+ d\,\E[\mathbf1_{J_+}\mathbf1_\Gamma\varphi(K_+)]
+ \le d^{-1}\E\varphi(2+K(n-2)).
+ \label{eq:occ-pair}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Use the uniform clipped role representation, which gives the same labelled call marginal. In the high system let $W$ be one wait count, $w_n=\E W$, $\mu_n=\E K_+$, $v_n=\E[W\mid K_+=s]$ when defined, and $B$ the number of full calls. Deletion in that wait gives $\E[W f(K_+)]=w_n\E f(K_-)$. For each call, moving a job to this wait is a bijection with choosing the same job in the wait when that call is nonfull. Summing over roles, and using $n=d w_n-\E[WB]$, gives
+\begin{align}
+ d\,\E[f(K_+)-f(K_-)]
+ &=\E[\mathbf1_{\{K_-<s\}}\Delta f(K_-)]
+ -\frac{\operatorname{Cov}(f(K_+),WB)}{w_n},
+ \label{eq:occ-convex}
+\end{align}
+where $\Delta f(k)=f(k+1)-f(k)$.
+
+For $n\le s$ the product $WB$ is zero. Otherwise the earlier count identities give
+\[
+ n-d\mu_n=(r+1)q_n v_n,\quad
+ q_{n-1}=q_n v_n/w_n,\quad v_{n-1}\le v_n.
+\]
+The conditional wait-mean bound of XXXII's derivative lemma gives
+$w_n-v_n\ge(s-\mu_n)/(d-1)$. By monotonicity and the multinomial box used in that lemma, $s-\mu_n\ge A^{-1}\sqrt s$. Hence
+\[
+ 1-d(\mu_n-\mu_{n-1})\ge(r+1)q_{n-1}(w_n-v_n)\ge q_{n-1}.
+\]
+Applying \eqref{eq:occ-convex} to $f(k)=k$ proves $\operatorname{Cov}(K_+,WB)\ge0$.
+
+The function $h_0(k)=\E[WB\mid K_+=k]$ decreases weakly for $k<s$. There it is $r-1$ times the saturation probability of another call times the conditional wait mean, both nondecreasing in the residual count $n-k$. Let $c$ be the last $k<s$ with $h_0(k)\ge\E[WB]$, or zero if none exists. For an increasing convex $f$, subtract the line through its values at $c,s$. The residual has the same weak sign as $h_0(k)-\E[WB]$ away from the two zeros. The line has nonnegative slope. This proves the covariance in \eqref{eq:occ-convex} is nonnegative. Use $f(k)=\sum_{a=1}^k\varphi(a)$ to obtain \eqref{eq:occ-survive}.
+
+For each $k\ge1$ write $p_k=\Pr(J_+,K_+=k)$ and $a_k=k\Pr(K_+=k)/n$. Allocate mass $\min(a_k,p_k)$ of the extra job's inclusion to $J_+$, and the remainder of $a_k$ to its complement. Choose a uniform low set conditional on these counts. On survival add the extra job if selected, otherwise a uniform unused common job. On agreement replace a uniform low job by the extra job only if its inclusion is required. The sets have their proper uniform marginals by symmetry and the specified inclusion frequency. Complete each assignment with its own conditional law.
+
+Appending a uniform role to a low clipped assignment violates a cap with probability $r q_{n-1}/d$. Conditioning on success gives the high law. Before conditioning, the increase in the count tail at threshold $k$ equals the probability of inclusion of the extra job at count $k$. Thus $|p_k-a_k|\le2r q_{n-1}/d$. Sum this mismatch over $k$ and add at most $2r q_n$ for either full event. Finally the conditional probability of $\Gamma$ on $J_+$ is $(K_+-1)/(n-1)$. Use \eqref{eq:occ-survive} with $(k-1)_+\varphi(k)/(n-1)$. The low side after dropping its cutoff requires one prescribed low job to enter, at cost at most $1/d$. Deleting it leaves $K(n-2)$ conditioned below $s$. This only decreases the increasing test, proving \eqref{eq:occ-pair}.
+\end{proof}
+
+\subsection{C461. Replacing a supply at any deterministic height}
+
+\begin{theorem}[C461]
+Fix one observation at distance $\ell\le m$ from a deterministic starting layer in its incoming tree. Each starting switch has at most $ds$ jobs with $0\le V_j\le U_j\le B$. Use the actual score recursion above on the clipped law. Replacing one whole starting supply, including its count, by another satisfying those bounds changes the expected sum of squared $U$ at the observation by at most
+\begin{equation}
+ C^{500}H^{40} B^2 d^{-\ell}.
+ \label{eq:occ-new-sensitivity}
+\end{equation}
+\end{theorem}
+
+We give the argument with its main constants. The frozen C461 proof includes the individual conditional measure comparisons. Scale to $B=1$ by homogeneity, with $B=0$ immediate. Use
+\[
+ M=(2d)^{100},\qquad \eta=2\varepsilon,\qquad a=2^{64},\qquad b=C^{10}H^2.
+\]
+In this proof $M$ is a fixed constant distinct from $M_e$. We have $M^{50}\le A$ and $m(4/d)^s\le A^{-100}$.
+
+\paragraph{Step 1. A common summable bound on required full events.}
+Trace up to three specified incoming paths in the observation tree. At a merger only one path continues for the joined directions. At a marked step of input count $n$ and outgoing count $k$, allow the ordinary law and the following weights.
+\[
+ \frac{dk}{n},\qquad
+ \frac{d^2 k(k-1)}{n(n-1)},\qquad
+ d\mathbf1_{J_+},\qquad d^2\mathbf1_{J_+}\mathbf1_\Gamma .
+\]
+Use zero if there are too few jobs. The first two represent the retention of one or two specified labels after factoring out $d^{-1}$ or $d^{-2}$. The last two use the high count in C460. The weights define measures of mass at most one. A survival measure need not have unit mass.
+
+For an upper bound on a nonnegative integral, normalize ordinary retention when possible. The resulting count laws are stochastically dominated by $1+K(n-1)$ and $2+K(n-2)$ by deleting the required jobs. At a one-label step the full-event probability is at most $2dr q_n$, since $\mu_n/n\ge1/(2d)$ by the XXXII capacity estimate. In the survival cases add missing mass at zero and use \eqref{eq:occ-survive} and \eqref{eq:occ-pair}. This gives the same respective shifted bounds. Only ordinary and one-label steps carry full-event factors in this comparison. A final $q_n$ may be tested by one additional ordinary draw at that input.
+
+Let $B_i$ be the union of the tested full events at depth $i$. For any set $D'$ of at most two required levels, there are numbers $b_{D'}$ independent of the traced geometry with
+\begin{equation}
+ \E\!\left[\prod_{\rm tested\ nodes}(1+M\mathbf1_F)
+        \prod_{i\in D'}\mathbf1_{B_i}\right]\le b_{D'},
+ \qquad \sum_{|D'|\le2} b_{D'}\le C .
+ \label{eq:occ-marks}
+\end{equation}
+The expectation includes the indicated weights. We explain the uniformity needed for sums in which the path choices vary with the indices.
+
+Start the comparison count law at $N_0^*=ds$, and let $N_{i+1}^*$ be the sum of $d$ independent ordinary outputs with incoming law $N_i^*$. Write $p_i^*$ for its full-event probability. The XXXII capacity estimates, with the constants of its uniform proof, give
+\[
+ \sum_{i\le m}p_i^*\le2d^4,\quad q_n\le A^2/\sqrt{s},\quad
+ q_{\min(ds,n+1)}\le4q_n+2(4/d)^s.
+\]
+At any restart before level $j$, give the active paths independent reference counts with law $N_j^*$. Generate only the side trees already joining. Future peer groups are still fresh and dominated by the corresponding full-start groups. Allow slack $c$ equal to twice the number of initial paths joined into the present path, at most six. At actual and reference inputs $Y,X$, the expected positive excess of the outgoing count above the reference plus $c$ is at most $(Y-X-c)_+/d$. Indeed the shift is at most two, and in common quantiles $K(n+1)\le1+K(n)$ with mean increment at most $1/d$. Remove the remaining slack by this one-step inequality before applying the mean bound. The slacks add at joins. Hence total expected excess at $i\ge j$ is at most $3ds\,d^{-(i-j)}$.
+
+Iterate the shift estimate at most six times. The conditional probability of $B_i$ after restart is bounded by $u_i^*+v_{i-j}^*$ with
+\[
+ u_i^*=A^6[p_i^*+(4/d)^s],\qquad
+ v_k^*=\min(A^6/\sqrt{s},A^6 ds\,d^{-k}).
+\]
+The sums are at most $A^8$ and $A^{-25}$ respectively, the second by splitting at $\lceil2\log_d(s+1)\rceil+2$. For an ordered set of levels $I$ let $p(I)$ be the product of these bounds, restarting first at zero and then immediately after each required level. With $B_0^*=(1+M)^3$, take
+\[
+ b_{D'}=\sum_{I\supseteq D'} (B_0^*)^{|I|}p(I).
+\]
+Summing over $D'$ costs at most $4^{|I|}$ per $I$. Expanding the product, $k$ ordered $u_i^*$ positions cost at most $(\sum u_i^*)^k/k!$, while each intervening run of $v_i^*$ positions has geometric sum at most $(1-4B_0^*\sum v_i^*)^{-1}$. This gives at most $2\exp(8B_0^* A^8)\le C$ and proves \eqref{eq:occ-marks}. At an intermediate deterministic starting layer use relative level indices in this construction.
+
+\paragraph{Step 2. Ordinary scores and scores retained from a fresh group.}
+On a supply of count $n$ use the quantities
+\[
+ P=\sum(U+4D V),\quad Q=\sum V,\quad S=\sum U^2,\quad
+ T=\sum UV+\frac{(\sum U)(\sum V)}{n},\quad Z=S+aT.
+\]
+All are zero at zero count. Condition on the input scores and the call counts, including $k$ and $F$. Put $\omega=1+M\mathbf1_F$ and $\nu=k/n$, zero at $n=0$. With primes denoting conditional expectations on the forwarded group, using its own count in $T$, one has
+\begin{align}
+ P'&\le\nu\omega P,& Q'&\le\nu\omega(\eta Q+\mathbf1_F P),\notag\\
+ Z'&\le\nu\omega Z,& T'&\le\nu(T/2+M\mathbf1_F Z).
+ \label{eq:occ-score}
+\end{align}
+Off a full event the total candidate $U'+4D V'$ before retention is at most $\sum U+(2D+8D\varepsilon)Q$. The candidate square sum is at most $S+(2D+4D^2)T$. The two mixed forms before retention are at most $\varepsilon(1+4D)T$ and $\varepsilon(2+4D)T$. The chosen subset is uniform conditional on $k$ and the other call counts. The first mixed form retains factor $\nu$. The second retains that factor times a convex combination of the two forms, with weight $(n-k)/(k(n-1))$ on the first when $n>1,k>0$, by counting coincident pairs. Use the sole value at $n=k=1$. Since $2D+4D^2\le a/2$, the off-cap inequalities follow. On a full event the candidate bound $8Dd(U_j+\overline U)$ for either score holds before choosing the subset. It gives the displayed bounds with the fixed $M$.
+
+Same-parent terms in $T$ decrease when the denominator is enlarged at a merger. The additional terms for $Z$ are therefore bounded by
+\begin{equation}
+ a\sum_{p\ne q}P_p Q_q,
+ \label{eq:occ-crossterm}
+\end{equation}
+on the arriving groups. The two factors in each such term come from independent trees before they join. A single nonzero initial supply in the whole cone produces no term \eqref{eq:occ-crossterm}. Its expected $Z$ after $j$ steps is at most $M H C d^{-j}$ for unit initial scores, by \eqref{eq:occ-marks} on its path. The same bound scales quadratically with a common starting maximum.
+
+To track sums over time, iterate \eqref{eq:occ-score} as inequalities of measures on counts. A given initial leaf contributes at most $M H d^{-j}$ times the marked-path weight to $P$ at level $j$. For $Q$ it carries additionally
+\begin{equation}
+ \eta^j+\sum_{v<j}\eta^{j-1-v}\mathbf1_{F_v}.
+ \label{eq:occ-transient}
+\end{equation}
+There are at most $d^j$ leaves. Thus $\sup\E P\le M H C$ and $\sum_j\sup\E Q_j\le4M H C$, using \eqref{eq:occ-marks}. The suprema may range over deterministic unit-bounded starts separately at each level.
+
+In the $Z$ expansion a term \eqref{eq:occ-crossterm} introduced at level $h'\le j$ uses two paths of length $h'$ and one common path of length $j-h'$. There are at most $d^{2h'+j-h'}$ such ordered choices, canceling the extracted factors of $d^{-1}$. Equation \eqref{eq:occ-transient} on the $Q$ path gives the total bound
+\begin{align}
+ M H b_{D'}+
+ a(M H)^2\sum_{h'=1}^{j}
+ \left[\eta^{h'} b_{D'}+
+ \sum_{v<h'}\eta^{h'-1-v}b_{D'\cup\{v\}}\right].
+ \label{eq:occ-expand}
+\end{align}
+Take $D'=\varnothing$ for $\E Z_j$, or $D'=\{j\}$ for $\E[q_{n_j} Z_j]$. In the latter case the bound sums over $j$ by first summing the geometric weight over $h'>v$, then using \eqref{eq:occ-marks} over $v<j$. In either case the resulting bound is at most $10a M^2 H^2 C$. Finally the last inequality in \eqref{eq:occ-score}, plus the distinct-parent terms, gives for $t_i=\sup\E T_i$
+\[
+ t_{i+1}\le t_i/2+Mdr\sup\E[q_{n_i}Z_i]+d^2(M H C)\sup\E Q_{i+1}.
+\]
+This proves
+\begin{equation}
+ \sup_i\E Z_i\le b,\qquad \sum_i\sup\E[Q_i+T_i]\le b.
+ \label{eq:occ-totals}
+\end{equation}
+For the fresh groups alone one may use empty supplies on omitted branches. In particular their maxima $U_f,V_f$ obey
+\[
+ \sup\E U_f^2\le b,\quad \sum_i\sup\E V_f\le b,\quad
+ \sum_i\sup\E[U_f V_f]\le H b
+\]
+since $U_f V_f\le H T$.
+
+There is one more use of \eqref{eq:occ-expand}. On a distinguished extra-job line let $\mathcal L_i$ denote survival through $i$ transitions and write $\E_i^*[Y]=d^i\E[\mathbf1_{\mathcal L_i}Y]$. Its mass is at most one. When a fresh group joins at $j$, record each job's incoming $U$ and keep that value unchanged only for as long as the job remains paired in the low selected set. Let $S_{j,i}$ be the sum of squares of such retained values at $i\ge j$. Each prescribed job has the same weighted continuation count kernel by C460, carrying an extra factor $d^{-1}$ per step by \eqref{eq:occ-pair}. Consequently the incoming sum of squares can be charged by its $Z$ measure. The paths of \eqref{eq:occ-expand} together with the prior survival path use at most three original lines. With $D'=\varnothing$ or $\{i\}$ the bound acquires the factor $d^{-(i-j)}$. Summing in $j\le i$ costs at most two after enlarging $h'\le j$ to $h'\le i$. Therefore
+\begin{equation}
+ \E_i^* S_{j,i}\le b d^{-(i-j)},\qquad
+ \sum_{i\ge1}\sum_{1\le j\le i}\E_i^*[q_{n_i} S_{j,i}]\le b .
+ \label{eq:occ-retained}
+\end{equation}
+Here $n_i$ is the high count after the merge. This last test can depend on all three lines. Its summability follows from the uniform bound on two required levels in \eqref{eq:occ-marks}.
+
+
+\paragraph{Step 3. Agreement of counts.}
+Suppose that at level $j$ two distinguished lists have the same count. After matching their jobs, each score is bounded by $t_0$ and each entry differs by at most $\delta$. The later peer trees are fresh. We claim that their conditional expected final square sums differ by at most
+\begin{equation}
+ b^4\delta(1+t_0)d^{-(\ell-j)}.
+ \label{eq:occ-equal}
+\end{equation}
+Couple all subsequent assignments identically. Positive linearity bounds the propagated difference by $\delta$ times the direction with both scores one only on this supply. Call it the marked direction. Factoring the difference of the two square sums leaves its inner product with itself and with all peer directions, with factors $2\delta t_0$ and $2\delta$. The first costs at most $M H C d^{-(\ell-j)}$ before its factor.
+
+Split the peer contribution according to its first merge into the distinguished line at $i>j$. Immediately there the marked and peer vectors occupy disjoint jobs. Their respective totals $(P_m,Q_m)$ and $(P_f,Q_f)$ are independent before they combine. The first-moment calculation restarted at $j$ gives
+\[
+ \E P_m\le M H C d^{-(i-j)},\qquad
+ \sum_{i>j} d^{i-j}\E Q_m\le4M H C.
+\]
+The fresh totals obey $\E P_f\le M H C$ and $\sum_i \E Q_f\le b$. Split both directions linearly into pure $U$ and pure $V$. The contributions involving a $V$ are bounded by
+\[
+ M H C d^{-(\ell-i)}
+ \big(\E Q_m\,\E P_f+\E P_m\,\E Q_f\big).
+\]
+Indeed after the merge they are supported on one supply. Dominate a pure $V$ direction by a unit pair times its $V$ total, and a full direction by a unit pair times its $P$ total. Then use the single-source second moment on the remaining steps. This costs at most $b^3d^{-(\ell-j)}$ summed over $i$.
+
+Two pure $U$ directions on disjoint jobs remain disjoint until the first full event on their joint line. If it first occurs at $v$, $i\le v<\ell$, both specified jobs must have survived to $v$. Discarding prior no-full restrictions gives a factor $d^{-2(v-i)}$ and the two-label kernel. Test the cap at $v$ under an ordinary draw. Each outgoing direction then has maximum at most $K$ times its earlier score. The single-source estimate costs at most $M H C K^2 d^{-(\ell-v-1)}$ times their product for the remainder.
+
+For this term the initial score product, summed over ordered pairs and transported to the required cap at $v$, contributes at most
+\[
+ M H b\,d^{-(i-j)} b_{\{v-j\}}
+\]
+after the two-label factor has been extracted. To see this, condition on the counts and scores of the still fresh tree at level $j$. Restart the two first-moment paths there. The marked one has initial $P\le M H$. For each fresh input use its actual $P$, of expectation at most $M H C\le b$. The number of contributing fresh inputs is at most $d^{i-j}$, canceling their own path factors. The required cap bound \eqref{eq:occ-marks} is uniform in these starting counts. After multiplying by the previous path costs and $d^{\ell-j}$ the level factor left is $d\,d^{-(v-i)}$. Sum first over $i\le v$, then over $v$ using \eqref{eq:occ-marks}. The cost fits $b^3$ in these units. This proves \eqref{eq:occ-equal}. No independence was used after the merge.
+
+\paragraph{Step 4. The distinguished extra job.}
+Compare a full list to that list with one job omitted. Use C460 and on survival pass the unique unpaired high job as the new extra. The high scores always follow the actual recursion. On the low side we will charge the cost of resetting all common scores after each step.
+
+Let $R_i$ be the largest retained raw value of an arriving peer among current paired jobs, zero if there are none. Initial jobs have zero raw values. Put $q=q_{n_i}$ locally. Equation \eqref{eq:occ-retained} gives
+\begin{equation}
+ \sup_i\E_i^* R_i^2\le2b,\qquad \sum_i\E_i^*[q_{n_i}R_i^2]\le b.
+ \label{eq:occ-raw}
+\end{equation}
+Let $F_i^\pm$ be a cap on either side and $E_i$ the enlarged event including inclusion mismatch from C460. A persistent bound $Y_i$ plus each job's own raw value controls its high $U$. A promoted extra loses its raw value. For $Y_0=1$, and with $V_i^*$ the maximum high $V$, we can take on surviving steps
+\begin{align*}
+ Y_{i+1}&=Y_i+2D V_i^*+K\mathbf1_{F_i^\pm}(Y_i+R_i)+\mathbf1_{E_i}R_i,\\
+ V_{i+1}^*&\le\eta V_i^*+K\mathbf1_{F_i^\pm}(Y_i+R_i)+V_f,\qquad
+ R_{i+1}\le R_i+U_f.
+\end{align*}
+The last summand in $Y_{i+1}$ pays for promotion, which can happen only on mismatch. Write $X_i^*=Y_i+4D V_i^*$. Then
+\[
+ X_{i+1}^*\le Z'_i+4D V_f,\qquad
+ Z'_i=(1+M\mathbf1_{F_i^\pm})X_i^*+M\mathbf1_{E_i}R_i .
+\]
+The conditional inequality needed here uses the true survival weights.
+\begin{align}
+ \E[d\mathbf1_{J_+}(Z'_i)^2\mid\text{current}]
+ &\le [1+A(4/d)^s-2q](X_i^*)^2 + A H^2 q R_i^2 .
+ \label{eq:occ-survival-square}
+\end{align}
+For $n_i\ge2s$ the XXXII derivative estimate gives
+$d\Pr(J_+)\le1-A^{-2}\sqrt s\,q$. The cap growth in the pure-square coefficient costs at most $2dr(2M+M^2)q$. For smaller counts use $d\Pr(J_+)\le1$ and $q\le2(4/d)^s$. Together these give the coefficient $1+A(4/d)^s-4q$ for the pure square. The remaining terms are bounded by $M^4Hq(X_i^* R_i+R_i^2)$ using $\Pr(E_i)\le(2r+2s)q$. Absorb the product by $q(X_i^*)^2+(M^8H^2/4)qR_i^2$. This proves \eqref{eq:occ-survival-square}. Replacing the survival measure by a probability conditioned on survival here would discard the very loss used to pay the cap growth.
+
+Let $S_*$ be the maximum of the weighted second moments of $X_i^*$ and of $Z'_i$ just after the weighted step before adding fresh $V_f$. Independence of the new peer and Cauchy--Schwarz show that the fresh increment costs at most $8D\sqrt{S_*}\E V_f+(4D)^2\E V_f^2$. Sum \eqref{eq:occ-survival-square} first up to the maximizing index and then through the end. By \eqref{eq:occ-raw} each of $S_*$ and $2\sum_{i<\ell}\E_i^*[q_{n_i}(X_i^*)^2]$ is at most
+\[
+ (1+4D)^2 + m A(4/d)^s S_* + A H^2 b
+   +8D b\sqrt{S_*}+(4D)^2 b^2.
+\]
+Use $mA(4/d)^s<1/8$ and $8D b\sqrt{S_*}\le S_*/4+64D^2 b^2$. Writing $L_i=X_i^*+R_i$ in this calculation gives
+\begin{align}
+ S_*&\le b^4,& \sum_{i<\ell}\E_i^*[q_{n_i}L_i^2]&\le b^5,\notag\\
+ \sum_{i\le\ell}\E_i^* V_i^*&\le b^6,&
+ \sum_{i\le\ell}\E_i^*[L_i V_i^*]&\le b^9 .
+ \label{eq:occ-weightedsums}
+\end{align}
+For the last line, the $V$ recursion has coefficient $\eta<1/2$ and cumulative input at most $2dr K b^5+b$ beyond initialization. For the product use
+\[
+ L_{i+1}V_{i+1}^*
+ \le [(1+2M\mathbf1_{E_i})L_i+4D V_f+U_f]
+     [\eta V_i^*+K\mathbf1_{F_i^\pm}L_i+V_f].
+\]
+Without fresh terms, beyond $\eta L_i V_i^*$ the conditional weighted cost is at most $A H q L_i^2$. Terms involving fresh variables are bounded in expectation by $A$ times the sum of
+\[
+ \E_i^* L_i\,\E V_f,\quad
+ \E_i^* V_i^*\,\E U_f,\quad
+ \E_i^*[q L_i^2]\E U_f,\quad \E[U_f V_f].
+\]
+Now use $\sup\E_i^* L_i\le2b^2$, $\sup\E U_f\le\sqrt b$ and the bounds following \eqref{eq:occ-totals}. This yields the last inequality in \eqref{eq:occ-weightedsums} without a factor proportional to the number of peer arrivals.
+
+\paragraph{Step 5. Resetting the comparison list.}
+Compare conditional expected final square sums for the high list and the list obtained by deleting the current extra. Couple one step as above and introduce the same fresh peers. At the output make a hybrid low list by copying the paired high scores. If the difference survives, omit the new extra. If counts agree, copy the entire high list, using the exchanged jobs as the pair on mismatch. The comparison of the high side with this hybrid is precisely the next one-extra comparison times the survival indicator. The comparison of the hybrid with the true low output has equal counts and is charged immediately by \eqref{eq:occ-equal}. This telescopes conditional values and makes no assertion that resetting the scores preserves the low process.
+
+The two matched lists have scores bounded by $K L_i+U_f$. Outside $E_i$ their differences come only from the changed average of incoming $V$. On $E_i$ bound by the whole preceding score envelope. The entrywise difference is at most $K(V_i^*+\mathbf1_{E_i}L_i)$. Multiplying the sum of all local errors by $d^\ell$ therefore costs at most
+\[
+ d b^4 K \sum_{i<\ell}
+ \E_i^*\E\big[(1+K L_i+U_f)(V_i^*+\mathbf1_{E_i}L_i)
+                   \mid\text{current}\big].
+\]
+Both extinction and survival are included at each charged step. The sum inside this prefactor is at most
+\[
+ (1+K+\sqrt b)\,[b^9+(2r+2s)b^5]
+\]
+by \eqref{eq:occ-weightedsums} and independence of the still fresh peers. On survival through $\ell$ the remaining difference is the square of the extra score, at most $b^4$ in weighted expectation. The one-extra comparison thus costs at most $b^{16}d^{-\ell}$. One equal-count change and at most $ds$ unit count changes connect any pair of starting supplies. All intermediate scores can remain bounded by one. The total is at most $b^{18}d^{-\ell}\le C^{500}H^{40}d^{-\ell}$. Restoring the factor $B^2$ proves C461.
+
+
+\subsection{C462. A logarithmic loss in the height}
+
+\begin{corollary}[C462]
+With the same graph, prices and terms as in C452, the stronger sensitivity estimate C461 yields
+\[
+ E_0(a)\ge C^{-2000}H^{-1100}u\,\norm{a}^2.
+\]
+On the operator arrays of C456 with $P_j+Q_j\ge\lambda I$ and $0\le\lambda\le1$, the corresponding bound is
+\[
+ E_{\rm motion}+E_{\rm root}
+ \ge C^{-2000}H^{-1100}\lambda u \sum_z\Tr\rho_z .
+\]
+On the physical space of C457, with minimum initialized circuit rejection $\rho$ and its stated $\Lambda$, write $Q=C^{200}\Lambda(Lh)^2$. The exact real algebraic density $e$ obeys
+\[
+ \frac{C^{-2200}\rho}{H^{1100}Q}\le e\le\frac{\rho}{Q}.
+\]
+\end{corollary}
+
+\begin{proof}
+Replace the analytical potential and multipliers by
+\[
+ \mathcal R=H^J\sum_{i<m}\theta_i g^i\sum_{v\ {\rm at}\ i}X_v,\qquad
+ \zeta=C^{-800}H^{-1100},\qquad
+ \alpha=C^{-1100}H^{-1100}.
+\]
+The original one-observation second moment $\E X_v\le C^{20}s^2$ gives $G\le C^{21}H^{J+2}th$, hence $\zeta G/h\le t/2$. In the switch exposure replace the incoming supplies one by one, as in \eqref{eq:occ-exposure}. Equation \eqref{eq:occ-new-sensitivity} with $B=K^{i+1}$ now gives
+\[
+ |f_v|\le C^{501}H^{J+40}K^{2i+2}g^{i+1}h .
+\]
+The normalized occupied correction is at most
+\[
+ C^{502}\zeta H^{J+44}(K^2/r)^{i+1}\le\varepsilon^{i+1}/4
+\]
+because $J+44=1068\le1100$. Thus \eqref{eq:occ-individual} holds on each job. The whole multiplier $M_e^J$ on either endpoint is at most $H^J$, so the single-switch bound gives \eqref{eq:occ-price} directly. The same scalar proof leaves $\alpha u/2$ per squared norm.
+
+For C456 let $a_0=\sqrt{\lambda}/4$ when $\lambda>0$. Use its Hermitian endpoint pressures with difference $a_0 I$, multiplying the centered correction by $a_0 I$. Testing an arbitrary fixed unit vector gives the same individual scalar envelopes. Taking the norm at each edge before summing therefore preserves \eqref{eq:occ-price}. The trace comparison with multiplier $a_0\alpha\tau$ leaves $\lambda\alpha u/32$ per unit trace since $\zeta\ge C^{100}\alpha/2$ and $3d\alpha/16\le1$. At $\lambda=0$ positivity suffices.
+
+C457 supplies $\lambda=\rho/2$ and a physical to measured comparison factor $C^{100}$. Thus the original legal floor is at least $C^{-2100}H^{-1100}\rho u/2$, which implies the stated weaker coefficient $C^{-2200}H^{-1100}\rho u$. The latter is at most $u$ and survives the full C444 comparison. The same common trial costs at most $\rho u$. The mass including the fresh pin remains $C^{200}\Lambda t h$, so one unit of $u$ gives density $1/Q$. The exact two-term allocation of C451 preserves the density. Optional rational rounding costs at most $2\epsilon$ at each endpoint for table tolerance $\epsilon$ and gives no exact kernel guarantee.
+\end{proof}
+
+Here $H=2+dA^{100}\lceil\log_2(m+2)\rceil$. This comparison retains a fixed power of a logarithm of the height. In particular, it still loses an unbounded factor as $m$ tends to infinity. None of the centering potentials or auxiliary probability measures requires a new physical term.

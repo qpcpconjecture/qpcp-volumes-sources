@@ -1,0 +1,629 @@
+\section[Local tests on shared qubits]{Local tests on shared qubits}\label{sec:locks}
+
+A tuple test from C455 has a short circuit description even when
+its support grows.  Giving each tuple its own clock immediately raises
+a consistency question.  Two simultaneously executing circuits could
+change the same qubit.  The constructions C458 and C463 below use
+binary trees to grant exclusive access.  A partial request can
+always retreat through its own previous steps, including when another
+request prevents it from advancing.  The proof uses this property to
+charge arbitrary physical states to the actual list of local terms.
+
+The exact C458 and C463 constructions give a multiplicative comparison even at zero
+energy. The separately rounded C458 estimate has an additive error.  They also provide an explicit unsuccessful amplification
+experiment.  On the actual many-copy sampler one physical trial will
+have strictly smaller normalized energy than the input minimum
+whenever that minimum is positive.
+
+\subsection{Input, prices and two physical realizations}
+
+On $n$ shared qubits take $m\ge1$ tests.  Test $i$ has $q_i$ private
+zero inputs and $T_i$ gates of arity at most a fixed $g\ge1$, followed
+by a positive contraction $O_i$ on at most $g$ qubits.  Each gate and
+each effect uses distinct names within its support.  Write
+$J_i$ for the isometry adjoining the private zeros, $U_i$ for the
+chronological gate product and
+\[
+    Q_i=U_i^*O_iU_i,\qquad H_i=J_i^*Q_i J_i,\qquad
+    \lambda=\lambda_{\min}\left(\sum_{i=1}^m H_i\right).
+\]
+Let $S_i$ include all declared shared qubits used at any stage
+of test $i$, including its terminal effect.  In C458 specify groups
+$G$ of at least two tests so that any two tests sharing a qubit occur
+together in some group.  Repeated or extra groups are allowed.
+In C463 use exactly one group for each shared qubit in two or more
+distinct tests, with those tests as members.  Two qubits with
+identical test sets still receive distinct groups.
+
+Give each group a binary tree with leaves its $d_G=|G|$ members
+and exactly two children at each internal vertex.  Use recursive
+balanced halves for C463 and the applications below.  Write
+$\ell_{G,i}$ for the depth of leaf $i$, and fix an order of the
+$k_i$ groups of each test.  Use the closed neighborhoods
+\[
+   N[i]=\{i\}\cup\bigcup_{G\ni i}G,\qquad h=\max_i |N[i]|.
+\]
+Write $r_i$ for the sum of the arities of the gates of $i$.  The
+following choices distinguish the two systems.  The $n_i$ here
+are private clock lengths.
+\[
+\begin{array}{c|cc}
+ &\text{C458}&\text{C463}\\ \hline
+ n_i&1+2k_i+T_i&1+q_i+2k_i+T_i\\
+ \text{extra carriers per test}&0&r_i\\
+ \text{new sites per group}&3(d_G-1)&5(d_G-1)\\
+ \text{arity bound}&\max(7,g+3)&\max(9,2g+3)\\
+ \text{incidence bound}& M&24
+\end{array}
+\]
+Put $L_i=n_i+2\sum_{G\ni i}\ell_{G,i}$ and $L=\max_i L_i$.
+Given a rational $0<\varepsilon\le1/2$, choose the largest
+$a=2^{-r}$ with integer $r\ge0$ satisfying
+$a^2\le\varepsilon/(8hL)$.  Set
+\[
+       \eta=\begin{cases}
+          \varepsilon/(16L)&\text{in C458},\\
+          \varepsilon/(64L)&\text{in C463},
+       \end{cases}
+       \qquad c=\eta a^2 .
+\]
+
+\begin{theorem}[C458 and C463]\label{thm:locks}
+For the list below, every occurrence has price one.  The site count
+equals $n+\sum_i(n_i+q_i)$ plus the extra carriers and group sites
+in the table.  The total price $M$ and the raw minimum of the
+physical sum $K$ satisfy
+\begin{align*}
+  M&=\sum_i(2n_i+q_i)+\sum_G(8d_G-7),\\
+  (1-\varepsilon)c\lambda&\le\lambda_{\min}(K)\le c\lambda,\qquad
+  \frac{\eta\varepsilon}{32hL}<c\le\frac{\eta\varepsilon}{8hL}.
+\end{align*}
+The comparison covers the entire new space, including every
+uninitialized carrier and arbitrary reference factors.  For rational
+real and imaginary input entries the output entries are rational
+as well.  Generation is polynomial in the explicit input size and
+precision bit lengths for fixed $g$.
+\end{theorem}
+
+\paragraph{Controls and rejections.}
+Use an $n_i$-bit unary clock for each test.  Its instructions in
+order are a launch, the $q_i$ extra identity steps in C463 only,
+a consecutive request and grant for each of its groups in order,
+and the $T_i$ gates.  The unary clock records the prefix already
+performed.  Print one rejection for each adjacent $01$.
+
+In each tree the request bit of the member's own clock is its leaf
+occupancy $R$.  The following grant bit is its confirmation $Y$.
+Every internal vertex $v$ has a two-bit pointer $P_v$ and one
+confirmation bit $Y_v$.  The codes $00,01,10,11$ mean vacant, left,
+right and invalid.  An internal vertex is occupied precisely at
+$01,10$.  It selects the indicated child and selects none at $00$
+or $11$.  A parent confirms toward a child when it selects that
+child and its own $Y$ is one.  Print the following rejections.
+
+\begin{enumerate}[label=(\roman*)]
+\item At each internal vertex reject code $11$.  Separately reject
+selection of an unoccupied child, using one combined diagonal
+condition reading both child occupancies.
+\item At every vertex including each leaf, reject $Y=1$ unless the
+vertex is occupied and, for a nonroot, its parent confirms toward it.
+\end{enumerate}
+
+\paragraph{Guarded transitions.}
+On two indicated local components a transition with ratio $b_0>0$
+and unitary $U$ has the form
+\[
+                  \frac{\norm{\psi_1-b_0U\psi_0}^2}{1+b_0^2},
+\]
+zero outside the selected components, retaining every unmentioned
+coordinate.  Its normalized row is a coisometry.  The adjoint times
+that row is a projection even for arbitrary values of the untested
+bits.  The two directions use this same occurrence.  Use ratio one
+and identity unless changed below.
+
+\begin{enumerate}[label=(\roman*)]
+\item Private instruction $j$ changes clock bit $j$ from zero to one,
+requiring bit $j-1$ one and bit $j+1$ zero whenever present.
+Launch has ratio $a$.  A request also requires its parent not to
+select the leaf.  A grant requires its parent to confirm toward it.
+A gate uses the actual operation specified below.
+\item At each internal $v$, separately for each child $u$, change
+$P_v$ from $00$ to the direction of $u$.  Require $Y_v=0$, child
+$u$ occupied and, if $v$ has a parent, that parent not selecting $v$.
+\item At each internal $v$, separately for each child $u$, change
+$Y_v$ from zero to one.  Require $P_v$ selecting $u$, $Y_u=0$,
+and the parent confirming toward $v$ if there is a parent.
+\end{enumerate}
+
+\paragraph{Work and output.}
+In C458 use the original shared and private sites throughout.
+Reject each private input one when the first clock bit is zero.
+Every gate uses its prescribed unitary.  In C463 instead put a
+payload qubit at each tree vertex.  Use the original shared qubit
+at the root and new uninitialized qubits at the other vertices.
+A qubit in one test only has no tree.  The internal confirmation
+step (iii) includes a SWAP of the payloads of $v,u$.  A leaf grant
+has no such SWAP.  Reject the original private work bit $j$ for being
+one just at private position $j$, read by the unary pair $10$ on
+bits $j,j+1$, for $1\le j\le q_i$.  These positions are after
+launch and before all gate operations.
+
+A C463 test begins its gates with the designated leaves, its
+one-use original sites and its original private work.  At each gate
+apply the specified unitary to the current carriers, then SWAP each
+of its declared qubits to its own fresh uninitialized site.  Use
+this combined unitary in a single transition, even for a declared
+identity.  Subsequent operations on those qubits use the fresh
+sites.  In both versions add one terminal effect $\eta O_i$ on
+the final carriers, controlled by the last private clock bit one.
+The coefficient $\eta$ is inside this unit-price contraction.
+
+\paragraph{Checking the bill.}
+A tree has $d_G-1$ internal vertices and $2d_G-1$ vertices in all.
+Its formats number $4d_G-3$ and its internal transitions
+$4(d_G-1)$.  The leaf bits were already counted on the private
+clocks.  Each private clock contributes $n_i-1$ formats, $n_i$
+transitions, $q_i$ pins and its terminal.  C463 adds $2(d_G-1)$
+payloads per tree and $r_i$ gate carriers per test.  A pointer
+transition reads at most seven bits.  A confirmation transition uses
+at most seven controls and in C463 two payloads.  A private gate
+touches at most three clock bits and respectively $g$ or $2g$
+carriers.  The remaining formats and pins fit the stated arities.
+Only $1+b_0^2$ occurs in the denominator of the squared row, and
+the dyadic choice and $\eta$ have polynomial bit lengths.
+
+For the incidence bound in C463 count declared uses even when a
+matrix happens to be constant.
+\begin{itemize}
+\item Each private bit has at most two adjacent formats, three
+private transitions, two inspection boundaries and one terminal
+control.  Add at most three uses for a request and two for a grant,
+giving at most thirteen even adding both allowances.
+\item A pointer bit enters at most six formats, four transitions at
+its own vertex, one parent pointer change and four changes at each
+of two children.  This gives at most nineteen.  An internal $Y$
+has at most three formats, four changes at its vertex, one parent
+confirmation change and two confirmation alternatives at each child,
+giving at most twelve.
+\item An internal payload has at most two confirmation alternatives
+of its own and one at its parent.  A leaf payload has its parent
+confirmation and at most one initial use as a gate or terminal
+carrier.  A one-use original site needs just that initial use.
+Private work also has its own inspection.  Each fresh carrier has
+its arrival and at most one later use.
+\end{itemize}
+In particular the bound $24$ is independent of the number of
+original tests sharing a data wire.  The coefficient $c$ still
+depends on their conflicts.
+
+\subsection{Reversing a partial reservation on damaged labels}
+
+A label $\sigma$ specifies all unary words and internal tree controls,
+leaving data, work and references arbitrary.  Legal labels pass all
+formats.  On them every occupied pointer leads to one requesting
+leaf, and a confirmed leaf requires an unbroken path of confirmations
+from the root.  Two leaves cannot both be granted.  Unselected
+branches may contain partial requests.
+
+The legal span reduces each term.  On a legal prefix the private
+guard selects just consecutive positions.  Requests toggle with
+grant zero and no selecting parent, and grants toggle with request
+one and a confirming parent.  A pointer changes with its own $Y$
+zero, so neither child can then have $Y$ one on a legal label.
+The parent does not select this vertex and the newly selected child
+is occupied.  At confirmation the selected child has $Y$ zero by
+the guard and the unselected child cannot be confirmed.  Thus all
+these changes preserve legality in both directions.  This observation
+alone cannot give the required lower bound when the target energy
+may exceed a single format penalty.
+
+\paragraph{Local condition for one test.}
+Classify test $i$ as good on $\sigma$ when its private clock is a
+prefix and the following conditions hold for its own leaves.
+\begin{itemize}
+\item At $R=0$ make no demand on the tree.  The prefix forces $Y=0$.
+\item At $R=Y=1$ all ancestors must select toward this leaf and
+be confirmed.
+\item At $R=1,Y=0$ follow parents up as long as each parent
+selects the child just visited.  This gives a possibly empty chain
+of pointers.  If it stops below the root, require all its internal
+confirmations zero.  If it reaches the root, require the confirmed
+internal vertices to form a prefix down from the root, allowing
+the empty and complete prefixes.
+\end{itemize}
+The last case is unique when present because request and grant
+are consecutive.  Write $F_{\rm fmt}(\sigma)$ for the number of
+failed formats.  On \emph{every} label,
+\begin{equation}\label{eq:locks-invalid}
+                \#\{i\text{ bad}\}\le F_{\rm fmt}(\sigma).
+\end{equation}
+A nonprefix clock has its own violation.  For a failed granted
+path, follow confirmations upwards from the leaf to the first
+vertex whose parent fails to confirm toward it.  The confirmation
+test at that vertex fails.  A misplaced confirmation on a pending
+chain likewise has a confirmed vertex lacking a confirming parent,
+since otherwise all confirmations above it would continue to the
+root.  Each chosen failure leads along existing pointers to the
+requesting leaf itself.  A vertex can lead to only one such leaf,
+so the charges are distinct even with invalid pointers elsewhere.
+
+For a good test, expand its private instructions by inserting, for
+each group after the request, the ancestor pointer assignments
+upwards to the root and then the confirmations down to the parent
+of the leaf.  These are $2\ell_{G,i}$ extra steps for that group.
+Completed grants have the full path and a pending request has the
+observed initial part.  Hence every good label has a stage number
+$s\in\{0,\ldots,L_i\}$.
+
+At any positive stage the last step can be undone by a printed
+transition.  Undo a gate, identity or launch at the appropriate
+unary boundary, and a grant under its confirming parent.  On a
+pending chain first undo confirmations from the deepest confirmed
+vertex upwards.  The selected child's confirmation is then zero,
+and the parent still confirms where present.  Next clear the highest
+pointer and continue downwards.  Its parent is absent or does not
+select it, its own confirmation is zero, and the child is still
+occupied.  Finally the request can be undone.  This preserves
+goodness for the selected test and decreases its stage by one.
+The argument also works when another test, a vacant vertex or a
+damaged pointer cut off the chain.
+
+Call the resulting idle label the origin.  For a fixed test an
+origin and stage specify at most one good label.  Indeed the forward
+sequence of directions is fixed by the chosen leaf and each
+permitted transition determines the new label.  The stages present
+at an origin form a prefix by the preceding reversal argument.
+There are at most $L_i$ positive stages, and another test never has
+to move to permit this reversal.
+
+\paragraph{A single work transformation for each label.}
+Call a test certified if its unary prefix has passed launch, any
+identity steps and all its grants, and all those grants have
+selected, confirmed paths to their roots.  Even on damaged labels
+certified tests use disjoint logical data.  Let $U_\sigma$ be the
+product of their logical gate prefixes on the original data and
+private work.  In C458 take $V_\sigma=U_\sigma$.  For C463 define
+two further permutations acting on the complete work space.
+\begin{enumerate}
+\item $R_\sigma$ applies the SWAP from each internal vertex with
+$Y=1$ and a valid selected direction to the selected child, in
+increasing order of depth.  Include disconnected confirmations.
+Codes $00$ and $11$ cause no SWAP, and ties at a depth are disjoint.
+\item $B_\sigma$ applies the chronological carrier SWAPs of
+certified prefixes, starting from their leaves or one-use sites
+and their private inputs.
+\end{enumerate}
+Set $V_\sigma=B_\sigma R_\sigma U_\sigma$ in C463.  A certified
+test receives precisely its original data at its leaves under
+$R_\sigma$, since each ancestor selects the required child and
+an off-path SWAP cannot divert that payload.  The later carrier
+permutation sends the labels to the current sites.
+
+Write an arbitrary vector as
+$\psi=\sum_\sigma\ket{\sigma} V_\sigma f_\sigma$.  Along a good
+path every physical step takes the old frame to the new one.
+At a gate conjugation by $B_\sigma R_\sigma$ gives exactly that
+gate on the current carriers, and the appended SWAPs update
+$B_\sigma$.  At the terminal the tested effect pulls back to
+$\eta Q_i$.  Pointer changes have $Y=0$ and hence no routing
+change.  Any internal change used on the path has a selected
+descendant chain to this leaf on its occupied side.  No different
+certified test can use that vertex, and removing a selection or
+confirmation cannot create a new certified path through it.
+A change of the active test's certification at a nongate step
+occurs with empty gate prefix.
+
+In particular, turning $Y_v$ on toward $u$ inserts the SWAP of
+$v,u$ after any parent SWAP.  The only later routing SWAP that
+could touch these two sites would start at $u$, and the guard
+requires $Y_u=0$.  Thus $R_{\rm next}=\mathrm{SWAP}_{v,u}R_\sigma$.
+Neither site participates in $B_\sigma$ since internal payloads
+are never gate carriers and a leaf with zero grant is uncertified.
+The inserted SWAP is therefore exactly the physical transition
+even with arbitrary disconnected confirmations.  At an input
+inspection the frame is identity on the inspected private inputs.
+These arguments apply to reverse transitions by adjunction and to
+every enabled legal edge by following its selected chain.
+
+\paragraph{Counting the cost of a shared transition.}
+A propagation occurrence is a sum over disjoint pairs of label
+components.  For test $i$ let $E_i^{\rm path}$ count the distinct
+pairs on its good paths, once per pair.  For a pointer edge read
+the side with the pointer occupied.  For a confirmation edge read
+the selection present on both sides.  Its selected descendant
+path identifies the only possible requesting leaf if any good path
+uses this edge.  Within that test the higher stage of the edge
+determines the origin and the stage.  Private edges already have
+a unique test.  Consequently
+\begin{equation}\label{eq:locks-charge}
+                  \sum_i E_i^{\rm path}\le E_{\rm prop},
+\end{equation}
+where the right side is the total paid propagation energy.  This
+counts an edge on a common initial part only once.  Its repeated
+use in the next norm estimate is included separately.
+
+\subsection{The full lower estimate and one common upper vector}
+
+Let $E=\ip{\psi}{K\psi}$ split into propagation, format,
+initialization and terminal charges.  Extend each $H_i$ by identity
+on all other registers.  Set
+\[
+        X_i=\sum_\sigma\norm{\sqrt{H_i}f_\sigma}^2,\qquad
+        X=\sum_i X_i\ge\lambda\norm{\psi}^2 .
+\]
+The same $f_\sigma$ is used for every $i$.  A label is ready for
+$i$ if the private words of all $j\in N[i]$ are zero and every
+internal bit of the trees of $i$ is zero.  It can have arbitrary
+work and other damaged trees.  Write $Y_i$ for the ready
+contribution to $X_i$, and $Y=\sum_iY_i$.
+
+For an origin of test $j$ denote its path amplitudes by $f_s$.
+In the common frame let $d_1=f_1-af_0$ and
+$d_l=f_l-f_{l-1}$ for $l>1$.  On this path
+\[
+   \norm{f_s-af_0}^2\le s\sum_{l=1}^s\norm{d_l}^2
+            \le2L E_{\rm path}\qquad(s\ge1),
+\]
+since the launch denominator is $1+a^2\le2$.  For fixed $i\in N[j]$
+sum the squared triangle bound over the at most $L$ positive stages
+and then the origins.  This yields
+\[
+ \sum_{\sigma:\,j\ {\rm good,\ nonidle}}\norm{\sqrt{H_i}f_\sigma}^2
+                 \le 2a^2 L X_i+4L^2 E_j^{\rm path}.
+\]
+For a bad neighbor use \eqref{eq:locks-invalid}, with each such
+neighbor affecting at most $h$ tests.  When all neighbors are idle
+and a tree of $i$ is nonempty, it has a failed format since no leaf
+is occupied.  A selected chain must end, code $11$ is forbidden
+and a vacant vertex cannot confirm.  One tree failure can be
+charged to at most $d_G\le h$ tests.  Summing these estimates,
+using \eqref{eq:locks-charge} and symmetry of neighborhoods, gives
+\begin{equation}\label{eq:locks-ready}
+ (1-2ha^2 L)X\le Y+4hL^2 E_{\rm prop}+2h E_{\rm fmt}
+                       \le Y+4hL^2 E.
+\end{equation}
+This separates a damaged request from a tree left occupied with
+no requesting leaf.
+
+\paragraph{Input controls along a complete path.}
+From each ready origin the entire expanded path is available.
+All necessary trees are empty, and no other controls are needed.
+On such a path for $i$ use $P$ for the projection on its private
+work being zero.  On $\Ran P$ the norms under $\sqrt{H_i}$ and
+$\sqrt{Q_i}$ agree by the initialized compression.  Both operators
+are contractions.  Thus
+\[
+   a\norm{\sqrt{H_i}f_0}
+      \le \eta^{-1/2}\sqrt{E_{\rm out}}
+                   +\sqrt{2L E_{\rm path}}+2a\norm{(I-P)f_0},
+\]
+with $E_{\rm out}$ the terminal cost and $E_{\rm path}$ the cost
+of the same path.  In C458 the private pins at the idle position
+give $\norm{(I-P)f_0}^2\le E_{\rm in}$.
+
+For C463 let $D_j$ project onto the event that the first nonzero
+private input has index $j$.  These orthogonal projections sum to
+$I-P$.  At stage $j$, $1\le j\le q_i$, the physical inspection
+dominates $\norm{D_j f_j}^2$.  The frames have no active gate on
+that test's private work.  Consequently
+\begin{align*}
+   \sum_j\norm{D_j(f_j-af_0)}^2
+     &\le L\sum_l\sum_{j\ge l}\norm{D_jd_l}^2
+      \le 2L E_{\rm path},\\
+    a\norm{(I-P)f_0}&\le\sqrt{E_{\rm in}}+\sqrt{2L E_{\rm path}} .
+\end{align*}
+This uses orthogonality separately for each edge and hence incurs
+no factor $q_i$.  With no private inputs the left sides vanish.
+
+Distinct ready origins at a fixed stage have distinct labels, the
+input and terminal tests are separate across tests, and the complete
+paths satisfy \eqref{eq:locks-charge}.  Squaring by Cauchy and
+summing therefore gives
+\[
+  Y\le a^{-2}(\eta^{-1}+D_{\rm in})E,\qquad
+ D_{\rm in}=
+  \begin{cases}
+    2L+4a^2&\text{in C458},\\
+    18L+4&\text{in C463}.
+  \end{cases}
+\]
+In C463 the coefficient $18L$ comes from the combined
+$3\sqrt{2L E_{\rm path}}$.  Substitute in \eqref{eq:locks-ready} to get
+\[
+      E\ge c\frac{1-2ha^2L}
+                {1+\eta D_{\rm in}+4hL^2\eta a^2}\,X .
+\]
+The numerator is at least $1-\varepsilon/4$.  The excess of the
+denominator over one is at most $3\varepsilon/8+\varepsilon^2/32$
+in C458 and $22\varepsilon/64+\varepsilon^2/128$ in C463.
+Thus the relative coefficient is at least $(1-\varepsilon)c$.
+Maximality of the chosen dyadic gives
+$a^2>\varepsilon/(32hL)$.
+
+\paragraph{Upper trial including competition.}
+Append private zeros and any fixed pure state on the fresh
+uninitialized sites to a unit data vector $v$, obtaining $v_0$.
+Let $n_+(\sigma)$ count the nonidle private clocks.  Use
+\[
+ \psi=\frac{1}{\sqrt Z}\sum_{\sigma\ {\rm legal}}
+     a^{n_+(\sigma)}\ket{\sigma}V_\sigma v_0,\qquad
+ Z=\sum_{\sigma\ {\rm legal}}a^{2n_+(\sigma)} .
+\]
+The all-idle label gives $Z\ge1$.  Every propagation vanishes by the
+frame identities and the fact that only launch changes $n_+$.
+All formats and inspections pass.  For each $i$ a legal terminal
+label maps injectively to its idle origin by reversing its full
+path.  Every other private position stays fixed, so the terminal
+weight is $a^2$ times the corresponding origin weight.  The
+probability of this terminal is therefore at most $a^2$, regardless
+of the size of $Z$.  Its conditional cost is
+$\eta\ip{v}{H_i v}$.  Choosing a minimizing $v$ proves the upper
+bound of Theorem~\ref{thm:locks} on this one vector.
+
+\subsection{Rational flag gates preserving the exact kernel}
+
+Let $H$ be a fixed-arity positive contraction with rational complex
+entries.  A gate on the given sites and a zero flag with block form
+\[
+    \begin{pmatrix}
+        \sqrt{I-H}&-\sqrt H\\
+        \sqrt H&\sqrt{I-H}
+    \end{pmatrix}
+\]
+has initialized flag-one effect exactly $H$.  The two square roots
+commute and their squares sum to identity.  For a projection this
+already gives rational entries.  For arbitrary $H$ and rational
+$0<\sigma\le1/2$, C463 gives an exactly unitary rational gate with
+initialized effect $H'$ satisfying
+\begin{equation}\label{eq:locks-relative}
+           (1-\sigma)H\preceq H'\preceq(1+\sigma)H.
+\end{equation}
+This avoids an additive error at very small positive minima.
+
+Let $D$ be the fixed matrix dimension and $D_0$ a positive common
+denominator.  At rank $s>0$ the product of positive eigenvalues
+is the sum of principal minors of order $s$.  Its denominator divides
+$D_0^s$, and every individual eigenvalue is at most one.  Hence
+every positive eigenvalue is at least $\mu=D_0^{-D}$.  Take
+independent columns $B$ and compute
+$P=B(B^*B)^{-1}B^*$ exactly, the projection on the range.
+For rank zero just use the identity gate.
+
+For completeness the square-root arithmetic of C458 is uniform
+up to the endpoints.  On a positive contraction $X$, start $Y_0=I$
+and use
+\[
+        Y_{l+1}=\tfrac12 Y_l(3I-XY_l^2).
+\]
+In exact arithmetic approximate $\sqrt X$ by $XY_l$.  On an
+eigenvalue $x>0$, the scalar $z_l=\sqrt x\,y_l$ stays in $[0,1]$
+and obeys $z_{l+1}=z_l(3-z_l^2)/2$.  Below $1/2$ it grows by a
+factor at least $11/8$.  Above $1/2$ the error
+$1-z_{l+1}=(1-z_l)^2(2+z_l)/2$ is at most
+$(3/4)(1-z_l)$.  At $x=0$ the product $xy_l$ vanishes exactly.
+For requested absolute error $r$ one can ignore eigenvalues with
+$\sqrt x\le r/2$ in the exact estimate.  Thus
+$s'=O(1+\log(1/r))$ steps suffice for exact-iteration error $r/2$.
+
+To bound actual rational bit costs, the exact iterates have norm
+at most $(3/2)^l$.  In the ball of radius $D_1=2+(3/2)^{s'}$,
+telescoping the cubic gives the update Lipschitz bound
+$2+2D_1^2$, even when a rounded iterate does not commute with $X$.
+Round each update within
+$r/[4(s'+1)(2+2D_1^2)^{s'}]$ in norm.  Induction bounds the total
+discrepancy by $r/2$ and keeps all iterates in this ball.  This
+requires only $O(1+(s')^2+\log(1/r))$ fractional bits in fixed
+dimension.  All intermediate rational matrix calculations thus have
+polynomial bit cost.
+
+Set
+\[
+       \tau=\sigma\mu/8,\qquad
+       Z=\sqrt H\,(I+\sqrt{I-H})^{-1}.
+\]
+Approximate both square roots within $r=\tau/8$.  The new inverse
+has norm at most $1/(1-r)\le2$, so the inverse difference identity
+bounds the product error by $4r$.  Symmetrize and compress on both
+sides by $P$.  The result $Z'$ is rational Hermitian with
+$PZ'P=Z'$ and $\norm{Z'-Z}\le\tau$.  For Hermitian $T$ use
+\begin{align*}
+    D(T)&=(I-T^2)(I+T^2)^{-1},\\
+    E(T)&=2T(I+T^2)^{-1}
+              =(T-\mathrm i I)^{-1}+(T+\mathrm i I)^{-1}.
+\end{align*}
+These commuting Hermitian blocks satisfy $D(T)^2+E(T)^2=I$.
+Use the exact rational unitary with rows of blocks
+$(D(Z'),-E(Z'))$ and $(E(Z'),D(Z'))$.  Its flag-one effect is
+$H'=E(Z')^2$.  Scalar substitution gives $E(Z)=\sqrt H$.
+Both resolvents have norm at most one, giving
+$\norm{E(Z')-E(Z)}\le2\tau$ and
+$\norm{H'-H}\le4\tau$.  Both effects are supported on $P$,
+so the error in either order is at most $4\tau P\preceq\sigma H$.
+This proves \eqref{eq:locks-relative} and exact preservation of
+the kernel.  All rational inverses are in fixed dimension.
+
+\subsection{The paid application to the many-copy sampler}
+
+Take a unit list of $m_0$ occurrences, maximum incidence $\Delta$,
+arity $d$ and normalized minimum $e$.  At fixed sampling accuracy
+$0<\delta\le1/2$ use the actual $b$-copy C455 tuple multiset,
+including all repeated entries and dummy-position deletions.
+Its count is $m=m_0 Q$ with
+$Q=(N_0-1)Q_{\rm star}Q_{\rm pair}^{s}$ in the notation of C455.
+The required sampler conclusions are uniform occurrence marginals
+and a joint operator comparison within relative $\delta$ of the
+independent union.  On identical lists this last operator has minimum
+$\phi=1-(1-e)^b$.  We will use only the tuple indices and the
+individual factor tables.
+
+Each tuple uses $b$ separate flag gates on distinct copies and
+$b-1$ more work bits.  Compute the OR successively into fresh
+zeros, using two CNOTs and one Toffoli for
+$x\oplus y\oplus xy$.  Test the last result for one, or the only
+flag when $b=1$.  This gives
+\[
+       q_i=2b-1,\qquad T_i=4b-3,\qquad g=\max(3,d+1).
+\]
+The initialized effect is exactly $I-\prod_{j=1}^b(I-H_j)$
+for the individual implemented flag effects $H_j$, by the squared
+norm of the all-zero branch.  The equality holds on entangled
+inputs across the copies.
+
+Use one group per multiply declared shared site.  In each register
+every old occurrence is selected exactly $Q$ times.  Put
+$\ell_*=\lceil\log_2\max(1,\Delta Q)\rceil$.  The resulting
+resource bounds follow from $k_i\le bd$,
+$\sum_G d_G=\sum_i k_i$, $h\le1+bd\Delta Q$ and
+$\ell_{G,i}\le\ell_*$.  In particular
+\[
+\begin{array}{c|cc}
+ &\text{C458}&\text{C463}\\ \hline
+ L\text{ at most}&4b-2+2bd(1+\ell_*)&6b-3+2bd(1+\ell_*)\\
+ M/m\text{ at least}&10b-5&14b-7\\
+ M/m\text{ at most}&(10+12d)b-5&(14+12d)b-7\\
+ \text{arity at most}&\max(7,d+4)&\max(9,2d+5)
+\end{array}
+\]
+Indeed $M$ equals its indicated lower bound plus
+$4\sum_i k_i+\sum_G(8d_G-7)$.  Both versions have polynomial
+generation in $b$ and the explicit input at fixed $d,\delta$.
+No gate or emitted table reads an entire tuple.
+
+For C458 with the exact square-root gates, the normalized physical
+minimum $x=\lambda_{\min}(K)/M$ satisfies
+\[
+ (1-\varepsilon)(1-\delta)\frac{cm}{M}\phi
+       \le x\le\frac{cm}{M}\min\{be,(1+\delta)\phi\}.
+\]
+The second upper bound follows from C455.  The first follows by the
+uniform marginals and the union bound on a product of minimizing
+vectors, lifted by the one common trial above.  If rational output
+with additive accuracy $\rho$ is wanted, at each nonrational
+effect take a Hermitian rational approximation $T$ within $\rho/2$
+and print $(T+(\rho/2)I)/(1+\rho)$.  This is a positive
+contraction of error at most $\rho$, so the normalized estimate
+acquires at most $\rho$ on either side.  The square-root computation
+above and the fixed support sizes give polynomial precision cost.
+
+For C463 use instead the rational gates of
+\eqref{eq:locks-relative} consistently for every occurrence, taking
+$\sigma=0$ for exact projections when applicable.  The modified
+base minimum $e'$ lies between $(1-\sigma)e$ and $(1+\sigma)e$.
+The tuple generator depends only on the indices.  Apply C455 to
+the modified list and use concavity and monotonicity of
+$y\mapsto1-(1-y)^b$ on $[0,1]$.  Since this function vanishes at
+zero, its ratio to $y$ is nonincreasing for $y>0$, which gives
+the relative upper bound even when $(1+\sigma)e>1$.  The lower
+bound follows by concavity at $(1-\sigma)e$.  We get
+\[
+ (1-\varepsilon)(1-\delta)(1-\sigma)\frac{cm}{M}\phi
+       \le x\le(1+\sigma)\frac{cm}{M}\min\{be,(1+\delta)\phi\}.
+\]
+This estimate uses exact rational unitary tables and has no additive
+allowance.  At $e=0$ the common upper state has exactly zero cost.
+At $e>0$ its cost in the C463 system is at most
+$(1+\sigma)cbe/(14b-7)<e$, and in the exact C458 system at most
+$cbe/(10b-5)<e$.  Thus the conversion achieves relative control
+and, in C463, a fixed incidence bound.  Its measured density loss
+prevents this particular use of the sampler from giving a return
+with gain.

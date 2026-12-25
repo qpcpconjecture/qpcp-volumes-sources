@@ -1,0 +1,1158 @@
+\chapter{The compiler and the second application}
+\label{res:chapter}
+\topicline{C954, selected proof v3\quad Exact order, precision and total cost}
+
+The first physical image contains nonprojectors and a new clock. An
+iteration must take those very matrices as data. Even an identity
+instruction changes the next input, since its propagation row still
+has a positive price. This chapter specifies the selected implementation
+of Chapter~\ref{op:chapter} down to the local basis order and the
+rounding tie rule.
+
+\resultbox{\textbf{What can be repeated.}
+The branch support stays at most five qubits, the guarded support
+at most eight, and every site remains a qubit. For any fixed $c$,
+all outputs through $c\log_2(2N)$ rounds have polynomial \emph{total}
+construction cost in the original address $N$ under the stated input
+bounds. These statements include coefficient bits and explicit
+occurrence counts. The certified energy scale decreases. There is no
+round count in this construction that achieves the proposed constant
+gap by uniform gain.}
+
+\section{What the next call receives}
+\label{res:interface}
+
+Use invocation numbers $j=0,1,\ldots$. Invocation $j$ reads branch
+$H_j$ and emits $H_{j+1}$. In formulas for one invocation suppress
+$j$ and the vertex index. The input consists of
+\begin{itemize}
+ \item the complete old work width $a$, including dormant sites,
+       and $m\ge1$ ordered occurrences,
+ \item the ordered support of $k_i\le5$ distinct old wires for
+       occurrence $i$, its $2^{k_i}\times 2^{k_i}$ rational complex
+       Hermitian effect $P_i$ with $0\le P_i\le I$, and a positive
+       rational price $w_i$,
+ \item the original public parameter $N\ge1$, a rational NO bound
+       $0<d_j\le1$ and a rational YES allowance $y_j\ge0$.
+\end{itemize}
+Compute $p_i=w_i/\sum_l w_l$ and let
+$u_k=|\{i:k_i=k\}|$ for $0\le k\le5$. Thus $\sum_k u_k=m$.
+The compiler never minimizes $H_j$ or finds a trial. The claims about
+$d_j$ and $y_j$ are under the respective promises. In particular
+$d_j$ remains public on a YES instance even if its minimum is smaller
+than $d_j$.
+
+The first input has the weighted C693 law of \eqref{op:branch}. Every
+subsequent branch has equal row probabilities, though its local tables
+are generally different. The outer graph and its edge register remain
+in the record. Its guarded rows are regenerated from the new branch
+lists each time. Only the \emph{branch} rows are fed into its next
+coherent test. This distinction keeps the guard from growing with the
+number of invocations.
+
+\subsection{Bit order and two different controlled matrices}
+\label{res:convention}
+
+For an ordered support $(w_0,\ldots,w_{q-1})$, the word with bits
+$(b_0,\ldots,b_{q-1})$ has matrix index $\sum_{i=0}^{q-1}2^i b_i$.
+The first wire is the least significant local bit even when the
+physical wire numbers are out of order. A local table travels with
+its tuple. No sorting of that tuple is implicit.
+
+A primitive two-qubit controlled $W$ has support
+$(\text{control},\text{target})$. It fixes indices $0,2$ and has
+matrix $W$ in the ordered pair $(1,3)$. By contrast, a selected
+Naimark core on $q=k+2$ wires has support
+\[
+  (\text{old row support in supplied order},\
+     \text{meter},\ \text{selector}).
+\]
+Its meter is bit $k$ and its selector bit $k+1$. Its exact matrix
+is $\operatorname{diag}(I,U(P))$, where $U(P)$ is
+\eqref{op:dilation}. Thus the selector occupies the \emph{high}
+block bit here. For a scalar $P$, this $q=2$ matrix is already one
+two-qubit instruction on $(\text{meter},\text{selector})$. No
+additional control convention is applied to it.
+
+\subsection{Physical allocation and chronology}
+\label{res:allocation}
+
+Use zero-based copy index $b=0,\ldots,63$, old wire $w=0,\ldots,a-1$
+and source position $i=0,\ldots,m-1$. Gate times remain one-based.
+Put
+\[
+ F=64a,\quad P=F+64(m+6),\quad s=64(m+7),\quad K=F+s,
+ \qquad F_b=F+b(m+6).
+\]
+Here $P$ denotes the prefix start and $F_b$ a wire address, local to
+this allocation. The following are branch-relative physical indices.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}Xll@{}}
+\toprule
+Register & Physical wire & Index range\\
+\midrule
+Old work in copy $b$ & $ba+w$ & $0\le w<a$\\
+Selector for occurrence $i$ & $F_b+i$ & $0\le i<m$\\
+Meter in copy $b$ & $F_b+m$ & One per copy\\
+Compiler scratch in copy $b$ & $F_b+m+1+h$ & $0\le h<5$\\
+Prefix for copy $b$ & $P+b$ & $0\le b<64$\\
+Clock bit $c_r$ & $K+r-1$ & $1\le r\le T$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The fresh pins cover exactly $[F,K)$, with an individual term on
+every bit. This includes all five scratch bits in every bank even
+when few are used. The new clock occupies $[K,K+T)$. The output is
+wire $P+63$.
+
+Process tests in increasing $b$. First print $X$ on selector zero,
+then the $m-1$ rotations of Section~\ref{op:coherent} in increasing
+$i$, on $(F_b+i,F_b+i+1)$. In this numbering the rotation on
+indices $(1,2)$ has columns
+\[
+ \begin{pmatrix}\sqrt{p_i/S_i}\\\sqrt{S_{i+1}/S_i}\end{pmatrix},
+ \qquad
+ \begin{pmatrix}-\sqrt{S_{i+1}/S_i}\\\sqrt{p_i/S_i}\end{pmatrix},
+ \qquad S_i=\sum_{l=i}^{m-1}p_l .
+\]
+Here the price indices have also been shifted to start at zero.
+Print the selected cores for all $m$ occurrences in order, adding
+$ba$ to each old wire in the supplied support. A core requiring
+scratch uses the first $q-2$ bits of this test's bank.
+
+After all tests print CNOT from the first meter $F+m$ into $P$.
+For $b=1,\ldots,63$ use the core
+$(P+b-1,F_b+m,P+b)$ for the OR permutation of
+Chapter~\ref{op:chapter}, with bit two as target. Each such $q=3$
+core reuses the first scratch bit of copy zero, wire $F+m+1$.
+The full exact circuit keeps every prefix and meter.
+
+\section{From a rational effect to elementary gates}
+\label{res:compiler}
+
+Each selected core has $2\le q\le7$ wires. The following routine
+fixes the choice among the many decompositions of a small unitary.
+Its padded count is independent of the input coefficients. The
+constant is large, and is charged in full.
+
+\subsection{Spectral arithmetic without a choice of eigenvectors}
+
+For an effect $P$ of dimension at most 32 use the distinct real
+roots $\Lambda$ of the square-free part of its characteristic
+polynomial. They are in $[0,1]$. Define
+\[
+ \Pi_\lambda=
+       \prod_{\mu\in\Lambda\setminus\{\lambda\}}
+             \frac{P-\mu I}{\lambda-\mu},\qquad
+ \sqrt P=\sum_{\lambda\in\Lambda}\sqrt\lambda\,\Pi_\lambda,\qquad
+ \sqrt{I-P}=\sum_{\lambda\in\Lambda}\sqrt{1-\lambda}\,\Pi_\lambda .
+\]
+The empty product is $I$. On an eigenspace of eigenvalue $\nu$,
+$\Pi_\lambda$ acts as $\mathbf 1_{\nu=\lambda}$. This proves both
+positive-root formulas for repeated eigenvalues as well as simple
+ones. Roots zero and one are recognized exactly. In the special case
+$P^2=P$, the same formulas reduce to $P$ and $I-P$. The projector
+shortcut in the generator uses exactly these matrices, so it preserves
+the sign in the upper right block of \eqref{op:dilation}.
+
+The selected matrix $\operatorname{diag}(I,U(P))$ is an algebraic
+unitary, by the proof in Chapter~\ref{op:chapter}. For $q=2$ print
+it directly. The following steps apply to each core with $q\ge3$,
+including each OR permutation.
+
+\subsection{Elimination and phase order}
+
+Put $D=2^q$. Start at the exact core unitary $U$. For columns
+$j=0,\ldots,D-2$ in increasing order, take $i=D-1,\ldots,j+1$ in
+decreasing order. The affected rows are $(j,i)$, which need not be
+adjacent. For their current entries $x,y$ in column $j$ put
+$r=\sqrt{|x|^2+|y|^2}$. Left multiply these rows by
+\[
+ G=\begin{cases}
+ \displaystyle\frac1r
+ \begin{pmatrix}\bar x&\bar y\\-y&x\end{pmatrix},&r>0,\\[4pt]
+ I_2,&r=0.
+ \end{cases}
+\]
+Use the positive square root and test the pivot exactly. Keep the
+pair even when its matrix is identity. Direct multiplication gives
+$G(x,y)^{\mathsf T}=(r,0)^{\mathsf T}$ and $GG^\dagger=I_2$ in the
+nonzero case. Both affected rows already vanish in each earlier
+eliminated column, so the step preserves all required earlier zeros.
+The final matrix is unitary and upper triangular. Orthogonality of
+its columns, starting at column zero, implies that it is diagonal.
+
+If the chronological eliminations obey
+$G_n\cdots G_1U=\Delta$, print $\Delta$ first and then
+$G_n^\dagger,\ldots,G_1^\dagger$ in that time order. Their product
+is $U$. For $\Delta$, print one phase for \emph{each} label
+$0,\ldots,D-1$ in increasing order. Target core wire zero, controlling
+on the other bits of that label. Give the corresponding target entry
+its phase and the other entry phase one. This also fixes the action
+on the partner label. Global and identity phases are retained.
+
+\subsection{Two-level gates by an ordered Gray path}
+
+For a scheduled two-level matrix $G^\dagger$ on the ordered pair
+$(a,b)$, $a<b$, list the differing bit positions in increasing order.
+Flip them in that order to obtain a path
+$a=v_0,v_1,\ldots,v_\ell=b$. Swap $v_i,v_{i+1}$ for
+$i=0,\ldots,\ell-2$ in that order. Apply $G^\dagger$ on the
+ordered final pair $(v_{\ell-1},v_\ell)$ and undo the swaps in
+reverse order. This sends the original first word to the penultimate
+word, fixes the original second word before the central gate, and
+restores the other words on return. It implements the specified
+two-level operator using $2\ell-1$ adjacent operations.
+
+Each adjacent operation targets the unique differing bit and uses
+the remaining core bits in increasing order as controls, with the
+pattern of the first word. Swaps use target $X$. If the first word
+of the central pair has target bit one, the required single-bit
+target matrix is $XG^\dagger X$ in ordinary bit order. Otherwise
+it is $G^\dagger$. Omitting this orientation rule can exchange
+the columns and rows of a nonsymmetric block.
+
+\subsection{Pattern controls and scratch restoration}
+\label{res:pattern}
+
+Let the controls be $(c_0,\ldots,c_{p-1})$, where $p=q-1\ge2$,
+and let $(s_0,\ldots,s_{p-2})$ be the first $p-1$ scratch bits
+allocated to the core. Use the following exact order for each
+pattern-controlled target matrix $W$.
+
+\begin{enumerate}
+ \item On each control in increasing control-list order print $X$
+       if its required bit is zero, and $I$ if its required bit is one.
+ \item Compute the conjunction by Toffoli on $(c_0,c_1)$ targeting
+       $s_0$. For $i=2,\ldots,p-1$ in increasing order, use Toffoli
+       on $(s_{i-2},c_i)$ targeting $s_{i-1}$.
+ \item Print the primitive controlled $W$ on
+       $(s_{p-2},\text{target})$.
+ \item Repeat the Toffolis in reverse \emph{Toffoli order}. Use
+       the same primitive expansion for each repeated Toffoli.
+ \item Repeat the initial toggles in reverse control-list order.
+       Each positive-control identity is printed again.
+\end{enumerate}
+
+For Toffoli on controls $a,b$ and target $t$ put
+$V=((1+\mathrm i)I+(1-\mathrm i)X)/2$. Its five chronological
+two-qubit instructions are
+\begin{equation}
+ {\rm C}V(b,t),\quad {\rm C}X(a,b),\quad
+ {\rm C}(V^\dagger)(b,t),\quad {\rm C}X(a,b),\quad {\rm C}V(a,t).
+ \label{res:tof}
+\end{equation}
+On computational control bits the net target power of $V$ is
+$b-(a\oplus b)+a=2ab$, with both controls restored. The eigenvalues
+of $V$ on the two $X$ eigenspaces are $1,\mathrm i$, hence $V^2=X$
+exactly. This proves Toffoli without a residual phase.
+
+With zero scratch the conjunction is correct in every computational
+control sector, the controlled action leaves its controls unchanged,
+and the reverse list restores every used scratch bit. Linearity gives
+the same result for coherent controls entangled with the target, other
+work or an external reference. The compiler uses at most $q-2\le5$
+clean scratch bits. On dirty scratch the elementary gates still form
+a unitary. The desired logical action is only needed on clean scratch.
+Fresh input penalties and Theorem~\ref{op:full-lower} handle the
+other sectors.
+
+\section{Exact gate counts, prices and arities}
+\label{res:counts}
+
+For $q\ge3$ let $L_q$ count pattern-controlled target operations
+in one padded core. Let $A_q,B_q$ count its one- and two-qubit
+instructions, with $C_q=A_q+B_q$. The number of
+pairs differing in a fixed coordinate is $2^{q-1}2^{q-1}$. Every
+unordered pair is used once by the chosen elimination, so
+\[
+ \sum_{a<b}d_H(a,b)=q\,2^{2q-2}.
+\]
+Each routed pair uses $2d_H(a,b)-1$ operations and all $2^q$ phases
+remain. Consequently
+\begin{align}
+ L_q&=2q\,2^{2q-2}-\frac{2^q(2^q-1)}2+2^q
+      =2^{q-1}\big((q-1)2^q+3\big),\nonumber\\
+ A_q&=2(q-1)L_q,\qquad
+ B_q=\big(10(q-1)-9\big)L_q .
+ \label{res:blockcounts}
+\end{align}
+The factors count both passes of the $q-1$ control toggles,
+$2(q-2)$ Toffolis at five instructions each, and one central controlled
+target. For $q=2$ use $(L_2,A_2,B_2,C_2)=(0,0,1,1)$.
+
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Old arity $k$ & Core $q$ & $L_q$ & $A_q$ & $B_q$ & $C_q$\\
+\midrule
+0 & 2 & 0 & 0 & 1 & 1\\
+1 & 3 & 76 & 304 & 836 & 1\,140\\
+2 & 4 & 408 & 2\,448 & 8\,568 & 11\,016\\
+3 & 5 & 2\,096 & 16\,768 & 64\,976 & 81\,744\\
+4 & 6 & 10\,336 & 103\,360 & 423\,776 & 527\,136\\
+5 & 7 & 49\,344 & 592\,128 & 2\,516\,544 & 3\,108\,672\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+One CNOT and 63 three-qubit cores for the OR require $63A_3=19\,152$
+one-qubit and $1+63B_3=52\,669$ two-qubit gates. Each of the 64
+selectors uses one $X$ and $m-1$ two-qubit rotations. Therefore
+\begin{align}
+ T_{\rm one}
+    &=64\left[1+\sum_{k=0}^5 A_{k+2}u_k\right]+19\,152,\nonumber\\
+ T_{\rm two}
+    &=64\left[m-1+\sum_{k=0}^5 B_{k+2}u_k\right]+52\,669,\nonumber\\
+ T&=T_{\rm one}+T_{\rm two}
+    =64\left[m+\sum_{k=0}^5 C_{k+2}u_k\right]+71\,821.
+ \label{res:T}
+\end{align}
+This is a linear count in occurrences even for unequal rational
+prices. No reversible scan over a binary address is being charged as
+a single operation.
+
+There are $64m$ selectors, 64 meters, 320 scratch bits and 64 prefix
+bits. Together with \eqref{op:W} this proves
+\begin{equation}
+ s=64(m+7),\qquad m'=W=2T+s,\qquad a'=64a+s+T .
+ \label{res:resource}
+\end{equation}
+The first gate is the one-qubit selector $X$, and the last gate is
+a one-qubit reverse toggle of the last OR core. Both boundary
+propagation rows therefore have declared arity three. The $T-1$
+clock rows, $s$ input rows and one output row have arity two.
+Interior propagation adds three clock wires to the declared gate
+support. The exact next histogram is
+\begin{equation}
+ \begin{aligned}
+ u'_0=u'_1&=0, & u'_2&=T+s, &u'_3&=2,\\
+ &&u'_4&=T_{\rm one}-2, &u'_5&=T_{\rm two}.
+ \end{aligned}
+ \label{res:hist}
+\end{equation}
+Its sum is $2T+s$. In particular $k=0$ in the input still produces
+a two-qubit elementary instruction. The formula counts declared
+supports even for an instruction acting trivially on some wire.
+
+\section{How to print any physical occurrence}
+\label{res:print}
+
+The count \eqref{res:T} is known from the input before rounding.
+Choose $Q_j$ by \eqref{res:precision} below and form $V_t$ by the
+specified rounding. Use $\delta=2^{-Q_j}$ and
+$d_\delta=2+2\delta+\delta^2$ throughout this branch. Number new
+occurrences $r=1,\ldots,2T+s$. The following order also specifies
+the occurrence indexing of the input to the next round.
+
+\subsection{Propagation occurrences}
+
+For $r=t$ with $1\le t\le T$ take the $t$th elementary instruction,
+whose work support is the ordered tuple $g_t$. List the clock tuple
+before $g_t$. Use the following branch-relative indices, with $K$
+as in Section~\ref{res:allocation}.
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Time & Ordered clock tuple & Words $(\alpha,\beta)$ & Numeric indices\\
+\midrule
+$1$ & $(K,K+1)$ & $(00,10)$ & $(0,1)$\\
+$1<t<T$ & $(K+t-2,K+t-1,K+t)$ & $(100,110)$ & $(1,3)$\\
+$T$ & $(K+T-2,K+T-1)$ & $(10,11)$ & $(1,3)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+If the clock tuple has length $c$ and the numeric indices are
+$\alpha,\beta$, form $L$ using local work indices $u,v$ by
+\[
+ L_{\alpha+2^c u,v}=\mathbf 1_{u=v},\qquad
+ L_{\beta+2^c u,v}=-(V_t)_{uv},
+ \qquad L_{\text{other rows},v}=0.
+\]
+Print $LL^\dagger/d_\delta$. This coordinate definition fixes the
+orientation independently of tensor-product notation. In particular,
+the lower right nonzero block is $V_tV_t^\dagger/d_\delta$.
+
+\subsection{Clock, input and output occurrences}
+
+For the remaining rows print a diagonal matrix with one unit entry
+at the stated local index and zeros elsewhere.
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Occurrence & Range & Ordered tuple & Unit index\\
+\midrule
+$T+1+r$ & $0\le r\le T-2$ & $(K+r,K+r+1)$ & $2$\\
+$2T+h$ & $0\le h<s$ & $(K,F+h)$ & $2$\\
+$2T+s$ & Last & $(K+T-1,P+63)$ & $3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $r$ in the first line is an offset. Index 2 means bit word
+$(0,1)$ on that ordered tuple. Every row, including every propagation
+row, has unit raw price. The branch probabilities are all $1/W$.
+
+\subsection{Global offsets and branch-dependent parameters}
+\label{res:offsets}
+
+Number the supplied edges first. Place the branch blocks in increasing
+vertex order, adding $|E|+\sum_{u<v}a'_u$ to each relative work or
+clock index at $v$. Prepend the incident-edge tuple in its supplied
+order to each resulting support. For an incident-edge label the
+guard has diagonal entry one just if its parity differs from $t_v$.
+In the present low-bit convention a dense local table is the Kronecker
+product of the branch table followed by the guard table, since the
+guard occupies the low bits. Storing the two ordered factors separately
+gives the identical table. Assign price $1/(MW_v)$ and retain every
+occurrence. The total weight is one as in \eqref{op:guarded-list}.
+
+These instructions distinguish changing an absolute offset from
+changing a local row. If a neighbor has a different-sized slot at
+$v$, later absolute offsets can change. Their unchanged occurrences
+are identified in the labeled branch coordinates of
+Section~\ref{op:matching}. Literal common physical padding, if required
+for a different comparison, would have to be added and counted there.
+
+\leadtext{Using the archived generator}
+The generic entry point \FileRef{physical_branch_rows} in
+\FileRef{reviews/resources/C949_literal_generator_v2.py} accepts an
+explicit bit count. For the selected iteration compute \eqref{res:T}
+per vertex, evaluate $Q_{j,v}$ with that vertex's $d_{j,v}$, and
+invoke the branch generator with \texttt{r=64} and
+$\texttt{qbits}=Q_{j,v}$. Apply the guard, price and running offset
+above as each branch is emitted. The archived
+\FileRef{physical_global_rows} helper takes a \emph{single} bit
+count, so that convenience call implements this rule directly only
+when the specified counts agree. The demonstration default of 24
+bits must be overridden for the public schedule. The graph's source
+and expansion promises come from C946. The helper's support checks
+alone do not establish them.
+
+\recordnote{The wire and gate order is fixed by
+\FileRef{reviews/resources/C954_wire_order_specification_v1.md},
+which binds the exact versions of the generator,
+\FileRef{C949_compiler_probe_v1.py} and
+\FileRef{C949_algebraic_backend_v2.py} in that directory. The matched
+appendix review is \FileRef{reviews/adversarial/C954_wire_appendix_review_v1.md}.}
+
+\section{The complete second list}
+\label{res:second}
+
+Let $H_1$ be the actual output of the first invocation. Write
+$T,T_{\rm one},T_{\rm two},s$ for that invocation and set
+$m_1=2T+s$, $a_1=64a+s+T$. The second invocation reads every
+first-output clock, input, output and propagation table from
+Section~\ref{res:print}. Each has probability $1/m_1$. Thus at
+one-based selector position $i$ the squared retained amplitude is
+$1/(m_1-i+1)$ and the squared forwarded amplitude is
+$(m_1-i)/(m_1-i+1)$.
+
+In particular, if $P$ is the first propagation table, the input to
+the next controlled core is the actual $P=LL^\dagger/d_{\delta_0}$.
+Even when the elementary gate was an exact $X$, $L^\dagger L=2I$
+so that $P^2=(2/d_{\delta_0})P$. Positive $\delta_0$ makes this a
+nonprojector. Replacing this input by an ideal projector would silently
+change the second test. Section~\ref{res:compiler} uses the full
+positive-root dilation on $P$.
+
+To display all second gate counts, define for a table of constants
+$D_q$ the linear expression
+\[
+ \mathcal R(D)=D_4(T+s)+2D_5+D_6(T_{\rm one}-2)+D_7T_{\rm two}.
+\]
+Equation \eqref{res:hist} substituted into \eqref{res:T} gives
+\begin{align}
+ T^{(2)}_{\rm one}&=64[1+\mathcal R(A)]+19\,152,\nonumber\\
+ T^{(2)}_{\rm two}&=64[m_1-1+\mathcal R(B)]+52\,669,\nonumber\\
+ T^{(2)}&=64[m_1+C_4(T+s)+2C_5+C_6(T_{\rm one}-2)
+                                     +C_7T_{\rm two}]+71\,821,\nonumber\\
+ s^{(2)}&=64(m_1+7),\qquad m_2=W^{(2)}=2T^{(2)}+s^{(2)},\nonumber\\
+ a_2&=64a_1+s^{(2)}+T^{(2)}.
+ \label{res:second-counts}
+\end{align}
+The superscript $(2)$ denotes the second circuit, so
+$T^{(2)}=T_1$ with the zero-based invocation numbering.
+
+\leadtext{Regeneration}
+In Section~\ref{res:allocation} substitute $a_1,m_1$ for $a,m$.
+Feed the ordered first tables to the circuit in those 64 complete
+work slots and use $Q_1$ calculated for the \emph{whole} second
+circuit. Denote its new rectangular matrices by $L^{(2)}_t$,
+its clock by $\tilde c$ and its output by $\tilde o$. Let
+$\mathcal A^{(2)}$ be precisely its fresh work interval.
+Its entire normalized branch operator is
+\begin{align}
+ H_2=\frac1{m_2}\bigg[
+ &\sum_{t=1}^{T^{(2)}}\frac{L^{(2)}_t(L^{(2)}_t)^\dagger}{d_{\delta_1}}
+  +\sum_{r=1}^{T^{(2)}-1}\Pi^0_{\tilde c_r}\Pi^1_{\tilde c_{r+1}}
+       \nonumber\\
+ &+\sum_{w\in\mathcal A^{(2)}}\Pi^0_{\tilde c_1}\Pi^1_w
+       +\Pi^1_{\tilde c_{T^{(2)}}}\Pi^1_{\tilde o}\bigg].
+ \label{res:second-list}
+\end{align}
+For each occurrence follow Section~\ref{res:print} in this new
+allocation. The second guarded row has price $1/(Mm_{2,v})$.
+The arities in order $0,\ldots,5$ now occur with counts
+\[
+ (0,0,T^{(2)}+s^{(2)},2,T^{(2)}_{\rm one}-2,T^{(2)}_{\rm two}).
+\]
+This is an indexed specification of every second-output table.
+
+An old selector, clock, meter, prefix or scratch bit in any of the
+64 copied first lists is unrestricted data. There is no promise that
+it passes the corresponding old test. The initialized rejection
+effect is precisely $I-(I-H_1)^{\otimes64}$ by
+Proposition~\ref{op:reject}. The new dirty ancillas and clock are
+covered by the new full-space bound. Both formulas use $H_1$ on its
+whole physical space. The second list again has rational positive
+contractions of branch arity at most five, so the same argument
+applies to further invocations.
+
+\section{Certified precision and height of the rational tables}
+\label{res:arithmetic}
+
+For $x>0$ define $\operatorname{clog}(x)$ to be the least
+nonnegative integer $q$ with $2^q\ge x$. Integer shifts and comparison
+of rational numerators and denominators compute it exactly. Set
+$L_j=T_j+1$ in the time estimates below. This use of $L_j$ for a
+clock length is distinct from the pattern count $L_q$ in
+\eqref{res:blockcounts}. The public choice is
+\begin{equation}
+ Q_j=N+j+10+\operatorname{clog}\!\left(\frac{16T_jL_j^2}{d_j}\right),
+ \qquad \delta_j=2^{-Q_j},\qquad d_{\delta_j}=2+2\delta_j+\delta_j^2 .
+ \label{res:precision}
+\end{equation}
+It depends only on public data in the current branch. Round real and
+imaginary parts separately to the nearest multiple of $2^{-Q_j-4}$.
+At an exact tie choose the smaller real number, including for negative
+arguments. An identity on this grid remains exact.
+
+\subsection{Exact decisions at algebraic pivots}
+
+Here is the effective arithmetic behind this rule. With at most 32
+rows in the spectral calculation and at most 128 in the core QR,
+one core has an absolute bound on the number of algebraic operations.
+Both \eqref{op:dilation} and the QR schedule use arithmetic, conjugation
+and specified nonnegative square roots. Real and imaginary parts
+can be stored separately as isolated real algebraic numbers. The
+fixed-degree polynomial algorithms for square-free factorization,
+root isolation and sign comparison suffice. In particular, they
+decide \emph{exact} zeros in the QR test before any division.
+
+To see why this is a bit bound, let $B_{\rm in}$ bound the input
+coefficient bit length of a local core. Clearing a constant number
+of denominators in its characteristic polynomial gives constant
+degree and coefficient bit length $O(B_{\rm in})$. Each arithmetic
+combination can be represented using a resultant of the two defining
+polynomials, or by substituting the square for a positive square
+root and isolating the required root. At a fixed degree each such
+operation changes degree and coefficient bit length by bounded
+factors, since the relevant determinants have bounded size. A
+square-free representation and isolating intervals distinguish the
+required real root. The whole core has a fixed number of these steps.
+Thus its degrees are absolutely bounded and height bit lengths are
+$O(B_{\rm in})$, with potentially very large constants.
+
+For example the nonzero roots of an integer polynomial with
+$O(B_{\rm in})$-bit coefficients have modulus at least
+$2^{-O(B_{\rm in})}$ by removing any zero factors and applying the
+ordinary root bound to the reciprocal polynomial. Applied to
+differences at bounded degree this supplies separation at nonzero
+comparisons. For a grid midpoint include its $O(Q_j)$ bits in the
+comparison. Exact equality with a midpoint must be handled separately,
+since continued interval refinement alone would never exclude that
+boundary. These operations have deterministic polynomial bit cost
+in $B_{\rm in}+Q_j$. There is no real-number oracle and no claim that
+a particular symbolic package realizes an optimal worst-case bound.
+
+\recordnote{The primary arithmetic references used in
+\FileRef{reviews/resources/C949_resources_derivation_v1.md},
+Section 7, are Emiris, Mourrain and Tsigaridas,
+\emph{Real Algebraic Numbers: Complexity Analysis and Experimentation}
+(2008), and Sagraloff, \emph{On the Complexity of Real Root Isolation},
+arXiv:1011.0344. The fixed-size application and the reset of local
+coefficient heights are in \FileRef{proofs/C954_compiler_precision_proof_v3.md},
+Section 4.}
+
+\subsection{A denominator that can be carried into the next call}
+
+Write $Q=Q_j$ for short. The error in a complex entry is at most
+$2^{-Q-4}/\sqrt2$. The elementary matrices have dimension at most
+four, hence
+\[
+ \|V_t-U_t\|^2\le\|V_t-U_t\|_{\rm F}^2
+        \le 16\cdot2^{-2Q-8}/2=\delta_j^2/32.
+\]
+This proves the spectral hypothesis of
+Chapter~\ref{op:chapter} before forming any physical row.
+
+Each part of an entry of $V_t$ has denominator dividing $2^{Q+4}$.
+In $LL^\dagger$ the denominator divides $2^{2Q+8}$. Since
+\[
+ d_{\delta_j}=\frac{2^{2Q+1}+2^{Q+1}+1}{2^{2Q}},
+\]
+each real and imaginary part of a printed propagation coefficient
+has denominator dividing
+\begin{equation}
+   D_Q=2^8\big(2^{2Q+1}+2^{Q+1}+1\big).
+ \label{res:denominator}
+\end{equation}
+The numerator also uses $O(Q)$ bits because the row is a contraction.
+Fresh pin and clock tables are integral. Tensoring with the guard
+changes no coefficient height. Thus the next call starts from
+\emph{rational} entries of $O(Q)$ bits and a uniform branch price
+$1/m'$. It does not inherit an algebraic extension tower from earlier
+calls.
+
+At the initial call arbitrary rational price tails may use a common
+denominator equal to the product of their denominators. Its bit
+length is bounded by the sum of the initial price bit lengths, which
+is charged in the explicit input. For C693 the law already has common
+divisor $Z_v$. All later selectors use the uniform law, with
+$O(\log m')$ price bits. Price arithmetic therefore cannot recreate
+a growing sequence of nested algebraic descriptions.
+
+\section{The two public promises on one operator}
+\label{res:thresholds}
+
+\begin{theorem}[C954, quantitative closure]\label{res:public}
+For the selected precision \eqref{res:precision}, update the public
+thresholds by exact rational arithmetic as follows.
+\begin{equation}
+ d_{j+1}=\frac{d_j}{4W_j L_j^2},\qquad
+ y_{j+1}=\frac{64y_j+T_j\delta_j^2/d_{\delta_j}}{W_j L_j}.
+ \label{res:threshold-update}
+\end{equation}
+On NO, $e_j=\lambda_{\min}(H_j)\ge d_j$ implies
+$\lambda_{\min}(H_{j+1})\ge d_{j+1}$ on the whole physical space.
+On YES, one supplied old trial of cost at most $y_j$ gives a uniform
+history trial, using 64 supplied copies, of cost at most $y_{j+1}$.
+Both statements refer to the same rational list at its true price.
+\end{theorem}
+\begin{proof}
+By \eqref{res:precision},
+\begin{equation}
+ \delta_j\le 2^{-N-j-10}\frac{d_j}{16T_jL_j^2}
+          \le \frac{z(d_j)}{16T_jL_j^2},
+ \label{res:budget}
+\end{equation}
+since $z(d)\ge d$ on $[0,1]$. On NO the sharper endpoint estimate
+C952, part SC5, gives
+\[
+ e_{j+1}\ge\frac{z(d_j)}{4W_j L_j^2}
+         \ge\frac{d_j}{4W_j L_j^2}.
+\]
+This use of SC5 requires $e_j\ge d_j$ and includes the initialization
+penalties, rational perturbation and illegal subspaces. The coarser
+constant in Theorem~\ref{op:full-lower} alone is not the asserted
+SC5 constant.
+
+On YES, let $x_j$ be the cost of the \emph{actual} old trial.
+We know $0\le x_j\le\min(1,y_j)$. With
+$R_j=T_j\delta_j^2/d_{\delta_j}$, Proposition~\ref{op:trial}
+gives
+\begin{align}
+  x_{j+1}
+   &\le \frac{z(x_j)+R_j}{W_jL_j}\nonumber\\
+   &\le \frac{z(\min(1,y_j))+R_j}{W_jL_j}\nonumber\\
+   &\le \frac{64y_j+R_j}{W_jL_j}=y_{j+1}.
+ \label{res:yeschain}
+\end{align}
+The middle inequality uses monotonicity on $[0,1]$, and the last
+uses the scalar union bound. This argument applies even when the
+public allowance exceeds one. It requires no NO promise and keeps
+the quadratic rounding residual at every step.
+\end{proof}
+
+\leadtext{Two earlier errors}
+The retained proof v1 could apply $z$ to an unclipped public upper
+outside $[0,1]$. For example $z(2)=0$ does not upper-bound $z(1)$.
+Version 2 clipped that argument but wrote an intermediate upper for
+the \emph{carried} $y_{j+1}$. At $y_j=1$ the selected numerator is
+$64+R_j$, which exceeds $z(1)+R_j=1+R_j$. Version 3 puts the actual
+trial energy on the left as in \eqref{res:yeschain}. The displayed
+recurrence, compiler and list are unchanged. The lower and any
+multiplicative upper requiring $e_j\ge d_j$ remain restricted to
+that hypothesis.
+
+\recordnote{Use \FileRef{claims/C954_compiler_precision_statement_v1.md}
+with \FileRef{proofs/C954_compiler_precision_proof_v3.md}.
+Versions 1 and 2 are retained beside it. The clipping and
+actual-trial corrections are checked in
+\FileRef{reviews/adversarial/C954_selected_v2_clipping_review.md}
+and \FileRef{reviews/adversarial/C954_v3_C957_v2_selected_review.md}.
+The sharper lower used here is C952, SC5.}
+
+\section{Solving the total resource recurrence}
+\label{res:total}
+
+Let $S_j=a_j+m_j$ for one branch. Assume the initial complete record
+has polynomial size and rational bit length in the original $N$,
+including the public parameters and the number of vertices. Fix a
+constant $c>0$ and take $0\le J\le c\log_2(2N)$.
+
+\begin{theorem}[C954, total bit cost]\label{res:cost}
+For all $J$ in that range the entire construction through $J$
+applications, including all intermediate local tables and prices,
+uses polynomial total classical bit time in $N$. Each branch satisfies
+$S_j\le597081703^j S_0$. Local dimension is two and support is at most
+five within a branch and eight after guarding throughout.
+\end{theorem}
+\begin{proof}
+Use the following constants only for this resource estimate.
+\[
+ A=199\,026\,893,\qquad B=398\,054\,298,\qquad C=597\,081\,703
+\]
+Since $m\ge1$, \eqref{res:T} and
+\eqref{res:resource} give
+\begin{align*}
+ T&\le [64(1+C_7)+71\,821]m=A m,\qquad s\le512m,\\
+ m'&\le (2A+512)m=B m,\\
+ S'&=64a+2s+3T\le64a+(1024+3A)m\le C(a+m).
+\end{align*}
+Hence $S_j\le C^jS_0$. The geometric sum through $J$ is bounded
+by $S_0(C^{J+1}-1)/(C-1)$ and $C^J\le (2N)^{c\log_2 C}$.
+This is a fixed polynomial bound for the whole sequence. Summing over
+the polynomially many vertices and accounting for the fixed edge
+register preserves it. Section~\ref{res:second} proves the arity and
+dimension invariants by regeneration.
+
+The exact lower parameter solves to
+\[
+ d_j=d_0\,4^{-j}\prod_{i<j}(W_i L_i^2)^{-1}.
+\]
+With $W_i\le B C^i S_0$ and $L_i\le(A+1)C^i S_0$, we get
+\begin{equation}
+ d_j\ge d_0\,[4B(A+1)^2 S_0^3]^{-j}
+                         C^{-3j(j-1)/2}.
+ \label{res:dfloor}
+\end{equation}
+Thus $\log_2(1/d_j)\le\log_2(1/d_0)+O(j\log S_0+j^2)$.
+Numerator and denominator bit lengths also grow by at most
+$O(\log(2S_i))$ per update of $d_i$. Equation~\eqref{res:precision}
+now bounds $Q_j$ by $N$ plus the initial threshold height and
+$O(\log^2(2N))$ for polynomial $S_0$. The bit length of the rational
+$y_j$ grows at most additively by $O(Q_j+\log(2S_j))$ per update.
+The recurrence carries $64y_j$ and never expands a nested
+degree-$64$ polynomial in $y_0$.
+
+Every spectral calculation and QR uses the same fixed bound on
+algebraic degree. The next local input height is bounded by
+\eqref{res:denominator}, even if a larger intermediate expression
+was necessary for the previous exact pivot decisions. Thus the
+per-block bit bound is a fixed polynomial of polynomially bounded
+arguments. There are polynomially many blocks in the sum already
+estimated. Reading, addressing and emitting every rational occurrence
+and its price therefore uses polynomial total bit time. Caching
+repeated coefficient tables is optional for this estimate.
+\end{proof}
+
+\subsection{Relative error and the limitation of this iteration}
+
+If $r_j=y_j/d_j$, dividing the exact recurrences gives
+\begin{align}
+ r_{j+1}
+ &=256L_jr_j+\frac{4T_j L_j\delta_j^2}{d_{\delta_j}d_j}
+ \le256L_jr_j+2^{-2N-2j-27}.
+ \label{res:ratio}
+\end{align}
+For the last term use \eqref{res:budget}, $d_{\delta_j}\ge2$,
+$d_j\le1$ and $T_jL_j^3\ge1$. Put
+$P_{a,b}=\prod_{i=a}^{b-1}256L_i$, with empty product one. Then
+\[
+ r_j\le P_{0,j}r_0+
+       \sum_{i=0}^{j-1} P_{i+1,j}\,2^{-2N-2i-27}.
+\]
+For $J=O(\log N)$,
+$\log_2 P_{0,J}=O(J\log(2S_0)+J^2)=O(\log^2(2N))$.
+At the actual C693 start $d_0=6b_v$ and $y_0=2^{-N}b_v/32$,
+so $r_0=2^{-N}/192$. Even for a YES instance $0<d_0<1$:
+the $t$ final query rows of price $\Pi\tau$ have distinct
+descendants of at least that price, hence $W'\ge t\Pi\tau=
+T_{\rm old}$. Using $M_{\rm old}\ge W'/2$ gives
+$6b_v\le3\alpha/4<1$. More generally this initial ratio or any
+smaller one gives $r_j\le2^{-N+O(\log^2(2N))}$ throughout the stated
+range. The bound is effective by the displayed integer recurrences
+and fixed source size bounds. This guarantees separated thresholds
+for sufficiently large \emph{original} addressed length $N$.
+At finite sizes use the actual rational update; separation of
+the displayed bounds is not automatic. Indeed
+$r_1\ge(4/3)(T_0+1)2^{-N}$ at the stated initial ratio. Increasing
+the internal padding $n$ leaves $N$ fixed. For the asymptotic
+hard family one may pad the original circuit by a fixed number
+of cancelling gate pairs \emph{before} fixing $N$.
+
+For a heterogeneous tuple the global promises after $j$ invocations
+are
+\[
+ D_j^{\rm graph}=\frac{\min_v d_{j,v}}{M},\qquad
+ A_j^{\rm graph}=\frac{\max_v y_{j,v}}{M}.
+\]
+One must charge the additional ratio
+$\max_v d_{j,v}/\min_v d_{j,v}$ when passing from relative branch
+bounds to a relative graph bound. On aligned C946 records the initial
+scales are polynomially comparable. Applying \eqref{res:dfloor} with
+the maximum initial size and using $d_{j,v}\le d_{0,v}$ bounds the
+extra ratio by $2^{O(\log^2(2N))}$. Without that comparability
+retain the exact minimum and maximum above.
+
+A small ratio of YES allowance to NO lower does not imply a large
+\emph{difference}. In \eqref{res:threshold-update} the certified NO
+scale strictly decreases. After logarithmically many rounds an inverse
+quasipolynomial scale is possible even though its description still
+has polynomial bit length. This construction proves neither a constant
+gap nor a fixed inverse-polynomial promise after every such round.
+No first index reaching a constant gap by amplification exists for
+the claimed recurrence. The issue is the physical energy estimate,
+independently of the very large compiler constants.
+
+\section{Finite checks of the selected implementation}
+\label{res:evidence}
+
+The following experiments answer narrower questions than the proofs.
+They distinguish a fully emitted occurrence list from an indexed
+description, a numerical simulation from an exact rational check,
+and the hard source from a deliberately small diagnostic. All file
+names in this section are relative to \FileRef{reviews/resources/}
+unless a different directory is given.
+
+\subsection{A complete first output at the public precision}
+
+Take $a=0$, one scalar effect $[1/3]$ of unit price, $N=1$,
+$d_0=1/3$ and the full 64-test circuit. This is a diagnostic input
+to the branch compiler. It has no claim to hardness and does not
+supply the small YES ratio of the C693 family. It does exercise the
+$q=2$ direct case, every OR block, both clock boundaries and the
+nonprojectors in a subsequent call.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Quantity & First invocation & Second invocation\\
+\midrule
+Old work sites & 0 & 72\,461\\
+Input occurrences & 1 & 144\,410\\
+One-qubit instructions & 19\,216 & 2\,136\,836\,046\,608\\
+Two-qubit instructions & 52\,733 & 9\,053\,981\,942\,269\\
+Total $T_j$ & 71\,949 & 11\,190\,817\,988\,877\\
+Newly initialized $s_j$ & 512 & 9\,242\,688\\
+All output sites & 72\,461 & 11\,190\,831\,869\,069\\
+Unit-price occurrences $W_j$ & 144\,410 & 22\,381\,645\,220\,442\\
+Ceiling logarithm in \eqref{res:precision} & 54 & 188\\
+Public $Q_j$ & 65 & 200\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The first logarithm argument is $17\,878\,356\,627\,480\,000$.
+The next public lower is exactly
+\[
+ d_1=\frac1{3\cdot4\cdot144410\cdot71950^2}
+    =\frac1{8\,970\,984\,588\,300\,000}.
+\]
+Use this rational number and the \emph{full} second $T_1$ in
+\eqref{res:precision}. In particular the second precision is
+$1+1+10+188=200$, independently of which local block is being
+inspected.
+
+At $Q_0=65$ the program emitted and read back every one of the
+$71\,949$ rounded gate descriptors and all $144\,410$ physical
+occurrences. Their arity counts for $k=2,3,4,5$ were respectively
+$72\,461,2,19\,214,52\,733$. The literal price was $144\,410$ and
+each branch probability $1/144410$. The audit checked all indices,
+ordered supports, dimensions, boundary orientations and unit prices.
+Ten elementary coefficient matrices were used. Of the real and
+imaginary components checked, 268 were certified by rational
+arithmetic and four by squared-rational inequalities at the proposed
+grid cells. The grid denominator was $2^{69}$.
+
+Twelve propagation coefficient and boundary families were independently
+expanded and compared to the exported rational tables. All their
+denominators divided $D_{65}$ from \eqref{res:denominator}. The
+largest reduced denominator and numerator had 138 and 137 bits
+respectively. This certification uses exact arithmetic where ordinary
+binary64 would have been insufficient.
+
+\recordnote{See \FileRef{C954_selected_precision_report_v1.md},
+\FileRef{C954_public_precision_audit_v2.py} and
+\FileRef{C954_public_precision_v1/public_parameters.json}. The
+\FileRef{C954_public_precision_v1/first/} directory contains
+\FileRef{literal_gates.ndjson.gz}, \FileRef{literal_rows.ndjson.gz},
+both exact catalogs and \FileRef{selected_precision_audit.json}.}
+
+\subsection{A genuine nonprojector at the second precision}
+
+Take the first actual propagation row on ordered support $(512,513,0)$.
+The first two entries are old clock wires and the third is an old
+selector wire. Its rational matrix satisfies
+\[
+ P^2=\lambda P,\qquad \lambda=2/d_{\delta_0}<1,\qquad P\ne0 .
+\]
+Here $1-\lambda$ is below ordinary binary64 resolution near one.
+The test used the exact relation. Put $\Pi=P/\lambda$ and use
+\[
+ \Pi^2=\Pi,\qquad
+ \sqrt P=\sqrt\lambda\,\Pi,\qquad
+ \sqrt{I-P}=I+(\sqrt{1-\lambda}-1)\Pi .
+\]
+This is the actual selected Naimark input, including the small
+departure from projectivity.
+
+The selected five-core-qubit block uses three fresh scratch bits.
+All $496$ QR pairs are retained. The program printed and read back
+$16\,768$ one-qubit and $64\,976$ two-qubit instructions, a total
+of $81\,744$, using twelve coefficient tables at $Q_1=200$. The
+specialized real-radical implementation represents expressions by a
+directed acyclic graph and certifies signs and rounding by rational
+intervals. It rejects unresolved nonstructural zeros. Its verified
+scope here is this structured block. The separate general algorithm
+uses real-algebraic root comparison.
+
+The first selector preparation on the second call takes $144\,410$
+gates. The block therefore occupies the inclusive times
+$144\,411$ through $226\,154$. Its five core and three scratch
+addresses, in order, are
+\[
+ (512,513,0,\ 4781914,4637504,\ 4781915,4781916,4781917).
+\]
+The test printed all $81\,744$ corresponding second propagation rows
+at their actual positions and read them back. It also emitted five
+indexed examples for the two outer propagation boundaries, first
+clock row, first input pin and output row. Each has unit raw price
+and branch probability $1/22381645220442$. The sampled coefficients
+have denominators dividing $D_{200}$, with maximum reduced denominator
+and numerator lengths 410 and 409 bits.
+
+\resultbox{\textbf{Extent of the second check.}
+The recurrence and the indexed generator specify
+$22\,381\,645\,220\,442$ physical occurrences. The finite test emitted
+one complete actual second-input block, all its propagation rows and
+the five named examples. The complete second list was neither
+materialized nor scanned. No full many-body spectrum was computed.}
+
+\recordnote{The exact block uses \FileRef{C949_exact_second_probe_v4.py}
+and \FileRef{C949_exact_dag_backend_v2.py}. Its physical placement is in
+\FileRef{C954_public_precision_v1/second_block/}, including
+\FileRef{actual_second_gate_block.ndjson.gz},
+\FileRef{actual_second_propagation_block.ndjson.gz},
+\FileRef{actual_second_boundary_examples.json} and the exact catalogs.}
+
+\subsection{A separate calculation on the exported physical rows}
+
+A check independent of the compiler read the first $Q_0=65$ row
+stream and decoded every local diagonal entry as an exact fraction.
+On the all-zero state only occurrence one had a nonzero expectation,
+$1/d_{\delta_0}$ before normalization. Summing the literal prices gave
+the C955 product energy exactly $1/(144410\,d_{\delta_0})$. This
+tests the occurrence stream itself, including all nominally inactive
+rows.
+
+With all work still zero, the checker also varied the legal clock
+over all $71\,950$ labels. A row on $c$ clock wires changes its
+diagonal value on at most $c+1$ intervals as the domain wall moves.
+Difference arrays accumulated $504\,664$ intervals before the final
+prefix sums. In this specimen every propagation occurrence had exact
+sum $2/d_{\delta_0}$ over the clock labels and each other occurrence
+had sum zero. Four explicit repricings gave the following results.
+The minimization in the table is over this one family of clock
+products.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+Prices & Total & First minimizing $t$ & Number of minima\\
+\midrule
+Unit prices & $144410$ & $0$ & $2$\\
+First propagation only & $1$ & $2$ & $71948$\\
+Odd propagation indices & $35975$ & $0$ & $71950$\\
+Rational prices below & $49425791/84$ & $34$ & $447$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+In the fourth case occurrence $r$ had price
+$((17r+3)\bmod 23)/(1+(r\bmod7))$. All four full product-energy
+arrays are retained. This finite test checks the normalization
+and orientation in the C955 calculation. The general C955 proof
+uses the indexed list itself.
+
+\recordnote{See \FileRef{C955_product_countertrial_probe_v1.py},
+\FileRef{C955_product_probe_v1/} and
+\FileRef{C955_independent_product_review_v1.md}.}
+
+\subsection{Unequal prices, larger cores and retained failures}
+
+The two-row selector diagnostic deliberately uses $R=2$ to permit a
+small complete state-vector calculation. Prices $1/3,2/7$ normalize
+to $7/13,6/13$ on scalar effects $1/3,2/5$. Their energy is $71/195$,
+and rejection of the two-copy circuit is $22649/38025$. The observed
+numerical error was about $1.12\times10^{-16}$. This check exercised
+the nonuniform tail rotation. It was separate from the full
+64-copy construction.
+
+The first full scalar diagnostics used $\delta=2^{-12}$ and $2^{-24}$.
+Both complete first outputs were generated and read back. Only the
+latter met $T\delta\le1$, and neither used the selected public
+$Q_0=65$. The coarser specimen supplied an actual five-local
+interior propagation effect. Its seven-qubit selected core was
+tested numerically through all $8\,128$ QR pairs, with all
+$3\,108\,672$ primitive descriptors counted. The observed meter-effect
+and QR reconstruction errors were approximately
+$9.08\times10^{-16}$ and $2.52\times10^{-15}$. Only a sample of
+those descriptors was retained. The run did not certify all seven-qubit
+core coefficients by exact algebraic isolation. The $2^{-24}$
+specimen supplied the earlier exact-radical boundary example at its
+own precision.
+
+The control suite also tested the five-gate Toffoli, all patterns
+for two through six controls, 154 Gray-path cases, identity and OR
+cores and complex inputs with reference entanglement. One original
+$q=3$ test was mislabeled. Its two eigenvalues were $0,1$, so the
+test was of a projector. The replacement used
+\[
+ P=\begin{pmatrix}1/2&\mathrm i/4\\-\mathrm i/4&1/2\end{pmatrix}
+\]
+with eigenvalues $1/4,3/4$. All 1\,140 primitives were tested on
+the clean-scratch isometry, with numerical error about
+$3.37\times10^{-16}$ and zero observed scratch leakage. The original
+$q=4,5$ complex nonprojector tests were unaffected. Exact scalar,
+complex, quadratic-eigenvalue and zero-sign checks were carried out
+separately for the general algebraic backend. No practical runtime
+guarantee for a general exact $q=7$ block follows.
+
+The retained failures explain the version choices.
+\begin{itemize}
+ \item The first exact second-block probe subtracted a Boolean from
+       a symbolic expression. The integer correction in v2 exposed
+       a further stall in nested-radical simplification. That run
+       was interrupted with partial progress preserved.
+ \item Version 3 completed elimination using the expression graph
+       but stalled during coefficient export. Version 4 used the
+       real graph directly for decomposition and transposition and
+       completed the structured specimen.
+ \item The general algebraic backend v1 attempted deep complex
+       expansion of an isolated-root polynomial and failed. Version
+       2 uses shallow expansion. The generic literal generator v2
+       also strengthens the count check and adds the graph wrapper.
+ \item The first public-precision audit stopped at gate 132 on an
+       expanded versus unexpanded rational complex expression. Exact
+       expansion gave zero difference. The v2 audit performs that
+       expansion before comparing. No emitted coefficient was changed.
+\end{itemize}
+The failed sources, error records and partial runs remain in the
+archive. None is counted as a successful certificate.
+
+\recordnote{The detailed inventory is
+\FileRef{C949_constructive_probe_report_v1.md}, corrected by
+\FileRef{C949_probe_scope_correction_v1.md} and supplemented by
+\FileRef{C949_q3_nonprojector_control_v1.py}. See also
+\FileRef{C949_general_generator_demo_v2.json} and
+\FileRef{C954_selected_precision_report_v1.md}.}
+
+\section{Four complete streams for the conditional sign tester}
+\label{res:sign-streams}
+
+The C975 application uses the same unary row rule on a different
+circuit. This last finite test concerns that circuit's actual physical
+output. Its OR stage has 1\,344 gates and 65 prefix bits, using the
+C948-T schedule with 19-gate Toffolis. Substituting the padded C954
+OR count would change the list. The source status and the proofs of
+the conditional localization bounds are treated separately.
+
+\subsection{Two promised records at width two}
+
+Take $N=2$, $r=16$, $a=1/8$ and $b=3/4$ in the external sign
+notation. Thus the two thresholds are $a$ and $a+b$. In both records
+the first sign is $D_2=\operatorname{diag}(1,1,1,-1)$. The YES
+record adds $X\otimes I$, $Z\otimes I$ and thirteen positive
+identities. Each of the 16 signs $S$ contributes $(I-S)/(2r)$.
+The supplied $|00\rangle$ trial has rejection $1/32$ and is
+deliberately nonoptimal, since its matrix column has a nonzero
+off-diagonal entry. The NO record adds fifteen negative identities
+to $D_2$ and has exact minimum $15/16$. The two records are explicit
+tests of the syntax. They imply no generation theorem for EXT.A6.
+
+For these data the one-test length is $T_0=172$. In EX1 the
+unpadded $12\,352$-gate circuit is followed by $317\,004$
+one-qubit identity gates. The final propagation instruction is
+therefore identity. The code checks the positive-baseline angle
+bracket by rational alternating-series bounds for cosine, and
+checks the two perturbation allowances with rational arithmetic.
+
+For EX2 the exhaustive search for the first
+$2^q\ge4096(T(q)+1)$ starts at $q=1$ and records every candidate.
+The value $q=34$ fails with $T=7\,478\,208$. The first success
+is $q=35$, with $J=125$, threshold $k=63$, counter width $w=7$,
+comparator cost $13\,551$ and block length $120\,676$. The exact
+binomial tails at the supplied witness cost and the NO minimum were
+checked against the precision and uniform-history budgets. The final
+gate is a Hadamard on the last OR prefix bit. The last \emph{physical
+row} in both schedules is the output pin.
+
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Schedule & $T$ & $s$ & Old sites & All sites & $W$ & $Q$\\
+\midrule
+EX1 & 329\,356 & 1\,153 & 128 & 330\,637 & 659\,865 & 76\\
+EX2 & 7\,724\,608 & 136\,897 & 16\,000 & 7\,877\,505 & 15\,586\,113 & 74\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The counts are per record. Each schedule was run on both the YES
+and NO signs. In particular, $Q$ here is selected by C975's own
+budget for the stated schedule.
+
+\subsection{Encoding, recovery and limits of the checks}
+
+All four complete binary streams were emitted and read back. Together
+they contain $32\,491\,956$ physical occurrences in $779\,806\,944$
+bytes before compression. Each occurrence uses six little-endian
+unsigned 32-bit words. The first is a zero-based dictionary index
+and the next five are the ordered support slots, with unused slots
+filled by $2^{32}-1$. The dictionary for that schedule gives the unit
+raw price, arity and sparse exact matrix. A nonzero entry records the
+row, column, real numerator and denominator, then imaginary numerator
+and denominator. The first support slot is the least significant local
+bit, as above.
+
+Readback checked the byte and price sums, all arities, distinct
+wires in range, every clock support in time order, both boundaries,
+all fresh pins and the final output. Exact diagonal evaluation on the
+all-zero state gave $1/(d_\delta W)$ in each case. The verification
+was structural and algebraic. It did not diagonalize the full physical
+Hamiltonians.
+
+The initial streams were temporary. A fresh generation was required
+to reproduce each recorded SHA-256 digest. The retained encoding
+uses differences down each of the six columns modulo $2^{32}$,
+followed by XZ compression. Each recovered stream was compared
+byte for byte with its regenerated original. A further restore checked
+the four digests and sizes. The two coefficient dictionaries remain
+separate and are checked by digest as well.
+
+For recovery from the checkpoint root, choose a new output directory.
+The first command below restores the four stored occurrence streams.
+The second regenerates them from the sign records into a different
+new directory. The first uses NumPy and the second also uses SymPy.
+\begin{small}
+\begin{verbatim}
+python3 -B reviews/resources/C975_stream_reconstruct_v1.py \
+  restore TEMP_OUTPUT
+python3 -B reviews/resources/C975_literal_stream_v1.py \
+  TEMP_REGEN --retain-streams
+\end{verbatim}
+\end{small}
+
+\recordnote{Relative to \FileRef{reviews/resources/}, see
+\FileRef{C975_matched_review_v1.md},
+\FileRef{C975_stream_v1/report.json},
+\FileRef{C975_stream_v1/EX1_tables.json},
+\FileRef{C975_stream_v1/EX2_tables.json} and
+\FileRef{C975_stream_exact_v1/manifest.json}. The last directory
+contains all four compressed occurrence streams.}
+

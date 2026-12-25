@@ -1,0 +1,105 @@
+\section{A relative sparse two-copy comparison}\label{sec:sparseor}
+\record{C401. This is a directly verified special case of expander tensor amplification. It uses the standard eight-map spectral estimate recorded in Hoory--Linial--Wigderson, Theorem 8.2. No literature priority is claimed.}
+
+The final gain audit identified a useful simplification for the actual two-layer source. Each color separately consists of disjoint effects. This permits a relative comparison all the way down to zero energy, including when the two colors do not commute.
+
+Let
+\[
+ J=\frac1{2M}\sum_{\alpha=0}^1\sum_{i=1}^M h_{\alpha i},
+ \qquad 0\preceq h_{\alpha i}\preceq I,
+\]
+with $M\ge1$, disjoint supports within each color and physical arity at most a fixed $D$. The rational local tables are supplied explicitly or from a fixed rational catalogue. Put $e_0=\lambda_{\min}J$ and
+\[
+ F=I-(I-J)\otimes(I-J).
+\]
+The two tensor factors are complete independent copies of the original system.
+
+\begin{theorem}\label{thm:sparseor}
+For fixed rational $0<\epsilon\le1/2$, there is a deterministic polynomial-time list $K$ of positive contractions on the two copies, with literal mass one, arity at most $2D$ and bounded occurrences per qubit, satisfying
+\[
+             (1-\epsilon)F\preceq K\preceq(1+\epsilon)F.
+\]
+Consequently,
+\[
+ (1-\epsilon)(2e_0-e_0^2)\le\lambda_{\min}K
+             \le(1+\epsilon)(2e_0-e_0^2).
+\]
+It uses no auxiliary quantum registers. With $l=1024\lceil\log_2(1/\epsilon)\rceil$, the occurrence count is at most $16M9^l$ and each physical qubit occurs at most $16\cdot9^l$ times.
+\end{theorem}
+
+\subsection{A walk with the correct nonuniform stationary law}
+
+Put $q=\lceil\sqrt M\rceil$ and $N=q^2$. Partition the grid $\mathbb Z_q^2$ into $M$ public nonempty fibers whose sizes $r_i$ differ by at most one. Write $f(v)$ for the fiber and $\pi_v=1/(Mr_{f(v)})$. Thus every fiber has exactly $\pi$-mass $1/M$, while $M\le N\le4M$ and $1\le r_i\le4$.
+
+Let $A$ be the adjacency matrix with the eight maps
+\[
+ (x,y)\mapsto (x\pm2y,y),\ (x\pm(2y+1),y),\
+                    (x,y\pm2x),\ (x,y\pm(2x+1)).
+\]
+Keep repeated neighbors and loops with their multiplicities. The lazy walk $S=(I+A/8)/2$ is symmetric. Its nonconstant spectrum is at most $(8+5\sqrt2)/16$ and its full spectrum is nonnegative. In particular its gap is at least $1/32$. At one grid vertex the mean-zero space is absent.
+
+Define, for $v\ne w$,
+\[
+ P(v,w)=\tfrac12 S(v,w)\min(1,\pi_w/\pi_v),
+ \qquad P(v,v)=1-\sum_{w\ne v}P(v,w).
+\]
+This is a rational reversible walk with stationary law $\pi$ and diagonal at least $1/2$. For uniform measure $\nu$ on the grid, $\nu/4\le\pi\le4\nu$. Its conductances are at least one eighth of those of $S$ under $\nu$. With the usual half-sum convention for the Dirichlet form,
+\[
+ \mathcal E_P(g)\ge\mathcal E_S(g)/8
+       \ge\operatorname{Var}_\nu(g)/256
+       \ge\operatorname{Var}_\pi(g)/1024.
+\]
+The last comparison follows by inserting the $\nu$-mean in the variance under $\pi$. Laziness makes the spectrum nonnegative. Thus the $L^2(\pi)$ distance between $P^l$ and the mean projection is at most $\epsilon$ for the stated $l$.
+
+\subsection{Every printed occurrence and its price}
+
+Aggregate repeated grid moves into the entries of $P$. Enumerate each positive vertex path once among all paths $v_0,\ldots,v_l$ of this walk. For each pair of colors $\alpha,\beta$ print
+\[
+ I-(I-h_{\alpha,f(v_0)})\otimes(I-h_{\beta,f(v_l)})
+\]
+at price
+\[
+             \frac{\pi_{v_0}}4\prod_{j=1}^l P(v_{j-1},v_j).
+\]
+Each table is a positive contraction on at most $2D$ qubits. The path probabilities sum to one and the four color pairs have weight $1/4$, so the total coefficient sum is exactly one.
+
+Each grid vertex has at most nine different successors and at most nine predecessors. There are at most $4N9^l\le16M9^l$ printed occurrences. A given qubit belongs to at most one cell of each of the two input colors. For each such color there are at most four starting vertices in its cell's fiber, two opposite colors and $9^l$ possible paths. The same count for reverse paths covers the other copy. This gives the stated bound $16\cdot9^l$ on its occurrences. For fixed $\epsilon,D$, the path count is linear in $M$ with a large fixed constant. The local tables and rational prices have polynomial bit complexity.
+
+\subsection{The full operator comparison}
+
+Fix $\alpha,\beta$ and diagonalize the corresponding family on each copy. In a joint eigenspace let the local values be $x_i,y_j\in[0,1]$, with uniform means $a,b$. The independent OR value is $d=a+b-ab$. The two sampled endpoints have exact uniform fiber marginals, so the discrepancy is solely their covariance. The walk bound gives
+\[
+ \left|\mathbb E_{\pi,P^l}(x_{f(v)}y_{f(w)})-ab\right|
+ \le\epsilon\sqrt{\operatorname{Var}_\pi(x_f)\operatorname{Var}_\pi(y_f)}
+ \le\epsilon\sqrt{ab}\le\epsilon(a+b-ab).
+\]
+This is valid on every joint eigenspace and hence is an operator inequality for that color pair. Adding the four inequalities proves the theorem. No common diagonalization of the two original colors is required.
+
+Since $I-J$ is positive, its largest eigenvalue is $1-e_0$. Tensor norm multiplication gives $\lambda_{\min}F=2e_0-e_0^2$. The lower comparison therefore covers entangled competitors. A product of two minimum vectors of $J$ supplies one common upper trial for $K$. The generator does not use those vectors. Exact zero energy is preserved.
+
+\outcome{Relative sparse selection for this two-layer OR law is available. A return to the same fixed relation, with enough normalized gain and a linear output-size factor, remains unproved. The output need not have two disjoint layers. Iterating tensor rejection alone doubles locality at each step. The price loss of the existing verification and filter compilers remains.}
+
+\subsection{A concrete dilution test for a proposed return}
+
+There is also a simple diagnostic family within the exact C260 relation. Let $B$ have one cell in each basis and the identity port matching. Let $G$ use the ordinary C260 descriptor matching with an unrestricted mask in both cells. The selectors and all pins of $G$ admit one common single-qubit product state, so its minimum is zero.
+
+In $B$ the $8t_0$ unconditional pins, $t_0=4224$, face the same positions in the other basis. If $s_B$ is its two-pass overlap, then
+\[
+ 0<s_B\le2^{-4t_0},\qquad
+ \lambda_{\min}\big((I-P_B)+(I-Q_B)\big)=1-s_B .
+\]
+The pin factor proves the upper overlap bound. A nonzero Walsh entry between allowed words proves positivity.
+
+Take one $B$ and $M-1$ disjoint copies of $G$. Its full density is
+\[
+                      e_M=\frac{1-s_B}{2M}\in(0,1/16]
+                      \qquad(M\ge8).
+\]
+Replicate every cell $q_0$ times and, for each original matched port, permute only its $q_0$ copies. Keep the same relation and unit prices. The good components retain their product passes. On the bad component pass all $q_0$ computational cells and pay at most $q_0$ from the remaining positive tests. This one whole-output trial has
+\[
+             e'\le\frac1{2M}<\frac{89}{64}\,e_M,
+\]
+because $(89/64)(1-2^{-4t_0})\ge1335/1024>1$.
+
+This rejects every such replication and per-edge permutation as an implementation of the next target. The conclusion allows globally computed choices of those permutations. It does not cover rewiring between different original components or a change in the charged relation. This diagnostic was separately reconstructed before its matched proof was opened.
+

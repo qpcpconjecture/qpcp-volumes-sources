@@ -1,0 +1,466 @@
+% Supplement to universal_stabilizer_bound.tex. Uses its theorem environments.
+\section{What a finite-block approximation scheme would imply}
+
+The fixed-$|H\rangle$ rounding theorem suggests allowing a richer
+collection of small magic-state blocks. The exact consequence of
+pushing such a method to an arbitrary factor $1+\epsilon$ is already
+strong enough to address the original complexity barrier.
+
+For a block-size bound $s$, define $\mathcal B_{n,s}$ to consist of
+states
+\[
+ U\bigl(|\phi_1\rangle\otimes\cdots\otimes|\phi_t\rangle\bigr),
+\]
+where $U$ is an $n$-qubit Clifford and the pure states $|\phi_j\rangle$
+occupy disjoint blocks of at most $s$ qubits. The block states may be
+arbitrary and may depend on the Hamiltonian.
+
+\begin{lemma}[Classical verifiability of small-block witnesses]
+For fixed $s$, and also for $s=O(\log N)$ where $N$ is the input length,
+an energy witness from $\mathcal B_{n,s}$ can be represented and
+verified to inverse-polynomial additive accuracy with polynomially
+many classical bits and polynomial computation time.
+\end{lemma}
+\begin{proof}
+A Clifford tableau has polynomial size. Each block vector has at
+most $2^s$ complex amplitudes. For a Pauli term $P$, conjugate it by
+the tableau and evaluate
+\[
+ \langle P\rangle
+ =\pm\prod_j\langle\phi_j|Q_j|\phi_j\rangle,
+\]
+where each $Q_j$ is a Pauli restricted to the corresponding block.
+This costs polynomial time when $2^s$ is polynomially bounded.
+
+The witness supplies polynomial-bit rational approximations to the
+block amplitudes, which the verifier normalizes. If each block state
+is approximated within trace-norm error $\eta$, the product state is
+within $t\eta$ by the telescoping inequality, and a Clifford does
+not change that distance. Therefore its energy changes by at most
+$\|H\|t\eta$. Choosing this error below a fixed fraction of the
+promised gap needs only polynomially many precision bits. No exact
+encoding of arbitrary real amplitudes is required.
+\end{proof}
+
+\begin{lemma}[A bounded scalar shift canonicalizes local PSD terms]
+Let $h$ act on at most $k$ qubits and satisfy $0\le h\le I$.
+Write its Pauli expansion as
+\[
+ h=aI+\sum_{P\ne I}b_PP,\qquad L=\sum_{P\ne I}|b_P|.
+\]
+Then
+\[
+ F=\max\{0,L-a\}\le\frac{2^k-1}{2},
+\]
+and $h+FI$ is a nonnegative scalar plus a positive weighted sum
+of signed Pauli checks, each of locality at most $k$.
+\end{lemma}
+\begin{proof}
+Pad by identities if necessary, so the expansion is on exactly $k$
+qubits. Pauli orthogonality and $h^2\le h$ give
+\[
+ \sum_{P\ne I}b_P^2
+ =2^{-k}\operatorname{tr}(h^2)-a^2
+ \le a(1-a),\qquad 0\le a\le1.
+\]
+Cauchy--Schwarz therefore gives
+\[
+ L\le\sqrt{(4^k-1)a(1-a)}.
+\]
+Set $D=2^k$ and $x=2a-1$. Then
+\begin{align*}
+ L-a
+ &\le\frac12\left(\sqrt{D^2-1}\sqrt{1-x^2}-x-1\right)\\
+ &\le\frac12(D-1),
+\end{align*}
+where the last step is the two-dimensional Cauchy--Schwarz inequality.
+The scalar upper bound is attained as a function of $a$ at
+$a=(1-D^{-1})/2$; no claim of saturation by a physical Pauli
+expansion is needed.
+
+Finally, with $s_P=-\operatorname{sgn}(b_P)$,
+\[
+ h+FI
+ =\max\{0,a-L\}I
+   +\sum_{P\ne I}2|b_P|\frac{I-s_PP}{2}.
+\]
+All coefficients are nonnegative, which proves the claimed form.
+\end{proof}
+
+\begin{theorem}[A block-certificate approximation scheme would reach QPCP]
+Suppose that for every fixed $\epsilon>0$ there is a fixed block bound
+$s(\epsilon)$ such that every positive Pauli-check Hamiltonian $K$
+has a state in $\mathcal B_{n,s(\epsilon)}$ of energy at most
+$(1+\epsilon)E_0(K)$. The conclusion is unchanged if the permitted
+block bound is $O_\epsilon(\log N)$.
+Then every constant-locality, constant-additive-gap local-Hamiltonian
+promise problem with terms $0\le h_a\le I$ belongs to PromiseNP.
+In particular, a QMA-hard quantum-PCP family would imply QMA$=$NP.
+This implication needs only existence of the states, not an efficient
+algorithm for finding them.
+\end{theorem}
+\begin{proof}
+Let $H=\sum_{a=1}^m h_a$ have fixed locality $k$, and let the promise
+thresholds be $Am$ and $Bm$, with fixed $0\le A<B\le1$.
+Apply the preceding lemma to every term and set
+\[
+ F=\sum_a\max\{0,L_a-a_a\},\qquad K=H+FI.
+\]
+This is a positive Pauli-check Hamiltonian, explicitly computable
+from the input, with
+\[
+ 0\le F\le fm,\qquad f=\frac{2^k-1}{2}.
+\]
+Its thresholds are $Am+F$ and $Bm+F$, and their relative separation
+obeys
+\[
+ \frac{(B-A)m}{Bm+F}\ge\frac{B-A}{B+f}>0.
+\]
+Choose the constant
+\[
+ \epsilon=\frac{B-A}{2(B+f)}.
+\]
+In a yes instance, the assumed certificate has energy at most
+\[
+ (1+\epsilon)(Am+F)
+ \le Am+F+\frac{B-A}{2}m
+ <Bm+F.
+\]
+The interval retains a constant additive margin. The block-witness
+lemma permits a polynomial-bit description and energy verification
+within a smaller margin. In a no instance, no physical state has
+energy below $Bm+F$. Thus the certificate is complete and sound.
+\end{proof}
+
+\paragraph{Exactly what a bounded-degree assumption would preserve.}
+If the proposed approximation guarantee is restricted to
+anticommutation degree at most a constant $D$, the same reduction
+applies to source Hamiltonians with bounded qubit participation.
+Specifically, suppose every original term acts on at most $k$ qubits
+and every qubit occurs in at most $d$ original terms. Each local
+expansion contains at most $4^k-1$ nonidentity Paulis. A resulting
+Pauli term can anticommute only with another term sharing at least
+one of its at most $k$ qubits. Therefore
+\[
+ D\le kd(4^k-1)-1.
+\]
+The locality remains at most $k$. Hence a block-certificate scheme
+valid for every fixed $k,D$ would place the bounded-occurrence form
+of constant-gap local Hamiltonian in PromiseNP. No equivalence
+between this restricted form and every formulation of quantum PCP
+is assumed here.
+
+The established factors $1+1/\sqrt2$ and $1.66915678\ldots$ fall
+short of this conclusion because the new relative gap after
+canonicalization can be an arbitrarily small fixed constant.
+The unrestricted approximation-scheme question is thus a major
+remaining theorem, rather than a consequence of the finite
+two-qubit diagnostics or of the present one-block extraction proof.
+
+\subsection{An exact obstruction for magic blocks of size at most two}
+
+The following finite example shows that allowing arbitrary one- and
+two-qubit blocks does not give arbitrarily accurate multiplicative
+certificates, even on three qubits. It does not exclude a block size
+that grows with the requested approximation accuracy, and no
+thermodynamic energy-density assertion is made.
+
+Let
+\[
+ |\omega\rangle=\frac{1}{\sqrt{12}}
+   (-1+2i,1,1,1,1,1,1,1)^{\mathsf T}.
+\]
+This is the standard three-qubit Hoggar fiducial; see Blake C. Stacey,
+\emph{Geometric and Information-Theoretic Properties of the Hoggar
+Lines}, \href{https://arxiv.org/abs/1609.03075}{arXiv:1609.03075},
+Equation~(26). We use only the
+following identity, which is checked directly below:
+\begin{equation}\label{eq:hoggar-flat}
+ \bigl|\langle\omega|P|\omega\rangle\bigr|=\frac13
+ \quad\text{for every nonidentity three-qubit Pauli }P.
+\end{equation}
+
+\begin{lemma}
+With $\mathcal B_{3,2}$ as defined above,
+\[
+ \max_{|\phi\rangle\in\mathcal B_{3,2}}
+       |\langle\omega|\phi\rangle|^2
+ =\frac{1+1/\sqrt3}{2}.
+\]
+\end{lemma}
+\begin{proof}
+A three-qubit product of blocks of size at most two has a
+one-qubit-versus-two-qubit product cut. For any Clifford $U$, all
+nonidentity Pauli expectations of $U^\dagger|\omega\rangle$ still
+have magnitude $1/3$, because Clifford conjugation is a signed
+permutation of the nonidentity Paulis. In particular, the Bloch
+vector of any one-qubit marginal has length $1/\sqrt3$. The larger
+eigenvalue of that marginal is $(1+1/\sqrt3)/2$.
+
+The largest squared overlap of a bipartite pure state with a product
+state equals its largest Schmidt probability, which is that marginal
+eigenvalue. The same upper bound therefore holds for every Clifford
+and every allowed cut. It is attained by taking $U=I$ and choosing
+the leading Schmidt product for any one-versus-two cut.
+\end{proof}
+
+For completeness, write the unnormalized vector as
+$v=\boldsymbol 1+\delta e_0$ with $\delta=-2+2i$.
+For binary three-vectors $x,z$, use the Hermitian Pauli convention
+$P_{x,z}=i^{x\cdot z}X^xZ^z$. When exactly one of $x,z$ is zero and
+the other is nonzero, direct summation gives $v^\dagger P_{x,z}v=4$.
+When both are nonzero, the all-ones contribution vanishes and
+\[
+ v^\dagger P_{x,z}v
+ =i^{x\cdot z}\bigl(\delta+(-1)^{x\cdot z}\overline\delta\bigr)
+ \in\{4,-4\}.
+\]
+Since $\|v\|^2=12$, this proves \eqref{eq:hoggar-flat}.
+
+\paragraph{Positive local penalty and canonical Pauli form.}
+The three-local projector penalty
+\[
+ H_\omega=I-|\omega\rangle\langle\omega|
+\]
+has zero ground energy, whereas
+\[
+ E_{\mathcal B_{3,2}}(H_\omega)=\frac{1-1/\sqrt3}{2}>0.
+\]
+Thus no finite multiplicative guarantee for this witness class can
+apply to every positive local projector without a scalar shift.
+
+For a canonical positive Pauli-check example, let
+$s_P=3\langle\omega|P|\omega\rangle\in\{1,-1\}$ and define
+\[
+ K_\omega=\frac1{63}\sum_{P\ne I}\frac{I-s_PP}{2}.
+\]
+Pauli expansion of the rank-one projector gives
+\[
+ \sum_{P\ne I}s_PP=24|\omega\rangle\langle\omega|-3I,
+ \qquad
+ K_\omega=\frac{11}{21}I-\frac4{21}|\omega\rangle\langle\omega|.
+\]
+Equivalently, $K_\omega=(4/21)(H_\omega+(7/4)I)$:
+the unnormalized canonicalization shift is exactly $F=7/4$.
+Consequently
+\[
+ E_0(K_\omega)=\frac13,\qquad
+ E_{\mathcal B_{3,2}}(K_\omega)=\frac{9-2/\sqrt3}{21},
+\]
+and the exact multiplicative obstruction is
+\[
+ \frac{E_{\mathcal B_{3,2}}(K_\omega)}{E_0(K_\omega)}
+ =1+\frac27\left(1-\frac1{\sqrt3}\right)
+ =1.1207570659458213\ldots.
+\]
+This is an equal-weight family of $63$ signed Pauli checks, each of
+locality at most three, with anticommutation degree $32$.
+The same energy bound holds for convex mixtures of the specified
+three-qubit block witnesses by linearity. Enlarging the witness
+system with additional magic ancillas and discarding outputs is a
+different class and is not covered by this calculation.
+Nor does the calculation automatically tensorize to many copies
+under a joint global Clifford.
+
+\subsection{Relevant literature and the circuit-order distinction}
+
+The larger block class is established in recent learning literature.
+Haug, \emph{Efficient Learning of Clifford-Scrambled Product States},
+\href{https://arxiv.org/abs/2609.27128}{arXiv:2609.27128}, studies the
+minimum achievable largest block after a Clifford disentangler.
+Aguilar, Jerbi, Eisert, and Bittel,
+\href{https://arxiv.org/abs/2609.27565}{arXiv:2609.27565}, likewise
+study recovery of hidden product structure.
+Liao and Zhuang,
+\href{https://arxiv.org/abs/2609.27177}{arXiv:2609.27177}, call the
+mixed-state version \emph{Clifford-encoded block-product} (CEBP)
+states. These are learning results under their stated structural
+and, where applicable, stabilizer-gap promises. They do not assert
+that low-energy states of arbitrary local Hamiltonians admit the
+required block structure.
+
+Coble, Coudron, Nelson, and Nezhadi prove a lower bound for
+almost-Clifford preparation.
+Their \href{https://arxiv.org/abs/2310.01347}{arXiv:2310.01347},
+Theorem~1, bounds the energy of states prepared with at most $t$
+Pauli rotations by $(1-t/n)\sin^2(\pi/8)$ for their one-local
+magic-state Hamiltonian. Its exact ground state is a product of
+single-qubit magic states. Consequently a linear lower bound on
+magic-gate count does not exclude $\mathcal B_{n,1}$, let alone
+arbitrary fixed block sizes.
+
+Circuit order is a separate issue. Parham,
+\emph{Quantum circuit lower bounds in the magic hierarchy},
+\href{https://arxiv.org/abs/2504.19966}{arXiv:2504.19966}, proves
+state-preparation lower bounds for an arbitrary Clifford followed
+by a constant-depth circuit, denoted $A^1_{CQ}$. The class
+$\mathcal B_{n,s}$ for fixed $s$ instead prepares small blocks
+first and applies the global Clifford last, so it lies in the
+opposite-order class $A^1_{QC}$. The paper explicitly lists lower
+bounds for $A^1_{QC}$ as Open Problem~4 and leaves the full
+state-preparation comparison between the two orderings open in
+Open Problem~6. Its unitary incomparability theorem should not
+be substituted for a state-preparation theorem.
+
+The order issue is already visible in the biased cat state:
+a single arbitrary qubit followed by a Clifford fanout belongs to
+$\mathcal B_{n,1}$, while Parham's mutual-information argument
+excludes its preparation by $A^1_{CQ}$ at vanishing error when
+the bias entropy is strictly between zero and one. The recent
+NLTM preprint of Wei, Han, Li, and Liu,
+\href{https://arxiv.org/abs/2609.40220}{arXiv:2609.40220},
+Definition~2, also concerns shallow circuits \emph{after} arbitrary
+stabilizer inputs. Its stated preparation model therefore does not
+by itself give a lower bound for the opposite-order block class.
+No constant energy-density exclusion of every fixed CEBP block
+size was found in these inspected primary sources.
+
+\subsection{The precise remaining energy-density obstruction}
+
+A statement strong enough to rule out the proposed constant-block
+approximation scheme would have the following form. There are
+fixed constants $k,d,\delta>0$ and a family
+$H_n=\sum_{a=1}^{m_n}h_a$ with $0\le h_a\le I$, locality at most
+$k$, participation at most $d$, and $m_n=\Theta(n)$, such that
+\begin{equation}\label{eq:cebp-obstruction}
+ \text{for every fixed }s,\quad
+ \inf_{\phi\in\mathcal B_{n,s}}\langle\phi|H_n|\phi\rangle
+ \ge E_0(H_n)+\delta m_n
+ \quad\text{for all sufficiently large }n.
+\end{equation}
+The same $\delta$ must work for all fixed block sizes. A bound
+$\delta_s$ that is allowed to vanish with $s$ does not refute a
+scheme that chooses $s=s(\epsilon)$.
+
+Indeed, canonicalizing this family adds $F_n\le f m_n$, where
+$f=(2^k-1)/2$, preserves the additive deficit in
+\eqref{eq:cebp-obstruction}, and retains constant locality and
+anticommutation degree. Since $E_0(H_n)+F_n\le(1+f)m_n$, the
+canonical Hamiltonian would satisfy
+\[
+ \inf_{\phi\in\mathcal B_{n,s}}
+ \frac{\langle\phi|(H_n+F_nI)|\phi\rangle}
+      {E_0(H_n+F_nI)}
+ \ge 1+\frac{\delta}{1+f}.
+\]
+The denominator cannot vanish under \eqref{eq:cebp-obstruction},
+because a frustration-free positive Pauli-check Hamiltonian has a
+stabilizer ground state. Thus a common constant deficit would
+exclude every fixed $s(\epsilon)$ at sufficiently small fixed
+$\epsilon$. To exclude the logarithmic-block variant one would
+need the stronger quantifier allowing $s=c\log N$ for each fixed
+$c$.
+
+Conversely, an explicit family satisfying
+\eqref{eq:cebp-obstruction} would be a structural obstruction to
+these witnesses, not a proof of QMA-hardness or of quantum PCP.
+The Hoggar calculation establishes only a fixed finite-size
+obstruction for $s\le2$. Haar-random targets whose required
+Hamiltonian locality grows with the chosen block size do not
+establish the fixed-$k$ statement in
+\eqref{eq:cebp-obstruction}.
+
+\subsection{The purity requirement of the termwise extraction method}
+
+There is also an exact quantitative stopping point for the present
+rounding proof. It explains what would have to replace the high-pair
+argument when using larger magic blocks.
+
+\begin{lemma}[A sufficient block-extraction criterion]
+Let $H=cI+\sum_iw_i(I-P_i)/2$, with $c,w_i\ge0$, and let $\psi$
+be a ground state of energy $e$. After a Clifford change of basis,
+split off $b$ qubits and write $P_i=A_i\otimes B_i$. For a pure
+$b$-qubit state $\phi$, set
+\[
+ \Pi=|\phi\rangle\langle\phi|\otimes I,\quad
+ p=\langle\psi|\Pi|\psi\rangle>0,\quad
+ \alpha_i=\langle\phi|A_i|\phi\rangle,
+ \quad
+ \Delta=\frac12\sum_iw_i(1-|\alpha_i|).
+\]
+Define
+\[
+ \mu=\max_{i:\,|\alpha_i|<1}
+       \sqrt{\frac{1+|\alpha_i|}{1-|\alpha_i|}},
+\]
+with $\mu=0$ when the index set is empty. The postselected energy
+$e_+=\langle\psi|\Pi H\Pi|\psi\rangle/p$ obeys
+\[
+ e_+-e\le \mu\sqrt{\frac{1-p}{p}}\,\Delta.
+\]
+The compressed Hamiltonian remains a positive Pauli-check
+Hamiltonian, with scalar constant at least $c+\Delta$.
+Consequently, for $\epsilon>0$, an induction with approximation factor $1+\epsilon$
+and invariant
+\[
+ E_{\rm cert}(H)\le(1+\epsilon)E_0(H)-\epsilon c
+\]
+can use this step whenever
+\begin{equation}\label{eq:block-purity-criterion}
+ \mu\sqrt{\frac{1-p}{p}}\le\frac{\epsilon}{1+\epsilon},
+ \quad\text{equivalently}\quad
+ p\ge\frac{\mu^2}{\mu^2+(\epsilon/(1+\epsilon))^2}.
+\end{equation}
+The certificate class must permit this block size and subsequent
+Cliffords on the remaining qubits.
+\end{lemma}
+\begin{proof}
+Write $u=\Pi\psi$, $v=(I-\Pi)\psi$. From $H\psi=e\psi$,
+\[
+ e_+-e
+ =\frac1{2p}\sum_iw_i\operatorname{Re}\langle u,P_iv\rangle.
+\]
+Rank-one compression on the block gives
+$\Pi P_i\Pi=\alpha_i(|\phi\rangle\langle\phi|\otimes B_i)$ and therefore
+\[
+ \|\Pi P_i(I-\Pi)\|=\sqrt{1-\alpha_i^2}.
+\]
+Using $\|u\|=\sqrt p$, $\|v\|=\sqrt{1-p}$, and
+$\sqrt{1-\alpha_i^2}\le\mu(1-|\alpha_i|)$ proves the displayed
+energy bound. Terms with $|\alpha_i|=1$ contribute zero to both
+sides. Compression gives
+\[
+ \frac{I-\alpha_iB_i}{2}
+ =\frac{1-|\alpha_i|}{2}I
+ +|\alpha_i|\frac{I-\operatorname{sgn}(\alpha_i)B_i}{2},
+\]
+with zero coefficients discarded. Identity residuals add only
+further nonnegative constants.
+
+The compressed Hamiltonian has ground energy at most $e_+$.
+If the criterion holds, the induction hypothesis on that Hamiltonian yields
+\begin{align*}
+ E_{\rm cert}(H)
+ &\le(1+\epsilon)e_+-\epsilon(c+\Delta)\\
+ &\le(1+\epsilon)e-\epsilon c,
+\end{align*}
+because the possible increase is at most
+$[\epsilon/(1+\epsilon)]\Delta$. Lifting the block and the later
+Clifford gives a global Clifford acting on the product of this
+block with the remaining certificate blocks.
+\end{proof}
+
+Whenever $\mu\ge1$, condition~\eqref{eq:block-purity-criterion}
+requires $p=1-O(\epsilon^2)$ as $\epsilon\to0$. A larger block
+library does not, on its own, prove that a ground state has a
+Clifford-isolated block with so large a projection probability.
+This is a requirement of this \emph{sufficient termwise induction
+criterion}, not a necessary condition for every possible
+approximation proof or for the existence of a good certificate.
+
+The off-diagonal operator estimate itself can be saturated. For a
+Pauli $A$ with $|\alpha|<1$, put
+$\chi=(A-\alpha I)\phi/\sqrt{1-\alpha^2}$ and take
+\[
+ \psi=\sqrt p\,\phi\otimes|0\rangle
+      +\sqrt{1-p}\,\chi\otimes|1\rangle,
+ \qquad P=A\otimes X.
+\]
+Then $\chi$ is normalized and orthogonal to $\phi$, and the
+off-diagonal matrix element has magnitude
+$\sqrt{p(1-p)}\sqrt{1-\alpha^2}$. This illustrates the sharpness
+of that individual norm estimate. It does not assert that this
+state is a saturating ground state of a positive-check Hamiltonian.
+An improvement must use additional correlations, cancellation,
+ground-state information, or structural assumptions beyond this
+termwise estimate.

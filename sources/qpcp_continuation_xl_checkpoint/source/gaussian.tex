@@ -1,0 +1,187 @@
+\chapterx{Alternating two-mode sweeps}{A short exact circuit for alternating sweeps}
+\tagline{C927\quad A changing bus, private witnesses and parity at the far end}
+
+Imagine following a single bus qubit as it crosses a list of private qubits, then returns through that list in reverse order. An exterior circuit may use the bus between visits. Even if only the final answer is measured, an exterior register can record information from any earlier visit. A replacement must therefore account for correlations between different visits.
+
+We will keep just two real directions per visit in a representation of the bus observables. Two details matter. The initial zero positions and the unrestricted witnesses must be treated separately when changing coordinates. Also, when the bus is at the far end of the list, a transverse bus observable contains a parity operator on the preceding positions. One extra witness bit can carry the necessary parity information, including its correlations with the rest of the input.
+
+\subsection{Permitted groups and the local test}
+
+Take the addressed initialized verifier with its original length \(N\), fixed effective algebraic catalogue and paid bounded-arity decomposition. A group consists of \(k\ge1\) private qubits in a fixed list, visited \(v\ge1\) times. Its private positions are each either initialized to zero or unrestricted witness positions. They occur nowhere else. A visit is an interval containing one contact of the group's one-qubit bus \(B\) with each private name. The first visit follows the list and later visits alternate reverse and list order.
+
+Allow disjoint private groups with disjoint visit intervals across all groups. Their intervals may interleave and their buses may be shared. Outside its visits the exterior of a group may process its bus arbitrarily, including operations that change parity. The measurement is exterior to the private positions. Arbitrary entanglement among witness positions and with exterior systems and references is allowed.
+
+\notehead{Moving order}
+Start with tensor order \(B,1,\ldots,k\). At each contact the bus crosses the adjacent name in this order. For a physical contact \(M\) written on the fixed pair \((B,\mathrm{name})\), let \(S\) be ordinary swap. The two-site matrix from the current moving input order to the next moving output order is
+\[
+ \begin{array}{ccl}
+  S M &\quad& \text{when the bus moves right},\\
+  M S && \text{when the bus moves left}.
+ \end{array}
+\]
+Moving right changes the output order, moving left the input order. The test below applies to the resulting matrix \(H\) in each actual direction. The physical contact is still \(M\). This reordering of tensor arguments introduces no occupation-dependent sign.
+
+Use \(XI\) to denote \(X\otimes\Id\) and likewise for other Pauli products. Require \(H\) to commute with \(ZZ\) and require conjugation by \(H\) to induce a real orthogonal transformation of determinant \(+1\) on the ordered list
+\[
+                              XI,\quad YI,\quad ZX,\quad ZY .
+\]
+This is the two-mode Gaussian condition in these coordinates. We use the pullback \(H^*c_iH\) and put its coefficients in row \(i\). The other conjugation convention gives the transpose. The test is exact in the fixed field. One can compute the four coefficients of each image by normalized traces, verify the full operator identities and check the real matrix and its determinant. Allow any independent choices from the catalogue satisfying the test, with arbitrary global phases. A verified constant-size exact contact block can also be used, with all original addresses and gates charged.
+
+\begin{theorem}[C927]
+Each selected group admits a replacement on the same bus using at most
+\[
+           4v+4\ \text{private qubits},\qquad
+           200v(v+1)\ \text{one- or two-qubit gates}
+\]
+over all visits together. Its private inputs are ordinary zero initializers and unrestricted witnesses. There are fixed input channels between the two private witness spaces in both directions preserving the reduced exterior process through every completed visit, including arbitrary exterior interventions and references. The optimal initialized acceptance agrees exactly.
+
+The public selection and synthesis take deterministic polynomial bit time at the original address. The printed elementary tables are formal exact unitaries with entries uniformly evaluable to any polynomial bit precision.
+\end{theorem}
+
+This statement concerns compulsory visits. It makes no assertion about a coherent choice to skip an entire visit or recovery of the discarded private outputs.
+
+\subsection{The observations required at all boundaries}
+
+\begin{proof}
+In an order of \(l\) slots write
+\[
+ c_{2j-1}=Z_1\cdots Z_{j-1}X_j,\qquad
+ c_{2j}=Z_1\cdots Z_{j-1}Y_j,\qquad P=Z_1\cdots Z_l .
+\]
+These Hermitian operators are the Majorana coordinates. The Pauli identities give
+\[
+ c_i c_j+c_j c_i=2\delta_{ij}\Id,\qquad
+ Z_j=-i c_{2j-1}c_{2j}.
+\]
+Indeed for distinct slots the earlier transverse operator meets a single anticommuting \(Z\) in the later string. Set \(c(f)=\sum_i f_i c_i\) for a real vector \(f\).
+
+The four axes at adjacent slots have a common preceding string. Earlier axes are fixed, later strings are unchanged by commutation with \(ZZ\), and the four axes transform as tested. Thus moving products transport all axes by determinant-one orthogonal matrices and preserve parity.
+
+\capproof{Leaving the exterior operations aside temporarily}
+Let \(V_s\) be visit \(s\) on the fixed physical names. Put \(W_s=V_s\cdots V_1\), \(W_0=\Id\), and let \(\pi_s\) change the fixed tensor order to the moving order at that boundary, with \(\pi_0=\Id\). The intermediate changes of order cancel in the product of moving matrices, giving \(\pi_s W_s\). At an even boundary the bus is first and at an odd boundary it is last. Pull the corresponding two axes back through \(\pi_s W_s\), obtaining
+\[
+             A_s=c(f_{s,1}),\qquad D_s=c(f_{s,2})
+\]
+for two real orthonormal rows at each \(s\). At \(s=0\) these are the initial bus axes.
+
+At the last slot \(P c_{2l}=-i X_l\) and \(P c_{2l-1}=iY_l\). Since total parity is preserved, the physical bus matrices at every boundary have the pullbacks
+\[
+ W_s^*(X_B,Y_B,Z_B)W_s=
+ \begin{cases}
+  (A_s,D_s,-iA_sD_s),&s\text{ even},\\
+  (iP D_s,-iP A_s,-iA_sD_s),&s\text{ odd}.
+ \end{cases}
+\]
+The order of \(P\) and the odd generator matters. The entire algebra uses only \(2(v+1)\) real forms and total parity.
+
+\notehead{Products of observations}
+Consider exterior operations \(E_0,\ldots,E_{s-1}\) before the successive visits, allowing an environment to be retained. On the common space, with identity extensions understood,
+\[
+ V_s E_{s-1} V_{s-1}\cdots V_1 E_0
+       =W_s(W_{s-1}^*E_{s-1}W_{s-1})\cdots(W_1^* E_1 W_1)E_0 .
+\]
+For \(s=1\) the parenthesized product is empty. Pull a final exterior observable back through this identity. Expand each exterior operation and observable into the four bus matrix units with arbitrary operator coefficients on the remaining exterior. Its expectation is a sum of expectations of ordered products of the pulled bus matrices and those coefficients. The adjoints occur in the order dictated by the same identity. This calculation applies to dilations or to individual Kraus branches followed by summation. In particular an intervention can keep a coherent record of an earlier visit. Preserving all the indicated product expectations preserves the full reduced exterior state at each completed boundary.
+
+\subsection{The active private input space}
+
+Keep the initial bus mode unchanged. Split the private complex mode space into the coordinate subspaces for initialized positions and for witness positions. In each subspace project the private part of every \(f_{s,t}\) for \(1\le s\le v\), \(t=1,2\), pairing the two real coordinates of a mode as one complex coefficient. Choose an orthonormal basis of their complex span there. Each of the two spans has complex dimension at most \(2v\). Complete the bases within their respective subspaces, then order the modes so that the at most \(4v\) active private modes come first among all private positions.
+
+\notehead{Preserving the initialized subspace}
+To justify this change on states, put
+\[
+                           a_j=(c_{2j-1}+i c_{2j})/2 .
+\]
+For \(z_j=f_{2j-1}+i f_{2j}\) we have \(c(f)=\sum_j(\overline z_j a_j+z_j a_j^*)\). Moreover \(a_i a_j+a_j a_i=0\) and \(a_i a_j^*+a_j^*a_i=\delta_{ij}\Id\).
+A complex unitary mixing of the lowering operators satisfies the same relations and has the same vacuum. Ordered products of distinct adjoints applied to the vacuum give an orthonormal basis. To check this, move each lowering operator through the creation operators in an inner product. A missing index gives zero, a matched index removes the pair, and the identical ordered sets have norm one. There are \(2^l\) such vectors. This constructs the unitary correspondence, preserving particle number and total parity.
+
+The state condition \(a_j\ket\psi=0\) is exactly zero occupation at position \(j\), since its preceding string is unitary. The basis change therefore carries the common kernel of the original initialized lowering operators onto the corresponding kernel for the new initialized modes. The entire witness space is still allowed. The argument includes interlaced initializers and unrestricted witnesses. Any signs from reordering the modes are included by the unitary correspondence. The initial bus axes were fixed, so the change commutes with the full initial bus algebra and acts only on the private factors.
+
+In these coordinates each pulled form has support on the initial bus and the active private prefix, since all its other real coefficients vanish. Its strings end inside that prefix. Total parity factors into the parity on that prefix including the bus and the parity of the remaining modes. Thus every product needed above belongs to the full matrix algebra of the bus and active positions tensored with the span of identity and inactive parity.
+
+\notehead{Channels on the witness inputs}
+Inactive initialized modes begin empty. If any inactive witness remains, keep one unrestricted witness bit \(p\) at the end of the active positions to represent the joint parity of all inactive witnesses. In the forward direction perform the private basis change on the initialized input space, record the joint parity and discard those inactive modes. For instance an invertible XOR change on the inactive witness occupations puts their parity into one bit before tracing the others. In reverse one may dephase \(p\), supply a fixed inactive witness string of the given parity and undo the basis change. Both sectors exist in this case. If there are no inactive witnesses the parity is fixed positive and the bit is omitted.
+
+These channels preserve all required expectations jointly with the exterior because every required product is diagonal in the inactive parity sectors. They keep correlations between the parity and arbitrary observables on the other systems. The initialization restriction is applied to the product on the input space, without inserting projections between its factors. Supplying and removing fixed pure zero factors gives channels on the witness spaces alone. These state comparisons require no operation on an unknown witness by the public generator.
+
+Append one initialized zero mode after the active prefix and any parity bit as an orientation spare. This gives \(\ell\le4v+2\) private qubits. Its input parity is positive. In the shorter rows retain the bus and active coefficients and insert zeros for the parity and spare modes. The two rows at each \(s\) remain orthonormal.
+
+\subsection{Synthesizing the visits on fixed physical names}
+
+Let \(D=2(\ell+1)\ge4\) be the new real coordinate dimension. At every even \(s\) prescribe the two shortened pullback rows in the first two output coordinates. At odd \(s\) prescribe them in the last two. We first realize each pair as rows of a determinant-one orthogonal matrix.
+
+For the first two rows write their transposes as \(x,y\). Send \(x\) to the first coordinate vector by adjacent plane rotations sweeping from the far end. Use the positive remaining norm at each nonzero pair, and the identity on a zero pair. The transformed \(y\) has zero first coordinate. Send it to the second coordinate vector by the same operation on the remaining coordinates. The total orthogonal matrix has the required first two rows, using at most \((D-1)+(D-2)=2D-3\) rotations. For a last pair perform this construction in reverse coordinate order, starting with the prescribed last row and then the penultimate row. This simply selects ordered neighboring axes in the opposite direction. The spare dimension leaves room for the orientation even when a half-turn is needed.
+
+For an ordered pair of adjacent indices \(i,j\), set
+\[
+ U_{ij}(\theta)=\exp(\theta c_i c_j/2)
+              =\cos(\theta/2)\Id+\sin(\theta/2)c_i c_j .
+\]
+As \((c_i c_j)^2=-\Id\), expansion gives the pullback rotation on the two axes with rows \((\cos\theta,\sin\theta)\) and \((-\sin\theta,\cos\theta)\). The generator is \(iZ\) within one slot or \(iXX\) on neighboring slots in the increasing direction. Reversing the ordered pair negates it. Each rotation is therefore one elementary gate of arity at most two and preserves total parity.
+
+Let \(L_s\) be the resulting unitary for the prefix in moving slots and \(L_0=\Id\). For the short physical names let \(\pi'_s\) be the ordinary tensor permutation into the required boundary order. Print visit \(s\) as
+\[
+                         (\pi'_s)^* L_s L_{s-1}^* \pi'_{s-1}.
+\]
+These visits telescope to the prescribed prefixes when interventions are omitted. With interventions the earlier ordered-product identity applies. The permutations need at most \(2\ell\) ordinary swaps per visit. Including both prefix factors gives at most
+\[
+              2(2D-3)+2\ell=10\ell+2\le 40v+22
+\]
+gates per visit, within the claimed \(200v(v+1)\) total. No parity computation or cleanup circuit is hidden in this count.
+
+Together the shortened rows and parity reproduce every boundary bus matrix. Their products give the required exterior equality by the witness channels. A global phase of \(L_s\) cancels. Replace groups one at a time, treating all other groups as exterior. The private channels act on disjoint inputs even for a shared bus. Both directions give equality of the optimal initialized acceptance.
+
+\subsection{Exact arithmetic without a growing radical tower}
+
+Work over the fixed effective number field of the catalogue, its conjugates and \(i\). Prefix coefficients have polynomial bit length. Clearing a common constant denominator per step leaves numerators growing at most exponentially in the number of factors by the field multiplication table.
+
+Select independent projected complex vectors in each private sector by exact rank. Project a new vector off the preceding independent \emph{original} vectors using their Gram inverse. Determinant bounds after clearing denominators give residuals in the same field with polynomial bit lengths. Divide each by its positive norm only at the end. The large basis completion never enters the circuit. At real coordinate \(i\) of every prescribed row we now have a field numerator over \(\sqrt{d_i}\) with \(d_i>0\). The numerator and \(d_i\) lie in the fixed real subfield, and the basis vector determines the denominator common across rows.
+
+\capproof{Eliminating the first vector}
+Use the order with the target first and put
+\[
+                  S_i=\sum_{j\ge i}x_j^2,\qquad
+                  C_i=\sum_{j\ge i}x_j y_j .
+\]
+Both sums are in the fixed field. For the first pair at the far end, if \(S_{D-1}>0\), take cosine and sine from the two \emph{signed} original coordinates,
+\[
+               (\cos\theta,\sin\theta)=
+                    (x_{D-1},x_D)/\sqrt{S_{D-1}} .
+\]
+Its surviving first-vector entry is \(\sqrt{S_{D-1}}\). The corresponding second-vector entry is \(C_{D-1}/\sqrt{S_{D-1}}\), and the eliminated second-vector entry is
+\[
+                       \frac{x_{D-1}y_D-x_D y_{D-1}}{\sqrt{S_{D-1}}}.
+\]
+The common denominators make this last expression a field numerator over one positive square root. Replacing the signed \(x_D\) by its absolute value before this first rotation could give the wrong row.
+
+At a later step with \(S_{i+1}>0\), take cosine and sine
+\((x_i,\sqrt{S_{i+1}})/\sqrt{S_i}\). The surviving second-vector entry is \(C_i/\sqrt{S_i}\) and the eliminated one is
+\[
+                      \frac{x_i C_{i+1}-S_{i+1}y_i}
+                           {\sqrt{S_i S_{i+1}}}.
+\]
+Again the two coordinates \(x_i,y_i\) share a denominator. When the suffix vanishes but \(x_i\ne0\), take cosine \(\operatorname{sign}(x_i)\) and sine zero. This can change the sign of the eliminated second-vector entry. Use identity when both entries vanish.
+
+\notehead{Elementary tables}
+The remaining second-vector entries are again field numerators over single positive square roots. Their squares and the next suffix sums are in the fixed field. The reversed-order case is identical. No pivot decision uses rounded rotations.
+
+Use \(\sqrt{(1+c)/2}\) and \(\operatorname{sign}(s)\sqrt{(1-c)/2}\) for half angles of cosine \(c\) and sine \(s\), taking \((0,1)\) at \(c=-1\). Individual entries have bounded radical depth over polynomial-bit data. Every nonzero quantity of this bounded degree and height has magnitude at least \(2^{-\poly(N)}\) by the algebraic norm after clearing denominators and bounding the other conjugates. Exact signs and polynomially many extra precision bits for the roots suffice. All vector and gate counts are polynomial.
+\end{proof}
+
+\subsection{Public admission and a nonmonomial example}
+
+Check a public polynomial family of disjoint group selections on the decomposed, backwards-pruned word. Verify occurrences, intervals, directions and matrices. Each group's private and gate counts must cover both stated bounds. Minimize the number of retained gates plus certified gate bounds with fixed ties and unchanged fallback. Keep the actual gates and remove unused positions except the measured name. Neither count increases and the resulting width satisfies \(w'\le3G'+1\) for gate count \(G'\). Retain the original address \(N\).
+
+For an example, take \(H\) fixing \(\ket{00},\ket{11}\) and acting on \(\ket{01},\ket{10}\) by
+\[
+        \begin{pmatrix}c&i s\\i s&c\end{pmatrix},\qquad c=3/5,\quad s=4/5 .
+\]
+Equivalently \(H=\exp(i\theta(XX+YY)/2)\) with cosine \(c\) and sine \(s\). Both products \(XX,YY\) are adjacent-mode bilinears up to the factor \(i\), so this passes the test. Print \(SH\) for increasing contacts and \(HS\) for decreasing contacts. Here \(S\) and \(H\) commute.
+
+No nonscalar single-qubit observable on either input goes to just one output wire. Conjugating \(XI,YI\) by the commuting \(XX,YY\) rotations produces distinct weight-two terms \(ZY,ZX\) of magnitude \(s\). For \(ZI\) we find \(XY,YX\) of magnitude \(cs\). They cannot cancel for a nonzero traceless combination. Wire exchange and inversion preserve these magnitudes. Thus this nonmonomial contact also excludes Clifford action. Signs, admitted gates and private input status can vary independently.
+
+For two opposite sweeps on \(k\) names allow an arbitrary exterior core between visits. Retain \(\lceil\log_2(k+1)\rceil^2\) distinct exterior names via controlled contacts from the measured bus before the final observable. A separate answer may also be exchanged into that bus, keeping both supports in the backwards scan.
+
+\notehead{Size comparison}
+Take the exterior gate and position counts polylogarithmic in \(k\). The support scan reaches both sweeps and all distinct private names, so their literal binary addresses give \(N=\Theta(k\log k)\) and \(k=\Theta(N/\log N)\). At \(v=2\) the certified bounds are twelve private positions and \(1200\) gates. For all sufficiently large \(k\), the group pays both bounds and wins against the unchanged fallback. Both new counts are polylogarithmic. The exterior names alone exceed the short physical determinant threshold of order \(\sqrt{\log N}\).
+
+The later physical application checks padding, normalized price, both printed counts and entry from the old physical stop. Two occurrences alone give no such reduction here for arbitrary contacts or arbitrary second permutations.

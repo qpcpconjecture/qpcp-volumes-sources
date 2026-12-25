@@ -1,0 +1,85 @@
+\section{Where the computation lives}\label{sec:schedule}
+\record{C368 and C369. The reference distribution specifies a trial and the ratios used in the tables. In the lower bound the amplitudes at these labels will be arbitrary.}
+
+\subsection{The time blocks and the groups of roots}
+
+There are $t=d^{m-1}$ roots, numbered consecutively. Each has $w$ data qubits and represents a separate run of the majority circuit. Think of one run as a job. At level $i=0,\ldots,m-1$ split time into $r^i$ blocks of $\delta_i=L/r^i$ consecutive gates. Set $\delta_m=1$ for the terminal sizes. For each block divide the roots into aligned groups of $d^i$ consecutive roots. The pair of a block and a group is a \emph{switch}. Its call number $b$ corresponds to subblock $b$, for $1\le b\le r$. Write
+\[
+ g=d/r,\quad N_i=t g^{-i},\quad \tau=1/(L^2 h),\quad u=t\tau.
+\]
+There are exactly $N_i$ switches on level $i$. A switch on the next level receives its inputs from the corresponding calls of $d$ neighboring switches, all for that same parent block. A switch at level zero has one permanent input. Each call offers $s$ slots. Thus an inner switch has $\ell=ds$ possible input ports, of which some number $n\le ds$ are live. At the last level each call has $s$ separate terminal slots for its one gate. There is no further merger. The numbers of live inputs can differ in different configurations.
+
+Each output slot of level $i$ has a data array and a reserve array, each of size
+\[
+ D_i=2\left\lceil\frac{\min(w,3\delta_{i+1})}{2}\right\rceil.
+\]
+They are also the input arrays for the corresponding port at the next switch or terminal. Reserve no more data sites for this same port. Order the actual wire names touched by the subblock in a fixed public order. Include every occurrence of the designated gate names, keeping one position per distinct name. The incoming array of a job contains all of the requested names until it transfers them. An exchange from an owner into a child selects those names from the owner and uses the destination's own reserve for any missing padding. The exchange on all $D_i$ pairs is implemented by the local list in Section~\ref{sec:exchange}. No physical operation treats a whole array as one site.
+
+\subsection{The classical labels of one configuration}
+
+Each live input has exactly one role in the order
+\[
+ W_0,\ C_1,\ W_1,\ C_2,\ldots,C_r,\ W_r .
+\]
+A wait $W_b$ records completion of the first $b$ subblocks. A call role $C_b$ records presence farther down, in subblock $b$. At a terminal there are just two waits $W_0,W_r$, immediately before and after the gate. A vacancy is a distinct role. For each call let $k_b$ be its assigned population. Its live outputs are exactly $1,\ldots,k_b$ in its own group of $s$. Their assignment is a bijection from the inputs in that call. Each input in a wait has no assigned child. Consequently every root has one path through the hierarchy up to a unique wait. Its logical computation has a definite chronological prefix. The names sent down are at their latest assigned locations and its remaining names stay where they were last parked.
+
+A \emph{canonical label} $z$ lists these roles and assignments, without any internal exchange coordinates. At a wait next to $C_b$, a job may enter this call if $k_b<s$. Write $k=k_b+1$ and choose any $1\le j\le k$. If $j<k$, send the old resident of $j$ to $k$. It keeps its child role and, if that role is a call, the \emph{same} outgoing assignment. Only the immediate owner index in that latter assignment changes. Insert the new job at $j$, at the first wait when entering from $W_{b-1}$ or the last wait when entering from $W_b$. At $j=k$ simply append it. The reverse removes a child at its indicated boundary and fills the vacancy from the last occupied position. The terminal edges are the actual gate and its reverse between the two waits.
+
+For example, with three occupied positions and a new job assigned to position two, the old second resident moves to four. If it already had an assignment to slot seven in its own subblock, that slot still holds its data. The control pointing to seven changes owner from two to four. The exchange only moves the data still held at position two. This distinction is needed for the lower bound with arbitrary contents of the idle arrays.
+
+\subsection{Reference law}
+
+For $n$ labelled inputs at a switch write $n_b$ for the size of wait $W_b$, $N_w=\sum_b n_b$ and $R=r+1$. A role assignment $\omega$ with all $k_b\le s$ has unnormalized weight
+\[
+ w(\omega)=R^{N_w}
+ \frac{\prod_{b=0}^r s^{\overline{n_b}}}{(Rs)^{\overline{N_w}}},\qquad
+ x^{\overline n}=x(x+1)\cdots(x+n-1).
+\]
+Use one for the empty product. Normalize by $Z_n=\sum_\omega w(\omega)$, then distribute assignments uniformly over the $\prod_b k_b!$ orderings of the occupied slots. Use conditional independence of switches on a level given all earlier choices. Every live terminal has an independent fair wait. Call the resulting probability measure $\mu$.
+
+Adding a job to wait $b$ multiplies the weight by
+\[
+ g_b(\omega)=\frac{R(s+n_b)}{Rs+N_w},\qquad \sum_b g_b=R.
+\]
+Adding to a call multiplies by one if it is available. In particular $1/3<g_b\le1+d$. Summing over specific wait choices restores weight $R^{N_w}$, so the call counts alone have the law of uniform labelled placements into $d$ roles conditioned on the call caps. Hence
+\[
+ Z_n=n!\,[X^n]\exp(RX)\left(\sum_{j=0}^s X^j/j!\right)^r,\qquad
+ \bar D_n=Z_n/Z_{n-1}\in[R,d].
+\]
+Do not confuse this partition sum with the paid scalar $Z$. If $z^-$ to $z^+$ inserts a job as above, write $n'$ for the previous child count and $g_p$ for the old wait insertion ratio after taking the job out. Its canonical squared ratio is
+\begin{equation}
+ \rho_e^2=\frac{\mu(z^+)}{\mu(z^-)}
+   =\frac{1}{k g_p}
+   \begin{cases}
+    g_{\rm child}/\bar D_{n'+1}&\text{at a child switch},\\
+    1/2&\text{at a terminal}.
+   \end{cases}                                                   \label{eq:insert}
+\end{equation}
+The old resident is only relabelled. No downstream weight changes with that relabelling. The factor $1/k$ comes from $(k-1)!/k!$. A terminal gate has $\rho_e=1$.
+
+\subsection{The scalar comparison}
+
+Connect switches that exchange an output group, using undirected edges. The degree is at most $r+d$. Write $n_S(z)$ for the number of live inputs at switch $S$. For a reservation edge $e$ centered at $S$ define $M_e$ as two plus the largest live count at either endpoint and any switch within graph distance ten of $S$. A terminal gate uses its producing switch for this definition. Set
+\begin{align*}
+ H_s&=2+ds,\quad J_*=1024,\quad p=J_*+2,\quad T=A^{3000},\\
+ \theta_i&=\min(1,w/\delta_i),\quad
+ \Theta_i=\begin{cases}\theta_i/H_s^p&i\le a+10,\\ \theta_i&a+10<i<m,\end{cases}
+ \quad\Theta_m=\Theta_{m-1}=1,\\
+ b_i&=\frac{(dr)^i}{L^2\Theta_i},\qquad
+ \beta_i=\max_{0\le j\le i} b_j,\qquad b_e=b_i M_e^{-J_*}.
+\end{align*}
+The edge level is $i$ of the reserving switch, or $m$ for a gate. We have $\beta_i\le\beta_{i+1}\le dr\beta_i$. Although the actual physical terms do not query $M_e$, the analysis can charge less on an edge where an expensive comparison crosses a highly populated neighborhood.
+
+Count the full calls at levels $i<a$ plus the switches with $n_S>ds/4$ at level $a$ and call this $\mathcal B(z)$. Add the following diagonal cost in the physical and scalar problems alike.
+\begin{equation}
+ P(z)=\tau\left[x^{4000}\mathcal B(z)+C^{1000}g^a
+      \sum_{S\text{ on }a}\one_{n_S>T}(2+n_S)^p\right].               \label{eq:early}
+\end{equation}
+The cutoff is $A^{3000}$. The retired choice $C^{100000}$ would make the factor $(2+T)^p$ too large for the later conditional estimate.
+
+For each root let a bit $c_j$ label the input-pass projection, with one indicating pass. Let $N(z,c)$ count roots at $W_0$ with $c_j=0$ and at $W_r$ with $c_j=1$, both at the top level. On arrays indexed by $(z,c)$ use
+\begin{align}
+ E_+(y)= {}&\sum_{e,c} b_e |y_{z^+,c}-\rho_e y_{z^-,c}|^2
+       +\sum_{z,c}(\tau N(z,c)+P(z))|y_{z,c}|^2 .                  \label{eq:sparseform}
+\end{align}
+Each undirected edge is used once. This scalar form is an intermediate quadratic form. The physical list has additional variables, different weights and local checks enforcing the comparisons.

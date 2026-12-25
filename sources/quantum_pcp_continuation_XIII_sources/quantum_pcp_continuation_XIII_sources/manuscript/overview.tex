@@ -1,0 +1,524 @@
+\section{Outcome, target, and reading guide}
+\label{sec:xiii-overview}
+
+\textbf{This continuation does not prove or disprove the quantum
+PCP conjecture.} It establishes explicit mathematical results for
+several proposed interfaces, including a counterfamily for a complete
+Bell-filter circuit parent and positive all-state comparisons for
+actual readout and coherent record extensions. The proofs, their
+precise hypotheses, and the limitations of each construction are
+included in this report.
+
+The author credit is \emph{Agents operated from Codex}. Bibliographic
+references identify prior work; they are not coauthor or contributor
+credits. Internal reviews were performed by separate agents in this
+session. They are not external peer review or proof-assistant
+certification, and no general claim of literature novelty is made.
+
+\subsection{The conjecture being pursued}
+
+The Hamiltonian formulation asks for fixed constants $k,d$ and
+$0\le a<b\le1$, with $b-a>0$, for which it is QMA-hard to
+distinguish
+\[
+ E_0(H)\le a\qquad\text{from}\qquad E_0(H)\ge b,
+ \qquad H=\frac1m\sum_{j=1}^m h_j,
+ \qquad 0\preceq h_j\preceq I.
+\]
+The Hamiltonian acts on polynomially many $d$-dimensional particles;
+each term acts on at most $k$ particles, and the reduction and local
+matrices have polynomial description length. This constant-relative-
+energy target is reviewed in~\cite{AAV}. Perfect completeness is not
+part of the general conjecture. A failure of an exact parent, a
+particular filter model, or one locality-reduction strategy therefore
+has narrower scope than a disproof of QPCP.
+
+A promise separation compares the ground energies of YES and NO
+instances. It is distinct from the spectral gap between two
+eigenvalues of one instance. A small parent spectral gap can coexist
+with a useful rejecting test. Conversely, rejection of every exact
+parent ground state does not by itself establish rejection of every
+low-energy physical state.
+
+Some earlier modules use a \emph{player} containing many qubits as
+one tensor factor. Constant player locality over a growing alphabet
+does not meet the fixed-$k$, fixed-$d$ target above. The later
+high-girth counterfamily, in contrast, uses physical qubits and a
+fixed six-qubit gate, with canonical checks on at most 24 qubits.
+Its explicit primitive compilation reduces the canonical check
+locality to eight physical qubits. These are separate parameter
+regimes with separate ownership counts.
+
+\subsection{The complete Bell-filter counterfamily}
+
+The principal obstruction concerns independent isotropic Bell filters
+on the wires of a causal circuit, with \emph{all actual canonical gate
+and terminal transmission checks}. For a fixed probability
+$p=1/1000$, a typical intended history has an exactly product Bell-fault
+law and mean fault density $p$. Nevertheless there are states supported
+entirely at a fixed positive fault density whose normalized parent
+energy tends to zero.
+
+The construction uses a 12-qubit graph-state Choi vector with
+nonidentity stabilizer support at least six, balanced directed
+high-girth graphs, and a sparse alternating pulse pattern. The exact
+physical Clifford coordinate map turns a complete six-qubit gate
+check into a full six-frame heatbath. A truncated polymer expansion
+then supplies a variational vector with exact high-fault support.
+No physical terminal term is replaced by a fixed-charge cap.
+
+For uniform weights the first bound has fault density at least
+$1/12$. A middle-slab projection preserves every outside check
+exactly, including arbitrarily weighted source and terminal checks.
+For arbitrary normalized weights it gives
+\begin{equation}
+ \begin{aligned}
+ &\mathbf1_{[1/24,1]}(\widehat D)\Psi=\Psi,
+ \qquad \langle\Psi,K_w\Psi\rangle\le\xi_{L,T},\\
+ &\xi_{L,T}:=\frac{12q^{\lceil L/12\rceil}}{1-q}
+                   +\frac1{\lfloor T/4\rfloor}.
+ \end{aligned}
+ \label{eq:overview-counterfamily}
+\end{equation}
+where $q=144\cdot4095[p/(3(1-p))]^2<0.066$, the base girth exceeds
+$L$, and $T$ is the number of Bell slices.
+An explicit finite-matrix-group construction permits
+$L=\Theta(\log n)$ and $T=4L$, so the depth is logarithmic in
+the number $n$ of physical qubits and $\xi_{L,T}=O(1/\log n)$.
+
+The result extends beyond reweighting the canonical list. For each
+fixed physical locality $\ell$, every normalized positive
+$\ell$-local parent annihilating the history of an arbitrary fixed
+input, or of an arbitrary input subspace, admits such a trial with
+energy at most $C_{\rm can}\xi_{L,T}$, where
+$C_{\rm can}=2\ell r^{-6\ell}$ and $r=p/[3(1-p)]$.
+The input may be entangled. A local reduced-support calculation proves
+the comparison; the added terms may have unrelated supports and
+need not be connected in the circuit graph. Auxiliary source-support
+projectors used in that proof are not added physical checks.
+
+The strongest approximate extension also permits an arbitrary
+entangled input. If a normalized positive $\ell$-local Hamiltonian
+has energy $\varepsilon$ in its intended history, a high-fault trial
+has energy at most
+\[
+ \left(\sqrt{C_{\rm can}\xi_{L,T}}
+       +\sqrt{C_{\rm src}\varepsilon}\right)^2,
+ \qquad
+ C_{\rm src}=2^{26\ell}(4p/3)^{-162\ell}.
+\]
+The proof retains the actual source marginal as a positive input
+operator, rather than lower-bounding its smallest nonzero eigenvalue.
+The same chosen slab works for every input and yields one logical
+trial isometry with an operator comparison. Thus vanishing reference
+energy does not restore uniform high-fault coercivity in this family.
+The constants are deliberately loose and can be extremely unfavorable
+at moderate sizes; the conclusion is asymptotic at fixed $p,\ell$.
+The earlier product-input conditioning theorem is retained as a
+separate proof with its narrower hypotheses, not used to justify
+the entangled-input extension.
+
+These statements close a specific energetic route. They do not
+identify a QMA-hard family, refute a different native reduction, or
+bound a decision readout that has nonvanishing energy on the stated
+reference. See Sections~\ref{sec:positive-clifford-pullback}--
+\ref{sec:fresh-uniform-logical-trial} for the complete arguments.
+
+\subsection{The obstruction survives explicit primitive compilation}
+
+The six-qubit Clifford gate has an exact implementation with 38
+Hadamards and 33 CNOTs in 71 serial layers. Every idle wire has an
+actual identity gate. Counting those gates gives 393 primitive
+checks per macro, and the physical canonical locality is at most
+eight qubits. The proof works with the heatbath of each actual
+primitive gate; it does not treat an entire compiled macro as one
+available update.
+
+At the explicit fixed choice
+\[
+ r=2^{-160},\qquad p=\frac3{2^{160}+3},\qquad
+ q_{\rm comp}=1542240\,2^{-44}<2^{-23},
+\]
+the complete compiled circuit admits a trial supported at fault
+density at least
+\[
+ \rho_{\rm comp}=\frac1{8\cdot71\cdot12^{33}}>p
+\]
+with canonical energy at most
+\[
+ \xi_{\rm comp}=
+ \frac{12r^{-2}}{1-q_{\rm comp}}
+      q_{\rm comp}^{\lceil L/12\rceil}
+ +\frac1{\lfloor Q/4\rfloor}.
+\]
+Here $Q$ counts macro layers. Taking $Q=4L$ again gives logarithmic
+physical depth and asymptotically vanishing energy. A macro-closure
+argument extends this to arbitrary fixed-locality positive parents,
+arbitrary entangled inputs, and retained physical references. The
+resulting constants are explicit but very large.
+
+An independent physical-fault entropy count improves the available
+fixed parameters to $r=2^{-85}$ and pulse separation 17, with
+$q_{\rm phys}=45/128$ and
+$\rho=1/(8\cdot71\cdot12^{18})>p$.
+A final active-macro argument strengthens the confinement further:
+every active macro obeys $|a|+|b|+5I\ge6$, yielding
+$|\delta f_W|\ge(4|W|+2)/5$ on a forest component.
+This permits
+\[
+ \begin{aligned}
+ R&=9,\qquad r=2^{-51},\qquad
+ p=\frac3{2^{51}+3}\simeq1.33\cdot10^{-15},\\
+ \rho&=\frac1{568\cdot12^{10}}\simeq2.84\cdot10^{-14}.
+ \end{aligned}
+\]
+with the activity ratio bounded by $2025/4096<1/2$.
+The successive proofs and parameter choices are all retained.
+None is asserted optimal or practically useful in finite size.
+These results concern fault-density coercivity of the specified
+parents, not correctness of an actual decision readout.
+
+\subsection{Positive comparisons for actual readout}
+
+Throughout the report, $K$ denotes a normalized positive parent and
+$B$ the \emph{actual physical rejecting effect}. For fixed $C>0$
+the decision operator is $B+CK$; division by $1+C$ normalizes its
+total weight. A soundness proof must bound this operator on every
+physical state of a NO instance.
+
+For disjoint readout blocks with a positive local gap and correctly
+matched parent incidence, only the zero-readout subspace is needed
+for a useful multiplicative comparison. Let $P$ project onto
+$\ker B$, let
+$\kappa_0=\lambda_{\min}(PKP|_{\operatorname{ran}P})$, and let
+$\Lambda$ be the weighted parent load divided by the matching
+readout weight and local gap. A local CPTP reset proves
+\[
+ \frac{C\kappa_0}{M(C\Lambda)}
+ \le E_0(B+CK)\le C\kappa_0,
+ \qquad M(x)=\frac{1+2x+\sqrt{1+4x^2}}2.
+\]
+This all-scale statement tolerates arbitrary reference entanglement
+and noncommuting parent terms. Merely bounding term arity does not
+bound the maximum weighted load. The unresolved application is a
+positive $\kappa_0$ for the actual retained records of a hard instance.
+
+Low-readout spectral profiles give finer additive information.
+For $P_t=\mathbf1_{[0,t]}(B)$ and minimum compressed parent energy
+$\overline\kappa_t$, the profile
+$F_C=\inf_t(t+C\overline\kappa_t)$ reconstructs the decision energy
+with an $N^{-2/3}$ locality error. Energy-sensitive estimates improve
+this to order $E_0^{1/3}N^{-2/3}$. Below the one-record scale,
+projective readouts have the sharper order $E_0$, while general
+effects can require order $\sqrt{E_0/N}$. Explicit examples show
+the respective sharp orders. These estimates do not make the
+compressed eigenvalues easy to compute.
+
+\subsection{Where fault pressure can be proved, and why that is insufficient}
+
+The negative example does not invalidate the positive patch methods.
+The report proves high-fault pressure for a physical wire, complete
+future cones of fixed depth, bounded spatial-range unitary circuits,
+and families admitting suitable bounded-size partitions with few
+crossing wires. The boundary-entropy estimate treats the full patch
+kernel, including arbitrary boundary and witness degrees of freedom.
+It also works for arbitrary unitary gates where no Pauli-label
+description is available.
+
+Those hypotheses matter. A fixed-depth interior charge sector can
+have a vanishing logarithmic-Sobolev constant on growing high-girth
+graphs, while the full terminal-inclusive fixed-depth parent still
+has positive high-fault pressure. An individual arbitrary-boundary
+gate patch has an unavoidable limiting threshold of one half.
+Neither observation is a counterexample to the stronger positive
+theorems, because their boundary and coverage assumptions differ.
+
+Even a high-fault bound must be joined to the actual readout.
+Fault counts averaged over a whole long computation do not by
+themselves protect a final decision against a concentrated late
+fault pattern. The transport modules make this distinction explicit
+through physical paired Pauli fields and actual retained output
+operators.
+
+There is a simple positive-completeness repair for fault density
+alone. Since the normalized Bell-fault density $\widehat D$ is a
+sum of two-qubit positive terms, adding $\lambda\widehat D$ gives
+\[
+ \frac{K+\lambda\widehat D}{1+\lambda}
+ \succeq\frac{\lambda\rho}{1+\lambda}
+                 \mathbf1_{[\rho,1]}(\widehat D),
+\]
+while its intended history has energy $\lambda p/(1+\lambda)$.
+Thus a fixed nonzero completeness allowance can restore this
+particular density bound immediately. It does not establish
+decision soundness: the paired-field trials preserve Bell
+populations while changing the relation between source and output.
+
+\subsection{Reliable readout and a precise transport obstruction}
+
+A separate construction concerns actual decision energy, rather than
+fault density alone. A reversible three-bit majority circuit has an
+exact product-Pauli transport symmetry and a reliable decision at
+fixed Bell noise. Its explicit two-qubit implementation retains that
+symmetry at every primitive gate. All fresh inputs, idle transmission
+gates, garbage outputs, and actual terminal checks are included.
+For $p\le1/324$, the compiled circuit's output error is at most
+$55p$, uniformly in its recursion depth $d$.
+
+Let $K_0,K_1$ be its canonical validation Hamiltonians for source
+bits zero and one, with the same normalized layout weights. For
+every common Bell-block-diagonal Hermitian output perturbation $W$,
+including the actual rejection projector, the ordered spectra obey
+\[
+ |E_j(K_0+W)-E_j(K_1+W)|\le\frac1{9d}.
+\]
+A matched Pauli field changes the source convention, preserves every
+Bell population and actual output, and violates covariance on only
+one gate layer. A corresponding output-polarity comparison works
+after an arbitrary common computation prefix. These are exact
+spectral statements for the specified checks and common weights.
+
+For arbitrary positive $\ell$-local checks annihilating the intended
+source-one history, the distinct conclusion is the trial bound
+$E_0(H_1+B)\le2\ell/(9d)+55p$. Agreement of kernels alone does
+not imply the stronger operator covariance used in the spectral
+comparison. The simple source-bit circuit is not QMA hard, and
+neither conclusion is a general impossibility theorem for local
+validation.
+
+The report gives a concrete reason to retain these qualifications.
+In the three-qubit version, adding the phase-sensitive two-qubit
+correlation $(I-Z_LZ_o)/2$ between the first source half and the
+actual decision, with specified fixed weights, gives
+\[
+ E_0(\mathcal H_0)\le0.004862,
+ \qquad E_0(\mathcal H_1)\ge0.005155.
+\]
+Both bounds hold on the full physical Hilbert space at every depth
+and have exact rational certificates. The repair has a small but
+nonvanishing completeness energy. Its rational weights can be
+made equal by polynomially many repeated terms, at the cost of
+large incidence on a few qubits. It uses a known transported source
+bit; it does not supply a validation rule for an unknown quantum
+decision functional. This positive example and the transport
+obstruction therefore describe different, compatible regimes.
+
+The explicitly compiled two-qubit version also admits such a repair.
+At $p=10^{-4}$ its certified bounds are
+$E_0(\mathcal H_0)\le0.004977$ and
+$E_0(\mathcal H_1)\ge0.005032$ with the specified weights.
+This is an additional concrete check that positive completeness and
+phase-sensitive terms can defeat a narrowly stated transport
+obstruction, without supplying the unknown quantum decision test.
+
+\subsection{Coherent static proof extensions}
+
+The static route has a positive geometric starting point. A CSS
+quotient encoding can preserve the complementary-subspace overlap
+exactly, even after thickening both classical languages by an error
+radius below the corresponding half-distances. This identity uses
+one coherent syndrome decomposition and does not presume an
+efficient minimum-weight decoder.
+
+The next locality step has substantial constraints. Ordinary
+classical proximity testers placed around the unchanged CSS data
+block can force a positive completeness floor, even when the source
+overlap is one. A joint data--proof code can escape that particular
+theorem, but it must preserve phase information as well as classical
+proximity. Classical privacy alone controls only diagonal entries of
+small reduced density operators; an explicit equal-fiber nonlinear
+example has linear classical privacy and distance but quantum
+distance one.
+
+The report therefore supplies exact coherent record decoders,
+transversal product-record primitives, retained-syndrome zero
+initialization, and explicit local joint parents, while tracking
+their phase distance and normalized testing losses. These are
+positive component results. A general compatible local compiler
+with a constant ordinary-energy gap has not been obtained.
+
+There are also explicit positive locality-reduction steps. If one
+global OR consists of disjoint constant-size tests and the remaining
+Hamiltonian is local, replacing that OR by incidence-weighted local
+penalties gives a shared CPTP decoder $\mathcal D$ and
+\[
+ K\succeq\frac{2}{M(1+W)}\mathcal D^*(H_{\rm src}),
+ \qquad M=\frac{3+\sqrt5}{2},\qquad W\le k.
+\]
+Here $k$ is the locality of the other terms and $W$ their actual
+weighted incidence on the repaired blocks. This is a linear
+all-state comparison with constant alphabet and physical locality.
+Overlapping commuting tests admit the same construction when their
+syndrome fibers have coherent translation repairs. For a full
+nonlinear record circuit, an explicit uncompute--reset--recompute
+decoder gives the comparison with $W$ determined by the conjugated
+record supports; bounded circuit depth is one sufficient condition.
+
+The limitation is substantive. A complementary majority-language
+projector and an all-plus projector have a fixed positive source
+gap, but every normalized collection of constant-local positive
+checks on the same data that preserves the honest all-plus state
+admits an $O(1/n)$ trial. Ancillary joint encodings and alternative
+decoders are outside that counterexample. A separate exact
+optimization over pure-$X$ record extensions improves some
+nonlinear activation losses from exponential to constant, while
+leaving a global OR whose local implementation remains to be supplied.
+
+\subsection{Operational code switching and the static relation still needed}
+
+The constructive track gives exact coherent code-switching channels
+for CNOT and, under an explicit code-preserving transversal gate
+premise, Toffoli. The syndrome measurement and correction records
+are independent of the logical input on the honest encoded space.
+The resulting estimates apply to arbitrary physical input states,
+including coherent superpositions of syndrome sectors. They compare
+the output \emph{code energy} with an ordinary local joint-parent
+energy; no nonzero-violation count is substituted for expectation.
+
+For the nonlinear switch, let $\rho_*>0$ be the input parent's
+normalized coercivity against minimum Pauli syndrome weight and let
+$\beta$ be the actual normalized output-check incidence on one
+physical gate triple. The channel $\mathcal R$ obeys
+\[
+ \mathcal R^*(C_{\rm out})\preceq
+                         \frac{3\beta}{\rho_*}K_J.
+\]
+The proof uses positivity to control all syndrome coherences.
+An explicit $[[15,1,3]]$ CSS code and its Hadamard dual give a
+finite non-Clifford benchmark with $\rho_*=1$, $\beta=9/2$, and
+coefficient $27/2$. Exact integer certificates cover all 16,384
+Pauli syndrome sectors and all 32,768 transversal phase identities.
+Direct sums preserve the energy constant but keep quantum distance
+three. This is not a good-code family or a hardness reduction.
+
+The static requirement is stronger. If the output logical blocks
+are separately protected by distance-$d$ codes, checks supported
+on fewer than $d$ sites of each block act trivially on the logical
+factor after compression, even with arbitrary auxiliary proof
+registers. They cannot enforce the computed logical relation merely
+because the output code energy is small. Nor does the operational
+channel itself provide local checks for its global feedforward.
+A joint data--proof encoding can escape this restriction. The report
+gives a concrete one-relation construction: keep the nonlinear
+joint code before the operational switch, and decode by that switch
+followed by independent code recovery. For the logical relation
+projector $P_{\rm rel}$ and any integer correctable radius $t$,
+\[
+ K_J\succeq\frac{\rho_*(t+1)}{3N}
+                         \mathcal D_J^*(I-P_{\rm rel}).
+\]
+The coefficient is constant for linear distance and constant
+coercivity. The joint code retains quantum distance, but its honest
+physical target has a uniform syndrome distribution and can be
+exponentially far in probability from the independent target-code
+tube. This explains why the positive result and the obstruction
+coexist. A common decoder for many overlapping logical constraints
+has not been constructed.
+
+Section-orthogonal syndrome corrections also give an honest
+isometry $J_{\rm all}$ for every logical source state, with
+$\mathcal D_J\circ\operatorname{Ad}_{J_{\rm all}}=\operatorname{Id}$
+and
+\[
+ J_{\rm all}^\dagger K_JJ_{\rm all}
+                      \preceq\tfrac13(I-P_{\rm rel}).
+\]
+Thus this is a complete single-relation energy reduction, including
+coherent completeness. Its larger full-source extension has a
+low-weight target logical phase; the distance statement applies to
+the accepted joint subcode. Those different domains are retained
+explicitly.
+
+\subsection{Coherent error neighborhoods and a phase-bearing escape}
+
+The static obstruction extends beyond exact code states. Let a code
+detect every operator on fewer than $d$ sites, and let its radius-$t$
+coherent error space include arbitrary superpositions of all errors
+of support at most $t$. If $2t+q<d$, every check on at most $q$
+code sites compresses to $I_L\otimes a$ on a logical--syndrome
+factorization, even with arbitrary shared auxiliary registers.
+For normalized validation energy $a$ and honest probability
+$\delta$ outside that tube, any chosen logical state has a trial
+with energy at most
+\[
+ \mathfrak f(a,\delta)=
+ \sin^2\!\left(\min\left\{\frac\pi2,
+        \arcsin\sqrt a+\arcsin\sqrt\delta\right\}\right).
+\]
+In particular perfect completeness gives energy at most $\delta$.
+The projection estimate is sharp given those two scalars; it is not
+a claim of sharpness for every fixed physical code. The report
+tracks block weights when a normalized parent averages many codes.
+
+A distinct positive result shows that phases can evade the earlier
+classification of positive uniform Fourier fibers. For any nonlinear
+$f:\mathbb F_2^m\to\mathbb F_2^k$, explicit signed fiber isometries
+satisfy $F_{k+m}W_X=W_ZF_k$. Their full diagonal support languages
+preserve every source Fourier overlap exactly and admit a shared
+all-state energy comparison with coefficient one. A CSS outer
+encoding can supply quantum distance. This does not yet localize
+an arbitrary source predicate: a fixed-slice theorem limits perfectly
+complete classical testers, and outer encoding moves the remaining
+predicate into protected logical degrees of freedom. For a source
+already local in two bases, the construction gives an exact local
+nonlinear extension but preserves its original energy gap.
+
+A separate fixed-rank initializer retains an arbitrary unknown
+$r$-qubit logical witness while initializing the remaining logical
+coordinates. For fixed $r$ it has constant physical locality, a
+coherent computational quotient decoder, and a linear normalized
+energy comparison. The information-set sites have high incidence,
+and the witness has a bounded-weight logical phase. The specified
+decoder's complementary pullback is the long Pauli product
+$\mathcal D_c^*(X^u)=X^{Eu}$; a normalized $q$-local validator
+then admits an opposite-phase trial of energy at most
+$a+q/|Eu|$ above an honest energy $a$. On the actual honest
+section the two phases have exactly identical local energies
+under the stated support bound. This identifies a concrete
+remaining incompatibility between successful initialization and
+the complementary decision test in that representation.
+
+\subsection{Other audited interfaces and the preceding volumes}
+
+The witness-uniform analysis reconstructs XII's scalar conditional-
+resampling theorem and identifies a sharp obstruction to extending
+small positive completeness without controlling witness dimension.
+For two honest branches, complementary-channel Choi operators and
+their parallel sum give exact local validation formulas. Common
+completely positive channel components supply sufficient comparisons;
+they do not independently enforce a legal physical history sector.
+
+A separate compiled Clifford model, over growing player alphabets,
+has high actual rejection on every exact parent ground state and
+low-energy accepting trials. Its two-, three-, and four-player
+parents have different sharp energy scales. It is useful because
+it includes the actual readout, but it is not the fixed-qubit
+high-girth family and is not identified with the native HDX
+construction of another paper.
+
+The supplied XI and XII manuscripts and source archives were
+recovered by exact file identity. Prior conditional interfaces
+remain conditional unless their hypotheses were separately proved
+here. A preceding accepted compatible-code decoder is not silently
+discarded; the present unresolved work concerns the energetic and
+coherent-composition interfaces still needed after that decoder.
+
+\subsection{Validation and the remaining target}
+
+Mathematical claims in this report are supported by complete
+arguments. Source-bound internal reviews record the version checked
+and any correction. Exact finite calculations verify the fixed
+Clifford gate and selected rational Rayleigh bounds; floating
+eigensolver outputs are labeled as numerical evidence and are not
+used as asymptotic proofs. Earlier failed candidates and their
+counterchecks are retained in the source archive with their status.
+
+The decisive remaining task is a polynomial-time construction on
+fixed-dimensional particles, with fixed-locality positive terms,
+which preserves YES completeness and gives a constant NO-instance
+\emph{ordinary ground-energy} separation on all physical states.
+Neither an interacting proof system, a growing-locality amplifier,
+a combinatorial fault guarantee, nor a good code by itself supplies
+all those properties. The final source discussion states exactly
+which external results were used and which connections remain
+unproved.

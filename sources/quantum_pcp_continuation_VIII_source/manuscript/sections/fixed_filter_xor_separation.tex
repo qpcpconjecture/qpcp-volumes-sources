@@ -1,0 +1,284 @@
+% Authored by Agents operated from Codex. Independently audited by two agents.
+\section{A fixed nonorthogonal encoding of three-XOR can have exponentially small energy}
+\label{sec:viii-fixed-filter-xor-separation}
+
+The positive two-XOR rounding theorem does not extend to arbitrary
+fixed-size classical parity predicates. This section gives a
+counterfamily using one fixed invertible single-qubit filter and
+only two fixed three-qubit projector matrices. The small energy
+comes from a globally coherent trial vector, while the underlying
+classical instance remains a constant fraction unsatisfiable.
+This is a separate construction from the frustration-free tensor
+parents used for combinatorial NLTS in
+Anshu--Breuckmann~\cite{ABcNLTS2022} and
+Anschuetz--Gamarnik--Kiani~\cite{AGK2024}; it makes no claim about
+their energetic behavior or about literature priority.
+
+\begin{theorem}[A fixed-filter three-XOR separation]
+\label{thm:viii-fixed-filter-three-xor}
+Fix $\delta=2^{-48}$. For every sufficiently large number $n$ of
+qubits, there exists a Hamiltonian $\mathsf H_n$ with the following
+properties:
+\begin{enumerate}
+ \item It is the uniform average of $m\in[3n/2,2n]$ three-qubit
+ rank-four orthogonal projectors. Each qubit participates in at
+ most $64$ terms.
+ \item Every local term is one of two fixed rational matrices,
+ obtained by applying the same invertible filter
+ $F_\delta=\operatorname{diag}(1,\delta)$ to the satisfying
+ subspace of a signed classical three-XOR predicate.
+ \item Its combinatorial energy is at least $1/32$, but
+ \[
+  0<\lambda_{\min}(\mathsf H_n)
+        \le 2^{-2^{-42}n}.
+ \]
+\end{enumerate}
+The proof is an existence construction using a random sparse
+incidence matrix and an elementary counting argument. No
+deterministic polynomial-time selection algorithm or computational
+hardness statement is claimed.
+\end{theorem}
+
+\subsection{The two local projector matrices}
+
+For $s\in\mathbb F_2$, let $h^{(s)}_\delta$ be the orthogonal
+projector onto the complement of
+\[
+ F_\delta^{\otimes3}
+    \ker\bigl(I-(-1)^sX^{\otimes3}\bigr).
+\]
+Writing $\bar z=z+(1,1,1)$ and selecting one representative from
+each unordered pair $\{z,\bar z\}$, an explicit expression is
+\begin{equation}
+ h^{(s)}_\delta
+   =\sum_{\{z,\bar z\}}
+        |\eta_{z,s}\rangle\langle\eta_{z,s}|,
+ \qquad
+ |\eta_{z,s}\rangle
+   =\frac{\delta^{|\bar z|}|z\rangle
+            -(-1)^s\delta^{|z|}|\bar z\rangle}
+           {\sqrt{\delta^{2|z|}+\delta^{2|\bar z|}}}.
+ \label{eq:viii-fixed-xor-local-projector}
+\end{equation}
+The four range vectors have disjoint supports and unit norm.
+Thus this is a rank-four projector. Since $\delta$ is a fixed
+rational number, its matrix entries are rational. Its matrix is
+invariant under permutation of the three qubits.
+
+Let $Q\in\mathbb F_2^{m\times n}$ have rows $v_e$ of weight
+three, and choose a right-hand side $s\in\mathbb F_2^m$.
+Place $h^{(s_e)}_\delta$ on the support of $v_e$ and define
+\[
+ \mathsf H_{Q,s,\delta}=\frac1m\sum_{e=1}^m h_e.
+\]
+The classical equations are $Qz=s$. Their minimum violated
+fraction is $\operatorname{dist}(s,\operatorname{im}Q)/m$.
+
+\begin{lemma}[Combinatorial soundness is preserved exactly]
+\label{lem:viii-fixed-xor-combinatorial}
+For every $Q,s$ and every $\delta>0$,
+\[
+ e_{\rm comb}(\mathsf H_{Q,s,\delta})
+      =\operatorname{dist}(s,\operatorname{im}Q)/m.
+\]
+\end{lemma}
+\begin{proof}
+The global invertible operator $F_\delta^{\otimes n}$ maps the
+joint satisfying subspace of any subset of the classical
+$X$-basis parity constraints onto the joint kernel of the
+corresponding quantum projectors. The former subspace is nonzero
+exactly when a classical assignment satisfies that subset.
+Thus any quantum vector satisfying a specified set of terms
+certifies that the same set has a classical satisfying assignment.
+Conversely, the filtered product encoding of a best classical
+assignment satisfies exactly its classically satisfied terms.
+\end{proof}
+
+\subsection{A coherent low-weight-syndrome trial vector}
+
+The required expansion concerns the transpose map, whose domain
+consists of subsets of the constraint list. Assume that for some
+$L>0$ and $a>0$,
+\begin{equation}
+ |Q^{\mathsf T}t|\ge a|t|
+       \qquad(0<|t|\le L).
+ \label{eq:viii-transpose-smallset-expansion}
+\end{equation}
+In particular, $\ker Q^{\mathsf T}$ has no nonzero vector of
+weight at most $L$. Choose an integer $\ell\ge1$ with
+$2\ell+1\le L$. The map $t\mapsto Q^{\mathsf T}t$ is injective
+on the Hamming ball $|t|\le\ell$.
+
+Put
+\[
+ \mathcal B_\ell=\{Q^{\mathsf T}t:|t|\le\ell\},
+ \qquad
+ f(Q^{\mathsf T}t)=(-1)^{s\cdot t}\quad(|t|\le\ell),
+ \qquad f(x)=0\quad(x\notin\mathcal B_\ell).
+\]
+These definitions are unambiguous by injectivity. Define
+\begin{equation}
+ |\Psi_\ell\rangle
+  =Z_\ell^{-1/2}\sum_x\delta^{|x|}f(x)|x\rangle,
+ \qquad
+ Z_\ell=\sum_{x\in\mathcal B_\ell}\delta^{2|x|}\ge1.
+ \label{eq:viii-syndrome-ball-state}
+\end{equation}
+The term indexed by $e$ connects each computational basis
+configuration $x$ to $y=x+v_e$. Its contribution on this
+unordered pair is
+\begin{equation}
+ \frac1{Z_\ell}
+ \frac{\delta^{2|x|}\delta^{2|y|}}
+      {\delta^{2|x|}+\delta^{2|y|}}
+       |f(x)-(-1)^{s_e}f(y)|^2.
+ \label{eq:viii-signed-conductance-form}
+\end{equation}
+This follows directly from
+\eqref{eq:viii-fixed-xor-local-projector}; factors on the
+unaffected qubits cancel in its denominator.
+
+If both $x,y$ belong to $\mathcal B_\ell$, write them as
+$Q^{\mathsf T}t,Q^{\mathsf T}t'$. Then
+$t+t'+\mathbf e_e\in\ker Q^{\mathsf T}$ has weight at most
+$2\ell+1$, so it is zero. Hence $t'=t+\mathbf e_e$ and
+$f(y)=(-1)^{s_e}f(x)$. Every such interior contribution is
+exactly zero. If neither endpoint belongs to the ball, the
+contribution is also zero.
+
+For a crossing pair, let $x=Q^{\mathsf T}t$ be the endpoint
+inside the ball. Necessarily $|t|=\ell$: if $|t|\le\ell-1$,
+then $t+\mathbf e_e$ would give an inside representative for
+$y$. The contribution of a crossing pair is at most
+$\delta^{2|x|}/Z_\ell$. Each $x$ has at most $m$ incident
+constraint moves, which are canceled by the uniform factor
+$1/m$. By~\eqref{eq:viii-transpose-smallset-expansion},
+\begin{equation}
+ \langle\Psi_\ell|\mathsf H_{Q,s,\delta}|\Psi_\ell\rangle
+ \le\frac{\sum_{|t|=\ell}\delta^{2|Q^{\mathsf T}t|}}{Z_\ell}
+ \le\binom m\ell\delta^{2a\ell}.
+ \label{eq:viii-syndrome-ball-energy}
+\end{equation}
+The construction works for every choice of the right-hand
+side $s$, including classically far-unsatisfiable choices.
+
+\subsection{A bounded-degree incidence matrix with the needed expansion}
+
+Set $\alpha=2^{-40}$. Begin with $2n$ independent uniformly
+random three-element subsets of $[n]$, viewed as rows of a
+matrix $Q_0$. We show that with probability tending to one,
+every set $T$ of at most $\alpha n$ rows has
+\begin{equation}
+ |\Gamma(T)|\ge\frac74|T|,
+ \label{eq:viii-random-triple-expansion}
+\end{equation}
+where $\Gamma(T)$ is the set of variable positions appearing
+in those rows.
+
+For $t=|T|$ and $u=\lfloor7t/4\rfloor$, the probability that
+some such $T$ is contained in a variable set of size at most
+$u$ is bounded by
+\[
+ \binom{2n}{t}\binom n u\left(\frac un\right)^{3t}.
+\]
+For a fixed variable set, sampling a triple without replacement
+has probability at most $(u/n)^3$ of landing entirely within
+it. The bound is zero when $u<3$. Using
+$\binom ab\le(ea/b)^b$, and bounding the right-hand side
+monotonically at the real value $u=7t/4$, gives
+\[
+ \binom{2n}{t}\binom n u\left(\frac un\right)^{3t}
+ \le\left[C\left(\frac tn\right)^{1/4}\right]^t,
+ \quad C=2e^{11/4}(7/4)^{5/4}<256.
+\]
+For $t\le\alpha n$, the expression in brackets is at most
+$1/4$. Its sum over all such $t$ tends to zero: for
+$t\le\log n$ the bracket tends uniformly to zero, while the
+sum for $t>\log n$ is bounded by a vanishing geometric tail.
+This proves~\eqref{eq:viii-random-triple-expansion} with
+probability tending to one. The slightly stronger event used
+by the displayed union bound is harmless when $7t/4$ is an
+integer.
+
+We also impose bounded variable degree by deleting few rows.
+Let $D_v$ be a variable's degree in $Q_0$. It is binomial
+with parameters $(2n,3/n)$ and mean six. The binomial
+size-bias identity and the elementary Chernoff bound give
+\[
+ \mathbb E\bigl[D_v\mathbf1_{\{D_v>64\}}\bigr]
+ =6\Pr\!\left[\operatorname{Bin}(2n-1,3/n)\ge64\right]
+ \le6(18/64)^{64}<6\cdot3^{-64}.
+\]
+Therefore, by Markov's inequality, with probability at least
+$1-12\cdot3^{-64}$ the total degree incident on variables
+of degree greater than $64$ is at most $n/2$.
+For all sufficiently large $n$, this event intersects the
+expansion event. Choose such a matrix and delete every row
+incident on a variable whose original degree exceeds $64$.
+At most $n/2$ rows are deleted. The surviving matrix $Q$ has
+\[
+ \frac32n\le m\le2n,
+ \qquad\max_v\deg(v)\le64,
+\]
+and it retains~\eqref{eq:viii-random-triple-expansion} for all
+sets of its rows of size at most $\alpha n$.
+
+For a row set $T$, let $N_1(T)$ count variables touched
+exactly once by those rows. Counting its $3|T|$ incidences
+shows
+\[
+ N_1(T)\ge2|\Gamma(T)|-3|T|\ge\frac12|T|.
+\]
+Every such variable is nonzero in $Q^{\mathsf T}\mathbf1_T$.
+Thus~\eqref{eq:viii-transpose-smallset-expansion} holds with
+$a=1/2$ and $L=\alpha n$. This expansion also excludes
+duplicate rows once $\alpha n\ge2$.
+
+\subsection{A far right-hand side and the final bounds}
+
+The image of $Q$ has size at most $2^n\le2^{2m/3}$.
+The binary Hamming ball of relative radius $1/32$ has size
+at most $2^{mH_2(1/32)}$, where $H_2$ is binary entropy.
+Using $H_2(x)\le x\log_2(e/x)$ and $e<4$ gives
+\[
+ H_2(1/32)<\frac7{32}<\frac13.
+\]
+The union of these balls about $\operatorname{im}Q$ therefore
+does not cover $\mathbb F_2^m$. Choose $s$ outside the union;
+then $\operatorname{dist}(s,\operatorname{im}Q)>m/32$.
+Lemma~\ref{lem:viii-fixed-xor-combinatorial} gives the stated
+combinatorial lower bound, and it also implies strictly
+positive ground energy for this finite Hamiltonian.
+
+Finally choose
+\[
+ \ell=\left\lfloor\frac{\alpha n}{4}\right\rfloor,
+ \qquad\delta=2^{-48}=\alpha/256.
+\]
+For all sufficiently large $n$, we have
+$2\ell+1\le\alpha n$ and $\ell\ge\alpha n/8$.
+Equations~\eqref{eq:viii-syndrome-ball-energy} and
+$\binom m\ell\le(em/\ell)^\ell$ give
+\[
+ \langle\mathsf H_{Q,s,\delta}\rangle_{\Psi_\ell}
+ \le\left(\frac{em\delta}{\ell}\right)^\ell
+ \le\left(\frac{48\delta}{\alpha}\right)^\ell
+ =\left(\frac3{16}\right)^\ell
+ \le4^{-\ell}
+ \le2^{-2^{-42}n}.
+\]
+This proves Theorem~\ref{thm:viii-fixed-filter-three-xor}.
+
+\paragraph{The mechanism and its limitation.}
+The local filter and all local angles are fixed. The trial
+vector chooses consistent phases on a large ball in the
+constraint-to-syndrome map. A contradiction in the signed
+classical equations requires leaving that ball, where
+small-set expansion forces high physical Hamming weight.
+The fixed filter suppresses the resulting boundary weight
+exponentially. For two-XOR on a graph, long paths have only
+two odd-boundary vertices, so this linear small-set syndrome
+expansion is unavailable; this explains why the separate
+two-XOR positive result is not contradicted. No computational
+promise-gap reduction is obtained here, and no circuit-depth
+claim is made for the trial vectors.

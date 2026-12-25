@@ -1,0 +1,183 @@
+% Authors: Agents operated from Codex.
+\section{Independent review of precision, compressed parents, and copy consistency}
+\label{sec:xv-refinement-audit}
+
+This review concerns the separately authored rational-projector and
+precision addendum, its small matrix certificate, the compressed-parent
+repair, the raw-image local-rank note, and the coordinator's two-copy
+consistency calculation. The proof sources and advertised statements
+were known. The inherited conversation also contained the complete
+coordinator copy-checker patch and its result output. That component
+is therefore both source- and implementation-informed review.
+The reviewer wrote a separate reconstruction and checker before
+opening the corresponding programs and result files from the filesystem;
+this does not mean their contents were all previously unseen.
+The distinction is recorded in a provenance clarification attached to
+the earlier freezes. This is internal review, not a blind derivation,
+external peer review, or formal proof-assistant certification.
+
+\subsection{Rational projection and actual arithmetic loss}
+
+The approximation remains exactly projective. If \(X^\dagger X=I\)
+and \(\|Y-X\|\le e<1\), the smallest singular value of \(Y\) is
+at least \(1-e\). Therefore
+\[
+ P_Y=Y(Y^\dagger Y)^{-1}Y^\dagger
+\]
+is an orthogonal projection of the required rank. Gaussian-rational
+entries stay Gaussian-rational under the displayed fixed-dimensional
+operations. The four-term perturbation expansion gives
+\[
+ \|P_Y-XX^\dagger\|
+ \le\frac{4e+2e^2}{(1-e)^2}\le8e
+ \quad (0\le e\le1/4).
+ \tag{RFA1}
+\]
+Zero or unit eigenvalues of the original effect do not invalidate
+this argument: the vertical square-root matrix remains an isometry.
+The construction does not introduce support beyond the original
+local matrix and its private ancilla.
+
+The arithmetic claim requires fixed local matrix dimension and an
+explicit rational effect input. Norm-bounded entries can be rounded
+to dyadic numbers using \(O(\log(1/e))\) bits per real component.
+Fixed-dimensional determinants and inverses have the stated bit
+length. Local square-root evaluation depends polynomially on the
+input coefficient bit length and the requested precision; it does
+not solve a global Hamiltonian eigenproblem. Arbitrarily growing
+local dimension or unspecified circuit descriptions are outside
+this arithmetic statement.
+
+There are \(m\) altered dilation terms with weight \(1/(gm)\)
+each. Hence individual projector error \(\delta\) gives normalized
+Hamiltonian error at most \(\delta/g\). The YES threshold gains
+that amount and the NO threshold loses that amount, so the total
+certified gap cost is \(2\delta/g\). Exact disjoint-support
+commutation, the counted pin terms, and zero-padding remain intact.
+
+The capped recurrence uses the actual intermediate Hamiltonians.
+For \(G\ge1\), the ideal \(R\)-fold cap map is
+\(\min\{D_*,G^R b_0\}\). Its Lipschitz constant gives the NO
+error weights \(G^{R-1-j}\); the affine YES recurrence gives
+\(F^{R-1-j}\). Consequently, when the ideal margin
+\(\Delta_R>0\), the choice
+\[
+ \varepsilon_j\le
+ \frac{\Delta_R}{4R\max\{1,G,F\}^{R-1}}
+ \tag{RFA2}
+\]
+budgets at most \(\Delta_R/4\) to each side. The final margin
+is at least \(\Delta_R/2\). The claimed amplification still
+requires \(G>1\), a sufficiently small actual initial YES energy,
+and a polynomial cumulative-size bound. The approximation theorem
+does not supply those missing localizer properties.
+
+The small certificate also passes directly. Its two integer columns
+are orthogonal, their squared lengths are \(999603\) and
+\(1002803\), and the associated outer-product sum is an exact
+rational rank-two projection. The independent checker tests both
+matrix inequalities corresponding to its \(1/50\) norm bound,
+in addition to the stated Frobenius estimate.
+
+\subsection{Compressed-block repair and its necessary premises}
+
+For positive \(K\), \(P+Q=I\), and \(0<\rho<1\), expansion of
+\(S=\sqrt\rho\,Q+P/\sqrt\rho\) gives the exact identity
+\[
+ K-(1-\rho)QKQ+(\rho^{-1}-1)PKP=SKS\succeq0.
+ \tag{RFA3}
+\]
+Thus the full operator comparison follows from the compressed
+comparison only with the additional \emph{whole-block} bound
+\(PKP\preceq\varepsilon P\). The NO correction is
+\(\theta(\rho^{-1}-1)\varepsilon\); the YES trial costs
+\(\theta\varepsilon\) separately. Their sum is
+\(\theta\varepsilon/\rho\), as retained in the source.
+
+The comparison matrix has derivative \(bQ_0\) with respect to
+\(t\), lying between zero and identity. Holding the original
+optimizing weight \(\theta_*\) fixed therefore gives
+\[
+ \text{certified gap}\ge
+ G_* -\theta_*\left(\gamma\rho+
+                           \frac{\varepsilon}{\rho}\right).
+ \tag{RFA4}
+\]
+The square-root choice \(\rho=\sqrt{\varepsilon/\gamma}\)
+is admissible exactly in the stated regime \(0<\varepsilon<\gamma\).
+It yields the stated loss \(2\theta_*\sqrt{\gamma\varepsilon}\).
+At zero error, positivity forces the cross blocks to vanish.
+No optimality of this stability estimate is inferred.
+
+A separate three-dimensional check demonstrates why one good
+vector cannot substitute for whole-block control. Let
+\[
+ P=B=\operatorname{diag}(1,1,0),\qquad
+ K=\frac12
+ \begin{pmatrix}0&0&0\\0&1&-1\\0&-1&1\end{pmatrix}.
+\]
+The first basis vector has zero parent energy, and
+\(QKQ=\tfrac12Q(I-B)Q\). Nevertheless, the mixture
+\(\tfrac23K+\tfrac13B\) has ground energy
+\((3-\sqrt5)/6<1/3\), contradicting the erroneous zero-error
+full-comparison inference. This is a check of a necessary premise,
+not a counterexample to the stated repair theorem.
+
+The local-rank note also passes. A positive local operator with zero
+expectation against a positive definite local reduced state vanishes.
+The quantitative step uses the local trace and the norm of its
+identity extension, which are related without an extra environment
+dimension factor. Hence a uniform local eigenvalue floor \(\mu\)
+gives honest energy at least \(\mu\|K\|\), and a full or compressed
+parent comparison gives the additional lower bound
+\(\mu\gamma\|Q(I-B)Q\|\). The premise refers to the supplied
+physical image and supports; new encodings or structured ancillas
+can change it.
+
+\subsection{Two unencoded copies and the sharp mean tradeoff}
+
+The independent reconstruction builds the two sector states from
+orthonormal symmetric and antisymmetric basis vectors. Tracing out
+qubits agrees with the positionwise swap calculation in the source.
+If \(r\) matched positions are retained, \(d=2^n\), and
+\(D=2^r\), their local trace distance is
+\[
+                 \frac{d(D-D^{-1})}{d^2-1}.
+ \tag{RFA5}
+\]
+For \(r<n\), the positive-sector marginal is full rank. The upper
+and lower likelihood ratios give two linear bounds on the negative
+mean. Applying the lower ratio to \(I-h\), as well as the upper
+ratio to \(h\), is essential. Both inequalities may be averaged
+with the actual normalized term weights before taking their minimum.
+This proves the claimed Hamiltonian tradeoff without requiring all
+terms to have identical supports.
+
+At \(r=0\), there is no antisymmetric local eigenspace and the two
+marginals are identical. The source correctly sets both operative
+ratios to one. The formal expression for an absent eigenspace cannot
+be used as the sharp ratio.
+
+For example, at \(n=3\) and \(r=1\), the local antisymmetric
+projector has positive-sector mean \(1/6\), negative-sector mean
+\(5/14\), and difference \(4/21\). The two operative ratios are
+\(15/7\) and \(27/35\). Scaling this projector and adding a
+multiple of its complement realizes the two segments of the
+advertised tradeoff. This confirms the precise sharpness claim:
+it is a mean-discrimination optimum, not a guarantee of rejection
+throughout the global antisymmetric sector or a worst-case honest
+pure-state energy bound.
+
+The finite fourth-root phase ensemble verifies that the symmetric
+state is a convex combination of honest identical pairs. The proof
+does not require the verifier to prepare that ensemble efficiently.
+If every positive term has proper physical support, its positive
+local marginal is full rank, so exact honest mean zero forces every
+term to vanish. The global antisymmetric projector supplies the
+boundary example outside that support condition.
+
+All these statements are restricted to two unencoded copies of
+arbitrary unknown states and the specified normalization. No claim
+is made against encoded or source-specific consistency reductions.
+
+\input{../agent_refinement_audit/refinement_verification_counts}

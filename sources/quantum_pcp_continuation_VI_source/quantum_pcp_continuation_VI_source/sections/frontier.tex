@@ -1,0 +1,453 @@
+\section{Approximate completeness from terminal checks}
+\label{sec:terminal-completeness}
+The perfect-zero completeness premise in a combinatorial amplification
+statement must not silently be identified with ordinary QMA completeness.
+The following observation supplies an initial QMA-hard family for which
+friendly postselection has a controlled completeness loss. It does not
+establish energetic soundness or an iterable alphabet reduction.
+
+\begin{proposition}[Measure the exceptional checks last]
+\label{prop:terminal}
+Let
+\[
+ H_{\rm raw}=\sum_{i\in I}P_i+\sum_{j=1}^{b}Q_j
+\]
+be a sum of orthogonal projectors. Suppose a normalized state
+$\ket{\psi}$ satisfies $P_i\ket{\psi}=0$ for every $i$.
+Measure all $P_i$ first and then $Q_1,\ldots,Q_b$, recording a violation
+as the bit $1$. The resulting transcript $Y$ satisfies $|Y|\le b$ with
+certainty. Writing $\epsilon=\Pr(Y\ne0)$,
+\[
+ \epsilon\le4\sum_{j=1}^{b}\langle\psi|Q_j|\psi\rangle .
+\]
+For $b=1$, $\epsilon=\langle\psi|Q_1|\psi\rangle$ exactly.
+\end{proposition}
+\begin{proof}
+Each prefix measurement returns zero and leaves $\ket{\psi}$ unchanged.
+Only the final $b$ measurements can produce nonzero outcomes.
+For completeness, the required sequential-measurement estimate has a
+short direct proof. Set $A_j=I-Q_j$,
+$\psi_j=A_j\psi_{j-1}$, $\psi_0=\psi$, and
+$d_0=\psi-\psi_b$. Orthogonality in each projection gives
+\[
+ \epsilon=1-\norm{\psi_b}^2
+ =\sum_j\norm{Q_j\psi_{j-1}}^2.
+\]
+If $E=\sum_j\norm{Q_j\psi}^2$, Cauchy--Schwarz gives
+$\operatorname{Re}\langle\psi,d_0\rangle\le\sqrt{E\epsilon}$.
+On the other hand,
+$\epsilon=2\operatorname{Re}\langle\psi,d_0\rangle-\norm{d_0}^2
+\le2\sqrt{E\epsilon}$, proving $\epsilon\le4E$.
+\end{proof}
+
+\paragraph{The exact postselection likelihood.}
+Let $q(y)$ be the logical transcript law for $M$ recorded measurements.
+Repeat each logical bit $d$ times, independently flip each copy with
+probability $\gamma\le1/2$, and apply
+\[
+ A_\eta=\sqrt{\eta}\ket{0}\!\bra{0}
+       +\sqrt{1-\eta}\ket{1}\!\bra{1},
+ \qquad 0<\eta\le1/2,
+\]
+to each physical readout. This is the readout/filter convention of
+\cite[Claim~7.1 and Eq.~(56)]{BNZ}. Keep the purifying registers for the
+logical outcome and the fresh noise. Define
+\[
+ a_0=(1-\gamma)\eta+\gamma(1-\eta),\qquad
+ a_1=\gamma\eta+(1-\gamma)(1-\eta),\qquad
+ R=(a_1/a_0)^d\ge1.
+\]
+Different transcripts remain orthogonal. Their squared filter norms
+are $a_0^{dM}R^{|y|}$, so the normalized transcript law is exactly
+\begin{equation}
+ q_\eta(y)=\frac{q(y)R^{|y|}}{\mathbb E_q[R^{|Y|}]}.
+ \label{eq:transcript-tilt}
+\end{equation}
+Conditional on a zero logical bit, each physical bit has probability
+\[
+ \gamma'=\frac{\gamma(1-\eta)}{a_0}
+\]
+of being one. Conditional on a one logical bit, that probability is
+$\gamma''=(1-\gamma)(1-\eta)/a_1$.
+
+\begin{corollary}[Terminal-check completeness after filtering]
+\label{cor:terminal-tilt}
+Under Proposition~\ref{prop:terminal},
+\begin{equation}
+ \Pr_{q_\eta}(Y\ne0)\le
+ r_b:=\frac{\epsilon R^b}{1-\epsilon+\epsilon R^b}.
+ \label{eq:terminal-tilt}
+\end{equation}
+For $b=1$ this is an equality. If a normalized positive output test has
+expected energy at most $e_{\rm clean}$ conditional on $Y=0$, its total
+expected energy is at most $e_{\rm clean}+r_b$.
+\end{corollary}
+\begin{proof}
+The tilted mass of nonzero transcripts is at most $\epsilon R^b$,
+whereas the zero-transcript mass is $1-\epsilon$.
+The ratio in \eqref{eq:terminal-tilt} follows by monotonicity.
+A positive contraction contributes at most the probability of the
+remaining branch.
+\end{proof}
+For vertex OR tests, the zero-transcript estimate
+$e_{\rm clean}\le\gamma' C_{\max}$ follows from a union bound over at most
+$C_{\max}$ physical readouts per vertex. Other output tests can be
+handled through their own conditional estimate.
+Without the terminal-check property, knowledge only of
+$q(0)\ge1-\epsilon$ replaces $R^b$ by $R^M$; the latter is attained by
+putting all nonzero mass on $1^M$. Thus a low first moment of energy
+does not by itself control friendly postselection.
+
+\paragraph{Transfer to the filtered parent.}
+The next statement records the normalization explicitly and does not
+require a stochastic-tail assertion about arbitrary low-energy states.
+
+\begin{lemma}[Honest parent-state completeness]
+\label{lem:honest-parent}
+Suppose a parent ground state has the unnormalized form
+\[
+ \ket{\Omega}=\sum_f \kappa_f\ket{f}\otimes A U_f\ket{\xi},
+ \qquad \kappa_0=1,
+\]
+where the flag vectors are orthonormal, every $U_f$ is an isometry,
+and $\norm A\le1$. Put $L=\sum_{f\ne0}|\kappa_f|^2$ and
+$Z_0=\norm{A U_0\ket{\xi}}^2>0$.
+After tracing the flags, the faulty component has weight at most
+$L/(Z_0+L)$. In the terminal-check setting above,
+\begin{equation}
+ E_{\rm out}\le e_{\rm clean}+r_b+
+       \frac{L}{a_0^{dM}(1-\epsilon)}.
+ \label{eq:honest-parent-complete}
+\end{equation}
+For independent grouped filters with nonideal amplitudes
+$\delta_g/\sqrt{D_g-1}$,
+\[
+ L=\prod_g(1+\delta_g^2)-1.
+\]
+In particular, if $\sum_g\delta_g^2\le1$, the last term in
+\eqref{eq:honest-parent-complete} is at most $\zeta$ whenever
+\begin{equation}
+ \sum_g\delta_g^2\le
+ \frac{\zeta}{2}a_0^{dM}(1-\epsilon).
+ \label{eq:honest-delta-budget}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Orthogonal flags turn the output reduction into a mixture. The total
+faulty squared norm is at most $L$, while the no-fault norm is $Z_0$.
+Equation~\eqref{eq:transcript-tilt} gives
+$Z_0=a_0^{dM}\mathbb E[R^{|Y|}]\ge a_0^{dM}(1-\epsilon)$.
+The formula for $L$ is a product expansion over flag groups, independent
+of the group dimensions. Finally,
+$\prod_g(1+\delta_g^2)-1\le e^{\sum_g\delta_g^2}-1
+\le2\sum_g\delta_g^2$ in the stated range.
+\end{proof}
+The parent identity used here is the form in
+\cite[Claim~8.5]{BNZ}. Choosing \eqref{eq:honest-delta-budget} requires
+polynomially many precision bits when $M,d,\log(1/a_0)$ and
+$\log(1/\zeta)$ are polynomially bounded. It can be combined with
+separate vertex/edge injectivity relations by making both logarithms
+larger while preserving their prescribed ratio.
+This repairs a YES-case estimate only. It gives no constant NO-energy
+bound and must be read alongside the small-injectivity obstruction.
+
+\paragraph{A bounded-degree QMA-hard starting family.}
+The one-dimensional construction of Aharonov, Gottesman, Irani and
+Kempe has
+$H=H_{\rm prop}+H_{\rm init}+H_{\rm penalty}+H_{\rm final}$ on
+12-state sites. The final penalty is one projector at a designated
+site. A correctly initialized history state $\Phi$ is annihilated by
+every other positive term and satisfies
+$\langle H_{\rm final}\rangle=p_{\rm rej}/(K+1)$, where $K+1$ is its
+history length. Their NO lower bound is $\Omega(K^{-3})$ before
+normalization \cite[Section~4, pp.~13 and 16--17]{AGIK}.
+
+Fix a finite universal gate set. The local positive terms then form a
+finite constant-dimensional alphabet. Replacing each non-output term
+$h$ by its support projector $\Pi_h$ preserves every exact kernel.
+If $\lambda_*>0$ and $\lambda^*<\infty$ are the smallest positive and
+largest eigenvalues in that fixed alphabet, then
+$\lambda_*\Pi_h\le h\le\lambda^*\Pi_h$.
+Thus raw energies change by fixed factors.
+Embed each 12-state site into four qubits, extend local terms by zero
+on invalid labels, and add the projector onto invalid labels at each
+block. These operators commute with the valid/invalid block flags.
+An invalid sector has energy at least one; the all-valid sector is the
+original construction. Locality is at most eight qubits, the degree
+remains bounded, and the alphabet remains finite.
+
+If the resulting Hamiltonian has $m'$ terms, its normalized YES energy
+is at most $p_{\rm rej}/[(K+1)m']$, and its normalized NO energy is at
+least $\min\{cK^{-3},1\}/m'$ for a fixed $c>0$.
+Color the prefix checks into constantly many disjoint-support layers
+and append the one final check as a last layer. Zero-projector padding
+supplies equal layer sizes, with padded term count $M=\Theta(m')$.
+Normalization by $M$ rescales both displayed promise thresholds by
+$m'/M$; the unnormalized terminal-check expectation below is unchanged.
+The single-pass measurement convention in
+\cite[Definition~6.1 and Definition~A.3]{BNZ} permits this ordering.
+Consequently
+\[
+ \epsilon=\frac{p_{\rm rej}}{K+1},\qquad
+ \Pr_{q_\eta}(Y\ne0)=\frac{\epsilon R}{1-\epsilon+\epsilon R}.
+ \label{eq:agik-terminal}
+\]
+For $\log R=\operatorname{polylog}(n)$, ordinary QMA amplification
+with polynomial overhead \cite{MW} makes this negligible: the
+verifier rejection is exponentially small in the original input
+length, while the multiplier is exponential only in a polylogarithm
+of the amplified size.
+This establishes an initial approximate-completeness interface.
+The one-terminal-check property need not persist after amplification
+and composition, so no iteration theorem is claimed.
+
+\section{A local bottleneck for coherent grouped filters}
+\label{sec:grouped-bottleneck}
+The following calculation is a selected-register, frustration-free
+specialization of quantum ground-state isoperimetry
+\cite{CB}. It includes arbitrary auxiliary registers and makes an
+output-energy consequence explicit. No novelty priority is asserted.
+
+\begin{lemma}[A weighted boundary estimate]
+\label{lem:flag-boundary}
+Let $K=\sum_i w_i h_i$ with $w_i\ge0$, $\sum_iw_i=1$ and
+$0\le h_i\le I$. There are $r$ designated $q$-dimensional flags and
+an arbitrary auxiliary register. Each term touches a set $S_i$ of
+at most $k$ flags. Let $P$ project the flags onto $0^r$, let $R_i$
+project only the flags outside $S_i$ onto zero, and set $Q_i=R_i-P$.
+For a unit vector $\psi$, define
+\[
+ p=\norm{P\psi}^2,\quad \varepsilon=\langle\psi|K|\psi\rangle,
+ \quad b_i=\norm{Q_i\psi}^2,\quad B_\partial=\sum_iw_i b_i.
+\]
+If $0<p<1$, the two normalized branches obey
+\begin{align}
+ E_K(P\psi/\sqrt p)&\le
+       \frac{(\sqrt{\varepsilon}+\sqrt{B_\partial})^2}{p},\\
+ E_K((I-P)\psi/\sqrt{1-p})&\le
+       \frac{\varepsilon+B_\partial}{1-p}.
+ \label{eq:complement-boundary}
+\end{align}
+If $\varepsilon=0$, the normalized centered vector
+$(P-pI)\psi/\sqrt{p(1-p)}$ has energy at most
+$B_\partial/[p(1-p)]$.
+\end{lemma}
+\begin{proof}
+The operator $h_i$ commutes with $R_i$. Therefore
+\[
+ \sqrt{h_i}P\psi
+ =R_i\sqrt{h_i}\psi-\sqrt{h_i}Q_i\psi,
+\]
+whose norm is at most
+$\sqrt{\langle h_i\rangle_\psi}+\sqrt{b_i}$.
+Weighted Cauchy--Schwarz proves the first bound.
+For the second, decompose
+$(I-P)\psi=(I-R_i)\psi+Q_i\psi$.
+Their images under $\sqrt{h_i}$ are orthogonal, so the squared norm
+is at most $\langle h_i\rangle_\psi+b_i$.
+If $\varepsilon=0$, every positive-weight term annihilates $\psi$;
+the two unnormalized branch energies are equal and at most
+$B_\partial$. The centered-vector formula follows.
+\end{proof}
+
+\begin{corollary}[Uniform nonzero grouped flags]
+\label{cor:grouped-flags}
+Suppose the flag measurement law of a parent ground state $\psi$ is
+\[
+ \Pr(0^r)=\frac1{1+\delta^2},\qquad
+ \Pr(f)=\frac{\delta^2}{(1+\delta^2)(q^r-1)}
+ \quad(f\ne0^r).
+\]
+Then, writing $\psi_0=P\psi/\sqrt p$ and
+$\psi_1=(I-P)\psi/\sqrt{1-p}$,
+\[
+ E_K(\psi_0)\le\frac{\delta^2(q^k-1)}{q^r-1},\qquad
+ E_K(\psi_1)\le\frac{q^k-1}{q^r-1}.
+\]
+The centered-vector energy is at most
+$(1+\delta^2)(q^k-1)/(q^r-1)$.
+If $B_{\rm out}$ is a positive contraction and
+$\beta=\langle\psi_1|B_{\rm out}|\psi_1\rangle$, then
+\begin{equation}
+ \e\bigl(\alpha K+(1-\alpha)B_{\rm out}\bigr)
+ \le\alpha\frac{q^k-1}{q^r-1}+(1-\alpha)\beta
+ \qquad(0\le\alpha\le1).
+ \label{eq:grouped-output-upper}
+\end{equation}
+\end{corollary}
+\begin{proof}
+Exactly $q^{|S_i|}-1$ nonzero strings are supported in $S_i$, so
+$b_i=\delta^2(q^{|S_i|}-1)/[(1+\delta^2)(q^r-1)]$.
+Substitute this into Lemma~\ref{lem:flag-boundary} and use the
+variational principle with $\psi_1$.
+\end{proof}
+
+\paragraph{Degeneracy and scope.}
+Orthogonality of the centered vector to one ground state is not enough
+to upper-bound the first \emph{positive} eigenvalue of a degenerate
+Hamiltonian. Such a spectral interpretation requires uniqueness, or
+the stronger relation
+$\Pi_{\ker K}P\Pi_{\ker K}=p\Pi_{\ker K}$.
+The branch-energy statements and
+\eqref{eq:grouped-output-upper} need neither assumption.
+The latter is a genuine small-NO-energy witness only when
+$\beta=o(1)$ is independently established.
+For example, the abstract state
+\[
+ \sqrt p\,\ket{0^r}\ket0+
+ \sqrt{\frac{1-p}{q^r-1}}\sum_{f\ne0^r}\ket f\ket1
+\]
+has $\beta=0$ for $B_{\rm out}=\ket0\!\bra0$ on its one-qubit
+output. This example is not asserted to arise from an actual BNZ
+verifier.
+For Bell flags $q=4$; the stated marginal holds for normalized grouped
+filters on norm-preserving fault histories. Additional postselection
+can change that marginal and must be analyzed separately.
+The result rules out a uniform-gap, frustration-free localization
+which preserves these amplitudes and touches only constantly many
+designated flags per term. It does not rule out a changed encoding,
+a different flag representation, or a non-frustration-free reduction.
+
+\section{Lifting a comparison from coherent correctable errors}
+\label{sec:correctable-lift}
+Correctness on exact codewords alone is too weak for an all-state
+energy inequality. A thickened correctable subspace supplies a more
+appropriate interface.
+
+\begin{lemma}[Subspace comparison with an energy penalty]
+\label{lem:subspace-comparison}
+Suppose $0\le A,B\le I$, $P$ is a projector,
+$PAP\le C PBP$, and $K\ge\Delta(I-P)$, with $C\ge0$ and
+$\Delta>0$. Then
+\begin{equation}
+ A\le2CB+
+ \frac{2(\sqrt C+1)^2}{\Delta}K.
+ \label{eq:subspace-lift}
+\end{equation}
+\end{lemma}
+\begin{proof}
+For every vector $v$,
+\[
+ \norm{\sqrt A v}
+ \le\norm{\sqrt A Pv}+\norm{(I-P)v}
+ \le\sqrt C\,\norm{\sqrt B v}
+       +(\sqrt C+1)\norm{(I-P)v}.
+\]
+Square, use $(x+y)^2\le2x^2+2y^2$, and apply the lower bound on $K$.
+\end{proof}
+The normalization of $A$ and $B$ is part of the hypothesis; applying
+the lemma to raw sums requires retaining their actual norms.
+
+Let a stabilizer qLTC tester satisfy
+$K\ge(\sigma/n)D$, where $D$ is the syndrome-diagonal minimum
+Pauli-error-weight observable. Define $P_t=\mathbf1_{[0,t]}(D)$.
+Since the nonzero eigenvalues of $D$ are integers,
+\begin{equation}
+ K\ge\frac{\sigma(t+1)}n(I-P_t).
+ \label{eq:thick-code-coercivity}
+\end{equation}
+For $t=\lfloor\tau n\rfloor$ with fixed $\tau>0$, this coefficient is
+at least $\sigma\tau$.
+If $2t<d_{\rm code}$, two weight-at-most-$t$ Pauli representatives of
+one syndrome differ by a stabilizer. Hence the entire space $P_t$
+has a coherent logical interpretation under a syndrome decoder.
+A comparison on all of $P_t$, including coherent syndrome
+superpositions and reference entanglement, lifts by
+\eqref{eq:subspace-lift} at constant penalty cost.
+
+By contrast, an exact-code projector has no such uniform coercivity.
+A detectable one-qubit Pauli applied to a codeword is orthogonal to the
+code but has normalized tester energy $O(1/n)$ at bounded degree.
+Taking $A$ to project onto that error state and $B=0$ gives
+$P_{\rm code}AP_{\rm code}=0$, while any global inequality
+$A\le C'K$ needs $C'=\Omega(n)$.
+Thus the strengthened premise on $P_t$ is necessary for this lifting
+strategy.
+
+\begin{corollary}[Weighted local-block lift]
+\label{cor:local-block-lift}
+Let the code blocks be disjoint, with
+$K_b\ge\Delta(I-P_b)$.
+For positive contractions $A_j,B_j$ and weights $w_j$ summing to one,
+let $S_j$ be a set of blocks and
+$P^{(j)}=\prod_{b\in S_j}P_b$.
+If $P^{(j)}A_jP^{(j)}\le C P^{(j)}B_jP^{(j)}$, then
+\[
+ \sum_jw_j A_j
+ \le2C\sum_jw_j B_j+
+ \frac{2(\sqrt C+1)^2}{\Delta}\sum_b\ell_b K_b,
+ \qquad
+ \ell_b=\sum_{j:b\in S_j}w_j.
+\]
+If there are $N$ blocks and $\ell_b\le L/N$, the last term is at
+most $2L(\sqrt C+1)^2/\Delta$ times the average block tester.
+\end{corollary}
+\begin{proof}
+Commutativity of the disjoint block projectors gives
+$\sum_{b\in S_j}K_b\ge\Delta(I-P^{(j)})$.
+Apply Lemma~\ref{lem:subspace-comparison} and sum.
+\end{proof}
+
+This identifies a possible interface for code-assisted energetic
+soundness, but it does not establish the required compressed
+comparison for a universal computation. A coherent corrector must
+retain syndrome information somewhere. Its logical output may be
+unaffected by a local error while the syndrome record spreads widely.
+Therefore bounded logical error weight, by itself, does not bound the
+physical Pauli spreading in a canonical-path proof. One must control
+the syndrome registers as well, or prove an output-sensitive comparison
+which safely traces them out. Local indistinguishability also remains:
+restricting every subdistance local test to a high-distance code space
+does not expose the logical computation.
+
+\begin{proposition}[Output soundness from a coherent defect subspace]
+\label{prop:defect-output}
+Let $J=\sum_{u=1}^{N}F_u$ be a sum of commuting orthogonal defect
+projectors, let $P_t=\mathbf1_{[0,t]}(J)$, and suppose
+$J\le\rho K$ for a positive parent sum $K$.
+Let $B$ be a positive contraction satisfying the \emph{operator}
+soundness condition
+\[
+ P_t B P_t\ge bP_t.
+\]
+Then, for every $\lambda>0$,
+\begin{equation}
+ \e(B+\lambda K)\ge
+ b-\frac{\rho}{4\lambda(t+1)}.
+ \label{eq:defect-output}
+\end{equation}
+If $K$ has $m$ positive-contraction terms, normalizing the total
+coefficient mass gives
+\[
+ \e\left(\frac{B+\lambda K}{1+\lambda m}\right)
+ \ge\frac{b-\rho/[4\lambda(t+1)]}{1+\lambda m}.
+\]
+\end{proposition}
+\begin{proof}
+For any state $\omega$ put $x=\Tr(K\omega)$ and
+$q=\Tr[(I-P_t)\omega]$.
+Since $J\ge(t+1)(I-P_t)$, $q\le\rho x/(t+1)$.
+When $q<1$, the normalized projection
+$\omega' =P_t\omega P_t/(1-q)$ has trace distance at most
+$\sqrt q$ from $\omega$, by purification and fidelity.
+Thus $\Tr(B\omega)\ge b-\sqrt q$.
+For $q=1$ the same inequality is true because $b\le1$ and $B\ge0$.
+It follows that
+\[
+ \Tr[(B+\lambda K)\omega]
+ \ge b+\lambda x-\sqrt{\frac{\rho x}{t+1}}
+ \ge b-\frac{\rho}{4\lambda(t+1)},
+\]
+where the last step completes the square in $\sqrt x$.
+\end{proof}
+
+Choosing $t=\Theta(n)$ can cancel a width factor when $m=\Theta(nD)$;
+the resulting normalized loss still depends on depth and on $\rho$.
+This proposition permits a global decoded output observable, unlike
+a local-incidence reset estimate. However, a global $B$ is not itself
+a constant-local Hamiltonian term: an application to QPCP must supply
+a local implementation with its own normalization and soundness.
+The compressed inequality must hold on the \emph{whole coherent}
+defect subspace. A guarantee proved separately for each fixed fault
+pattern does not imply it, because interference between patterns is
+not controlled by separate diagonal expectations.

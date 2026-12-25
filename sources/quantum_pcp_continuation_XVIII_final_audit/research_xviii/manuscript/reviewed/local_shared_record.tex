@@ -1,0 +1,327 @@
+% Credit: Agents operated from Codex.
+\section{A locally enforced shared syndrome and a coherent encoded relation}
+\label{sec:xviii-local-shared-record}
+
+This construction turns the common syndrome used by a two-block
+recovery into actual physical record qubits. It supplies explicit
+bounded-support matrices and a constant normalized energy bound
+against failure of an encoded Bell or Hadamard relation, conditional
+on a displayed qLTC inequality. It does not yet supply an accepting
+computation or a QMA NO-instance family. Entanglement purification
+by stabilizer measurements is established background
+\cite{xviii-css-distillation,xviii-css-stabilizer-purification,
+xviii-css-measurement-encoding}; the purpose here is to prove the
+specific full-state Hamiltonian inequality and audit its interfaces.
+
+\subsection{Code hypothesis and valid redundant syndromes}
+
+Let $\mathcal Q$ be an $[[n,k,d]]$ CSS code, $k\ge1$, with a
+specified list of $M$ nonidentity commuting Pauli checks $S_j$.
+Each check has weight at most $w$, and each qubit belongs to at
+most $\Delta$ listed checks. The locality and output-size claims below assume $w,\Delta=O(1)$.
+Dependent checks are retained. Their
+common $+1$ space is nonempty. Write $\mathcal S$ for the
+phase-free stabilizer subspace, of rank $r=n-k$, and
+$\sigma:\mathbb F_2^{2n}\to\mathbb F_2^M$ for the full syndrome map.
+Its image $\Sigma$ is the space of valid full syndromes. Let $\Pi_t$
+denote the nonzero syndrome projector for $t\in\Sigma$.
+
+Choose a minimum-weight Pauli $E_t$ of syndrome $t$, with a fixed
+tie rule and $E_0=I$, and put $r_t=|E_t|$. Assume the actual listed
+tester obeys
+\begin{equation}
+ K_{\mathcal Q}=\frac1M\sum_j\frac{I-S_j}{2}
+ \succeq\frac{\sigma_0}{n}\sum_{t\in\Sigma}r_t\Pi_t,
+ \qquad \sigma_0>0.
+ \label{eq:xviii-shared-record-qltc}
+\end{equation}
+Here $\sigma_0$ is a fixed certified rational lower bound on
+soundness. In particular, on every valid syndrome,
+\begin{equation}
+ |E_t|\le c|t|,\qquad c=\frac{n}{\sigma_0M}.
+ \label{eq:xviii-shared-record-filling}
+\end{equation}
+This elementary consequence is the only qLTC property used below.
+The recent primary preprint claiming good binary CSS qLTCs states
+the relevant syndrome-space operator formulation in Proposition
+10.3~\cite{xviii-gj}. Its full construction is not independently
+verified here; the theorem is conditional on
+\eqref{eq:xviii-shared-record-qltc}.
+
+\subsection{Actual physical matrices and normalized weights}
+
+Use two $n$-qubit ports $A,B$ and $M$ record qubits $C$.
+The coherent syndrome-copying unitary is
+\begin{equation}
+ U_{\rm ext}=\sum_{t\in\Sigma}\Pi_t^*\otimes X_C(t),
+ \qquad X_C(t)=\prod_jX_{C_j}^{t_j}.
+ \label{eq:xviii-coherent-full-syndrome}
+\end{equation}
+It acts on $A,C$ and leaves $B$ unchanged. It is a Clifford unitary:
+it is the product over $j$ of
+$\frac{I+S_{j,A}^*}{2}\otimes I_{C_j}
++\frac{I-S_{j,A}^*}{2}\otimes X_{C_j}$.
+These whole-check gates commute. A conservative two-qubit-gate
+depth bound is $[w(\Delta-1)+1](w+2)$, by coloring the check
+intersection graph and implementing each controlled Pauli with
+at most $w$ controlled one-qubit Paulis and two record Hadamards.
+No geometric locality is assumed.
+
+Let $V=H_B^{\otimes n}U_{\rm ext}$ for the Hadamard resource,
+or $V=U_{\rm ext}$ for the identity resource. Before conjugation,
+define the normalized positive parent
+\begin{equation}
+ H_0=\frac{\eta}{n}\sum_{i=1}^n
+      (I-|\Phi\rangle\langle\Phi|)_{A_iB_i}
+       +\frac{1-\eta}{M}\sum_{j=1}^M|1\rangle\langle1|_{C_j},
+ \qquad \eta=\frac{\sigma_0}{\sigma_0+2}.
+ \label{eq:xviii-shared-record-bare-parent}
+\end{equation}
+The emitted parent is $H_{\rm rec}=VH_0V^\dagger$.
+Its record effects are explicitly
+\begin{equation}
+ q_j=\frac{I-S_{j,A}^*Z_{C_j}}2.
+ \label{eq:xviii-physical-syndrome-record-check}
+\end{equation}
+For the Hadamard version its Bell effects are
+\begin{align}
+ T_{X,i}&=X_{A_i}Z_{B_i}
+       \prod_{j:[X_i,S_j]=1}X_{C_j},\\
+ T_{Z,i}&=Z_{A_i}X_{B_i}
+       \prod_{j:[Z_i,S_j]=1}X_{C_j},\\
+ r'_i&=I-\frac14(I+T_{X,i})(I+T_{Z,i}).
+ \label{eq:xviii-record-dressed-bell-check}
+\end{align}
+The notation $[P,S_j]=1$ in the products means symplectic
+anticommutation. In the identity version replace $Z_{B_i},X_{B_i}$
+by $X_{B_i},Z_{B_i}$, respectively. The two displayed Pauli
+involutions commute, so $r'_i$ is an orthogonal projector.
+
+For any single-site Pauli $P_i$ on $A$,
+$U_{\rm ext}P_iU_{\rm ext}^\dagger
+=P_i\prod_{j:[P_i,S_j]=1}X_{C_j}$. Consequently
+\begin{equation}
+ |\operatorname{supp}r'_i|\le2+\Delta,\qquad
+ |\operatorname{supp}q_j|\le w+1.
+ \label{eq:xviii-shared-record-support}
+\end{equation}
+The actual sampling weight of each $r'_i$ is
+$\sigma_0/[n(\sigma_0+2)]$, and that of each $q_j$ is
+$2/[M(\sigma_0+2)]$. They sum to one. The physical Bell readout
+mass is $\eta$, independent of block size. The alphabet is qubits;
+each local projector has rational entries with denominator at
+most four, and the weights have polynomial bit length. Given
+the explicit check list and the fixed rational $\sigma_0$, all
+emitted matrices are constructed in deterministic polynomial time.
+No minimum-weight decoder is required to emit the gadget.
+
+All effects commute. Their common kernel is the unique state
+\begin{equation}
+ |\Psi_{\rm rec}\rangle
+ =V\bigl(|\Phi\rangle^{\otimes n}_{AB}|0^M\rangle_C\bigr).
+ \label{eq:xviii-shared-record-honest-state}
+\end{equation}
+Thus the actual completeness minimum is exactly zero.
+The old data-only checks have been changed to the record-dressed
+checks \eqref{eq:xviii-physical-syndrome-record-check}; the physical
+ports are not asserted to lie in the old code before recovery.
+The honest state coherently contains every valid syndrome and
+its record. Restoring the data-only checks would change the parent
+and would require a separate frustration analysis.
+
+\subsection{One fixed recovery, including inconsistent records}
+
+For each coset $z+\Sigma$ in $\mathbb F_2^M/\Sigma$, fix a
+minimum-Hamming-weight representative $e_{[z]}$, with a tie rule
+on the coset rather than on a representative. Define
+\begin{equation}
+ \widehat y=y+e_{[y]}\in\Sigma.
+ \label{eq:xviii-repair-inconsistent-records}
+\end{equation}
+This is a nearest-valid-syndrome rule. Its covariance under valid
+translations is essential: if $t\in\Sigma$, then
+$e_{[t+z]}=e_{[z]}$. In particular, when a true syndrome $t$ is
+recorded as $y=t+z$,
+\begin{equation}
+ a=t+\widehat y=z+e_{[z]}\in\Sigma,
+ \qquad |a|\le2|z|.
+ \label{eq:xviii-shared-record-residual-syndrome}
+\end{equation}
+Keeping only an independent subset of checks would remove this
+redundancy issue but could also destroy
+\eqref{eq:xviii-shared-record-filling}; that substitution is not made.
+
+Fix a Pauli frame $F_t$ with syndrome $t$ for every valid $t$,
+with $F_0=I$. A linear section can be found by binary linear
+algebra, although linearity is not required for the positive theorem.
+The identity-resource recovery proceeds as follows: measure $C$
+in its computational basis and obtain $y$; compute $\widehat y$;
+apply the \emph{same} frame $\overline{F_{\widehat y}}$ on $A$
+and $F_{\widehat y}$ on $B$; separately measure their residual
+full syndromes $a,b$; correct by $\overline{E_a}$ and $E_b$.
+Every branch is retained and the records are discarded.
+
+Precisely, the Kraus operators from $ABC$ to $AB$ are
+\begin{equation}
+ L_{y,a,b}
+ =\left(\overline{E_a}\Pi_a^*
+             \overline{F_{\widehat y}}\right)_A
+  \otimes\left(E_b\Pi_bF_{\widehat y}\right)_B
+  \left(I_{AB}\otimes\langle y|_C\right),
+ \quad y\in\mathbb F_2^M,\ a,b\in\Sigma.
+ \label{eq:xviii-shared-record-cptp}
+\end{equation}
+Their squared products sum to the identity. This is one linear
+CPTP map $\mathcal R$, not a state-dependent choice of decoders.
+Its output is in $\overline{\mathcal Q}\otimes\mathcal Q$.
+For the Hadamard resource undo transversal Hadamard on $B$ before
+this map and reapply it after. The maps may use exponentially hard
+classical nearest-syndrome and minimum-Pauli computations. Those
+computations occur only in the analytic recovery witness, not in
+the polynomial-time emitted local parent.
+
+\subsection{The full-state normalized inequality}
+
+Consider the orthonormal basis
+\begin{equation}
+ |\omega_{P,z}\rangle
+ =V\bigl((I\otimes P)|\Phi\rangle^{\otimes n}|z\rangle_C\bigr),
+ \qquad P\in\mathbb F_2^{2n},\ z\in\mathbb F_2^M.
+ \label{eq:xviii-record-error-basis}
+\end{equation}
+Its exact parent energy is
+\begin{equation}
+ E(P,z)=\frac{\sigma_0}{n(\sigma_0+2)}
+             (|P|+2c|z|).
+ \label{eq:xviii-record-error-energy}
+\end{equation}
+In the recovery, a true syndrome $t$ is uniform on $\Sigma$,
+the record outcome is $y=t+z$, and the residual syndromes are
+$a=z+e_{[z]}$ and $b=a+\sigma(P)$. The output in every nonzero
+branch is the encoded Bell state with normalizer error
+\begin{equation}
+ Q(P,z)=E_bPE_a
+ \label{eq:xviii-record-residual-logical-error}
+\end{equation}
+up to scalar Pauli phases. Its normalizer class is independent of
+$t$. The common frame cancels bilaterally; the exact Kraus formula
+retains all scalar phases for coherent inputs.
+
+By minimum weight, $|E_b|\le |E_a|+|P|$. From
+\eqref{eq:xviii-shared-record-filling} and
+\eqref{eq:xviii-shared-record-residual-syndrome},
+$|E_a|\le2c|z|$. Therefore
+\begin{equation}
+ |Q(P,z)|\le2|P|+4c|z|.
+ \label{eq:xviii-record-logical-weight-bound}
+\end{equation}
+If $|P|+2c|z|<d/2$, the normalizer error must be a stabilizer
+up to phase and the encoded Choi relation is recovered exactly.
+
+Let $\Pi_{\Phi_{\mathcal Q,H}}$ be the projector onto the encoded
+Hadamard Choi target, or use the identity target in identity
+coordinates, and set
+$B_{\rm rec}=\mathcal R^*(I-\Pi_{\Phi_{\mathcal Q,H}})$.
+Every basis vector \eqref{eq:xviii-record-error-basis} has recovered
+failure either zero or one, as its normalizer class is fixed.
+Since $0\preceq B_{\rm rec}\preceq I$, positivity at a zero diagonal
+entry, and positivity of the complement at a unit entry, imply
+that $B_{\rm rec}$ is exactly the diagonal projector onto bad
+$(P,z)$ labels. Hence $[H_{\rm rec},B_{\rm rec}]=0$ and
+\begin{equation}
+ \boxed{\quad
+ H_{\rm rec}\succeq
+   \frac{\sigma_0d}{2n(\sigma_0+2)} B_{\rm rec}.
+ \quad}
+ \label{eq:xviii-physical-shared-record-soundness}
+\end{equation}
+This is an operator inequality on the entire physical space,
+including arbitrary coherent errors and reference entanglement.
+It uses no Bell twirl and no stochastic error assumption.
+Its constant is bounded below for constant soundness and relative
+distance. The zero-energy honest resource and any state with
+recovered failure at least $b>0$ have normalized energy separation
+at least $b\sigma_0d/[2n(\sigma_0+2)]$.
+
+For a different Bell mass $0<\eta<1$, the same proof gives the
+coefficient
+\[
+ \frac d{2n}\min\left\{\eta,
+                   \frac{\sigma_0(1-\eta)}2\right\}.
+\]
+The chosen weights maximize this certified coefficient. This
+calculation uses the actual emitted weights and does not normalize
+by a larger grouped projector.
+
+\subsection{Conditional factorization and the unresolved gate interface}
+
+Given the \emph{entire} classical record string $y$, define the
+single-port recovery
+\[
+ \mathcal R_y(\rho)=\sum_{a\in\Sigma}
+      E_a\Pi_aF_{\widehat y}\rho
+      F_{\widehat y}^\dagger\Pi_aE_a^\dagger.
+\]
+Then \eqref{eq:xviii-shared-record-cptp} factors exactly into the
+conjugate of $\mathcal R_y$ on $A$ and $\mathcal R_y$ on $B$,
+conditioned on one measurement of the common physical $C$.
+There is no comparison of the two data syndromes after conditioning.
+However $y$ has $M$ bits. Neither $\widehat y$ nor an individual
+correction bit is proved to depend on a bounded neighborhood of
+record bits. A local physical record is not the same as a
+bounded-local classical recovery function.
+
+If two resource incidences literally share the same port and
+the same record register, use the same code orientation, and use
+the same fixed frame and correction tables, their conditional
+single-port channels agree. If they instead hold separate copies
+of the record, the natural equality effects
+$(I-Z_{C_j}Z_{D_j})/2$ have support two, and exact equality makes
+their classical inputs identical. For a transversal Hadamard one
+must also use the corresponding dual check list and conjugated
+tables. For transversal CNOT the raw CSS syndromes obey coordinatewise
+linear relations among at most two input bits; those relations can
+be tested by support-at-most-three record parities. Compatible CSS-split linear
+frame sections can be transported through these Clifford
+relations, up to irrelevant global Pauli phases.
+
+None of these exact-kernel observations proves robustness of
+record transport under small ordinary energy. The next proposition
+shows explicitly that copying records and testing their equality
+can fail badly even though every term is bounded local. A circuit
+construction must supply compatible recovery on overlapping ports,
+enforce both logical axes of teleportation or gate wiring, account
+for all measurement outcomes and Pauli byproducts, and prove a
+normalized all-state inequality for the resulting network. The
+single resource above does not establish those global conditions,
+nor does it initialize a magic state or encode a QMA verifier.
+
+
+\paragraph{Verification record.}
+The source was frozen at 12:35:31 UTC. Its predeclared controls
+passed at 12:38:32 UTC, and independent analytic review accepted
+the packet at 12:51:51 UTC after verifying all eleven manifest
+entries. The finite suite checked 5,242,880 Bell/record labels
+across the Steane code and a redundant eight-check list. The
+second case included all 192 inconsistent record strings, so the
+nearest-valid-record convention was exercised explicitly.
+
+For the six-check and eight-check lists, respectively, the certified
+soundness constants were $7/6$ and $7/8$, giving relation coefficients
+$3/38$ and $3/46$. The exact minimum energies among bad basis labels
+were $2/19$ and $2/23$. Rational local matrices, commutation,
+full stabilizer rank, and coherent reference phases were checked.
+The unique ground follows analytically by unitary conjugation, and
+its binary stabilizer rank was checked in the finite examples.
+Independent review did not rerun the large enumeration.
+
+The prospective CNOT table-transport observation requires compatible
+CSS-split sections. It is false for arbitrary independently prescribed
+linear frame tables. For the two-qubit check $Z_1Z_2$, the valid
+section $F_1=Y_1$ gives a counterexample: CNOT transports an input
+$Y_A$ to $Y_AX_B$, whereas the independent output-syndrome tables
+would prescribe $Y_AY_B$, leaving a nontrivial logical $Z_B$.
+Defining output frames by exact Pauli conjugation is a separate
+way to retain that byproduct; a later construction must specify
+which convention it uses. Neither main theorem here relies on
+the prospective arbitrary-table substitution.

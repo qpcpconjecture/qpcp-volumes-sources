@@ -1,0 +1,389 @@
+% Independent review clarification: uniform weights and polynomial runtime are essential.
+% Credit: Agents operated from Codex.
+% New wave; earlier analytic freezes are unchanged.
+\section{A deterministic expander-neighborhood amplifier}
+\label{xvii-neighborhood-main}
+
+This construction takes the OR of the constraints at every neighbor
+of a graph vertex. Unlike a tensor tuple, a neighborhood can contain
+several constraints acting on the same copy of the source system.
+Commutation within each layer makes this a valid positive local
+operator. An explicit fixed-degree Ramanujan family, followed by graph
+powers, gives amplification with polynomial locality and degree costs
+and no logarithmic dependence on the current instance size in the degree.
+The locality reset required for QPCP remains a separate assumption.
+
+\subsection{The general graph construction}
+Let $G$ be an undirected $D$-regular multigraph on $N$ vertices, with
+loops and repeated neighbor occurrences allowed. Its symmetric
+normalized transition matrix is $P$, and assume
+\[
+ \|P|_{\boldsymbol 1^\perp}\|\le\lambda\le1.
+\]
+For a balanced two-layer Hamiltonian
+\[
+ H=\tfrac12(H_X+H_Z),\qquad
+ H_W=\frac1m\sum_{i=1}^m h_i^W,
+\]
+assume all $h_i^W$ are $k$-local positive contractions and commute
+within a layer. Select $T$ with $mT\le N$ and label $mT$ graph
+vertices by pairs $(j,i)\in[T]\times[m]$. Associate such a vertex
+with $h_i^W$ acting on copy $j$; associate every remaining vertex
+with the zero operator. Write this assignment as $q_v^W$.
+
+For the ordered multiset of neighbor occurrences of $v$, define
+\begin{equation}
+ B_v^W=\prod_{w\in\operatorname{Nbr}(v)}(I-q_w^W),
+ \qquad
+ H_G=\frac1{2N}\sum_{W\in\{X,Z\}}\sum_{v=1}^N(I-B_v^W).
+ \label{xvii-neighborhood-output}
+\end{equation}
+Every factor in a fixed layer commutes with all the others, including
+when their copies or physical supports overlap. Thus each $B_v^W$ is
+a positive contraction, as is $I-B_v^W$. If the source terms are
+projectors, so are the output terms. Define
+\[
+ \rho=\frac{mT}{N},\qquad
+ C=1+D\lambda^2,\qquad
+ \gamma=\frac{Dm}{NC}.
+\]
+
+\begin{lemma}[Neighborhood avoidance]
+\label{xvii-neighborhood-avoidance}
+For any function $f:V(G)\to[0,1]$ with mean $p$,
+\begin{equation}
+ \frac1N\sum_v\prod_{w\in\operatorname{Nbr}(v)}(1-f(w))
+ \le\frac{C}{C+Dp}.
+ \label{xvii-neighborhood-scalar}
+\end{equation}
+Repeated neighbor occurrences are counted in this product and in $D$.
+\end{lemma}
+\begin{proof}
+Choose $v$ uniformly. Conditioned on $v$, introduce independent
+Bernoulli variables, one for each neighbor occurrence, with means
+$f(w)$, and let $Z$ be their sum. These coins are only an analysis
+device. The left side is $\Pr[Z=0]$, and $\mu=\mathbb EZ=Dp$.
+The conditional mean is $DPf(v)$. Hence
+\begin{align*}
+ \operatorname{Var}Z
+ &=\mathbb E\operatorname{Var}(Z\mid v)
+       +\operatorname{Var}(\mathbb E[Z\mid v])\\
+ &\le\mu+D^2\lambda^2\operatorname{Var}_{v}(f(v))\\
+ &\le\mu+D^2\lambda^2p=C\mu.
+\end{align*}
+For $\mu>0$, Cauchy--Schwarz gives
+$\Pr[Z>0]\ge\mu^2/\mathbb EZ^2\ge\mu/(\mu+C)$.
+For $\mu=0$, the claimed inequality is trivial.
+\end{proof}
+
+\begin{theorem}[Full-space neighborhood estimate]
+\label{xvii-neighborhood-general}
+If $E_0(H)\ge b$ for $0\le b\le1$, then
+\begin{align}
+ E_0(H_G)
+ &\ge\frac12\int_0^\infty e^{-u}
+ \left[1-\left(1-(1-e^{-u\gamma})b\right)^T\right]du
+ \label{xvii-neighborhood-integral}\\
+ &\ge\frac1{2e}\left[1-
+       \exp\left(-\frac b2\min\{T,T\gamma\}\right)\right].
+ \label{xvii-neighborhood-exp}
+\end{align}
+The same integral also gives the stronger rational bound
+\begin{equation}
+ E_0(H_G)\ge
+ \frac{\gamma Tb}{2[1+\gamma(1-b)+\gamma Tb]}.
+ \label{xvii-neighborhood-binomial}
+\end{equation}
+If $E_0(H)\le a_0$, then $E_0(H_G)\le D\rho a_0$.
+The output has $nT$ qubits and $2N$ terms, with individual locality
+at most $kD$ and individual-term degree at a copied qubit at most
+$D$ times its source degree.
+\end{theorem}
+\begin{proof}
+In the common eigenbasis of one layer on all $T$ copies, let $e_j$
+be the eigenvalue of $H_W$ on copy $j$. The graph function obtained
+by evaluating $q_v^W$ has mean
+$p=(m/N)\sum_je_j$. Lemma~\ref{xvii-neighborhood-avoidance}
+therefore proves the operator inequality
+\begin{equation}
+ A_W:=\frac1N\sum_vB_v^W
+ \preceq\left(I+\gamma\sum_{j=1}^T H_W^{(j)}\right)^{-1}
+ =\int_0^\infty e^{-u}(e^{-u\gamma H_W})^{\otimes T}\,du.
+ \label{xvii-neighborhood-resolvent}
+\end{equation}
+This holds on the full Hilbert space, independently of entanglement
+between the copies.
+
+For $F_W=e^{-u\gamma H_W}$ and $a_u=1-e^{-u\gamma}$,
+concavity on $[0,1]$ gives
+$F_X+F_Z\preceq2I-a_u(H_X+H_Z)\preceq2(1-a_ub)I$.
+For positive contractions $F,G$ with $F+G\preceq2(1-\theta)I$,
+\[
+ G^{1/2}FG^{1/2}\preceq2(1-\theta)G-G^2
+ \preceq(1-\theta)^2I.
+\]
+The block Gram estimate yields
+$\|F^{\otimes T}+G^{\otimes T}\|\le1+(1-\theta)^T$.
+Applying this under the integral proves
+\eqref{xvii-neighborhood-integral}. Restrict the integral to $u\ge1$
+and use $1-e^{-u\gamma}\ge\tfrac12\min\{\gamma,1\}$ to obtain
+\eqref{xvii-neighborhood-exp}.
+
+To prove \eqref{xvii-neighborhood-binomial}, expand the complementary
+integrand as $(1-b+be^{-u\gamma})^T$. If $K$ is a binomial random
+variable with parameters $T,b$, integration makes the lower bound
+exactly $\tfrac12\mathbb E[\gamma K/(1+\gamma K)]$.
+For $a=1/\gamma$ and $\mathbb EK=Tb>0$, Cauchy--Schwarz gives
+\[
+ \mathbb E\frac{K}{a+K}
+ \ge\frac{(\mathbb EK)^2}{\mathbb E[K(a+K)]}
+ =\frac{Tb}{a+1-b+Tb}.
+\]
+The case $b=0$ is immediate.
+
+For completeness, simultaneous diagonalization gives the union bound
+$I-B_v^W\preceq\sum_{w\in\operatorname{Nbr}(v)}q_w^W$ even with
+repeated copies and factors. Regularity counts each assigned source
+term $D$ times. Thus the average union bound, evaluated on a product
+of source witnesses, is $D(mT/N)a_0$.
+
+Each output term is supported on the union of at most $D$ supports
+of size $k$. A particular source term on a particular copy occurs in
+$D$ neighbor lists when multiplicities are counted. A copied qubit
+therefore occurs in at most $D$ times its source number of individual
+terms; multiple appearances inside the same output term only lower
+the listed degree.
+\end{proof}
+
+\subsection{A verified explicit graph family with controlled sizes}
+Fix a power of two $q$. Morgenstern's explicit construction gives,
+for every irreducible polynomial of even degree $d\ge2$ over
+$\mathbb F_q$, a connected nonbipartite $(q+1)$-regular Cayley graph
+on $\operatorname{PSL}_2(\mathbb F_{q^d})$. Its order and normalized
+absolute nontrivial spectral bound are
+\begin{equation}
+ N_d=q^{3d}-q^d,
+ \qquad \lambda_0\le\frac{2\sqrt q}{q+1}.
+ \label{xvii-neighborhood-morgenstern}
+\end{equation}
+The nonbipartite and order assertions are explicit in Theorem 5.13;
+Theorem 5.11 gives the absolute bound for every eigenvalue other than
+$\pm(q+1)$ \cite{xvii-morgenstern}. Thus no bipartite eigenvalue
+$-1$ is silently ignored. The same generator formula is restated in
+\cite[Theorem 3.1]{xvii-bss}.
+
+For clarity, the formula uses a fixed irreducible
+$z^2+z+\epsilon\in\mathbb F_q[z]$, a root $L$ in
+$E=\mathbb F_q[x]/(g)$, and the matrices
+\[
+ \begin{pmatrix}
+ 1&\gamma_i+\delta_iL\\
+ (\gamma_i+\delta_iL+\delta_i)x&1
+ \end{pmatrix},
+ \qquad
+ \gamma_i^2+\gamma_i\delta_i+\epsilon\delta_i^2=1.
+\]
+There are $q+1$ such pairs $(\gamma_i,\delta_i)$. Their determinants
+are $1+x\ne0$. In characteristic two, multiplying each matrix by
+$(1+x)^{-1/2}$ gives determinant one and the same projective action.
+The center of $\operatorname{SL}_2(E)$ is trivial, so the vertices
+can be enumerated as all determinant-one matrices.
+
+All choices are deterministically computable in time polynomial in
+the explicit graph size. With fixed $q$, an irreducible degree-$d$
+polynomial can be found by enumerating at most $q^d$ monic candidates
+and using finite-field irreducibility tests. A quadratic root can
+likewise be found by enumerating $q^d$ field elements. To enumerate
+the determinant-one matrices, choose the first three entries and
+solve for the fourth when the first is nonzero; the case of zero
+first entry is enumerated separately. This lists exactly
+$q^d(q^{2d}-1)=N_d$ vertices. Multiplication by the fixed $q+1$
+generators provides the neighbor lists. These elementary algorithms
+need no random search for a prime or a field representation.
+
+The order sequence at $d=2,4,6,\ldots$ has bounded successive ratio:
+\begin{equation}
+ \frac{N_{d+2}}{N_d}
+ =q^6\frac{1-q^{-2d-4}}{1-q^{-2d}}
+ \le\frac{q^6}{1-q^{-4}}<2q^6.
+ \label{xvii-neighborhood-size-ratio}
+\end{equation}
+Consequently for every integer target $M_*$, the first graph with
+$N_d\ge M_*$ has $M_*\le N_d\le C_qM_*$, where the fully explicit
+constant $C_q=2q^6$ also covers targets smaller than $N_2$.
+
+\subsection{Polynomial locality and degree cost with no size logarithm}
+Fix a positive rational $\eta$ once and for all. Choose a power of
+two $q$ sufficiently large that, for $d_0=q+1$,
+\[
+ d_0\ge4^{(1+\eta)/\eta}.
+\]
+Then $\lambda_0^2\le4/d_0\le d_0^{-1/(1+\eta)}$.
+For amplification parameter $t\ge1$, set
+\begin{equation}
+ \ell=\max\left\{1,\left\lceil(1+\eta)\log_{d_0}t\right\rceil\right\},
+ \qquad D=d_0^\ell.
+ \label{xvii-neighborhood-power}
+\end{equation}
+The $\ell$th power of the base graph is interpreted as a multigraph
+with one neighbor occurrence for every length-$\ell$ walk. It is
+symmetric and $D$-regular, and
+\begin{equation}
+ t\le t^{1+\eta}\le D\le d_0t^{1+\eta},
+ \qquad \lambda^2\le1/t.
+ \label{xvii-neighborhood-power-budget}
+\end{equation}
+For rational $\eta$, the required integer powers can be selected by
+exact integer comparisons; real logarithms are not an algorithmic
+precision premise.
+
+Choose the first graph order $N$ satisfying $N\ge m(D+1)$, and then
+set $T=\lfloor N/m\rfloor$. Label all $T$ complete copies of the
+source list; fewer than $m$ graph vertices remain unused. Then
+\begin{equation}
+ N\le C_qm(D+1),\quad
+ D\le T\le C_q(D+1),\quad
+ \rho\ge\tfrac12,\quad
+ \min\{T,T\gamma\}=\frac{D\rho}{1+D\lambda^2}\ge\frac t4.
+ \label{xvii-neighborhood-label-budget}
+\end{equation}
+The unused objects are graph vertices carrying zero operators, not
+unused physical qubits.
+
+\begin{corollary}[Explicit neighborhood amplification]
+\label{xvii-neighborhood-corollary}
+For every fixed $\eta>0$, the above uniform deterministic construction
+has the NO guarantee
+\begin{equation}
+ E_0(H_G)\ge\frac{bt}{16+2bt}
+ \ge\min\{1/4,bt/32\},
+ \label{xvii-neighborhood-final-gap}
+\end{equation}
+and YES energy at most $Da_0$. Its locality and individual-term
+degree are at most $kD$ and $D\Delta$, where
+$D=O_\eta(t^{1+\eta})$. It has $O_\eta(mD)$ terms and
+$O_\eta(nD)$ qubits. An explicit list of the local factors has
+$O_\eta(mD^2)$ factor occurrences. All multiplicative constants
+are independent of the current input size and $t$.
+\end{corollary}
+Indeed, $T\ge D$ implies $\gamma\le1$. Writing $x=\gamma Tb$, the
+bound in \eqref{xvii-neighborhood-binomial} is at least
+$x/(4+2x)$. Since $x\ge bt/4$, the displayed bound follows.
+In particular, $t=\lceil8/b\rceil$ gives NO energy at least $1/4$.
+
+The dependence of the fixed constants on $\eta$ can be large:
+the displayed base degree is exponential in $1/\eta$. This is a
+fixed-parameter cost. Choosing $\eta$ to vary with the current input
+size would require a new resource analysis and is not done here.
+No threshold exponential in $t$ is concealed in the graph selection.
+
+For growing $D$, the output clauses are represented as ORs of
+commuting local factors, including factors that overlap on the same
+copy. Their full $2^{kD}\times2^{kD}$ matrices are not written.
+A reset used in a growing-parameter iteration must accept this precise
+representation. For fixed $t$, $D$ is a fixed constant and ordinary
+explicit local matrices may instead be written at a fixed cost.
+
+No normalized-incidence assumption is needed for this amplifier.
+Raw bounded degree alone gives the degree bound above. The initial
+source and the restored reset output must still have equal uniform
+layer lists, or an independently justified normalization procedure
+whose locality, degree and bit costs meet the same contract. A
+general alias table can destroy bounded degree and is not a free
+preprocessing step in this degree-sensitive conclusion.
+
+\subsection{The resulting degree-sensitive reset budget}
+\label{xvii-neighborhood-reset}
+\begin{theorem}[Conditional deterministic neighborhood bootstrap]
+Fix output locality $k_0$ and output maximum individual-term degree
+$\Delta_0$, independently of initial instance size and amplification
+parameters. Suppose a uniform deterministic reset accepts the actual
+neighborhood OR descriptors and returns two balanced uniform commuting
+layers with equal term counts, locality at most $k_0$ and degree at
+most $\Delta_0$. Its combined Hamiltonian is the uniform listed average
+$M^{-1}\sum_{i=1}^M h_i$ with $0\preceq h_i\preceq I$, on qubits of
+fixed local dimension two. Degree is measured on the explicitly declared
+supports and is restored exactly. Require deterministic polynomial
+runtime in the full factored-input description length and the requested
+number of precision bits; polynomial output length alone is insufficient. On every appropriate promise instance, assume
+\begin{equation}
+ E_0(\mathcal R(K))\ge\frac{E_0(K)}{C K_{\rm loc}^{\alpha}
+                                              \Delta_{\rm in}^{\beta}},
+ \qquad \alpha,\beta\ge0,\quad \alpha+\beta<1,
+ \label{xvii-neighborhood-reset-loss}
+\end{equation}
+with a completeness multiplier bounded by a fixed polynomial in $D$.
+Require the necessary exact structure or certified precision interface
+and complete cycle-size growth at most
+\begin{equation}
+ S_{j+1}\le C_S S_j t_j^p
+ [\log(S_j+2)+\log(t_j+2)+2]^q.
+ \label{xvii-neighborhood-reset-size}
+\end{equation}
+Then an ordinary QMA-hard family with inverse-polynomial NO energy,
+negligible positive YES energy and the stated bounded-degree two-layer
+source structure yields a deterministic polynomial-size constant-gap
+reduction. This theorem is conditional on the reset; none satisfying
+this contract is constructed here.
+\end{theorem}
+\begin{proof}
+Write $\sigma=\alpha+\beta$. Choose a fixed positive rational
+$\eta$ so that $s=(1+\eta)\sigma<1$. In cycle $j$, take
+$t_j=\lceil8/b_j\rceil\le9/b_j$. The amplifier gives NO energy
+at least $g_*=1/4$ and
+$D_j\le d_0(9/b_j)^{1+\eta}$. The reset loss is at most
+$C k_0^\alpha\Delta_0^\beta D_j^\sigma$. Hence one may certify
+\begin{equation}
+ b_{j+1}=c b_j^s,\qquad
+ c=\frac{g_*}{C k_0^\alpha\Delta_0^\beta d_0^\sigma9^s}.
+ \label{xvii-neighborhood-recurrence}
+\end{equation}
+For $0<s<1$, the fixed point is $b_\infty=c^{1/(1-s)}$ and
+$b_j=b_\infty(b_0/b_\infty)^{s^j}$. Thus
+$O(\log\log(1/b_0))$ cycles reach a positive constant. If $s=0$,
+one cycle suffices. Moreover,
+\[
+ \sum_{j<R}\log t_j
+ \le R\log(9/b_\infty)
+ +\frac{\log(b_\infty/b_0)}{1-s}.
+\]
+All polynomial-in-$D_j$ completeness costs have a polynomial total
+product. Negligible positive YES energy therefore remains sufficiently
+small. The same maximum-intermediate-size argument as in the sparse
+bootstrap, with $X=\max_{j\le R}\log S_j$, applies to
+\eqref{xvii-neighborhood-reset-size} and gives $X=O(\log S_0)$.
+The construction and reset consequently have polynomial total size
+and deterministic running time.
+\end{proof}
+
+For approximation, replace the certified NO recurrence by
+$b_{j+1}=(c/2)b_j^s$ and allow total cycle error
+$\delta_j\le(c/2)b_j^s$. If $F_j$ denotes the polynomial-in-$D_j$
+YES multiplier, impose in addition
+\[
+ a_0\le\frac{a_*}{2\prod_{i<R}F_i},\qquad
+ \delta_j\le\frac{a_*}{2\max\{R,1\}
+                        \prod_{i=j+1}^{R-1}F_i}
+\]
+for a constant final YES budget $a_*$. All required accuracies are
+inverse polynomial. Rounding errors in a product of $D$ contractions
+can be bounded by telescoping and charged with their factor $D$;
+pure-basis diagonal rounding preserves commutation and positivity.
+The reset's own approximation guarantee remains an assumption.
+
+There is also a fixed-parameter version. If the complete cycle
+description grows by a fixed factor for fixed $t$, an effective reset
+loss $L_t<t/32$ gives linear NO growth until a constant cap by
+\eqref{xvii-neighborhood-final-gap}. A loss
+$C(k_0D)^\alpha(\Delta_0D)^\beta$ meets this inequality for a
+sufficiently large fixed $t$ whenever
+$(1+\eta)(\alpha+\beta)<1$. This version uses $O(\log S_0)$
+cycles and needs the stricter fixed-factor description contract;
+arbitrary polylogarithmic combinatorial growth at every such cycle
+is not automatically polynomial overall.
+
+The actual advance here is an explicit amplifier with controllable
+locality, raw degree and output size. The reset hypotheses, including
+degree restoration and representation handling, are substantive and
+remain unproved for the required hard family. The construction does
+not resolve QPCP and does not establish literature novelty.

@@ -1,0 +1,641 @@
+\chapterx{The final operator ranks}{A complete rank test for the second visit}
+\label{sec:finalrank}
+\tagline{C936 \quad Exact observations with few unrestricted private inputs}
+
+Take two compulsory visits of a bus to many private qubits.
+At the turn the private register can be entangled with the
+exterior. Tracing it out at that point and starting afresh can
+alter the response to the second visit. Instead, compress the
+\emph{span of possible private vectors} at each boundary.
+A bound on its dimension is easy when most inputs are initialized.
+The difficulty lies in computing the inner products of these
+vectors when the second order scrambles the first.
+
+Three observables suffice. They are the final bus Paulis
+pulled back through the second visit. We will test their
+ranks in the order of the first visit, then use the same
+representations to compute all the inner products. A failed
+test must also finish in polynomial time. This last requirement
+explains why the timing of each rank check matters.
+
+\subsection{The test and the substitution}
+
+Use the original addressed input of length \(N\) over the fixed
+effective algebraic gate catalogue. The exterior includes the
+one-qubit bus \(B\), the measured name and all untouched
+references. The two visits are disjoint intervals in chronological
+order. A visit meets each of \(k\ge1\) private qubits exactly once
+with a two-qubit unitary on that name and \(B\). A verified
+constant-size block from the fixed repertoire implementing such
+a contact is allowed. Account for its actual syntax and cost.
+The first order is \(1,\ldots,k\), the second any public
+permutation. Each of the \(j\) unrestricted private input bits
+can be entangled with any other input and reference, and the
+remaining \(k-j\) bits start at zero. Their locations are
+specified. Private names occur nowhere else. All other operations
+are exterior and can act arbitrarily on the bus before, between
+and after the two visits.
+
+Let \(V,W\) denote the two visit unitaries and set
+\[
+ F_E=W^*(E_B\otimes\Id)W,\qquad E\in\{X,Y,Z\}.
+\]
+For each qubit use the four matrix units
+\(\ket a\bra b\), \(a,b\in\{0,1\}\), as an orthonormal basis
+in the trace inner product \(\tr(A^*B)\). An operator is now
+a tensor with one four-valued index per qubit. A cut after
+\(i\) factors in the order
+\[
+                         B,1,2,\ldots,k
+\]
+makes a matrix whose row is a prefix string and whose column
+is the complementary suffix string. Denote its rank by
+\(r_i(F_E)\). The two endpoint ranks are one. A product of
+local operators has rank at most one at every cut. A general
+tensor can have much larger ranks, even when the original
+circuit was short.
+
+\begin{theorem}[C936]
+Fix a constant \(C\) and a public integer threshold \(D\ge1\)
+bounded by a fixed polynomial in \(N\). Assume
+\(j\le C\log_2(2k)\). The three sets of tests
+\[
+                   r_i(F_E)\le D\qquad(0\le i\le k+1)
+\]
+can be decided exactly in deterministic polynomial bit time,
+including on rejection. On success the two visits can be
+implemented with the same \(j\) unrestricted private inputs,
+\(O(j+1)\) private qubits in total and
+\(O((j+1)4^j)\) elementary gates in total, of arity at most
+three. Only the bus and private positions are used by the
+replacement visits. The reduced exterior state after each
+completed visit is exactly preserved for every initialized
+joint input and every permitted intervention. The formal exact
+gate tables admit uniform polynomial-time evaluation to every
+polynomial bit precision.
+\end{theorem}
+
+Apply the substitution as public preprocessing with literal
+fallback. Check the syntax, input positions and growth guards
+on the actual pruned word before the dimension-dependent
+calculations. For an integer guard constant \(C\) one may
+compare \(2^j\) directly with \((2k)^C\). Count all new
+private positions, including flags
+and clean scratch, and every elementary gate. Keep the old
+word if either count fails its budget. The final comparison
+uses the original address. No change of the unrestricted
+witness coordinates is needed.
+
+\subsection{A bound on every intermediate cut}
+
+We prove the theorem in stages. A matrix product representation
+of an operator tensor of length \(n=k+1\) has the form
+\[
+ F(x_1,\ldots,x_n)=A_1(x_1)\cdots A_n(x_n)
+\]
+with scalar endpoints and rectangular matrices whose inner
+dimensions are the bond dimensions. Each prefix rank is at
+most the corresponding bond dimension, by factoring its matrix
+through that bond. We shall reconstruct a representation with
+the true ranks after each step of backward conjugation.
+
+\begin{lemma}
+If the final pulled-back observable \(F_E\) passes every cut,
+then the partially pulled observable at any stage of the
+backward second sweep has all the same ordered cut ranks at
+most \(16D\).
+\end{lemma}
+
+\begin{proof}
+Let \(S\) be the names already encountered backward and \(T\)
+the remaining names. With \(B_b\) the four bus matrix units,
+the partially pulled operator can be written, grouping tensor
+factors for display, as
+\[
+           \sum_{b=1}^4 B_b\otimes P_b\otimes\Id_T ,
+\]
+where \(P_b\) acts on \(S\). The remaining conjugations act
+only on \(B,T\), since each private name occurs exactly once
+in the second sweep. Consequently
+\[
+ F_E=\sum_{b=1}^4 D_b\otimes P_b,\qquad
+ D_b=U^*(B_b\otimes\Id_T)U
+\]
+for one unitary \(U\) on \(B,T\). The \(D_b\) are linearly
+independent. Choose four matrix-entry coordinates \(z_1,\ldots,z_4\)
+on \(B,T\) for which \((D_b(z_a))_{a,b}\) is invertible.
+They exist by column rank.
+
+Fix a cut in the stated test order. Taking the scalar entry
+\(z_a\) on \(B,T\) fixes some indices on each side of this
+cut. On the remaining indices this is a submatrix of the
+original flattening, up to row and column order. Its rank
+is at most \(D\), regardless of how \(S\) and \(T\) are
+interlaced. The four resulting tensors are the combinations
+\(\sum_b D_b(z_a)P_b\). Inverting gives each \(P_b\) as
+a sum of four tensors of rank at most \(D\) on the induced
+cut. Reinsert the product factors \(B_b,\Id_T\). Neither
+increases the rank. Summing over \(b\) gives \(16D\).
+\end{proof}
+
+The coordinates used to prove this lemma can be unknown to
+the algorithm. Its contrapositive justifies early rejection.
+For a general sequence that revisits an already encountered
+name, the remaining conjugations need not preserve the
+separation into \(D_b\) and \(P_b\).
+
+\subsection{Deciding the ranks and restoring the representation}
+
+Start from the exit Pauli with identity on all private sites,
+of bond one. On a backward step the two-qubit conjugation
+is a map on two four-dimensional operator spaces. Expand it
+on the sixteen matrix units of the bus \emph{superoperator}
+space. This gives at most sixteen product maps
+\[
+                   \mathcal L=\sum_{a,b=1}^4
+                          \mathcal E_{ab}\otimes\mathcal L_{ab}.
+\]
+Apply the factors of a product map to the physical indices of
+the two affected tensors, leaving their bond coordinates
+unchanged. Sum the resulting chains by concatenating the
+first factors horizontally, the last vertically, and using
+block diagonals in between. The temporary dimension is at
+most \(16\cdot16D=256D\), also when the sites are far apart
+in the test order. We now give the exact reduction step.
+
+\notehead{Selecting rows and columns}
+At cut \(i\), a prefix \(p\) yields a row vector \(L(p)\)
+by multiplying its first \(i\) local matrices. A suffix
+\(s\) yields the column \(R(s)\) from the rest. The full
+entry is \(L(p)R(s)\). Starting with the empty prefix,
+extend the retained prefixes by the four letters and keep
+an independent set of their row vectors, storing actual
+strings. They span all prefix products at the next cut.
+Indeed, for a fixed next letter multiplication on the right
+preserves linear combinations. Repeat from the other end
+for suffix columns, prepending letters. If the temporary
+bond bound is \(b\), each list needs at most \(b\) entries
+and at most \(4b\) candidates per update.
+
+Pair the two retained lists at each cut. The resulting
+small matrix is a submatrix of the full flattening and has
+the same rank. Every full row and column is generated from
+these half products by linear combinations. In particular,
+the rank of the pairing can be smaller than the two
+half-product dimensions. Use the pairing rank for the test.
+Reject immediately if it exceeds \(16D\) during the sweep.
+At completion require the actual \(D\) bound. The lemma
+ensures that an early rejection can never discard an input
+passing the stated final tests.
+
+\notehead{Interpolation in actual entries}
+Write \(F\) for the current operator tensor. At every inner
+cut select from the pairing a nonsingular square minor
+\[
+ H_i=F[I_i,J_i]
+\]
+of size equal to the measured rank. Thus \(I_i,J_i\)
+are lists of actual prefix and suffix strings. Write
+\(I_0\) and \(J_n\) for the respective lists consisting
+only of the empty string. For a physical letter \(x\)
+define the new factors
+\[
+ \widehat A_i(x)=F[I_{i-1}x,J_i]H_i^{-1}
+                       \quad(1\le i<n),\qquad
+ \widehat A_n(x)=F[I_{n-1}x,J_n].
+\]
+Here \(I_{i-1}x\) appends \(x\) to every listed prefix.
+The mixed entries can be obtained by multiplying the
+temporary factors for the particular strings. Every prefix
+row \(F[p,\cdot]\) is in the span of \(F[I_i,\cdot]\).
+Restriction to \(J_i\) gives its unique coordinate vector
+\(F[p,J_i]H_i^{-1}\). If a row has been expanded in the
+previous basis, slicing at \(x\) and using these coordinates
+in the new basis multiplies the coordinate vector by
+\(\widehat A_i(x)\). Induction through the last scalar
+proves the exact product formula. The selected minors
+need no nesting property. Use the restored factors
+before taking the next conjugation step.
+
+\subsection{Why the exact calculation has polynomial bit cost}
+
+Use a fixed number field containing the finite catalogue,
+its conjugates and \(i=\sqrt{-1}\). Fix a rational basis,
+multiplication constants and the intended complex embedding.
+Clearing one fixed integer suffices for the multiplication
+constants and all elementary entries. A genuine matrix
+entry at any stage of this sweep is a sum of at most
+exponentially many products of \(O(k+1)\) fixed entries.
+In basis coordinates the expansion introduces at most
+another fixed exponential factor, and denominators divide
+a fixed integer to a power \(O(k+1)\). The genuine entries
+therefore have polynomial bit length, uniformly in the stage.
+
+Every restored factor uses a polynomial-size minor of such
+genuine entries. Clear common denominators in a matrix of
+polynomial dimensions by multiplying the denominators if
+necessary. A determinant expansion adds at most a factorial
+number of products. Its logarithm is polynomial in the
+matrix dimension. This bounds the heights of minors,
+inverses and coordinate ratios by a polynomial. Inverting
+a nonzero field element itself uses a fixed-size rational
+multiplication matrix. Exact pivoting and rank can use
+minor ratios after row and column permutations, since
+each entry of a Schur complement is a bordered minor
+divided by the pivot minor. Thus the height estimate does
+not require enumerating permutations.
+
+Within a single step, the temporary local factors are
+formed by bounded-size operations on polynomial-height
+entries. Half products and pairings involve only a
+polynomial number of such factors along any summand.
+Their intermediate entries have polynomial height by
+the same common-denominator argument, now with at most
+\((256D)^{O(k+1)}\) summands. These estimates apply also
+at the first failing step. Crucially, the bound for the
+next restored representation starts again with entries
+of the original partially conjugated operator. It does
+not iterate a height estimate for successive basis changes.
+There are \(k\) steps for each of three observables and
+only polynomially many arithmetic operations.
+
+\subsection{An alternate check using the complete tensor}
+
+One can also test the final ranks directly without the
+intermediate-rank lemma. This gives a separate way to
+check that arbitrary interlacing of the names causes no
+hidden exponential enumeration.
+
+For each backward contact write the map
+\(A\mapsto G^*(A\otimes\Id)G\) in the matrix units.
+The incoming bus operator label and the outgoing bus
+operator label each take four values. The emitted private
+letter is the physical index of that contact. Since no
+later backward step acts there, this gives an exact
+bond-four chain in reverse second order, followed by the
+bus as last physical index. Start the chain with the
+coordinates of \(E\).
+
+For any two prefix strings \(p,p'\) of equal length
+in the \emph{test} order compute directly
+\[
+        \sum_s\overline{F_E(p,s)}F_E(p',s).
+\]
+Use two copies of the original chain, conjugating the
+first. At a fixed prefix position substitute the two
+specified letters. At every other position identify the
+two letters and sum over the four choices there. The
+contracted chain has bond at most sixteen. This works
+when the fixed and free positions alternate arbitrarily
+in the chain order.
+
+Beginning with the empty prefix, keep independent
+\emph{suffix rows} of the full flattening, identified
+by actual prefixes. At the next cut the at most \(4D\)
+one-letter extensions span by linearity of slicing.
+Use the just-described scalar products to compute their
+Gram matrix, rejecting at rank \(>D\). Otherwise choose
+an independent subfamily and express each tried row in
+it by its Gram system. These transition coefficients,
+followed by the final scalar, give the matrix product
+in test order. All scalar products used for the decisions
+come from the fixed four-dimensional chain. Their heights
+and the subsequent minor bounds satisfy the same polynomial
+estimates as above. This is an alternative check on the
+rank test, with the same acceptance criterion.
+
+
+\subsection{Computing all coherent histories from three observables}
+
+Use boundary matrix elements of the two visits as operators
+on the private qubits,
+\[
+ T^{(1)}_{o,i}=(\bra o\otimes\Id)V(\ket i\otimes\Id),\qquad
+ T^{(2)}_{a,b}=(\bra a\otimes\Id)W(\ket b\otimes\Id).
+\]
+For an unrestricted input label \(h\in\{0,1\}^j\) let
+\(z(h)\) be its placement in the old \(k\) positions with
+zeros elsewhere. At the three successive boundaries the
+private vectors of interest are
+\begin{align*}
+ v^{(0)}_h &=\ket{z(h)},\\
+ v^{(1)}_{o,i,h} &=T^{(1)}_{o,i}\ket{z(h)},\\
+ v^{(2)}_{a,b,o,i,h} &=T^{(2)}_{a,b}v^{(1)}_{o,i,h}.
+\end{align*}
+The boundary indices describe an expansion in matrix units.
+They are never measured. In particular \(b\) can be unrelated
+to \(o\), since exterior gates can change the bus.
+
+A first-visit vector has a matrix product representation of
+bond at most two in the order \(1,\ldots,k\). At each site
+fix its input bit from \(z(h)\), leave its private output
+index open and sum the connecting bus indices. The two
+endpoint bus indices are \(i,o\). Pairing two such chains
+computes the first Gram matrix, with no equality condition
+between their input labels.
+
+For second-visit vectors fix any two first-visit vectors
+\(v,v'\). Their appended inner product is
+\begin{align*}
+ \langle T^{(2)}_{a,b}v,T^{(2)}_{a',b'}v'\rangle
+   &=(\bra b\otimes v^*)\,
+     W^*(\ket a\bra{a'}\otimes\Id)W\,
+                (\ket{b'}\otimes v').
+\end{align*}
+The diagonal matrix units are \((\Id\pm Z)/2\), and
+\(\ket0\bra1=(X+iY)/2\) with the opposite sign for
+\(\ket1\bra0\). Identity pulls back to identity. Take
+the \(b,b'\) bus entry of each required operator product
+representation. The remaining factors are in first order.
+At site \(l\) contract the private bra and ket indices
+against the two physical indices of the operator there.
+For each nonidentity summand the resulting product of
+matrices has bond at most \(2D\cdot2=4D\).
+Thus every complex Gram entry is computable with the
+preceding bit bounds. There are at most \(16\cdot2^j\)
+private vectors at either boundary, polynomially many
+by the guard on \(j\).
+
+\notehead{Where the input restriction enters}
+The rank test used the whole \(k\)-qubit return sweep.
+Only in the first-visit vectors have we now inserted the
+initialized bits. Replacing the remaining \(j\) bits by
+a mixed input and calculating a single averaged Gram
+would lose the relative terms with \(h\ne h'\).
+These terms matter for a witness entangled with another
+register.
+
+\subsection{An isometry for each completed visit}
+
+Let \(\mathcal H_t\) be the span of the vectors at
+boundary \(t\), for \(t=0,1,2\). Their Gram matrices
+determine inner products and all linear dependencies.
+We can equivalently work with formal symbols for the
+vectors and quotient by the null space of the Gram form.
+For either visit \(t\), unitarity gives
+\[
+ \sum_o (T^{(t)}_{o,i})^* T^{(t)}_{o,i'}
+                     =\delta_{ii'}\Id.
+\]
+Appending a letter \((o,i)\) to a history therefore gives
+the isometry
+\[
+ \ket i\otimes v \longmapsto
+       \sum_o\ket o\otimes T^{(t)}_{o,i}v,
+ \qquad v\in\mathcal H_{t-1}.
+\]
+Indeed, the inner product of the two images for
+\((i,v),(i',v')\) equals
+\(\delta_{ii'}\langle v,v'\rangle\). This proves
+well-definedness even on the quotient, since an input
+of zero norm has image of zero norm.
+
+Represent \(\mathcal H_t\) isometrically by the first
+\(\dim\mathcal H_t\) coordinates on a memory of \(j+4\)
+qubits, using maps \(J_t\). For \(J_0\) use the actual
+\(j\)-bit witness label and four high zero bits. The
+requested action at visit \(t\) is now
+\[
+ \ket i\otimes J_{t-1}v\longmapsto
+            \sum_o\ket o\otimes J_t T^{(t)}_{o,i}v .
+\]
+No basis choice depends on the state presented to the
+verifier. To see the effect on the exterior, purify the
+initial state and expand it over \(h\) and the bus index.
+After the first visit its compressed version is the image
+of the old state by the private isometry \(J_1\).
+Any intervening exterior unitary commutes past this
+private embedding, including one on the bus and an
+arbitrary reference. After the second visit the analogous
+identity holds with \(J_2\). Tracing the private memory
+gives the same exterior state at either boundary. A
+mixed input or an exterior channel is covered by adjoining
+and then discarding its purification or environment.
+
+Every unrestricted input of the replacement is an
+unrestricted input of the original verifier, and conversely.
+All additional bits are initialized. Thus the two channels
+on private witnesses can both be identity. This proves
+equality of the initialized optima and retains the full
+exterior response to interventions.
+
+\subsection{From the Gram matrices to elementary gates}
+
+We spell out synthesis because computing the matrices of
+the three pulled observables still leaves a precision issue
+for a unitary implementation.
+
+\notehead{Choosing coordinates}
+At each prefix retain independent original vectors in
+a fixed order. For selected vector \(v\), let \(M\)
+have as columns its previously retained vectors. Write
+\[
+ r_v=v-M(M^*M)^{-1}M^*v,\qquad
+ \lambda_v=\langle r_v,r_v\rangle>0 .
+\]
+Use \(r_v=v\) for empty \(M\). This formula needs only
+the Gram entries and records the coefficients of \(r_v\)
+in the original vectors. The coefficients and
+\(\lambda_v\) belong to the same fixed field and have
+polynomial height. The orthonormal coordinate vectors
+are \(r_v/\sqrt{\lambda_v}\). For an input residual
+\(r_v\) and a next-prefix residual \(r_w\), the
+prescribed visit entry is
+\[
+ \frac{\langle r_w,T^{(t)}_{o,i}r_v\rangle}
+      {\sqrt{\lambda_w\lambda_v}} .
+\]
+Appending \((o,i)\) to each history in the expansion of
+\(r_v\) makes the numerator computable from the next
+Gram table. The squared modulus lies in the fixed field.
+This approach avoids successive orthogonalizations in
+fields enlarged by all previous square roots.
+
+\notehead{Completing just the prescribed columns}
+Use the bus, the memory and one initialized flag, a total
+of \(q=j+6\) qubits before scratch. For each prescribed
+computational input column let \(f\) be that basis state
+with flag zero, and \(g\) its isometric image with flag
+one. The \(f\)'s are orthonormal, as are the \(g\)'s.
+Different flags separate the two families. For one pair put
+\[
+                   u=\frac{f-g}{\sqrt2},\qquad
+                   R_u=\Id-2\ket u\bra u .
+\]
+The reflection exchanges the two states in the pair,
+fixing both states of every other pair. Apply these
+reflections once per input column, then flip the flag.
+On all prescribed inputs the action is the desired
+visit with the flag clean again. The circuit is unitary
+on the full register, including inputs outside the
+prescribed subspace.
+
+\notehead{Implementing a reflection}
+To prepare \(u\) from the all-zero state, compute publicly
+for each binary prefix \(p\) the mass
+\(m_p=\sum_{x\ {\rm extending}\ p}|u_x|^2\).
+At a positive parent use a controlled real rotation of
+the next bit with first column
+\[
+             \left(\sqrt{m_{p0}/m_p},\ \sqrt{m_{p1}/m_p}\right)^\top .
+\]
+Skip zero parents. After the last bit, phase each
+nonzero basis entry by \(u_x/|u_x|\). If the preparation
+is \(A\), then
+\(R_u=A(\Id-2\ket{0^q}\bra{0^q})A^*\).
+The disjoint flags ensure that each entry of the prepared
+vector belongs to one source column only. Every squared
+modulus, hence every prefix mass, is in the fixed field.
+A needed phase is the fixed-field numerator, including
+its sign, divided by its modulus.
+
+Zero tests use exact field coordinates. For a nonzero
+fixed-field element of polynomial height, clear denominators
+and a fixed basis factor to obtain an algebraic integer.
+Its field norm is a nonzero integer, while the other
+embeddings have magnitudes bounded by \(2^{\poly(N)}\).
+Restoring the denominator gives a lower bound
+\(2^{-\poly(N)}\) on the magnitude in the given embedding.
+Thus evaluating a root, a phase or a conditional ratio
+to any polynomial number of bits requires only polynomial
+guard precision. The formal exact gates specify one
+unitary, regardless of how many bits a later physical
+table calculation requests.
+
+There are fewer than \(2\cdot2^q\) prefix rotations and
+leaf phases per preparation. A pattern control can be
+computed by a chain of reversible conjunctions, with
+single-bit flips for negative controls. Use the computed
+bit to control the target and uncompute all helper bits.
+A phase on a full pattern and the central zero sign
+use the same method. Each costs \(O(q+1)\) elementary
+gates of arity at most three and \(O(q+1)\) reusable
+initialized positions. Including inverse preparation,
+one reflection costs \(O((q+1)2^q)\) gates. There are
+at most \(2^q\) prescribed columns per visit. The
+two visits together therefore use \(O((j+1)4^j)\)
+gates and \(O(j+1)\) private positions. This completes
+the proof of C936.
+
+\subsection{Which orders and contacts pass?}
+
+\pin{Two monotone orders}
+When the second visit follows the first order, the
+bond-four chain from the alternate calculation has
+its factors in the exact reverse of the test order.
+Reversing the chain and transposing the local matrices
+gives bond four in test order. When the second visit
+reverses the first, the chain has order \(1,\ldots,k,B\).
+Resolve the last index into its four possible letters
+and put the corresponding indicator first. Summing
+these four bond-four products gives a representation
+of bond at most sixteen. Both cases allow arbitrary
+gates from the contact catalogue at both visits.
+The number of nonzero coefficients in a Pauli
+expansion has no role in these bounds.
+
+\pin{A moving bus in an arbitrary second order}
+For a second sweep satisfying C927's leftward two-mode
+test, order the private qubits in reverse chronological
+order of the second contacts and put the bus last at
+entry. At exit the bus is first. Its \(X,Y\) are the
+first two Majorana generators in the moving order.
+Each pulls back to a real linear combination of at
+most \(2(k+1)\) input generators. Each generator
+is a single tensor product, including all preceding
+\(Z\)'s. Restoring the first visit's physical order
+just relocates the factors in each such product.
+The pullback of \(Z=-iXY\) is a sum of at most
+\(4(k+1)^2\) products. Thus \(D=4(k+1)^2\) suffices
+for these examples, while the first contact sequence
+can use any allowed gates. No assumption permits
+discarding a parity string. Smaller prescribed thresholds
+still require their own exact tests.
+
+\subsection{An application at the original address}
+
+Use a successful test with
+\(j=O(\log_2\log_2(4k))\) and
+\(N=\Theta(k\log_2(2k))\).
+Assume both original pruned counts are \(\Omega(k)\).
+Keep a polylogarithmic number of exterior gates and
+positions, including at least
+\(\lceil\log_2(k+1)\rceil^2\) genuinely retained exterior
+names. Both rewritten counts \(G',w'\), after counting
+scratch and all gates, are polylogarithmic and eventually
+fit the old budgets. Check \(w'\le3G'+1\) on the actual
+pruned word. This substitution preserves the exact optimum
+before amplification, so no approximate-promise repair
+is required.
+
+Take the C896 choice at \(U=\log_2 N\),
+\(u=\lceil\log_2(2N)\rceil\),
+\(d_*\le d^+\le d_*+1/u\),
+\[
+ H_*=\left\lceil\sqrt{2d^+u}\right\rceil+
+                    10^7\lceil\log_2(2u)\rceil,
+ \qquad R=2^{H_*},\qquad n=16R .
+\]
+Here \(n\) is the physical auxiliary parameter. Eventually
+\((G'+1)\lceil\log_2(2w')\rceil\le R\), since
+\(H_*=\Theta(\sqrt U)\) asymptotically. With the actual
+padding and amplification \(\log_2 L=H_*+O(\log_2 u)\).
+The retained width exceeds \(\lceil\log_2 L\rceil\), and
+the original unshortened width also exceeds the old
+physical trigger, which is \(O(\log_2 N)\).
+Apply the public finite and large-branch guards separately.
+Use the determinant comparison only in its small regime.
+
+On the admitted physical branch carry the true first
+C478 price before C444, all replication, successor
+chart prices, one common rail and the positive terminal
+correction of C896. The tail uses the original \(N\).
+For its measured \(Q\) the rational weighted list on
+qubits has arity at most \(2048\), each of the two counts
+at most \(N^{1.268641+o(1)}\), and
+\[
+ \log_2 Q=\sqrt{8d_*U}+O(\log_2 U),\qquad
+ d_{\rm new}=\frac{\eta}{2Q}.
+\]
+The full-space \(\noo\) minimum is at least \(d_{\rm new}\),
+one \(\yes\) trial costs at most \(\eta2^{-4N}/(64Q)\)
+and every input admits a trial costing at most \(5/Q\).
+
+For the wide C897 comparison start at the actual physical
+C832 terminal generated on the original word. Its old
+auxiliary coefficient is positive, and both old counts
+are at least \(P_{3,B}t_B\) by C897. These dominate
+the two new counts eventually. In the C883 notation
+\(d_{\rm new}\to0\), \(d_{\rm new}/d_B=N^{2-o(1)}\),
+\(p_0\in(d_B/(2g),d_B/2]\), \(g=1879/250\).
+With \(J_*=\lceil10^6Q_0\rceil\) and
+\(B_*=\lceil2g^{J_*}\rceil\) fixed, require the actual
+old entry conditions and
+\[
+ \begin{gathered}
+ d_{\rm new}\le 2/[262144(Q_0+1)],\qquad
+ g^{J_*}p_0\le d_{\rm new}/2,\qquad Q_0 B_*d_B\le10^{-6},\\
+ \min(d_B,d_{\rm new})/b\ge10^5g,\qquad
+ r_0=\beta_0/(gb)\le1,\qquad \rho=2^{-2N}b/64\le1 .
+ \end{gathered}
+\]
+Here \(b,\beta_0\) are the original seed and entry bias.
+Check the new honest cost against \(\rho/16\) and its
+all-input upper against \(Q_0d_{\rm new}\).
+These guards hold eventually in the indicated admissible
+regime. Use the actual stock sampler at every step and
+also the \(B_*\)-copy OR auxiliary on the old list with
+exact marginals and comparison tolerance \(10^{-6}\).
+The temporary support allowance is \(2048B_*\).
+The wide comparison gives
+\(\lfloor\log_g(d_{\rm new}/(2p_0))\rfloor
+=(2+o(1))\log_g N\) further steps. The narrow version
+would require the separate mass hypothesis.
+
+\boxnote{The rank test controls the cost of computing a new
+verifier. The number of unrestricted private inputs controls
+the dimension that this verifier must synthesize by this
+method. A large number of such inputs can make that synthesis
+expensive even at small ranks. There is no transfer here of
+the new price to a memory identification on the original
+physical layout.}

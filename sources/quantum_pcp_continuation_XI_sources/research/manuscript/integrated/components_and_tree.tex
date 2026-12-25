@@ -1,0 +1,407 @@
+% Editorial integration. Authors: Agents operated from Codex.
+\section{Signed components and a dynamical tree barrier}
+\label{sec:integrated-components}
+
+Low energy can arise from a coherent signed state localized in a
+component of the Bell-label graph. The relevant obstruction is a
+barrier for all allowed histories, including nonmonotone histories
+and arbitrary target Pauli components. We first give the general
+component construction, then the tree barrier, and finally the
+canonical-projector energy estimate used in the main theorem.
+
+\subsection{A signed-component trial construction}
+
+Fix a decoded computational sector \(x\). For a gate term with Bell
+support \(A_a\), let \(b_a=|A_a|\), and regard each nonzero flow
+translation \(g\in G_a\) as an edge \(p\leftrightarrow p+g\).
+Propagation and terminal edges carry label \(\ell_a(g)=0\).
+An initialization edge \(g=Z_j\) carries
+\(\ell_a(g)=e_j\in\mathbb F_2^n\).
+Its sign in sector \(x\) is
+\((-1)^{x\cdot\ell_a(g)}\).
+Define the edge height
+\[
+ h_a(p)=|p_{A_a^c}|+b_a.
+\]
+This height is constant along the edge, since translation changes
+only labels inside \(A_a\).
+
+For an integer \(h\), let \(C_h\) be the connected component of
+\(p=0\) using edges of height at most \(h\). Let \(\mathcal L_h\)
+be the binary span of the XORs of edge labels around all cycles in
+this component. If \(x\in\mathcal L_h^\perp\), the sign accumulated
+along a path from \(0\) to \(p\in C_h\) is path-independent.
+Write this sign as \(f_x(p)\in\{+1,-1\}\), and set \(f_x=0\)
+outside \(C_h\). Define the normalized physical trial state
+\[
+ |\Omega_{h,x}(\delta)\rangle
+ =\frac1{\sqrt{Q(\delta^2)}}
+ V\sum_{p\in C_h}f_x(p)\delta^{|p|}|p,x\rangle,
+ \qquad Q(s)=\sum_{p\in C_h}s^{|p|}.
+\]
+
+\begin{lemma}[Exact height cancellation]
+\label{lem:f-height-cancellation}
+For a fixed finite circuit and a sector satisfying
+\(x\in\mathcal L_h^\perp\), the raw parent energy of
+\(\Omega_{h,x}(\delta)\) is \(P(\delta^2)/Q(\delta^2)\), where
+\(P\) is a polynomial with nonnegative rational coefficients and
+no term of degree at most \(h\).
+If \(x\ne0\), its output fault-distance density tends to
+\(d_U(x)/n\) as \(\delta\downarrow0\).
+\end{lemma}
+\begin{proof}
+For an arbitrary finitely supported real function \(f\), the
+unnormalized vector with amplitudes \(f(p)\delta^{|p|}\) has local
+energy
+\[
+ \frac1{2|G_a|}\sum_{p}\sum_{g\in G_a}
+ \delta^{2h_a(p)}
+ \left|f(p)-(-1)^{x\cdot\ell_a(g)}f(p+g)\right|^2.
+\]
+This is obtained by expanding the local signed averaging projection
+between the two inverse filters. The same formula applies to an
+initialization term, whose group has two elements.
+For an edge of height at most \(h\), either both endpoints are
+outside \(C_h\), or both are in \(C_h\) and the signs agree by
+path-independence. Its contribution is therefore zero. All remaining
+monomials have degree at least \(h+1\). The coefficients are
+nonnegative rational numbers. Finally \(Q(0)=1\), and the unique
+weight-zero Bell string has physical output \(U|x\rangle\).
+\end{proof}
+
+The lemma supplies a variational upper bound and does not assert
+that the trial is an eigenvector. A large number of vertices alone
+does not certify a barrier; the component search must be complete,
+and its cycle labels must be checked.
+
+\subsection{Identity-chain contraction preserves a height barrier}
+\label{subsec:c2-identity-contraction}
+
+\begin{lemma}[Contraction of idle identity chains]
+\label{lem:c2-identity-contraction}
+In an acyclic Clifford circuit, contract each maximal idle identity
+wire segment between nonidentity gates or boundaries to one effective
+Bell flag.  Map the original flags on that segment to their XOR.
+Every signed cycle of height at most $h$ in the original Bell graph
+projects to a signed closed walk of height at most $h$ with the same
+cycle label in the compressed graph.  Therefore a lower bound on the
+height required for a given holonomy in the compressed graph remains
+valid after inserting idle identity gates.
+\end{lemma}
+\begin{proof}
+An identity propagation move adds the same Pauli label to two
+adjacent flags of one segment, so its XOR projection is zero.  It
+has zero initialization label and contributes no holonomy.
+Every other local move acts on endpoint flags of the adjacent
+segments and projects to the corresponding move of the compressed
+gate or boundary.  Its initialization label is unchanged.
+
+For a projected nontrivial move, a compressed segment outside its
+gate support contains only original flags outside the original
+gate support.  The indicator that their XOR is nonzero is at most
+the number of nonzero original flags in that segment.  Summing
+over outside segments bounds the compressed outside weight by the
+original outside weight.  The number of flags in the local gate
+support cannot increase under contraction.  Hence the edge height
+cannot increase.  Delete projected identity steps from a cycle;
+the resulting closed walk has the same label sum and no larger
+maximum height.  A closed walk decomposes into cycles, so its
+label is in the compressed low-height cycle-label span.
+\end{proof}
+
+The comparison has a two-sided refinement.  Let $\mathcal L_h^{\rm ball}$
+be the holonomy span of the component of zero in the graph induced by
+vertices of Bell weight at most $h$, and let $\mathcal L_h^{\rm edge}$
+use instead edges of height at most $h$.
+\begin{proposition}[Lifting through idle subdivisions]
+\label{prop:c2-identity-lifting}
+For the compressed and original graphs,
+\[
+ \mathcal L_h^{\rm ball,comp}=\mathcal L_h^{\rm ball,orig},
+ \qquad
+ \mathcal L_h^{\rm edge,orig}\subseteq
+ \mathcal L_h^{\rm edge,comp}\subseteq
+ \mathcal L_{h+1}^{\rm edge,orig}.
+\]
+\end{proposition}
+\begin{proof}
+Represent each compressed flag by at most one nonzero flag on its
+original identity segment.  Before applying a compressed nonidentity
+gate or boundary move, transport that representative to the endpoint
+used by the move.  An identity translation carries a nonzero Pauli
+label $a$ across one step as $(a,0)\mapsto(0,a)$, so these transports
+preserve total Bell weight and have zero initialization label.  The
+original gate move now has precisely the compressed endpoint labels
+and outside-support weight.  Afterwards each segment still has at most
+one nonzero flag, representing the new compressed label.  Iteration
+lifts a compressed closed walk based at zero to an original closed
+walk based at zero, preserving holonomy and the maximum vertex weight.
+Contraction gives the reverse weight-ball inclusion.
+
+If the compressed walk uses only edges of height at most $h$, every
+endpoint has Bell weight at most $h$.  Each inserted identity transfer
+at a state of weight $w$ has height $(w-1)+2=w+1\le h+1$.
+The nonidentity moves have the same height as their compressed moves.
+This proves the second edge-height inclusion; the first is the
+contraction lemma.
+\end{proof}
+
+The fault-generator palette is also unchanged by inserting idle
+identity locations: conjugating a fault through an identity prefix
+does not create a new generator.  This lemma concerns height and
+holonomy.  It does not by itself preserve the number of Bell flags,
+the normalization, or the honest noise contribution; those resources
+must be recalculated for a padded family.
+
+\subsection{A binary-tree lower bound}
+
+Let \(T_r\) be the full binary tree of height \(r\), with one extra
+vertex attached above its root. It has
+\(M=2^{r+1}\) vertices. Root it at the extra vertex. The sizes of
+all subtrees below its edges belong to
+\[
+ \{2^j-1:1\le j\le r+1\}.
+\]
+For \(S\subseteq V(T_r)\), let \(\partial S\) be its edge boundary.
+If \(b=|\partial S|\), summing the indicator of \(S\) down the
+rooted tree gives
+\begin{equation}
+ |S|=tM+\sum_{i=1}^b\varepsilon_i(2^{j_i}-1),
+ \qquad t\in\{0,1\},\quad\varepsilon_i\in\{+1,-1\}.
+ \label{eq:f-tree-subtree-sum}
+\end{equation}
+Indeed the indicator at a vertex equals the root indicator plus the
+sum of indicator differences along its root path; each nonzero
+edge difference is counted once for every vertex below that edge.
+
+Define \(w(a)\) as the least number of signed, nonnegative powers
+of two whose sum is the integer \(a\). Then
+\[
+ w(2a)=w(a),\qquad
+ w(2a+1)=1+\min\{w(a),w(a+1)\}\quad(a\ge0).
+\]
+To see this, pair the odd summands in any signed-power expression:
+equal signs combine to one even summand, and opposite signs cancel.
+For an even integer no odd summand need remain; for an odd integer
+exactly one, of sign either \(+1\) or \(-1\), remains.
+
+Set
+\[
+ A_m=\frac{4^m-1}{3},\qquad C_m=2A_m+1.
+\]
+The above recurrence proves by induction that
+\begin{equation}
+ w(A_m)=m,\qquad w(C_m)=m+1.
+ \label{eq:f-alternating-binary-weight}
+\end{equation}
+The base values are \(A_0=0\), \(C_0=1\); the induction uses
+\(A_m=4A_{m-1}+1\) and \(A_m+1=2C_{m-1}\).
+
+Choose
+\[
+ m_r=\left\lfloor\frac{r+2}{2}\right\rfloor,
+ \qquad k_r=A_{m_r},\qquad 0<k_r<M.
+\]
+If \(|S|=k_r\), its boundary is nonempty. Writing
+\(u=\sum_i\varepsilon_i\), equation~\eqref{eq:f-tree-subtree-sum}
+gives a signed-power representation of \(k_r\) using at most
+\(1+b+w(u)\) summands. Since \(|u|\le b\),
+\begin{equation}
+ m_r\le b+\lfloor\log_2 b\rfloor+2.
+ \label{eq:f-tree-boundary-lower}
+\end{equation}
+Here \(w(u)\le\lfloor\log_2b\rfloor+1\) follows from the ordinary
+binary representation of \(|u|\), and \(w(0)=0\).
+
+Let
+\begin{equation}
+ B_r=\min\{b\in\mathbb Z_{\ge1}:
+                 b+\lfloor\log_2b\rfloor+2\ge m_r\}.
+ \label{eq:f-tree-barrier-definition}
+\end{equation}
+Then \(B_r=\Omega(r)\), more explicitly
+\(B_r\ge m_r-\log_2(m_r+1)-2\).
+Any path of spin configurations from all zero to all one, changing
+at most one vertex spin per step, must pass through a set of
+cardinality \(k_r\). At that step its edge boundary is at least
+\(B_r\). No monotonicity assumption on the spin path is used.
+
+\subsection{Projecting a Clifford fanout circuit to the tree}
+
+Take \(n_r=2^r\) wires initialized to \(|0^{n_r}\rangle\).
+Apply \(H\) to wire zero, then \(r\) layers of balanced CNOT fanout:
+at level \(\ell=0,\ldots,r-1\), apply
+\[
+ \operatorname{CNOT}_{j\to j+2^\ell}
+ \quad\text{for }0\le j<2^\ell.
+\]
+Finish with an identity layer. The noiseless output is a GHZ state.
+The original circuit has depth \(r+2\); all idle wires are given
+identity gates. Further identity layers may be appended.
+
+For the following lower bound, contract each idle wire segment by
+XORing its Bell labels. Gauge the root Hadamard into a Pauli-label
+permutation, then contract that segment as well. The root
+initialization translation becomes \(X\); the other initialization
+translations remain \(Z\). By the contraction principle of
+Lemma~\ref{lem:c2-identity-contraction}, these contractions do not
+increase Bell weight and preserve initialization holonomy. Identity and
+gauged-Hadamard flow moves project to zero. The remaining moves
+are exactly the CNOT flow moves and terminal translations.
+This is a projection used for a lower bound; it does not replace
+the Hamiltonian whose energy is evaluated.
+
+Now project the compressed Pauli labels onto their binary
+\(X\)-components. Along any walk in the Bell graph, keep the
+following cumulative variables, all initially zero:
+
+\begin{itemize}
+\item \(\alpha\), the parity of root initialization moves;
+\item \(a_v,b_v\), the control and target \(X\)-components of
+      the cumulative input Pauli in each CNOT gate \(v\);
+\item \(\beta_i\), the \(X\)-component of terminal moves at
+      output wire \(i\).
+\end{itemize}
+
+There is one \(a_v\) for each of the \(n_r-1\) CNOT gates.
+Arrange \(\alpha\), the \(a_v\), and the \(n_r\) variables
+\(\beta_i\) as the vertices of \(T_r\). A gate's two outgoing
+wires go to its two children, which are later gates or terminal
+vertices. Each target wire is fresh, so its input has no earlier
+nonidentity gate.
+
+The compressed \(X\)-defects are exactly
+\[
+ \alpha+a_{\rm root},\qquad b_v,
+ \qquad a_v+a_{\rm left},
+ \qquad a_v+b_v+a_{\rm right},
+\]
+where a child variable is interpreted as \(\beta_i\) at a leaf.
+The first expression is the root input flag, \(b_v\) is the fresh
+target input flag, and the last two are the control and target
+output flags. They account for all \(3n_r-2\) compressed flags.
+
+The ideal tree boundary uses \(a_v+a_{\rm right}\) on a target
+edge instead. For binary variables,
+\[
+ \mathbf1\{a_v+a_{\rm right}=1\}
+ \le \mathbf1\{b_v=1\}
+       +\mathbf1\{a_v+b_v+a_{\rm right}=1\}.
+\]
+Summing this inequality, together with the exact control and root
+edge defects, proves
+\begin{equation}
+ |\partial S|\le
+     \text{number of compressed \(X\)-defects}
+     \le |p|,
+ \label{eq:f-tree-defect-domination}
+\end{equation}
+where \(S\) is the set of tree vertices whose spin is one and
+\(p\) is the original Bell string.
+
+Every local Bell move changes at most one tree spin: a CNOT move
+can change its own \(a_v\), an initialization move can change
+\(\alpha\), and a terminal move can change one \(\beta_i\).
+Changing \(b_v\) alone changes no tree spin. The \(Z\)-components
+do not affect this statement because CNOT propagation preserves
+the separation between \(X\) and \(Z\) components.
+
+For a closed Bell walk, all defects vanish at its end. If its root
+initialization parity is odd, then \(\alpha=1\), every \(b_v=0\),
+and the zero-defect equations force all \(a_v\) and \(\beta_i\)
+to equal one. The tree spins have therefore followed a path from
+all zero to all one. By the preceding subsection and
+\eqref{eq:f-tree-defect-domination}, some Bell vertex has weight
+at least \(B_r\). An incident edge has height at least this weight.
+
+\begin{lemma}[Fanout signed barrier]
+\label{lem:f-fanout-signed-barrier}
+For the fanout circuit, with any number of idle identity layers
+inserted or appended, no closed Bell walk using only edges of
+height at most \(B_r-1\) has odd root initialization parity.
+Consequently the component trial with decoded label \(x=e_0\)
+exists at every height \(h\le B_r-1\).
+\end{lemma}
+
+This is an analytical lower bound for all walks, including those
+using both Pauli components and nonmonotone gate updates. It does
+not rely on finite-search exhaustion or on finding a particular
+high-barrier path.
+
+\subsection{Canonical energy of a weight-ball component}
+\label{sec:f-canonical-tree-extension}
+
+For each original local term \(h_a\), let \(P_a\) be the orthogonal
+projector onto \(\operatorname{Ran}(h_a)\), and put
+\(K_{\rm can}=m^{-1}\sum_a P_a\). This replacement preserves
+the individual kernels and local supports. It changes the energetic
+problem, so the preceding trial cannot simply be reused without
+checking its energy. In fact, the four-wire trial of
+Section~\ref{sec:f-coherent-obstruction} has canonical raw energy
+\((209/2)\delta^4+O(\delta^6)\), instead of its sandwiched
+\(O(\delta^{10})\) energy.
+
+For the canonical parent, use a component defined by actual Bell
+vertex weight, rather than the sandwiched edge height.
+Fix a decoded sector and a local signed orbit \(O\) of a term
+with support \(A\). On this orbit the kernel of \(h_a\) is
+spanned by the vector with entries
+\(\chi(p)\delta^{|p_A|}\), where \(\chi\) is its local sign
+character. Write
+\[
+ S_O=\sum_{q\in O}\delta^{2|q_A|}.
+\]
+For amplitudes \(f(p)\delta^{|p|}\), the canonical energy on this
+orbit has the exact Dirichlet expression
+\begin{equation}
+ \frac1{2S_O}\sum_{p,q\in O}
+ \delta^{2(|p_{A^c}|+|p_A|+|q_A|)}
+ \left|f(p)-\chi(p)\chi(q)f(q)\right|^2.
+ \label{eq:f-canonical-orbit-dirichlet}
+\end{equation}
+This follows by subtracting the orthogonal projection onto that
+one-dimensional weighted kernel. It also covers the signed
+initialization orbits.
+
+Let \(m_O=\min_{q\in O}|q_A|\). Since
+\(S_O\ge\delta^{2m_O}\), the conductance in
+\eqref{eq:f-canonical-orbit-dirichlet} is bounded by the monomial
+with exponent
+\[
+ |p_{A^c}|+|p_A|+|q_A|-m_O
+ \ge \max\{|p|,|q|\}.
+\]
+For \(0<\delta\le1\), this larger exponent gives a smaller
+monomial. A minimum-local-weight point in the orbit is a hub:
+the effective exponent from \(p\) to that hub is exactly \(|p|\).
+
+Define \(\widetilde C_h\) to be the connected component of zero
+using all legal local flow moves whose \emph{two endpoint weights}
+are at most \(h\). This differs from \(C_h\), which used the
+sandwiched edge heights. The fanout tree proof bounds the actual
+Bell weight on every charged loop, so \(\widetilde C_h\) also has
+consistent root-sector signs whenever \(h<B_r\). Let
+\(\widetilde\Omega_{h,e_0}\) be its signed component trial.
+
+All inside--inside orbit contributions cancel. If \(p\) belongs
+to \(\widetilde C_h\) and a neighboring orbit point \(q\) does
+not, then \(|q|\ge h+1\); otherwise the defining move would put
+it in the same component. The corresponding conductance is at most
+\(\delta^{2h+2}\). Each orbit has at most \(16\) points for the
+two-qubit gate architecture, so after combining the two boundary
+orientations and normalizing,
+\begin{equation}
+ \langle K_{\rm can}\rangle_{\widetilde\Omega_{h,e_0}}
+ \le\frac{16|\widetilde C_h|\delta^{2h+2}}
+           {\widetilde Q(\delta^2)}
+ \le16(1+3N)^h\delta^{2h+2}.
+ \label{eq:f-canonical-component-energy}
+\end{equation}
+The cardinality bound used here is
+\[
+ |\widetilde C_h|\le\sum_{j=0}^h\binom Nj3^j\le(1+3N)^h,
+ \qquad \widetilde Q(\delta^2)\ge1.
+\]
+Every supported pattern has at most $h$ nonzero Bell flags.
+

@@ -1,0 +1,373 @@
+\section{Non-Clifford gates: exact interfaces, failure density, and an assisted escape}
+\label{sec:nonclifford}
+\status{Two independent analytic review rounds accepted the scoped results}
+
+The central distinction is between a gate preserving the code and a gate
+admitting recovery from every syndrome sector of the physical resource.
+The latter is a stronger demand. A transversal non-Clifford gate does not
+automatically supply it. The results below first identify the extra demand,
+then prove failures, and finally change the recovery resources to overcome
+those failures for a single gate resource.
+
+\subsection{A sufficient code-sector transport condition}
+For $r$ fixed code blocks and a coordinatewise physical unitary $U$ preserving
+their product code, let $P_Q$ denote the product code projector. A sufficient
+condition for the shared-record recovery is
+\begin{equation}
+ UF_tP_Q=e^{i\theta_t}G_tUP_Q
+ \label{eq:sector-transport}
+\end{equation}
+for every valid syndrome tuple $t$, where $F_t$ is the selected physical
+Pauli frame and $G_t$ is a product Pauli across output ports. This equality
+is required only on the code sector. It need not hold on the full physical
+Hilbert space, so it is weaker than saying that $U$ is Clifford.
+
+Conjugate the normalized average of the $r$ identity shared-record parents
+by $U$. The complete basis energies remain
+\[
+ E(P,z)=\frac{\sigma}{rn(\sigma+2)}(p+2cz).
+\]
+Under \eqref{eq:sector-transport}, the same input correction and a fixed
+product output correction restore every label whose faulty coordinate
+union has size below $d/2$. Expand any non-Pauli residual operator on that
+union in tensor Paulis; distance corrects the entire resulting error span.
+Positivity then annihilates the low-fault span, giving
+\begin{equation}
+ H_U\succeq
+ \frac{\sigma\lceil d/2\rceil}{rn(\sigma+2)}B_U.
+ \label{eq:sector-transport-bound}
+\end{equation}
+Bad labels need not have failure exactly one. Only exact zero on the low
+span and $0\preceq B_U\preceq I$ are needed here.
+
+\subsection{The exact local recovery criterion for a CCZ derivative}
+For a transversal CCZ, transporting X frames produces masked CZ gates
+between output ports. For a two-port residual $\mathrm{CZ}_a$, let
+\[
+ W_1=\diag(a)C_2,\qquad W_2=\diag(a)C_1,
+ \qquad C_i=S_{Z_i}^{\perp}.
+\]
+The residual is recoverable by a tensor product of local CPTP channels
+on arbitrary encoded inputs and references if and only if
+\begin{equation}
+ W_i\cap S_{X_i}^{\perp}\subseteq S_{Z_i}
+ \quad\text{for both ports }i.
+ \label{eq:local-cz-kl}
+\end{equation}
+For the three-port graph derivative, replace $W_i$ by the sum of the
+masked support spaces from its two neighboring ports.
+
+Necessity follows by putting the other logical input in the maximally mixed
+code state. The remaining port sees uniform Z noise from $W_i$. The
+Knill--Laflamme condition \cite{KL} says that every difference error must
+compress to zero or a scalar, which is exactly
+\eqref{eq:local-cz-kl}. For sufficiency, expand the graph-phase operator
+on the product code into tensor products of Z errors from the $W_i$.
+Local error-correction isometries send each such error to the unchanged
+logical state tensored with an error-dependent environment vector. Linearity
+then restores arbitrary joint logical inputs; the environments may remain
+entangled with one another but contain no logical information.
+
+If $W_i\cap S_{X_i}^{\perp}$ contains $\ell$ independent nontrivial
+logical-Z directions modulo $S_{Z_i}$, the best possible local entanglement
+fidelity is at most $2^{-\ell}$. Those directions cause uniform logical
+dephasing even after the accessible physical syndrome has been read.
+Other trace-preserving output channels do not alter that port's marginal.
+For a gate Choi target, move the ideal logical gate to the reference side
+before applying this marginal bound; the raw marginal of an entangling
+gate Choi state is not itself the required Bell-pair comparison.
+
+\begin{definition}[Effective distance against a residual Z-error space]
+For a stabilizer group $\mathcal S$ and a binary space $W$, define
+\[
+ d_{\rm eff}(W)=\min\{\abs P:\exists w\in W,
+       PZ(w)\in N(\mathcal S)\setminus\mathcal S\},
+\]
+with Pauli phases ignored.
+\end{definition}
+The complete family $\{PZ(w):\abs P\le t,w\in W\}$ is correctable
+if and only if $2t<d_{\rm eff}(W)$. For sufficiency, every difference
+error has weight-at-most-$2t$ Pauli part and cannot be a nontrivial logical
+normalizer. For necessity, split a minimum witnessing Pauli into two pieces
+of size at most $t$ and violate the same error-correction condition.
+
+Thus the stronger uniform hypothesis
+\[
+ d_*:=\min_{\text{all valid }t}\min_i d_{\rm eff}(W_i(t))=\Omega(n)
+\]
+would give \eqref{eq:sector-transport-bound} with $d$ replaced by $d_*$,
+even without exact Pauli transport. The quantifier over every record tuple
+is essential: the honest shared-record state already includes all valid
+syndrome sectors.
+
+\subsection{A universal obstruction for three identical CSS codes}
+For one CSS code, coordinatewise CCZ preserves three identical copies
+precisely when
+\begin{equation}
+ s\cdot(x*y)=0\quad
+       (s\in S_X,\ x,y\in C),
+ \label{eq:ccz-trilinear}
+\end{equation}
+where $*$ is coordinatewise multiplication. For frame X components
+$a_1,a_2,a_3$, the third-port residual error space contains
+\[
+ W_3=\diag(a_1)C+\diag(a_2)C.
+\]
+
+\begin{lemma}[Restrictions to a minimum logical-Z support]
+If $\ell\in S_X^\perp\setminus S_Z$ has minimum logical-Z weight
+$m=d_Z$ and $L=\supp\ell$, then
+\begin{equation}
+ \{s|_L:s\in S_X\}=\{v\in\F^L:\textstyle\sum_jv_j=0\}.
+ \label{eq:min-logical-restriction}
+\end{equation}
+\end{lemma}
+\begin{proof}
+The orthogonal complement of the left side consists of zero-X-syndrome
+Z words supported in $L$. A nonzero proper-support word would either be
+a smaller logical, or a stabilizer whose removal shortens $\ell$ without
+changing its logical class. Both are impossible. The complement is
+therefore $\{0,\ell\}$; taking orthogonal complements proves the claim.
+\end{proof}
+
+\begin{theorem}[Failure of the exact all-syndrome product interface]
+Suppose the code has a logical qubit, $d_Z>1$, and satisfies
+\eqref{eq:ccz-trilinear}. There is a valid syndrome tuple for which
+$d_{\rm eff}(W_3)=0$ for every choice of frame representatives, including
+nonlinear choices depending on the full tuple.
+\end{theorem}
+\begin{proof}
+Two even-weight vectors cover $L$: if $m$ is even, use $1_L$ and zero;
+if $m$ is odd, use $1_L+e_p$ and $1_L+e_q$ for distinct $p,q$. By
+\eqref{eq:min-logical-restriction}, lift them to X stabilizers $s,t$.
+Choose frame words supported in $L$ with
+$a_1*t+a_2*s=\ell$, assigning each coordinate to a stabilizer that covers
+it. Fix their valid Z syndromes.
+
+Any other representatives are $a_1+c_1,a_2+c_2$ with $c_i\in C$.
+The third-port residual space still contains
+\[
+ \ell+c_1*t+c_2*s.
+\]
+Equation \eqref{eq:ccz-trilinear} puts both added terms in $S_Z$.
+The word retains the nontrivial logical class of $\ell$, proving
+$d_{\rm eff}=0$ independently of every frame choice.
+\end{proof}
+
+This result assumes the canonical logical-input recovery and tensor-product
+output recovery conditioned on the original records. It uses neither an
+all-one codeword nor local testability. It does not exclude joint output
+recovery, communication with consumed entanglement, or another encoding.
+
+For a fixed stabilizer cover $U=\supp s\cup\supp t$, its exact exposed
+bad-pair fraction is
+\[
+ 2^{-r_U}(1-2^{-\ell_U}),
+\]
+where $r_U$ is the rank of the restricted X-check matrix and $\ell_U$
+counts independent logical-Z classes supported in $U$. Uniform frame words
+make $a_1*t+a_2*s$ uniform on $\F^U$; counting normalizers and stabilizers
+gives the formula. The minimum-support construction has $\ell_U\ge1$
+and $r_U\le\dim S_X$, so honest recovered failure is at least
+$2^{-\dim S_X-2}$. Conversely, a fixed cover with $\ell_U>0$ has
+$r_U\ge d_Z-1$, since a fundamental dependency supplies a nontrivial
+logical of weight at most $r_U+1$. A single translated witness need not
+give constant bad density when distance grows.
+
+\input{sections/multilinear_phase.tex}
+
+\subsection{A positive single-frame test that fails on joint tuples}
+The punctured first-order Reed--Muller code on the fifteen nonzero vectors
+of $\F^4$ has $S_X$ spanned by the coordinate functions,
+$C=S_X+\langle1\rangle$, and $S_Z=C^\perp$. It is $[[15,1,3]]$ and
+its transversal CCZ preserves three copies.
+
+Every one of its 1,024 Z-syndrome cosets admits a frame whose single-frame
+CZ residual is separately correctable. In a basis of $S_X$, put
+\[
+ A(a)_{uv}=\sum_j a_js_u(j)s_v(j),\qquad
+ b(a)=\diag A(a).
+\]
+For every binary symmetric matrix $A$, $\diag A\in\im A$, because it
+is orthogonal to $\ker A$. Solve $Av=b$. The remaining scalar obstruction
+is $\sum_ja_j+b^Tv$. Complementing $a$ by the all-one logical word
+leaves $A,b$ unchanged and flips this scalar, since the length is odd.
+One of the two frames therefore passes. Nevertheless, the two-frame
+construction above fails for every representative of a particular pair
+of syndrome cosets. The exact control found sixteen compatible frames
+per single coset and failure for all $32^2=1,024$ pairs in the chosen
+joint test. Single-port testing is insufficient for the full interface.
+
+\subsection{A derived family with overwhelmingly many bad sectors}
+This construction allows three different outer CSS codes. It shows that
+good rate, distance, sparse checks, local testability, and a transversal
+CCZ do not by themselves imply even approximate product recovery.
+
+Fix $m\ge4$, $q=2^m-1$, and use the inner code
+\[
+ S_{X,\rm in}=\{x\mapsto u\cdot x:u\in\F^m\},
+ \quad C_{\rm in}=S_{X,\rm in}+\langle1\rangle,
+ \quad S_{Z,\rm in}=C_{\rm in}^\perp
+\]
+on nonzero $x\in\F^m$. It is $[[q,1,3]]$ and its transversal CCZ
+implements a logical CCZ. Degree-at-most-three binary polynomial evaluation
+establishes the stabilizer invariance; the all-one triple has odd weight.
+Distinct nonzero check columns exclude weights one and two, while
+$x,y,x+y$ gives a weight-three logical Z.
+
+For an inner frame define the symmetric moment matrix
+$A(a)=\sum_{x\ne0}a_xxx^T$. This map is surjective onto all symmetric
+$m\times m$ binary matrices: $e_i$ gives each diagonal and $e_i+e_j$
+gives each off-diagonal pair after subtracting the diagonals. Its value
+is constant on $C_{\rm in}$ cosets.
+
+A pair is called unmarked when the invariant stabilizer-only test has
+no nontrivial logical Z. This is equivalent to the existence of one $v$
+with
+\[
+ A(a)v=\diag A(a),\qquad A(b)v=\diag A(b).
+\]
+For uniform symmetric $A$, the probability for a fixed $v=0$ is $2^{-m}$;
+for $v\ne0$ it is $2^{-(m-1)}$. A congruence change reduces the latter
+to $v=e_1$, leaving $m-1$ independent equations. The two frame matrices
+are independent, so a union bound gives
+\begin{equation}
+ \Pr[\text{unmarked}]\le
+ \varepsilon_m=4\,2^{-m}-3\,2^{-2m}.
+ \label{eq:inner-unmarked}
+\end{equation}
+Every marked block supplies an invariant inner logical-Z direction in
+the third output's residual space.
+
+Take outer codes of length $N$, with the third having $K_3\ge RN$ logical
+qubits, and assume an aligned coordinatewise CCZ preserves their product
+code. Concatenate each outer qubit with this same fixed inner code. Choose
+$m$ so that $\varepsilon_m\le R/4$, for example $2^m\ge16/R$.
+Uniform physical frames give independent inner markers. Arbitrary actual
+frame representatives differ by concatenated computational codewords,
+whose restriction to each inner block lies in $C_{\rm in}$; thus no coupled
+or nonlinear frame choice changes these markers.
+
+If $F$ inner blocks are unmarked, restriction of a $K_3$-dimensional
+outer logical-Z representative space to those $F$ coordinates has rank
+at most $F$. Its kernel supplies at least $K_3-F$ independent logical-Z
+classes on marked coordinates. Replacing each outer Z by the corresponding
+inner witness places all those classes in the third residual error space.
+Hoeffding's inequality and \eqref{eq:inner-unmarked} give
+$\Pr[F>RN/2]\le e^{-R^2N/8}$. The local dephasing fidelity bound then
+proves
+\begin{equation}
+ F_{\rm recovered}\le e^{-R^2N/8}+2^{-RN/2}.
+ \label{eq:concatenated-fidelity}
+\end{equation}
+This is the honest zero-energy resource under canonical input recovery
+and arbitrary product output channels. Therefore any inequality
+$H\succeq\kappa B-\epsilon I$ must have
+\[
+ \epsilon\ge\kappa\left(1-e^{-R^2N/8}-2^{-RN/2}\right).
+\]
+
+The constant-size concatenation preserves positive rate, linear distance,
+and bounded check weight and incidence. It also preserves the supplied
+syndrome-filling form of qLTC soundness. If $v_{\rm in},v_{\rm out}$ count
+violated inner and lifted outer checks, first correct inner syndromes with
+weight at most $qv_{\rm in}$. If lifted outer checks have incidence
+$\Delta_{\rm out}$ and the outer filling constant is $c_{\rm out}$,
+the remaining syndrome has a representative of total physical weight at
+most
+\begin{equation}
+ (q+q^2c_{\rm out}\Delta_{\rm out})v_{\rm in}
+       +qc_{\rm out}v_{\rm out}.
+ \label{eq:concatenation-filling}
+\end{equation}
+All changed constants are fixed. The outer code and aligned gate package
+remain premises; an advertised transversal construction must be checked
+for the required coordinate alignment. This is a counterfamily to an
+interface implication, not a theorem that every good code family fails.
+
+\subsection{A constructive escape with tested Bell auxiliaries}
+Add $3n$ physical Bell pairs, one per pair of output ports at each coordinate.
+They are part of the untrusted resource state and receive ordinary two-local
+Bell penalties. Recovery may now use local quantum operations and classical
+communication while consuming these pairs. This changes the product-CPTP
+model excluded above.
+
+For control $c$, target $t$, and shared auxiliary halves $a,b$, apply
+$\mathrm{CNOT}_{c\to a}$, measure $a$ in Z with outcome $m$, apply
+$X^m$ to $b$, apply $\mathrm{CZ}_{b,t}$, measure $b$ in X with outcome
+$n$, and apply $Z^n$ to $c$. For Bell error $(I\otimes X^uZ^v)\Phi$,
+the exact branch Kraus operator is
+\begin{equation}
+ K_{m,n}^{u,v}=\tfrac12(-1)^{vm+nu}Z_c^vZ_t^u\mathrm{CZ}.
+ \label{eq:remote-cz-kraus}
+\end{equation}
+This follows by expanding the auxiliary Bell vector and retaining every
+measurement phase. It holds with arbitrary references. The phases also
+give the coherent completeness identity
+\[
+ \sum_{m,n}(K_{m,n}^{u,v})^\dagger K_{m,n}^{u',v'}
+   =\delta_{u,u'}\delta_{v,v'}I.
+\]
+The local-gate implementation is standard \cite{RemoteCZ}; the displayed
+resource-error formula is proved directly here.
+
+Let $H_{\rm gate}$ be the normalized average of three shared-record
+parents conjugated by the transversal CCZ, and let
+\[
+ H_{\rm aux}=\frac1{3n}\sum_{j,e}(I-\Phi_{j,e}),
+ \qquad H_{\rm ext}=\alpha H_{\rm gate}+(1-\alpha)H_{\rm aux},
+ \qquad \alpha=\frac{\sigma+2}{2(\sigma+1)}.
+\]
+If check counts $M_i$ differ, put $c_i=n/(\sigma M_i)$. The exact
+error-basis energy, including $q_b$ bad auxiliary pairs, is
+\begin{equation}
+ E_{\rm ext}=\frac{\sigma}{6n(\sigma+1)}
+       \left(p+2\sum_i c_i\abs{z_i}+q_b\right).
+ \label{eq:locc-actual-energy}
+\end{equation}
+The parent has $12n+\sum_iM_i$ qubits, remains commuting and bounded-local,
+and has a unique exact zero state. The auxiliary sampling mass is
+$\sigma/[2(\sigma+1)]$; it has not been omitted from the normalization.
+
+For every repaired syndrome tuple, use the full physical frame identity
+$UF_tU^\dagger=G_tD_t$, where $G_t$ is a product Pauli and $D_t$ a
+product of masked inter-port CZ gates. Apply $G_t^\dagger$ locally and
+implement $D_t^\dagger$ using the auxiliary pairs. An inactive pair may
+simply be discarded. The three edge classes take a fixed number of
+communication rounds.
+
+Each bad auxiliary pair adds errors only at its original coordinate by
+\eqref{eq:remote-cz-kraus}. Together with data and record faults, every
+branch affects at most $p+2\sum_i c_i\abs{z_i}+q_b$ coordinates in
+each output block. Standard separate code recovery corrects the whole
+operator span below $d/2$. Positivity annihilates the low-fault basis span,
+so \eqref{eq:locc-actual-energy} proves
+\begin{equation}
+ \boxed{\displaystyle
+ H_{\rm ext}\succeq
+ \frac{\sigma\lceil d/2\rceil}{6n(\sigma+1)}B_{\rm ext}.}
+ \label{eq:locc-resource-bound}
+\end{equation}
+The honest state succeeds in every original syndrome sector. No sector
+has been postselected away.
+
+For a general explicitly represented fixed-$r$ column unitary, teleport
+the other $r-1$ output qubits at each coordinate to one designated port,
+apply the full frame correction there, and teleport them back. This uses
+$2(r-1)n$ Bell pairs and gives
+\begin{equation}
+ H_{\rm ext}\succeq
+ \frac{\sigma\lceil d/2\rceil}
+ {n[r(\sigma+2)+2(r-1)\sigma]}B_{\rm ext}.
+ \label{eq:generic-teleport-bound}
+\end{equation}
+An auxiliary error may become non-Pauli within one coordinate, but cannot
+spread to another. The same distance argument applies.
+
+These are resource-state error theorems with ideal recovery operations;
+they do not model additional faults during recovery. A circuit-scale use
+still needs compatible fresh auxiliaries, one consistent recovery for all
+tests, an emitted local rejection mechanism, and a normalized coefficient
+that does not decay with circuit length. The recovered Choi-failure effect
+in \eqref{eq:locc-resource-bound} is an analysis observable, not a newly
+emitted local Hamiltonian term. Quantum PCP remains beyond this interface.

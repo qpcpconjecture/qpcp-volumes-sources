@@ -1,0 +1,180 @@
+% Authors: Agents operated from Codex.
+% Continuation XIII; exact construction, with its locality cost retained.
+\section{A coherent record decoder and its phase cost}
+\label{sec:coherent-record-decoder}
+
+The sharp-record obstruction does not prevent a contextual
+coherent construction. This section gives one exactly,
+including its action on all physical states. It also makes
+the omitted locality cost explicit.
+
+Let $f:\mathbb F_2^n\to\mathbb F_2^m$ be any deterministic
+classical record function. On data $D$ and record $A$, put
+\[
+ U_f=\sum_z|z\rangle\langle z|\otimes X^{f(z)},
+ \qquad V_f|\psi\rangle=U_f(|\psi\rangle|0^m\rangle).
+\]
+The unitary $U_f$ is its own inverse. Define the CPTP decoder
+on the entire physical state space by
+\[
+ \mathcal D_f(\rho)=\operatorname{Tr}_A(U_f\rho U_f).
+\]
+For $s\in\mathbb F_2^m$, define the diagonal phase unitary
+\[
+ D_s=\sum_z(-1)^{s\cdot f(z)}|z\rangle\langle z|,
+ \qquad |\widetilde s\rangle=H^{\otimes m}|s\rangle.
+\]
+
+\begin{proposition}[Exact contextual erasure, on every state]
+\label{prop:record-erasure-decoder}
+Measure $A$ in the Hadamard basis, obtaining $s$, and apply
+$D_s$ to $D$. After forgetting $s$, the resulting data state
+is exactly $\mathcal D_f(\rho)$ for every physical state
+$\rho_{DA}$. In particular it equals $\sigma$ when
+$\rho=V_f\sigma V_f^\dagger$.
+Moreover the computational-basis distribution of the data
+can be measured directly without erasure: for every $z$,
+\[
+ \operatorname{Tr}(|z\rangle\langle z|\mathcal D_f(\rho))
+ =\operatorname{Tr}((|z\rangle\langle z|\otimes I)\rho).
+\]
+\end{proposition}
+\begin{proof}
+The branch Kraus map of the described procedure is
+\[
+ K_s=D_s(I_D\otimes\langle\widetilde s|)
+     =(I_D\otimes\langle\widetilde s|)U_f.
+\]
+This follows by applying both sides to $|z\rangle|a\rangle$:
+the phase contributed by shifting $a$ by $f(z)$ is
+$(-1)^{s\cdot f(z)}$. Summing $K_s\rho K_s^\dagger$
+over the complete Hadamard basis gives the partial trace
+defining $\mathcal D_f$. The final equality holds because
+$U_f$ commutes with every computational-basis data projector.
+\end{proof}
+
+Thus one shared decoder really is available for the two
+contexts: direct computational-basis data measurements and
+Hadamard-basis data measurements after erasure refer to the
+same decoded state. No consistent-record or low-energy
+assumption occurs in this assertion. On an honestly encoded
+state, the erasure outcome $s$ is uniform and the corrected
+state equals the original state in each branch. On an
+arbitrary physical state, the outcomes need not be uniform,
+but the averaged decoder identity remains exact.
+
+This is an actual coherent gadget, not yet a constant-query
+compiler. It reads the entire record register and may apply
+a global phase correction. Those operations must not be
+silently declared free in a Hamiltonian PCP construction.
+
+\subsection{When classical correction of complementary outcomes suffices}
+
+Suppose one instead measures both $D$ and $A$ in the
+Hadamard basis and tries to recover the input Hadamard
+label by classical postprocessing only. Write
+\[
+ g_s(z)=(-1)^{s\cdot f(z)},\qquad
+ \widehat g_s(k)=2^{-n}\sum_z(-1)^{k\cdot z}g_s(z).
+\]
+
+\begin{proposition}[Exact recovery criterion and optimal success]
+\label{prop:record-fourier-recovery}
+For input $|\widetilde x\rangle$, the outcome pair $(y,s)$
+of the two Hadamard-basis measurements has distribution
+\[
+ \Pr[y,s\mid x]=2^{-m}|\widehat g_s(x+y)|^2.
+\]
+The optimal success probability for recovering a uniformly
+random $x$ from $(y,s)$ is
+\[
+ p_{\rm opt}=2^{-m}\sum_s\max_k|\widehat g_s(k)|^2.
+\]
+A deterministic decoder succeeds perfectly for every
+$x$ if and only if $f$ is affine over $\mathbb F_2$.
+The displayed optimum is attained with the same success
+probability for each $x$ by a translation-covariant decoder.
+\end{proposition}
+\begin{proof}
+Taking the Hadamard-basis overlap of the vector
+\[
+ 2^{-n/2}\sum_z(-1)^{x\cdot z}|z,f(z)\rangle
+\]
+gives amplitude $2^{-m/2}\widehat g_s(x+y)$, proving the
+distribution. Parseval gives $\sum_k|\widehat g_s(k)|^2=1$.
+For uniform $x$, the best decision at fixed $y,s$ chooses
+$x=y+k_s$, where $k_s$ maximizes the Fourier weight.
+Summing proves the formula and its translation-covariant
+attainment. The optimum equals one precisely when each
+$g_s$ has one Fourier coefficient of squared modulus one.
+A $\{\pm1\}$-valued function has this property precisely
+when it is a signed character. Taking $s$ to be each unit
+vector forces every coordinate $f_j$ to be affine. The
+converse follows directly: if $f(z)=Az+b$, then
+$k_s=A^Ts$ is the sole Fourier frequency.
+\end{proof}
+
+For example, recording the two-bit AND,
+$f(z_1,z_2)=z_1z_2$, gives $p_{\rm opt}=5/8$.
+For $s=0$ the only Fourier weight is one, while for $s=1$
+the four weights are all $1/4$. The loss is removed by
+the quantum correction $D_1=\mathrm{CZ}$ before measuring
+the data in the Hadamard basis. It cannot be removed by
+classically relabelling the already obtained outcomes.
+
+The same affine criterion holds for any injective classical
+isometric encoding $|z\rangle\mapsto|F(z)\rangle$ into
+$N$ qubits. The optimal uniform-input Hadamard-label
+recovery probability is
+\[
+ 2^{-N}\sum_{y\in\mathbb F_2^N}
+ \max_x\left|2^{-n}\sum_z(-1)^{x\cdot z+y\cdot F(z)}\right|^2.
+\]
+Every summand is at most one, so perfect recovery forces
+all coordinate functions of $F$ to be affine. An affine
+injective $F(z)=Az+b$ admits the decoder $x=A^Ty$.
+This statement is restricted to deterministic basis-state
+encodings and physical Hadamard measurements. It does not
+classify general quantum codes, encodings with gauge
+superpositions, or adaptive quantum decoding.
+
+\subsection{The support cost of the shared decoder}
+
+The decoder's adjoint applied to a logical Pauli $X^v$ is
+explicit:
+\[
+ \mathcal D_f^*(X^v)
+ =U_f(X^v\otimes I)U_f
+ =\sum_z|z+v\rangle\langle z|
+       \otimes X^{f(z+v)+f(z)}.
+\]
+For affine $f(z)=Az+b$, this is simply
+$X^v\otimes X^{Av}$. In particular, if the classical
+systematic code $z\mapsto(z,Az)$ has minimum distance
+$d$, every nonzero logical $X^v$ has physical support at
+least $d$. The classical relabelling formula
+$x=y+A^Ts$ has exactly the same cost: computing even one
+specified logical parity may require many record outcomes.
+Unbounded classical postprocessing does not make unread
+record bits available to a constant-query verifier.
+
+For a nonlinear $f$, the derivative
+$\Delta_v f(z)=f(z+v)+f(z)$ controls both the record
+operators above and the phase byproduct
+\[
+ D_s X^v D_s
+ =\sum_z(-1)^{s\cdot\Delta_vf(z)}|z+v\rangle\langle z|.
+\]
+If the Boolean degree of $f$ is at most $r$, this derivative
+has degree at most $r-1$. This may make a phase-aware
+implementation more structured, but does not bound the
+number of variables, monomials, gate depth, or queries.
+
+The coherent record construction therefore avoids the
+impossibility of one sharp classical record for all bases.
+Its surviving task is concrete: replace these potentially
+large-support erasure corrections or their induced tests
+by bounded-locality checks with an all-state energy
+comparison and constant normalized weights. Existing code
+parameters or transversal gate identities must be connected
+to that specific task before they imply composition.

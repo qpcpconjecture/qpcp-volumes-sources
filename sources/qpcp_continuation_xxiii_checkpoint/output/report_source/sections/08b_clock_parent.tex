@@ -1,0 +1,253 @@
+\section{A fixed-depth clock parent can have an exponentially small gap}
+\label{sec:clockparent}
+
+\subsection{The shortcut being tested}
+
+A tempting way to strengthen a return is to assume that a bounded-depth,
+bounded-port circuit automatically gives a clock parent with a spectral
+gap bounded below independently of circuit width. That assumption is
+false for the literal unbiased guarded compiler studied here.
+The result concerns the smallest strictly positive eigenvalue above
+the entire ground space. The ground energy of the constructed family
+is exactly zero.
+
+\begin{theorem}[Literal binary-port parent counterfamily]
+For every even \(N\ge2\), there is a fixed black-depth-eleven
+one-/two-wire circuit whose fresh-fused, subdivided and packed parent
+has
+\[
+ G=63N,\quad E=64N,\quad W=127N,\quad
+ n_{\rm physical}=251N,
+\]
+and format \(9/5/8/4\), with white-to-black directional
+noncommutation degree at most two. Its unnormalized spectral gap
+satisfies
+\begin{equation}
+ \operatorname{gap}(K)\le\frac N3\,2^{-N/2}.
+ \label{eq:clockgap}
+\end{equation}
+Its normalized spectral gap is at most \(2^{-N/2}/381\).
+All ordinary ground energies remain zero.
+\end{theorem}
+
+\subsection{A real circuit with binary ports}
+
+Take a four-regular bipartite Ramanujan multigraph on \(N\) vertices,
+constructed as a union of four perfect matchings \cite{cohen}.
+Split the matchings into two spanning two-factors, called bottom
+and top. Each has \(N\) edge positions, with multiplicities retained.
+For a balanced vertex set,
+\[
+ |\partial S|\ge(1-\sqrt3/2)N>N/8.
+ \tag{G1}
+\]
+The cut estimate follows by applying \(4I-A\) to the centered
+indicator of \(S\); the trivial negative bipartite eigenvalue
+does not spoil the upper adjacency Rayleigh bound.
+
+For every bottom edge, build an inward binary tree of black events.
+Its root has two output ports leading to the edge's two middle
+endpoint events. For every top edge, reverse the port pattern.
+Each middle event has exactly two input and two output ports,
+so it is an ordinary two-qubit gate. Internal tree events have
+arity two and leaves have arity one. Unused outputs are retired;
+the reverse tree supplies new logical inputs where required.
+Every actual wire dependency receives its mandatory idle clock.
+No high-degree poset event is substituted for a gate.
+
+For tree depth \(d\ge2\), the black depth is \(2d+1\), and
+\[
+ \begin{aligned}
+ G&=(2^{d+1}-1)N,&
+ E&=2^{d+1}N,\\
+ A_{\rm arity}&=(3\cdot2^d-2)N,&
+ n_{\rm active}&=(2^d-2)N.
+ \end{aligned}
+ \tag{G2}
+\]
+Fresh fusion adds \(A_{\rm arity}\) work sites and the black/idle
+clocks add \(G+E\), giving
+\[
+ n_{\rm physical}=(2^{d+3}-5)N.
+ \tag{G3}
+\]
+Choosing \(d=5\) gives the theorem's ledger.
+The generic physical formulas require \(d\ge2\); the scalar
+counting recurrence below may still start at \(d=1\).
+This boundary qualification was identified by the independent review.
+
+Use \(Z\) at one-qubit events and CNOT at two-qubit events.
+Every gate and every fresh SWAP fixes the all-zero work vector.
+All local coefficients have fixed exact precision. The circuit
+may be simplifiable by an optimizing compiler, so the theorem
+is explicitly about the supplied literal circuit.
+
+\subsection{Mandatory subdivisions create an exact clock marginal}
+
+Let \(Z_d\) count the ideals of one inward tree, including its
+internal dependency idles but excluding the two endpoint idles.
+If the root is selected, the entire tree is selected. If it is
+absent, each child subtree plus its outgoing idle has
+\(Z_{d-1}+1\) possibilities. Therefore
+\[
+ Z_1=2,\qquad Z_d=(Z_{d-1}+1)^2+1.
+ \tag{G4}
+\]
+After adding the two endpoint idles, the conditional bottom
+count table for middle bits \(00,01,10,11\) is
+\[
+ (B,2,2,1),\qquad B=Z_d+3.
+ \tag{G5}
+\]
+The reversed top tree has table \((1,2,2,B)\).
+These tables count the actual subdivided clock; dropping the
+idle clocks would change them.
+
+For middle bits \(x,y\), write the bottom factor as
+\[
+ B^{1-(x+y)/2}(2/\sqrt B)^{\mathbf1_{x\ne y}}
+\]
+and the top factor as
+\[
+ B^{(x+y)/2}(2/\sqrt B)^{\mathbf1_{x\ne y}}.
+\]
+Every middle vertex has two edges of each type, so all dependence
+on the total selected-middle count cancels except through the cut.
+The exact middle marginal is
+\begin{equation}
+ w(S)=B^N\alpha^{-|\partial S|},\qquad
+ \alpha=\sqrt B/2.
+ \label{eq:clockmarginal}
+\end{equation}
+The cut is even in a four-regular graph, so this expression is
+also an integer count. Complement symmetry holds without an
+automorphism exchanging top and bottom.
+
+At \(d=5\),
+\[
+ Z_5=228947162,\qquad B=228947165,\qquad \alpha>2^{12}.
+\]
+The all-empty and all-full middle assignments contribute
+\(2B^N\). Every tie with \(|S|=N/2\) has cut greater than \(N/8\).
+Thus the probability \(p_N\) of a tie in the uniform ideal
+distribution obeys
+\[
+ p_N\le2^{N-1}\alpha^{-N/8}\le2^{-N/2-1}.
+ \tag{G6}
+\]
+This is an exact finite inequality, not a numerical mixing
+experiment or a borrowed phase-transition assertion.
+Classical bottleneck arguments provide background motivation
+\cite{galvintetali}; no theorem about an unrelated hard-core
+chain is substituted for this clock count.
+
+\subsection{Orthogonality to the entire physical ground space}
+
+Each packed edge is a sum of mutually orthogonal positive
+invalid-edge and idle-propagation projectors.
+A zero-energy vector is therefore supported on legal clocks.
+On that support, the usual history untwisting converts the
+parent to one half of the ideal-graph Laplacian tensored with
+the full work identity. Incomparable events act on disjoint
+routed work, so the untwisting is independent of a chosen
+topological order.
+
+The ideal graph is connected: remove maximal selected elements
+to reach the empty ideal, then add desired elements in a
+topological order. Its entire kernel is consequently the
+uniform history space for arbitrary work and routing spectators.
+No clean-spectator premise is used to identify that kernel.
+
+Let \(f(I)\) be minus one below a middle tie, zero at a tie,
+and plus one above it. Equation \eqref{eq:clockmarginal} gives
+\(\sum_I f(I)=0\). Because all gates fix zero, the literal
+physical vector
+\[
+ \Psi_f=Z^{-1/2}\sum_{I\text{ legal}}f(I)\ket I\ket{0_{\rm work}}
+\]
+is also its untwisted expression. Its overlap with any ground
+history factors into a fixed work overlap and \(\sum_I f(I)\),
+so it is orthogonal to the entire kernel.
+An uncentered bottleneck indicator would not justify a
+spectral-gap upper bound in this degenerate setting.
+
+Only middle-event flips change \(f\). For even \(N\), each such
+edge has a unique tie endpoint, changes \(f\) by one, and
+contributes \(1/(2Z)\) to the propagation energy.
+There are at most \(N\) changing incident edges per tie.
+Since \(\|\Psi_f\|^2=1-p_N\),
+\[
+ \operatorname{gap}(K)\le
+ \frac{Np_N}{2(1-p_N)}
+ \le\frac N3\,2^{-N/2}.
+\]
+The last inequality uses \(p_N\le1/4\).
+
+\subsection{Pins, balancing, and the shared-query extension}
+
+One same-wire zero input/output pair can be added on an existing
+wire. It annihilates the trial pointwise, and the new kernel is
+a subspace of the old one. Orthogonality and the variational
+upper bound survive. The now-pinned component also survives
+the specified pinless-component pruning rule.
+This costs one additional atom. If equal layer counts are
+required without that optional pair, add \(N\) independent
+black zero pins: mass becomes \(128N\) and qubits \(252N\).
+These counts are separate from the principal theorem.
+
+A further literal construction embeds the same mechanism in
+the shared-query architecture. Use \(16N\) proper nonzero
+one-qubit source projectors \(n_{\rm data}\), each queried
+once by CNOT into a private zero flag. The flags feed the
+bottom tree leaves. The suffix never accesses source data.
+Add mirrored CNOT markers after the top leaves, with new
+clean auxiliaries, so that the added query predecessors do
+not introduce an uncancelled field in the middle marginal.
+All \(46N\) flag/auxiliary wires have charged paired zero
+endpoint pins; source data are not pinned.
+
+The decorated leaf has four internal ideals, so the recurrence
+is now \(Z_1=4\), with the same update as (G4). At depth five,
+\[
+ B=285543815773,\qquad \alpha>2^{16}.
+\]
+The literal counts are
+\[
+ D=13,\quad G=95N,\quad E=96N,\quad F=46N,\quad
+ W=237N,\quad n_{\rm physical}=411N.
+ \tag{G7}
+\]
+The same centered trial gives the stronger upper bound
+\[
+ \operatorname{gap}(K_{\rm shared})\le
+ \frac N3\,2^{-N}.
+ \tag{G8}
+\]
+The independent review of this extension checks its actual
+query ordering, pin activation, decorations and resource counts
+separately from the depth-eleven theorem. Equal layer counts
+would additionally cost \(47N\) black pins, giving
+\(W=284N\) and \(458N\) qubits.
+
+\scope{These are spectral-gap counterfamilies for literal
+zero-energy parents. Even the proper-query source in the
+extension is easy and frustration-free. No positive ordinary
+NO-energy obstruction, QMA-hard-image membership, or lower
+bound against an optimizing compiler is claimed. The inherited
+local-cone ordinary-energy proof does not rely on a uniform
+global parent gap and is not contradicted by these examples.}
+
+\status{The depth-eleven theorem received an independent
+reconstruction and 83 grouped exact controls, including a
+complete 64-dimensional work-plus-clock kernel calculation.
+The shared-query extension received its separate review and 57 grouped
+exact controls, including an 8,192-dimensional pinned-kernel calculation.
+Numerical gap diagnostics are labeled separately and
+are not used to prove either exponential bound.}
+
+\audit{notes/clock_parent_gap_counterfamily.md;
+reviews/clock_parent_gap_independent_review.md;
+experiments/clock_parent_gap;
+experiments/clock_parent_gap_adversarial;
+notes/shared_suffix_parent_gap.md;
+reviews/shared_suffix_parent_gap_independent_review.md}

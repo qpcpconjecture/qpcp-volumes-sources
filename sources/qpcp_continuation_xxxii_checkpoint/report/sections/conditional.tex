@@ -1,0 +1,30 @@
+\section{The remaining deterministic randomness question}\label{sec:conditional}
+\record{C392. This section is conditional on a classical complexity assumption. All earlier deterministic structural comparisons stand without it.}
+
+After Section~\ref{sec:balance}, unrestricted lists have small incident weight. The randomized selection of Section~\ref{sec:sparse} has a classical certificate of failure. This observation gives both a conditional uniform result and an unconditional nonuniform result.
+
+At target error $\epsilon$ use $\tau=\epsilon/64$, $F=3^k$, $M=Ln$ with $L=\lceil2^{14}F^2/\tau^4\rceil$, and cap $D=\lceil2k(1+LC)/\tau^2\rceil$. Precompute rational six-outcome tables $g_i$ to accuracy $\tau$, magnitude at most $2F$. Sample by dyadic cumulative probabilities with $2^b\ge mM/\tau$. A tape is bad if over a $\tau$ fraction of samples are discarded for degree, or if some global six-outcome word has pre-discard discrepancy over $\tau$ between the empirical and original means of $g_i$.
+
+This predicate is nondeterministic polynomial time. A witness specifies the single full word and all its consistent local values. Overflow is deterministic. All arithmetic and local approximations have polynomial precision, so the predicate has a Boolean circuit of some polynomial size $s$, hardwiring the original instance. Pad the tape to length $s$. Exponential concentration, the degree count, and dyadic sampling coupling bound the true bad probability by $3\tau$. Every good tape has operator error at most $4\tau$ after the degree replacements.
+
+Suppose a polynomial-time algorithm prints polynomially many length-$s$ tapes whose fraction accepted by \emph{any} size-$s$ nondeterministic circuit differs from its uniform acceptance probability by at most $\epsilon/16$. The fraction of bad printed tapes is at most $3\tau+\epsilon/16=7\tau$. Use one disjoint $n$-qubit copy for \emph{every} printed tape, with precisely $M$ unit-price occurrences each. Bad copies still have contractive densities, so their contribution to either minimum comparison costs at most their fraction. A common decoder returns the uniform copy marginal. Conversely the tensor product of a chosen original state over all copies gives the upper trial. The total error is at most $4\tau+7\tau<\epsilon$. No good tape is identified or selected.
+
+\subsection{One sufficient hardness hypothesis}
+Assume a deterministic $2^{O(l)}$-time Boolean function $f$ satisfies for all sufficiently large $l$ and every nondeterministic circuit $C$ of size at most $2^{\alpha l}$,
+\[
+       \left|\Pr_x[C(x)=f(x)]-\tfrac12\right|\le2^{-\alpha l},
+                            \qquad 0<\alpha<1/4
+\]
+with fixed rational $\alpha$. Circuit size counts gates and used inputs, and acceptance means existential acceptance. The absolute value is part of the hypothesis.
+
+For size $s$ set $l=\lceil(16/\alpha)\log_2(s+2)\rceil$, $a=\lfloor\alpha l/4\rfloor$, and $b=\lceil2^{16/\alpha}\rceil$. Greedily choose $s$ sets of size $l$ in $bl$ positions, with pair intersections at most $a$. The forbidden fraction relative to one previous set is at most $2^l b^{-a-1}\le2^{-3l}$, so the choice exists and exhaustive enumeration is polynomial in $s$ at fixed $\alpha$. Print, for every seed in these $bl$ bits, the values of $f$ on its restrictions.
+
+A distinguisher advantage over $\epsilon/16$ gives a hybrid coordinate of signed advantage over $\epsilon/(16s)$. Fix seed bits outside that coordinate and later independent bits by averaging. Earlier outputs depend on at most $a$ of its remaining $l$ bits, so hardwire their tables in $O(sl2^a)$ gates. With this bit fixed to $b=0,1$ the two resulting nondeterministic circuits $D_b$ obey the assumed size bound for large $s$. The hybrid difference equals
+\[
+              \tfrac12\E_x (2f(x)-1)(D_1(x)-D_0(x)).
+\]
+Each agreement bound makes its absolute value at most $2^{-\alpha l}$, a contradiction. No negation of an existential gate is introduced. For finitely many smaller $s$ use all uniform tapes. The assumption may supply an unspecified fixed cutoff.
+
+Without the assumption, polynomially many truly random tapes exist that simultaneously fool all circuits of a given size, by a union bound over $2^{O(s\log(s+2))}$ circuits. This supplies polynomial advice, with no uniform efficient way asserted to find it.
+
+Consequently C392 and the fixed-relation compiler give a \emph{conditional} deterministic equivalence between general constant-gap quantum PCP and the single relation. They also give an unconditional polynomial-advice comparison. Both the classical hardness hypothesis and the missing constant-gap quantum source are outside the present proof.

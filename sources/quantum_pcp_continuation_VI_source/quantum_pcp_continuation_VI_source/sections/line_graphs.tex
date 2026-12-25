@@ -1,0 +1,123 @@
+% Supplement to universal_stabilizer_bound.tex. Uses its theorem environments.
+\section{A separate obstruction: line graphs and free-fermion certificates}
+
+The following is a complexity consequence of the established
+free-fermion characterization of Chapman and Flammia,
+\emph{Characterization of solvable spin models via graph invariants},
+Quantum \textbf{4}, 278 (2020),
+\href{https://doi.org/10.22331/q-2020-06-04-278}{doi:10.22331/q-2020-06-04-278},
+especially Theorems~1--2 and Section~4.1. It is independent of the
+multiplicative rounding theorem. The sector qualification below is
+essential: solving each sector does not imply that finding the best
+sector is polynomial-time computable.
+
+\begin{corollary}[Line-graph Pauli Hamiltonians have classical energy witnesses]
+Let $H=\alpha I+\sum_{i=1}^m \beta_iP_i$ have rational coefficients and
+explicitly specified Pauli strings, and suppose its anticommutation
+graph is a line graph. For an inverse-polynomial additive promise gap,
+the corresponding ground-energy decision problem is in PromiseNP.
+This assertion has no positivity, locality, or relative-gap hypothesis.
+\end{corollary}
+\begin{proof}
+Collect repeated unsigned Pauli labels and discard zero coefficients.
+The anticommutation graph can be computed in polynomial time. A root
+graph $R$ with $G(H)=L(R)$ can either be reconstructed by the standard
+line-graph algorithm or supplied in the certificate and checked directly.
+Each term then corresponds to an edge $\{u,v\}$ of $R$ and to a
+quadratic Majorana operator $\pm i\gamma_u\gamma_v$.
+
+Commutation relations alone do not fix this map's multiplication
+phases. Let $A$ be the binary anticommutation matrix. A basis of
+$\ker A$ gives products of the input Pauli terms that commute with
+every term. Choose a phase for each product to make it Hermitian.
+These products generate the center of the term algebra, with possible
+redundancies. The certificate guesses their eigenvalue signs. Pauli
+row reduction checks that the resulting commuting signed stabilizers
+do not generate $-I$, and therefore that their joint eigenspace is
+nonempty. This check also enforces dependencies between different
+connected components.
+
+Theorems~1--2 and the orientation construction in Section~4.1 of
+Chapman--Flammia identify these central data with root-cycle charges
+and, when applicable, fermion parity. Once their signs have been
+fixed, the root edges can be oriented so that every cycle-product
+phase agrees with the physical Pauli product. Any required fermion
+parity restriction must also be imposed. The Hamiltonian in the
+accepted physical sector then has the same spectrum, up to irrelevant
+multiplicities, as a quadratic Majorana Hamiltonian with at most
+$2m$ modes and the specified parity restrictions.
+
+For clarity, this list of center data is complete. Over
+$\mathbb F_2$, if $B$ is the vertex--edge incidence matrix of a
+connected root graph, then $A=B^{\mathsf T}B$. The equation
+$Ax=0$ says that the endpoints of every root edge have the same
+coordinate in $Bx$, so $Bx$ is either zero or the all-ones vector.
+The first case is the cycle space. The second is possible precisely
+when the root has an even number of vertices, and is one coset of
+the cycle space represented by a $T$-join with every root vertex
+in $T$. Its operator is the fermion parity. Matching these characters
+therefore matches every central relation of the twisted Pauli
+algebra, including physical scalar relations, so the corresponding
+irreducible representations agree up to multiplicity.
+
+Its minimum energy is polynomial-time computable to the promised
+accuracy by diagonalizing the real antisymmetric one-particle matrix.
+A fixed-parity restriction is handled by selecting the lowest-energy
+occupation pattern of that parity; if the unconstrained minimizer
+has the wrong parity, changing the least costly occupation suffices.
+The orientation sign must be tracked when converting physical
+Majorana parity to occupation parity. An oriented orthogonal normal
+form, or equivalently the appropriate Pfaffian sign, keeps this
+information; using only absolute eigenvalues would discard it.
+For an odd number of root vertices there is no independent parity
+constraint. If an unused Majorana is adjoined to make the number even,
+the resulting zero mode makes the two parity copies isospectral.
+The number of sector bits, Pauli consistency operations, and matrix
+entries is polynomial. Standard polynomial-bit spectral approximation
+with error below one quarter of the promise gap gives the verifier.
+
+For completeness, a true ground state lies in some joint eigenspace
+of the commuting center and supplies an accepted sector with the
+required low energy. For soundness, an accepted consistent sector is
+an actual subspace of the physical Hilbert space, so its minimum
+energy cannot be below the full ground energy. This proves the
+PromiseNP statement without assuming that the optimal sector can be
+found efficiently.
+\end{proof}
+
+\paragraph{A non-hyperfinite family that this already excludes.}
+Let $R$ be a simple cubic graph. At each root vertex assign its three
+incident edges the three distinct single-qubit operators $X,Y,Z$.
+For an edge $e=uv$, let
+\[
+ P_e=\sigma_{u,e}\sigma_{v,e}.
+\]
+Terms for disjoint edges commute. Terms for edges sharing a root
+vertex anticommute, because they use different nonidentity Paulis on
+exactly that qubit. Hence the anticommutation graph is exactly $L(R)$;
+it is $4$-regular, while every Pauli term has physical locality two.
+If independent binary labels are desired, replace each term by
+\[
+ P'_e=P_e\otimes Z_e
+\]
+on a fresh auxiliary qubit for that edge. The anticommutation graph
+is unchanged, the locality is three, and the labels are linearly
+independent because each has a unique auxiliary $Z_e$ coordinate.
+
+Taking a cubic expander family gives a bounded-degree,
+non-hyperfinite anticommutation family of this form. For example,
+the unsigned incidence matrix $B$ satisfies
+$BB^{\mathsf T}=A_R+3I$ and $B^{\mathsf T}B=A_{L(R)}+2I$;
+the nontrivial adjacency eigenvalues of the line graph are the
+root eigenvalues plus one, together with eigenvalues $-2$.
+A uniform spectral gap for $R$ therefore yields a uniform spectral
+gap for its $4$-regular line graph. Bounded-degree spectral expanders
+cannot be broken into uniformly bounded components by deleting an
+arbitrarily small fraction of vertices.
+
+The preceding corollary applies even though the hyperfinite
+decomposition argument does not. Consequently this natural
+bounded-degree expander construction cannot provide a QMA-hard
+source at an inverse-polynomial additive gap unless QMA equals NP.
+The construction does not exclude non-line-graph expanders or
+general bounded-degree Pauli Hamiltonians.

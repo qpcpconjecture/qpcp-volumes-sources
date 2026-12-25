@@ -1,0 +1,399 @@
+% Credit: Agents operated from Codex.
+\section{Arbitrary-unitary tree encodings with local filtered
+parents}\label{xxi:unitary_tree:arbitrary-unitary-tree-encodings-with-local-filtered-parents}
+
+\textbf{Status.} Exact local parent and initialization construction
+beyond Clifford gates, with an all-state gap theorem when the filters
+are sufficiently close to the identity. Stronger filters are not covered
+by that constant-gap theorem; an actual CNOT fanout subfamily has a
+branching-induced gap collapse. The construction concerns a one-pass
+rooted-tree circuit and does not supply universal verifier hardness or a
+constant normalized QPCP promise.
+
+\subsection{The circuit and a teleportation
+identity}\label{xxi:unitary_tree:the-circuit-and-a-teleportation-identity}
+
+Let \(T\) be a rooted tree, oriented away from its root, with \(N\)
+vertices and at most \(b\) children per vertex. At each vertex \(v\),
+use a data qubit \(D_v\) and two record qubits \(A_{v,0},A_{v,1}\). Let
+\(F_v\) be the same Bell-record unitary as in the chain packet: \[
+F(|p\rangle\otimes|\xi\rangle)=|\mathrm{Bell}_p\rangle\otimes P_p|\xi\rangle,
+\quad P_p=I,X,Y,Z.
+\]
+
+Process vertices topologically. At \(v\), apply \(F_v\), then an
+arbitrary unitary \(C_v\) on the data qubits \(D_v\) and its children.
+It may be a specified ordered product of outgoing two-qubit gates, may
+include a one-qubit rotation on \(D_v\), or may be any bounded-star
+unitary. Children have not yet undergone their \(F\) gates. No Clifford
+assumption is imposed.
+
+For \(z_v=1\), the normalized record state is \(|++\rangle\). Direct
+multiplication gives \[
+F\bigl(|++\rangle_{A_0A_1}\otimes|\xi\rangle_D\bigr)
+=|\Phi\rangle_{A_0D}\otimes|\xi\rangle_{A_1},
+\quad |\Phi\rangle=(|00\rangle+|11\rangle)/\sqrt2.
+\tag{1}
+\] Thus the local isometry \(W_v\) transfers the input to \(A_{v,1}\),
+leaving a fresh Bell pair on \(A_{v,0},D_v\).
+
+Transfer each occurrence of an unprocessed child's data register through
+(1). The star \(C_v\) becomes a unitary \(\mathcal G_v\) on \[
+D_v,\quad \{A_{w,1}:w\in\operatorname{child}(v)\}.
+\] The \(\mathcal G_v\)'s have disjoint supports: every \(D_v\) belongs
+to its own star, and every nonroot \(A_{w,1}\) belongs only to its
+parent's star. The root \(A_{r,1}\) is not touched. Consequently the
+unit-filter code isometry has the exact form \[
+V_1=\mathcal G W,\qquad
+\mathcal G=\bigotimes_v\mathcal G_v,\qquad
+W=\bigotimes_v W_v.
+\tag{2}
+\] The tensor-product notation refers to the disjoint physical star
+supports, not to the original overlapping data-star supports.
+
+This disjointness uses the unique-parent hypothesis. With several
+incoming parents, a retargeted \(A_{w,1}\) can be shared by several
+stars, and arbitrary star unitaries need not commute.
+
+\subsection{Independent Bell filters and exact scalar
+normalization}\label{xxi:unitary_tree:independent-bell-filters-and-exact-scalar-normalization}
+
+For \(0<z_v\le1\), define the positive invertible record filter \[
+\Lambda_v=|\Phi\rangle\langle\Phi|_{A_{v,0}A_{v,1}}
++z_v\bigl(I-|\Phi\rangle\langle\Phi|\bigr),
+\qquad
+q_v=\frac{1+3z_v^2}{4}.
+\tag{3}
+\] All record filters commute because their physical supports are
+disjoint. With \(\Lambda=\prod_v\Lambda_v\), the normalized
+filtered-code isometry is \[
+V_{\mathbf z}=\frac{\Lambda V_1}{\sqrt q},
+\qquad q=\prod_v q_v.
+\tag{4}
+\] Indeed \(\Lambda_v\) changes the record amplitudes \(1,1,1,1\) to
+\(1,z_v,z_v,z_v\) after \(F_v\), and commutes with all subsequent gates
+that do not touch that record.
+
+There is a stronger subset identity: \[
+\boxed{
+V_1^\dagger\Lambda_S^2V_1=q_S I,\qquad
+\Lambda_S=\prod_{v\in S}\Lambda_v,\quad q_S=\prod_{v\in S}q_v,
+}
+\tag{5}
+\] for every subset \(S\) of records. Inserting only these filters still
+gives the same unitary circuit with independently normalized record
+inputs, so its norm is independent of the witness. This avoids
+estimating an exponentially small global normalization when transporting
+a local constraint.
+
+\subsection{An explicit frustration-free local
+parent}\label{xxi:unitary_tree:an-explicit-frustration-free-local-parent}
+
+At unit filters, define \[
+B_v=\mathcal G_v
+\left(I-|\Phi\rangle\langle\Phi|_{A_{v,0}D_v}\right)
+\mathcal G_v^\dagger.
+\tag{6}
+\] The \(B_v\)'s are orthogonal projectors on disjoint physical blocks,
+have common kernel \(\operatorname{im}V_1\), and their sum has spectral
+gap one.
+
+Their filter cover is \[
+T_v=\{v\}\cup\operatorname{child}(v),\qquad
+a_v=\prod_{w\in T_v}z_w^2.
+\] Set \[
+\widehat B_v=\Lambda_{T_v}^{-1}B_v\Lambda_{T_v}^{-1},\qquad
+A_v=a_v\widehat B_v.
+\tag{7}
+\] Each \(A_v\) is a positive contraction. Its support consists of the
+full record pairs at \(v\) and its children, plus \(D_v\), so its
+locality is at most \[
+2b+3.
+\] There are \(N\) unit-weight atoms, declared mass \(N\), and zero
+ground baseline. Their common kernel is exactly \[
+\bigcap_v\ker A_v=\Lambda\operatorname{im}V_1=\operatorname{im}V_{\mathbf z}.
+\tag{8}
+\] To prove this, filters outside \(T_v\) commute with \(B_v\), so \[
+\psi\in\ker A_v
+\quad\Longleftrightarrow\quad
+\Lambda^{-1}\psi\in\ker B_v.
+\] Invertibility preserves the intersection.
+
+Alternatively, replace every \(A_v\) by its range projector \(Q_v\).
+This preserves support, common kernel, zero baseline, and mass \(N\).
+Nonzero eigenvalues of \(\widehat B_v\) lie in \([1,a_v^{-1}]\): they
+are the eigenvalues of \(B_v\Lambda_{T_v}^{-2}B_v\) on
+\(\operatorname{ran}B_v\). Hence \[
+a_vQ_v\preceq A_v\preceq Q_v.
+\tag{9}
+\]
+
+\subsubsection{A general finite-size gap
+guarantee}\label{xxi:unitary_tree:a-general-finite-size-gap-guarantee}
+
+For either normalized-congruence or range-projector parent, one always
+has \[
+\operatorname{gap}\left(\sum_v A_v\right)
+\ge\prod_v z_v^2,\qquad
+\operatorname{gap}\left(\sum_v Q_v\right)
+\ge\prod_v z_v^2.
+\tag{10}
+\] This can be exponential and is not the stronger near-identity theorem
+below.
+
+For its proof, let \(\psi\) be a unit vector orthogonal to the filtered
+code and put \(\varphi=\Lambda^{-1}\psi\). For every term, \[
+\langle\psi,A_v\psi\rangle
+=a_v\langle\varphi,\Lambda_{V\setminus T_v}^2 B_v\varphi\rangle
+\ge\left(\prod_wz_w^2\right)\langle\varphi,B_v\varphi\rangle.
+\] The base parent has gap one. Also \(\|\Lambda\|\le1\), so \[
+\operatorname{dist}(\varphi,\operatorname{im}V_1)
+\ge\operatorname{dist}(\psi,\operatorname{im}V_{\mathbf z})=1.
+\] Summing proves the first inequality, and (9) proves the second.
+
+\subsection{Positive initialization and exact code
+compression}\label{xxi:unitary_tree:positive-initialization-and-exact-code-compression}
+
+At \(z=1\), every logical input operator has a local physical
+representative. If \(v\ne r\), an input operator \(h_v\) is represented
+by \[
+O_v=\mathcal G_{p(v)}h_{A_{v,1}}\mathcal G_{p(v)}^\dagger.
+\tag{11}
+\] For the root, it is simply \(h_{A_{r,1}}\). These representatives
+preserve the whole base code and obey \(O_vV_1=V_1h_v\). An arbitrary
+star unitary can spread (11) across the parent's data qubit and all its
+outgoing record-\(1\) qubits, still a bounded patch.
+
+More generally, let \(0\preceq O\preceq I\) be any physical local
+operator satisfying \[
+OV_1=V_1h,\qquad 0\preceq h\preceq I.
+\] Choose a record-filter cover \(T\) for the support of \(O\), and put
+\[
+a_T=\prod_{i\in T}z_i^2,\qquad
+K_O=a_T\Lambda_T^{-1}O\Lambda_T^{-1}.
+\tag{12}
+\] It is a local positive contraction. The subset normalization identity
+(5), together with commutation of outside filters with \(O\), gives the
+exact global-code compression \[
+\boxed{
+V_{\mathbf z}^\dagger K_OV_{\mathbf z}
+=\rho_T h,\qquad
+\rho_T=\frac{a_T}{q_T}
+=\prod_{i\in T}\frac{4z_i^2}{1+3z_i^2}.
+}
+\tag{13}
+\] In particular \(a_T\le\rho_T\le1\). Honest zero energy is preserved,
+and the logical kernel is exact. Multiplying \(K_O\)'s weight by
+\(1/\rho_T\) produces exact compression \(h\), with that explicit mass
+charge.
+
+This is an equality of compression, not an assertion that \(K_O\)
+preserves the filtered code or acts on every state as an encoded \(h\).
+Its use in a full-space soundness proof requires an additional argument.
+
+For a single nonroot input constraint, the filtered support in (12) is
+at most \(2b+1\): the parent's data qubit and the record pairs of that
+parent's children. The root constraint uses only its own record pair.
+Thus positive local initialization is possible even though direct
+logical-operator similarity may fail to be Hermitian.
+
+\subsubsection{Why similarity transport is
+different}\label{xxi:unitary_tree:why-similarity-transport-is-different}
+
+Already on one record, take \(O=X_{A_1}\) and \(0<z<1\). It exchanges
+\(\Phi\) and \(\mathrm{Bell}_X\), whose filter eigenvalues are \(1\) and
+\(z\). The matrix elements of \[
+\Lambda O\Lambda^{-1}
+\] between those two vectors are \(z\) in one direction and \(1/z\) in
+the other. It is not Hermitian. This is a counterexample to automatic
+Hermitian transport by similarity, not a no-go theorem for every local
+representative. The positive inverse congruence in (12) has different
+algebra and an explicit compression guarantee.
+
+\subsubsection{Grouped initialization with a provable all-state
+gap}\label{xxi:unitary_tree:grouped-initialization-with-a-provable-all-state-gap}
+
+Fix any subset of input qubits to known one-qubit pure states, leaving
+the other witness inputs free. At each base star \(v\), combine the
+Bell-pair condition with the specified inputs of its children into the
+single projector \[
+B_v^{\mathrm{init}}=
+\mathcal G_v\left[
+I-|\Phi\rangle\langle\Phi|_{A_{v,0}D_v}
+\otimes\!\!\bigotimes_{\substack{w\in\operatorname{child}(v)\\w\ \mathrm{initialized}}}
+|\xi_w\rangle\langle\xi_w|_{A_{w,1}}
+\otimes I_{\mathrm{free\ children}}
+\right]\mathcal G_v^\dagger.
+\tag{14}
+\] If the root input is fixed, add its separate one-qubit input
+projector. These base projectors act on disjoint blocks and have gap
+one. Apply (7) or its range-projector version to this grouped list.
+
+There are \(N\) atoms, or \(N+1\) if the root is initialized, with the
+same locality bound \(2b+3\). Their ground space is exactly the intended
+initialized filtered code, of dimension \(2^{N-|S|}\); all inputs
+initialized gives a unique state. Equation (10) applies to this grouped
+family as well. The near-identity gap theorem also applies with the same
+degree bound, as shown next. This grouping avoids assuming that
+separately added filtered initializers commute with the filtered parent.
+
+\subsection{An all-state gap for filters sufficiently close to the
+identity}\label{xxi:unitary_tree:an-all-state-gap-for-filters-sufficiently-close-to-the-identity}
+
+Let \[
+\ell=\min_v\prod_{w\in T_v}z_w\ge z_*^{b+1},
+\qquad
+\eta=\frac{1-\ell}{1+\ell}.
+\tag{15}
+\] The optional root-input projector has a one-record filter cover,
+whose smallest filter eigenvalue is no smaller than \(\ell\).
+
+For a subspace \(K\) and a positive filter \(\ell I\preceq L\preceq I\),
+\[
+\|\Pi_{LK}-\Pi_K\|\le\frac{1-\ell}{1+\ell}.
+\tag{16}
+\] For a unit vector \(x\), write \(m=\langle x,Lx\rangle\) and
+\(v=\langle x,L^2x\rangle\). The scalar inequality \[
+v\le(1+\ell)m-\ell
+\] implies \[
+\frac{m^2}{v}\ge\frac{4\ell}{(1+\ell)^2}.
+\] Thus the angle between \(x\) and \(Lx\) has sine at most
+\((1-\ell)/(1+\ell)\). The distance from a unit vector in \(LK\) to
+\(K\) is no larger than this; equal subspace dimensions identify the
+one-sided angle bound with the projector norm. This proves (16).
+
+Since \(\ker Q_v(z)=\Lambda_{T_v}\ker B_v\), equation (16) gives \[
+\|Q_v(z)-B_v\|\le\eta.
+\] For two neighboring constraints, their exact common-kernel dimension
+is unchanged: \[
+\ker Q_v(z)\cap\ker Q_w(z)
+=\Lambda_{T_v\cup T_w}(\ker B_v\cap\ker B_w).
+\tag{17}
+\] Filters in either cover but outside the other commute with the other
+base projector, which proves this identity. It also holds for a root pin
+and its adjacent star.
+
+The base pair is a sum of commuting projectors with first nonzero
+eigenvalue one. The perturbation of the pair sum has norm at most
+\(2\eta\). Weyl's inequality, with the exact zero multiplicity supplied
+by (17), gives \[
+\operatorname{gap}(Q_v+Q_w)\ge1-2\eta.
+\] Consequently \[
+\{Q_v,Q_w\}\succeq-2\eta(Q_v+Q_w).
+\] Nonneighboring deformed constraints have disjoint support and
+commute. If their interaction graph has maximum degree \(D\), summing
+yields \[
+\left(\sum_vQ_v\right)^2
+\succeq(1-2D\eta)\sum_vQ_v.
+\] Hence, whenever the right-hand constant is positive, \[
+\boxed{
+\operatorname{gap}\left(\sum_vQ_v\right)
+\ge1-2D\frac{1-\ell}{1+\ell}.
+}
+\tag{18}
+\] For both the uninitialized and grouped initialized tree families,
+\(D\le b+1\): record filters couple only adjacent star blocks; the
+optional root-input term adds one edge at the root, which otherwise has
+at most \(b\) neighbors.
+
+For \(D\ge1\), the sufficient half-gap condition is \[
+\ell\ge\frac{4D-1}{4D+1}.
+\tag{19}
+\] The explicit congruence contractions satisfy, by (9), \[
+\operatorname{gap}\left(\sum_vA_v\right)
+\ge\ell^2\left(1-2D\frac{1-\ell}{1+\ell}\right).
+\tag{20}
+\] A single uninitialized projector has gap one without a restriction on
+\(\ell\).
+
+For a path, the sufficient condition \(z_*\ge\sqrt{7/9}\) gives
+range-projector gap at least \(1/2\), for arbitrary star unitaries and
+arbitrary product initialization. This is a filter-near-identity,
+high-fault-amplitude regime. It is not the small-\(z\) regime in which
+the unfiltered computation dominates.
+
+\subsection{Finite descriptions and exact
+locality}\label{xxi:unitary_tree:finite-descriptions-and-exact-locality}
+
+For fixed \(b\), every matrix in the construction has dimension at most
+\(2^{2b+3}\). The normalized congruence atoms (7) require only products
+and inverses of the explicitly given one-record filters. Their
+coefficients depend on at most \(b+1\) filter parameters, never on a
+global product normalization. Rational or fixed-degree algebraic gate
+and filter data give polynomial-size exact local descriptions.
+
+Range projectors can also be constructed locally. If the columns of
+\(R_v\) are an orthonormal basis of \(\operatorname{ran}B_v\), set
+\(S_v=\Lambda_{T_v}^{-1}R_v\). Then \[
+Q_v=S_v(S_v^\dagger S_v)^{-1}S_v^\dagger.
+\] The inverse is on a constant-size space, and
+\(S_v^\dagger S_v\succeq I\). One may use the simpler congruence
+contractions and (20) instead; no spectral projector is needed for the
+explicit positive list.
+
+\subsection{Limits that remain after the
+construction}\label{xxi:unitary_tree:limits-that-remain-after-the-construction}
+
+The near-identity gap cannot simply be extended to every fixed positive
+filter. For initialized CNOT fanout stars, (2) with computational input
+\(0^N\) is a product of GHZ states on each anchor \(D_v\), incoming port
+\(A_{v,0}\), and outgoing ports \(A_{w,1}\). The record filters join
+these ports along tree edges. At a uniform parameter \(z\), anchor
+\(Z\)-moments have tree-Ising correlation parameter \[
+\theta=\frac{1-z^2}{1+3z^2}.
+\] The independent strong-filter packet proves a leaf-magnetization
+variational gap collapse on complete \(b\)-ary trees when
+\(b\theta^2\ge1\). This is an actual subfamily of the present encoding,
+compatible with the weaker general bound (10), and distinct from the
+inward-tree constant-gap family.
+
+Even in the near-identity regime, one ordinary output term produces a
+vanishing normalized excess energy. In the range-projector parent,
+physical \(D_t\) belongs only to its own star constraint. This remains
+true after grouped initialization. Replacing \(D_t\) in a ground state
+by an accepting state for any one-qubit rank-one reject projector \(B\)
+costs at most one parent unit. For parent mass \(m=N\) or \(N+1\), \[
+0\le E_0(\alpha H_{\mathrm{parent}}+\tau B)\le\alpha,\qquad
+\frac{E_0(\alpha H_{\mathrm{parent}}+\tau B)}{\alpha m+\tau}
+\le\frac1m
+\] for every \(\alpha>0,\tau\ge0\). Thus locality, exact initialization,
+and a constant unnormalized parent gap do not supply constant normalized
+ordinary-readout soundness.
+
+The construction proves a controlled extension beyond Clifford gates on
+a one-pass tree. It does not establish a universal hard verifier family,
+an all-state logical-energy simulation from code compression alone, or
+QPCP.
+
+With fixed product inputs, the state is a tree of constant-size tensors:
+the star states are joined only by the disjoint edge record filters. A
+specified local observable can therefore be evaluated by eliminating
+leaves and passing constant-size boundary tensors, in time polynomial in
+\(N\) for fixed \(b\). This observation alone does not imply efficient
+witness optimization.
+
+Two subsequent notes give sharper boundaries for this actual
+construction. \nolinkurl{bounded_depth_output_obstruction.md} proves
+that a depth-\(d\), arity-\(k\) physical correction and an \(r\)-qubit
+ordinary output still have normalized excess at most \(2rk^d/m\), so
+bounded-depth cross-star corrections preserve the vanishing-density
+obstruction. \nolinkurl{one_pass_tree_expressivity.md} proves that, for
+a fixed positive filter floor, one ordinary output can in fact be
+optimized to inverse-polynomial additive accuracy in polynomial time
+even over arbitrary entangled witnesses: the exact depolarizing channels
+forget the remote prefix with error at most \(\theta_*^L\), leaving only
+a logarithmic suffix to diagonalize. It also gives an explicit
+entangled-witness advantage at every uniform \(0<z<1\). The optimization
+statement excludes record-conditioned/postselected readouts and sums of
+many distinct output effects.
+
+Independent proofs of the sharp projector-angle and positive-congruence
+lemmas are in
+\textbf{\nolinkurl{agents_xxi/structural_closure/near_identity_parent_gap_audit.md}}
+and \nolinkurl{positive_congruence_readout_audit.md}. The actual
+fanout-family strong-filter counterexample is in
+\nolinkurl{fanout_tree_gap_collapse.md} in that directory. The companion
+\nolinkurl{verify_unitary_tree_parent.py} checks exact non-Clifford
+retargeting, subset normalizations, positive input compression, and the
+similarity counterexample; finite spectral controls check the
+initialized gap accounting.

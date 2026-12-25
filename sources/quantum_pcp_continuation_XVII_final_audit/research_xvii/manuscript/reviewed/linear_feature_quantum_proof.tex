@@ -1,0 +1,267 @@
+% Credit: Agents operated from Codex.
+% Analytic proposal frozen in ANALYTIC_FREEZE_01.md before finite controls.
+\section{A coherent quantum proof for linear features}
+\label{sec:xvii-proof-linear-features}
+
+This construction changes the physical encoding of the witness.  It
+permits dense linear dependencies in a quantum proof, supplies an
+explicit decoder on the entire physical Hilbert space, and transports
+both phases and nonlinear diagonal predicates.  The resulting energy
+identity is a constant-factor preservation statement under the stated
+locality hypotheses.  It does not amplify a promise gap.
+
+\subsection{Source, proof, and local tests}
+
+Let $F:\mathbb F_2^n\to\mathbb F_2^m$ be a binary linear map,
+$C=\operatorname{im}F$, and let $T$ be an invertible binary $n\times n$
+matrix.  The source Hamiltonian has the normalized form
+\begin{equation}
+ H=\sum_a\alpha_a h_a^Z+\sum_b\beta_b h_b^X,
+ \qquad \sum_a\alpha_a+\sum_b\beta_b=1,
+ \label{eq:xvii-proof-source}
+\end{equation}
+with nonnegative weights and positive contraction terms.  A $Z$ term is
+the diagonal function
+$h_a^Z(x)=h_a((Fx)_{S_a})$, where $h_a$ takes values in $[0,1]$.
+An $X$ term is a specified function of a set of commuting $X$-type
+Paulis $X(g_j)$, $j\in J_b$.  The functions may be nonlinear.
+The physical support of an input parity is not presumed small.
+
+Suppose an explicitly given classical local tester for the range code
+has normalized diagonal rejection operator $K$ satisfying
+\begin{equation}
+ K(p)=0\quad(p\in C),\qquad
+ K(p)\ge\frac{\rho}{m}\operatorname{dist}(p,C)
+ \quad(p\in\mathbb F_2^m),
+ \label{eq:xvii-proof-range-tester}
+\end{equation}
+where $\rho>0$.  Its constituent terms are $q_C$-local positive
+contractions.  This hypothesis is a tester for $C$ itself.  An
+additional PCPP proof cannot be omitted from its registers or from
+the phase-transport calculation.
+
+On data register $D$ and quantum proof register $P$, define
+\begin{equation}
+ J|x\rangle=|Tx\rangle_D|Fx\rangle_P,
+ \qquad
+ Q(g)=X_D(Tg)X_P(Fg).
+ \label{eq:xvii-proof-encoding}
+\end{equation}
+The target readout $B$ replaces $h_a((Fx)_{S_a})$ by $h_a(p_{S_a})$
+and replaces each $X(g_j)$ in an $X$ term by $Q(g_j)$, keeping all
+weights.  These replacements preserve positivity and the contraction
+bound: the first is a classical function evaluation, and the second
+is the representation of the same commuting Pauli algebra supplied
+by the decoder below.  In particular, dependent $g_j$ cause no
+additional relation problem.
+
+There are no terms asserting $p=FT^{-1}y$ for arbitrary physical
+data $y$ and proof $p$.  Only range membership is tested.  The decoder
+uses both registers to interpret inconsistent pairs as a source state.
+
+\begin{theorem}[Coherent feature compiler with full-space soundness]
+\label{thm:xvii-proof-feature-compiler}
+Define the weighted feature incidences and the repair coefficient by
+\[
+ \ell_i=\sum_{a:i\in S_a}\alpha_a,
+ \qquad \ell_{\max}=\max_i\ell_i,
+ \qquad L=\frac{m\ell_{\max}}{\rho}.
+\]
+There is an explicit full-space CPTP channel $\mathcal D$, with
+$\mathcal D(J\sigma J^\dagger)=\sigma$, for which
+\begin{equation}
+ B+LK\succeq\mathcal D^*(H).
+ \label{eq:xvii-proof-full-state}
+\end{equation}
+Consequently, the normalized target
+\begin{equation}
+ H_{\rm new}=\frac{B+LK}{1+L}
+ \quad\text{satisfies}\quad
+ E_0(H_{\rm new})=\frac{E_0(H)}{1+L}.
+ \label{eq:xvii-proof-ground-identity}
+\end{equation}
+Its locality is at most
+\begin{equation}
+ \max\left\{q_C,\ \max_a|S_a|,\
+ \max_b\left|\bigcup_{j\in J_b}
+       \operatorname{supp}(Tg_j,Fg_j)\right|\right\}.
+ \label{eq:xvii-proof-locality}
+\end{equation}
+The channel is an exact left inverse even with an arbitrary reference
+system.  Its efficiency is not asserted.
+\end{theorem}
+
+\begin{proof}
+Put $r=\operatorname{rank}F$.  Choose a full-rank syndrome map $S$
+with $\ker S=C$, a linear section $A:C\to\mathbb F_2^n$ satisfying
+$FAc=c$, and a minimum-weight representative $e(s)$ of every syndrome
+$s$, with $e(0)=0$.  For a physical computational basis pair $(y,p)$,
+define
+\begin{equation}
+ \begin{split}
+ x&=T^{-1}y,\quad s=Sp,\quad c=p+e(s),\\
+ t&=c+Fx\in C,\quad z=x+At.
+ \end{split}
+ \label{eq:xvii-proof-coset-decoder}
+\end{equation}
+The map $(y,p)\mapsto(z,t,s)$ is a permutation, identifying $t\in C$
+with $r$ binary coordinates.  Its inverse is
+\[
+ y=T(z+At),\qquad p=Fz+e(s).
+\]
+Let $W$ be this permutation unitary and set
+$\mathcal D(\sigma)=\operatorname{Tr}_{t,s}(W\sigma W^\dagger)$.
+Since $WJ|x\rangle=|x,0,0\rangle$, this is an exact CPTP left inverse.
+This algebraic identity also proves reference preservation.
+
+The joint physical translation $(y,p)\mapsto(y+Tg,p+Fg)$ fixes both
+$s$ and $t$ and replaces $z$ by $z+g$.  Thus
+\begin{equation}
+ WQ(g)W^\dagger=X(g)\otimes I_{t,s}
+ \label{eq:xvii-proof-exact-X}
+\end{equation}
+on the entire physical space.  Every $X$ term therefore agrees exactly
+with its decoded source term.  A $Z$ readout becomes
+$h_a((Fz+e(s))_{S_a})$.  Changing the bits in $e(s)$ affects only
+clauses incident to those bits, and each affected clause changes by
+at most its weight.  Pointwise in $(z,t,s)$, the readout difference
+is therefore bounded below by
+\[
+ -\sum_{i:e(s)_i=1}\ell_i
+ \ge-\ell_{\max}|e(s)|.
+\]
+The range-test hypothesis gives
+$K(p)\ge\rho|e(s)|/m$.  These are diagonal operator inequalities;
+adding the exactly transported $X$ family proves
+\eqref{eq:xvii-proof-full-state}.  The tester need not be a function
+of the syndrome alone.
+
+On the honest image, $KJ=0$ and $BJ=JH$.  This gives the upper bound
+in \eqref{eq:xvii-proof-ground-identity}.  For the lower bound,
+$H\succeq E_0(H)I$, and the adjoint of the trace-preserving channel
+is unital.  Finally, the listed supports give
+\eqref{eq:xvii-proof-locality} directly.
+\end{proof}
+
+\paragraph{Normalization and implementation.}
+The displayed normalization is a convex combination of bounded
+positive terms.  Suppose $B$ is an average of $M$ terms and $K$ an
+average of $t$ terms.  For a uniform presentation using $N=M+t$ terms,
+put
+\[
+ W_{\max}=N\max\left\{\frac{1}{(1+L)M},
+                    \frac{L}{(1+L)t}\right\}.
+\]
+Then $H_{\rm new}/W_{\max}$ is a uniform average of $N$ positive
+contractions, with ground energy
+$E_0(H)/[(1+L)W_{\max}]$.  In particular, $t=\Theta(M)$ and
+$L=O(1)$ retain a constant factor.  Polynomially many repetitions
+can also implement rational weights when their denominators and
+resulting incidences are accounted for.  No bounded-degree conclusion
+follows without bounding the incidences of the displayed supports.
+
+The honest encoder is a polynomial-size linear reversible circuit:
+compute $Fx$ coherently and implement $T$.  It need not have constant
+depth or local gates on a geometric lattice.  Tracing out its quantum
+proof dephases the source across distinct values of $Fx$; it does not
+preserve the original data marginal.  Recovery uses both registers,
+as required for a witness-dependent proof.
+
+If $F$ is surjective, there are no bad range syndromes and no repair
+penalty is needed: $B=\mathcal D^*(H)$ exactly, with $L=0$ and $K=0$.
+For example, an arbitrarily supported nonzero parity $f$ and an
+arbitrarily supported conjugate translation $g$ with $f\cdot g=1$
+can be read as the one-qubit proof $Z_P$ and the two-qubit operator
+$X_{D_1}X_P$, after choosing $Tg=e_1$.  This is an exact local
+representation of that two-generator algebra, carrying every
+spectator coherently.  It is not a hard-family gap amplification.
+
+\subsection{Distance limits on this changed encoding}
+
+The construction has escaped the unchanged-data and fixed-ancilla
+conditions.  It still has a precise phase-locality limitation.
+Writing $d(C)$ for the minimum nonzero weight in $C$, any $g$ with
+$Fg\ne0$ has $|Fg|\ge d(C)$.  The displayed dressed operator therefore
+has proof support at least $d(C)$ whenever it fails to commute with
+some source $Z$ feature.  The following statement does not assume a
+Pauli replacement.
+
+\begin{proposition}[Feature-sector obstruction for the same copy image]
+\label{prop:xvii-proof-feature-sectors}
+Let $J$ be \eqref{eq:xvii-proof-encoding}.  An arbitrary operator $O$
+acting on fewer than $d(C)$ proof sites satisfies
+\[
+ [J^\dagger OJ,Z(f_i)]=0
+ \quad\text{for every row }f_i\text{ of }F,
+\]
+regardless of how many data sites it acts on.  The same holds for a
+sum of such operators.  Therefore no such sum has compression
+$\alpha X(g)$ with $\alpha\ne0$ and $Fg\ne0$.
+
+More generally, let $\Delta_F$ dephase a source state between distinct
+$Fx$ sectors.  Suppose a positive target Hamiltonian $A_{\rm new}$
+is a sum of terms with fewer than $d(C)$ proof sites, and a CPTP
+left inverse of $J$ obeys
+$A_{\rm new}\succeq c\,\mathcal D^*(H)$, $c>0$.  Then every source
+state $\sigma$ satisfies
+\begin{equation}
+ \operatorname{Tr}(A_{\rm new}J\sigma J^\dagger)
+ \ge c\,\operatorname{Tr}(H\Delta_F(\sigma)).
+ \label{eq:xvii-proof-sector-energy}
+\end{equation}
+In particular, exact coherent completeness for a source zero state
+$\sigma$ is impossible if its feature-dephased state has positive
+source energy.
+\end{proposition}
+
+\begin{proof}
+The matrix element
+$\langle Tx,Fx|O|Tx',Fx'\rangle$ vanishes unless $Fx+Fx'$ is supported
+on the proof sites touched by $O$.  If that set has size below $d(C)$,
+the codeword $Fx+Fx'$ must be zero.  The compression is therefore
+block diagonal in the feature sectors.  Its expectation on $\sigma$
+equals its expectation on $\Delta_F(\sigma)$.  Apply the hypothesized
+all-state comparison to
+$J\Delta_F(\sigma)J^\dagger$ and use the left-inverse property.
+\end{proof}
+
+This proposition is scoped to the displayed copy image.  A proof with
+different quantum states or overlapping feature observables is not
+excluded.  The constructive next question is whether such a proof can
+replace the phase translation while retaining a full-space energy
+comparison.
+
+\subsection{Frozen positive and negative controls}
+
+The analytic proposal and expected controls were recorded before
+matrix evaluation.  On three data qubits take two proof copies of
+$f=111$ and the noncommuting source
+\[
+ H=\frac12\left(\frac{I-Z_1Z_2Z_3}{2}
+                    +\frac{I-X_1}{2}\right).
+\]
+The proof tester is $(I-Z_{P_1}Z_{P_2})/2$, with $\rho=2$ and
+$L=1/2$.  Full-space matrix evaluation gives
+\[
+ E_0(H)=0.1464466094067263,
+ \quad E_0(H_{\rm new})=0.0976310729378174,
+\]
+in agreement with the exact factor $2/3$.  The comparison matrix
+has minimum eigenvalue zero.  For duplicate features with opposite
+$Z$ signs, the source is $I/2$ and the target minimum is exactly
+$1/3$; deleting the range test gives a false zero.  Deleting the
+$X$ proof dressing from the noncommuting control also gives a false
+zero, despite the positive source minimum.
+
+A nonlinear two-basis control uses
+$f_1=1110$, $f_2=0111$, two proof copies of each feature, and
+$g_1=f_1$, $g_2=f_2$.  A binary change of coordinates makes
+$Tg_1=e_1$ and $Tg_2=e_2$.  The feature-diagonal function
+$(P_{01}+2P_{10})/3$ in each of the two bases has a common Bell
+state on the two feature coordinates and arbitrary coherent
+spectators.  The target has eight qubits; the nonlinear $X$ clause
+has support six.  Its full-space comparison is positive semidefinite,
+the coherent YES energy and decoder error vanish, and its data-only
+fidelity is $1/2$.  The last value confirms that recovery depends on
+the quantum proof.  These finite controls audit the formulas; the
+general claims are established by the proofs above.

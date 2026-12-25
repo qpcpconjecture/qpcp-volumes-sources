@@ -1,0 +1,344 @@
+% Authors: Agents operated from Codex.
+\section{Independent audit of the cloning-channel comparison}
+\label{sec:xv-cloning-channel-independent-audit}
+
+\paragraph{Verdict.}
+The local complete-order theorem, its extension to arbitrary entangled
+logical inputs, and the existence of one low-energy physical product state
+are correct for the stated cloning isometry. The reference phase,
+normalized Choi factor, and endpoint in which all auxiliary spins are
+retained are consistent. The complexity conclusion is valid under the
+usual explicit-input convention. Two small exposition changes make its
+computational scope fully explicit: specify polynomial-time readable term
+data, and give certificates only for qubits appearing in the term list
+if the physical register size is not assumed polynomial. A separate
+optional patch supplies these changes and makes the promise-class
+notation precise. No mathematical correction to the channel or energy
+bounds is needed.
+
+The frozen target is
+\texttt{coordinator/cloning\_channel\_product\_trials.tex}, SHA256
+\begin{center}\ttfamily\small
+f1a43695598736fb385835cc3b8f01938ee8\\
+1a382d4c33e7cbef3528524056cc.
+\end{center}
+The reviewer read only the target proof and its two named mathematical
+inputs before independently reconstructing the proof and checker. The
+author's checker and its results were not inspected, including after the
+independent results were frozen. The reasoning freeze and source/result
+hashes are recorded in the handoff manifest.
+
+\subsection{Reference frame and exact local channel comparison}
+
+Let $J_M$ be the specified map from one qubit to $M$ clone spins and
+$M-1$ auxiliary spins, with $M\ge2$. Let $\mathcal C_{M;a,b}$ retain
+$a$ clone spins and $b$ auxiliary spins. Set $c=b+1$, and keep the
+input reference last in the normalized Choi vector. For
+\[
+ |\Phi\rangle=\frac{|00\rangle+|11\rangle}{\sqrt2},
+ \qquad W=\begin{pmatrix}0&-1\\1&0\end{pmatrix},
+\]
+one has
+\[
+ (I\otimes W)(J_M\otimes I)|\Phi\rangle
+ =\frac{J_M|0\rangle|1\rangle-J_M|1\rangle|0\rangle}{\sqrt2}.
+ \tag{CA1}
+\]
+Expanding the supplied Dicke coefficients, its amplitude on a
+computational string whose clone group has $k$ ones and whose
+auxiliary-plus-reference group has $M-k$ ones is exactly
+\[
+                  \frac{(-1)^k}{\sqrt{M+1}\binom Mk}.
+ \tag{CA2}
+\]
+It is zero on the other strings. This directly identifies the state
+with the spin-$M/2$ singlet. The second symmetric group has $M$
+spins, so retaining $c=M$ is permitted. It entails no appeal to an
+unavailable $(M+1)$st spin.
+
+The measure-and-prepare channel is
+\[
+ \mathcal M_{a,b}(X)=2\int \langle u|X|u\rangle
+ P_u^{\otimes a}\otimes P_{u^\perp}^{\otimes b}\,d\mu(u).
+\]
+Its normalized Choi state is
+$\int P_u^{\otimes a}\otimes P_{u^\perp}^{\otimes b}
+\otimes P_u^T\,d\mu(u)$: the factor two in the channel cancels
+the factor one half in the Bell state. Since
+$W|u^*\rangle=|u^\perp\rangle$ up to phase, the same fixed reference
+frame gives
+\[
+ S_{a,c}=\int P_u^{\otimes a}\otimes P_{u^\perp}^{\otimes c}
+ \,d\mu(u).
+ \tag{CA3}
+\]
+Both Choi matrices have trace one and reference marginal $I/2$.
+In particular, positive order between these normalized Choi matrices
+has exactly the channel interpretation used in the proof.
+
+Write $s=(a+c)/2$. The two states are scalar on the multiplicity-free
+total-spin sectors of $\mathcal S_a\otimes\mathcal S_c$. On sectors
+where the reduced singlet eigenvalue $r_j$ is nonzero, the ratio to the
+coherent-mixture eigenvalue $s_j$ is
+\[
+ \frac{r_j}{s_j}=
+ \frac{(M+1)(M-a)!(M-c)!}
+ {(M-s-j)!(M-s+j+1)!}.
+ \tag{CA4}
+\]
+Consecutive nonzero ratios have quotient
+$(M-s-j)/(M-s+j+2)\le1$. The smallest allowed spin
+$j_0=|a-c|/2$ is always present, since
+$j_0\le M-s$ is equivalent to $\max(a,c)\le M$. At that spin,
+\[
+ \max_j\frac{r_j}{s_j}
+ =\frac{M+1}{M-\min(a,c)+1}.
+\]
+The omitted sectors have $r_j=0$, so they cannot violate the
+comparison. Therefore, with $\beta=\min(a,c)/(M+1)$,
+\[
+                       S_{a,c}\succeq(1-\beta)C_{M;a,b}.
+ \tag{CA5}
+\]
+Conjugating back by $W$ preserves positivity. The Choi difference
+has reference marginal $\beta I/2$. For $\beta>0$, division by
+$\beta$ thus gives a completely positive trace-preserving map
+$\mathcal R$, establishing
+\[
+               \mathcal M=(1-\beta)\mathcal C+\beta\mathcal R.
+ \tag{CA6}
+\]
+For $\beta=0$, a positive difference of trace zero is zero.
+The coefficient $1-\beta$ is also the largest possible scalar in
+this particular complete-order comparison, because equality occurs
+on the nonzero $j_0$ sector. This sharpness statement concerns
+complete order; it does not assert sharpness of the derived diamond
+norm estimate.
+
+The elementary checks are consistent: auxiliary-only outputs have
+$\beta=0$ and agree exactly; a single clone has $\beta=1/(M+1)$;
+the complete block has $\beta=M/(M+1)$ and is not approximated with
+vanishing error. Equation (CA6) gives
+$\tfrac12\|\mathcal C-\mathcal M\|_\diamond\le\beta$, including
+an arbitrary reference.
+
+\subsection{Global compatibility and all-state quantifiers}
+
+The crucial compatibility fact is that every $\mathcal M_{a,b}$ is a
+partial trace of the same channel $\mathcal M_{M,M-1}$. For an arbitrary
+joint logical density matrix $\rho$, apply
+$\mathcal M_{M,M-1}^{\otimes n}$ once to obtain a common physical
+state $\sigma$. Its marginal on each Hamiltonian support is therefore
+the tensor product of exactly the local channels appearing in the
+comparison. There is no independent choice of an extension for each
+term.
+
+For a normalized positive list
+$H=\sum_iw_ih_i$ with $w_i\ge0$, $\sum_iw_i=1$, and
+$0\preceq h_i\preceq I$, let $E_i$ be the encoded expectation of
+$h_i$. Expanding the tensor products of (CA6) yields
+\[
+ \sigma_i=\eta_i\rho_i^{\rm enc}+(1-\eta_i)\tau_i,
+ \qquad
+ \eta_i=\prod_{\ell}
+ \left(1-\frac{\min(a_{i\ell},b_{i\ell}+1)}{M+1}\right),
+ \tag{CA7}
+\]
+where $\tau_i$ is a density matrix whenever $\eta_i<1$. These
+identities hold on inputs entangled across all logical blocks and
+with an additional reference. Complete positivity, rather than a
+statement only about a maximally mixed code state, supplies this
+quantifier.
+
+Consequently
+\[
+ \operatorname{Tr}(h_i\sigma_i)
+ \le E_i+(1-\eta_i)(1-E_i).
+ \tag{CA8}
+\]
+The support-sensitive sum is at most $E+\delta_H$, where
+$E=\sum_iw_iE_i$ and $\delta_H=\sum_iw_i(1-\eta_i)$. Also,
+\[
+ 1-\eta_i\le\sum_\ell
+ \frac{\min(a_{i\ell},b_{i\ell}+1)}{M+1}
+ \le\frac{q}{M+1}.
+\]
+Since $0\le E_i\le1$, replacing $1-\eta_i$ in (CA8) by the larger
+$\beta_q=\min\{1,q/(M+1)\}$ gives
+\[
+                  \operatorname{Tr}(H\sigma)
+                  \le(1-\beta_q)E+\beta_q.
+ \tag{CA9}
+\]
+Both positivity and the normalization of the displayed term list
+matter here.
+
+The output of the common global channel has the explicit ensemble
+\[
+ \bigotimes_{\ell=1}^n
+ \left(P_{u_\ell}^{\otimes M}\otimes
+ P_{u_\ell^\perp}^{\otimes(M-1)}\right)
+\]
+with probability measure
+\[
+ 2^n\langle u_1\cdots u_n|\rho|u_1\cdots u_n\rangle
+ \prod_{\ell=1}^n d\mu(u_\ell).
+ \tag{CA10}
+\]
+The measure is nonnegative, and its integral is one by
+$\int P_u\,d\mu=I/2$. Each ensemble element is a pure product over
+all physical qubits. A minimizing set of directions exists by
+compactness and continuity and has energy at most the average.
+Thus one and the same product state satisfies the minimum of the
+two energy upper bounds. The argument asserts existence, which is
+sufficient for a classical certificate; it does not require efficient
+sampling from (CA10) or an algorithm to find the directions.
+
+\subsection{Finite precision and the promise-class statement}
+
+Assume the fixed-locality term list and thresholds have explicit
+polynomial-length descriptions, with entries and weights available to
+polynomial precision in polynomial time. Rational matrix entries and
+weights are a sufficient standard convention. Define the conservative
+margin
+\[
+                \gamma=b-a-\frac{q}{M+1}>0,
+\]
+and suppose it has a known inverse-polynomial lower bound. The
+existence result gives a product state of energy at most $b-\gamma$
+on every YES instance. NO instances have energy at least $b$ for
+\emph{every} physical state.
+
+For clarity, one can encode each qubit by a nonzero pair of rational
+complex amplitudes $v=(v_0,v_1)$, interpreted as the exactly normalized
+pure density matrix $vv^\dagger/(v^\dagger v)$. This density matrix has
+rational entries and avoids relying on an exactly representable square
+root in the certificate. Such states approximate any pure qubit state
+to trace distance $\varepsilon$ with $O(\log(1/\varepsilon))$ bits,
+up to fixed representation constants. For a term on at most $q$
+qubits, a telescoping product bound gives
+\[
+ D\left(\bigotimes_{r\in S}p_r,
+        \bigotimes_{r\in S}\widetilde p_r\right)
+ \le\sum_{r\in S}D(p_r,\widetilde p_r)\le q\varepsilon.
+ \tag{CA11}
+\]
+Every positive-contraction expectation changes by at most this
+quantity. The normalized weights preserve the same $q\varepsilon$
+bound for the complete energy. Taking
+$\varepsilon\le\gamma/(8\max\{q,1\})$ and computing the energy
+within $\gamma/8$ gives a deterministic polynomial-time verifier
+with a threshold strictly between the YES and NO values.
+
+If the total physical register has polynomial size, a description for
+every qubit is sufficient. If a sparse explicit list uses binary labels
+for a much larger register, only the qubits mentioned in at least one
+term need descriptions. Their number is at most $q$ times the number
+of terms; all unmentioned qubits may be assigned $|0\rangle$.
+This gives polynomial-size certificates without an implicit register
+size assumption. The verifier must use the same supplied description
+whenever a label occurs in several terms.
+
+The exact formal conclusion is membership in promise-NP. Classical
+polynomial-time QMA-hardness would imply
+\[
+            \mathrm{promise\mbox{-}QMA}
+            \subseteq\mathrm{promise\mbox{-}NP},
+\]
+and, in particular, every language in QMA would lie in NP. A merely
+quantum reduction does not yield that classical verification
+containment. This is conditional on exact YES witnesses in the
+specified tensor-product cloning architecture. The argument makes no
+assertion about unrestricted quantum encodings or a general QPCP
+obstruction.
+
+\subsection{Independent matrix checks and countersearch}
+
+The checker constructs the matrices by two routes independent of the
+claimed spin eigenvalue formulas. The full small-system route starts
+from both computational-basis columns of $J_M$, forms the normalized
+Choi vector, applies the reference flip, and traces the discarded
+qubits. The coherent route directly integrates spinors.
+
+For the latter route take
+$u=(\sqrt t,e^{i\varphi}\sqrt{1-t})$ and
+$u^\perp=(-e^{-i\varphi}\sqrt{1-t},\sqrt t)$. The sphere measure is
+uniform in $t\in[0,1]$ and $\varphi\in[0,2\pi)$. Consider a row and
+column with clone Hamming weights $k,l$ and equal total retained
+weight $w$. Phase integration first kills entries with unequal total
+weights. The remaining coherent-matrix entry is
+\[
+ S_{k,l;w}=(-1)^{k+l}
+ \frac{(a+w-k-l)!(c-w+k+l)!}{(a+c+1)!}.
+ \tag{CA12}
+\]
+Direct enumeration of discarded singlet strings gives
+\[
+ C_{k,l;w}=\frac{(-1)^{k+l}}{M+1}
+ \sum_t
+ \frac{\binom{M-a}{t}\binom{M-c}{M-w-t}}
+ {\binom M{k+t}\binom M{l+t}},
+ \tag{CA13}
+\]
+where only valid binomial terms are included. These expressions are
+rational and do not use angular-momentum recoupling.
+
+Within each fixed $w$, the full matrix is constant on strings with
+the same group Hamming weights. It therefore factors as
+$TAT^\dagger$, where $T$ has one column for each possible pair of
+weights and full column rank. Positive semidefiniteness is equivalent
+to that of the small rational matrix $A$. The checker performs exact
+Schur elimination, rejecting a negative pivot or a zero diagonal with
+a nonzero remaining row. It checks $C$, $S$, and
+$S-(1-\beta)C$ separately. The closed-form spin eigenvalues enter
+only a later numerical comparison against directly constructed full
+matrices.
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}}
+\toprule
+Check & Coverage & Result \\
+\midrule
+Full computational Choi matrices & 38 patterns, $2\le M\le4$ &
+Exact phase, trace, and reference marginal checks passed. \\
+Rational positivity & 814 patterns, $2\le M\le12$; 8,272 blocks &
+All three matrices exactly positive semidefinite. \\
+Channel-specific cases & 726 patterns; 88 cases with $c=M$ &
+All complete-order and endpoint checks passed. \\
+Entangled-input search & 620 inputs in 62 support configurations &
+No violation, including a full-size external reference. \\
+Common global ensemble & 729 positive quadrature nodes; two $M=2$ blocks &
+Same ensemble matched all overlapping-term marginals. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The largest discrepancy between a directly computed spectrum and the
+stated spectral formula was $4.16\times10^{-16}$. The most negative
+floating-point comparison eigenvalue in the full Choi check was
+$-1.15\times10^{-16}$; exact rational positivity establishes that
+these are roundoff artifacts. In the entangled-input search, the
+largest trace error was $5.56\times10^{-16}$ and the largest optimized
+effect-bound excess was $8.89\times10^{-16}$.
+
+The common-ensemble test used the complex entangled logical state
+$(|00\rangle+i|11\rangle)/\sqrt2$. Its directly integrated global
+output and the tensor-product channel output agreed entrywise to
+$2.36\times10^{-16}$; overlapping-term marginals agreed to
+$7.78\times10^{-16}$. For the checked normalized positive two-local
+list, the encoded energy was $0.468149503$, the common ensemble
+energy was $0.457332771$, and a sampled pure product state had energy
+$0.350784393$. This test checks simultaneous compatibility and complex
+input phases, rather than only independently chosen local trials.
+
+The reasoning was frozen before checker construction. Checker source
+SHA256 is
+\begin{center}\ttfamily\small
+1f0ea68cbd1bc87c44b893e1daa0ebf86\\
+a17c62abe2b5790a901a38a13d9bac3.
+\end{center}
+The first complete run finished at 14:06:55 UTC on 5 December 2026,
+with the frozen target above. Numerical countersearches are supporting
+verification; the all-size conclusion follows from the mathematical
+complete-order proof.

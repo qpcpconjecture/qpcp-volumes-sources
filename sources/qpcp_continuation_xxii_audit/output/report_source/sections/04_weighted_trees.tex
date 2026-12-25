@@ -1,0 +1,287 @@
+\section{Weighted clocks: a better restricted retention theorem}
+\label{sec:weighted}
+
+The general return's constants are too small for iteration. A tree control isolates one part of that quantitative problem and permits a sharper analysis. The source here is easy; its purpose is to test the return mechanism rather than supply a hard family.
+
+\subsection{The parity-tree control and fixed format}
+
+Let $r=2^d$ and let an inward binary CNOT tree compute the parity of $r$ inputs into one target. Its boundary source is
+\begin{equation}
+ S_{\rm parity}=\sum_{i=1}^r n_i+\frac{I+Z_1Z_2\cdots Z_r}{2},
+ \qquad \E(S_{\rm parity})=1.
+ \label{eq:parity-source}
+\end{equation}
+There are $r-1$ gates. Fuse each CNOT with a SWAP from its target into one fresh destination:
+\[
+ V_v=\operatorname{SWAP}(\text{target},\text{fresh})\,
+       \operatorname{CNOT}(\text{control},\text{target}).
+\]
+Retire both consumed child wires and retain only the new target for the next level. The exact circuit is a permutation of $U_{\rm tree}\otimes I_{\rm fresh}$; no fresh input initialization is needed. The gate DAG remains precisely the inward binary tree.
+
+Each fused gate has three work sites, at most two predecessor clocks, one successor clock and its own clock. The resulting projectors are seven-local. Every clock has occurrence at most seven, every work qubit has bounded occurrence, and overlap is at most 42. The exact qubit count and atom mass are both
+\begin{equation}
+ W=(r-1)+(r-2)+(r+1)=3r-2.
+ \label{eq:tree-mass}
+\end{equation}
+This fused transfer is different from inserting separate SWAP clocks after every gate. The latter changes the ideal graph and cannot inherit the following recursions without a new proof.
+
+\subsection{Unweighted and arbitrary-weight upper bounds}
+
+For the bare unweighted tree, the number of legal ideals satisfies
+\[
+ Z_1=2,\qquad Z_d=1+Z_{d-1}^2.
+\]
+The root is active only in the full ideal. On the all-zero input, the honest history has energy $1/Z_d\le2^{-r/2}$. This is an actual energy upper bound, not merely a poor soundness estimate. In the separate-SWAP routing, the corresponding exact quantities are
+\[
+ F_d=2^{r-1},\quad Z_d=Z_{d-1}^2+2F_d,\quad
+ R_d=Z_d/F_d,\quad R_1=5/2,\quad R_d=2+R_{d-1}^2/2.
+\]
+The root-output probability is $1/R_d$, still exponentially small. Its literal mass is $7r-6$.
+
+For a positive activity $\lambda_v$, replace the clock-zero/clock-one propagation block by
+\begin{equation}
+ \frac{1}{1+\lambda_v}
+ \begin{pmatrix}
+ \lambda_v I&-\sqrt{\lambda_v}U_v^\dagger\\
+ -\sqrt{\lambda_v}U_v&I
+ \end{pmatrix},
+ \label{eq:biased-propagation}
+\end{equation}
+with the same guard. The legal ground history has probability
+$\pi(c)\propto\prod_v\lambda_v^{c_v}$.
+
+\begin{proposition}[Ceiling for every positive product activity profile]
+\label{prop:all-weight-ceiling}
+For the parity-tree control, every positive activity profile satisfies
+$\E(H_{\rm tree})\le\sqrt{2/r}$.
+\end{proposition}
+\begin{proof}
+There are $m=r/2$ bottom gate clocks. Let $k(c)$ count the inactive bottom clocks and put $a=\mathbb E_\pi k$. A single wrong logical input under a bottom clock with minimum inactivity probability gives an honest history of energy at most $a/m$; its parity output passes.
+
+For a second trial take all work inputs zero and multiply the clock ground amplitude by $k(c)$. The output pin vanishes because an active root forces all bottom gates active and hence $k=0$. Only bottom flips change $k$. Their total Dirichlet numerator is at most $\mathbb E_\pi k=a$, because each normalized edge conductance is at most the probability of its inactive endpoint. The squared trial norm is $\mathbb E_\pi k^2\ge a^2$, so its energy is at most $1/a$. Therefore
+$\E\le\min\{a/m,1/a\}\le1/\sqrt m$.
+\end{proof}
+This ceiling does not prohibit a retention exponent below one. The next theorem proves one in the same fixed physical format.
+
+\subsection{The accepted fixed-profile theorem}
+
+\begin{theorem}[Rational weighted-tree retention]
+\label{thm:weighted-tree}
+For the fused seven-local tree, choose
+\[
+ q=\frac9{25},\qquad
+ \lambda_{\rm leaf}=\frac9{16},\qquad
+ \lambda_{\rm internal}=\frac{625}{144}.
+\]
+All propagation matrices are exact rational norm-one projectors. With
+$\nu=\log_2(25/16)\simeq0.6438561898$,
+\begin{equation}
+ 2^{-160}r^{-\nu}\le \E(H_{\rm tree})\le r^{-\nu}.
+ \label{eq:sharp-fixed-profile}
+\end{equation}
+The matching exponent concerns this fixed schedule, up to constants. It is not an optimality claim among all possible weights.
+\end{theorem}
+
+The earlier, separately preserved profile $q=16/41$ gives
+\[
+ \E(H_{\rm tree})\ge\frac1{500}
+ r^{-\log_2(2225/1312)}.
+\]
+Its exponent is approximately $0.762038$ and its explicit constant is much better. The new asymptotic lower bound is not a stronger numerical estimate at ordinary small $r$. It proves a smaller decay exponent by a different spectral-mass argument.
+
+\subsection{Exact scalar recursions}
+
+For a general constant completion probability $q\in(0,1)$, choose
+\[
+ \lambda_{\rm leaf}=\frac q{1-q},\qquad
+ \lambda_{\rm internal}=\frac1{q(1-q)}.
+\]
+Let $L_d$ be the legal-clock parent and $f_d$ its full ideal. Its positive ground vector $\phi_d$ has
+$|\langle f_d,\phi_d\rangle|^2=q$ at every depth: the root-inactive part is the product of two child ideal sets, while a root-active state forces both children full.
+
+Write $\alpha=\lambda/(1+\lambda)$, $\beta=1/(1+\lambda)$ and
+$A=L_{d-1}\otimes I+I\otimes L_{d-1}$, $f=f_{d-1}\otimes f_{d-1}$.
+The full legal parent has the block identity
+\begin{equation}
+ L_d=
+ \begin{pmatrix}
+ A+\alpha\proj f&-\sqrt{\alpha\beta}\ket f\\
+ -\sqrt{\alpha\beta}\bra f&\beta
+ \end{pmatrix}.
+ \label{eq:tree-block}
+\end{equation}
+This is not a variational compression.
+
+Let
+\[
+ S_d=\langle f_d,L_d^+f_d\rangle,\qquad
+ S_A=\langle f,A^+f\rangle.
+\]
+Solving the block Poisson equation orthogonally to the ground state gives
+\begin{equation}
+ S_d=\frac{(1-q)^2}{\beta}(1+\alpha S_A)
+     =\frac{1-q}{\alpha q}+\frac{1-q}{q}S_A.
+ \label{eq:tree-green}
+\end{equation}
+If $w_0=q$ is the ground spectral weight of $f_{d-1}$ and $(w_i,e_i)$ are its positive weights and energies, then
+\begin{equation}
+ S_A=2qS_{d-1}
+   +\sum_{i,j>0}\frac{w_iw_j}{e_i+e_j}
+ \le\frac{1+3q}{2}S_{d-1}.
+ \label{eq:pair-green}
+\end{equation}
+The last inequality uses $1/(x+y)\le(1/x+1/y)/4$. It proves the original $q=16/41$ estimate; the improved profile reduces the effective low-energy mass in the double sum.
+
+\subsection{From a scalar recurrence to a parent gap}
+
+Let $\Delta$ be the child gap. For a parent eigenvalue $0<E<\Delta$, the root coordinate of its eigenvector is nonzero. The block equations in \eqref{eq:tree-block}, including the zero-mode weight $q^2$ of $f$ in $A$, imply
+\begin{equation}
+ g=E[1+\alpha R_A(E)],\qquad
+ g=\beta+\alpha q^2=\alpha q,\qquad
+ R_A(E)=\sum_{\lambda>0}\frac{|\langle f,v_\lambda\rangle|^2}{\lambda-E}.
+ \label{eq:tree-secular}
+\end{equation}
+No division by $\beta-E$ is made, so the identity also handles $E=\beta$.
+For $E\le\eta\Delta$, $R_A(E)\le S_A/(1-\eta)$. Hence
+\begin{equation}
+ \Delta_d\ge
+ \min\left\{\eta\Delta_{d-1},
+       \frac{g}{1+\alpha S_A/(1-\eta)}\right\}.
+ \label{eq:tree-gap-induction}
+\end{equation}
+Modes orthogonal to $f$ have energy at least the child gap and do not invalidate this comparison.
+
+The output pin is $\proj{f_d}$, whose overlap with the parent ground state is $q$. Comparing the parent with
+$\delta(I-\proj{\phi_d})$ and diagonalizing two projections yields
+\begin{equation}
+ \E(L_d+\proj{f_d})\ge\frac{\delta q}{1+\delta}
+ \qquad(0<\delta\le\Delta_d).
+ \label{eq:tree-output-pin}
+\end{equation}
+
+\subsection{The input inverse and why it controls all states}
+
+Let $H_{{\rm in},d}=L_d+Q_{\rm in}$, where $Q_{\rm in}$ tests that one chosen bottom gate has not executed, and set
+$R_d=\langle f_d,H_{{\rm in},d}^{-1}f_d\rangle$. Schur complementation gives
+\[
+ R_d=\frac1\beta+\lambda
+ \langle f,(H_{{\rm in},d-1}\otimes I+I\otimes L_{d-1})^{-1}f\rangle.
+\]
+Using the integral of the product of the two diagonal heat kernels, their bounds $0\le A_{\rm in}(t)\le1$ and $A(t)\ge q$ give
+\begin{equation}
+ R_d\le\frac1\beta+\frac{1}{1-q}R_{d-1}+\lambda S_{d-1},
+ \qquad R_1=\frac{1+q}{1-q}.
+ \label{eq:input-green-recursion}
+\end{equation}
+
+A scalar inverse entry cannot control a general positive matrix's inverse norm. The clock's monotonicity supplies the missing argument here. Ground-state similarity transforms $L_d$ into the negative generator $M$ of a reversible Markov chain on ideals. Enabled births occur at rate $\alpha_v$ and deaths at rate $\beta_v$. Coupling common Poisson attempts preserves inclusion of ideals. The killing event $Q_{\rm in}$ is decreasing, so survival and expected lifetime are largest at the full ideal.
+
+Let $G=(M+Q_{\rm in})^{-1}$ be the killed Green matrix. Strong Markov at the first visit to the full ideal gives $G_{xf}\le G_{ff}$. Detailed balance and $\pi_f=q$ imply
+\[
+ \max_x\sum_yG_{xy}=\sum_yG_{fy}
+ =\frac1q\sum_y\pi_yG_{yf}\le\frac{G_{ff}}q=\frac{R_d}q.
+\]
+The spectral radius of a nonnegative matrix is at most its largest row sum. Since $G$ is similar to $H_{{\rm in},d}^{-1}$,
+\begin{equation}
+ \E(H_{{\rm in},d})\ge \frac q{R_d}.
+ \label{eq:input-full-norm}
+\end{equation}
+This proves a full-operator bound. The scalar-to-norm conversion is not assumed.
+
+\subsection{A finite return-probability comparison improves the exponent}
+
+For $q=9/25$, put $p=1-q=16/25$. The profiles with full-ideal probabilities $q$ and $p$ have the same internal activity $625/144$ and hence the same internal rates
+$\alpha=625/769$, $\beta=144/769$. They differ only at bottom clocks.
+
+For the $p$ profile, the elementary recurrence has
+\[
+ C_{0,p}=6921/10000,\qquad b_p=657/800<1,
+\]
+and yields $S_d(p)\le4$ for every depth. For the return probability
+$A_d(T;p)=\langle f_d,e^{-TL_d(p)}f_d\rangle$,
+\[
+ A_d(T;p)-p\le S_d(p)/T\le4/T.
+\]
+This is a bound on a return entry, not an asserted uniform parent gap.
+
+Start both chains at the full ideal, or equivalently at the empty rooted subtree of zero clocks. They can be coupled identically until a bottom clock first becomes zero. That event requires a chronologically ordered series of zero-addition attempts along a root-to-bottom path. There are $2^{d-1}$ paths, each with $d-1$ internal sites and one bottom site. The expected number of ordered attempt tuples on one path is
+$\beta^{d-1}pT^d/d!$. A union bound therefore gives
+\begin{equation}
+ |A_d(T;q)-A_d(T;p)|
+ \le B_d(T):=\frac{pT(2\beta T)^{d-1}}{d!}.
+ \label{eq:finite-clock-coupling}
+\end{equation}
+Repeated moves and dependence between paths do not matter: existence of an enabled bottom addition implies existence of one such ordered attempt tuple.
+
+Choose $T=512$, $D_0=544$ and $\varepsilon_*=1/10240$. Exact rational estimates give $B_d(T)<1/128$ for all $d\ge D_0$. Hence
+$A_d(T;q)-q\le473/1600$. If $m_d$ is the positive spectral weight of $f_d$ at energies at most $\varepsilon_*$, then
+\begin{equation}
+ m_d\le e^{\varepsilon_*T}[A_d(T;q)-q]
+ \le\frac{473}{1520}<\frac{249}{800}.
+ \label{eq:low-spectral-mass}
+\end{equation}
+The estimate $e^{1/20}\le20/19$ keeps the final arithmetic rational.
+
+Split the positive double sum in \eqref{eq:pair-green} into low/low pairs and pairs with at least one energy above $\varepsilon_*$. The former contribute at most $(m_d/2)S_d$ and the latter at most $p^2/\varepsilon_*$. Substitution into \eqref{eq:tree-green} gives, for $d\ge D_0$,
+\begin{equation}
+ S_{d+1}\le C_{\rm new}+bS_d,\qquad
+ b=\frac{467}{300}<a:=\frac{25}{16}.
+ \label{eq:improved-green}
+\end{equation}
+The gap $a-b$ is exactly $7/1200$.
+
+The old bound for the finite initial depths is
+$S_d\le C_{S,0}b_0^{d-1}$, with
+$C_{S,0}=3072/955$ and $b_0=416/225$. Thus
+\[
+ K=C_{S,0}(b_0/b)^{543}+\frac{C_{\rm new}}{b-1}
+\]
+satisfies $S_d\le Kb^{d-1}$ at every depth. Using $\eta=2/3$ in
+\eqref{eq:tree-gap-induction}, and \eqref{eq:input-green-recursion} with $a>b$, gives
+\begin{align*}
+ \Delta_d&\ge C_{\rm gap}b^{-(d-1)},\\
+ R_d&\le C_Ra^{d-1},\\
+ C_{\rm gap}&=\min\left\{1,\frac{(\alpha q)b}
+ {1+3\alpha((1+3q)/2)K}\right\},\\
+ C_R&=\frac{17}{8}+\frac{1/\beta}{a-1}
+                  +\frac{\lambda K}{a-b}.
+\end{align*}
+The independent review gives the short rational estimates
+$K<2^{139}$, $C_R<1024K$ and $C_{\rm gap}>1/(16K)$.
+Equations \eqref{eq:tree-output-pin} and \eqref{eq:input-full-norm} then imply a prefactor greater than $2^{-151}$; the advertised $2^{-160}$ is conservative.
+
+On legal clocks the parity source decomposes by computational logical input. The all-zero input has only the output pin. Any odd input dominates at least one marked input pin, and a nonzero even input also has the output pin. Illegal sectors cost at least one; this is enough here because the source minimum is one. A single wrong input honest history has energy $(1-q)^d=a^{-d}$, proving the upper side of \eqref{eq:sharp-fixed-profile}.
+
+\subsection{Noncommuting single-output extension}
+
+Let a circuit have the same exact tree graph, commuting input pins
+$A=\sum_{i=1}^{p_{\rm in}}a_i$ with nonempty common kernel $P$, and one pulled-back output projector $B$. Write $h=\E(A+B)$. The input-pinned clock operator is block diagonal in the joint input-pin basis; each nonzero pattern dominates a single-input pin. The output-pinned operator similarly dominates $cB$, where $c$ is the smaller of the input and output clock lower bounds. Splitting the parent between these two comparisons gives
+\[
+ H_{\rm legal}\succeq\frac c2[(I-P)+B].
+\]
+If $\mu=\lambda_{\min}(PBP|_{\ran P})$, then $h\le\mu\le1$ by choosing a clean-input source vector. Jordan's two-projection decomposition gives
+$\E((I-P)+B)\ge\mu/2\ge h/2$. Therefore
+\begin{equation}
+ \E(H_{\rm target})\ge 2^{-162}h\,r^{-\nu}.
+ \label{eq:tree-general-source}
+\end{equation}
+The illegal-sector floor is legitimate because $h\le1$. The nonempty input kernel is essential to that step.
+
+The source mass is $p_{\rm in}+1$, while target mass is
+$2r+p_{\rm in}-2$. The density retention is consequently
+\[
+ 2^{-162}\frac{p_{\rm in}+1}{2r+p_{\rm in}-2}\,r^{-\nu}.
+\]
+The mass ratio cannot be dropped when there are few input pins. Honest energy is exactly the appropriately activated input/output sum and is at most the source energy. Rational output additionally requires rational tree gates \emph{and} rational boundary projectors; numerical approximations require a separate error charge.
+
+\subsection{Further scope and the asymptotic family}
+
+The finite comparison works for fixed profiles approaching the balancing root
+\[
+ 2q^3-3q^2-2q+1=0,\qquad q_*\simeq0.3554157268.
+\]
+It yields exponents approaching $-\log_2(1-q_*)\simeq0.6335591054$ from above. The endpoint, a uniform prefactor near it and an optimality claim are not proved. The profile must remain fixed independently of the instance size unless new accounting is supplied.
+
+The preceding theorem is a restricted circuit interface. It is compatible with the shared-OR obstruction in Section~\ref{sec:masscuts}, which has a different many-output geometry. A favorable tree exponent is not a composition rule for the arbitrary amplified QMA source.
+
+\audit{notes/clock_retention_optimization.md; notes/weighted_tree_polynomial_lower_bound.md; notes/weighted_tree_exponent_exploration.md; reviews/weighted_clock_adversarial_review.md; reviews/weighted_tree_exponent_adversarial_review.md}

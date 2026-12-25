@@ -1,0 +1,249 @@
+\chapterx{Exactly repeatable coarsening}{Merging two branches at a time}
+\label{sec:coarsen}
+\tagline{C943 \quad An exact factor greater than two, down to a specified core}
+
+The previous argument identifies a restriction we can change.
+An implication might require an internal edge while its conclusion
+uses only the two external edges. We allow that operation now.
+The resulting calculation gives a repeatable gain with fixed
+locality. Its endpoint is also explicit.
+
+\subsection{The domain and transformation}
+
+Let \(Q=\sum_i w_i h_i\) have total weight one, with positive
+rational contractions on qubits, nonnegative rational weights
+and fixed support at most \(k\ge1\). Here \(Q\) is an operator.
+In the separate physical schedules later in this report \(Q\)
+will instead denote a price ratio. Include \(p\ge1\) ordinary
+label qubits \(r_1,\ldots,r_p\) among the sites of this operator.
+Require that \(Q\) commute with each of their \(Z\)'s. A public
+termwise test is enough. The work effects can be noncommuting
+and the label can change the computation they describe.
+Suppose a common \(\yes\) trial for \(Q\) has cost at most
+\(a\), and \(Q_{\noo}\ge d\Id\) on the complete space, with
+\(a\le d/10\) and \(d>0\) inverse polynomial. The input record
+includes the core list, label layout and current depth \(j\)
+with \(0\le j\le p\). Take \(2^p\) polynomially bounded in
+the original address. Use a single fixed rational \(\lambda>0\)
+throughout a sequence, with a polynomial-bit description at the original address. Take \(\lambda=1\) in the hard examples.
+The exact identities allow any positive rational, but the
+claim of polynomial dilution requires polynomially bounded
+\emph{value}, as well as polynomial bit length.
+
+For \(j>0\) use a cycle with \(2^j\) vertices in lexicographic
+order of \(j\)-bit words \(u\), and \(2^j\) actual edge
+qubits. For \(j=1\) the two edges between the two vertices are
+distinct. Use the discrepancy \(B_u\) with odd target at the
+all-zero vertex only. Write
+\(L_{i,u}=\ket{1-u_i}\bra{1-u_i}_{r_i}\) for a mismatch.
+With \(Z_j=2^j(1+j\lambda)\), the complete list \(K_j\) is
+\[
+ \begin{array}{lll}
+ \toprule
+  \text{effect} & \text{indices} & \text{printed price}\\
+ \midrule
+  B_u\otimes h_i & u,\ i\text{ in the core} & w_i/Z_j\\
+  B_u\otimes L_{i,u} & u,\ 1\le i\le j & \lambda/Z_j\\
+ \bottomrule
+ \end{array}                                                        \tag{C1}
+\]
+A core row uses its true label and work sites. At \(j=0\)
+use \(K_0=Q\), without extra edge qubits. There is no copy of
+the entire core register per vertex.
+
+\notehead{The public step}
+Pair the consecutive children \(u0,u1\). Delete their common
+edge and retain the two boundary edges of the pair. Print
+one copy of the core rows per parent at the new prices and
+retain the \(j-1\) common prefix tests with their new weights.
+The two last, conflicting conditions are removed. In the
+passage from two vertices to one delete both edges and
+print just \(Q\). No search over input states is used.
+The generator can check the entire current list by regeneration.
+A validated record includes the exact coefficients, the vertex
+order and all dormant positions. We use deletion of internal
+edges and count both the old and new sizes explicitly.
+
+\begin{theorem}[C943]
+The rule maps depth \(j\) to the very same input family at
+depth \(j-1\). For every \(1\le j\le p\), on all inputs,
+\[
+ \begin{aligned}
+  \lmin K_j&=\frac{\lmin Q}{Z_j},&
+  \lmin K_{j-1}&=\frac{Z_j}{Z_{j-1}}\lmin K_j,\\
+  A_j&=\frac{a}{Z_j},& D_j&=\frac{d}{Z_j},\\
+  D_{j-1}-A_{j-1}&=
+      2\frac{1+j\lambda}{1+(j-1)\lambda}\,(D_j-A_j).
+ \end{aligned}
+\]
+Here \(A_0=a\), \(D_0=d\), \(Z_0=1\). These statements
+are valid on the printed lists with no approximation allowance.
+All \(p\) steps have arity at most \(k+2\) and local dimension
+two, and their total generation cost is polynomial.
+\end{theorem}
+
+\begin{proof}
+The sum of raw weights in (C1) is exactly
+\(\sum_u(1+j\lambda)=Z_j\). Each tensor product is a positive
+contraction on distinct edge and core sites. There are no extra
+tests for choosing a valid word. The operator in an arbitrary
+edge sector \(x\) is
+\[
+     K_j(x)=\frac1{Z_j}\left(
+           |T(x)|Q+
+           \lambda\sum_{u\in T(x)}\sum_{i=1}^j L_{i,u}\right).
+                                                                    \tag{C2}
+\]
+Since \(|T(x)|\) is odd, every block is bounded below by
+\(\lmin(Q)\Id/Z_j\). This includes words with several
+discrepancies, label superpositions and every choice of work
+and auxiliary contents. The edge decomposition is an exact
+direct sum. Entangling the edge, label and work registers cannot
+lower this bound.
+
+Because \(Q\) commutes with the label observables, a minimum
+eigenvector exists with a definite label \(z\). Choose a
+singleton discrepancy at \(z_1\cdots z_j\). All pins there
+vanish. This proves equality, including if the minimum is
+zero. The gap assertion is about separation between two
+thresholds. Zero multiplied by the step factor remains zero.
+
+\capproof{A single trial paying the original positive error}
+Let \(\rho\) be the promised trial on the core, and \(\Pi_z\)
+the full label sector projection. For each \(z\) use a
+specified path giving a singleton edge state \(x_j(z)\)
+at its \(j\)-bit prefix. One can also obtain these words
+from the full-depth word by deleting the internal edges.
+The density
+\[
+        \rho_j=\sum_z
+        \ket{x_j(z)}\bra{x_j(z)}\otimes \Pi_z\rho\Pi_z
+\]
+has trace one. Every active mismatch test costs zero.
+Commutation gives
+\[
+      \tr(K_j\rho_j)=
+        \frac1{Z_j}\sum_z\tr(Q\Pi_z\rho\Pi_z)
+                 =\frac{\tr(Q\rho)}{Z_j}\le\frac a{Z_j}.
+\]
+The \(\noo\) test uses exactly this operator with the same
+denominator. No cost is subtracted and no support is
+conditioned away in the lower bound.
+
+\capproof{Iteration on the actual list}
+Under the grouping, the parent discrepancy is the XOR of
+the two child discrepancies. The internal edge cancels
+and exactly one parent inherits the odd target. From four
+vertices to two the two external edges survive as distinct
+parallel edges. At the next step the two discrepancies
+always have XOR one. The new table is recomputed, not
+obtained by adding the two old projectors on every sector.
+They have ordinary sum two on a pair of simultaneous failures
+whose XOR is zero. Formula (C2) is needed anew for the new
+list. The output is precisely (C1) at \(j-1\), so the second
+operation is defined by the same public rule whenever
+\(j\ge2\).
+
+Let the core have \(n_Q\) sites and \(t_Q\) occurrences.
+The actual counts are
+\[
+ \begin{array}{c|cc}
+ j&\text{sites}&\text{occurrences}\\
+ \hline
+ j>0& n_Q+2^j&2^j(t_Q+j)\\
+ j=0& n_Q&t_Q .
+ \end{array}
+\]
+All supports and rational tables, including zero entries,
+are emitted. In particular \(k+2\ge3\) also bounds the
+pin rows. The generator recomputes all prices from the
+input core and the integer \(j\). Direct rational operations
+have polynomial bit cost. Summing these counts, charging
+the binary addresses and repeated list comparisons for all
+\(p=O(\log N)\) transitions, still takes polynomial time
+in the original addressed problem. No precision loss
+accumulates from composing a noisy description.
+\end{proof}
+
+\subsection{An explicit QMA-hard family with label dependence}
+
+As a first example, take the original C693 mean and \(p\)
+additional static free bits. This gives \(k=3\) and hence a
+five-local family, with \(d=6b,\ a=2^{-n}b/32\) for the
+original length \(n\). The label can be made operational as
+follows.
+
+Take \(p=\lceil\log_2(2n)\rceil\) pairs of length-\(n\)
+initialized verifier instances. For pair \(i\), use its
+two actual normalized rounded C693 lists \(F_{i,0},F_{i,1}\).
+Use disjoint slots between different pairs. Within each pair
+embed the two work spaces in the same padded register.
+The core list is the expansion into actual occurrences of
+\[
+     Q=\frac1{2p}\sum_{i=1}^p\sum_{t=0}^1
+                    \ket t\bra t_{r_i}\otimes F_{i,t}.              \tag{C3}
+\]
+Every row of the indicated branch keeps its own normalized
+weight divided by \(2p\). The total mass is one, even though
+at a fixed label half of the branches act as zero. The core
+arity is four. It uses \(p+\sum_i\max(w_{i,0},w_{i,1})\)
+sites and the sum of the two row counts over each pair.
+No special symmetry between the two inputs is required.
+
+Promise that every pair contains a \(\yes\) instance or that
+at least one pair consists of two \(\noo\) instances, with
+all component promises respected. These choices are
+QMA-hard to distinguish since one may fill all slots with the
+same initialized verifier. Both branches can also be chosen
+independently at every position. In particular the family is
+not predicated on equality of their gates, widths, prices
+or minimizing inputs.
+
+For fixed labels the work slots are independent, so
+\[
+  \lmin Q=\frac1{2p}\sum_i\min_{t=0,1}\lmin F_{i,t}.
+\]
+On \(\yes\) take a successful label in every slot and the
+tensor of its old traversal trials, with all unused positions
+filled by zero. On \(\noo\) even one wholly rejecting pair
+bounds the sum below. With \(b_{\max}, b_{\min}\) the extreme
+actual scales, take
+\[
+                 a=2^{-n}b_{\max}/64,\qquad
+                 d=3b_{\min}/p .
+\]
+All of these statements use \(n\) for a single addressed
+verifier. The compiled family including all branch addresses
+has size polynomial in \(n\). For \(\lambda=1\), the first
+gap is inverse polynomial even after division by \(Z_p\),
+and \(a/d\) is eventually below \(1/10\). Fixed small
+exceptions in the initialized reduction retain their effective
+decision procedure. Thus there are \(\Theta(\log n)\)
+steps on a genuine six-local hard family. The same prescribed
+positive \(\yes\) error is carried throughout.
+
+\subsection{What changed and what remains}
+
+The earlier support implication would have to justify an
+output parent row from old constraints wholly on the retained
+boundary edges and its work support. The internal edge of
+the two children is absent. Without it neither child test
+need be imposed on that local passing space. At depth one
+the final printed work tests have no edge support at all.
+The proof instead uses the whole sector decomposition, including
+the internal edges. A short printed support can therefore have
+a long region of the original word in its justification.
+The transformation uses the input recipe. It is not asserted
+to have the \(15/128\) comparison to a regenerated OR.
+
+\boxnote{The product of the \(p\) gains is exactly
+\(Z_p=2^p(1+p\lambda)\). At depth zero the answer is \(Q\).
+Reinstating the same selector divides the gap by exactly
+\(Z_p\). Even an arbitrarily long sequence of these two
+operations cannot improve the gap of \(Q\).}
+
+In (C3) every branch also has the old all-input upper
+\(16b_{i,t}/\alpha\). The final minimum still vanishes
+as \(n\) grows. An undiluted replacement that improves this
+scale while admitting another paid application is missing.
+

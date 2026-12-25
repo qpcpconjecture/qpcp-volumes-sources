@@ -1,0 +1,503 @@
+\section{Obstruction to every bounded-player parent strengthening}
+\label{sec:ix-bounded-region-obstruction}
+
+The preceding routed example extends to every fixed region size.
+The quantifier is important: for each fixed integer $t\ge2$ we
+choose a fixed larger outer code. The resulting family defeats all
+positive parent constraints on at most $t$ player registers that
+preserve the whole parent kernel. We do not claim that one fixed
+finite block defeats all region sizes, nor that a verification
+constraint that deliberately changes that kernel is covered.
+
+\subsection{A fixed code with a cleanable logical operator}
+
+Choose a binary stabilizer code $E:\mathbb C^2\to(\mathbb C^2)^{\otimes n}$
+of distance $d>t$. A concrete choice with the stronger $d>t+2$ is
+the $k$-fold concatenation of the five-qubit code, where
+\[
+ k=\lceil\log_3(t+3)\rceil,\qquad n=5^k,
+ \qquad d\ge3^k>t+2.
+\]
+All parameters in this display are constants once $t$ is fixed.
+
+For clarity, the base code has generators
+\[
+ XZZXI,\quad IXZZX,\quad XIXZZ,\quad ZXIXZ,
+\]
+logical operators $X^{\otimes5},Z^{\otimes5}$, and encoding
+isometry $E_5$ specified in Section~\ref{sec:ix-bundled-checks}.
+Its fifteen nonidentity single-qubit Paulis have distinct nonzero
+four-bit syndromes. A Pauli of weight two is the product of two
+distinct such errors, so its syndrome is also nonzero. Thus no
+nontrivial normalizer element has weight below three. For the
+concatenated code, a nontrivial logical Pauli must induce a
+nontrivial outer logical Pauli on at least three inner blocks;
+each such inner block has weight at least $3^{k-1}$. Induction
+gives the stated distance lower bound. Inner stabilizers do not
+invalidate this argument: if the induced outer Pauli is a
+stabilizer, the whole Pauli is a concatenated-code stabilizer.
+
+The unitary encoder can be chosen as a tree of
+$(n-1)/4$ copies of the fixed five-qubit unitary $V_5$ of
+Section~\ref{sec:ix-bundled-checks}. Its inverse is the decoder,
+including all syndrome registers. Let $G$ denote the sum of gate
+arities in this encoder. This explicit implementation has
+\begin{equation}
+ G=\frac{5(n-1)}4.
+ \label{eq:ix-regional-encoder-arity}
+\end{equation}
+Alternatively, for fixed $t$ the entire encoder may be regarded
+as one $n$-qubit unitary, giving $G=n$. We keep $G$ explicit when
+counting physical resources.
+
+\begin{lemma}[Cleaning a logical Pauli from a correctable region]
+\label{lem:ix-regional-cleaning}
+For every coordinate set $R$ with $|R|<d$, a physical logical $X$
+has a representative $L_R$ supported entirely outside $R$, with
+$L_R E=e^{i\theta_R}EX$. The representative is a tensor product
+of single-qubit Paulis.
+\end{lemma}
+\begin{proof}
+Work with Pauli vectors modulo phase in the binary symplectic
+space. Write $\mathcal S$ for the stabilizer subspace and
+$\mathcal S^\perp$ for its normalizer. Let $V_R$ be the space of
+Paulis supported on $R$. Distance implies
+$\mathcal S^\perp\cap V_R\subseteq\mathcal S$.
+Let $\ell\in\mathcal S^\perp$ represent logical $X$. If its
+restriction to $R$ were outside the restrictions of $\mathcal S$,
+nondegeneracy of the symplectic form on $V_R$ would give
+$w\in V_R$ pairing to zero with every restricted stabilizer but
+to one with $\ell$. Then $w\in\mathcal S^\perp\cap V_R$, hence
+$w\in\mathcal S$, contradicting $\ell\in\mathcal S^\perp$.
+Thus some stabilizer has the same restriction as $\ell$ on $R$.
+Multiplying by it removes that restriction without changing the
+logical action, apart from an irrelevant phase.
+\end{proof}
+
+\subsection{The complete routed protocol and its common trial}
+
+There are $n$ players: a source $u$, a receiver $v$, and $n-2$
+relays $w_2,\ldots,w_{n-1}$. The simple graph has the edge $uv$
+and the two edges $uw_j,w_jv$ for each relay, for a total of
+$2n-3$ edges. Two original transmissions use $uv$; every other
+edge carries one original transmission.
+
+The source has a free witness qubit $a$, a readout $m$, a payload
+$p$, and $n-1$ code ancillas. All but $a$ start in zero. It applies
+$\operatorname{CNOT}_{a\to m}$, then
+$\operatorname{CNOT}_{a\to p}$, and encodes $p$ and the code
+ancillas. Coordinate $1$ is sent directly to $v$; coordinate $j$
+is sent through relay $w_j$ for $2\le j<n$; coordinate $0$ is
+sent directly to $v$ after the relay phase. Each relay has one
+identity gate and then forwards its coordinate. The receiver
+waits for all coordinates, applies the inverse encoder, and
+applies $X$ to the decoded payload to obtain readout $r$.
+All registers are retained. They are $a,m$ at $u$ and $r$ plus
+the $n-1$ decoder syndrome qubits at $v$; relays have no retained
+outputs. Every stage is a fixed causal circuit on arbitrary inputs.
+
+For an arbitrary witness the honest retained output is
+\begin{equation}
+ \alpha_0\ket{0,0}_u\ket{1,0^{n-1}}_v+
+ \alpha_1\ket{1,1}_u\ket{0,0^{n-1}}_v.
+ \label{eq:ix-regional-honest-output}
+\end{equation}
+With
+\[
+ B_u=\ket1\!\bra1_m,\qquad B_v=\ket1\!\bra1_r,
+ \qquad B=\frac{B_u+B_v}{2},
+\]
+the honest output subspace has output energy exactly $1/2$.
+Equivalently, the two output tests measure complementary witness
+projectors, so the represented input Hamiltonian is $I/2$.
+
+Compile this circuit using the specified three-crossing layout.
+Each vertex and each simple graph edge has one Bell filter group;
+the $uv$ group contains the interior boxes of both transmissions.
+All groups are nonempty. Put
+\[
+ Q_g=P_g+t_g(I-P_g),\qquad
+ t_g=\frac{\delta}{\sqrt{4^{b_g}-1}},\qquad 0<\delta\le1,
+\]
+where $b_g$ is the group's number of disjoint normalized Bell
+boxes. The notation $t_g$ for a filter coefficient is distinct
+from the fixed integer $t$ bounding region size.
+
+For a player set $S$, let $R_S$ fix all local initialization and
+Choi resources in $S$ and every transmission resource on an edge
+whose endpoints are both in $S$. Let
+\[
+ Q_S=\prod_{x\in S}Q_x\prod_{e\in E(S)}Q_e,
+ \qquad h_S=I-P_{Q_S\operatorname{ran}R_S}.
+\]
+The omitted filters preserve $\operatorname{ran}R_S$: an omitted
+vertex filter is outside $S$, and an omitted edge filter touches
+only interior boxes of unfixed boundary or outside transmission
+resources. This is the same checked allocation as in the exact
+regional support theorem. In particular,
+$\ker(h_S\otimes I)=Q\operatorname{ran}R_S$ when the latter
+projector is extended to the full physical space.
+
+Define one normalized pure trial state
+\begin{equation}
+ \ket{\zeta_0}=\ket{\Phi_{\mathrm{all}}}
+                     \otimes\ket{0^{n+2}}_{\mathrm{retained}}.
+ \label{eq:ix-regional-common-trial}
+\end{equation}
+All Bell boxes are intra-player, so this state is a product over
+players. It gives exactly zero to both output effects.
+
+\begin{lemma}[One causal accepting completion for each small region]
+\label{lem:ix-regional-completion}
+For each $S$ with $|S|\le t$, there is a fixed causal choice of
+the external players that leaves every retained output in $S$
+equal to zero in the ideal execution. This one choice remains a
+causal isometry when arbitrary Pauli faults are inserted into the
+checked Bell sectors.
+\end{lemma}
+\begin{proof}
+If $S$ contains only $u$ among the two endpoints, use the honest
+input $a=0$. If it contains only $v$, use honest input $a=1$.
+If it contains neither, use honest input zero; relays retain no
+outputs. These choices can include any selected relays in $S$.
+
+Suppose $S$ contains both endpoints and $r_S$ relays. The
+coordinates checked all the way through this region are the two
+direct ones and those $r_S$ relay coordinates. Thus their set
+$R$ has size $r_S+2=|S|\le t<d$. Choose $L_R$ by
+Lemma~\ref{lem:ix-regional-cleaning}. Use input $a=0$, and let
+each outside relay apply its single-qubit factor of $L_R$ in
+place of its identity gate. All inside gates and all internal
+transmissions remain precisely the checked ones. The receiver
+obtains $L_RE\ket0=e^{i\theta_R}E\ket1$, so its decoder returns
+payload one and every syndrome ancilla zero; the final $X$
+gives $r=0$. The source still retains $a=m=0$.
+
+These are local Pauli operations at individual relays, after
+receipt and before forwarding. They require neither simultaneous
+access to complementary shares nor a future endpoint output.
+The receiver decodes only after collecting every coordinate.
+The fixed source preparation, relay operations, and all external
+gates form one ordinary causal circuit. It remains an isometry
+under arbitrary inserted Pauli faults even when the faulty states
+are outside the code space. The external strategy is not chosen
+again for each Bell sector.
+\end{proof}
+
+\subsection{A uniform bound for every local parent effect}
+
+\begin{theorem}[Every bounded region has small energy]
+\label{thm:ix-all-bounded-regions}
+For the complete buffered circuit above, put
+$g(S)=|S|+|E(S)|$. Then
+\begin{equation}
+ \langle\zeta_0,h_S\zeta_0\rangle
+                 \le (1+\delta^2)^{g(S)}-1.
+ \label{eq:ix-regional-termwise-energy}
+\end{equation}
+For $|S|\le t$,
+\begin{equation}
+ g(S)\le3t-3,\qquad
+ \langle\zeta_0,h_S\zeta_0\rangle
+       \le D_t(\delta):=(1+\delta^2)^{3t-3}-1
+       \le(2^{3t-3}-1)\delta^2.
+ \label{eq:ix-regional-uniform-energy}
+\end{equation}
+Moreover, every positive norm-at-most-one operator $A_S$ on
+those players satisfying $(A_S\otimes I)K=\{0\}$ for the full
+parent kernel $K$ satisfies the same upper bounds.
+\end{theorem}
+\begin{proof}
+Use the one external completion from
+Lemma~\ref{lem:ix-regional-completion}. The uniform Bell-sector
+argument applies to this whole region, without any change to
+its causal proof. To state the normalization explicitly, let
+$s_S$ be the sum of local gate arities in $S$, let $q_S$ be the
+number of their original outgoing transmissions, and let $R$ be
+the number of original transmissions internal to $S$. The
+checked process has
+\[
+ b=s_S+q_S+2R\quad\hbox{Bell boxes},\qquad
+ q_{\rm ext}=q_S-R\quad\hbox{external outgoing ports}.
+\]
+The contraction scalar for normalized Choi resources, $3R$
+internal EPR resources, and these Bell bras is
+\[
+ c=2^{-(s_S+3R+b)/2},\qquad
+ c^{-2}2^{q_{\rm ext}}=4^b.
+\]
+Each choice of Bell labels inserts only Pauli unitaries into
+the same normalized causal completion. Consequently there is
+a positive bare-resource preimage $Y_S$ whose ideal image is
+the restriction of $\ket{\zeta_0}\!\bra{\zeta_0}$ to the
+checked boxes and retained registers, and whose trace in each
+individual Bell sector is exactly one. Unchecked interior
+boundary flags are independent free factors and may be set to
+their desired Bell states. This is the regional version of
+Lemma~\ref{lem:ix-uniform-bell-sector-trace}; it uses one fixed
+strategy for all fault sectors.
+
+Let $P$ project onto the ideal sectors of the checked groups.
+The parent annihilates $Q_S Y_S Q_S$. Since it is an orthogonal
+projector,
+\[
+ \operatorname{Tr}(h_SPY_SP)
+    =\operatorname{Tr}[h_S(P-Q_S)Y_S(P-Q_S)]
+    \le\operatorname{Tr}[(P-Q_S)Y_S(P-Q_S)].
+\]
+The equality follows from $h_SQ_SY_S^{1/2}=0$.
+Equal unit trace in every individual Bell sector evaluates the
+last expression as
+\[
+ \prod_{g\in S\cup E(S)}
+        [1+(4^{b_g}-1)t_g^2]-1=(1+\delta^2)^{g(S)}-1.
+\]
+This proves \eqref{eq:ix-regional-termwise-energy}.
+
+If $S$ has $k$ players and both endpoints, it has $k-2$ relays
+and $1+2(k-2)$ internal edges, so $g(S)=3k-3$. If it has exactly
+one endpoint, $g(S)=2k-1$. If it has neither, $g(S)=k$.
+For $k\le t$ and $t\ge2$, all are at most $3t-3$.
+Expanding the binomial and using $\delta^{2j}\le\delta^2$ for
+$0<\delta\le1$ gives the final bound.
+
+Finally, the complete buffered kernel obeys the injectivity and
+full-Schmidt hypotheses of
+Theorem~\ref{thm:ix-exact-reduced-support}. That theorem gives
+$0\preceq A_S\preceq h_S$, proving the assertion for every
+positive local parent effect preserving $K$.
+\end{proof}
+
+Thus any coefficient-mass-one mixture of such parent effects has
+energy at most $D_t(\delta)$ on the same state; adding nonnegative
+output terms does not change its energy. This statement includes
+effects that are not written in inverse-filter resource form.
+It does not assume a uniform local Gram condition number.
+
+\subsection{A normalized Hamiltonian with an exact combinatorial gap}
+
+For a concrete complete parent, use every size-$t$ subset of the
+$n$ players with equal weight:
+\begin{equation}
+ A_t=\binom nt^{-1}\sum_{|S|=t}h_S,
+ \qquad H_t=\frac{A_t+B}{2}.
+ \label{eq:ix-regional-normalized-H}
+\end{equation}
+Both $A_t$ and $H_t$ have coefficient mass one. Each vertex and
+each edge lies in some such region. Intersecting their kernels
+therefore gives exactly
+\[
+ \ker A_t=K=Q\operatorname{ran}R_{\rm all}.
+\]
+Indeed, the same invertible $Q$ distributes over these
+intersections, and the union of the checked bare resources is
+the complete resource set. The trial satisfies
+\begin{equation}
+ e(H_t)\le\langle H_t\rangle_{\zeta_0}
+                         \le\frac12D_t(\delta).
+ \label{eq:ix-regional-global-energy}
+\end{equation}
+
+There are $g_0=3n-3$ filter groups in the full circuit. There are
+\[
+ b_{\rm all}=2G+7n-3
+\]
+Bell boxes. In every complete Bell sector $F$, the bare
+contraction is $T_F=2^{-b_{\rm all}}U_F$, where $U_F$ is a
+causal isometry from the witness to all retained outputs,
+including arbitrary Pauli faults. Hence the exact filtered
+input Gram is
+\begin{equation}
+ J^\dagger Q^2J
+    =4^{-b_{\rm all}}(1+\delta^2)^{3n-3}I.
+ \label{eq:ix-regional-global-Gram}
+\end{equation}
+All states in $K$ consequently have ideal-sector probability
+$(1+\delta^2)^{-(3n-3)}$. The operator $B$ acts only on retained
+outputs and is positive in every other Bell sector. Equation
+\eqref{eq:ix-regional-honest-output} therefore implies
+\begin{equation}
+ \min_{\rho:\operatorname{supp}\rho\subseteq K}
+        \operatorname{Tr}(B\rho)
+      \ge\frac1{2(1+\delta^2)^{3n-3}}.
+ \label{eq:ix-regional-kernel-output}
+\end{equation}
+This stays close to $1/2$ as $\delta\to0$, despite the trial's
+small energy and exactly zero output cost.
+
+Define combinatorial energy using the displayed decomposition
+of $H_t$: a term contributes its weight whenever its expectation
+is strictly positive. The two output effects each have weight
+$1/4$; a regional projector has weight
+$[2\binom nt]^{-1}$.
+
+\begin{proposition}[Exact combinatorial energy]
+\label{prop:ix-regional-exact-combinatorial}
+For every $\delta>0$,
+\begin{equation}
+ e_{\rm comb}(H_t)
+    =c_t:=\frac12\left(1-\frac{\binom{n-2}t}{\binom nt}\right)
+    =\frac{t(2n-t-1)}{2n(n-1)}>0.
+ \label{eq:ix-regional-exact-combinatorial}
+\end{equation}
+\end{proposition}
+\begin{proof}
+The terminal readout $m$ belongs entirely to an appended CNOT
+Choi resource and $r$ to an appended $X$ Choi resource. Their
+bare-resource marginals are $I/2$, independently of all free
+domain inputs. Neither readout occurs in a Bell filter.
+Thus $[B_u,Q_u]=[B_v,Q_v]=0$ and
+\[
+ \ker h_u\cap\ker B_u=\{0\},\qquad
+ \ker h_v\cap\ker B_v=\{0\}.
+\]
+These are exact statements for every positive filter
+coefficient. For example, $Q_u\phi\in\ker B_u$ with
+$\phi\in\operatorname{ran}R_u$ would imply $B_u\phi=0$,
+whereas $\|B_u\phi\|^2=\|\phi\|^2/2$.
+
+Whenever $u\in S$, resource nesting gives $h_S\succeq h_u$;
+the analogous statement holds for $v$. Put
+$M=\binom nt$, $N_u=\binom{n-1}{t-1}$, and
+$N_{uv}=\binom{n-2}{t-2}$. If both output expectations vanish,
+every region meeting $\{u,v\}$ is violated, at cost
+$(2N_u-N_{uv})/(2M)=c_t$. If exactly one output expectation is
+positive, the cost is at least $1/4+N_u/(2M)$, which is at
+least $c_t$ because
+$2\binom{n-2}{t-1}\le\binom nt$. If both are positive, their
+cost is $1/2\ge c_t$. These alternatives also apply to mixed
+states, because zero expectation of a positive operator means
+support inside its kernel.
+
+For attainability, choose the two readouts in zero and put
+each relay's local state in its nonzero vertex parent kernel.
+Use a product over players. A region containing only relays
+has no internal graph edge, and its parent kernel is the
+tensor product of the corresponding vertex kernels; it is
+therefore satisfied. Every region meeting an endpoint is
+necessarily violated by the exact incompatibility above.
+This state attains precisely $c_t$.
+\end{proof}
+
+\subsection{Complete resource, locality, and family accounting}
+
+There are $2n-2$ original transmissions, hence $6n-6$ buffered
+EPR resource pairs. The local gate arity sum is $2G+n+3$:
+$G+4$ at $u$, $G+1$ at $v$, and one at each relay. There are
+$n+1$ initialized qubits and one free witness qubit. These give
+the following exact counts.
+\begin{center}
+\begin{tabular}{l|r}
+Quantity & Count\\\hline
+Physical qubits & $4G+15n-4$\\
+Retained output qubits & $n+2$\\
+Bell boxes & $2G+7n-3$\\
+Nonempty filter groups & $3n-3$\\
+Physical qubits at $u$ & $4n+2G+10$\\
+Physical qubits at $v$ & $3n+2G+2$\\
+Physical qubits at each relay & $8$\\
+Vertex Bell boxes at $u,v,w_j$ & $G+n+4,\ G+1,\ 2$\\
+Edge Bell boxes at $uv$, other edges & $4,\ 2$
+\end{tabular}
+\end{center}
+The first count also equals twice the Bell-box count plus the
+retained-output count. In particular, every physical qubit is
+accounted for, and all ancillas and decoder work are retained.
+
+For a region with $j$ players, the exact support size of its
+resource parent, including all qubits in its inverse filters,
+is
+\begin{equation}
+ \begin{array}{c|c}
+ \hbox{Endpoints in the region} & \hbox{Support in physical qubits}\\\hline
+ u,v & 3n+4G+12j-4\\
+ u\hbox{ only} & 2n+2G+8j+2\\
+ v\hbox{ only} & n+2G+8j-6\\
+ \hbox{neither} & 4j.
+ \end{array}
+ \label{eq:ix-regional-support-counts}
+\end{equation}
+For example, each internal original transmission adds four
+interior-box qubits beyond the endpoint vertex supports.
+Therefore the maximum for $j\le t$ is
+$3n+4G+12t-4$. With the fixed five-qubit gate implementation
+\eqref{eq:ix-regional-encoder-arity}, the total size and maximum
+parent locality become respectively
+\begin{equation}
+ 20n-9\quad\hbox{and}\quad8n+12t-9.
+ \label{eq:ix-regional-fixed-gate-counts}
+\end{equation}
+These are constants for fixed $t$. At the level of player
+qudits each parent has locality $t$, while the maximum qudit
+dimension is $2^{4n+2G+10}$. An arbitrary alternative effect
+on $t$ full player registers can act on more qubits than the
+canonical resource parent; a safe bound for it is
+$t(4n+2G+10)$.
+
+In the uniform collection of all size-$t$ regions within one
+block, each physical qubit occurs in at most
+$\binom{n-1}{t-1}+1$ terms, including its possible output
+test. This is again a constant for fixed $t$.
+
+For $N\ge2$, take $N$ disjoint copies of the block and set
+$\delta_N=1/N$. Let $H_{t,N}$ be the average of their normalized
+$H_t$'s. The copies have independent witness qubits, but
+arbitrary entanglement among them is allowed. Then
+\begin{align}
+ \#\hbox{qubits}&=N(20n-9),\\
+ \hbox{locality}&\le8n+12t-9,\\
+ \hbox{maximum occurrence}&\le\binom{n-1}{t-1}+1,\\
+ e(H_{t,N})&\le\frac{(1+N^{-2})^{3t-3}-1}{2}
+             \le\frac{2^{3t-3}-1}{2N^2},\\
+ e_{\rm comb}(H_{t,N})&=c_t,\\
+ \min_{\rho\subseteq\ker A_{t,N}}
+        \operatorname{Tr}(B_N\rho)
+       &\ge\frac1{2(1+N^{-2})^{3n-3}}\longrightarrow\frac12.
+ \label{eq:ix-regional-family}
+\end{align}
+Here $A_{t,N}$ and $B_N$ are the corresponding averages of
+parent and output operators. The kernel-output bound extends
+to entangled witnesses because each block's exact Gram is
+scalar and its ideal output compression is $I/2$. The exact
+combinatorial lower bound applies to each reduced block state
+and averages; its product witnesses attain equality.
+
+The same product trial also has small energy against every
+positive parent effect on at most $t$ players drawn from
+different blocks. The full kernel is a tensor product, so its
+reduced support on such a region is the tensor product of the
+within-block reduced supports. Its maximal parent is
+$I-\bigotimes_j(I-h_{S_j})$, whose expectation on the product
+trial is at most $\sum_j\langle h_{S_j}\rangle$. One may use
+the same uniform bound $D_t(\delta_N)$ for these cross-block
+effects: writing $k_j=|S_j|$, each nonempty block contributes
+at most $3k_j-3$ groups if $k_j\ge2$, and one group if $k_j=1$.
+The total is at most $3t-3$. Also
+$\sum_j[(1+\delta_N^2)^{g(S_j)}-1]
+\le(1+\delta_N^2)^{\sum_jg(S_j)}-1$.
+Including every such cross-block term can increase
+the occurrence count; the displayed bounded-occurrence family
+uses the within-block collection only.
+
+All gates come from the fixed algebraic set containing
+$V_5,V_5^\dagger$, CNOT, $X$, and $I$. For each fixed $t$, the
+compiled projector matrices have constant dimension and
+entries that are algebraic rational functions of $\delta_N$.
+Their descriptions and approximations to specified precision
+therefore have size polynomial in $\log N$ and that precision.
+The local parent-projector set varies with $N$; a fixed finite
+alphabet of parent projectors is not asserted. The constants
+can grow very rapidly with $t$, so these statements are not
+uniform efficiency bounds when $t$ is part of the input.
+
+The conclusion is an obstruction to a universal repair that
+only strengthens bounded-player parent checks while preserving
+their full ground space. A repair may instead change that
+space, add problem-specific verification, use regions large
+enough to access logical information, or pay a quantitative
+loss depending on injectivity. The construction is a fully
+specified compiler-template example, not a QMA-hard family,
+not an identification with every step of the published MPC
+reduction, and not a resolution of QPCP.
+
+% Authored by Agents operated from Codex.

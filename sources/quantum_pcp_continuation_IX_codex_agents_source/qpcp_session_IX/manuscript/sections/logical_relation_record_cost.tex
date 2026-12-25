@@ -1,0 +1,172 @@
+% Authored by Agents operated from Codex.
+\section{Binding a logical answer to an unchanged code has an energy cost}
+\label{sec:ix-logical-relation-record-cost}
+
+The raw-record protocol avoids a separate classical outer encoding.
+It does not make the final proof record independent of the measured
+representative inside a logical coset. This section explains why that
+dependence matters. It applies the exact error-detection condition and
+the all-state stabilizer repair theorem to a specified static use of
+a logical-relation PCPP. The original data-code checks are kept
+unchanged throughout this statement.
+
+\subsection{A local relation test is blind inside the exact quantum code}
+
+Let a CSS code $\mathcal Q$ on $M$ data qubits have projector $P$
+and quantum distance $d$. In the computational basis write
+$C=\ker H_Z$, $S=\operatorname{row}H_X$, and let
+$L:C\to\mathbb F_2^k$ have kernel $S$. Its logical basis vectors are
+\[
+ |\ell\rangle_Q=|S|^{-1/2}\sum_{x\in c_\ell+S}|x\rangle.
+\]
+Let $f:\mathbb F_2^k\to\{0,1\}$ be nonconstant and fix a claimed
+answer $b\in\{0,1\}$. Define the accepting classical language
+\[
+                 C_b=\{x\in C:f(Lx)=b\}.
+\]
+Any $x$ in a coset of the opposite answer has distance at least
+$d_Z:=\min\{|c|:c\in C\setminus S\}\ge d$ from $C_b$.
+
+Let $B_b$ be a rejection effect on the data and an arbitrary proof
+register $\mathcal R$. Suppose it is diagonal on the computational
+basis of the data, has the decomposition
+\[
+ B_b=\sum_a w_a F_a,\qquad w_a\ge0,\quad\sum_a w_a=1,
+ \qquad 0\preceq F_a\preceq I,
+\]
+and each $F_a$ touches fewer than $d$ data qubits. There is no
+restriction here on its proof support. Assume that for every
+$x\in C_{1-b}$ and every proof state $\sigma$,
+\begin{equation}
+       \operatorname{Tr}\bigl[B_b(|x\rangle\langle x|\otimes\sigma)\bigr]
+                        \ge1-s,
+       \qquad s<1.
+ \label{eq:ix-relation-wrong-coset-soundness}
+\end{equation}
+A classical PCPP of proximity less than $d_Z/M$ and soundness $s$
+for $C_b$ supplies this premise. Its usual diagonal proof queries
+permit arbitrary quantum proof states as well, because only their
+computational-basis probabilities enter. For adaptive constant-query
+tests, one may take $F_a$ to be the effect for a fixed random seed;
+its support is the union of that constant-depth decision tree's
+queried coordinates. This remains constant, although it can exceed
+the number of queries on a single path.
+
+\begin{proposition}[Exact kernel rejection floor]
+\label{prop:ix-relation-kernel-floor}
+Under these assumptions there is a proof-register effect $K_b$ such
+that
+\begin{equation}
+ (P\otimes I)B_b(P\otimes I)=P\otimes K_b,
+ \qquad K_b\succeq(1-s)I_{\mathcal R}.
+ \label{eq:ix-relation-kernel-floor}
+\end{equation}
+Consequently every state in the unchanged data code, including states
+entangled with the proof, has rejection at least $1-s$.
+\end{proposition}
+\begin{proof}
+Every data support in a summand is correctable. Expanding the summand
+in data and proof operators and applying the error-detection condition
+gives $(P\otimes I)F_a(P\otimes I)=P\otimes K_a$; see
+\cite[Theorem~3.2]{IXKL}. Summing gives the first identity, and
+$0\preceq K_b\preceq I$.
+
+Since $f$ is nonconstant, choose $\ell_-$ with $f(\ell_-)=1-b$.
+Data diagonality makes the rejection on
+$|\ell_-\rangle_Q\langle\ell_-|\otimes\sigma$ the average
+of the rejections on its constituent strings $x\in c_{\ell_-}+S$.
+Equation~\eqref{eq:ix-relation-wrong-coset-soundness} bounds this
+average below by $1-s$ for every $\sigma$. The first compression
+identity says the same average is $\operatorname{Tr}(K_b\sigma)$.
+Thus $K_b\succeq(1-s)I$. The resulting operator inequality also
+covers entangled code--proof states.
+\end{proof}
+
+In particular, one cannot assign a single fixed proof state to every
+representative of an accepting logical coset and still have perfect
+completeness: the coherent coset with that same proof would lie in
+the unchanged code and would violate
+\eqref{eq:ix-relation-kernel-floor}. A valid proof assignment must
+depend on more than the logical label, or a static construction must
+change the joint parent or another stated premise.
+
+\subsection{A quantitative bound from testability and query loads}
+
+Let $H_Q=\sum_i q_i(I-S_i)/2$ be a normalized stabilizer tester for
+the data code, with $q_i>0$ for every listed check (zero-weight
+checks are omitted). Assume
+\[
+ H_Q\succeq \frac{s_0}{M}\sum_\sigma r_\sigma\Pi_\sigma,
+ \qquad s_0>0,
+\]
+where $r_\sigma$ is the minimum data-Pauli weight for each reachable
+syndrome. For the data support $T_a$ of $F_a$, define
+\begin{equation}
+ \Lambda=\max_i q_i^{-1}
+             \sum_{a:[S_i\otimes I,F_a]\ne0}w_a,
+ \qquad
+ \chi=M\max_{j\in[M]}\sum_{a:j\in T_a}w_a.
+ \label{eq:ix-relation-query-loads}
+\end{equation}
+These are loads of complete test-effect supports. Smoothness of
+queries along one answer path alone is not silently substituted for
+the second definition.
+
+\begin{corollary}[Relation acceptance requires code energy]
+\label{cor:ix-logical-relation-record-cost}
+For every joint data--proof state $\rho$, put
+$e=\operatorname{Tr}[(H_Q\otimes I)\rho]$ and
+$r=\operatorname{Tr}(B_b\rho)$. Then for every $u>0$,
+\begin{equation}
+ 1-s\le (1+u)r+
+       \left[(2+1/u)\Lambda+\frac\chi{s_0}\right]e.
+ \label{eq:ix-logical-relation-record-cost}
+\end{equation}
+In particular, perfect relation acceptance $r=0$ implies
+\begin{equation}
+                  e\ge\frac{1-s}{2\Lambda+\chi/s_0}
+ \label{eq:ix-perfect-relation-code-cost}
+\end{equation}
+when the denominator is positive. If it is zero, perfect relation
+acceptance is impossible.
+\end{corollary}
+\begin{proof}
+The stabilizer repair theorem, Theorem~\ref{thm:ix-stabilizer-linear-repair},
+applies with the proof register carried as an untouched reference.
+Its pinching operators and Pauli corrections act only on the data,
+so its distance normalization and support loads are precisely $M$,
+$\Lambda$ and $\chi$ above. Its minimum rejection in the repaired
+code is at least $1-s$ by
+Proposition~\ref{prop:ix-relation-kernel-floor}. This gives the
+first inequality. For $r=0$, take the infimum over $u>0$, or let
+$u$ tend to infinity, to obtain the second. No efficient decoder
+or linearity of a proposed proof assignment is used.
+\end{proof}
+
+For a concrete smoothness condition, suppose each stabilizer has
+weight at most $w$ and $q_i\ge\alpha/M$ for a fixed $\alpha>0$.
+An effect can fail to commute with $S_i$ only if their data supports
+overlap, hence
+\[
+                 \Lambda\le w\chi/\alpha.
+\]
+It follows that a perfectly accepting proof state must have
+\begin{equation}
+        e\ge \frac{1-s}{\chi(2w/\alpha+1/s_0)}.
+ \label{eq:ix-smooth-relation-code-cost}
+\end{equation}
+If $\chi,w,\alpha^{-1},s_0^{-1}$ are constant, the lower bound is
+a positive constant. Constant query count by itself does not imply
+constant $\chi$; a verifier could concentrate its queries on a few
+data positions. The unrestricted load formula
+\eqref{eq:ix-logical-relation-record-cost} remains valid in that case.
+
+This argument permits quantum proof registers and coherent data--proof
+correlations, and it does not require an explicit outer-code record.
+Its limitation is equally explicit: it keeps the original data-code
+tester unchanged and assumes the stated logical-relation soundness
+and local data supports. The equivariantly dressed parent in
+Section~\ref{sec:ix-coherent-record-gadget} changes that tester and
+therefore avoids this particular premise. Finding a suitable joint
+parent with a computational readout remains a separate constructive
+problem; no general QPCP impossibility follows.

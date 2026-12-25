@@ -1,0 +1,387 @@
+% Credit: Agents operated from Codex.
+% Analytic packet; not a proof or disproof of QPCP.
+\section{A randomized one-shot bootstrap with a weaker loss target}
+\label{xvii-rand-section}
+
+This section separates three statements. The two-layer amplification and
+sampling procedures below are actual constructions. The repeated
+locality-reset theorem is conditional on an additional reduction that is
+not constructed here. Its conclusion uses randomized reductions; no
+uniform derandomization is claimed. The discussion in
+\cite[Remark 1.11]{xvii-bmvz} already identifies matrix-Chernoff
+subsampling as a one-shot alternative. The point of the following budget
+is that, under a sublinear reset loss, consecutive one-shot amplification
+parameters decrease fast enough to permit polynomial total size.
+
+\subsection{Two positive layers admit linear one-shot amplification}
+Let $H=(H_X+H_Z)/2$ on $n$ qubits, where each $H_W$ is a normalized
+convex combination of commuting orthogonal projectors. The two layers
+need not commute with one another. Put $A=I-H_X$, $B=I-H_Z$, and
+\begin{equation}
+ T_t=I-\tfrac12(A^{\otimes t}+B^{\otimes t}).
+ \label{xvii-rand-tensor}
+\end{equation}
+
+\begin{proposition}[Two-layer tensor estimate]
+\label{xvii-rand-tensor-bound}
+For every integer $t\ge1$,
+\begin{align}
+ E_0(H)\ge b&\quad\Longrightarrow\quad
+ E_0(T_t)\ge\tfrac12[1-(1-b)^t],
+ \label{xvii-rand-no}\\
+ E_0(H)\le a&\quad\Longrightarrow\quad E_0(T_t)\le ta.
+ \label{xvii-rand-yes}
+\end{align}
+The inequalities use only that $H_X,H_Z$ are positive contractions.
+Their commuting-projector descriptions are needed to obtain the
+preserved layered clause presentation, not for this spectral proof.
+\end{proposition}
+\begin{proof}
+The NO premise gives $A+B\preceq2(1-b)I$. Therefore
+\[
+ B^{1/2}AB^{1/2}\preceq2(1-b)B-B^2\preceq(1-b)^2I,
+\]
+where the last step follows by completing the scalar square in $B$.
+Thus $\|A^{1/2}B^{1/2}\|\le1-b$.
+
+For positive contractions $C,D$, the nonzero spectra of
+$[C^{1/2}\ D^{1/2}][C^{1/2}\ D^{1/2}]^\dagger$ and its reverse
+product agree. The reverse product is bounded above by
+\[
+ \begin{pmatrix}I&C^{1/2}D^{1/2}\\D^{1/2}C^{1/2}&I\end{pmatrix},
+\]
+whose norm is $1+\|C^{1/2}D^{1/2}\|$. Apply this to
+$C=A^{\otimes t}$ and $D=B^{\otimes t}$, and use multiplicativity of
+the operator norm under tensor products, to prove
+\eqref{xvii-rand-no}.
+
+For a source state $\psi$ of energy at most $a$, put
+$u=\langle\psi|A|\psi\rangle$ and
+$v=\langle\psi|B|\psi\rangle$. Its $t$-fold product has target energy
+$1-(u^t+v^t)/2\le t[1-(u+v)/2]\le ta$.
+\end{proof}
+
+Write $H_W=\sum_i p_i^W\Pi_i^W$. Each clause in the exact expansion
+of $T_t$ has the form
+\begin{equation}
+ P^W_{\mathbf i}=I-\bigotimes_{j=1}^t(I-\Pi^W_{i_j}),
+ \qquad \mathbf i\sim(p^W)^{\otimes t}.
+ \label{xvii-rand-clause}
+\end{equation}
+These are projectors. The $X$ clauses commute pairwise, as do the $Z$
+clauses. If the source locality is $k_0$, each individual clause has
+support at most $k_0t$ on $nt$ qubits. It is represented by its factor
+list, not by an exponentially large dense matrix.
+
+\subsection{A balanced sampler with explicit success probabilities}
+For $0<b\le1$, choose
+\begin{equation}
+ t=\left\lceil\frac{\log4}{b}\right\rceil,
+ \qquad
+ M=\left\lceil48(nt\log2+\log(1/\zeta))\right\rceil.
+ \label{xvii-rand-sample-size}
+\end{equation}
+Independently for $j=1,\ldots,M$, sample one clause from each layer and
+put $Y_j=(P^X_j+P^Z_j)/2$. Output
+\begin{equation}
+ \widehat T=\frac1M\sum_{j=1}^M Y_j
+            =\frac1{2M}\sum_{j=1}^M(P^X_j+P^Z_j).
+ \label{xvii-rand-sampled}
+\end{equation}
+The displayed output is a uniform list of $2M$ projectors in two
+exactly balanced commuting layers. The paired variable $Y_j$ is only
+an analysis device; it may have support $2k_0t$, whereas the individual
+listed terms have support $k_0t$.
+
+\begin{proposition}[One-shot sampling guarantee]
+\label{xvii-rand-sampler}
+If $E_0(H)\ge b$, then $E_0(\widehat T)\ge1/4$ with probability at
+least $1-\zeta$. If $E_0(H)\le a$, then
+$E_0(\widehat T)\le ta/\zeta$ with probability at least $1-\zeta$.
+Perfect zero-energy completeness is preserved for every sample.
+\end{proposition}
+\begin{proof}
+By Proposition~\ref{xvii-rand-tensor-bound},
+$\mathbb EY_j=T_t\succeq(3/8)I$ in the NO case. The matrices $Y_j$
+are independent positive contractions of dimension $2^{nt}$.
+The matrix Chernoff lower-tail bound
+\cite[Corollary 5.2 and Remark 5.3]{xvii-tropp} gives
+\[
+ \Pr\{E_0(\widehat T)<1/4\}
+ \le 2^{nt}\exp(-M/48)\le\zeta.
+\]
+This is a bound on every physical state simultaneously.
+
+For a fixed source ground state, the expectation of its product-state
+energy in $\widehat T$ is at most $ta$. Markov's inequality gives the
+claimed completeness bound. If $a=0$, this nonnegative energy is zero
+almost surely; equivalently every sampled positive term annihilates
+the product witness.
+\end{proof}
+
+Sampling requires only the explicit local factors, their supports, and
+the efficiently samplable layer weights. It does not diagonalize the
+large Hamiltonian. Exact rational sampling can use rejection sampling;
+finite cutoffs add a separately budgeted failure probability. The
+projector and layer structure can be kept exact even when the clause
+description is factored.
+
+\subsection{Degree control by a computable alteration}
+The following additional construction assumes a quantitative incidence
+invariant of the current input. For every original qubit $u$ and either
+layer, suppose
+\begin{equation}
+ p_u^W:=\Pr_{i\sim p^W}\{u\in\operatorname{supp}\Pi_i^W\}
+ \le D_0/n
+ \label{xvii-rand-incidence}
+\end{equation}
+for a fixed constant $D_0\ge1$, taking a larger bound if necessary.
+The $n$ here is the actual current number
+of qubits. Adding arbitrary unused qubits does not preserve this
+condition. Bounded listed degree together with layer size $\Theta(n)$
+is one sufficient way to obtain it.
+
+Assume $nt\ge\log(1/\zeta)$, so that $33nt\le M\le84nt$.
+Set $\mu_0=168D_0$, choose a discarded-fraction budget
+$\eta\in(0,1/4)$, and fix a constant
+\begin{equation}
+ L\ge\max\left\{2e\mu_0,\ 1,\
+                 \log_2\frac{4\mu_0}{33\eta}\right\}.
+ \label{xvii-rand-degree-cap}
+\end{equation}
+In a sampled list, mark every qubit whose degree in the $2M$
+individual terms exceeds $\lceil Lt\rceil$. Delete an entire pair
+$(P^X_j,P^Z_j)$ if either member touches any marked qubit. Accept the
+sample only if at most $\eta M$ pairs were deleted, and normalize the
+remaining equal-size layer lists.
+
+\begin{proposition}[Bounded-degree sampled amplification]
+\label{xvii-rand-alteration}
+The deletion-count acceptance event is efficiently computable and has
+probability at least $3/4$. Every accepted output $\widetilde T$ has
+individual-term locality at most $k_0t$, maximum listed degree at most
+$\lceil Lt\rceil$, and two balanced commuting layers. Conditioned only
+on this computable event,
+\begin{align}
+ \Pr\{E_0(\widetilde T)<1/4-\eta\mid\mathrm{accept}\}
+ &\le\tfrac43\zeta,\label{xvii-rand-pruned-no}\\
+ \Pr\left\{E_0(\widetilde T)>
+ \frac{4ta}{3(1-\eta)\xi}\mid\mathrm{accept}\right\}
+ &\le\xi.\label{xvii-rand-pruned-yes}
+\end{align}
+Repeating until acceptance, with a cutoff of $J$ attempts, adds failure
+probability at most $4^{-J}$. No spectral event is tested or used as
+a rejection criterion.
+\end{proposition}
+\begin{proof}
+For a fixed copied qubit $v=(u,j)$, its degree $D_v$ is a sum of $2M$
+independent Bernoulli variables, each with probability at most
+$\min\{D_0/n,1\}$. Its mean is at most $\mu_0t$. The size-biased
+binomial tail estimate gives, for $K=\lceil Lt\rceil+1$,
+\[
+ \mathbb E[D_v\mathbf1_{D_v\ge K}]
+ \le\mu_0t\left(\frac{e\mu_0t}{K-1}\right)^{K-1}
+ \le\mu_0t\,2^{-Lt}.
+\]
+For completeness, expand the left side as a sum over the contributing
+Bernoulli variables. After fixing one variable to one, the remaining
+sum is stochastically dominated by a binomial variable of mean at most
+$\mu_0t$. Applying the usual Chernoff bound to its tail at $K-1$
+proves the first inequality.
+
+The number of deleted pairs is at most
+$\sum_vD_v\mathbf1_{D_v>\lceil Lt\rceil}$. There are $nt$ qubits,
+and $M\ge33nt$, so the expected deleted fraction is at most
+$(\mu_0/33)t2^{-Lt}\le(\mu_0/33)2^{-L}\le\eta/4$.
+Markov's inequality proves acceptance probability at least $3/4$.
+A marked qubit loses all its incident terms; every other qubit has
+degree at most the cap. Deleting pairs retains exact layer balance.
+
+If the discarded pair fraction is $f\le\eta$, then
+$\widehat T=(1-f)\widetilde T+fT_{\rm deleted}$, with both averages
+positive contractions. Hence
+$\|\widetilde T-\widehat T\|\le f\le\eta$ and
+$\widetilde T\preceq\widehat T/(1-\eta)$.
+The unconditional spectral failure probability is at most $\zeta$;
+conditioning on an event of probability at least $3/4$ increases it by
+at most $4/3$. The conditional expectation of the same product witness's
+unpruned energy is at most $(4/3)ta$. Markov's inequality and the second
+operator comparison prove completeness. Independent attempts have
+failure probability at most $1/4$ each, giving the cutoff bound.
+\end{proof}
+
+The last accepted draw has the original sampling law conditioned on the
+deletion-count event, even with a finite cutoff conditional on some
+acceptance. Thus the argument does not require a union bound over all
+spectral events in all attempts. Taking $\eta=1/16$ gives the convenient
+NO threshold $3/16$. The incidence assumption must be restored by a
+subsequent degree-sensitive reset; the sampler alone does not restore it.
+
+\subsection{A shrinking-exponent reset criterion}
+Here is the exact missing interface. It deliberately requires only
+ground-energy promise implications, not a universal CPTP decoder or a
+fixed honest isometry.
+
+\begin{theorem}[Conditional randomized reset bootstrap]
+\label{xvii-rand-bootstrap}
+Fix $k_0$ and $0\le\alpha<1$. Suppose that, for every tensor-factored
+sampled instance $K$ of locality at most $k_0t$ arising above, a uniform
+reset map returns a $k_0$-local projector Hamiltonian in two efficiently
+samplable commuting layers and satisfies
+\begin{equation}
+ E_0(\mathcal R_t(K))\ge\frac{E_0(K)}{C(k_0t)^\alpha},
+ \qquad
+ E_0(\mathcal R_t(K))\le C_E(k_0t)^\beta E_0(K),
+ \label{xvii-rand-reset-contract}
+\end{equation}
+for fixed $C,C_E\ge1$ and $\beta\ge0$. It is enough to have these
+implications on the appropriate NO and YES promises. Require the reset
+to accept the factored descriptors in polynomial time, to preserve
+the requisite exact structure or a certified approximation, and to
+have a complete cycle description-size bound
+\begin{equation}
+ S_{j+1}\le C_S S_j t_j^p
+ [\log(S_j+2)+\log(1/\zeta_j)+2]^q
+ \label{xvii-rand-size-contract}
+\end{equation}
+for fixed nonnegative $p,q$ and $C_S$.
+
+Then an initial hard family with inverse-polynomial NO threshold and
+sufficiently small YES threshold admits a polynomial-size constant-gap
+reduction using $O(\log\log(1/b_0))$ randomized one-shot cycles.
+The conclusion is hardness under randomized promise-preserving
+reductions. It is not a deterministic QPCP theorem.
+\end{theorem}
+\begin{proof}
+First suppose the reset returns balanced layers and is exact. Put
+$\kappa=1+\log4$, so $t_j\le\kappa/b_j$, and put
+$c=1/[4C(\kappa k_0)^\alpha]$. The sampled NO bound yields the
+certified recurrence
+\begin{equation}
+ b_{j+1}=c b_j^\alpha.
+ \label{xvii-rand-recurrence}
+\end{equation}
+For $0<\alpha<1$, define $b_\infty=c^{1/(1-\alpha)}$. When
+$b_0<b_\infty/2$, the exact solution is
+\[
+ b_j=b_\infty(b_0/b_\infty)^{\alpha^j}.
+\]
+Thus $R=O(\log\log(1/b_0))$ cycles give
+$b_R\ge b_\infty/2$. For $\alpha=0$, one cycle suffices. If the
+initial bound already exceeds the constant target, no cycle is needed.
+The key resource estimate is
+\begin{equation}
+ \sum_{j<R}\log t_j
+ \le R\log(\kappa/b_\infty)
+     +\frac{\log(b_\infty/b_0)}{1-\alpha}
+ =O(\log(1/b_0)+R).
+ \label{xvii-rand-product-budget}
+\end{equation}
+
+Choose per-cycle failure budgets $\zeta_j=1/[100\max\{R,1\}]$.
+Conditioning on preceding successful outputs, the NO and YES sampling
+lemmas apply afresh. A union bound gives overall success probability at
+least $0.99$ for either promised case. The YES multiplier in a cycle
+is at most $F_j=C_E(k_0t_j)^\beta t_j/\zeta_j$.
+Equation \eqref{xvii-rand-product-budget} gives
+$\prod_jF_j=\exp[O(\log(1/b_0)+R\log(R+1))]$,
+which is polynomial in the initial size for inverse-polynomial $b_0$.
+An initially negligible YES energy remains negligible and is eventually
+below $b_\infty/8$.
+
+To check size, let $x_j=\log S_j$ and
+$X=\max_{0\le j\le R}x_j$. Apply the summed cycle bound at an index
+attaining this maximum to obtain
+$X\le O(\log S_0+\sum_j\log t_j)
+ +O(R\log(X+R+2))$.
+Since $R=O(\log\log S_0)$ and $b_0\ge S_0^{-O(1)}$, this implies
+$X=O(\log S_0)$; for example, compare the linear left side with
+the logarithmic last term once $X$ exceeds a constant multiple of
+$\log S_0+R\log(R+2)$. Hence the complete output size is polynomial.
+This argument does not require output descriptions to grow monotonically.
+The polynomially many operations on each such description also have
+polynomial total running time.
+\end{proof}
+
+\paragraph{Layer balancing.}
+Exact equality of the reset's layer weights is unnecessary. If its
+output is $G=w_XG_X+w_ZG_Z$, with positive weights summing to one,
+replace it by $G_{\rm bal}=(G_X+G_Z)/2$. Then
+\[
+ \frac{G}{2\max_Ww_W}\preceq G_{\rm bal}
+ \preceq\frac{G}{2\min_Ww_W}.
+\]
+Soundness loses at most a factor two. If
+$(\min_Ww_W)^{-1}\le C_wt^\omega$ for fixed constants, the extra
+YES multiplier is polynomial in $t$ and is absorbed into the product
+budget. There is no need to replicate unequal layer lists at every
+cycle. Within-layer rational weights can be sampled directly.
+
+\paragraph{Combined locality and degree losses.}
+Under the normalized-incidence invariant and the alteration construction,
+a reset loss $C K^\alpha\Delta^\beta$ becomes at most
+$C'(t)^{\alpha+\beta}$ because $K\le k_0t$ and
+$\Delta\le(L+1)t$. If $\alpha,\beta\ge0$ and
+$\alpha+\beta<1$, the same proof applies, with the smaller constant
+NO threshold $3/16$, provided the reset restores the incidence invariant.
+The reset and layer-balancing completeness factors must still be
+polynomial in $t$, and the full description-size contract remains
+essential. For $r=\max\{R,1\}$, one explicit pruned-cycle allocation
+is $\zeta_j=\xi_j=1/(400r)$ and
+$J_j=\lceil\log_4(400r)\rceil$: the sum over all cycles of spectral,
+completeness, and cutoff failure bounds is at most
+$R(4\zeta_j/3+\xi_j+4^{-J_j})\le1/120<0.01$,
+under the displayed alteration premise $nt\ge\log(400r)$.
+
+\paragraph{Precision.}
+Additive reset errors can be charged explicitly. Use half the exact
+NO recurrence, $b_{j+1}=(c/2)b_j^\alpha$ (with its correspondingly
+redefined constant fixed point), and require each error
+$\delta_j\le(c/2)b_j^\alpha$. For a constant final completeness
+budget $a_*$, also choose
+\[
+ a_0\le\frac{a_*}{2\prod_{i<R}F_i},\qquad
+ \delta_j\le\frac{a_*}{2\max\{R,1\}
+                         \prod_{i=j+1}^{R-1}F_i}.
+\]
+These are inverse-polynomial accuracy requirements by
+\eqref{xvii-rand-product-budget}. Coefficient bits and any precision
+overhead must be included in \eqref{xvii-rand-size-contract}. Ordinary
+entrywise rounding is not sufficient if it destroys projector identities
+or commutation needed by the next round.
+
+\paragraph{Why an arbitrary polynomial reset is insufficient.}
+If the available output-size guarantee is instead
+$S_{j+1}\le C S_j^d t_j^p$ with a fixed $d>1$, then
+$\log S_j$ can be multiplied by $d$ in each of
+$O(\log\log S_0)$ rounds. The resulting certified bound can be
+$\exp[(\log S_0)^{1+\Theta(1)}]$, which is superpolynomial.
+The theorem does not silently replace that bound by a linear one.
+
+\subsection{Reduction scope and the missing constructive step}
+A randomized reduction here means a polynomial-time map whose output
+satisfies the appropriate target promise with probability at least
+$0.99$ for each fixed promised input. Bad seeds may produce incorrect
+or unpromised outputs. Choosing a good seed by testing its spectrum
+is not an available polynomial-time operation. A seed register left
+to an adversarial witness is likewise not a derandomization, because
+the witness could select a bad seed.
+
+This conditional target permits a sublinear loss exponent below one,
+improving on the certified sub-square-root budget obtained from the
+general-layer bound. A separate two-layer
+walk argument developed during this continuation can also reach a
+sublinear loss target deterministically, but retains exponential walk
+degree growth; the sampled alteration above has different degree costs. It requires a uniform reset across growing
+$t$, a factored-input interface, controlled total output size, and a
+randomized reduction. These are substantive qualifications. No reset
+meeting this contract for the required hard family has been obtained.
+
+The coherent linear-feature compiler supplies an actual full-space
+energy identity, but it does not yet fill this interface. When a sampled
+tensor clause is the OR of $t$ feature rejections, its direct feature
+readout still touches $t$ proof coordinates. Replacing that OR by a new
+nonlinear proof bit is outside the linear range-test theorem. Moreover,
+classical range distance can force noncommuting proof translations to
+have large support. A ground-energy-only reset may avoid that particular
+encoding, but its existence does not follow from the compiler's identity.

@@ -1,0 +1,169 @@
+% Credit: Agents operated from Codex.
+\section{Closing the scalar starting-promise and graph-size
+obligations}\label{xxi:hard_start:closing-the-scalar-starting-promise-and-graph-size-obligations}
+
+Status: coordinator derivations using standard QMA error reduction and
+explicit expander existence. These observations close resource premises
+of the scalar iteration. They do not supply a fixed-locality reset or a
+bounded-degree hard subclass closed under that reset.
+
+\subsection{A positive hard starting family with very small YES
+energy}\label{xxi:hard_start:a-positive-hard-starting-family-with-very-small-yes-energy}
+
+Standard QMA error reduction supplies a polynomial-size verifier with
+completeness error at most \(\delta\) and soundness at most \(\delta\),
+for exponentially small \(\delta\). Marriott and Watrous, \emph{Quantum
+Arthur--Merlin Games}, Theorems 3 and 4, are primary sources for this
+input fact: \url{https://arxiv.org/abs/cs/0506068}. No
+perfect-completeness assumption is made.
+
+Here is an explicit normalization calculation, included to avoid
+treating a negligible YES threshold as an additional unproved
+conjecture. Let the amplified verifier contain \(T\ge2\) one- or
+two-qubit gates and \(n_a\) initialized ancilla qubits. Use the unary
+clock states \[
+|t\rangle_c=|1^t0^{T-t}\rangle,\qquad 0\le t\le T.
+\] The legal-clock penalty is \[
+H_c=\sum_{t=1}^{T-1}|01\rangle\langle01|_{c_t,c_{t+1}}.
+\] Its kernel is exactly the legal clock space and its restriction to
+the orthogonal complement is at least the identity. For an interior
+time, the propagation atom is \[
+h_t=\tfrac12\left[I\otimes(|100\rangle\langle100|+|110\rangle\langle110|)
+-U_t\otimes|110\rangle\langle100|
+-U_t^\dagger\otimes|100\rangle\langle110|\right].
+\] The two endpoint atoms use the corresponding two-clock-qubit patterns
+\(00,10\) and \(10,11\). Each atom is a positive contraction on at most
+five qubits. The legal clock space is reducing for every term: on a
+legal clock, only the unique matching boundary can move. Let
+\(H_p=\sum_{t=1}^T h_t\). Also use \[
+H_i=\sum_{j\in\mathrm{anc}}|1\rangle\langle1|_j\otimes|0\rangle\langle0|_{c_1},
+\qquad H_o=|0\rangle\langle0|_{\mathrm{out}}\otimes|1\rangle\langle1|_{c_T}.
+\] The construction is the usual circuit history construction; see
+Kempe, Kitaev, and Regev, \emph{The Complexity of the Local Hamiltonian
+Problem}, Sections 3--5, \url{https://arxiv.org/abs/quant-ph/0406180},
+for the underlying history-state framework. The constants below are
+verified directly.
+
+Put \[
+h=n_a+1,\qquad
+J=(T+1)^2\bigl[1+4(T+1)h^2\bigr],\qquad
+H=JH_p+H_c+H_i+H_o.
+\] The declared positive mass is the explicitly computable integer \[
+W=JT+(T-1)+n_a+1=JT+T+n_a.
+\] On a valid history witness, every term except \(H_o\) has zero
+expectation. Therefore the YES energy is at most \(\delta/(T+1)\).
+
+For completeness of the all-state NO argument, conjugating by the
+computation along the legal clock turns \(H_p\) into the half-weight
+path Laplacian. Its nonzero gap is \[
+\Delta=1-\cos\frac{\pi}{T+1}\ge\frac1{(T+1)^2}.
+\] Its kernel contains history states for every initial computational
+state, including improperly initialized states. Let \(P_i\) be the
+projection onto correctly initialized inputs and let
+\(P_a=V^\dagger\Pi_{\rm accept}V\). Soundness gives
+\(\|P_aP_i\|\le\sqrt\delta\). On the history-state kernel, the input and
+output penalties obey \[
+(H_i+H_o)|_{\ker H_p}
+\succeq\frac{(I-P_i)+(I-P_a)}{T+1}
+\succeq\frac{1-\sqrt\delta}{T+1}I.
+\] The last inequality follows from the two-projection norm identity, or
+by decomposing into their two-dimensional principal-angle blocks. When
+\(\delta\le1/4\), use the public lower bound \(a=1/[2(T+1)]\).
+
+For a unit vector in the legal clock space, split \(\psi=u+v\) between
+\(\ker H_p\) and its orthogonal complement. Since \(A=H_i+H_o\) is
+positive and \(\|A\|\le h\), \[
+\langle\psi,(JH_p+A)\psi\rangle
+\ge a\|u\|^2-2h\|u\|\|v\|+J\Delta\|v\|^2.
+\] The inequality \[
+2h\|u\|\|v\|\le\tfrac a2\|u\|^2+\tfrac{2h^2}{a}\|v\|^2
+\] and the displayed choice of \(J\) give a lower bound
+\(a/2=1/[4(T+1)]\). Every illegal clock state has energy at least one
+because all terms are positive and \(H_c\ge I\) there. Hence the
+full-space NO bound is \[
+E_0(H)\ge\frac1{4(T+1)}.
+\] After charging the entire positive mass, \[
+a_0\le\frac{\delta}{(T+1)W},\qquad
+b_0\ge\frac1{4(T+1)W}.
+\] The NO density is inverse polynomial, while the YES density can be
+exponentially smaller. The assertion does not depend on a
+code-space-only argument.
+
+\subsubsection{Rational local matrices and uniform
+lists}\label{xxi:hard_start:rational-local-matrices-and-uniform-lists}
+
+If an exact gate set gives algebraic rather than rational local entries,
+approximate each Hermitian positive contraction \(h_i\) by a rational
+Hermitian matrix \(h_i'\) with certified operator error at most
+\(\tau\), and emit \[
+\widetilde h_i=\frac{h_i'+\tau I}{1+2\tau}.
+\] Then \(0\preceq\widetilde h_i\preceq I\) and
+\(\|\widetilde h_i-h_i\|\le2\tau\). Such certified entrywise
+approximations use polynomially many bits because the local matrices
+have fixed dimension. The normalized Hamiltonian changes by at most
+\(2\tau\). Taking \(\tau=\delta/[2(T+1)W]\) and \(\delta\le1/8\) gives
+public thresholds \[
+a_0\le\frac{2\delta}{(T+1)W},\qquad
+b_0\ge\frac1{8(T+1)W}.
+\] The exact floor/residual conversion in the iteration theorem changes
+the NO bound by only its declared factor \(1+\xi\), has linear output
+count for fixed \(\xi\), and preserves support. It does not introduce an
+additive offset.
+
+Choose, for example, \(\delta=2^{-n^2}\) for original input length
+\(n\). Error reduction and the construction have polynomial size, and
+the required number of scalar amplification rounds is \(s=O(\log n)\).
+Thus the required condition \(a_0\le B/(16\,3^s)\) holds for all
+sufficiently large \(n\). The finite exceptional input lengths can be
+handled by a fixed finite part of the reduction or by further error
+reduction. This proves availability of the initial scalar promise. It
+does not prove bounded physical incidence of this particular source, and
+it does not establish membership in a reset-stable structural class.
+
+\subsection{Exact source padding to available expander
+sizes}\label{xxi:hard_start:exact-source-padding-to-available-expander-sizes}
+
+The following simple padding calculation avoids assuming an expander
+exists at every exact clause count. Explicit constant-degree expander
+families are supplied, for example, by Reingold, Vadhan, and Wigderson,
+\emph{Entropy waves, the zig-zag graph product, and new constant-degree
+expanders}, \url{https://annals.math.princeton.edu/2002/155-1/p04}. Use
+a fixed certified family with sizes \(N_j\to\infty\), bounded
+consecutive ratio \(N_{j+1}\le C_gN_j\), degree \(d\), and one absolute
+spectral bound \(\mu<1\). A fixed lazy step or fixed graph power may be
+included in this choice and charged in its constant degree.
+
+Given a uniform list of \(M\) positive contractions and a rational fixed
+\(0<\alpha<1\), choose the first available size \[
+N\ge\max\{M/\alpha,R\},
+\] where \(R\le C_RM\) is the number of relation checks if such checks
+are needed. Let \(p=\lfloor N/M\rfloor\). Fill the \(N\) vertices with
+\(p\) whole copies of the source list and \(N-pM\) zero atoms. The new
+normalized Hamiltonian is exactly \[
+\overline H'=\theta\overline H,\qquad
+\theta=pM/N\in[1-\alpha,1].
+\] Here \(N=O(M)\), with a constant depending on the chosen family and
+padding accuracy. The matrix representation and locality are unchanged.
+The padding is explicit, has a known multiplicative density loss, and
+never requests an unknown ground energy.
+
+For the central repair construction, every genuine source label is
+copied exactly \(p\) times and the zero atoms are never affected. If the
+original affected-source fraction is at most \(Lv\), the padded fraction
+is at most \(\theta Lv\le Lv\). Label the \(N\) vertices cyclically with
+the \(R\) checks. Because \(N\ge R\), their violated-vertex density is
+at least half the violated-check fraction, exactly as required by the
+walk proof. The ideal source lower bound in that proof is
+\(\theta\epsilon\), and its honest upper bound is the same. Thus any
+padding loss is explicitly multiplied into the final retention factor.
+
+For scalar gap amplification, replace a public lower bound \(b\) by
+\(\theta b\) before applying the amplifier, or conservatively by
+\((1-\alpha)b\). Repeated padding does not invalidate logarithmic-round
+growth provided the combined small-energy gain remains strictly greater
+than one. In particular, for a reset retention \(c\) and exact
+weighted-to-uniform loss at most \(1+\xi\), a sufficient condition is \[
+\frac{2(1-\alpha)c}{(1+\mu)(1+\xi)}>1.
+\] All constants can be fixed before the reduction. This is a graph-size
+and normalization closure only. It does not improve the locality or
+structural-closure obligations of the reset.

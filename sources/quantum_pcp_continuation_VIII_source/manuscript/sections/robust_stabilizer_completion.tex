@@ -1,0 +1,127 @@
+% Authored by Agents operated from Codex.
+\section{Completing an approximate Pauli stabilizer within the hybrid class}
+\label{sec:viii-robust-stabilizer-completion}
+
+Directly projecting an arbitrary output Pauli need not preserve the
+hybrid form.  There is, however, a different class-preserving repair
+when that Pauli is already an approximate stabilizer.  The repair
+changes input magnitudes blockwise and then adjusts diagonal phases.
+
+\begin{theorem}[Dimension-independent Pauli-stabilizer completion]
+\label{thm:viii-robust-stabilizer-completion}
+Let $|\Phi\rangle=C D\bigotimes_j|\chi_j\rangle$ be a geometric
+hybrid with input block size at most $s$, and let $Q$ be a Hermitian
+Pauli satisfying
+\[
+ \langle\Phi|Q|\Phi\rangle\ge1-\varepsilon,
+ \qquad 0\le\varepsilon<1.
+\]
+There is another geometric hybrid $|\Phi'\rangle$ with the same
+input block-size bound such that
+\[
+ Q|\Phi'\rangle=|\Phi'\rangle,
+ \qquad
+ \|\,|\Phi'\rangle-|\Phi\rangle\,\|_2
+       \le(3+\sqrt2)\sqrt\varepsilon.
+\]
+The bound is independent of the number of qubits.
+If $Q$ is nonidentity and acts entirely on an ancillary register, one can consequently
+remove one ancillary qubit while preserving the block-size bound and
+changing the physical reduced state in trace distance by at most
+$(3+\sqrt2)\sqrt\varepsilon$.
+\end{theorem}
+\begin{proof}
+Absorb input-block phases into $D$, and write the input amplitudes as
+$\sqrt{p(x)}$, where $p=\bigotimes_jp_j$.
+Work before the outer Clifford, with the Hermitian Pauli
+$S=C^\dagger Q C$.  It is a monomial operator with a binary flip
+vector $v$: it maps $|x\rangle$ to $u(x)|x+v\rangle$, where
+$|u(x)|=1$ and $u(x+v)=\overline{u(x)}$.
+Write $|\phi\rangle=D\sqrt p$.
+
+First suppose $v\ne0$.
+The expectation bound and the triangle inequality imply
+\[
+ F(p,p^v)=\sum_x\sqrt{p(x)p(x+v)}
+       \ge|\langle\phi|S|\phi\rangle|
+       \ge1-\varepsilon.
+\]
+This affinity factors over the blocks.  Define
+\[
+ p_j'=\frac{p_j+p_j^{v_j}}2,
+ \qquad p'=\bigotimes_jp_j'.
+\]
+The new product law is exactly invariant under $v$.
+For any two laws $r,t$, direct pointwise comparison gives
+$F(r,(r+t)/2)\ge(1+F(r,t))/2$.
+Thus
+\[
+ F(p,p')
+ \ge\prod_j\frac{1+F(p_j,p_j^{v_j})}{2}
+ \ge\prod_jF(p_j,p_j^{v_j})
+ =F(p,p^v)\ge1-\varepsilon.
+\]
+Keep the original phases and put $|\phi_0'\rangle=D\sqrt{p'}$.
+Then
+\[
+ \|\phi_0'-\phi\|_2\le\sqrt{2\varepsilon},
+ \qquad
+ \|(S-I)\phi_0'\|_2
+ \le2\|\phi_0'-\phi\|_2+\|(S-I)\phi\|_2
+ \le3\sqrt{2\varepsilon}.
+\]
+In particular
+$1-\langle\phi_0'|S|\phi_0'\rangle\le9\varepsilon$.
+
+Every orbit $\{x,x+v\}$ has two points of equal magnitude in
+$|\phi_0'\rangle$.  Adjust their phases to the $+1$ eigenspace of
+$S$, retaining those magnitudes.  Choose the common orbit phase to
+maximize its overlap with the original two amplitudes.  If the
+relative phase mismatch on that orbit is $\theta$, its overlap
+contribution is its probability mass times $|\cos(\theta/2)|$.
+The corresponding $+1$ projection probability is its mass times
+$\cos^2(\theta/2)$.  Since $|z|\ge z^2$ for $|z|\le1$, the resulting
+normalized state $|\phi'\rangle$ obeys
+\[
+ \langle\phi'|\phi_0'\rangle
+ \ge\frac{1+\langle\phi_0'|S|\phi_0'\rangle}{2},
+ \qquad
+ \|\phi'-\phi_0'\|_2\le3\sqrt\varepsilon.
+\]
+All orbit overlaps were chosen nonnegative.  Zero-magnitude orbits
+may be assigned arbitrary compatible phases.
+The new state has the same product magnitudes $\sqrt{p'}$, so it is
+another diagonal phase applied to block-product inputs.  By
+construction $S|\phi'\rangle=|\phi'\rangle$, and the triangle
+inequality gives the claimed $(3+\sqrt2)\sqrt\varepsilon$ bound.
+
+Now suppose $v=0$.  Then $S$ is a signed product of diagonal Pauli
+characters on the input blocks.  Let their block expectations be
+$m_j$.  The total expectation is the appropriate signed product
+of the $m_j$, and is positive and at least $1-\varepsilon$.
+Project each block character onto its more probable sign.  The
+product of these signs is the desired $+1$ eigenvalue of $S$, and
+the total success probability is
+\[
+ \prod_j\frac{1+|m_j|}{2}
+       \ge\prod_j|m_j|\ge1-\varepsilon.
+\]
+The normalized postselected input remains a block product, and the
+diagonal phase commutes with these projections.  It produces an
+exact $+1$ eigenstate with Euclidean distance at most
+$\sqrt{2\varepsilon}$ from $|\phi\rangle$.
+
+Apply the same outer Clifford $C$ to finish both cases.
+If $Q$ is a nonidentity ancillary Pauli, an ancillary Clifford
+decodes its exact eigenstate into a fixed single-qubit stabilizer
+factor.  Lemma~\ref{lem:viii-remove-stabilizer} removes that factor
+without enlarging input blocks.  Trace distance between pure states
+is at most their Euclidean distance after the displayed phase choices,
+and partial trace is contractive.  This proves the ancillary claim.
+\end{proof}
+
+This theorem completes one approximate stabilizer at a time.  It does
+not assert that arbitrarily many such completions have a total error
+bounded independently of their number.  In particular, it does not
+by itself settle the treatment of all zero-probability limits in an
+unbounded-ancilla block compactness argument.

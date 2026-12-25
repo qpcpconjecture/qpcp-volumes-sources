@@ -1,0 +1,192 @@
+\section{What stronger decoding supplies to the energetic interface}
+\label{sec:decoder-energy-interface}
+
+The worst-case support guarantees of the preceding decoders match a
+coding premise of the distributed construction in~\cite[Assumption~4.2]{BNZ}.
+Their use there does not require a stochastic fault law: the relevant
+deviations are arbitrary unnormalized linear combinations of bounded-weight
+Pauli errors, as specified in~\cite[Definitions~3.17--3.22 and
+Remark~3.24]{BNZ}. The syndrome-conditioned coherent statement above
+addresses this linearity requirement. The distinction is at the next
+step, which converts a low-energy Hamiltonian state into an execution
+to which that fault-tolerance theorem applies. The exact-zero constraints
+used in~\cite[Section~8]{BNZ} identify a sparse set of faulty edges.
+A bound on average constraint energy does not identify such a set,
+and does not imply a local-stochastic distribution either.
+The authors explicitly distinguish these issues, including the role of
+friendly postselection, in~\cite[Section~2.6]{BNZ}.
+
+\begin{proposition}[Mean defect weight does not give a local-stochastic law]
+\label{prop:mean-defect-not-stochastic}
+Let $F_i=\ket{1}\!\bra{1}_i$ on $n$ binary flags, and
+$J=\sum_{i=1}^nF_i$. For every $0<\epsilon<1$, there is a pure state with
+$\langle J\rangle/n=\epsilon$ whose measured fault set contains every
+nonempty prescribed subset with probability $\epsilon$. Its smallest
+local-stochastic parameter is $\epsilon^{1/n}$. Consequently no bound
+of the form $C\epsilon^\alpha$, with $C<\infty$ and $\alpha>0$ independent
+of $n$, follows from the mean defect weight.
+\end{proposition}
+\begin{proof}
+Take
+\[
+ \ket{\psi_\epsilon}
+ =\sqrt{1-\epsilon}\ket{0^n}
+   +\sqrt{\epsilon}\ket{1^n}.
+\]
+The only measured fault sets are the empty set and the full set.
+For any set of $k\ge1$ flags, the probability that all are faulty is
+$\epsilon$. The inequalities $\epsilon\le p^k$ for every $1\le k\le n$
+are equivalent to $p\ge\epsilon^{1/n}$. For any proposed $C,\alpha$,
+first choose $\epsilon$ with $C\epsilon^\alpha<1$, then let $n$ grow.
+\end{proof}
+
+\begin{proposition}[Rare postselection can exhaust a stochastic bound]
+\label{prop:postselection-stochastic-separation}
+For every $0<p<1$ and every $n$, there is a pure flag state whose
+measured fault set is $p$-local stochastic, and a one-flag postselection
+with success probability $p^n$, such that the conditioned fault set is
+the full set with certainty.
+\end{proposition}
+\begin{proof}
+Use the preceding state with $\epsilon=p^n$, and postselect its first
+flag onto $\ket{1}$. For every set of $k\le n$ flags, its preselection
+fault probability is $p^n\le p^k$. The normalized postselected state is
+$\ket{1^n}$.
+\end{proof}
+
+These examples separate assumptions; they do not assert that these
+particular flag states satisfy the other constraints of the BNZ
+Hamiltonian. They show why neither a mean-energy estimate nor a
+local-stochastic estimate can be substituted for a postselection-stable
+all-state soundness argument without further information. In particular,
+an exponentially rare global fallback branch, harmless in the
+distributional decoder analysis, can be the entire conditioned branch.
+If a success filter preserves the fault labels and is contractive on
+each label sector, the generic conditioned bound is only
+\[
+ \Pr[T\text{ faulty}\mid\text{success}]
+ \le \min\{1,p^{|T|}/s\},
+\]
+where $s$ is the success probability. A lower bound on $s$, or a more
+specific comparison of the success weights of the fault sectors, is
+needed to improve it.
+
+\begin{proposition}[Product filters do not preserve arbitrary local-stochastic laws]
+\label{prop:product-filter-stochastic-separation}
+Fix $0<p<1$ and $0<r<1$. For every $m$ there is a pure state on
+$m+1$ flags with a $p$-local-stochastic measured fault set such that
+applying the product filter
+\[
+ A=I_0\otimes
+   \bigl(\ket0\!\bra0+r\ket1\!\bra1\bigr)^{\otimes m}
+\]
+and normalizing makes the designated flag $0$ faulty with probability
+\begin{equation}
+ \frac{p}{p+(1-p)(1-p+pr^2)^m}.
+ \label{eq:product-filter-designated-fault}
+\end{equation}
+This probability tends to one as $m\to\infty$, although every individual
+filter has the fixed condition number $1/r$ and the overall success
+probability is at least $p$.
+\end{proposition}
+\begin{proof}
+Put $\ket{\varphi_p}=\sqrt{1-p}\ket0+\sqrt p\ket1$ and take
+\[
+ \ket\Psi=\sqrt p\ket1_0\ket{0^m}
+       +\sqrt{1-p}\ket0_0\ket{\varphi_p}^{\otimes m}.
+\]
+A prescribed set of $k$ background faults has probability
+$(1-p)p^k\le p^k$. The event consisting only of the designated fault has
+probability $p$, and any event requiring that fault and a background
+fault has probability zero. Thus all local-stochastic inequalities hold.
+The two orthogonal designated-flag branches have filtered squared norms
+$p$ and $(1-p)(1-p+pr^2)^m$, proving the formula.
+\end{proof}
+
+The same example works for $r=r_m$ approaching one, even with
+$p=p_m$ varying, whenever
+$mp(1-r_m^2)-\log(1/p)\longrightarrow+\infty$.
+Thus a bound on each local filter's condition number is not, by itself,
+a stability theorem for the entire class of local-stochastic laws.
+The issue is allowed correlation between the designated fault and the
+background noise. In the grouped-parent analysis of
+\cite[Proposition~8.3, equations~(120)--(131)]{BNZ}, exact satisfaction
+outside a sparse faulty set gives a substantially stronger structure:
+after inverse filtering, that region is a product of the specified
+resource states, and its Bell coefficients have equal norms. The
+independent-noise formula there follows from that structure. Approximate
+energy and a generic local-stochastic bound do not supply it.
+This observation does not contradict the separate analysis of the
+specific friendly filter in~\cite{BNZ}.
+
+\subsection{A success-weighted local certificate}
+
+There is a precise operator target which avoids converting energy into
+a fault distribution. Let $W:\mathcal H_{\rm in}\to\mathcal H_{\rm phys}$
+be any linear encoding or filtered execution map, and define
+\[
+ S=W^\dagger W,\qquad
+ D=W^\dagger K_{\rm raw}W,\qquad
+ R=W^\dagger BW,
+\]
+where $K_{\rm raw}\ge0$ is the raw parent Hamiltonian and $0\le B\le I$
+is its normalized output penalty. For a vector with
+$\langle S\rangle>0$, its normalized physical image has parent and
+output energies $\langle D\rangle/\langle S\rangle$ and
+$\langle R\rangle/\langle S\rangle$ respectively. No lower bound on
+the smallest nonzero eigenvalue of $S$ is assumed.
+
+\begin{proposition}[Local repair with the normalization retained]
+\label{prop:success-weighted-local-repair}
+Suppose local repair maps supply effects $Q\ge0$ and $\mathcal B$ with
+\[
+ bI\le\mathcal B\le\alpha B+\beta Q,
+ \qquad \alpha,\beta>0,
+\]
+and suppose the relevant defects satisfy the quadratic-form comparison
+\begin{equation}
+ W^\dagger QW\le\chi D.
+ \label{eq:success-weighted-defect-comparison}
+\end{equation}
+Then
+\begin{equation}
+ bS\le\alpha R+\beta\chi D.
+ \label{eq:success-weighted-energy-certificate}
+\end{equation}
+Thus every normalized state in $\operatorname{ran}W$ obeys
+$b\le\alpha\langle B\rangle+\beta\chi\langle K_{\rm raw}\rangle$.
+If $W$ is onto the full physical Hilbert space, this is an all-state
+energetic soundness statement.
+\end{proposition}
+\begin{proof}
+Sandwich the two repair inequalities by $W$ and apply
+\eqref{eq:success-weighted-defect-comparison}. For a nonzero image,
+divide by its squared norm. Mixed states follow by linearity.
+\end{proof}
+
+For the local reference resets already analyzed, one can use
+$\alpha=1+\eta$ and $\beta=2+1/\eta$, while $Q$ is the weighted sum of
+the bad projectors for the retained local output views. The proof
+then needs only those relevant defects, rather than a whole global
+defect counter. If $K_{\rm raw}$ contains $m$ norm-at-most-one terms,
+the normalized choice
+\[
+ \widehat H=\frac{B+\lambda K_{\rm raw}/m}{1+\lambda},
+ \qquad \lambda=\frac{\beta\chi m}{\alpha},
+\]
+has NO energy at least $b/(\alpha+\beta\chi m)$ on
+$\operatorname{ran}W$. A YES image with parent energy zero and output
+energy at most $a$ has energy at most
+$\alpha a/(\alpha+\beta\chi m)$.
+For $a=0$, optimizing these reset constants gives the denominator
+$1+2\chi m+2\sqrt{\chi m}$, with the zero-$\chi$ case understood as a
+limit.
+
+The new decoders establish neither
+\eqref{eq:success-weighted-defect-comparison} for the distributed
+Hamiltonian nor surjectivity onto all candidate low-energy states.
+Those are substantive Hamiltonian questions. Conversely, proving this
+local, success-weighted comparison would make a lower bound on the
+global postselection probability unnecessary in this particular
+certificate. It is a sufficient interface, not an assertion that the
+present distributed construction satisfies it.

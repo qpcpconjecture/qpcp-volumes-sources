@@ -1,0 +1,1354 @@
+\section[Finite amplification]{Finite amplification by circuit compression}\label{sec:finite-amplification}
+
+The two-mask source admits a sequence of physical replacements whose
+length grows logarithmically with its row count.  The same angle governs
+every comparison.  The price of realizing that angle changes when the
+threshold computation is shortened, and changes again when commuting
+gates are grouped.  In both parts a public integer calculation determines
+the next list.  The calculation needs the source description and its
+generation trace.  It never needs a minimum vector or the value of the
+angle.
+
+Throughout this section $J$ is the number of amplified rows
+\emph{per color}.  Write
+\[
+ b=\lceil\log_2(J+1)\rceil,\qquad
+ \Lambda=b+\ell ,
+\]
+where $\ell$ counts the padded elementary reflections per factor in the
+basis word below.  For any list of mass $W$ write
+$e=\lambda_{\min}(H)/W$.  The symbol $F$ in this section denotes a
+positive scalar computed from a list's geometry and prices.
+
+\begin{theorem}[Finite sequence, C433 and C453]\label{thm:finite-run}
+Take the canonical initialized source specified below, starting with
+its actual triangular threshold circuit and the first mask flag pinned
+first.  There is a deterministic sequence of explicitly printed lists.
+Its first part consists entirely of C260 matchings.  The subsequent
+lists have arity at most $32$ and exact rational tables.  At each
+transition the number of qubits and the number of unit occurrences
+increase by at most fixed factors.  For growing $J$ the number of
+transitions is
+\[
+       4\log_{3/2}J-3\log_{3/2}b+O(1).
+\]
+For the normalized minimum $z$ of the actual C402 two-copy intermediate
+at accuracy $1/64$, each transition satisfies
+\[
+ z<1/8,\qquad
+ \left|e'-\tfrac34z\right|\le z/64 .
+\]
+In the first part $(47/32)e\le e'\le(3/2)e$.  In the second part
+$1.499e\le e'\le1.501e$.  At the last list $F=\Theta(J^2 b^3)$ and
+\begin{align*}
+ \YES &\qquad e\le 2048u^{-32}/F,\\
+ \NO  &\qquad H/W\succeq I/(1024F),\\
+ \text{every input} &\qquad 0\le e\le1/F .
+\end{align*}
+Here $u$ is the public precision and size parameter of the original
+source.  The statement includes positive completeness cost.  The
+construction and the complete sequence of lists take polynomial time
+in the original addressed bit length.
+\end{theorem}
+
+The last inequality gives the limit of this experiment.  The sequence
+uses a finite supply of operations in a particular implementation.
+It can be bypassed by directly compiling the compressed circuit in large
+batches.  It gives neither a recovery rule on arbitrary OR instances nor
+a high-energy floor after that supply is exhausted.  C446 and C453 provide alternative second parts.  The total
+uses only one of their round counts.
+
+\subsection{The common source and its two extra qubits}
+
+We recall the required parameters of C36, C37 and C86 v2.  This also
+specifies the choice of implementation for which the later grouping
+of the basis word is legitimate.  The source is initialized quantum
+circuit acceptance with thresholds $2/3,1/3$, a fixed effective finite
+algebraic gate catalogue and addressed bit length $N\ge2$.  For
+$t_{\rm src}=1,3,7,\ldots$ run that many verifier copies and compute
+strict majority reversibly, retaining the work.  In a product eigenbasis
+of the initialized single-run acceptance operator the resulting
+acceptance effect has the scalar Bernoulli event probabilities on its
+diagonal.  This controls entangled inputs as well as product inputs.
+Use the inherited error guard
+$\varepsilon_t=2^{-\lfloor t_{\rm src}/36\rfloor}$ and size budget
+$Q_0=O(Nt_{\rm src}+t_{\rm src}^2+1)$.
+
+\paragraph{Real verifier.}
+Before building the line, make the \emph{entire} repeated verifier real,
+including the majority computation.  On each gate support and one
+additional common free witness qubit use
+\[
+    {\cal R}(U)=
+       \begin{pmatrix}\Re U&-\Im U\\ \Im U&\Re U\end{pmatrix}.
+\]
+A fixed complex basis of this extra qubit puts all products into the
+direct sum of their original and conjugate forms.  The input pins and
+output measurement act identically on the two blocks, so the optimum
+acceptance is unchanged on the full space.  Each realified gate has
+determinant $|\det U|^2=1$.  This includes any originally real reversible
+gates of negative determinant.
+
+For completeness the finite real catalogue can be compiled exactly on
+one or two qubits at a time.  Givens elimination gives coordinate-plane
+rotations with algebraic sine and cosine.  Pair any remaining minus
+signs by rotations through $\pi$.  An affine permutation of bit strings,
+implemented by NOT, CNOT and SWAP, takes the two words of a coordinate
+plane to zero and one target unit vector.  It suffices to perform a
+rotation $R(\phi)$ on that target for a prescribed value $c$ of the
+other $m'$ bits.  Use
+\[
+ {\bf1}_{x=c}=2^{-m'}\sum_{S\subseteq[m']}
+          (-1)^{(x+c)\cdot{\bf1}_S}.
+\]
+For each summand, conjugate a target rotation of angle
+$(-1)^{c\cdot{\bf1}_S}\phi/2^{m'}$ by the XORs into the target from
+the controls in $S$.  The identity $XR(\alpha)X=R(-\alpha)$ makes
+the angles add correctly.  All required half-angle entries are
+algebraic, and all dimensions here are fixed.  Undo the affine
+permutation.  This fixes a finite catalogue, including its routing
+SWAPs, before any rank or spectral guards are computed.
+
+\paragraph{Line and copies.}
+The transition and penalty construction used by C37 is that of
+Aharonov, Gottesman, Irani and Kempe,
+\emph{The power of quantum systems on a line},
+\href{https://arxiv.org/abs/0705.4077v3}{arXiv:0705.4077v3},
+Sections 2--4.  Its propagation blocks involve a gate and its adjoint
+in opposite off-diagonal positions.  With the real catalogue these
+blocks and the diagonal penalties are real.  The following numerical
+bounds use the certified C37 implementation, including the treatment
+of illegal components.
+
+Choose fixed rationals $B_0\ge1$ and $0<\mu\le1$ bounding the positive
+edge spectra above and below over this catalogue.  Require
+$q_w\ge\lceil1/\mu\rceil+2$ before the rank tests, and
+$q_w\ge4(s_0+1)+9$ when the ordered program uses $s_0$ coefficient
+positions.  Route by adjacent swaps with one actual reserved sweep per
+routed instruction.  Include identity sweeps at both ends and route the
+output before the last sweep.  With $S_w$ the actual sweep count set
+\begin{align*}
+ L_0&=q_w S_w,&
+ T_0&=q_w(2q_w+3)(S_w-1)+q_w,\\
+ M_0&=\lceil(L_0-1)/2\rceil,& U_0&=8(L_0+1)^3,\\
+ \beta_0&=\min\{1,[1+4U_0(U_0+1)]^{-1},(8T_0^3)^{-1}\}. &&
+\end{align*}
+The initialized history of cost at most $1/T_0<\mu$ excludes a
+full-rank aggregate.  Replace each aggregate by its support projection,
+use four bits per line site, reject invalid binary levels on incident
+edges, and keep the alternating edge colors.  Give each copy
+$z_0=2M_0-(L_0-1)$ actual balancing pins and two restored helper
+qubits with arbitrary initial states.  The entry density parameters are
+\[
+      a_0=\frac{\varepsilon_t}{2M_0\mu T_0},\qquad
+      b_0=\frac{\min(1,\beta_0/B_0)}{2M_0}.
+\]
+
+Take $\chi=\max(1,\lceil6144/M_0\rceil)$ full copies at the start.
+At each of $j$ rounds take $16385$ complete copies of the current
+system, with $j$ least such that
+\[
+     (384/127)^j\min(b_0,1/192)\ge1/192 .
+\]
+Use the actual C36 degree-$128$ graph in each color, including its
+multiplicities.  Each row rejects on the OR of the addressed failures.
+The squared normalized second singular value is at most $127/4096$.
+The start pays enough copies to give at least $3072$ times the
+opposite-degree bound, and $16385>128^2$ maintains that condition.
+The resulting counts and completeness budget are
+\[
+ C=\chi\,16385^j,\qquad J=CM_0,\qquad n_0=C(4L_0+z_0+2),
+ \qquad \alpha=128^j a_0 .
+\]
+Let $A_c$ be the pass mask on the labels of color $c$, accepting
+at most $\lfloor J/384\rfloor$ failing rows, and let $D_c$ be that
+color's complete product eigenbasis matrix.  All degeneracies and invalid
+labels are included.  For the color mean $h_c$ and
+$P_c=D_c A_c D_c^*$ the counting inequality is
+\[
+   (I-P_c)/384\preceq h_c\preceq I-(383/384)P_c .
+\]
+C36 gives $(h_0+h_1)/2\succeq I/192$ in NO and a common YES trial of
+cost at most $\alpha$.  Thus the norm of $A_1D_1^*D_0A_0$ is at
+most $381/383$ in NO by the two-projection Gram identity.  The sum of
+the two mask failure probabilities in YES is at most $768\alpha$ on
+that trial.
+
+\paragraph{The separate basis-change rail.}
+Within a copy in each color the $M_0$ elementary support factors are
+on disjoint sets of size at most eight.  Choose real algebraic bases
+for their ranges and kernels and adjust column signs for determinant
+one.  Pad each factor to eight declared wires disjointly within the
+color.  After this allocation the number left over is
+\[
+        4L_0+z_0+2-8M_0=6-3z_0\ge3.
+\]
+The other color may use a different allocation.  This disjointness
+remains available even if a synthesis approximation acts nontrivially
+on the padding.
+
+Use the C86 v2 synthesis procedure on $\mathrm{SO}(256)$.  Its
+generators here are all ordered pairs of reflections in coordinate or
+Walsh unit vectors.  This finite algebraic set is closed under inverses.
+For a cross pair the angle between the vectors has cosine $\pm1/16$.
+If it were rational times $\pi$, twice its cosine would be an
+algebraic integer, impossible for the noninteger rational $\pm1/8$.
+The closure therefore contains the rotation circle of each cross
+plane.  The skew generators $v w^t-w v^t$ span the skew matrices by
+the two basis properties.  The closed group has full Lie algebra and
+equals the connected group $\mathrm{SO}(256)$.
+
+Apply Kuperberg, \emph{Breaking the cubic barrier in the Solovay--Kitaev
+algorithm}, \href{https://arxiv.org/abs/2306.13158v2}{arXiv:2306.13158v2},
+Theorems 1.2 and 1.4 and Corollary 1.3, with exponent two.  The
+group is fixed, connected and semisimple, the generators are algebraic
+and all targets have norm one.  The finite catalogue supplies the
+target entries to the requested precision.  At error $u^{-32}$ per
+factor the expanded length is $O(1+\log^2 u)$ and classical synthesis
+takes polynomial time in $\log u$.
+
+The basis word still has the extra physical qubit of C86.  It is
+distinct from the qubit already incorporated into the line verifier.
+Lift each eight-wire reflection in $w$ by performing the two
+nine-wire reflections in $w\otimes h_0$ and $w\otimes h_1$, where
+$h_0,h_1$ are the two vectors of the same basis on the C86 rail.
+Orthogonality gives the exact product
+\[
+ I-2ww^t\otimes(h_0h_0^t+h_1h_1^t)
+         =(I-2ww^t)\otimes I .
+\]
+Put each lifted reflection in its own pair of $X,Z$ slots, filling
+the other position by an identity.  Take $\ell$ equal to the maximum
+of one and all lifted counts, including alternatives and adjoints.
+Keep all padding positions and append a scalar $X$ identity.  Thus the
+synthesized word $V$ has $4J\ell+1$ original slots.  Later use of the
+eight-wire factors relies on this exact pairing.  It would be unjustified
+for generic approximants on nine wires.
+
+\paragraph{Joint guards.}
+Start $u=\max(2^{300},2^{20}+n_0+2J)$ and double it, resynthesizing
+until $4J\ell+2\le u^2$.  Require simultaneously
+\[
+ \varepsilon_t\le\min(1/16,(T_0-1)^{-3}),\qquad
+ \varepsilon_t/T_0<\mu,\qquad \alpha\le u^{-32}.
+\]
+On failure replace $t_{\rm src}$ by $2t_{\rm src}+1$ and rebuild
+all sizes and tables.  With the masks extended over the basis rail,
+write
+\[
+            \theta=\arccos\norm{A_1 V A_0}\in[0,\pi/2].
+\]
+The total approximation error is at most $2Ju^{-32}\le u^{-31}$.
+Consequently
+\begin{equation}\label{eq:finite-angle}
+ \NO:\ \cos\theta<1-1/256,\qquad
+ \YES:\ \sin^2\theta\le3076u^{-32}.
+\end{equation}
+In the second estimate the common two-mask failure sum after synthesis
+is at most $1536u^{-32}+2u^{-62}\le1538u^{-32}$.  Project the first
+input onto the pass mask and normalize.  Its distance to the original
+line is the first failure norm, so the final rejection is at most
+twice the two-mask failure sum.  In particular there is no perfect
+completeness assumption.
+
+The original-length bounds that close this search are
+\begin{align*}
+ L_0&=O(Q_0^3),& T_0&=O(Q_0^4),& b_0^{-1}&=O(Q_0^{21}),\\
+ 128^j&=O(Q_0^{105}),& 16385^j&=O(Q_0^{189}),&
+ J+n_0&=O(Q_0^{192}).
+\end{align*}
+Here $n_0/J$ is bounded and $\ell=O(1+\log^2u)$, so the starting
+$u$ already suffices for the slot check for all sufficiently large
+$J$.  The bounded cases require only fixed further doublings.
+Thus $u=\Theta(J)$ as $J$ grows.  The factor $128^j u^{32}$ costs
+at most order $1+Q_0^{6249}$, since $105+32\cdot192=6249$.
+The geometric search ends with $t_{\rm src}=O(\log(N+2))$.
+The flattened addresses still require
+$O(Q_0^{297}\log(Q_0+2))$ bits besides polynomial graph generation.
+
+Two useful estimates follow directly from the same guards.  Since
+$T_0\ge L_0\ge6$ and $b_0\le1/(16M_0T_0^3)$, we have $j\ge1$ and
+$J\ge6144\cdot16385>10^8$.  Also $M_0\le12(384/127)^j$, so
+$J<2^{13+16j}$, whence $b\le29j$.  The converse $j=O(\log J)$
+follows from the purchased copies.
+
+\subsection{The endpoint calculation on all logical vectors}
+
+For an initialized circuit let $B_{\rm in}$ pass all zero pins and
+$B_{\rm out}$ be the final accepting projection pulled back through
+the full chronological product.  In the circuits below the initialized
+acceptance probability on a data vector $v$ is
+$\norm{A_1 V A_0 v}^2$.  This gives
+$\norm{B_{\rm out}B_{\rm in}}=\cos\theta$, unchanged by any
+unrestricted spectator.  On a legal path of $S$ vertices undo the
+chronological prefixes at the individual vertices, leaving data
+amplitudes $x_0,\ldots,x_{S-1}$.  The reference form is
+\begin{equation}\label{eq:finite-path}
+ \tfrac12\sum_{i=1}^{S-1}\norm{x_i-x_{i-1}}^2+
+ \norm{(I-B_{\rm in})x_0}^2+
+ \norm{(I-B_{\rm out})x_{S-1}}^2 .
+\end{equation}
+The normalization is $\sum_i\norm{x_i}^2$.
+
+\begin{lemma}[Path minimum]\label{lem:finite-path}
+For these nonempty endpoint passes the minimum of
+\eqref{eq:finite-path} is $1-\cos(\theta/S)$.  In the mask circuit it
+is still the minimum with the actual simultaneous input pins, or
+with staggered pins in the initial identity slots if the first mask
+flag is pinned first.
+\end{lemma}
+
+\begin{proof}
+A zero eigenvector is a constant path in the common pass and exists
+precisely at $\theta=0$.  Otherwise, if a strictly smaller eigenvalue
+than claimed existed, write it as $1-\cos\varphi$ with
+$0<\varphi<\theta/S$.  Put
+$R_0=2B_{\rm in}-I$ and $R_1=2B_{\rm out}-I$.  The endpoint
+equations are precisely the interior recurrence
+\[
+   x_{i+1}+x_{i-1}=2\cos(\varphi)x_i
+\]
+with $x_{-1}=R_0x_0$ and $x_S=R_1x_{S-1}$.  Extend to all integer
+indices.  Uniqueness of the solution of the recurrence gives
+$x_{-1-i}=R_0x_i$ and $x_{2S-1-i}=R_1x_i$, hence
+$x_{i+2S}=R_1R_0x_i$.  In the representation
+\[
+ x_i=\exp(\mathrm{i}(i+1/2)\varphi)u_0+
+         \exp(-\mathrm{i}(i+1/2)\varphi)v_0
+\]
+the exponentials are independent.  It follows that
+$v_0=R_0u_0$ and $R_1R_0u_0=\exp(2\mathrm{i}S\varphi)u_0$.
+Normalize $u_0$ to one and set $\gamma=2S\varphi\in(0,\pi)$.
+The two vectors have distinct conjugate eigenvalues of $R_1R_0$,
+so are orthogonal.  Then
+\[
+ (u_0+v_0)/\sqrt2,\qquad
+ (\exp(\mathrm{i}\gamma)u_0+v_0)/\sqrt2
+\]
+pass $B_{\rm in}$ and $B_{\rm out}$, respectively, and have overlap
+magnitude $\cos(S\varphi)>\cos\theta$.  This is impossible.
+
+To attain the bound when $0<\theta<\pi/2$, use a unit maximizing
+vector $x$ of $B_{\rm in}B_{\rm out}B_{\rm in}$ in the initial pass,
+and put
+\[
+   z_1=B_{\rm out}x/\cos\theta,\qquad
+   y=(z_1-\cos(\theta)x)/\sin\theta .
+\]
+Then $x,y$ are orthonormal, $B_{\rm in}y=0$ and
+$B_{\rm out}y=\sin(\theta) z_1$.  The amplitudes
+\begin{equation}\label{eq:finite-minimizer}
+  x_i=\cos\big((i+1/2)\theta/S\big)x+
+              \sin\big((i+1/2)\theta/S\big)y
+\end{equation}
+satisfy the recurrence and both reflections at $\varphi=\theta/S$.
+At $\theta=\pi/2$ take only the cosine term on a unit input pass,
+which the final projection annihilates.  At $\theta=0$ use the
+constant common pass.  Normalize the entire path in each case.
+
+For the actual pins, the simultaneous sum at the first position
+dominates the rejection of the joint zero-input condition.  So do
+the staggered checks there, with additional nonnegative contributions
+at subsequent positions.  For equality we use the logical form of
+the circuit.  Its two evaluation gadgets restore their scratch for
+every incoming value of the two flags $f,g$ and target $o$.  On
+scratch zero the product is $T U_1 V U_0$, with $T$ the final
+Toffoli and $U_c$ the XOR of mask $A_c$ into its flag.
+The pulled-back output projection through $T$ is diagonal in
+$f,g,o$.  Conjugating by $U_1$ keeps it diagonal in these bits.
+Conjugating further by $V$ and $U_0$ preserves the $g,o$ sectors.
+Thus $B_{\rm out}$ preserves the subspace where the only unrestricted
+initialized position is $f$.  The initial pass lies in that subspace,
+and so do all the principal vectors used above.
+
+Only the first flag can therefore violate an input check along the
+minimizer in the initial identity slots.  With the first pin assigned
+to it, that pin acts only at position zero and equals the sole
+possible joint input failure there.  This proves the equality for
+the actual tests.  The argument permits arbitrary other work in the
+lower bound.
+\end{proof}
+
+If the original circuit has another pin order, use an explicit trial.
+Write $P=S-1$ and $a$ for its initialized input count.  Hold a unit
+initial pass through time $2a$, then traverse a shortest arc to a
+unit final pass of overlap $\cos\theta$ in $P-2a$ equal steps.
+At $\theta=\pi/2$ choose any such orthogonal pair.  At zero angle
+keep the common vector.  Give each position weight $1/\sqrt S$.
+All pin tests and the output rejection vanish, and the actual cost is
+\begin{equation}\label{eq:finite-arctrial}
+  \frac{P-2a}{S}\big[1-\cos(\theta/(P-2a))\big]
+            \le \frac{\theta^2}{2S(P-2a)} .
+\end{equation}
+This is the upper estimate needed for the more general first
+transition of C433.
+
+\subsection{C433.  The original clock and its shortened counters}
+
+Each endpoint has one leaf evaluation per elementary factor.  For
+$d'\le8$ input labels build the complements, all $2^{d'}$ truth
+coefficients as separate $X^{\rm bit}$ preparations, and the
+conjunctions of the literals.  Conjoin each minterm with its coefficient
+and OR the results.  An OR into a zero uses the two CNOTs and Toffoli
+for $x\oplus y\oplus xy$.  Use a fresh target for each Boolean result.
+A leaf uses fewer than $4096$ such results.  Constant tables retain
+their actual slots.  In the original flattened row combine the
+distinct addressed leaves by OR, using a copy for a singleton.
+Only identical addresses inside the same row may be removed.
+
+The initial implementation computes all thresholds by the triangle
+\[
+ C(i,h)=C(i-1,h)\mathbin{\rm OR}
+             (C(i-1,h-1)\mathbin{\rm AND}\mathrm{row}_i),
+       \quad 1\le h\le i\le J .
+\]
+Use $C(i,0)=1$ and $C(i-1,i)=0$ from a prepared one and a
+zero.  The complemented threshold at $h=\lfloor J/384\rfloor+1$
+is the passing flag.  Copy it by CNOT and NOT and reverse the
+whole computation.  Use disjoint initialized work at the two ends,
+with $V$ between them and a final Toffoli into a new zero target.
+This fixes the starting circuit.  Its quadratic cost is due to the
+actual threshold computation.
+
+\paragraph{The physical price of the original and shorter words.}
+Follow the ordered mixed-basis layout of XXXII.  Implement a reversible
+gate of arity $d_g$ by a diagonal sign between its target Hadamards.
+The transfer identity
+\[
+           \mathrm{CZ}\,\mathrm{CZ}_{X}\,\mathrm{CZ}
+                       =(H\otimes H)\,\mathrm{SWAP}
+\]
+uses the corresponding pair sign in the Walsh basis in the middle.
+A single transfer gives the target Hadamard.  After an ordinary sign,
+transfer every declared wire twice, even at identity alternatives,
+using fresh destinations.  After relabeling, the entire product
+is the logical circuit tensored with a spectator unitary on displaced
+inputs.  In particular a dirty initial destination remains permissible
+even when entangled with the data.
+
+There are $2d_g+2$ transfers and one ordinary sign per reversible
+gate.  With the shortest alternating fillers this takes $8d_g+10$
+slots.  A nine-wire $X,Z$ pair takes $72+74$ slots, with $18$
+transfers after each of its two declared signs.  The first incoming
+$X$ lies in the initial $2a+1$ scalar prefix and the terminal $X$
+of $V$ supplies the next incoming scalar.  Counting the closing slot,
+the ordered circuit has
+\begin{align}
+ S=P+1&=2a+2+\sum_g(8d_g+10)+292J\ell,
+             & m&=P+a,& L&=m S^2 .\label{eq:finite-mixedbill}
+\end{align}
+The reversible sum includes reversals and the last AND.  The number
+of fresh transfer destinations is
+$\sum_g(2d_g+2)+72J\ell$.  Here $P$ is odd.  No additional
+discretionary idle tail enters the count.
+
+Store the odd clock bits in $Z$ and the even ones in $X$.  Reject
+$01$ on consecutive entries within each parity subsequence.  Under
+neighbor values $1,0$ in the stored bases, omitting absent neighbors,
+reject the negative eigenspace of the active flip times the data sign.
+When the $j$th odd clock bit is zero require the $j$th initialized
+input zero, and require the output one once the final odd bit is one.
+These are unit occurrences.  For $P=2l+1$, the $l$ even edges,
+$l$ odd-subsequence checks, $a$ pins and the output give $M_Z=P+a$.
+The $l+1$ odd edges and $l-1$ even-subsequence checks give $M_X=P-1$.
+Each retained site has positive incidence in both colors.  The
+data incidence is at most nine, including arrival and departure
+triples, a sign and the two pins.  Clock incidences are at most seven.
+A term sees at most nine data and three clock positions.
+
+\paragraph{Complete-space passage to the fixed relation.}
+The legal interleaved prefixes reduce the mixed clock.  If the two
+separate parity subsequences are prefixes of lengths $i,j$ but
+$i\notin\{j,j+1\}$, flip the $(j+1)$st odd bit.  This reaches a
+distinct word with failed format.  For amplitudes $w$ at the original
+word and $v$ at its partner, the actual edge and format tests give
+\[
+       \tfrac12\norm{v-Uw}^2+\norm v^2
+                   \ge \tfrac14(\norm v^2+\norm w^2),
+\]
+where $U$ is that edge's sign.  Remaining malformed words already
+fail format.  The complement thus has floor $1/4$.  A propagated
+initialized path with amplitudes $l-\lfloor i/2\rfloor$ has zero
+last amplitude and pays exactly
+\[
+       \frac{l}{4\sum_{j=1}^l j^2}=\frac3{P(P+1)}\le1/10 .
+\]
+This bounds the legal minimum on every input.
+
+Perform both C117 v2 incidence splits with every validity disjunction
+kept inside its original unit predicate.  For the actual two incidence
+counts $z_i,x_i$ of each site the first size is $6\sum_i z_i$,
+and the second is $36\sum_i z_i x_i$.  The arity after both splits
+is at most $36\cdot12\cdot9=3888$.  The C424 single-block comparison
+gives a gap $1-\sqrt{(7+\sqrt{33})/16}>1/10$ above the two-dimensional
+code.  C425 uses this on each reducing sector with a bad block.
+For one such block retain all of its split-basis occurrences and one
+touching opposite-basis occurrence.  Their actual disjunctions pay
+the single-block validity sum.  The encoded sector has exactly the
+preceding energy.  Repeating the argument at the second split handles
+each complement and preserves the full minimum when the preceding
+one is at most $1/10$.  This condition was established before either
+split.  The $a+1$ new independent $X$ pins balance the counts at
+$2m$ unit occurrences.  They add $a+1$ physical qubits and have
+a common pass.
+
+The original repetition count remains fixed for every C433 output.
+In terms of the original ordered length $S_{\rm old}$ it is
+\[
+ \lambda_s=\frac{2^{-88}}{133\cdot7129},\qquad
+ \beta_{\rm old}=\frac{\lambda_s}{512S_{\rm old}^2},\qquad
+ R=\frac{8\cdot3888^2}{\beta_{\rm old}} .
+\]
+It is an integer and $R\ge S_{\rm old}^2$.  For each new circuit
+generate the actual C260 matching afresh on $M=Rm$ cells per color
+of width $D=151392$.  Match declared data by the same wire, supplying
+opposite idle positions for missing declarations and completing the
+unused ports bijectively.  In each paired cell index match each
+selector to an opposite idle mate.  For intended bit $d_\nu$, its
+eight-bit string $a_{\nu,d_\nu}$ meets the opposite eight pins and
+the other string meets idles.  These are the original C274 descriptor
+rules.  The full physical bill is $DM$ qubits, $2M$ unit effects,
+arity $D$ and declared incidence two.
+
+Let $E$ be the minimum on one native clock.  Selectors reduce both
+families because their mates are idle.  If $h$ paired cell indices
+contain a wrong bit on either side, keep one eight-pin conflict on
+each of those indices.  The opposing pass overlap is $1/16$ and
+the rejection sum costs at least $15/16$.  Delete all data predicates
+of every affected source copy, including any modified masks and
+terms able to read previously unused positions.  At most $2h$ copies
+are lost.  The remaining costs give
+\[
+            \max(0,R-2h)E+\tfrac{15}{16}h\ \ge\ R E .
+\]
+Here the ramp bound $E\le1/10$ suffices.  The sector argument covers
+coherent choices of the selectors.  In the intended sector take the
+same native minimizer in each copy, apply both actual encodings,
+and use the common auxiliary pass.  This single choice attains $RE$,
+and the same lifting works for the displayed upper trials.  Thus
+\begin{equation}\label{eq:finite-source-e}
+      \lambda_{\min}(H_{\rm match})=RE,\qquad
+      e=\frac{E}{2m}.
+\end{equation}
+In particular the factors from the original lower-bound certificate
+still enter the purchased size $R$.  They are absent from the exact
+energy ratio in \eqref{eq:finite-source-e}.
+
+\paragraph{Reusing the actual row values.}
+In the shorter family store the row results in the actual copy tree.
+At height $h$ the current copy has $\chi M_0 16385^h$ rows of a
+color, and occurs $16385^{j-h}$ times at distinct final addresses.
+Hence there are exactly $J$ addressed rows at every level.  Use the
+true predecessor addresses within the specified block of $16385$
+copies.  Deduplicate repeated incoming addresses in a row.  A
+singleton uses one copy gate and any other row requires at most
+$127$ binary ORs.  Induction gives the same final Boolean word as
+the flattened computation.  Retain every result for reversal.
+Reuse as a control is valid on a superposition, and every occurrence
+of a gate reading that control is charged.
+
+For $b\le r\le J$ keep the full triangle only through row $r$.
+If its count is $c'$, the values $C(r,i)$ are one exactly at
+$i\le c'$.  Into bit $k$ of a fresh $b$-bit accumulator XOR all
+$C(r,i)$ with $1\le i\le r$ divisible by $2^k$.  This extracts
+$\lfloor c'/2^k\rfloor\bmod 2$.  For the remaining rows perform
+conditional increments.  Use the row bit as the first carry, form
+the next carry by AND of the old bit and the incoming carry, then
+toggle the old bit by that carry.  The last overflow is unnecessary
+since $J<2^b$.  Keep the intermediate carries.  To compare, compute
+the overflow of addition of $2^b-1-\lfloor J/384\rfloor$ using a
+zero initial carry and successive AND or OR according to the fixed
+addend bit.  Copy the complement of the overflow to the retained
+flag and reverse everything else.  The two endpoint actions on
+initialized work are the same for every $r$.  Always put the first
+flag at pin number one in this family.
+
+Let $a_{\rm fix}$ contain the $r$-independent zeros including the
+two accumulators, comparison bits, constants, flags and target.
+Let $S_{\rm fix}$ contain the corresponding prefix, reversible
+gates, the constant two and the $292J\ell$ term in
+\eqref{eq:finite-mixedbill}.  Writing
+$\sigma(r)=\sum_{k=0}^{b-1}\lfloor r/2^k\rfloor$ gives the exact
+counts
+\begin{align}
+ a(r)&=a_{\rm fix}+2r(r+1)+2(b-1)(J-r),\nonumber\\
+ S(r)&=S_{\rm fix}+244r(r+1)+104\sigma(r)
+                         +(244b-140)(J-r),\label{eq:finite-r}\\
+ m(r)&=S(r)+a(r)-1,\qquad L(r)=m(r) S(r)^2 .\nonumber
+\end{align}
+For example a triangular entry creates two targets and uses four
+gates of arities $3,2,2,3$, costing $34+26+26+34=120$ slots.
+The two endpoints, reversals and initial zeros give $244r(r+1)$.
+Extraction uses $4\cdot26\sigma(r)$ slots.  Each remaining increment
+costs $4[34(b-1)+26b]+4(b-1)=244b-140$ when its new inputs
+are included.
+
+\subsection{The first public schedule and its exact stopping cost}
+
+Begin with the original full triangle, having parameter $L_{\rm old}$.
+At parameter $L$, stop if $L(b)>(2/3)L$.  Otherwise take the
+\emph{least} $r\in[b,J]$ with $L(r)\ge(2/3)L$.  Produce the
+matching of that actual circuit and continue.  The following estimates
+explain both why such an $r$ exists and why this integer rounding
+retains the desired density gain.
+
+The original further Boolean operations per color number at most
+$F_{\rm leaf}=4096J+J128^j$ besides the threshold and constant
+operations.  By $J=\chi M_0 16385^j$ and $j\ge1$,
+$F_{\rm leaf}/J^2\le(4096+128)/(6144\cdot16385)<1/20000$.
+Each such operation costs at most three reversible gates.
+Using both endpoints, both directions, all zeros and the constant
+operations gives
+\begin{align*}
+ a_{\rm old}&\le2J(J+1)+2F_{\rm leaf}+7\le2.001J^2,\\
+ 244J(J+1)+292J\ell&\le S_{\rm old}\\
+ &\le244J(J+1)+292J\ell+412F_{\rm leaf}+1024\\
+ &\le245J^2+292J\ell,\\
+ m_{\rm old}&\le248J^2+292J\ell,\qquad
+ (2a_{\rm old}+1)/S_{\rm old}\le1/60 .
+\end{align*}
+At all these stages $S\le m\le1.1S$.  Indeed every initialized
+wire appears in a reversible operation, so
+$\sum_g d_g\ge a$ and $S\ge10a$.  The lower bound
+$m(J)\ge S(J)\ge244J^2+292J\ell$ proves
+$L(J)/L_{\rm old}\ge(244/248)^3>2/3$.
+
+For $r>b$, with $\Delta$ denoting the difference from $r-1$,
+$\Delta\sigma=1+v_2(r)\le b$, $\Delta a=4r-2(b-1)>0$ and
+\[
+ 0<\Delta S=488r+104\Delta\sigma-244b+140\le488r,
+          \qquad 0<\Delta m\le492r .
+\]
+Use $m(r)\ge S(r)\ge244(J+r^2)$ and
+$2r\sqrt J\le J+r^2$.  Both relative differences with denominator
+at $r$ are at most $(123/122)/\sqrt J<1/8192$.  In particular
+\[
+   \frac{L(r-1)}{L(r)}\ge(1-1/8192)^3>1-1/2048.
+\]
+If the chosen index is $b$ then $L(b)=(2/3)L$.
+Otherwise its predecessor lies below the target.  We get
+\begin{equation}\label{eq:finite-firstcross}
+        \frac32(1-1/2048)\le\frac{L}{L'}\le\frac32 .
+\end{equation}
+This supplies the coverage at later stages by induction.  Both $S$
+and $m$ strictly decrease.  To see this set $v=m/S\in[1,1.1]$,
+so $S^3=L/v$ and $m^3=Lv^2$.  Either ratio of new to old cubes
+is at most $(2/3)(2048/2047)(1.1)^2<0.81$.
+
+\paragraph{Relative gain and the joint promise.}
+For $x\in[0,\pi/2]$ let
+\[
+ q(x)=\frac{2(1-\cos x)}{x^2},\qquad q(0)=1 .
+\]
+This function is nonincreasing by the sine-over-argument formula,
+and $1-x^2/12\le q(x)\le1$.  In the shorter family the exact
+matching density is $q(\theta/S)\theta^2/(4L)$.  In the original
+family this is a lower bound, with upper bound
+$(60/59)\theta^2/(4L_{\rm old})$ by \eqref{eq:finite-arctrial}.
+The initial flag choice of Theorem~\ref{thm:finite-run} makes the
+lower bound exact also at the start.
+
+For positive angle, $S$ decreases and hence the density ratio
+is at most $L/L'\le3/2$.  Since $q(\theta/S)\ge1-1/8192$, the
+lower ratio even with a different initial pin order is at least
+\[
+   \tfrac32(1-1/2048)(1-1/8192)(59/60)>47/32 .
+\]
+At angle zero all the costs are zero.  On every input
+$e\le1/L<1/1024$.  For a YES instance use
+$\theta\le(\pi/2)\sin\theta$ with \eqref{eq:finite-angle}, giving
+\[
+   e\le(60/59)(\pi^2/16)\,3076u^{-32}/L
+                 \le 2048u^{-32}/L .
+\]
+For a NO instance monotonicity of $q$ gives
+$E\ge(1-\cos\theta)/S^2\ge1/(256S^2)$ on the native list.
+The full matching therefore obeys $H/W\succeq I/(512L)$.
+
+\paragraph{The actual two-copy experiment.}
+Between consecutive lists print the C402 construction at
+$\varepsilon=1/64$.  It uses two independent registers of the
+current physical size and
+\[
+     Q_\varepsilon=12\cdot384^{1024\lceil\log_2(1/\varepsilon)\rceil}
+\]
+times the current number of unit occurrences.  Arity at most doubles
+and each incidence grows by at most $Q_\varepsilon$.
+For a matching this is $2DM$ qubits and $2M Q_\varepsilon$
+occurrences.  In this first part one can alternatively use C417 with
+$\varepsilon=1/256$ and the same pricing rule.  The respective
+lower bounds on the intermediate density $z$ are
+\[
+      (63/64)(2e-e^2),\qquad
+      (255/256)\frac{2e}{1+2e}.
+\]
+On the product of two minimum vectors drop the subtracted positive
+tensor in every OR.  Exact uniform marginals, separately by color
+for C417, then give $z\le2e$ on this one trial.  Both lower
+bounds exceed or equal $(96/49)e$ when $e\le1/1024$.
+In particular
+\[
+   z<1/8,\qquad
+   (47/64)z\le(47/32)e\le e'\le(3/2)e\le(49/64)z .
+\]
+The next matching is built from the same public source description.
+The inequality concerns the three minima of these physical lists.
+
+\paragraph{First exhaustion scale.}
+At $r=b$ the fixed work and slots cost $O(J(1+j+\ell)+b)$.
+The $J-b\ge J/2$ remaining increments and the $292J\ell$ slots
+give the matching lower order.  Thus
+\[
+    L_{\rm old}=\Theta(J^6),\qquad
+    S(b)=\Theta(J\Lambda),\qquad L(b)=\Theta((J\Lambda)^3).
+\]
+Denote the last parameter by $F_0$.  For growing $J$ the ratio
+$L_{\rm old}/L(b)$ diverges, so the schedule makes at least one
+transition and $L(b)\le F_0<(3/2)L(b)$.  There are $O(\log J)$
+transitions by \eqref{eq:finite-firstcross}.  The loss in the logarithm
+of each step from $\log(3/2)$ is $O(1/\sqrt J)$ by the same
+integer calculation.  The total count is therefore
+\begin{equation}\label{eq:finite-firstcount}
+   \log_{3/2}(L_{\rm old}/L(b))+O(1)
+             =3\log_{3/2}(J/\Lambda)+O(1).
+\end{equation}
+For a positive starting minimum the accumulated density gain is
+$\Theta((J/\Lambda)^3)$.  The original guard gives
+$S_{\rm old}<2^{28}u^2$ and $R=\Theta(S_{\rm old}^2)$, so the
+original count $M_{\rm old}$ is $O(u^6)$.  The geometric decrease
+of $m$ bounds the summed matching and two-copy occurrences by
+$O(M_{\rm old})$ with fixed constants.  Even a linear search over
+$r$, the repeated gate enumerations and two fresh incidence scans
+per split are polynomial in the original bit length.  The terminal
+NO density has order at least $1/(J\Lambda)^3$, and the all-input
+upper trial has this same order as an upper bound.  The next part
+changes the way an entire batch of commuting gates is performed.
+
+\subsection{C445 and C453.  One outer clock for many parallel steps}
+
+Consider $m_{\rm work}$ work qubits, $a$ distinct zero inputs and one
+output bit required to be one.  Each of $n\ge1$ chronological steps is
+a product $V_i$ of $d_i\ge1$ commuting gates, with arity bounded by
+$g$ per gate and rational real and imaginary entries.  Gates in
+different steps need not commute.  On arbitrary work amplitudes
+$x_0,\ldots,x_n$ set
+\begin{equation}\label{eq:finite-K}
+\begin{split}
+ K(x)={}&\tfrac12\sum_{i=1}^n\norm{x_i-V_i x_{i-1}}^2\\
+        &+\sum_{j\text{ initialized}}
+               \norm{(\ket1\bra1)_j x_0}^2
+          +\norm{(\ket0\bra0)_{\rm out}x_n}^2,\qquad
+ Z_x=\sum_{i=0}^n\norm{x_i}^2 .
+\end{split}
+\end{equation}
+Let $\lambda$ be its minimum at $Z_x=1$.  Equation
+\eqref{eq:finite-K} is a reference quadratic form.  It includes
+a large product on an edge.  The following local realizations account
+for the price of that product as well as every endpoint constraint.
+
+Fix $\zeta=2^{-60}$.  Add $6n$ physical unary clock bits.  Print
+$6n-1$ adjacent $01$ rejections and, conditioned on the first bit
+zero, the $a$ input failures scaled by $\zeta^2$.  Condition the
+scaled output failure on the last bit being one.  Every price in
+this sentence is one, including for the attenuated effects.
+
+At step $i$, with $c_i=6(i-1)$, use positions $c_i+1$ through
+$c_i+6$ and the two existing neighbors.  Select the left neighbor
+one and right neighbor zero where present.  If the six bits have
+a prefix of ones, assign the following seven labels in order of
+prefix length from zero through six,
+\[
+           z_0,\ w_0,\ y_0,\ z_1,\ y_2,\ w_2,\ z_2 .
+\]
+Every other local pattern is off.  This is an exterior control on at
+most eight qubits.  At this step insert one full C443 transfer in
+the C445 version, or one full C449 transfer in the C453 version.
+Both have a one-dimensional retained control and
+$\Gamma_0=\Gamma_2=\zeta I$.  In either case the step has its own
+bank of $B(d_i)$ physical qubits.  It uses that one bank for its two
+charts $y_0,y_2$.  No bank is shared between steps.
+
+For each bank bit print one price-one conditional pin.  Require
+that bit to be zero on $z_0,z_2,w_0,w_2$ and off, and require
+its prescribed middle value on $z_1$.  The two $y$ sectors
+have no such pin.  Combine the disjoint conditions into
+one effect per bit.  Print the following price-two effects, each
+holding the entire bank unchanged,
+\[
+            \tfrac12\norm{\psi_{w_h}-\zeta\psi_{z_h}}^2,
+                        \qquad h=0,2 .
+\]
+In the first chart use the actual individual gates and in the
+second use identities.  Identity alternatives and alignment steps
+are purchased in full.
+
+\paragraph{The C445 bill.}
+Here the internal width parameters are local to a batch of size $d$.
+Take $r=\lceil\log_2(d+1)\rceil$ and $t=2^r-1$.  Pad to $t$ gates
+by identities.  Use the suppressed-bin C442 arithmetic of C443,
+its two equality flags and its increment algorithm.  Let $q_s$ be
+the actual number of scratch bits.  Take $X$ to be the maximum of
+$2,r,(r+1)^5,q_s$, the forward flag length plus one and the two
+actual track lengths before alignment.  Use the least power of two
+$s\ge2(X+1)$ with $r+\log_2s$ even, and $L_c=s/2-1$ positions on
+each track.  Then
+\begin{align*}
+ B(d)&=t+r+q_s+L_c+1,& B_{\rm bin}&=2\lfloor(r-1)/2\rfloor+1,\\
+ w&=2^{80}(t+1)s^4,& w_c&=(t+1)w .
+\end{align*}
+The positions include the activations, binary counter, scratch,
+unary track and direction bit.  The middle word has all activations
+and counter bits one and the remaining bits zero.  As in C443 the
+physical unary encoding has value zero at the internal anchor after
+the forward flags.  The anchor coupling is
+$\alpha=2^{-6-(r+\log_2 s)/2}$, a dyadic rational.
+
+Inside each chart print the $L_c-1$ format checks, $q_s$ reset checks,
+$s-1$ ordinary propagation terms and two anchor links at $w_c$.
+The two links use the two flags $10,01$ on the chart side, and
+$00$ at $w_h,z_1$ respectively, on the same local anchor condition.
+Each row has squared norm $\norm{\psi_{\rm chart}-
+\alpha\psi_{\rm external}}^2/2$.  The $tB_{\rm bin}$ controlled
+activation terms and $2t$ extreme activation checks cost $w$ each.
+The former at a selected bin $\beta$ use the actual difference
+\[
+   \frac{\norm{\psi_{\rm pending,1}-
+       c_\beta U_{h,j}\psi_{\rm idle,0}}^2}{1+c_\beta^2}
+\]
+for activation $j$ and coefficient $c_\beta$ of that bin.  All
+other bits, including possible further active bins, are retained.
+Thus the count before unit expansion and the literal integer mass
+are, respectively,
+\begin{align*}
+   C(d)&=B(d)+2+2[s+L_c+q_s+tB_{\rm bin}+2t],\\
+   W(d)&=B(d)+4+2[(s+L_c+q_s)w_c+(tB_{\rm bin}+2t)w].
+\end{align*}
+The elementary arithmetic and scratch bounds of C442 and C443 imply
+$s=\Theta((r+1)^5)$, since the parity test skips at most one exponent.
+Now $2sw_c$ alone gives a lower bound of the same order as the
+total.  With $f(d)=1+\log_2d$,
+\[
+      B(d)=\Theta(d),\qquad W(d)=\Theta(d^2 f(d)^{25}).
+\]
+The fixed parity convention has also made every new effect rational.
+The arity with exterior control is at most $8+\max(8,g+4)$.
+
+\paragraph{The C453 bill.}
+Use the C447 supplier with its one-hot outputs and the canonical
+C448 v2 program.  Fix a single admissible integer exponent $e_0$
+from its polynomial program bound and the corresponding exponent
+$e_0+5$.  Use the least $t=2^{4r}\ge d$ with $r\ge1$.  This $t$
+is specific to the batch.  There are $t$ activation bits and all the
+program bits, together forming $B(d)$.  At the middle word the
+activations alone are one.  Write $A_p$ for the C449 amplitude at
+a legal program phase $p$ of rank $k_p$, and
+$b_p^2=\binom{t}{k_p}A_p^2$.  Use the unrounded program prices
+in the quantities
+\begin{align*}
+ B_{\rm prof}&=\sum_p b_p^2,& R_{\rm prof}&=\sum_{e}R_e,\\
+ J_0&=\lceil2+B_{\rm prof}+R_{\rm prof}\rceil,&
+ G_{\rm int}&=2^{80}J_0^5,\qquad c_*=(16J_0)^{-1}.
+\end{align*}
+For an ordinary phase edge $p\to q$ take
+$R_e=(b_p^{-2}+b_q^{-2})/w_e$.  For a data edge from rank $k$
+use
+\[
+      R_e=\frac{1}{w_e}
+           \left(\frac{1}{(t-k)b_p^2}+
+                 \frac{1}{(k+1)b_q^2}\right),
+\]
+where $w_e$ is the price of each activation effect.
+The profile and resistance estimates of C449 keep $J_0$ bounded by
+an effective constant.  Here $A_p$ begins and ends at $2^{-r}$.
+The sums range over the itinerary of the program.  Reuse of a
+printed rule at several phases makes only one contribution to the
+physical list for that rule.
+
+At $y_h$ include the entire C448 v2 list with prices multiplied by
+$G_{\rm int}$.  At the initial and final root conditions print the
+$t$ respective activation-one and activation-zero rejections.  Use
+two local links of the preceding difference form with
+$\alpha=c_*2^{-r}$, from those root conditions to the reset at
+$w_h,z_1$.  Only the four selected root bits specify reset in these
+links.  Each of these $2t+2$ effects has price $G_{\rm int}t$.
+Take ceilings \emph{individually after} the amplification.  If the
+program has $N_c$ printed occurrences at unrounded prices $w_l$,
+the exact unit mass per transfer is
+\begin{equation}\label{eq:finite-W}
+ W(d)=B(d)+4+
+  2\left[\sum_{l=1}^{N_c}\lceil G_{\rm int}w_l\rceil+
+               (2t+2)\lceil G_{\rm int}t\rceil\right].
+\end{equation}
+C449 gives $B(d)=\Theta(d)$ and $W(d)=\Theta(d^2)$ uniformly.
+There are $O(t^2)$ occurrences before expansion, so ceilings
+preserve this upper order.  The ceiling operation increases the
+quadratic form, and the explicit trial below pays only integral
+links.  These tables have rational real and imaginary parts at
+arity at most $8+\max(24,g+7)$.  Neither construction checks the
+whole bank with one term.
+
+For either option the complete physical size and expanded count are
+\begin{equation}\label{eq:finite-schbill}
+   m_{\rm work}+6n+\sum_i B(d_i),\qquad
+   W=6n+a+\sum_i W(d_i)
+\end{equation}
+respectively.  Each integer price is expanded literally by repetition.
+This includes even unreachable alternatives, and the resulting
+incidence bound by the number of occurrences need not be constant.
+
+\subsection{The relative comparison on the entire physical space}
+
+\begin{proposition}[Outer path comparison]\label{prop:finite-outer}
+Both realizations of \eqref{eq:finite-schbill} satisfy
+\[
+        (1-2^{-19})\zeta^2\lambda
+        \ \le\ \lambda_{\min}(H)\ \le\ \zeta^2\lambda.
+\]
+There is one linear extension of every $x$ in \eqref{eq:finite-K}
+with cost exactly $\zeta^2 K(x)$ and squared norm at least $Z_x$.
+\end{proposition}
+
+\begin{proof}
+On a legal unary word the active window of step $i$ is precisely the
+seven positions $c_i,\ldots,c_i+6$.  Every exterior bit outside
+the six changing ones is fixed on this interval.  Any transition
+between its seven labels preserves legality.  Only neighboring
+intervals share a position, which is an endpoint of both.
+Elsewhere the step has only its off pins.  Thus the legal unary
+subspace reduces the sum by self-adjointness.  The adjacent format
+terms alone dominate the identity on its complement.  This accounts
+for simultaneous active windows on illegal words.
+
+For any vector $\psi$ put $E=\ip{\psi}{H\psi}$.  In its legal
+unary component take the actual vector $x_i$ at $6i$ with
+\emph{all} banks zero.  For step $i$ restrict to the seven legal
+positions of that interval with every \emph{other} bank zero.
+Keep the entire bank of step $i$ and arbitrary work.  This
+projection commutes with the sum for this step, so its cost $E_i$
+is bounded by the full paid cost of that step.  It need not
+commute with the other step sums.
+
+Let $\xi_0,\xi_2$ be the clean $w_0,w_2$ vectors and $m_i$ the
+single $z_1$ vector on the prescribed middle bank.  The sharper
+estimates of C443, equation (4) in its proof, and C449 give
+\begin{align*}
+     \norm{\xi_0-V_i^* m_i},\ \norm{\xi_2-m_i}
+          &\le 2^{-25}\sqrt{E_i},\\
+     \norm{\xi_0-\zeta x_{i-1}}^2+
+       \norm{\xi_2-\zeta x_i}^2&\le E_i .
+\end{align*}
+The second line follows just from the two price-two effects above.
+For C453 the unrounded estimates still hold with the new $E_i$
+by positivity.  The use of a \emph{common} middle vector and the
+two-coordinate Cauchy inequality now give
+\[
+   \zeta\norm{x_i-V_i x_{i-1}}
+       \le(\sqrt2+2^{-24})\sqrt{E_i},\qquad
+   \frac{\zeta^2}2\norm{x_i-V_i x_{i-1}}^2
+       \le (1+2^{-20})E_i.
+\]
+The looser exterior estimate with coefficient $144$ would lose
+the required relative accuracy.  Add the actual attenuated endpoint
+tests on their selected coordinates, giving
+$\zeta^2 K(x)\le(1+2^{-20})E$.
+
+In the five interior positions retained for step $i$, the transfer
+estimates give squared norm at most
+\[
+    8\zeta^2(\norm{x_{i-1}}^2+\norm{x_i}^2)+2048E_i .
+\]
+The five-position sets are mutually disjoint.  Each remaining
+coordinate is charged by a diagonal rejection.  An illegal unary
+word pays the format sum.  A nonzero other bank at an interior
+position pays its off pin.  At a macro endpoint a nonzero bank
+pays its incident outer pin or an off pin.  Their sum dominates the
+projector on the entire discarded set, whose squared norm is
+consequently at most $E$.  Hence
+\[
+  \norm{\psi}^2\le(1+16\zeta^2)Z_x+2049E .
+\]
+A uniform initialized history gives $\lambda\le1/(n+1)$.
+Using $K(x)\ge\lambda Z_x$ now yields
+\[
+   \zeta^2\lambda\norm{\psi}^2
+   \le\big[(1+16\zeta^2)(1+2^{-20})+
+                         2049\zeta^2\lambda\big] E .
+\]
+The bracket is smaller than $1+2^{-19}$, proving the lower
+comparison also when the ideal minimum vanishes.
+
+For the upper comparison place each $x_i$ at its position $6i$
+with all banks zero, exactly once.  For step $i$ now choose
+\[
+     m_i=\tfrac12(\zeta x_i+V_i\zeta x_{i-1}).
+\]
+On the prescribed banks of $w_0,w_2,z_1$ insert
+$V_i^*m_i,m_i,m_i$.  The following explicit chart amplitudes fix
+the entire joint trial.  Put $V_{i,0}=V_i$, $V_{i,2}=I$ and let
+$U_{h,y}$ be the product of the factors activated by the binary
+string $y$ in chart $h$, using identities at $h=2$.
+
+For C445 take the C442 cumulative scalar $\ell_k'$ at counter $k$,
+starting at $\ell_0'=1$ and multiplying by its actual successive
+ratios.  At reset with clean scratch insert
+$\alpha\ell_k' V_{i,h}^* m_i$ for $|y|=k$, zero otherwise, in
+the frame undoing $U_{h,y}$.  Remove the data turn temporarily.  From reset use the actual
+ordinary track maps forwards to the idle end and their inverses
+backwards to the pending end.  In particular, at pending counter
+$k$ use the reset coefficient at $k+1\bmod(t+1)$ divided by the
+C442 residual factor at $k$.  This includes the suppressed slice
+$k=t$ with residual factor one.  Restore $U_{h,y}$ afterwards.
+For C453 at legal phase $p$ use the physical vector
+\[
+           c_* A_p U_{h,y} V_{i,h}^* m_i
+                       \quad \text{for } |y|=k_p .
+\]
+All omitted coordinates in the respective constructions vanish.
+The profile identities in C443 and C449 make the two chart links,
+every internal term and all pin failures vanish simultaneously.
+In particular the two extreme activations are the correct single
+words at the links, even though the links themselves are local.
+Other banks stay zero in each such interior.
+
+The only remaining transfer cost is
+\[
+  \norm{m_i-V_i\zeta x_{i-1}}^2+\norm{m_i-\zeta x_i}^2
+                =\tfrac12\zeta^2\norm{x_i-V_i x_{i-1}}^2 .
+\]
+This calculation still holds after every ceiling.  The two windows
+at a shared endpoint use precisely the same vector.  Thus the
+total cost including actual pins is $\zeta^2 K(x)$ and the squared
+norm is at least $Z_x$.  Normalizing this extension of an ideal
+minimizer proves the upper bound.
+\end{proof}
+
+\subsection{C446 and C453.  Parallel circuits for the same two masks}
+
+The next logical circuit retains the leaf truth tables and the actual
+row-address computation of C433.  Give each leaf its own scratch and
+run the leaves in parallel by gate position.  At each higher row
+level the OR chains use at most $3\cdot127$ gates per row, with
+a copy gate for a singleton.  At one position the targets belong
+to distinct rows and the shared lower-level controls are unchanged.
+The gates commute.  There are $J$ gates in the first position of
+each of the $j$ levels.  The induction on stored rows above proves
+equality on every basis label, so also on coherent inputs.
+
+\paragraph{Carry-save counts.}
+Start with $s_0=J$ one-bit integers.  At round $h$ group the
+$s_h$ integers of length $h+1$ into triples, keeping any remainder.
+Each triple produces two integers of length $h+2$.  In each column
+with input $x,y,z$ compute the two Boolean bits
+\[
+           x\oplus y\oplus z,\qquad
+           xy\oplus yz\oplus xz .
+\]
+Use the first as a sum bit and the second as a carry shifted one
+position towards higher significance.  Hardwired high and low
+zeros and copies of remainders with their extensions have their own
+sites.  Each operation XORs a function of unchanged old bits into
+a new target.  Even the operations sharing a target commute, since
+that target is never a control in the same round.  The old wires
+are retained.  The identity of the integer sums follows column by
+column, and
+\[
+       s_{h+1}=s_h-\lfloor s_h/3\rfloor,\qquad
+       s_{h+1}-2\le(2/3)(s_h-2).
+\]
+Starting above two, this reaches exactly two in $O(\log J)$ rounds.
+The gate and wire cost is
+$O(\sum_h(h+1)s_h)=O(J+\log^2J)=O(J)$.
+
+Add the last two strings with the same sum and carry rule, this
+time propagating carries serially from an actual initial zero and
+retaining the last carry.  The result fits the full range through
+$J$, since even all-one row data are represented exactly.  At
+result width $v$ test the overflow after adding the constant
+$2^v-1-\lfloor J/384\rfloor$ with the C433 carry logic.  Copy
+its complement and reverse the entire evaluation.  This restores
+the scratch for every incoming flag value.  The two endpoint
+evaluations have separate work.  They and the final Toffoli, every
+zero and every reverse gate are charged.  In particular the
+zero-input pins in \eqref{eq:finite-K} concern the new circuit.
+
+\paragraph{Two choices for the basis word.}
+Each completed reflection of the chosen source is an eight-wire
+coordinate or Walsh reflection tensored with identity on the common
+synthesis rail.  Within each color the eight-wire factors are
+disjoint.  Keep the order of the two colors.  In C446 use
+$\lceil\ell/2\rceil$ width-$J$ layers per color, retaining even
+identity alternatives.  Together with the row starts this gives
+at least $j+\ell\ge\Lambda/29$ layers of width at least $J$.
+The total number of nonempty layers is $O(\Lambda)$, every width is
+$O(J)$, and the number of primitives before grouping satisfies
+\[
+       G_{\rm start}=\Theta(J\Lambda),\qquad
+       G_{\rm start}\ge J(j+\ell).
+\]
+The work size and zero count are $O(Jb)$.  Each gate has arity at
+most eight and exact rational entries.
+
+In C453 order the basis part by color and then factor, keeping
+that factor's prescribed chronology.  Begin with the same number
+of singleton gates, including identities.  While keeping singleton
+batches, replace the first two remaining gates of each factor by
+their exact chronological product, one such replacement at a time.
+Stop at one eight-wire table per factor.  For a subword of length
+$q'$ the denominator divides $128^{q'}$, since an eight-wire Walsh
+reflection has denominator dividing $128$ and a coordinate
+reflection is integral.  Orthogonality bounds numerator magnitudes
+by this same denominator.  Exact multiplication in fixed dimension
+thus requires $O(1+\ell)$ bits per entry at every replacement.
+This step uses the original disjoint padding and completed
+reflection pairs.  It would require a separate argument for an
+arbitrary approximant acting on the shared ninth wire.
+
+After this compression use one layer of $J$ gates per color in
+the basis part.  There are now $G_{\rm fin}=\Theta(Jb)$
+primitives, $O(b)$ layers and at least $b/29$ layers of width
+at least $J$.  All logical circuits just described have the same
+initialized acceptance norm.  Indeed the basis product agrees
+exactly on the whole label and rail space and the flag operations
+still restore their scratch.  After undoing chronological prefixes,
+Lemma~\ref{lem:finite-path} therefore gives the \emph{actual}
+simultaneous-pin minimum
+\[
+                  \lambda=1-\cos(\theta/(n+1))
+\]
+in \eqref{eq:finite-K} for every choice of batches below.
+
+\subsection{Selecting actual replacements with integer comparisons}
+
+For C446 use the C445 bank and the uncompressed commuting layers.
+For C453 use \eqref{eq:finite-W} and the preceding singleton
+compression followed by the compressed layers.  To analyze the two
+options together use the following parameters for the grouping stage.
+\[
+\begin{array}{c|c|c|c|c}
+\text{option}& A &G&\nu &\text{arity}\\ \hline
+\text{C446}&\Lambda&G_{\rm start}&25&20\\
+\text{C453}&b&G_{\rm fin}&0&32
+\end{array}
+\]
+Here $G=\Theta(JA)$ is the number of gates available for grouping.
+In both cases there are $O(A)$ layers, at least $A/29$ of width
+at least $J$, and maximum width $D_*=\Theta(J)$.  Call the layers
+of width at least $J$ broad.  For fixed effective $c,C>0$ we have
+\[
+   c d^2 f(d)^\nu\le W(d)\le C d^2 f(d)^\nu\qquad(d\ge1).
+\]
+Use the exact width prices to compute
+\[
+     K_*=2^{20}\left\lceil
+        \max_{1\le s\le d\le D_*}\frac{W(s)}{W(d)}
+                            \right\rceil .
+\]
+This integer lies between $2^{20}$ and $2^{20}\lceil C/c\rceil$.
+It accounts for possible irregularities in the smaller sizes.
+
+\paragraph{Candidate lists.}
+Start with a singleton batch for every uncompressed gate.  In C453
+perform the indicated one-pair replacements, one candidate per
+replacement, still using singletons.  Follow the last such candidate
+directly by the grouping procedure below.  C446 starts grouping
+immediately.  Use phases $p=1,2,4,\ldots$ while $2p K_*\le J$.
+In each phase visit the layers in order.  Within a layer combine
+adjacent pairs of current batches, one merger per candidate.
+At the start of that phase all batches there have size $p$ except
+possibly a shorter last one.  That last batch can be second in
+a pair.  Leave an unpaired final batch alone.  Never merge between
+layers.  At every candidate with $n$ batches use the actual transfer
+for each of its sizes and put
+\begin{equation}\label{eq:finite-stageF}
+               F=\frac{W(n+1)^2}{2\zeta^2}.
+\end{equation}
+Here $W$ is the total in \eqref{eq:finite-schbill}.  Record no second
+copy of the singleton candidate at the junction between compression
+and grouping.  Each replacement or merger removes an entire
+transfer bank.
+
+\paragraph{First-crossing rule.}
+Start from the terminal C433 list with its own parameter
+$F_{\rm cur}=F_0$.  If $J<2K_*$ or the initial singleton parameter
+is at most $F_0$, make no additional transition.  Otherwise compute
+$F_{\rm end}$ at the end of the last phase.  Stop if
+$F_{\rm end}>(2/3)F_{\rm cur}$.  If continuing, take the first
+strictly later candidate with $F\le(2/3)F_{\rm cur}$, searching
+from the initial singleton for the first transition.  Emit its actual
+list, put $F_{\rm cur}=F$ and repeat.  The end test ensures existence
+of the selected candidate.  Only integer and rational arithmetic
+is needed, even if some intermediate $F$ increases.
+
+Here is a finite bound for the junction.  At $r=b$,
+\begin{align*}
+ S(b)\ \le\ &412(4096J+127Jj)+1024+500b+292J\ell\\
+            &+244b(J+1)+208b
+          \ \le\ 2^{24}J(j+\ell).
+\end{align*}
+The terms cover the two sets of cached rows, leaves, pins and
+reversals, fixed operations, accumulators and comparisons, the
+basis word, and \eqref{eq:finite-r} using $\sigma(b)\le2b$.
+The last bound uses $b\le29j$.  Thus even if the first schedule
+stopped immediately,
+\[
+      F_0\le (3/2)m(b)S(b)^2<2^{73}[J(j+\ell)]^3.
+\]
+The initial singleton parameter is at least
+$2^{119}G_{\rm start}^3>F_0$.  The guard on $J$ therefore excludes
+only bounded sizes.
+
+\paragraph{Loss in one crossing.}
+During C453 compression $W=a+(6+W(1))n$ and each change replaces
+$n$ by $n-1$.  Its relative mass drop is at most $1/n$, and the
+relative drop in $(n+1)^2$ is at most $2/(n+1)$.  Here
+$n\ge G_{\rm fin}\ge J$.  During grouping the batches within a
+layer have size $p$ or $2p$ except possibly one last batch of size
+at most $2p$.  Each broad layer has at least
+$\lfloor J/(2p)\rfloor\ge K_*$ batches of size at least $p$,
+even if a shorter final batch has to be disregarded.  This holds
+on both sides of every merge.  Write
+\[
+        H_p=\min_{p\le d\le D_*} W(d),\qquad A_*=K_*/2^{20}.
+\]
+The two removed batches have sizes at most $p$.  Including six
+units lost from the outer clock, at most
+$2A_*H_p+6\le3A_*H_p$ is removed before accounting for the
+new bank, since $H_p\ge6$.  One broad layer alone supplies at
+least $K_*H_p$ in the preceding bill.  Hence
+\[
+  \frac{W_{\rm next}}{W}\ge1-3/2^{20},\quad
+  \frac{(n_{\rm next}+1)^2}{(n+1)^2}\ge1-2/K_*,
+        \quad \frac{F_{\rm next}}F\ge1-1/8192 .
+\]
+Counting all the broad layers bounds both relative drops by $O(1/A)$.
+The same two bounds on the drop in $F$ hold in compression by its
+singleton estimate and $J\ge2K_*$.
+
+At every crossing the immediately preceding candidate lies above
+the target.  This holds also if the preceding candidate belongs to
+the compression stage.  Consequently
+\begin{equation}\label{eq:finite-secondcross}
+   \frac23(1-1/8192)\le\frac{F_{\rm new}}{F_{\rm cur}}
+                       \le\frac23,\qquad
+   \frac{F_{\rm new}}{F_{\rm cur}}=\frac23(1-O(1/A)).
+\end{equation}
+The comparison requires only a lower bound on each single ratio.
+There is no monotonicity assumption on the price function.
+
+\paragraph{Energy of each selected list.}
+Every new selected list has $n\ge2^{20}$, and the C433 terminal has
+$S\ge10^8$.  Proposition~\ref{prop:finite-outer},
+\eqref{eq:finite-source-e} with the prescribed first pin, and
+$q(x)\ge1-x^2/12$ give the common estimate
+\[
+       (1-2^{-15})\frac{\theta^2}{4F}\le e
+                          \le\frac{\theta^2}{4F}.
+\]
+This includes the terminal C433 list at $F_0$.  The YES coefficient
+$2048u^{-32}$ follows as before, and in NO use
+$\theta^2\ge2(1-\cos\theta)\ge1/128$ for the operator floor
+$I/(1024F)$.  Every input gives $e\le1/F\le1/1024$.
+For positive energy the new-to-current ratio lies between
+\[
+      \frac32(1-2^{-15})
+         \quad\text{and}\quad
+      \frac{3/2}{(1-2^{-15})(1-1/8192)} ,
+\]
+inside $[1.499,1.501]$.  Zero stays zero.  Print the C402
+intermediate at $1/64$ on the current expanded list.  This costs
+exactly $12\cdot384^{6144}$ times its unit count and two copies
+of its qubits.  As above $(63/64)(2e-e^2)\le z\le2e$,
+giving $z<1/8$ and $(47/64)z\le e'\le(49/64)z$.
+This time the argument uses the actual repeated occurrences of the
+chosen bank construction, even for the price ceilings.
+
+\subsection{Terminal order, number of gains and size growth}
+
+In a grouping phase $p$,
+\begin{equation}\label{eq:finite-phase}
+ n=\Theta(G/p),\qquad
+ W=\Theta(Gp f(p)^\nu),\qquad
+ F=\Theta(G^3 f(p)^\nu/p).
+\end{equation}
+Indeed $G/(2p)\le n\le G/p+O(A)$ and $p\le J$.
+The broad layers alone give $\Omega(G/p)$ batches with sizes
+between $p$ and $2p$.  Use the two-sided price estimate on those
+batches for the lower bound and the maximum size $2p$,
+$f(2p)\le2f(p)$ and $6n+a=O(G)$ for the upper bound.  The last
+phase has $p=\Theta(J)$ by the dyadic test and uniform bound on
+$K_*$.  In either option $F_{\rm end}=o(F_0)$.  At stopping the
+last emitted parameter obeys $F_{\rm final}<(3/2)F_{\rm end}$.
+
+For C446, every candidate has $F=\Omega(G^3 f(J)^{25}/J)$.
+For $p\ge\sqrt J$ use $f(p)\ge f(J)/2$, and for smaller $p$
+use $1/p>1/\sqrt J$, eventually greater than $f(J)^{25}/J$.
+This proves $F_{\rm final}=\Theta(J^2\Lambda^3 f(J)^{25})$,
+even if the last emitted list precedes the last phase.
+
+For C453 there is a broader comparison.  In \emph{any} batching
+of the same compressed circuit respecting the prescribed layers
+one has $\sum_i d_i=G$, $d_i\le D_*$ and $n\ge G/D_*$.  Hence
+\[
+     F\ \ge\ \frac{c}{2\zeta^2}(n+1)^2\sum_i d_i^2
+        \ \ge\ \frac{c}{2\zeta^2}nG^2
+        \ \ge\ \frac{cG^3}{2\zeta^2 D_*}.
+\]
+Every candidate during compression already has $F\ge2^{119}G^3$.
+Thus $F_{\rm final}=\Theta(J^2b^3)$, within a fixed factor of
+the minimum attainable $F$ for this grouping problem.  The comparison
+uses this scheduler and these layer boundaries.
+
+Each drop in the second run has factor at most $2/3$ and there are
+$O(\log J)$ of them by the lower bounds just proved.  Their total
+logarithmic rounding error is $O(\log J/A)=O(1)$ by
+\eqref{eq:finite-secondcross}.  The number added is
+$\log_{3/2}(F_0/F_{\rm final})+O(1)$.  In C446 this is
+$\log_{3/2}(J/f(J)^{25})+O(1)$, giving
+$4\log_{3/2}J+O(\log\log J)$ from the original start.
+In C453 it is
+$\log_{3/2}(J(\Lambda/b)^3)+O(1)$.  Combining just this latter
+count with \eqref{eq:finite-firstcount} cancels $\Lambda$ and
+proves the count of Theorem~\ref{thm:finite-run}.  For positive
+minimum the C453 gain from $F_0$ is $\Theta(J(\Lambda/b)^3)$.
+
+\paragraph{Growth between emitted lists.}
+The number of physical sites for any new candidate is
+$\Theta(\sum_i d_i)$ by \eqref{eq:finite-schbill}, with work
+$O(Jb)$.  The sum of batch sizes decreases in compression and is
+constant during grouping.  Mass decreases in compression.  For two
+successive selected grouping outputs at phases $p\le p'$ write
+$\xi=p'/p$.  Equations \eqref{eq:finite-secondcross}
+and \eqref{eq:finite-phase} give
+\[
+       0.6\le\frac{F'}F\le
+                 C'\frac{(1+\log_2\xi)^\nu}{\xi}
+\]
+for a fixed $C'$.  Thus $\xi$ and then $W'/W$ are bounded.
+For a C453 crossing from compression directly into phase $p'$ use
+$F\ge2^{119}G^3$ and $F'=O(G^3/p')$.  Again $p'=O(1)$,
+so $W'=O(G)$ against a preceding mass $\Omega(G)$.
+At the handover from the C433 terminal,
+\[
+     W_{\rm new}\le F_{\rm new}\le F_0=mS^2\le mR.
+\]
+The old size and mass were $151392Rm$ and $2Rm$.
+These bounds include skipped candidates.  The C402 intermediate
+adds its fixed factors.  No bounded incidence is asserted for the
+second run.
+
+Finally, exact enumeration through $D_*$ and $O(G_{\rm start})$
+mergers takes polynomial time, including the integer price expansions.
+The source bounds $J=O(1+Q_0^{192})$ and $t_{\rm src}=O(\log(N+2))$
+therefore give terminal NO lower bounds of order at least
+\[
+   (N\log(N+2))^{-384}(1+\log(N+2))^{-\gamma},
+       \qquad \gamma=31\ \text{in C446},\quad
+               \gamma=3\ \text{in C453}.
+\]
+Both estimates concern the original addressed bit length.  The
+transition count is $O(\log(N+2))$ and is also bounded below by
+a constant times $\log N$ when the retained gate count grows as
+a fixed positive power of $N$, by the sweep and row counts.
+These finite schedules do not improve the separate inverse-square
+density bound.  Direct grouping can reach the same terminal order.
+The all-input upper trial persists there, including on NO inputs.

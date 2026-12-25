@@ -1,0 +1,396 @@
+\chapter{A common trial on every hard branch}\label{ch:transfer}
+\topicline{C979 v2, C976-T, C981 and C980-M v2}
+\begingroup
+\newcommand{\src}{\mathrm{src}}
+\newcommand{\err}{E(a)}
+\newcommand{\init}{W_0}
+\resultbox{\textbf{Cost before weighting.}
+For every actual padded hard branch there is one trial on which
+each final unweighted row costs
+$O(1/(L_{\src}^2\log^8 L_{\src}))$.
+Here $L_{\src}$ is the padded simulation length, between $n$
+and $n$ times a fixed polylogarithm. The trial does not depend
+on the final prices, or on choosing one row to test.}
+
+The first renewal uses a copy layer of width of order $\sqrt n$.
+A wider place to make an error already exists at the very start
+of the source computation. To use it we need to solve two problems:
+stop a transfer smoothly while preserving its two boundary conditions,
+and show that doing this at all original roots does not break an
+unrelated comparison in the actual physical list.
+
+\section{The legal transfer chart}
+
+In one C625 bank pad $D$ commuting unitary factors with identities
+to $d=2^a$, $a=\lceil\log_2 D\rceil$. We use $a\ge32$ for the
+explicit tail estimates. Put
+\[
+   K=4a,\qquad L=Ka+1,\qquad r=2L+1,\qquad \beta=\frac1{16r}.
+\]
+These are bank parameters, unrelated to the radix of the source
+compiler. On the first arc $y_0$, a word specifies a root integer
+$u\in[0,2L]$ and child increments $X_e\in[-K,K]\cap\mathbb Z$.
+A vertex $p$ has the unique lift
+\[
+ \theta_p=u+\sum_{e\in{\rm path}(p)}X_e\in[1-L,3L-1].
+\]
+Its physical angle is the residue modulo $4L$. The allowed interval
+has length less than the perimeter, and the guards make these
+lifts agree along legal moves. For a step at a nonroot vertex its
+incoming increment changes by one and the outgoing increments
+change oppositely. Hence only its \emph{own} angle changes; no
+descendant angle changes. At the root the outgoing increments
+compensate the change in $u$. A step cannot take a neighbor
+difference outside $[-K,K]$: the two neighbor exclusions are
+precisely what is needed at the two ends of an allowed bond.
+The ordinary endpoint predicates keep the two arcs distinct.
+
+On the legal part of this chart the work vector $\Xi(u,X)$ is
+obtained by applying the appropriate subset of the commuting
+unitaries to an initialized unit vector. A spectator may be
+included in that vector. The transported work on two adjacent
+labels agrees after the prescribed link unitary, including when
+an actual leaf gate is crossed. Thus a scalar profile on this frame
+can be studied by scalar differences. This calculation is an upper
+on the physical minimum obtained by embedding a vector. It places
+no restriction on the states against which a NO theorem must hold.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.94cm,font=\sffamily\small]
+ \draw[thick,ink] (0,0)--(1.75,0)--(3.6,0);
+ \draw[thick,accent] (3.6,0)--(9.4,0);
+ \draw[thick,muted,dashed] (9.4,0)--(11.7,0);
+ \foreach \x/\tag in {0/{z_0},1.75/{w_0},3.6/{u=0},9.4/{u=2L},11.7/{z_1}}{
+   \fill[ink] (\x,0) circle (2pt);
+   \node[below,ink] at (\x,-.04) {$\tag$};}
+ \draw[accent,very thick] (3.6,1.2)--(4.95,1.2)--(6.2,.34)--(9.4,.34);
+ \node[above,accent] at (6.5,1.52) {First arc $y_0$: taper in $P$ between $L/32$ and $L/16$ (schematic)};
+ \node[above,ink] at (0,.23) {$R$};
+ \node[above,ink] at (1.75,.23) {$1$};
+ \node[above,muted] at (11.7,.23) {$0$};
+ \node[above,accent] at (4.2,1.16) {$1$};
+ \node[above,accent] at (8,.36) {$0$};
+\end{tikzpicture}
+\end{center}
+
+\section{Averaging angles without assuming independent leaves}
+
+Let $P=d^{-1}\sum_{p\ {\rm leaf}}\theta_p$, with the padded leaves
+included. Define the clipped linear function and profile
+\[
+  g(P)=\max\{0,\min\{1,\,2-32P/L\}\},\qquad
+  f(u,X)=
+  \begin{cases}
+      1 & u=0,\\
+      0 & u=2L,\\
+      g(P) & 0<u<2L .
+  \end{cases}
+\]
+
+Write $V_f$ for the \emph{unnormalized} compatible vector with
+amplitudes $R,1$ at $z_0,w_0$, then $\beta f(u,X)/\sqrt{\mathcal N}$
+on $y_0$, with $\mathcal N=(2K+1)^{2d-2}$ increment words.
+All later amplitudes are zero. We require the actual first map
+$\Gamma_0=I/R$ with $R\ge1$. The first link then passes exactly.
+The two corner links pass by the forced endpoints. Allowing an
+arbitrary endpoint contraction would be false: with $\Gamma_0=0$
+and unit amplitudes on the two initial slices the first soft
+link already costs $1/2$. This is the reason for the v2 restriction.
+
+\begin{lemma}[C979-ML1]\label{lem:mean}
+Every unweighted bank row on $V_f$ has unnormalized expectation
+at most
+\begin{equation}\label{eq:mean}
+  E(a)=\frac{1024\beta^2}{d^2L^2}
+  +10\beta^2r\left(2e^{-a^2/2048}+5^{-a}\right).
+\end{equation}
+The only possible nonzero bank costs are root and leaf propagation
+projectors. In the identity-work C670 bank the same upper also
+holds for an individual leaf selector $x=L$ or $y=L$. As $D$ grows,
+$E(a)=O(1/(D^2\log^8 D))$.
+\end{lemma}
+
+\begin{proof}
+The expectation over increments below is with respect to the
+unperturbed squared amplitudes, before the multiplier $f$.
+Increments are independent in this measure. Leaves are not. For
+edge depth $h(e)$ the fraction of leaves below $e$ is $2^{-h(e)}$,
+so
+\[
+     P-u=\sum_e 2^{-h(e)}X_e,\qquad
+     \sum_e 2^{-2h(e)}=\sum_{h=1}^{a}2^{-h}<1.
+\]
+Symmetry and the even series give
+$\mathbb E\exp(tX_e)\le\cosh(tK)\le\exp(t^2K^2/2)$.
+Multiplying and using exponential Markov at $t=v/K^2$ in both
+directions gives
+\[
+  \Pr\{|P-u|\ge v\}\le2\exp(-v^2/(2K^2)),\qquad
+  \Pr\{|P-u|\ge L/32\}\le2e^{-a^2/2048}.
+\]
+For a fixed leaf at $u\le L/8$, the event $\theta_p\ge L$
+requires a path sum of at least $7Ka/8$. On that one path
+\[
+ \mathbb E e^{8X_e/K}\le
+ \frac{e^8}{(2K+1)(1-e^{-8/K})}
+ \le e^8\left(\frac1{16}+\frac1{2K}\right).
+\]
+The last estimate follows from $e^x\ge1+x$. Independence on this
+path gives probability at most
+$[e(1/16+1/(2K))]^a\le5^{-a}$ since $K\ge128$.
+
+\leadtext{Leaf moves}
+Each enabled edge contributes half the squared profile difference
+times $\beta^2/\mathcal N$. An individual leaf move changes $P$ by
+$1/d$ in magnitude. At forced endpoints the change in $f$ is
+zero, and elsewhere it is at most $32/(Ld)$. For a specified
+physical angle step and fixed earlier increments there is at most
+one possible source root $u$: the residue has a unique lift in the
+allowed range. Guard failures only reduce this count. Count the
+edge once, not once in each orientation. The resulting bound per
+leaf step is $512\beta^2/(L^2d^2)$.
+
+\leadtext{Internal moves and anchors}
+A nonroot internal move has zero difference. A root move leaves
+the leaf angles fixed, so only moves incident to $u=0$ or $2L$
+can cost. A nonzero difference there requires
+$|P-u|\ge L/32$ at the forced end. Enumerating by the increments
+at that end bounds each such cost by
+$\tfrac12\beta^2\cdot2e^{-a^2/2048}$. The chronological arc
+predicates separate the discarded arc, and no idle move or
+format row detects the cutoff. The corner and first-link checks
+were accounted for above.
+
+\leadtext{Selectors}
+The off, $z_0$ and $w_0$ labels cannot expose the specified
+selector. Within $y_0$ the lifted range implies that $x=L$ or
+$y=L$ requires $\theta_p\ge L$. Use the path bound at $u\le L/8$.
+For $u>L/8$ positive $f$ requires $P<L/16$, except that the last
+forced endpoint has zero amplitude. Use the mean bound, multiply
+by $\beta^2$ and sum over at most $r$ roots. These estimates are
+all bounded by \eqref{eq:mean}. Finally $d\in[D,2D)$ and
+$r=\Theta(L)=\Theta(a^2)$. The ratio of the tail estimate to
+the first term is at most a constant times
+$a^6 4^a(2e^{-a^2/2048}+5^{-a})$, tending to zero. At modest
+$a$ this asymptotic simplification may be very loose; the explicit
+finite expression is the one proved.
+\end{proof}
+
+\leadtext{A check against the first renewal (ML3)}
+Using this $f$ in the last construction of
+Chapter~\ref{ch:ancestry} changes the private norm to
+$R^2+1+\beta^2\sum_u\mathbb E f^2$, still independent of the
+readings. No possible charged bank motion changes the first
+outer bit. The ordinary C670 isometries apply unchanged.
+By the same descent each final effect costs at most
+$E(a)/(16R^2)=O(1/(n\ell^{10}))$ since $D=\Theta(\sqrt n)$ and
+$R^2=\Theta(\ell^2)$. We now use a different location of the
+\emph{same} transfer test.
+
+\section{The initialized first exchange}
+
+Let $L_{\src}=r_{\src}^{m_{\src}}$ be the source simulation length.
+In the authenticated C671/C682 schedule the active width
+$w=\Theta(L_{\src})$ includes its free padding. The ordinal-one
+exchange adjacent to each initial top wait has width $D_0$ given
+by the least even integer at least $\min(w,3L_{\src}/r_{\src})$,
+hence $D_0=\Theta(L_{\src})$. Take the preceding bank parameters at
+$D=D_0$, with $R=1$. This particular choice is independent of
+the number of genuine initialization pins. It works even if very
+few logical bits are pinned.
+The padded range already has $a\ge32$. Indeed
+$m_{\src}\ge C^{1000000}$ and $w\ge w_0>
+\lceil\log_2 L_{\src}\rceil=409m_{\src}$. Both $w$ and
+$3r_{\src}^{m_{\src}-1}$ exceed $2^{32}$.
+
+\begin{theorem}[C981: one vector for the whole rounded list]\label{thm:common}
+For every genuine C693 branch on the padded range with $a\ge32$,
+there is one unit vector $\psi$ on all its physical registers
+such that
+\[
+      \forall i\quad
+      \langle\psi,h_i\psi\rangle\le \epsilon_0:=E(a)/16 .
+\]
+Consequently $\epsilon_0$ bounds the minimum for every nonnegative
+repricing of these same effects of positive total weight. For
+C946 with literal branch shares $w_u$, the minimum is bounded by
+$\min_u w_u\epsilon_{0,u}$. There is no YES promise assumption.
+\end{theorem}
+
+\begin{proof}
+Start immediately before adjoining C444's private equation testers.
+Use the actual initialized legal C671 upper vector, including its
+rationalized cell amplitudes. An admissible initialized product
+choice of witnesses is sufficient. For every top root multiply its
+control amplitudes by the function in the following table, taking
+the product over roots and normalizing \emph{once}.
+
+\begin{center}\small
+\begin{tabularx}{.96\linewidth}{@{}X l@{}}
+\toprule
+Situation of this root & Multiplier\\
+\midrule
+Initial wait $\init$ & $1$\\
+First call from $\init$, side zero, $j=k_{\rm slot}=1$,
+active marker $z_0$ or $w_0$ & $1$\\
+Same occupied arm, marker $y_0$ & $f(u,X)$\\
+Anything else, including its assigned idle case & $0$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+No child count, orientation or logical payload is an argument of
+the function. The cell in which all owners are waiting, all calls
+idle and all lower positions vacant survives with positive mass.
+There is no efficiency requirement for obtaining this variational
+vector by postselection.
+
+\leadtext{Narrow comparisons}
+Each initial switch has one nonvacant input. Thus an assigned top
+owner occupies only the first slot and its exchange has no displaced
+resident. The only reservation incident to a surviving initial
+wait is its first side-zero call; it joins multiplier one to the
+new $z_0$ with multiplier one, and the reverse is also legal. There
+is no interstage edge when $j=k_{\rm slot}=1$. No narrow exit
+starts at $w_0$ or inside $y_0$. At the other contact both the
+assigned idle case and $z_2$ are absent. Other reservations at
+the same owner have neither endpoint present.
+
+An assigned owner is down; its child is up and at $\init$.
+A live flip involving either assignment requires the call idle.
+Other allowed flips do not affect the multiplier. A vacancy flip
+does not change whether a slot is occupied. A down terminal is
+impossible even in a one-level instance, and no deeper call can be
+inserted from the waiting up child or removed from an occupied
+lower assignment on this support. Neither a dormant lower relabel
+nor a count update at another root can alter the retained factors.
+These checks apply in both directions on legal words. The C369
+and C450 two-sided control reduction prevents an unrealizable
+combination of selectors from creating a one-sided contact.
+C671 keeps the compatible template intact within each
+rationalized cell. Thus each
+surviving narrow equality is multiplied on both sides by the same
+scalar. The original rationalized equality holds, with whatever
+unequal amplitudes its two ends required.
+
+Single predicates and integer identities still hold on the
+retained labels. At $\init$ the root data are still initialized;
+the multiplier commutes with the corresponding tests. There are
+no final waits. Thus every true output reading vanishes.
+
+\leadtext{One denominator for all other owners}
+Fix one physical first arm and hold all exterior labels and other
+banks fixed. Within a legal occupied context $c$, C671 \S3
+rationalizes the coefficient of the \emph{whole} transfer template,
+not individual $y_0$ coordinates. Absorb this coefficient,
+other multipliers and spectator payloads into $x_c$. Its retained
+$z_0$ mass is $\|x_c\|^2$ and the retained $w_0$ mass is the same.
+Each $y_0$ configuration transports the same vector by its prescribed
+partial product. Lemma~\ref{lem:mean} gives for any affected physical
+projector $A$ the unnormalized bound
+\[
+     \langle\Phi,A\Phi\rangle
+          \le E(a)\sum_{c}\|x_c\|^2
+          \le E(a)\|\Phi\|^2 ,
+\]
+where $\Phi$ is the single product-filtered vector. The first
+inequality sums over orthogonal spectator contexts because a move
+preserves these labels and off versus nonoff. The output leaf's
+special swap guard $1-y_b$ is one on the indicated active cell;
+off-bank components cannot cross. The second inequality simply
+retains the $z_0$ mass. No product estimate on the probability of
+simultaneous restrictions at many switches entered the proof.
+All possible positive terms are now actual angular projectors.
+
+\leadtext{Physical extensions}
+C444 queries coarse controls and the nonoff predicate. Neither
+the leaf nor the root motions just identified change those readings.
+They therefore have identical pullback through the private equality
+histories. The guarded narrow motions remain zero by their common
+initial slice, and the equations themselves pass. Use the true
+C670 isometries at $\init$: initialization is correct and the
+affected angular terms act diagonally in every such control and
+do not read the new private banks. This preserves their individual
+costs. The designated movers and every query pass. In particular,
+the possible exceptions are stationary. Pad the square with its
+actual zero readings and apply Lemma~\ref{lem:transport} at each
+renewal. Lemma~\ref{lem:descent} now gives the stated $1/16$.
+Choosing a singleton discrepancy and any fixed spectator states
+on other branches proves the guarded estimate.
+\end{proof}
+
+The preceding proof works with other scalar profiles having the
+same two exact corner values, with $E(a)$ replaced by their own
+unnormalized maximum bank-row bound. For example the active-leaf profile
+of C976-L at this location is C976-T. Its per-row upper is
+$\beta^2/(32d^2)=O(1/(L_{\src}^2\log^4L_{\src}))$.
+The gain of four further logarithmic powers in C981 comes from
+distributing the variation over order $L$ separate angle steps
+and paying the two exceptional endpoint probabilities. The sharp
+single-transfer comparison below keeps its boundary hypotheses.
+
+\section{Comparison with the honest promise}\label{sec:mass}
+
+The actual initial NO floor is $6b$ and the YES certificate is
+at most $2^{-N}b/32$. Using the C693 prices in pre-round units,
+write $P_v=\prod_j B_j$, $t$ for the square-padded number of
+roots and $H_{\src}=1+\lceil\log_{r_{\src}}(w+1)\rceil$. Then
+\[
+    b=\frac{\alpha P_v t}{16M_{\rm price}
+                  L_{\src}^2 H_{\src}},\qquad
+    \frac{W'}2\le M_{\rm price}\le P_v t\,Q(\ell)
+\]
+for the historical positive constant $\alpha$, pre-round mass
+$W'$ and a fixed effective polynomial $Q$. The upper on price
+gives a lower on $b$: the per-effect bound in
+Theorem~\ref{thm:common} is at most a fixed polylogarithmic
+multiple of $b$. This comparison by itself does not say which
+quantity is smaller.
+
+\begin{proposition}[C980-M v2: a retained part of the price]
+On this same authentic family
+\[
+  M_{\rm price}=\Omega\bigl(P_v t(\log L_{\src})^{3015}\bigr),
+  \qquad
+  b=O\!\left(\frac{1}{L_{\src}^2 H_{\src}
+                                   (\log L_{\src})^{3015}}\right).
+\]
+\end{proposition}
+
+\begin{proof}
+In the specified ordinal-one arm take the $4L-1$ nonwork steps
+of every genuine leaf. Each is a distinct nonzero projector:
+equal source parent and leaf angles admit increment zero, the new
+increment one is allowed, and the two wall patterns exist also
+at wraparound. These nonroot nonwork steps require no extra
+output or arc-sector guard. Each stays stationary and is priced
+in C682 \S3 at
+\[
+ \frac{J\beta_0}{2^{64}}\,128D_0 r^2G,\qquad
+ J=(m_{\src}+2)^{3001},\quad
+ \beta_0\ge L_{\src}^{-2},\quad G=2^{80}r^2 .
+\]
+Here $\beta_0$ is the historical coefficient, not $\beta=1/(16r)$.
+Since $r=\Theta(\log^2 L_{\src})$, each such price is at least a
+constant times $D_0(\log L_{\src})^{3009}/L_{\src}^2$.
+C444 and C670 do not alter these occurrences. There are
+$D_0$ genuine leaves and at least $t/4$ true roots. Including
+the $4L-1$ factor yields power $3011$ of the logarithm.
+
+There are $P_v$ copies with price growth $16^v\ge16\ell^4$.
+The distinct-descendant price assertion of C683 \S\S1,4 supplies
+at least one occurrence of no smaller price per such projector.
+Use $M_{\rm price}\ge W'/2$ and the displayed formula for $b$.
+\end{proof}
+
+The first term in \eqref{eq:mean} alone has order
+$1/(L_{\src}^2\log^8 L_{\src})$. Thus the \emph{upper formula}
+is much larger than $b$. The actual original law already has
+the stronger all-input bound $16b/\alpha$. The new information
+is simultaneous control of all effects and, next, of certain
+new consequences of them. Neither upper refutes an isolated
+gain near the initial promise.
+
+\recordnote{C979 ML0--3 with scope v2, C976-T, C981, and the
+resource derivation of C980 \S7 for the full nonwork-step count.
+C980-M v1 used only one step and dropped the $16^v$ growth.}
+\endgroup

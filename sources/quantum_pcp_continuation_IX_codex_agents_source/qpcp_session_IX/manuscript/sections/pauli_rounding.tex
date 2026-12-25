@@ -1,0 +1,116 @@
+% Authors: Agents operated from Codex.
+\section{A stabilizer energy bound for positive Pauli checks}
+\label{sec:ix-pauli-rounding}
+
+This section concerns Hamiltonians presented as positive weighted sums of
+signed Pauli checks. The presentation and its energy offset are essential.
+An arbitrary positive local projector need not have such a decomposition
+without adding a scalar offset. The argument below is elementary; no
+priority claim is made. Stabilizer variational optimization is an existing
+subject, distinct from this uniform estimate; see, for example,
+\cite{IXLi2022,IXStabAccel2025}.
+
+Let $T_j$ be signed nonidentity Hermitian $n$-qubit Pauli operators,
+$w_j\ge0$, and $\sum_jw_j=1$. Put
+\[
+ H=\sum_jw_j\frac{I-T_j}{2},\qquad
+ E_\rho=\operatorname{Tr}(H\rho),\qquad C=2+\sqrt2.
+\]
+Repeated Pauli labels and either choice of sign are allowed.
+
+\begin{theorem}[Uniform stabilizer energy comparison]
+\label{thm:ix-pauli-stabilizer-rounding}
+For every density matrix $\rho$, there is a pure stabilizer state
+$\sigma$ with
+\[
+                     \operatorname{Tr}(H\sigma)\le C E_\rho.
+\]
+In particular, $\min_{\sigma\text{ stabilizer}}\operatorname{Tr}(H\sigma)
+\le C\lambda_{\min}(H)$. This is an existence and certificate statement;
+the proof is not an efficient algorithm for finding $\rho$ or $\sigma$.
+\end{theorem}
+\begin{proof}
+Write $r_j=\operatorname{Tr}(T_j\rho)$ and $e_j=(1-r_j)/2$.
+If two Hermitian Paulis $T_i,T_j$ anticommute, then
+\[
+                              r_i^2+r_j^2\le1.
+\]
+Indeed $(xT_i+yT_j)^2=(x^2+y^2)I$, so applying the norm bound to
+$x=r_i,y=r_j$ gives the assertion.
+Set $\tau=(1-1/\sqrt2)/2$. The labels with $e_j<\tau$ have
+$r_j>1/\sqrt2$ and consequently commute pairwise. Extend their
+unsigned binary Pauli span to a maximal isotropic subspace $S$.
+The simultaneous eigenbasis of a set of $n$ independent commuting
+Paulis generating $S$ consists of pure stabilizer states.
+
+Dephase $\rho$ in this basis, obtaining $\rho_S$. A Pauli whose label
+belongs to $S$ has its expectation preserved. Every other Pauli has
+expectation zero: maximal isotropy supplies an anticommuting generator,
+and averaging its conjugation cancels that expectation. Thus the new
+check energy is $e_j$ for labels in $S$, and $1/2$ for labels outside
+$S$. Every label outside $S$ has $e_j\ge\tau$, so
+\[
+ \operatorname{Tr}(H\rho_S)
+ \le\sum_{j\in S}w_je_j+
+       \sum_{j\notin S}w_j\frac{e_j}{2\tau}
+ \le\frac{1}{2\tau}E_\rho=(2+\sqrt2)E_\rho.
+\]
+The dephased density matrix is a convex combination of the stabilizer
+basis projectors. One component has energy no greater than its mean.
+Neither simultaneous consistency of all preferred signs nor a
+transversality assumption is needed.
+\end{proof}
+
+\begin{corollary}[A restricted NP certificate regime]
+\label{cor:ix-pauli-np-ratio}
+For polynomially many explicitly given Pauli checks with rational
+weights, the promise problem
+\[
+ \lambda_{\min}(H)\le a\quad\text{or}\quad
+ \lambda_{\min}(H)\ge b,
+ \qquad 0\le a,\quad b>(2+\sqrt2)a,
+\]
+belongs to NP, with the usual polynomial-bit input descriptions.
+\end{corollary}
+\begin{proof}
+A stabilizer tableau has polynomial length, and its expectations of
+the displayed Paulis are exactly $0$ or $\pm1$, computable by binary
+linear algebra. In the YES case the theorem supplies a tableau of
+energy at most $(2+\sqrt2)a$. In the NO case every state has energy
+at least $b$. Comparing a rational tableau energy with the fixed
+quadratic-algebraic threshold can be done exactly in polynomial time.
+This proves membership, not an efficient method of finding the tableau.
+\end{proof}
+
+\paragraph{Why the offset cannot be discarded.}
+Let a general Hermitian Pauli expansion be
+\[
+ K=h_0I+\sum_{P\ne I}h_PP,\qquad
+ S_1=\sum_{P\ne I}|h_P|>0,\qquad \delta=S_1-h_0.
+\]
+Define $T_P=-\operatorname{sign}(h_P)P$ and
+$w_P=|h_P|/S_1$. Then
+\[
+ K=2S_1 H-\delta I.
+\]
+Applying Theorem~\ref{thm:ix-pauli-stabilizer-rounding} to a ground
+state of $K$ gives a stabilizer state with
+\begin{equation}
+ \operatorname{Tr}(K\sigma)
+ \le C\lambda_{\min}(K)+(C-1)\delta.
+ \label{eq:ix-pauli-offset-rounding}
+\end{equation}
+For an arbitrary positive local Hamiltonian, $\delta$ can be large
+relative to its promise gap. The additive term therefore prevents
+using this corollary to put general Local Hamiltonian in NP. The
+conclusion is not a resolution or refutation of quantum PCP.
+
+\paragraph{A necessary limitation on the comparison constant.}
+For the one-qubit Hamiltonian
+\[
+ H_* =\frac12\frac{I-X}{2}+\frac12\frac{I-Z}{2},
+\]
+the ground energy is $(1-1/\sqrt2)/2$, while the best stabilizer
+energy is $1/4$. Thus any universal constant in the theorem is at
+least $1+1/\sqrt2$. We do not assert that $2+\sqrt2$ is optimal.
+

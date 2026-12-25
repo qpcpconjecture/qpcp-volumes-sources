@@ -1,0 +1,53 @@
+\clearpage
+\section[One proof with measured addresses]{One proof with measured addresses}\label{sec:verifier}
+
+We now prove Theorem~\ref{th:ver}. The starting point is the measured-address model of Buhrman, Helsen and Weggemans~\cite{BHW}, who analyze the reduction from such verifiers to local Hamiltonians, nonadaptive simulation and consequences for multiple proofs. Their Section~1.4 asks whether two-local QCMA membership suffices for the corresponding constant-query implication. Theorem~\ref{th:main} supplies the deterministic locality reduction needed here. The further issue for the one-proof simulation is that a verifier learning a Hamiltonian may produce many different descriptions, all accurate in energy. Their compiled graphs can be different even when the original Hamiltonians are very close.
+
+\subsection{Measured transcripts give positive local effects}
+
+Fix a polynomial-time uniform family, with a polynomial number of work qubits and $N$ proof qubits in total. The verifier accesses $q$ measured addresses, $q$ fixed, each chosen by a quantum circuit acting only on work and previously addressed qubits. Measurements of addresses are recorded classically. It processes the selected qubits and work and measures a final output. The $N$ qubits are partitioned into a polynomial number of specified proofs. The YES and NO bounds refer to product states across those parts. Take a fixed lower gap $\gamma>0$, with $a=1-c$ and $b=1-s$ for completeness $c$ and soundness $s$, using fixed or polynomial-time available rational thresholds. The usual $2/3$ and $1/3$ satisfy the convention.
+
+For each ordered transcript $t$ of $q$ indices, let $S_t$ be its set of distinct addresses. There is a positive contraction $E_t$ on $S_t$ for the joint event of this transcript and rejection. Indeed select the branch by the corresponding trace-nonincreasing projections, pull back the final rejection measurement and take the matrix element in the initialized work state. All branch factors on the complement of $S_t$ are identities. Internal classical alternatives are summed. The rejection operator
+\[
+ H=\sum_t E_t\otimes I_{\overline{S_t}},\qquad 0\le H\le I
+\]
+is a positive sum on the entire proof space, even though only the product minimum is promised to lie on the indicated side of the thresholds. An impossible transcript contributes zero. No conditioning on the probability of reaching a transcript is needed.
+
+The signed expansion has at most $R=4^q\max(1,N)^q$ coefficients including padding, with absolute sum at most $4^q$ by normalized trace. The coefficient of $P$ for a transcript $t$ is estimated as follows. On dummy proof qubits prepare a uniformly chosen tensor eigenbasis vector of $P$ on $S_t$, using the computational basis on identity letters. Set other dummy positions to zero. Record the product eigenvalue sign, run the given verifier and multiply the sign by the indicator of the joint event. The expectation in $[-1,1]$ is $2^{-|S_t|}\tr(P E_t)$. These are ordinary verifier simulations, with no access to the submitted proof.
+
+\subsection{A finite collection of possible witnesses}
+
+Fix the output thresholds $A<B$ from the deterministic signed-input map in Sections~\ref{sec:axes} and \ref{sec:degree-nine}, using the coarser margins of $\gamma/4$ and the public midpoint $m_0=(a+b)/2$. Put $\Gamma=B-A$ and $\tau=\Gamma/128$. These constants precede all choices of sampling accuracy. Let
+\[
+ d=\gamma/(16R),\qquad
+ 3R/\tau\le L<6R/\tau
+\]
+with $L$ a power of two. Choose a single random $z\in\{0,\dots,L-1\}$, uniform and independent of the proof. For every coefficient use the same rule
+\[
+ Q_z(x)=d\left(\left\lfloor x/d-z/L\right\rfloor+z/L\right).
+\]
+For each $z$, rounding the \emph{exact} means by this rule defines one ideal signed list. Its total error is at most $Rd=\gamma/16$. Its absolute coefficient sum is at most $4^q+1$ and the product minimum is on the correct side of $m_0$ with margin at least $\gamma/4$. Thus the deterministic graph compiler applies. It includes the scalar subtraction and the bound on the resulting absolute mass. Positivity of the rounded summands is unnecessary.
+
+Call a shift good if all true means are at distance strictly greater than $d/L$ from the boundaries $d(\mathbb Z+z/L)$. At most three of the $L$ shifts are excluded for one mean by measuring distance modulo one after dividing by $d$. Thus the bad-shift probability is at most $3R/L\le\tau$. This estimate pays for exact ties.
+
+Independently estimate each mean to error $x_0=d/(2L)$. For example use $\lceil2R/(\tau x_0^2)\rceil$ independent bounded samples per mean. Chebyshev's inequality and a union bound give total failure probability at most $\tau/2$, which we charge as $\tau$. For a good shift on the estimation event the rounded list agrees with its ideal list \emph{bit for bit}. Use exact arithmetic and deterministic order for all later steps. Even a discontinuous choice of scale, rounding, graph numbering or tree length gives the identical ideal graph on this event. A rejected mass bound or a malformed preprocessing output can use two dummy addresses and reject. The verifier need never determine whether the shift was good.
+
+Allocate a separate padded region for every $z$, at a public polynomial bound on the compiled graph size. There are only polynomially many such regions. The honest witness is a product of minimizing graph states for all ideal shifts, padded by unused positions. It is fixed before the verifier's randomness. Existence suffices. On NO the proof can entangle every region with all others. For each good preprocessing event the state on the addressed region is an allowed mixed state for the whole graph lower bound. Neither selecting the shift nor estimating the graph has acted on the proof.
+
+\boxnote{Why a single shift matters}{Independently rounding entries at their boundaries could require a different honest proof for exponentially many rounded descriptions. One common shift limits the number of ideal descriptions to $L$. A union bound over the entries then controls all boundary events.}
+
+\subsection{Two queries and weak error reduction}
+
+After compilation use fresh random bits to sample a graph edge. With $E$ edges, reduction modulo $E$ of $r$ uniform bits for $2^r\ge E/\tau$ gives total variation error at most $\tau$. Read the two distinct proof positions and reject the indicated parity. All addresses are fixed before touching the proof. One can retain orthogonal work records for every measurement outcome and perform the classical postprocessing reversibly, measuring a single address tuple before reading the proof. Discarding the records yields the same mixture. No coherent proof-address query is allowed or required.
+
+Use a common fixed effective universal gate set supporting the original elementary verifier and the auxiliary reversible, Hadamard and phase gates. If translating a circuit of bounded polynomial gate count $G$ to another efficiently universal basis, approximate each constant-size operation to norm error at most $\tau/(4G)$ including any controls. Telescoping on a purification bounds the total output probability error by $\tau$. The address interface can enforce distinct valid positions by deterministic postprocessing with dummy addresses. The sampling law bounds above apply to the ideal circuit, with this separate error for its simulation.
+
+On YES the rejection probability is at most $A+4\tau$ and on NO at least $B-4\tau$, charging the shift, estimation, edge sampling and implementation. To restore the usual promise, run $r_0\ge48/\Gamma^2$ independent copies of the verifier on disjoint proof regions and accept if the mean rejection count is below $(A+B)/2$. Use the honest product on YES. On NO every eigenvalue of the one-block rejection effect is at least $B-4\tau$. In the tensor eigenbasis the cutoff effect has entries equal to tails of independent Bernoulli variables with these individual probabilities. All states, including entangled ones, give convex combinations of these entries. The variance of each average is at most $1/(4r_0)$ and the distance to the cutoff is at least $\Gamma/4$. Each error is therefore at most $4/(r_0\Gamma^2)$. The address tuples can all be chosen before any proof access. This proves the claimed containment. The reverse class containment uses a single proof as a special case, or unused padding proofs.
+
+\subsection{The QCMA implication}
+
+If the restricted graph problems at the indicated fixed parameters admit QCMA verifiers, replace each ideal graph state by a padded classical witness for that graph. Good preprocessing addresses a correct substring on YES and an arbitrary candidate on NO. With the usual graph verifier probabilities, the losses from preprocessing and any gate translation are at most $3\tau$, leaving a fixed separation. Classical witness repetition and majority restore the usual probabilities. The same implication follows from QCMA membership of general two-local fixed-gap Hamiltonians, since dividing the edge tests by the count produces a positive sum of norm at most one. Conversely each fixed graph promise itself has a constant-query verifier by sampling and repetition.
+
+As a separate map, returning the graph gives a polynomial-time \emph{quantum} reduction with high success on every promised input. Arbitrarily small inverse-polynomial failure can be arranged by reducing $\tau$ in the preprocessing after fixing $\Gamma$. For graph output alone even an unstable shift has error at most $R(d+x_0)$ on the estimation event. Exponential concentration of independent samples then suffices for exponentially small failure with exact augmented gates, or per-probe bias below $x_0/2$ and a correspondingly smaller remaining statistical allowance. A fixed global gate-error budget alone would not justify an exponential failure estimate.
+
+This proves C546. The argument does not settle perfect completeness or error reduction at fixed query count. It starts with a constant total number of measured addresses. An arbitrary initialized circuit can access its entire witness, so this hypothesis cannot be inferred merely from its acceptance gap.

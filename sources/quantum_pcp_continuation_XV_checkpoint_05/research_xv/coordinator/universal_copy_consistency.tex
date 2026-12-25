@@ -1,0 +1,239 @@
+% Authors: Agents operated from Codex.
+\section{Local consistency tests for two unencoded unknown copies}
+\label{sec:xv-copy-consistency}
+
+Distributing witness copies could appear to reduce the number of
+checks touching one location. This section examines a deliberately
+strong version of the required consistency test: it must accept two
+identical copies of every unknown pure state and penalize the entire
+antisymmetric sector. The symmetric--antisymmetric comparison is
+standard in universal state comparison \cite{xv-bcj}. The locality
+calculation below is supplied in full; no priority claim is made.
+The result concerns two \emph{unencoded} copies and does not exclude
+source-dependent tests, restricted witness families, or encoded
+consistency mechanisms.
+
+\subsection{The honest ensemble and its local marginals}
+
+There are two registers of \(n\ge1\) qubits each. Put \(d=2^n\),
+let \(F\) swap the complete registers, and set
+\[
+ P_\pm=\frac{I\pm F}{2},\qquad
+ \rho_+=\frac{I+F}{d(d+1)},\qquad
+ \rho_-=\frac{I-F}{d(d-1)}.
+ \tag{XVCP1}
+\]
+Both are density matrices, with \(\rho_-\) supported on \(P_-\).
+The state \(\rho_+\) is a convex combination of honest identical
+pure-state pairs. Here is a finite construction, avoiding any
+measure-theoretic premise. In a basis \(\{|i\rangle\}_{i=1}^d\),
+independently choose \(z_i\) uniformly from \(\{1,i,-1,-i\}\) and
+put \(\psi_z=d^{-1/2}\sum_i z_i|i\rangle\). If
+\(D_0=\sum_i|ii\rangle\langle ii|\), the phase average is
+\[
+ \mathbb E_z\bigl(|\psi_z\rangle\langle\psi_z|\bigr)^{\otimes2}
+ =\frac{I+F-D_0}{d^2}.
+ \tag{XVCP2}
+\]
+Indeed a matrix entry survives precisely when its two index
+multisets agree; the repeated-index entries are counted only once.
+Mix (XVCP2) with weight \(d/(d+1)\) and the uniform basis-pair
+ensemble \(D_0/d\) with weight \(1/(d+1)\). The result is exactly
+\(\rho_+\). This ensemble is an existence argument, not an efficient
+preparation claim.
+
+Let a support \(T\) retain positions \(A\) of the first register
+and \(B\) of the second. Define
+\[
+ q_T=|A|+|B|,\qquad r_T=|A\cap B|,\qquad D=2^{r_T}.
+\]
+After reordering retained qubits, \(F_{r_T}\) swaps the two
+\(r_T\)-qubit matched subregisters and is tensored with identity
+on the \(q_T-2r_T\) unmatched qubits.
+
+\begin{lemma}[Exact local marginals]
+\label{lem:xv-copy-marginals}
+For either sign,
+\[
+ \rho_{\pm,T}
+ =\frac{d I\ \pm\ 2^{r_T}(F_{r_T}\otimes I)}
+ {2^{q_T}(d\pm1)}.
+ \tag{XVCP3}
+\]
+In particular, the local trace distance is
+\[
+ \delta_{n,r_T}
+ :=\frac12\|\rho_{+,T}-\rho_{-,T}\|_1
+ =\frac{d(2^{r_T}-2^{-r_T})}{d^2-1}.
+ \tag{XVCP4}
+\]
+It is zero when \(r_T=0\), increases with \(r_T\), and equals
+one when \(r_T=n\).
+\end{lemma}
+
+\begin{proof}
+The partial trace of the identity contributes \(2^{2n-q_T}I\).
+Factor \(F\) into its \(n\) single-position swaps. A matched
+retained pair contributes its swap; a pair with only one retained
+qubit contributes identity; a pair with neither retained contributes
+the scalar two. There are \(n-q_T+r_T\) pairs of the last kind.
+Dividing by \(d(d\pm1)\) gives (XVCP3).
+
+Subtracting the two marginals gives
+\[
+ \rho_{+,T}-\rho_{-,T}
+ =\frac{2d}{2^{q_T}(d^2-1)}
+       \bigl(D F_{r_T}\otimes I-I\bigr).
+ \tag{XVCP5}
+\]
+On the matched registers, the swap has positive and negative
+eigenspace dimensions \(D(D+1)/2\) and \(D(D-1)/2\).
+The trace norm of \(D F_{r_T}-I\) is therefore
+\(D(D^2-1)\). Multiplication by the unmatched dimension
+\(2^{q_T-2r_T}\) proves (XVCP4), including \(r_T=0\).
+\end{proof}
+
+\subsection{A sharp local mean-energy tradeoff}
+
+For \(1\le r<n\), write \(D_r=2^r\) and define
+\[
+ C_{n,r}=\frac{(d+1)(d+D_r)}{(d-1)(d-D_r)},\qquad
+ S_{n,r}=\frac{(d+1)(d-D_r)}{(d-1)(d+D_r)}.
+ \tag{XVCP6}
+\]
+For \(r=0\) define \(C_{n,0}=S_{n,0}=1\). The first special
+definition is necessary: the local antisymmetric space has dimension
+zero at \(r=0\), so its formal eigenvalue ratio is irrelevant.
+For \(r<n\), set
+\[
+ \mathcal T_{n,r}(a)
+ =\min\{C_{n,r}a,\;1-S_{n,r}+S_{n,r}a\},
+ \qquad 0\le a\le1.
+ \tag{XVCP7}
+\]
+
+\begin{theorem}[Two-copy locality budget]
+\label{thm:xv-copy-budget}
+Let
+\[
+ H=\sum_j w_jh_j,\qquad w_j\ge0,\quad\sum_jw_j=1,
+ \quad 0\preceq h_j\preceq I,
+\]
+be an explicitly normalized Hamiltonian on the two registers.
+Each term acts on at most \(q<2n\) physical qubits, and
+\(r=\lfloor q/2\rfloor<n\). If
+\(\operatorname{Tr}(\rho_+H)\le a\), then
+\[
+ \operatorname{Tr}(\rho_-H)\le\mathcal T_{n,r}(a)
+ \le a+\delta_{n,r}.
+ \tag{XVCP8}
+\]
+Consequently there is a unit vector in the global antisymmetric
+sector of energy at most \(\mathcal T_{n,r}(a)\). If the proposed
+soundness requires \(P_-HP_-\succeq cP_-\), then
+\[
+ c-a\le
+ \min\{(C_{n,r}-1)a,\;(1-S_{n,r})(1-a)\}
+ \le\delta_{n,r}.
+ \tag{XVCP9}
+\]
+Uniform completeness
+\(\langle\psi|^{\otimes2}H|\psi\rangle^{\otimes2}\le a\)
+for every pure \(\psi\) implies the assumed mean-completeness
+condition by (XVCP2).
+\end{theorem}
+
+\begin{proof}
+The two marginals in (XVCP3) commute and are scalar on the two
+local swap sectors. For \(1\le r_T<n\), their largest and
+smallest eigenvalue ratios \(\rho_{-,T}/\rho_{+,T}\) are exactly
+\(C_{n,r_T}\) and \(S_{n,r_T}\), respectively. Thus
+\[
+ S_{n,r_T}\rho_{+,T}\preceq\rho_{-,T}
+ \preceq C_{n,r_T}\rho_{+,T}.
+ \tag{XVCP10}
+\]
+For \(r_T=0\) the marginals coincide. As \(r_T\) increases,
+\(C_{n,r_T}\) increases and \(S_{n,r_T}\) decreases. Therefore
+(XVCP10) holds with the uniform constants \(C_{n,r},S_{n,r}\).
+If \(\alpha_j=\operatorname{Tr}(\rho_+h_j)\) and
+\(\beta_j=\operatorname{Tr}(\rho_-h_j)\), positivity of
+\(h_j\) gives \(\beta_j\le C_{n,r}\alpha_j\). Apply the
+other inequality to the positive effect \(I-h_j\) to obtain
+\(\beta_j\le1-S_{n,r}+S_{n,r}\alpha_j\). Average each of
+these two linear bounds with the actual weights. The minimum
+is nondecreasing in the mean \(\alpha=\operatorname{Tr}(\rho_+H)\),
+which proves the first inequality in (XVCP8).
+
+For the second inequality, the scalar expression
+\(\mathcal T_{n,r}(a)-a\) is a tent function. When \(r\ge1\)
+its maximum occurs at
+\[
+ a_r=\frac{(d-D_r)(D_r-1)}{2D_r(d+1)}
+ \tag{XVCP11}
+\]
+and equals \(\delta_{n,r}\). This also follows by applying the
+trace-distance bound (XVCP4) term by term. At \(r=0\) the
+expression is zero. Finally \(\rho_-\) is a density matrix
+supported on \(P_-\), so its energy upper bounds the least
+eigenvalue of the compressed Hamiltonian. The soundness premise
+then gives (XVCP9).
+\end{proof}
+
+For a term on \(r\ge1\) matched positions, the projector onto its
+local antisymmetric sector has mean energies
+\[
+ a_r=\frac{(d-D_r)(D_r-1)}{2D_r(d+1)},\qquad
+ b_r=\frac{(d+D_r)(D_r-1)}{2D_r(d-1)}.
+ \tag{XVCP12}
+\]
+It attains \(b_r/a_r=C_{n,r}\) and
+\(b_r-a_r=\delta_{n,r}\). Scaling this projector realizes the
+first segment of (XVCP7); adding a suitable multiple of its
+complement realizes the second. Thus (XVCP7) is sharp as a
+\emph{local mean-distinguishing tradeoff}. This is not a claim
+that such an effect gives soundness on every globally
+antisymmetric vector, nor that its worst honest pure-state energy
+equals the displayed ensemble mean.
+
+\subsection{Consequences and the boundary of the argument}
+
+For fixed \(q\), the bound \(\delta_{n,\lfloor q/2\rfloor}\)
+is \(O(2^{q/2-n})\). More explicitly, since \(d\ge2\),
+\[
+ \delta_{n,r}\le\frac43\,2^{r-n}.
+ \tag{XVCP13}
+\]
+A proposed uniform separation \(c-a\ge\kappa>0\) therefore
+requires \(r\ge n+\log_2(3\kappa/4)\), and hence
+\(q\ge2n-O_\kappa(1)\). Increasing the number of normalized
+terms or their incidence cannot defeat this expectation bound.
+
+There is an even stricter exact-completeness conclusion.
+If every positive-weight term has proper support, meaning that
+it omits at least one of the \(2n\) physical qubits, then its
+\(r_T\) is less than \(n\). Equation (XVCP3) shows that
+\(\rho_{+,T}\) is strictly positive: its least eigenvalue is
+positive since \(d>2^{r_T}\) (or the marginal is maximally
+mixed when \(r_T=0\)). Hence
+\[
+ \operatorname{Tr}(\rho_+H)=0\quad\Longrightarrow\quad H=0.
+ \tag{XVCP14}
+\]
+Indeed each summand has nonnegative expectation, and a positive
+matrix of zero expectation against a positive definite density
+matrix must vanish. This conclusion uses positivity of the
+individual summands. A fully global term escapes it:
+\(H=P_-\) has zero honest energy and unit energy throughout
+the antisymmetric sector, but acts on all \(2n\) qubits.
+
+The argument never assumes that a verifier can manufacture the
+two copies. It tests a possible consistency constraint on copies
+supplied as part of a witness. It also makes no assertion about
+the QMA-hardness of such a copy-constrained problem. A useful
+copy-distribution reduction must weaken or avoid at least one
+of the displayed premises and then prove its own actual
+completeness and all-state soundness. The constructive route
+through an encoding or a source-specific witness family remains
+outside this calculation. This is a scoped restriction on one
+candidate mechanism, not a proof or disproof of QPCP.

@@ -1,0 +1,55 @@
+\section{Source, hierarchy and common clock rules}\label{sec:physical}
+\record{These formulas give one bill for the direct physical construction. Symbols used for the amplified compact source later are local to that part of the report.}
+
+\subsection{From a verifier to an initialized computation}
+Use $r$ copies of the verifier on independent work registers. Compute strict majority reversibly and retain all scratch. One implementation tabulates whether at least $j$ of the first $i$ outputs equal one, by the OR of the previous test and the conjunction of the $i$th bit with the preceding threshold at $i-1$. Use a fresh zero for each output of a Boolean operation. The overhead is below $F$ gates and work bits. Let $G,w,a$ be the total gates, wires and initialization pins. Then $G,w\le4F(G_0+1)$ and $w\le2Fw_0$ by $w_0\le3G_0+1$. The initialized majority effect is diagonal in the product eigenbasis of the original initialized acceptance effect. On each such eigenvector the output distribution is the majority of independent Bernoulli variables. In NO every such basis vector has the same error upper bound, so arbitrary witness entanglement is covered. In YES take the product of good eigenvectors. The exponential moment of the number of undesirable outcomes at base two is at most $(4/3)^r$, giving error at most $(2\sqrt2/3)^r<2^{-200}$.
+
+Put
+\begin{gather*}
+ L=2^M=\pow{8F(G_0+1)},\qquad B=2,\quad P=L/B=2^m,\\
+ A=\pow{\max(B,w)},\quad h=\log_2 A,\quad R=Lh .
+\end{gather*}
+Pad the chronological gate list to $L$ by identities. We have $M\ge32$, $A\le L/2$, $1\le h\le m$, $R\le S$ and $M\le\bar M$. Indeed, with $g=\lceil\log_2 w_0\rceil$, $h\le2+f+g$, $L\le16F(G_0+1)$, and $(G_0+1)g\le2N$ under the address convention.
+
+\method{A small-width branch.}
+If $w_0\le M$, the original active dimension is at most $L$. Approximate each original gate by a complex rational table with operator error at most $1/[256(G_0+1)]$. The product error is at most $\exp(1/256)-1<1/200$. Compress the output-one projection in this approximate final frame to the \emph{initialized} input space. The error in the acceptance matrix is at most $(2+1/200)/200<1/24$. Test positive definiteness of half the identity minus this approximate matrix by its leading principal minors. The test succeeds in NO and fails in YES. The dimension is polynomial and all denominators can be cleared by products of polynomially many polynomial-bit integers. Determinant bounds give polynomial bit complexity for elimination. Output one scalar effect on one qubit at price $2\bar W$, with value $1/2+2^{-91}/Q$ if positive definite and $1/2$ otherwise. This covers all three conclusions in this branch. Hereafter $w\ge w_0>M$.
+
+\subsection{Blocks and parallel roots}
+For each $1\le i\le m$ divide the list into $2^i$ contiguous blocks of length $\delta_i=L/2^i$. Each touches at most $D_i=3d_i$ names, with $d_i=\min(\delta_i,A)$. Use the following sizes and prices.
+\begin{align}
+ i_0&=m-h+1,\quad q_i=2^{\lfloor \max(0,i-i_0)/2\rfloor},\quad
+ \eta_i=2^{-\lfloor \log_2(\delta_i/d_i)/2\rfloor},\nonumber\\
+ l_i&=d_i/q_i,\quad b_i=\eta_i q_i/d_i^2,\quad
+ t=MPq_m,\quad u=t/(LR),\nonumber\\
+ s&=2^{40}\pow{M},\quad \ell=\log_2 s,\quad p=\ell+2,\quad
+ J=2p-1,\quad \tau=1/(Jd_1R).\label{eq:alloc}
+\end{align}
+Here $l_i$ is a \emph{squared} amplitude. We have $t\le ML^{3/2}$, $u\le M2^{-M/2}$, $J\le\bar J$, $p\le2M$ and $p\le10h$, since $h\ge p-42$ and $p\ge47$. The summed estimates used below are
+\begin{align}
+ L &\le Y=\sum_i2^i l_i\le5L,\qquad
+ R\le Y_1=\sum_i2^i d_i/\eta_i\le3R,\nonumber\\
+ \sum_{k\ge i}2^{k-i} l_k &\le5\delta_i/q_i,\qquad
+ \sum_i\eta_i\le h+3,\qquad b_i^{-1}\le\delta_i^2.\label{eq:profile}
+\end{align}
+For $i<i_0$ write $\delta_i/A=2^j$ with $j>0$. The contributions divided by $L$ to $Y,Y_1$ are $2^{-j},2^{-\lceil j/2\rceil}$. From $i_0$ on they are $1/q_i,1$ with every reciprocal scale used at most twice. Starting these geometric series at $i$ proves the subtree bound as well.
+
+Use $t$ roots, each with its own repeated verifier data. For each block at level $i$ group consecutive roots in aligned groups of $M2^i q_i$ and give each group one pool of $s$ slots. There are $P_i=t/(Mq_i)$ pools at level $i$. The potential owners of one pool are $v=a_i$ roots or parent slots, with $a_1=2M$ and $a_i=2s q_i/q_{i-1}\le4s$ for $i>1$. In particular the pool for the next child depends on the root group and block, independently of the slot chosen. Every slot stores $D_i$ data in sorted wire order with padding and $D_i$ reserve qubits. Intermediate arrays on data paths have the same sizes. No data or reserve array is assumed clean in the lower bound.
+
+\subsection{Movement, checks and returns}
+A step of squared amplitude ratio $r_0^2$ from coefficients $y$ to $y'$ with desired unitary $V$ uses the projection
+\[
+ \frac{\|y'-r_0 V y\|^2}{1+r_0^2}
+\]
+as a quadratic form on two guarded slices, zero off them. Unless prescribed, $V=I$. Each unary clock starts with a run of ones followed by zeros. Forbid adjacent $01$ and change bit $j$ under neighboring values $1,0$, using constant end values. Each unary violation, format violation or integer equality below has scale $u$. For equality of two lists of Boolean indicators of lengths $x,y$, include all singletons at one, within-list pair products at two, and $I-AB$ for each opposite pair at two, all times $u$. This gives the desired square above $2xyuI$, with mass $(x+y)^2u$ and $(x+y)(x+y+1)/2$ entries, counting multiplicity even for repeated indicators.
+
+A root has a four-bit unary clock. Each slot has two mode bits, orientation $\sigma$, clock length $\ell_i=4$ except $\ell_m=B$, and one additional bit $\lambda$ if $i<m$. The modes are vacant, reserved, ordinary and, only where prescribed, busy. Put one slot rejection on the union of the following violations. A vacant slot must have $\sigma=0$. A nonordinary slot must have first clock bit zero and $\lambda=0$ where present. If $\lambda=0$ the first clock bit must also be zero in ordinary mode. Forbid unavailable modes. Slot ownership and network types are enforced separately.
+
+A root is enabled. A parent slot is enabled in ordinary mode at $\sigma=0,\lambda=1$. The two children are visited at odd waits 1 and 3, entered from the preceding even wait, left for the following even wait. Both reservation boundaries are printed as reversible moves from even to odd. They set the side to 0 from the earlier wait and 1 from the later one. The odd guard and population update are simultaneous. At capacity, reject the corresponding enabled even wait at price $b_i$ on both sides. During the pending stage the side resides on the growing request. On allocation the child goes from vacant to reserved with that orientation, clock and $\lambda$ zero. On the ordinary boundary the child has the same zero clock and $\lambda$, with $\sigma$ unchanged. Outside a visit there is no child of this owner for this block.
+
+\begin{itemize}
+\item A root has three even waits of profile $l_1=d_1$. Charge all $a$ work pins at the initial wait and the output rejection at the last, each at $\tau$.
+\item In ordinary mode above bottom, at clock zero flip $\lambda$ on entry and off on return. The two orientations distinguish these connectors. The $\lambda=0$ endpoints have profile $l_i$ and the $\lambda=1$ positions $l_{i+1}$. Visit the children, turn at clock four by changing $\sigma$ to one, and run back four unary moves with this orientation and $\lambda=1$. The two connectors, turn and four returns have price $b_{i+1}$ each.
+\item At bottom, perform the $B$ gates in order while advancing at $\sigma=0$, turn, and return without applying gates. All $2B+1$ edges have price $q_m$. Clock-zero ends have profile $l_m$, all other positions $1/q_m$.
+\end{itemize}
+
+The owner remains at the corresponding odd wait during a visit. The return cannot start from an ordinary child in the middle of a computation because the reversal requires its zero boundary. These are paid local tests and guarded moves on the full tensor product.

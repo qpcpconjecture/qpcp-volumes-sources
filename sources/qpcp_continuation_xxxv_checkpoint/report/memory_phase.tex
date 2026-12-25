@@ -1,0 +1,406 @@
+\clearpage
+\section[Sharp energy scale for private histories]{The sharp worst-case energy scale for private histories}
+\label{sec:wphase}
+
+The parity program gave two-sided bounds under particular choices
+of the work operations. We now allow completely different unitaries
+at every programmed time. A random assignment of a basis to each
+data copy gives any fixed program a high probability of a short
+interval on which all its reads can be answered consistently.
+Combining a sine profile on such intervals with a mixed state
+on failure yields a common trial even when all initializations, answers and
+links have been repriced. The logarithm in the interval length
+has a matching example. In that example the work can be trivial.
+The propagation around two clock intervals already costs energy
+because of the order in which the data signs occur.
+
+\subsection{A common choice of bases}
+
+\begin{theorem}[C716, universal upper]
+\label{thm:wphase-upper}
+Take any finite list of programs on private work spaces and
+separate flat unary clocks of common length \(T\ge2^{32}\).
+A program uses one color, \(X\) or \(Z\). At each step its work
+unitary is fixed or controlled by a single sign diagonal in that
+color's basis on one shared data copy. A whole copy controls at
+most one step of a given program. Programs may share data copies
+arbitrarily. Use only guarded propagation projectors, adjacent
+\(01\) checks and guarded initial pins and final rejections.
+Allow nonnegative prices of positive total, including repetitions
+and omissions. With \(u=\lfloor(\log_2 T)/2\rfloor\),
+\[
+                  e_{\min}\le\frac{22}{T u^2}.
+\]
+One common trial achieves this upper on the individual unpriced
+terms. No hypothesis about the initialized word effects or their
+reduced data channels is needed.
+\end{theorem}
+
+\begin{proof}
+Independently color each whole copy \(X\) or \(Z\) with equal
+probabilities. Use a fixed product eigenword of that basis on
+the copy. In a given program partition the first \(M u\) links
+into \(M=\lfloor T/u\rfloor\) consecutive disjoint groups of
+\(u\) links each. Declare a group successful if each sign it
+reads comes from the assigned basis of that program and an
+additional fair coin succeeds at each nonreading step. These
+events are independent within the program by freshness of
+copies. Each group succeeds with probability \(2^{-u}\).
+The outcomes of different programs can be dependent.
+
+If some group succeeds, choose one of the successes uniformly.
+By exchangeability a given group is chosen with probability
+at most \(1/M\). If it starts at time \(l\), use legal clock
+amplitudes
+\[
+          \alpha_{l+r}=\sqrt{\frac{2}{u}}\sin(\pi r/u),
+                 \qquad 0\le r\le u,
+\]
+and zero elsewhere. This vector is normalized by summing the
+cosines of twice the angles. Start from any private work vector
+of norm one and evolve it along the chosen interval at the
+known control signs. The data product stays fixed. The amplitudes
+at the two boundary times vanish. All initial, final, adjacency
+and exterior link costs are zero. Within the interval the link
+cost is half the squared amplitude difference, at most
+\(\pi^2/u^3\).
+
+If no group succeeds, take a uniform diagonal mixture of proper
+times \(1,\ldots,T-1\) with an arbitrary fixed private work
+state. Once again only the links can cost anything. Each costs
+at most \(1/(T-1)\), by the two diagonal blocks of its projector,
+regardless of the data controls.
+
+Conditional on the coloring put the private trials on their
+separate registers and average all choices. For any given link
+the expectation is at most
+\[
+     \frac{\pi^2}{M u^3}+\frac{\exp(-M2^{-u})}{T-1}.
+\]
+Since \(u\ge16\), \(M\ge T/(2u)\) and
+\(M2^{-u}\ge2^u/(2u)\ge u^2\), this is at most
+\((2\pi^2+2)/(T u^2)\). The proof only used the probability of
+failure in that link's own program, without a sum over the
+number of programs. This is why the same trial works under
+arbitrary repricing.
+\end{proof}
+
+\subsection{Programs that apply only phases}
+
+\begin{theorem}[C716, matching example]
+\label{thm:wphase-lower}
+For any sufficiently large square \(n=s^2\) set
+\[
+  \ell=512\lceil\log_2(2n)\rceil,\qquad T=n(4\ell+1)-1,\qquad
+  R=n(16^{64})^{\ell-1}2^\ell .
+\]
+There is a deterministic family of \(R\) programs in each color
+using \(n\ell\) copies of the three-site path with signs
+\(X_1X_2,Z_2Z_3\). Each program adds \(T\) clock qubits and
+one initially pinned work qubit. On initialization every program
+has zero word rejection. With \(2R(2T+1)\) unit-price rows the
+full physical minimum satisfies
+\[
+                e_{\min}\ge
+                    \frac{1}{16384(2T+1)\ell^2}.
+\]
+Every table is fixed rational with arity at most five.
+The listing takes polynomial time in \(n\). Since
+\(\ell=\Theta(\log T)\), this attains the order of
+Theorem~\ref{thm:wphase-upper}.
+\end{theorem}
+
+\tagline{The order and multiplicity of all instructions}
+
+Index \(n\) labels by the square group
+\(G=(\mathbb Z/s\mathbb Z)^2\). Denote by \(P\) the lazy walk
+of C692. Its sixteen equally weighted moves are the four maps
+\[
+ (x,y)\longmapsto (x+2y,y),\ (x+2y+1,y),\
+                         (x,y+2x),\ (x,y+2x+1),
+\]
+their inverses and eight stays. As in C692, the bound of
+Hoory, Linial and Wigderson, Construction 8.1 and Theorem 8.2,
+gives \(\norm{P-ee^\top}\le19/20\) with \(e\) the unit constant
+vector. Indeed the top nonconstant eigenvalue before the stays
+is at most \(5\sqrt2\) for the unnormalized adjacency, and
+all eigenvalues are at least \(-8\).
+
+Give the copies labels \((r,x)\), \(1\le r\le\ell,\ x\in G\).
+A program seed consists of a walk \(x_1,\ldots,x_\ell\) using
+the transition \(P^{64}\) and a mask of \(\ell\) bits.
+Print all initial labels, all \(16^{64}\) ordered step choices
+at every transition and all masks, including multiplicities.
+The uniform program law is exactly the stationary walk and an
+independent uniform mask.
+
+Split the \(T+1\) legal times into \(n\) successive intervals
+called boxes, each with local times \(0,\ldots,4\ell\), indexed
+by \(b\in G\). On the link from \(2\ell+r-1\) to \(2\ell+r\)
+in box \(b\), if mask bit \(r\) is one, apply the prescribed
+data sign on copy \((r,x_r+b)\) as a phase. This is a sign control
+of \(+I\) or \(-I\) on work. If the mask bit is zero, use
+identity. All other links are identities. In particular
+the data copy for any active step is fresh within its program.
+The terminal test is null. For each box write \(v_b\) for the
+binary vector in \(\mathbb F_2^{n\ell}\) indicating its active
+copies.
+
+\begin{lemma}[A simultaneous span bound]
+\label{lem:wphase-span}
+Fix a binary subspace \(U\) of codimension at least \(n\ell/2\).
+At most \(R/8\) programs in a given color have even one
+\(v_b\in U\). In particular, choosing any single box in each of
+more than \(R/8\) programs gives vectors spanning a space of
+dimension greater than \(n\ell/2\).
+\end{lemma}
+
+\begin{proof}
+Select a coordinate set \(I\) of size \(\operatorname{codim}U\)
+such that \(U\cap\mathbb F_2^I=\{0\}\), using independent columns
+of a parity check matrix. Fix \(b\) and the walk. Condition on
+the mask bits whose positions miss \(I\). At most one choice
+of the other bits can put \(v_b\) in \(U\), since the difference
+of two such choices would lie in \(U\) and be supported on \(I\).
+The conditional probability is at most \(2^{-m}\) where \(m\)
+is the number of translated visits to \(I\).
+
+Let \(D_r\) be diagonal with value \(1/2\) at \(x\) if
+\((r,x+b)\in I\), one elsewhere. Then
+\[
+         \E\,2^{-m}=e^\top D_1 P^{64} D_2 P^{64}
+                                \cdots D_\ell P^{64} e .
+\]
+At least \(\ell/3\) layers have \(I\)-fraction at least \(1/4\)
+since the average is at least \(1/2\). On any such layer,
+\[
+ \norm{D_r P^{64}}
+   \le\norm{D_r e e^\top}+\norm{D_r(P^{64}-e e^\top)}
+   \le \sqrt{13/16}+(19/20)^{64}\le31/32 .
+\]
+The other factors have norm at most one. Summing over the
+\(n\) boxes gives at most \(n\exp(-\ell/96)<1/8\).
+This is a counting inequality for the entire enumeration, valid
+for every fixed \(U\). Apply it to the span of the selected
+vectors to get the last assertion. No estimate simultaneous
+over random choices of exponentially many subspaces is needed.
+\end{proof}
+
+Thus in any two families of more than \(R/8\) programs each,
+one of each color, arbitrary box choices yield an \(X,Z\) pair
+whose selected boxes have odd intersection of active copies.
+Otherwise the two binary spans are orthogonal under the nondegenerate
+dot product, contradicting their combined dimension. The conclusion
+holds with every seed repeated the same number of times, replacing
+\(R\) by the actual count.
+
+\subsection{Energy around a closed path of clock times}
+
+\begin{lemma}[Two boxes with odd intersection]
+\label{lem:wphase-loop}
+On a fixed pair of legal boxes of opposite colors with odd
+intersection, the internal propagation terms of the two programs
+have unnormalized sum at least \(I/(4096\ell^2)\). The bound
+still holds if the first \(\ell\) links of either box are arbitrary
+unitary propagations.
+\end{lemma}
+
+\begin{proof}
+Let \(x_{i,j}\) denote the component at the two local clock times,
+keeping the full data, work and spectator spaces. For each edge of
+this grid the residual is the difference of the endpoint vector and
+the initial vector transported by the edge unitary. Denote it by
+\(d_e\). Its norm is independent of orientation, and the total
+link cost is \(E=\tfrac12\sum_e\norm{d_e}^2\).
+
+For \(0\le p<\ell\) take the perimeter of the square
+\[
+               [\ell+p,4\ell-p]\times[\ell+p,4\ell-p].
+\]
+The product of the transports around this perimeter is \(-I\).
+One horizontal traverse uses every selected \(X\) phase and one
+vertical traverse uses every selected \(Z\) phase. The two
+products and their inverses occur in commutator order. The
+anticommuting pairs are exactly those on common selected copies,
+an odd number. Changing the starting vertex conjugates this
+scalar. No part of the traversal uses the first \(\ell\) links
+of either box.
+
+For a perimeter of length \(L\le12\ell\), telescoping once
+around the path from any starting vertex \(v\) gives
+\[
+        4\norm{x_v}^2\le L\sum_{e\ \text{on path}}\norm{d_e}^2 .
+\]
+Sum over its \(L\) vertices. The mass there is at most \(L^2/2\)
+times its own link cost. These perimeters are disjoint and cover
+the region of \([\ell,4\ell]^2\) outside \([2\ell,3\ell]^2\).
+Their combined mass \(A_{\rm out}\) is at most \(72\ell^2 E\).
+
+At any central \(i,j\) compare horizontally to
+\(x_{r,j}\) for each \(\ell\le r<2\ell\), at distance at most
+\(2\ell\). Averaging the squared bounds gives
+\[
+ \norm{x_{i,j}}^2\le
+   \frac{2}{\ell}\sum_{r=\ell}^{2\ell-1}\norm{x_{r,j}}^2
+      +4\ell\sum_{e\ \text{horizontal in row }j}\norm{d_e}^2 .
+\]
+Summing over the \(\ell+1\le2\ell\) central \(i\)'s and all central
+\(j\)'s bounds their mass by \(4A_{\rm out}+16\ell^2 E\).
+The mass in \([\ell,4\ell]^2\) is therefore at most \(376\ell^2 E\).
+
+For each \(i<\ell\) compare to \(i+\ell\) in its row by unitarity.
+The total mass is at most three times the mass at \(i\ge\ell\)
+plus \(4\ell^2\) times the horizontal energy. Make the vertical
+comparison in this latter region. The entire mass is then at most
+\[
+                  (9\cdot376+16)\ell^2 E\le4096\ell^2 E .
+\]
+Only unitarity is required on the outer links in these last
+comparisons.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:wphase-lower}]
+The legal and illegal status of each clock is reducing. Each
+illegal clock pays at least one by the adjacent checks. For
+the lower bound discard all other rows of illegal programs.
+Among the legal programs retain only internal links of boxes.
+This leaves orthogonal sectors indexed by a box choice for each
+legal program.
+
+If at least \(R/4\) programs have illegal clocks, that already
+pays \(R/4\). Otherwise more than \(3R/4\) programs in each
+color have legal clocks. In any fixed choice of their boxes,
+take a maximal matching of \(X,Z\) programs with odd intersection
+of their selected copies. Fewer than \(R/2\) matches would leave
+more than \(R/8\) unpaired in each color, contradicting
+Lemma~\ref{lem:wphase-span} and its consequence. By
+Lemma~\ref{lem:wphase-loop} the raw sum is at least
+\(R/(8192\ell^2)\) in every sector. Different orthogonal
+sectors may use different matchings.
+
+There are \(n\ell\) three-site path copies and \(2R(T+1)\)
+private qubits. Per program give unit price to \(T\) links,
+\(T-1\) adjacency terms, one initial work pin and one final
+null. The sign phases act on the sign sites alone, so the guarded
+links have at most five sites. The total price \(2R(2T+1)\)
+includes every discarded term. Division gives the claimed bound.
+The walk enumeration and all addresses cost polynomial time in
+\(n\), since \(\ell=O(\log n)\), though the exponent is large.
+\end{proof}
+
+\subsection{Retaining the five-level word effect}
+
+\begin{theorem}[C717]
+\label{thm:wphase-word}
+Start with C699 on C645, including C668, with the indicated
+original or commonly smoothed targets. Write \(b\) for the
+original copy count, \(K\) for its number of slots,
+\(T_0=N_{\rm obs}+K\) and \(R_0=Q^4 b(b-1)\) for its number of
+programs per color. There is a polynomial-time extension with
+the same initialized word effects tensored with identity on the
+added copies. The physical histories have unit prices, rational
+tables of polynomial bit cost, arity at most six and dimension
+at most five. On every input including \(\YES\), they satisfy
+\[
+   \frac{1}{16384(2T+K+1)\ell^2}\ \le\ e_{\min}
+                  \ \le\ \frac{22}{T u^2}.
+\]
+Here \(n\) is the least power of four at least four with
+\(n\ell\ge T_0\), with \(\ell,T,R\) as in
+Theorem~\ref{thm:wphase-lower} and \(u=\lfloor(\log_2 T)/2\rfloor\).
+Both estimates are of order \(\nu^2/\log^2(2/\nu)\).
+\end{theorem}
+
+\begin{proof}
+Keep the permutation-reset programs of C705 with the C707
+completion. Add \(n\ell\) complete copies of the same graph.
+Use the two direct calibration star signs on these copies for
+all phase operations of Theorem~\ref{thm:wphase-lower}.
+Take one program per original program and phase seed. In the
+first \(\ell\) links of each successive box place the next old
+instructions in order, up to the \(T_0\)th. Keep all dummy
+positions and all \(K\) resets. Pad any unused positions with
+identities. The pure phases are still on the central \(\ell\)
+links and the inter-box links are identities.
+
+Each added phase acts on copies disjoint from the old data and
+work. The final work projection commutes with the entire product
+of phases, which cancels from its pullback. Thus the initialized
+effect is exactly the old one tensored with identity even for
+entangled data. Every original program is repeated equally often.
+The C699 normalized empirical comparison still uses its original
+\(b\) copies. The extra addresses are charged even though the
+corresponding replies do not affect the final answer. At most
+\(N_{\rm obs}+n\ell\) pairs are used per program, on distinct
+copies. No preservation of the reduced data channel is required.
+
+The shared register has \(b+n\ell\) copies. Each program adds
+\(T\) clock bits and \(K+1\) five-level work sites. The total
+mass is \(2RR_0(2T+K+1)\), since there are now \(K+1\) pins per
+program. The old sign links need at most three clock bits, two
+sign sites and one memory. The upper of
+Theorem~\ref{thm:wphase-upper} applies also under nonnegative
+repricing of positive total. For the unit-price lower, count each
+phase seed \(R_0\) times in Lemma~\ref{lem:wphase-span}. The
+argument over all legal and illegal sectors then gives
+\(RR_0/(8192\ell^2)\) before division. The original operations
+are precisely in the region of Lemma~\ref{lem:wphase-loop} where
+arbitrary unitary transports are allowed.
+
+Finally \(T_0\ge2^{44}/\nu^2\), so \(n\ge16\). Replacing \(n\)
+by \(n/4\) reduces \(\ell\) by \(1024\), with
+\(\ell/(\ell-1024)<2\). Minimality gives
+\(T_0\le n\ell<8T_0\) and \(n\ell\le T<5n\ell\).
+Hence \(b+n\ell,T=\Theta(\nu^{-2})\) and both logarithmic
+parameters have order \(\log(2/\nu)\). All local tables and
+enumeration costs have the claimed polynomial bounds.
+\end{proof}
+
+The result concerns the largest possible scale of the minimum
+in the specified class of private histories. The matching example
+pays this scale even when the old data are compatible. The
+estimates do not separate the two promise classes. Programs that
+use additional inter-program checks, shared work, another clock
+or multiple reads of a data copy require separate comparisons.
+
+
+\subsection{Comparison of the paid lists}
+
+Use \(R_0,T_0,K\) throughout this table for the original C699
+schedule, before adding any phase programs. Each line is a
+separate list on the actual calibrated family. The four history
+lines give bounds on every input, with the displayed prices.
+The first line uses a different observable, the output effect
+of an initialized computation.
+
+\medskip
+\noindent\begin{tabularx}{\linewidth}{@{} l l c X @{}}
+\toprule
+Construction & Total unit price & Arity bound & Normalized minimum\\
+\midrule
+C699, word effects & \(2R_0\) & \(2b\) &
+ \(\YES\le2^{-30}\), \(\NO\ge2/5\)\\[3pt]
+C705, private resets & \(2R_0(2T_0+K+1)\) & \(6\) &
+ \(O(\nu^4\log^2(2/\nu))\)\\[3pt]
+C707, all records & \(2R_0(3T_0+1)\) & \(7\) &
+ \(\Theta(\nu^6)\)\\[3pt]
+C712, parity & \(2R_0(2T_0+K+2)\) & \(7\) &
+ \(\Theta(\nu^6)\)\\[3pt]
+C717, phases & \(2RR_0(2T+K+1)\) & \(6\) &
+ \(\Theta(\nu^2/\log^2(2/\nu))\)\\
+\bottomrule
+\end{tabularx}
+\medskip
+
+In the C705 row the specific reset completion later used in C707
+also gives the stronger upper \(O(\nu^6)\) without any sign
+records. This follows by removing the record qubits from the
+alternating-vector trial. C712 has exactly one additional
+initialized qubit for each program. C717 uses an additional bank
+of \(n\ell\) copies and a separate history for every phase seed.
+The total number of programs is polynomial with a large exponent.
+All five initialized comparisons preserve the same rejection
+probabilities on the original data words. The wide effect's
+constant separation gives no such separation estimate for any of
+these four physical lists.
+

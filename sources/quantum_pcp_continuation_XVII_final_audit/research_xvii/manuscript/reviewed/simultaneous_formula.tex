@@ -1,0 +1,308 @@
+% Credit: Agents operated from Codex.
+% Claims frozen before controls in SIMULTANEOUS_ANALYTIC_FREEZE_01.
+\section{Simultaneous formula readouts: a positive class and a compatibility failure}
+\label{sec:xvii-proof-simultaneous-formula}
+
+Several formula outputs can be handled by a common decoder when
+their repair costs are compatible.  A weighted family of readouts
+from one shared tree supplies an explicit positive class.
+Two distinct overlapping trees also exhibit a precise failure of
+the direct extension: essential dependence on every input and
+bounded formula membership do not ensure that their reported
+outputs can be repaired simultaneously.
+
+\subsection{Several readouts in one shared tree}
+
+Let $k=2m=2^d$ data bits be partitioned into $m$ disjoint AND
+pairs, with bottom flags $b_j$.  Above them is a complete read-once
+binary tree of nonconstant Boolean gates.  The proof contains all
+$k-1$ internal outputs.  Its coherent graph isometry is $J$ and
+its consistency parent is
+$K=(k-1)^{-1}\sum_v k_v$, with three-local gate projectors.
+In proof coordinates $(b,e)$, consisting of bottom flags and upper
+gate syndromes, let $U_j$ flip $b_j$ at fixed $e$ and let $V_j$
+check zero syndrome on its ancestor path.  Use
+\[
+ E_j'=V_j\frac{I+U_j}{2}+(I-V_j)I,
+ \quad h_i=\frac{I-X_i}{2},\quad
+ H_X=\frac1k\sum_i h_i,\quad
+ B_X'=\frac1k\sum_j(h_{2j-1}+h_{2j})\otimes E_j'.
+\]
+All these are the actual proof-coordinate operators: the updater
+touches the path and sibling roots, at most $2d-1$ proof sites,
+and is a Hermitian involution on illegal records as well.
+
+Give each internal node $v$, including bottom nodes, a nonnegative
+readout weight $w_v$, with $\sum_vw_v=1$, and a requested output
+$s_v\in\{0,1\}$.  Zero weights are allowed.  Let $R$ average the
+source rejection projectors for the correct subtree outputs,
+and let $\widehat R$ read the corresponding physical flags.
+Define
+\[
+ H=\frac{H_X+R}{2},\qquad
+ T=\frac K2+\frac{B_X'}4+\frac{\widehat R}4.
+\]
+For an upper node $u$, let $L_u$ be its bottom-pair set.  Define
+the strict-descendant readout load
+\begin{equation}
+ \Lambda=\max_u\frac{m}{|L_u|}
+             \sum_{v\text{ strictly below }u}w_v.
+ \label{eq:xvii-proof-laminar-load}
+\end{equation}
+If $m=1$, there are no upper nodes and we set $\Lambda=0$.
+
+\begin{theorem}[Shared-tree simultaneous repair]
+\label{thm:xvii-proof-laminar-repair}
+There is one explicit polynomial-circuit CPTP decoder $\mathcal D$,
+independent of all requested signs, such that
+\begin{equation}
+ \mathcal D(J\rho J^\dagger)=\rho,
+ \qquad
+ T\succeq\frac1{12+\Lambda/c}\mathcal D^*(H),
+ \qquad c=\frac{3-\sqrt7}{8},
+ \label{eq:xvii-proof-laminar-comparison}
+\end{equation}
+including reference extensions of the first identity.  Moreover
+\[
+ J^\dagger TJ=\frac14R+\frac18H_X\preceq\frac12H.
+\]
+Uniform readout weights on all $k-1$ internal nodes have
+$\Lambda\le1$.  Weight placed at the top root contributes zero
+to $\Lambda$; a root-only readout recovers coefficient $1/12$.
+The locality is $\max\{3,2d\}$, and incidence is not bounded.
+\end{theorem}
+
+\begin{proof}
+The channel first changes proof coordinates to $(b,e)$ and
+measures $e$.  In a fixed sector, call a pair bad if it has a
+faulty upper ancestor.  Take the faulty nodes with no faulty
+ancestor; their subtrees are disjoint and contain exactly the
+bad pairs.  Measure each such cut-root output and replace that
+subtree's data by a fixed computational assignment with that
+honest output.  Every subtree is surjective, since its leaves
+are disjoint and every gate is nonconstant, so the assignment
+exists and is computable recursively.
+
+For every remaining good pair use the coherent channel with
+Kraus operators
+\[
+ L_0=\sum_x|x\rangle\langle x,f(x)|,
+ \qquad L_x=|r_{1-f(x)}\rangle\langle x,1-f(x)|,
+ \quad f(x)=x_1x_2,\ r_0=00,\ r_1=11.
+\]
+Its Kraus operators satisfy $\sum_\alpha L_\alpha^\dagger L_\alpha=I$,
+it is the inverse of the honest
+pair graph isometry, and its pullback of the AND projector is
+exactly the supplied bottom-flag projector.  The resulting
+global channel is CPTP and is a coherent left inverse on $e=0$.
+
+For clarity, the local energy estimates used here are stated
+with their normalization.  Put
+$A=K_{\rm bottom}/2+B_X'/4$, and write $A_{\rm bad}$ for its
+bad-pair contributions.  The good-pair graph compression and
+positive block estimate give
+$\mathcal D^*(H_X)\preceq24A$.
+On each bad pair the eraser is $I$, and the two-flag-sector
+inequality
+\[
+ \tfrac12Q+\tfrac14(h_1+h_2)\otimes I\succeq cI
+\]
+holds for the bottom inconsistency projector $Q$.  It follows
+from $h_1+h_2\succeq I-|++\rangle\langle++|$ and the overlap
+$|\langle11|++\rangle|=1/2$; the smaller of the two lower
+eigenvalues is $c$.  Since $k/(k-1)\ge1$,
+\[
+ A_{\rm bad}\succeq\frac{c|B|}{k}I,
+\]
+where $B$ is the bad-pair set.  Replacing a pair by a computational
+state contributes exactly $1/k$ to decoded $H_X$; $c>1/24$
+also gives the stated $24A$ estimate on bad pairs.
+
+Every supplied output outside the strict interior of a maximal
+bad subtree is preserved, including each cut root and all its
+ancestors.  This is an operator identity on the commuting
+feature algebra: the good channels preserve supplied bottom
+projectors and the replacement preserves the measured cut root.
+Inside a replaced subtree a rejection projector can increase
+by at most identity.  Thus
+\[
+ \mathcal D^*(R)
+ \preceq\widehat R+\Lambda\frac{|B|}{m}I
+ \preceq\widehat R+\frac{2\Lambda}{c}A_{\rm bad}.
+\]
+Combining the inequalities gives
+\[
+ \mathcal D^*(H)
+ \preceq12A+\frac\Lambda cA_{\rm bad}+\frac12\widehat R
+ \preceq(12+\Lambda/c)T.
+\]
+Upper-parent terms were only discarded and are nonnegative.
+The target is block diagonal in $e$, so the sector inequalities
+prove the full-state comparison.  Honest compression gives
+completeness.  A subtree on $t$ bottom pairs has $2t-2$ strict
+internal descendants; uniform node weights give
+$\Lambda\le\max_t m(2t-2)/(t(2m-1))<1$.
+\end{proof}
+
+The theorem charges weights as well as scopes.  A large weight
+concentrated below a small subtree can make $\Lambda$ grow.
+For a common rational denominator $L$ of the $w_v$, one exact
+uniform presentation uses $4k(k-1)L$ terms: $2kL$ copies of each
+parent, $(k-1)L$ copies of each complementary readout, and
+$k(k-1)Lw_v$ copies of readout $v$.  This presentation is
+polynomial-size when the stated common denominator is polynomial;
+no such bound is inferred for arbitrary binary-encoded rationals.
+The root is in all $k$ complementary readouts before repetition.
+
+\subsection{The direct extension to two overlapping trees}
+
+For comparison, consider two complete upper trees on the same
+$m=2^D$ bottom AND flags.  The bottom gates are shared and counted
+once, while each tree has its own $m-1$ upper flags.  Thus there
+are $G=3m-2$ proof sites and consistency checks, and
+$K=G^{-1}\sum_v k_v$.  Define $U_j$ to flip the common bottom
+flag while holding all upper syndromes in both trees fixed.
+Let $V_j$ require zero syndrome on both upper paths, and again
+use $E_j'=V_j(I+U_j)/2+(I-V_j)I$.
+
+These operators remain positive on the whole physical space.
+The updater is a conjugated single-bit $X$ in the $(b,e_1,e_2)$
+coordinates, commutes with $V_j$, and has support at most
+$1+4D=4\log_2k-3$ proof sites.  Its one-data-qubit readout has
+support at most $4\log_2k-2$ and honest attenuation $1/2$.
+The same normalized target expression is therefore a concrete
+candidate, with no assumed local verifier hidden in its definition.
+
+\begin{theorem}[Essential overlapping formulas can have incompatible repairs]
+\label{thm:xvii-proof-two-formula-counterexample}
+For arbitrarily large powers of two $m$, there are two distinct,
+complete, read-once AND/OR formulas $F_1,F_2$ on the common bottom
+flags, each depending essentially on every one of the $k=2m$
+data bits, for which the following holds.  The source
+\[
+ R=\tfrac12[(I-F_1)+F_2],\qquad H=\tfrac12(H_X+R)
+\]
+satisfies $H\succeq I/4$.  The direct two-tree target
+\[
+ T=\tfrac12K+\tfrac14B_X'+\tfrac14\widehat R
+\]
+has an explicit physical state of energy $O(\log m/m)$.
+Each data variable occurs in exactly two formula readouts.
+Consequently any inequality $T\succeq\gamma\mathcal D^*(H)$
+for any CPTP decoder must have $\gamma=O(\log m/m)$ for this
+specified construction and family.
+\end{theorem}
+
+\begin{proof}
+Choose a subtree $S$ on $t=2^r$ bottom flags, where $2\le t<m$.
+Its off-path sibling blocks have sizes $t,2t,\ldots,m/2$; call
+these blocks $C_0,\ldots,C_{L-1}$, where $L=\log_2(m/t)$.
+Set
+\begin{align*}
+ F_1(b)&=\left(\bigwedge_{j\in S}b_j\right)
+         \wedge\bigwedge_{a=0}^{L-1}
+                    \left(\bigvee_{j\in C_a}b_j\right),\\
+ F_2(b)&=\left(\bigvee_{j\in S}b_j\right)
+         \vee\bigvee_{a=0}^{L-1}
+                    \left(\bigwedge_{j\in C_a}b_j\right).
+ \end{align*}
+Implement $F_1$ by AND gates inside $S$ and along its ancestor
+path, with OR gates in every off-path sibling subtree.  Use
+the dual gate choices for $F_2$.  Both are complete balanced
+trees.  Every leaf is essential: AND and OR are essential in
+both inputs, all child functions are independently surjective,
+and no leaf is repeated.  The bottom AND gates then make every
+underlying data bit essential as well.  The upper computations
+are distinct; there are no identical upper subcomputations on
+the same inputs to merge.  Pointwise $F_1\le F_2$, because
+$F_1=1$ forces every flag in $S$ to be one.  Hence $R\succeq I/2$.
+
+Prepare all $2t$ data bits in $S$ as zero and all remaining
+data bits in $|+\rangle$.  Coherently compute both proof trees,
+with exactly one fixed syndrome: at the output of $S$ in the
+$F_1$ tree, change its correct zero to one.  Compute every
+other gate consistently.  The parent energy is exactly $1/G$.
+Precisely the $t$ pairs in $S$ are bad.  Their erasers are
+identity and each of their $2t$ data tests has expectation $1/2$.
+All other complementary terms vanish: the correct joint
+syndrome-sector encoding has attenuation $1/2$ and those source
+qubits are plus states.  Thus
+\[
+ \langle B_X'\rangle=\frac tk.
+\]
+
+Outside $S$, the bottom AND flags are independent Bernoulli
+variables with probability $1/4$ of being one.  Put
+$a=(3/4)^t$ and $b=(1/4)^t$.  The probabilities that the two
+physical root tests reject are respectively
+\[
+ p_-=1-\prod_{r=0}^{L-1}(1-a^{2^r}),\qquad
+ p_+=1-\prod_{r=0}^{L-1}(1-b^{2^r}).
+\]
+It follows that the normalized target trial energy is exactly
+\begin{equation}
+ E_{\rm trial}
+ =\frac1{2(3m-2)}+\frac{t}{4k}+\frac{p_-+p_+}{8}
+ \le\frac1{2(3m-2)}+\frac{t}{4k}
+            +\frac18\left(\frac a{1-a}+\frac b{1-b}\right).
+ \label{eq:xvii-proof-two-formula-trial}
+\end{equation}
+For sufficiently large $m$, choose a power of two
+$4\ln m\le t<8\ln m$.  The right side is $O(\log m/m)$.
+Since $H\succeq I/4$, every CPTP adjoint obeys
+$\mathcal D^*(H)\succeq I/4$, forcing
+$\gamma\le4E_{\rm trial}$.
+\end{proof}
+
+The target has $5m-2$ qubits.  Its weights have an exact uniform
+presentation with $4kG$ terms: $2k$ copies of each of the $G$
+parent gates, $G$ copies of each of the $k$ complementary
+readouts, and $kG/2$ copies of each of the two root readouts.
+Each root occurs in all $k$ complementary readouts, so a bounded
+formula-membership count does not give bounded physical incidence.
+
+\subsection{The missing joint-output condition is concrete}
+
+The trial does not use dummy leaves: both wide formulas depend
+on all data bits.  It also avoids two duplicate formulas with
+opposite signs.  Its failure is a missing relation between
+different, individually plausible outputs.  A valid two-local
+range check fixes this particular NO family:
+\[
+ C=\operatorname{proj}[\text{root}_1=1,\text{root}_2=0].
+\]
+Because $F_1\le F_2$, $CJ=0$.  On the four physical root words,
+\[
+ \frac18\widehat R+\frac12C\succeq\frac1{16}I.
+\]
+Thus the explicitly normalized augmentation
+$(T+C)/2$ has NO energy at least $1/16$, while the extra check
+vanishes on every honest state.  This is a positive repair of
+the example, not a general theorem that arbitrary formula-output
+ranges have local tests and compatible quantum decoders.
+
+The two formulas mix AND and OR and request opposite acceptance
+signs.  The counterexample does not refute a same-sign family of
+OR readouts.  Nor does it establish failure on the particular
+neighborhood clauses produced by a QPCP amplifier; that would
+require proving that those clauses contain this structure or
+establishing another applicable obstruction.  Additional range
+checks, other weights, changed encodings, and further quantum
+proof registers remain outside the negative conclusion.
+
+\paragraph{Controls.}
+All claims were frozen before testing.  The shared-tree module
+checks 56 full operator comparisons in small syndrome sectors,
+including all readout signs at two bottom pairs and mixed
+AND/OR/XOR upper gates at four pairs.  Sector dimension reaches
+4096; every comparison is positive within numerical precision.
+The decoder adjoints for all readouts are computed explicitly,
+and the root-only case recovers coefficient $1/12$.
+The two-tree module checks all 1024 proof words at $m=4$,
+including invalid words, verifies exact honest attenuation,
+and enumerates implication and essentiality at $m=4,8$.
+Explicit sparse physical trial states at $(m,t)=(4,2),(8,2),(8,4)$
+have energies $0.190625$, $0.1498635032$, and $0.1252663352$,
+matching \eqref{eq:xvii-proof-two-formula-trial} within
+$2\times10^{-15}$.  Large-size scalar evaluations are separately
+labeled and are not represented as spectral computations.

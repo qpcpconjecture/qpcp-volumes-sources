@@ -1,0 +1,248 @@
+\section{A bounded-occurrence dual-basis QMA seed}
+\label{sec:dualbasisseed}
+
+The clause route benefits from a hard input whose entire generator
+union commutes within each layer. The following one-shot construction
+supplies that input with explicit bounded occurrence. It modifies the
+alternating-basis clock of Ma--Natarajan~\cite{MaNatarajan}; that clock,
+its bad-sector theorem and finite-gate conversion are literature
+inputs. The new derivation is the compatible fresh-wire transport,
+distributed initialization and resource audit. No priority claim is
+made for the resulting complexity classification.
+
+\begin{theorem}[Bounded-occurrence dual-basis seed]
+\label{thm:dualbasisseed}
+Let a verifier on $n$ work/witness qubits have $a$ specified
+zero-initialized ancillas and $S$ gates from
+\[
+ \{X,CZ,CCZ,G\},\qquad G=(H\otimes H)CZ(H\otimes H).
+\]
+Suppose YES acceptance is at least $1-\eta$ for an honest witness,
+while NO acceptance is at most $1/3$ for every witness, including
+uninitialized auxiliaries. A polynomial construction outputs two
+balanced commuting layers of norm-one projectors, wholly $X$-diagonal
+and $Z$-diagonal respectively, with
+\[
+ k\le6,\qquad \Delta\le7,\qquad g\le36,
+ \qquad W=2(T+a),\qquad L=T+1,
+\]
+\[
+ E_{\rm YES}\le\frac\eta L,
+ \qquad E_{\rm NO}\ge\frac1{L(L^2+2)}.
+\]
+Here $T=2a+2R+3$ is odd, $R\le19S$, the total qubit count is
+at most $n+6S+T+a+1$, and all local entries are exact dyadic
+rationals of fixed bit length. The density thresholds are therefore
+\[
+ a_0\le\frac\eta{2(T+a)L},\qquad
+ b_0\ge\frac1{2(T+a)L(L^2+2)}.
+\]
+\end{theorem}
+
+\subsection{Dirty transport and tracked Hadamard frames}
+
+The exact identity
+\[
+ F=G\,CZ\,G=\operatorname{SWAP}(H\otimes H)
+\]
+allows transport to an uninitialized fresh location. If a logical
+state is stored as $H^f\ket\psi$, its transport satisfies
+\[
+ F(H^f\ket\psi\otimes\ket\xi)
+       =H\ket\xi\otimes H^{f+1}\ket\psi.
+\]
+This is an operator identity, including arbitrary entangled spectators.
+Retire the old location and track the toggled frame bit. Before each
+original gate, transport participating frame-one wires once to reset
+their frames. Apply the gate to frame-zero wires; afterward transport
+every participating wire once, leaving frame one. Reset the output
+frame at the end when needed. All transport gates remain in the stated
+alphabet and in a single basis each.
+
+Writing $K=\sum_{j=1}^S|\operatorname{supp}U_j|\le3S$, there are
+$K$ post-gate transports. Every pre-gate or final reset consumes a
+distinct frame-one state produced by one of these, so the number
+$m$ of transports obeys
+\[
+ m\le2K\le6S,\qquad R=S+3m\le19S.
+\]
+The transformed circuit acts as the intended verifier on logical
+registers, with known unmeasured frames and locations, and independently
+permutes and Hadamard-transforms spectators. Its output acceptance
+effect pulls back to the original effect tensored with spectator
+identity. Dirty, even entangled, spectators cannot improve NO
+acceptance.
+
+An initial slot participates in at most one original gate and one
+outgoing transport, plus its possible input pin: at most five atoms.
+A slot born in a post-gate transport has three incoming and at most
+three reset gates. A slot born in a pre-gate reset has three incoming,
+one original and three outgoing gates: seven. A final-output-reset
+slot has three gates and one output pin. An unused initial slot has
+at most its two boundary pins. Thus work occurrence is at most seven.
+Identity padding adds no work support. The separately verified
+21-gate dirty-SWAP fallback has weaker constants; none is substituted
+into this sharper transport count.
+
+\subsection{Alternating clock and distributed input windows}
+
+Take $T=2a+2R+3$. The first $2a+2$ gate positions are identities.
+Place transformed gate $j$ at position $2a+2j+1$ if it is
+$X$-diagonal, or $2a+2j+2$ if it is $Z$-diagonal. The unused
+position and final position are identities. Thus odd gates are
+$X$-diagonal and even gates $Z$-diagonal, without reordering them.
+
+Use the cited alternating clock: at time zero odd clock qubits are
+$\ket0$ and even ones $\ket+$; by time $t$, the first $t$ have
+changed to $\ket1$ and $\ket-$ respectively. These orthogonal
+states $\ket{\widehat t}$, $0\le t\le T$, span the good-clock
+space. Retain the cited propagation and formatting projectors.
+
+For initialized ancilla $a_j$, use the three-local $Z$-diagonal pin
+\[
+ B_j=n_{a_j}\otimes\proj1_{c_{2j-1}}\otimes\proj0_{c_{2j+1}},
+ \qquad 1\le j\le a.
+\]
+On good clocks it selects exactly times $2j-1,2j$. The windows
+are disjoint and lie in the initial identity prefix. Each odd clock
+qubit participates in at most two input windows. Keep the output pin
+\[
+ B_{\rm out}=\proj0_{o_{\rm final}}\otimes\proj1_{c_T},
+\]
+which selects only time $T$ on good clocks. These boundary terms are
+diagonal in the alternating clock basis, so they preserve the good
+space and its complement.
+
+The source clock theorem bounds propagation plus formatting by
+$I/4$ on that complement. Its proof uses clock transitions and
+unitarity of gate labels; the identities and macros above meet those
+hypotheses. Positive boundary terms preserve this bound. This
+explicit imported theorem handles every fake and bad clock state;
+legal-history analysis alone would not do so.
+
+The independent review also reconstructs that imported bound. In
+mixed-basis clock labels, formatting enforces unary order separately
+on the odd and even chains. If their fronts are $(z,x)$, a formatted
+clock is good exactly when $z=x$ or $z=x+1$. Every other formatted
+clock is fake and has one or two enabled propagation flips to bad
+clocks. These fake-centered stars have disjoint bad leaves: the
+unbroken parity chain fixes the unique possible repair site of its
+broken counterpart. Discard other positive edges and assign one
+formatting unit to each bad leaf. A star with $d\ge1$ leaves has form
+\[
+ \frac12\sum_{j=1}^d\|\psi_0-U_j\psi_j\|^2
+                  +\sum_{j=1}^d\|\psi_j\|^2.
+\]
+Unitarity and Cauchy--Schwarz reduce its lower bound to the scalar
+matrix with diagonal $d/2,3/2$ and off-diagonal $-\sqrt d/2$.
+Subtracting $I/4$ leaves positive diagonals and determinant
+$(6d-5)/16>0$. Remaining bad vertices have their formatting unit.
+This is a reconstruction of the cited clock theorem, not a second
+new mathematical result.
+
+\subsection{Good-clock soundness, including all work states}
+
+Conjugating by the clock-dependent circuit prefix turns propagation
+into half the path Laplacian on $L=T+1$ vertices. If $\Pi$ projects
+onto the uniform legal histories, then
+\[
+ H_{\rm prop}\succeq\Delta_c(I-\Pi),
+ \qquad \Delta_c=2/L^2,
+\]
+using $1-\cos(\pi/L)\ge2/L^2$. On the good block the boundary
+operator $B=\sum_jB_j+B_{\rm out}$ is itself a projector because
+all its clock windows are disjoint. Its uniform-history compression is
+\[
+ \frac{2N_{\rm in}+U^\dagger Q_{\rm out}U}{L},
+ \qquad N_{\rm in}=\sum_jn_{a_j}.
+\]
+Let $P$ project onto correct initialization and
+$Q=U^\dagger(I-Q_{\rm out})U$ be the acceptance projector.
+NO soundness $s\le1/3$ gives $\|PQ\|\le\sqrt s$, and
+$2N_{\rm in}\succeq2(I-P)$. Hence
+\[
+ 2N_{\rm in}+U^\dagger Q_{\rm out}U
+ \succeq3I-2P-Q
+ \succeq\frac{3-\sqrt{1+8s}}2I\succeq\frac12I.
+\]
+For completeness, the weighted projection estimate used here follows
+from the block Gram operator of $[\sqrt uP,\sqrt vQ]$:
+\[
+ \|uP+vQ\|\le
+ \frac{u+v+\sqrt{(u-v)^2+4uv\|PQ\|^2}}2.
+\]
+Its quadratic form is bounded by the displayed scalar two-by-two
+matrix; it therefore applies on the whole space, without a
+two-dimensional-sector assumption.
+
+Put $h=1/(2L)$. Since $\Pi B\Pi\succeq h\Pi$ and $R_B=I-B$
+is a projector on this block, $\|\Pi R_B\|^2\le1-h$. Applying
+the same Gram estimate to $\Delta_c\Pi+R_B$ gives
+\begin{align*}
+ \E(H_{\rm prop}+B)
+ &\ge\frac{1+\Delta_c-
+      \sqrt{(1+\Delta_c)^2-4\Delta_c h}}2\\
+ &\ge\frac{\Delta_c h}{1+\Delta_c}
+  =\frac1{L(L^2+2)}.
+\end{align*}
+This bound is below $1/4$, so the bad-clock estimate extends it to
+the full Hilbert space. The sharpened boundary comparison relies on
+the actually disjoint windows, not on a hypothesis from another
+clock or gadget regime.
+
+\subsection{Completeness, balancing and source complexity}
+
+An honestly initialized near-accepting witness has a uniform legal
+history with zero propagation, formatting and input energy. Its output
+energy is at most $\eta/L$. Put all balancing qubits in $\ket+$.
+This defines the honest isometry once the verifier witness is chosen;
+exact efficient preparation of a uniform history of arbitrary length
+over the finite alphabet is not asserted or required by the classical
+Hamiltonian reduction.
+
+There are $T$ propagation atoms, $T-2$ formatting atoms, $a$ input
+atoms and one output atom. The $X$ layer has $T-1$ atoms and the
+$Z$ layer $T+a$. Add $a+1$ fresh independent $\proj-$ pins to
+the $X$ layer. They preserve energy and give mass $2(T+a)$.
+A nonterminal clock qubit meets at most three propagation atoms,
+two formatting atoms and two input windows. The output clock qubit
+is outside the input windows and meets at most four atoms. Thus
+clock occurrence is at most seven; balancing occurrence is one.
+Six-locality and occurrence seven give overlap at most
+$6(7-1)=36$. All costs of transport, identity padding and balancing
+are present in these counts.
+
+The finite gate-set conversion in Ma--Natarajan supports ordinary
+two-sided-error QMA after real computation with counted auxiliaries
+and a sufficiently accurate universal-verifier compilation. It does
+not synthesize arbitrary complex matrices in the original space.
+Polynomially many independent verifier registers and an exact
+reversible-majority circuit make both errors exponentially small.
+On NO inputs the acceptance effects on different registers commute
+and each has bounded norm, so the binomial-tail bound also holds
+for entangled witnesses. On YES inputs the prover can supply a
+product of accepting witnesses; no cloning of one unknown copy is
+assumed. Exact finite-gate conversion preserves this acceptance
+bound. The resulting six-local terms are Boolean projectors in one
+of the two bases and have fixed-length dyadic entries.
+
+This supplies the near-zero-YES, inverse-polynomial-NO hard seed
+needed by the clause route without assuming QMA equals QMA$_1$.
+Shared generators $X_v,Z_v$ have anticommutation degree one,
+and their entire unions commute within their respective layers.
+The clause incidence remains charged in alignment parent weights.
+An OR of clauses in one basis stays in that basis, but its arity
+grows. Reapplying this sequential clock to amplified inputs would
+introduce size-dependent losses; this seed is not a
+constant-retention return for arbitrary amplified Hamiltonians.
+
+\status{The final same-construction parameter set passed independent
+adversarial review. Separately written exact controls check the
+transport identities, two full operators of dimensions 32 and 128,
+all clock labels at lengths 3, 5, 7, 9 and 11, thirty input-window
+resource cases, seventy-two frame schedules, a wrong-basis leakage
+counterexample, and exact projection comparisons. These finite
+controls support the written proof; they do not themselves establish
+complexity hardness or all-size soundness. The earlier weaker
+constants and fallback transport are not counted as extra results.}
+\audit{notes/bounded_degree_dual_basis_seed.md; reviews/bounded_dual_basis_seed_adversarial_review.md; experiments/resumed_independent_review/dual_basis_seed_exact_results.json}

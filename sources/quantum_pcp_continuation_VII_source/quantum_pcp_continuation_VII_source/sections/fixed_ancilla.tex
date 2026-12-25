@@ -1,0 +1,262 @@
+\section{A cap on input-oblivious local compilation of tensor tests}
+\label{sec:fixed-ancilla-compilation}
+The tensor-walk amplifier has large accepting projectors that are
+tensor products of original accepting projectors on distinct witness
+copies.  The following result identifies a class of local gadget
+compilations that cannot retain its growing energy amplification.
+It is a statement about a specified compilation interface, not a
+general obstruction to locality reduction.
+
+Let
+\[
+ H=\sum_{i=1}^m p_i\Pi_i,\qquad
+ p_i>0,\quad\sum_i p_i=1,
+\]
+where the $\Pi_i$ are orthogonal projectors on the original witness
+register.  Assume $\ker\Pi_i\ne\{0\}$ for every queried label.
+There are $t$ copies of the witness.  A view $f$ specifies one label
+$f(j)$ at each position $j\in[t]$, so its accepting projector is
+\[
+ P_f=\bigotimes_{j=1}^t (I-\Pi_{f(j)})^{(j)}.
+\]
+For each view introduce a private auxiliary register $A_f$ and a
+fixed state $\sigma_f$ on it.  Consider a normalized compiled
+Hamiltonian
+\begin{equation}
+ K=\sum_{f,\ell} a_{f\ell}h_{f\ell},\qquad
+ a_{f\ell}\ge0,\quad\sum_{f,\ell}a_{f\ell}=1,
+ \quad0\le h_{f\ell}\le I.
+ \label{eq:private-gadget-sum}
+\end{equation}
+The term $h_{f\ell}$ acts on $A_f$ and on witness copies whose
+positions form a set $S_{f\ell}\subseteq[t]$.  Within those copies
+it may act on any of their physical qubits.  The relevant size is
+the number of queried copy positions touched by one term.
+
+Assume the fixed auxiliary state gives a zero-energy extension for
+the \emph{entire} accepting input space of each view:
+\begin{equation}
+ \operatorname{Tr}\!\left[
+ h_{f\ell}(\rho\otimes\sigma_f)\right]=0
+ \quad\text{for every state }\rho=P_f\rho P_f
+ \text{ and every positive-weight term }(f,\ell).
+ \label{eq:uniform-accepting-extension}
+\end{equation}
+Equivalently, it is enough to assume zero energy for the positive
+sum of the view's terms on all such inputs.  The same
+$\sigma_f$ must work for every accepting input, but it may depend
+on the view and its queried projectors; it need not be pure or
+efficiently preparable.
+
+Define the normalized load on each original label by
+\begin{equation}
+ q_i=\sum_{f,\ell}a_{f\ell}
+           \#\{j\in S_{f\ell}:f(j)=i\},\qquad
+ \kappa=\sum_iq_i
+       =\sum_{f,\ell}a_{f\ell}|S_{f\ell}|.
+ \label{eq:query-loads}
+\end{equation}
+Positions are counted separately even when the same label occurs
+more than once in a view.  Put $\chi=\max_i(q_i/p_i)$.
+
+\begin{theorem}[Fixed-auxiliary compilation bound]
+\label{thm:fixed-auxiliary-cap}
+Under these assumptions,
+\begin{equation}
+ \e(K)\le\chi\,\e(H).
+ \label{eq:private-gadget-cap}
+\end{equation}
+If the weighted query load is balanced, meaning
+$q_i=\kappa p_i$ for every $i$, then
+\begin{equation}
+ \e(K)\le\kappa\,\e(H).
+ \label{eq:balanced-private-gadget-cap}
+\end{equation}
+In particular, if each local gadget term meets at most $r$ query
+positions, then $\kappa\le r$.  A balanced compilation whose
+terms each meet at most one query position satisfies
+$\e(K)\le\e(H)$, independently of the number of repetitions or
+the internal auxiliary interaction graphs.
+\end{theorem}
+\begin{proof}
+Compress the private auxiliary state in a term to obtain the effect
+\[
+ A_{f\ell}=
+ \operatorname{Tr}_{A_f}\!\left[
+ (I\otimes\sigma_f^{1/2})h_{f\ell}
+ (I\otimes\sigma_f^{1/2})\right].
+\]
+Then $0\le A_{f\ell}\le I$, and this effect acts only on
+$S_{f\ell}$.  Each accepting space on a complementary position
+is nonzero.  Tensoring arbitrary accepted vectors on those
+complementary positions in
+\eqref{eq:uniform-accepting-extension} therefore shows that
+$A_{f\ell}$ annihilates the whole space
+\[
+ P_{f,S}=\bigotimes_{j\in S_{f\ell}}
+                 (I-\Pi_{f(j)})^{(j)}.
+\]
+Positivity removes its cross blocks, and its contraction bound gives
+\begin{equation}
+ A_{f\ell}\le I-P_{f,S}
+       \le\sum_{j\in S_{f\ell}}\Pi_{f(j)}^{(j)}.
+ \label{eq:private-kernel-compression}
+\end{equation}
+The last inequality is the commuting-projector union bound;
+the operators in it act on distinct witness copies.
+
+Choose a ground state $\psi$ of $H$ and use the single global trial
+state
+\[
+ (\ket\psi\!\bra\psi)^{\otimes t}
+          \otimes\bigotimes_f\sigma_f.
+\]
+This is compatible with all views simultaneously, even though their
+terms may overlap on the witness copies.  Applying
+\eqref{eq:private-kernel-compression} term by term bounds its
+energy by
+\[
+ \sum_iq_i\langle\psi|\Pi_i|\psi\rangle
+ \le\chi\sum_i p_i\langle\psi|\Pi_i|\psi\rangle
+ =\chi\,\e(H).
+\]
+Balance replaces $\chi$ by $\kappa$ and proves the remaining
+claims.
+\end{proof}
+
+The theorem does not assume that the queried input Hamiltonian is
+frustration free.  The global trial input is its actual ground
+state, which may violate many checks.  The accepting-space
+condition is imposed separately on each gadget and is used only
+to derive its compressed operator bound.  This distinction is
+what permits a whole-Hamiltonian conclusion instead of only a
+single-clause counterexample.
+
+\subsection{Full-support Pauli checks strengthen the locality cap}
+\begin{corollary}[Proper-subset blindness of the accepting space]
+\label{cor:fixed-auxiliary-pauli-locality}
+Suppose the source checks are
+$\Pi_i=(I-P_i)/2$, where every signed Pauli $P_i$ has weight
+exactly $k$.  In the setup of
+Theorem~\ref{thm:fixed-auxiliary-cap}, let $F_{f\ell}$ contain
+only those query positions at which $h_{f\ell}$ touches the
+\emph{entire} $k$-qubit support of $P_{f(j)}$.  Then the
+compression bound sharpens to
+\begin{equation}
+ A_{f\ell}\le
+ \sum_{j\in F_{f\ell}}\Pi_{f(j)}^{(j)}.
+ \label{eq:full-support-query-bound}
+\end{equation}
+Thus the theorem holds with query loads counting $F_{f\ell}$
+instead of $S_{f\ell}$.  If each gadget term touches at most
+$\ell_0$ data qubits, its refined query count is at most
+$\lfloor\ell_0/k\rfloor$.  Under balance of these refined
+loads,
+\[
+ \e(K)\le\lfloor\ell_0/k\rfloor\,\e(H).
+\]
+If $\ell_0<k$, every compressed term is zero; in that case
+$\e(K)=0$ for every source Hamiltonian, without any balance
+assumption.
+\end{corollary}
+\begin{proof}
+The normalized accepted state on the support of $P_i$ is
+$2^{-k}(I+P_i)$.  Its reduced state on every proper subset of
+that support is maximally mixed, since at least one nonidentity
+Pauli factor is traced out.  Unqueried data qubits can also be
+chosen maximally mixed.
+
+For a given term, choose arbitrary accepted vectors at positions
+in $F_{f\ell}$ and the preceding accepted mixed states at all
+other positions.  Condition
+\eqref{eq:uniform-accepting-extension} says that the expectation
+of $A_{f\ell}$ is zero.  On all the data it touches outside the
+fully covered query supports, the chosen reduced state is full
+rank.  Positivity therefore forces $A_{f\ell}$ to annihilate
+the entire subspace
+\[
+ \left[\bigotimes_{j\in F_{f\ell}}
+        (I-\Pi_{f(j)})^{(j)}\right]\otimes
+       \mathcal H_{\mathrm{remaining\ touched\ data}}.
+\]
+The contraction and union bounds now give
+\eqref{eq:full-support-query-bound}.  Fully covered query
+supports lie in distinct witness copies and each use $k$ data
+qubits, proving the count.  If none can be fully covered, every
+$A_{f\ell}=0$.  The fixed global auxiliary state then gives
+zero energy with arbitrary data, which proves the last claim.
+\end{proof}
+
+The same proof applies whenever each query's accepting space
+contains a state whose reduced density on each proper queried
+subset is full rank.  This is a restriction on the fixed
+accepting-workspace interface.  Ordinary parity-computation
+circuits evade its premise because their intermediate workspace
+depends on the data even when the final parity is zero.
+
+\paragraph{When regular walks supply balance.}
+For the uniform input distribution, regular directed walk
+multisets have a uniform label at every fixed position.  If the
+same positional gadget template, term weights, and support sets
+are used for every walk, then summing over all walks gives
+$q_i=\kappa/m$.  The same holds for a fixed mixture of such
+templates chosen independently of the walk.  A gadget may
+asymmetrically favor some positions without spoiling this argument.
+Label-dependent choices can spoil balance; in that case the
+explicit load factor $\chi$ must be retained.  Merely saying that
+the underlying graph is regular is insufficient.
+
+\paragraph{Relation to a pointwise energy amplifier.}
+Under balanced single-query coupling, the compiled ground energy
+cannot exceed the original ground energy on any input.  Thus this
+interface cannot implement a uniform lower bound
+$\e(K)\ge A\e(H)$ with $A>1$ on all positive-energy inputs,
+even when the ideal uncompiled tensor-walk test has such an
+amplification regime.  More generally its pointwise gain is at
+most $\kappa$.  This is not a claim that every possible promise
+family has a NO instance exactly at its advertised threshold, or
+that a different encoding could not improve a promise gap.
+
+\begin{remark}[An approximate accepting extension]
+Suppose instead that each compressed term obeys
+\[
+ P_{f,S}A_{f\ell}P_{f,S}
+ \le\varepsilon_{f\ell}P_{f,S}.
+\]
+Set $\varepsilon=\sum_{f,\ell}a_{f\ell}
+\varepsilon_{f\ell}$.  For any $s>0$, the decomposition into
+$P_{f,S}$ and its complement gives
+\[
+ A_{f\ell}\le
+ (1+s)(I-P_{f,S})+
+ (1+s^{-1})\varepsilon_{f\ell}I.
+\]
+The same trial state and optimization over $s$ yield
+\begin{equation}
+ \e(K)\le
+ \bigl(\sqrt{\chi\,\e(H)}+\sqrt\varepsilon\bigr)^2.
+ \label{eq:approximate-private-gadget-cap}
+\end{equation}
+Here the error hypothesis is an operator bound on the full
+accepting space, not an observed expectation for one preferred
+input.
+\end{remark}
+
+\paragraph{Necessary scope restrictions.}
+The nonzero accepting-subspace premise is needed to infer a local
+kernel from the full-view condition: an identity rejecting
+projector on a complementary position would otherwise make that
+condition vacuous.  It can be dropped if
+\eqref{eq:private-kernel-compression}'s kernel containment is
+assumed directly.  Projector inputs are also used in the union
+bound; replacing them by arbitrary effects without a lower bound
+on their nonzero eigenvalues is not justified.
+
+Private auxiliary registers are a sufficient way to realize the
+single global auxiliary state in the proof.  The argument also
+works for shared auxiliaries whenever one fixed global state has
+all the required reduced auxiliary states.  Shared auxiliaries
+alone therefore do not evade it.  An escape must invalidate the
+fixed accepting extension, increase the normalized query load,
+or use an encoding or a consistency mechanism for which the
+displayed accepting-space and compression hypotheses fail.

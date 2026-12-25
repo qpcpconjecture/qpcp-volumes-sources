@@ -1,0 +1,529 @@
+% Authors: Agents operated from Codex.
+\section{A sharp normalization cost for raw-input OR-clause resets}
+\label{sec:xv-or-reset}
+
+The actual tensor clauses in Definition~1.9 of
+arXiv:2510.01333v1 \cite{xv-or-bmvz} are
+\[
+ A=I-\bigotimes_{i=1}^r(I-\Pi_i),
+ \tag{XVOR1}
+\]
+where the factors act on distinct tensor registers.  We analyze
+constant-locality replacements which keep these factor registers as
+raw data and add private clause ancillas.  A coherent copying and OR-tree
+construction works exactly, with ordinary all-state energy comparison,
+but its normalized coefficient is $1/(2r)$.  A separate variational
+argument bounds the actual energy separation of every raw-input gadget
+in a precise class by $q/r$.  For outcome-only encodings of full-weight
+Pauli factors, the sharp coefficient is $\min\{r,\lfloor q/k\rfloor\}/r$.
+Known nonzero baselines and shared ancillas inside a gadget do not remove
+these bounds.  The decoder hypothesis is essential and is stated below.
+
+\subsection{The raw-input hypothesis and the actual physical gap}
+
+Let $V_1,\ldots,V_r$ be disjoint factor blocks and let $W$ contain an
+arbitrary finite-dimensional ancillary system, split into physical sites.  Put
+$P_0=\bigotimes_i(I-\Pi_i)$ and $A=I-P_0$.  Assume $P_0\ne0$.
+Suppose for each $i$ there is a unitary $F_i$ supported on $V_i$ with
+\[
+              F_i\ker\Pi_i\ \subseteq\ \operatorname{ran}\Pi_i.
+ \tag{XVOR2}
+\]
+This holds for every nontrivial Pauli projection
+$\Pi_i=(I-P_i)/2$: a Pauli on one site anticommuting with $P_i$ works.
+More generally it holds whenever the accepting subspace is no larger
+than the rejecting subspace.  The latter unitary may use the whole
+factor block, which does not affect the counting argument below.
+
+The actual physical gadget is any normalized positive local list
+\[
+ C=\sum_{j=1}^m w_jE_j,\qquad w_j\ge0,\quad\sum_jw_j=1,
+ \qquad 0\preceq E_j\preceq I,
+ \quad |\operatorname{supp}E_j|\le q.
+ \tag{XVOR3}
+\]
+Its terms need not commute.  There is no bound on its ancilla number,
+term number, or site incidence.  An ancilla may occur in arbitrarily
+many terms and be shared by all the tests of this clause.  A term's
+support counts actual physical sites, including ancillas.
+
+Define the two constrained physical minimum energies
+\[
+ e_0=\min_{\rho:\,\operatorname{supp}\rho\subseteq
+                  \operatorname{ran}P_0\otimes W}\operatorname{Tr}(C\rho),
+ \qquad
+ e_1=\min_{\rho:\,\operatorname{supp}\rho\subseteq
+                  \operatorname{ran}A\otimes W}\operatorname{Tr}(C\rho).
+ \tag{XVOR4}
+\]
+These are genuine minima over physical states.  The sectors need not
+be invariant under $C$; equivalently these are the ground energies of
+the two compressions.
+
+\begin{theorem}[Actual raw-sector energy separation]
+\label{thm:xv-or-raw-gap}
+Under (XVOR2)--(XVOR3),
+\[
+                         e_1-e_0\le\frac qr.
+ \tag{XVOR5}
+\]
+More precisely, for any accepting physical state $\rho_0$, define the
+explicit rejecting mixed state
+\[
+        \rho_1=\frac1r\sum_{i=1}^r F_i\rho_0F_i^\dagger.
+ \tag{XVOR6}
+\]
+If $b_j$ is the number of data blocks touched by term $E_j$, then
+\[
+ \operatorname{Tr}(C\rho_1)
+   \le\operatorname{Tr}(C\rho_0)+\frac1r\sum_jw_jb_j
+   \le\operatorname{Tr}(C\rho_0)+\frac qr.
+ \tag{XVOR7}
+\]
+At least one unitary branch of this mixture obeys the same upper
+bound.  No statement about a parent certificate is used.
+\end{theorem}
+
+\begin{proof}
+Condition (XVOR2) makes factor $i$ reject after $F_i$ is applied, while
+all other factors still accept.  Every summand in (XVOR6) is therefore
+supported in $\operatorname{ran}A\otimes W$.
+If a term does not touch block $V_i$, it commutes with $F_i$ and its
+expectation is unchanged.  For a touched term,
+$F_i^\dagger E_jF_i-E_j\preceq I$, because both operators are effects.
+There are at most $b_j$ such changes for term $j$.  Average over $i$,
+sum with the actual weights, and use $b_j\le q$.  Taking $\rho_0$ to
+be an energy-minimizing accepting state proves (XVOR5).
+\end{proof}
+
+The bound is unchanged if a known scalar baseline is subtracted.
+In particular it bounds the actual accepting-to-rejecting promise
+margin, even for a frustrated gadget with $e_0>0$.
+
+For a comparison to a decoded clause, the precise raw-input condition is
+\[
+                         \mathcal D^*(A)=A\otimes I_W.
+ \tag{XVOR8}
+\]
+We call this preservation of the raw OR observable.  It is satisfied
+by discarding the ancillas, and by the coherent uncomputation decoder
+constructed below.  Exact decoding on an honest code alone does not
+imply (XVOR8).
+
+\begin{corollary}[Baseline and honest-error budget]
+\label{cor:xv-or-budget}
+Suppose an accepting physical state has energy at most $\beta+\epsilon$,
+where $\epsilon\ge0$, and suppose
+\[
+                 C-\beta I\succeq c\mathcal D^*(A)
+ \tag{XVOR9}
+\]
+for a decoder satisfying (XVOR8).  Then
+\[
+                    c-\epsilon\le\frac qr.
+ \tag{XVOR10}
+\]
+Thus the certified YES-to-NO margin, rather than only the nominal
+coefficient $c$, has the stated cost.  A constant honest error cannot
+be counted as useful amplification.
+\end{corollary}
+
+\begin{proof}
+The state (XVOR6) has decoded OR energy exactly one.  Evaluate (XVOR9)
+on it and use (XVOR7).  The baseline $\beta$ cancels.
+\end{proof}
+
+For fixed $q$, even an ideal amplification factor
+$\sqrt{r/\ln r}$ gives
+\[
+        (c-\epsilon)\sqrt{\frac r{\ln r}}
+                  \le\frac q{\sqrt{r\ln r}}\longrightarrow0.
+ \tag{XVOR11}
+\]
+This is an asymptotic fixed-$q$ statement.  At a specified finite $r$,
+the right side is the actual necessary bound; it must not be replaced
+by a blanket claim for every choice of large constant $q$.
+
+\subsection{A sharp bound for outcome-only ancillas and Pauli factors}
+
+Now let each $V_i$ contain $k$ qubits and let $P_i$ be a Pauli product
+nonidentity on every one of those $k$ qubits, with
+$\Pi_i=(I-P_i)/2$.  Write
+\[
+ \rho_{i,0}=\frac{I+P_i}{2^k},\qquad
+ \rho_{i,1}=\frac{I-P_i}{2^k}.
+ \tag{XVOR12}
+\]
+These are normalized accepting and rejecting states.  Their reductions
+to every proper subset of $V_i$ are identical.
+
+An outcome-only honest encoding has the form
+\[
+ J|\psi\rangle=\sum_{x\in\{0,1\}^r}
+        P_x|\psi\rangle\otimes|\eta_x\rangle,
+ \qquad
+ P_x=\bigotimes_i\bigl[x_i\Pi_i+(1-x_i)(I-\Pi_i)\bigr],
+ \quad\|\eta_x\|=1.
+ \tag{XVOR13}
+\]
+The auxiliary vectors may be entangled among all the private ancillas.
+Their dependence on the raw data is only through the joint outcomes.
+In particular, the maximally mixed all-accepting input has honest
+image
+\[
+        \rho_0=\bigotimes_i\rho_{i,0}
+                 \otimes|\eta_0\rangle\langle\eta_0|.
+ \tag{XVOR14}
+\]
+The result also holds with any fixed mixed auxiliary state in (XVOR14).
+
+\begin{theorem}[Sharp full-weight Pauli cost]
+\label{thm:xv-or-sharp}
+Let $d=\min\{r,\lfloor q/k\rfloor\}$.  If the state (XVOR14) has
+energy at most $\beta+\epsilon$, and (XVOR8)--(XVOR9) hold, then
+\[
+                            c-\epsilon\le\frac dr.
+ \tag{XVOR15}
+\]
+For every $1\le d\le r$, the value $d/r$ is attained with no ancillas,
+one commuting layer, $r$ normalized projector entries, and locality
+$kd$.  Thus the bound is sharp in this stated class.
+\end{theorem}
+
+\begin{proof}
+Replace factor $i$ of (XVOR14) by $\rho_{i,1}$, leaving all other
+factors and ancillas unchanged, and call the result $\rho_i$.
+This has raw OR energy one.  If the support of $E_j$ omits any qubit
+of $V_i$, then the reduced states of $\rho_i$ and $\rho_0$ on that
+support coincide, because tracing any factor out of the full-weight
+Pauli $P_i$ gives zero.  Thus only terms whose supports contain the
+\emph{whole} block $V_i$ can change expectation.  A $q$-local term
+contains at most $\lfloor q/k\rfloor$ complete blocks.  Averaging the
+$\rho_i$ and repeating the effect bound in Theorem~\ref{thm:xv-or-raw-gap}
+gives energy at most $\beta+\epsilon+d/r$.  Equations (XVOR8)--(XVOR9)
+prove (XVOR15).
+
+For attainment, index the $r$ factors cyclically and let $S_j$ be the
+$d$ consecutive factors beginning at $j$.  Define
+\[
+ \Gamma_j=I-\prod_{i\in S_j}(I-\Pi_i),\qquad
+ C_{\rm cyc}=\frac1r\sum_{j=1}^r\Gamma_j.
+ \tag{XVOR16}
+\]
+Each term is a $kd$-local projector, and all terms commute.  On a
+nonempty violating outcome pattern, choose any violated factor $i$.
+Exactly $d$ windows contain it, so at least $d$ projectors reject.
+For a pattern with exactly one violated factor, exactly $d$ reject.
+Therefore
+\[
+                  \frac dr A\preceq C_{\rm cyc}\preceq A,
+ \tag{XVOR17}
+\]
+with coefficient $d/r$ attained.  Identity encoding and identity
+decoder give zero honest accepting cost.
+\end{proof}
+
+The sharper theorem is conditional on (XVOR14).  It is not a bound
+on an arbitrary entangled accepting state with arbitrary input-dependent
+ancillas.  The general raw-sector theorem remains available in that
+case.  Both statements permit arbitrary sharing of the private ancillas
+within a clause and require no commuting-layer assumption on $C$.
+
+For the sharper class, useful net gain above one would require
+\[
+ d>\sqrt{r\ln r},\qquad
+ q\ge k\bigl(\lfloor\sqrt{r\ln r}\rfloor+1\bigr).
+ \tag{XVOR18}
+\]
+For a stationary full-weight-Pauli reset with target locality $q=k$,
+$d=1$ and the ideal net gain is at most $1/\sqrt{r\ln r}<1$ for every
+$r\ge2$.  For general fixed $q,k$ the conclusion is asymptotic, with
+the explicit finite-parameter condition (XVOR18).
+
+\subsection{A coherent copy-plus-OR-tree gadget with exact decoding}
+
+The next construction works for arbitrary disjoint projectors of locality
+at most $k$, not only Pauli projections.  Add one leaf qubit $z_i$ for
+each factor and one qubit $y_v$ for each internal vertex of a full binary
+tree with $r$ leaves.  There are $2r-1$ ancillas.  The leaf consistency
+projections are
+\[
+ B_i=\Pi_i\otimes|0\rangle\langle0|_{z_i}
+       +(I-\Pi_i)\otimes|1\rangle\langle1|_{z_i}.
+ \tag{XVOR19}
+\]
+For each internal vertex $v$ with child bits $a,b$ and output $y_v$,
+use the diagonal three-qubit projection
+\[
+ G_v=\sum_{u,w\in\{0,1\}}
+ |u,w,1-(u\lor w)\rangle\langle u,w,1-(u\lor w)|.
+ \tag{XVOR20}
+\]
+The root penalty is $R=|1\rangle\langle1|_{y_{\rm root}}$.
+For $r\ge2$, define the actual normalized list
+\[
+       C_{\rm tree}=\frac1{2r}
+           \left(\sum_{i=1}^r B_i+\sum_{v=1}^{r-1}G_v+R\right).
+ \tag{XVOR21}
+\]
+It has exactly $2r$ projector terms, locality
+$\max\{k+1,3\}$, and one commuting layer.  The commutation follows
+because all $B_i$ are functions of the commuting data projections and
+ancilla $Z$ operators, while all gates and the root term are diagonal
+in the same ancilla basis.  For $r=1$, one leaf and its root penalty
+give the same formulas with no internal vertex.
+
+\begin{theorem}[Exact all-state tree comparison and honest cost]
+\label{thm:xv-or-tree}
+On the complete physical Hilbert space,
+\[
+                  C_{\rm tree}\succeq\frac1{2r}(A\otimes I).
+ \tag{XVOR22}
+\]
+There is an explicit coherent isometry $J$ and one exact decoder
+$\mathcal D$ such that
+\[
+ J^\dagger C_{\rm tree}J=\frac{A}{2r},\qquad
+ \mathcal D\circ\operatorname{Ad}_J=\mathrm{id},\qquad
+ \mathcal D^*(A)=A\otimes I.
+ \tag{XVOR23}
+\]
+When $A$ is nontrivial, the coefficient $1/(2r)$ is sharp and the
+actual constrained energies are $e_0=0$ and $e_1=1/(2r)$.
+\end{theorem}
+
+\begin{proof}
+Jointly diagonalize the commuting factor projections and all ancilla
+$Z$ operators.  In a raw outcome sector containing a violation, every
+ancilla assignment either fails some leaf or gate consistency check,
+or has consistent root one and fails the root penalty.  At least one
+of the $2r$ projections rejects.  For raw outcome zero, all-zero
+ancillas satisfy all checks.  For any violating outcome, correctly
+computed ancillas satisfy all consistency checks and fail exactly the
+root penalty.  This proves (XVOR22), its sharpness, and the two actual
+sector energies.
+
+For coherent implementation, start all ancillas in zero.  First apply
+the unitaries
+\[
+ U_i=(I-\Pi_i)\otimes I_{z_i}+\Pi_i\otimes X_{z_i}.
+ \tag{XVOR24}
+\]
+Then compute the binary OR tree bottom-up with the reversible gates
+$|a,b,c\rangle\mapsto|a,b,c\oplus(a\lor b)\rangle$.
+Let $U$ be the resulting unitary and set
+$J|\psi\rangle=U(|\psi\rangle|0^{2r-1}\rangle)$.
+The consistency projections annihilate this honest image, while the
+root compression is $A$, proving the first identity in (XVOR23).
+
+Define $\mathcal D(X)=\operatorname{Tr}_W(U^\dagger XU)$.
+Uncomputation makes this an exact decoder for every input and reference.
+Each $U_i$ commutes with every data $\Pi_j$, and each OR gate acts only
+on ancillas.  Hence $[U,A\otimes I]=0$, and
+\[
+          \mathcal D^*(A)=U(A\otimes I)U^\dagger=A\otimes I.
+ \tag{XVOR25}
+\]
+This supplies the decoder property used in the obstruction, rather
+than inferring it from exact honest recovery.
+\end{proof}
+
+\begin{corollary}[Uniform tree weights are optimal]
+\label{cor:xv-or-tree-weights}
+Assume every factor has both accepting and rejecting vectors.  Give
+the $2r$ leaf, gate, and root projections in (XVOR21) arbitrary
+nonnegative weights $w_\ell$ summing to one, without adding other
+tests.  The actual accepting-sector minimum is zero, and the actual
+rejecting-sector minimum is exactly
+\[
+                  e_1=\min_\ell w_\ell\le\frac1{2r}.
+ \tag{XVOR23a}
+\]
+Thus reweighting this architecture cannot improve its optimal
+normalized comparison coefficient.
+\end{corollary}
+
+\begin{proof}
+Every rejecting assignment violates at least one constraint, giving
+the lower bound $\min_\ell w_\ell$.  Every individual constraint can
+also be the only violated one.  For a leaf check, reject its raw
+factor and keep every ancilla zero.  For an internal gate, reject a
+single raw factor below it, propagate the resulting one correctly up
+to that gate, set that gate's output to zero, and keep the remaining
+ancillas consistent; the root then stays zero.  For the root penalty,
+use a single rejecting factor and compute all ancillas honestly.
+These are physical states with energy exactly the selected weight.
+Taking the smallest weight proves equality.  Uniform weights attain
+$1/(2r)$.
+\end{proof}
+
+The gate count is $r+(r-1)=2r-1$; a balanced tree has logarithmic
+ancilla-computation depth after the disjoint leaf operations.  The
+local term matrices need no spectral square roots.  They are rational
+whenever the factor projectors are rational.  Their descriptions and
+the actual term and ancilla counts are linear in $r$ for fixed $k$.
+
+This resets support $rk$ to at most $\max\{k+1,3\}$ once.  If its
+output clauses become the factors for the next round, the displayed
+support bound evolves as $k\mapsto\max\{k+1,3\}$.  There is also an
+explicit lower-bound witness: for a full-weight Pauli input
+$\Pi_i=(I-P_i)/2$, its leaf clause is $(I-P_iZ_{z_i})/2$ and has a
+nonzero Pauli coefficient on all $k+1$ sites.  Repeating such a leaf
+copy adds a fresh $Z$ factor each time.  The leaf is private, so neither
+a gate-only term nor a term using a different leaf can cancel this
+raw-support component.  Along this branch, actual support grows by
+one per round.  Thus this construction alone does not keep locality
+uniformly bounded through logarithmically many rounds.
+
+\subsection{A common decoder for a full clause list and the exact undoing reset}
+
+For an actual normalized amplified list $A_{\rm list}=\sum_j v_jA_j$,
+where $v_j\ge0$ and $\sum_jv_j=1$,
+put a private tree gadget on every clause.  The individual coherent
+encoders above are not asserted to extend to one encoder for a
+noncommuting list.  There is, however, a valid common zero-ancilla
+encoding $J_0|\psi\rangle=|\psi\rangle|0\rangle$ and decoder
+$\mathcal D_0=\operatorname{Tr}_{\rm anc}$.  For the actual weighted average
+$C_{\rm list}=\sum_jv_jC_j$ of the normalized gadgets,
+\[
+ C_{\rm list}\succeq\frac1{2r}\mathcal D_0^*(A_{\rm list}),
+ \qquad
+ J_0^\dagger C_{\rm list}J_0
+   =\sum_jv_j\frac1{2r}\sum_{i=1}^r\Pi_{ji}
+   \preceq\frac12A_{\rm list}.
+ \tag{XVOR26}
+\]
+The equality uses all-zero gate and root costs; each leaf check
+compresses to $\Pi_{ji}$.  The final inequality is the simultaneous
+eigenvalue inequality $\sum_i\Pi_{ji}\le rA_j$.
+
+When the original factors in each input color commute, all the tree
+gadgets replacing clauses of that color commute as well.  Thus this
+replacement preserves the actual number of commuting colors and
+their weights, multiplies each color's list length by $2r$, and adds
+$2r-1$ ancillas per clause.  Its comparison coefficient still loses
+$1/(2r)$, even with this favorable layer structure.
+
+There is an even simpler constant-locality reset with no ancillas:
+replace each $A_j$ by the mean of its $r$ factors.  It satisfies
+\[
+       \frac1r A_j\preceq\frac1r\sum_i\Pi_{ji}\preceq A_j.
+ \tag{XVOR27}
+\]
+For the actual regular-expander walk construction, each position of
+the uniformly sampled walk has a uniform marginal over the original
+layer entries.  This follows by starting the walk uniformly and using
+the doubly stochastic transition matrix of a regular graph.
+Consequently replacing every amplified clause in this way gives
+exactly
+\[
+                   C_{\rm mean}=\frac1r\sum_{i=1}^r H_{{\rm reg}[i]},
+                 \qquad E_0(C_{\rm mean})=E_0(H).
+ \tag{XVOR28}
+\]
+The equality of ground energies follows because the $r$ summands act
+on disjoint copies and can all attain $E_0(H)$.  Thus this actual
+locality reset undoes the amplification exactly; the conclusion is
+stronger than a failed sufficient lower-bound budget.
+Likewise the zero-ancilla compression in (XVOR26), for this walk
+family, is $(2r)^{-1}\sum_iH_{{\rm reg}[i]}$ and has ground energy
+$E_0(H)/2$.  The tree's soundness coefficient has the incompatible
+$1/(2r)$ normalization loss.
+
+\subsection{Small exact examples}
+
+\paragraph{Sharp four-qubit Pauli reset.}
+Take $r=2$, $k=q=2$,
+$\Pi_1=(I-Z_1Z_2)/2$, and $\Pi_2=(I-Z_3Z_4)/2$.
+The source OR is four-local.  The optimal scoped two-local reset is
+\[
+                         C=\frac12(\Pi_1+\Pi_2).
+ \tag{XVOR29}
+\]
+Its spectrum is $0,1/2,1$ with multiplicities $4,8,4$.
+The all-accepting state is the product of the two maximally mixed
+even-parity sectors.  Flipping one qubit in either pair gives raw OR
+energy one and gadget energy $1/2$.  Theorem~\ref{thm:xv-or-sharp}
+shows that no normalized two-local gadget in its outcome-only class
+has a larger baseline-adjusted margin.  This remains true with any
+number of shared private ancillas.
+
+\paragraph{Small coherent OR tree without leaf copies.}
+For two raw input bits $x_1,x_2$, one may directly use the three-qubit
+gate check $G$ from (XVOR20) and its output penalty $R$:
+$C=(G+R)/2$.  In basis order $000,001,010,011,100,101,110,111$, its
+exact energies are
+\[
+                   0,\ 1,\ 1/2,\ 1/2,\ 1/2,\ 1/2,\ 1/2,\ 1/2.
+ \tag{XVOR30}
+\]
+The coherent encoder computes the OR into the third bit; uncompute
+and trace gives the exact decoder and preserves the raw OR.  The
+honest compression is $A/2$, and an accepting state with a single
+raw-bit flip and unchanged zero ancilla has actual energy $1/2$.
+
+\paragraph{An actual list-level promise contraction.}
+Take the normalized one-qubit source
+$H_{\rm no}=(|0\rangle\langle0|+|1\rangle\langle1|)/2=I/2$,
+with its two one-term layers.  Its $r$-fold same-color OR amplification
+is
+\[
+ A_{\rm no}=I-\frac12\left(|0^r\rangle\langle0^r|
+                              +|1^r\rangle\langle1^r|\right),
+                  \qquad E_0(A_{\rm no})=1/2.
+ \tag{XVOR31}
+\]
+Applying the private copy-tree gadget to both clauses yields actual
+ground energy $1/(4r)$: all data and ancilla terms are jointly
+diagonal, and minimizing each private ancilla system costs exactly
+its raw OR value divided by $2r$.  Replacing both source layers by
+$|1\rangle\langle1|$ gives a YES instance with gadget energy zero.
+Thus this pair's actual promise gap contracts from $1/2$ to $1/(4r)$.
+It is a finite gadget check, not a QMA-hard source claim.
+
+\subsection{Why the decoder restriction cannot be omitted}
+
+For any nontrivial projection $A$, a one-clause encoding can put its
+outcome into a single ancillary root:
+\[
+ J=(I-A)\otimes|0\rangle+A\otimes|1\rangle,
+ \quad P=JJ^\dagger,
+ \quad R=I\otimes|1\rangle\langle1|,
+ \quad Q_b=(I-P)(I\otimes|b\rangle\langle b|).
+ \tag{XVOR32}
+\]
+Choose states $\tau_0$ and $\tau_1$ supported in $\ker A$ and
+$\operatorname{ran}A$, respectively.  The channel
+\[
+ \mathcal D(X)=J^\dagger XJ+
+              \operatorname{Tr}(Q_0X)\tau_0+
+              \operatorname{Tr}(Q_1X)\tau_1
+ \tag{XVOR33}
+\]
+is completely positive and trace preserving, is exact on $J$, and
+obeys
+\[
+                        \mathcal D^*(A)=R.
+ \tag{XVOR34}
+\]
+Indeed its Kraus and measure-and-prepare pieces have total trace
+$\operatorname{Tr}[(P+Q_0+Q_1)X]$, and
+$JAJ^\dagger+Q_1=R$.  Hence the one-local Hamiltonian $C=R$ has
+$C=\mathcal D^*(A)$ and honest compression $A$.  It violates no theorem
+above because this decoder does not preserve the raw OR off the code.
+
+Such individual clause decoders do not provide a common decoder for
+a frustrated list.  Already for the two complementary projectors in
+$H_{\rm no}=I/2$, independent root penalties have a zero-energy
+all-zero-root state, whereas every channel satisfies
+$\mathcal D^*(H_{\rm no})=I/2$.  No positive comparison coefficient
+can then hold for their average.  This exact example explains why a
+term-dependent decoding escape is insufficient even for commuting
+source clauses.
+
+The present result therefore rules out a favorable large-$r$ normalized
+margin for the stated raw-input, OR-preserving private-gadget class.
+It does not rule out encoded logical data, decoders that repair raw
+flips, or a collective reduction coupling different source clauses.
+Any such escape must supply its own common-decoder, completeness,
+ordinary-energy, and cumulative-resource proof.

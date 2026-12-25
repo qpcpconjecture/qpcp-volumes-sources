@@ -1,0 +1,290 @@
+\section{A decoder-free variant of sequential quantum measurement extraction}
+\label{sec:xvi-qiop-decoder}
+
+\paragraph{Status and scope.}
+This section gives a conditional interactive protocol and a complete
+ordinary-energy construction at macroscopic locality. It does not give a
+bounded-locality quantum PCP reduction. The arguments were frozen before
+finite checks; the decoder-free argument and the compiler extensions have now also
+passed a fresh independent analytic reconstruction and separate finite checks.
+No priority claim is made for the variant below.
+
+Sun--Vidick's CCC 2026 protocol uses a CSS qLTC, blockwise quantum
+communication, and classical PCPPs. Their Section~1.1 gives a constant-query,
+constant-round conclusion conditional on good qLTC parameters. The written
+proof also uses the efficient local decoder in Fact~2.22; see their
+Section~10.1 and Lemmas~8.9--8.11~\cite{xvi-sv26}.
+We replace that decoder by a nonalgorithmic logical label in the analysis
+and an efficiently decidable exact-codeword language in the final PCPP.
+
+\subsection{Code assumptions and one logical frame}
+
+Let the CSS code have blocklength $M$, dimension at least the source witness
+length, and distance $d\geq\delta_q M$. Write
+\[
+ C_Z=\ker H_Z,\qquad C_X=\ker H_X,\qquad
+ S_Z=\operatorname{row}H_X,\qquad S_X=\operatorname{row}H_Z.
+\]
+Assume bounded-weight checks and classical tester soundness
+\begin{equation}
+ \Pr[T_W(w)\text{ rejects}]
+ \geq \rho\,\frac{\operatorname{dist}(w,C_W)}{M},
+ \qquad W\in\{X,Z\},
+ \label{eq:xvi-qiop-classical-ltc}
+\end{equation}
+for constants $\delta_q,\rho>0$. A polynomially suitable, uniformly
+constructible length family is part of the assumption. The claimed
+good-code construction in Gay--Jeronimo, arXiv:2609.20780v2,
+Theorem~4.14, is an external input; its complete construction has not been
+independently verified here~\cite{xvi-gj26}.
+
+The separate classical tester premise follows from the usual CSS
+operator-qLTC inequality $H_Q\succeq(\sigma/M)D_Q$ with $\rho=\sigma$.
+Indeed, the coset vector
+$|S_Z|^{-1/2}\sum_{s\in S_Z}|w+s\rangle$ has trivial $X$ syndrome and
+$Z$ syndrome $H_Zw$. Its minimum joint-syndrome Pauli weight is exactly
+$\operatorname{dist}(w,C_Z)$: every correction has an $X$ component of
+at least that weight, and a minimum $X$ correction with no $Z$ component
+attains it. Its quantum tester energy is
+$|H_Zw|/(m_X+m_Z)$. Operator soundness therefore implies
+\[
+ \frac{|H_Zw|}{m_Z}\geq
+ \sigma\frac{m_X+m_Z}{m_Z}
+ \frac{\operatorname{dist}(w,C_Z)}M
+ \geq\sigma\frac{\operatorname{dist}(w,C_Z)}M.
+\]
+The other basis is identical. For nonuniform positive weights, use the
+conditional tester within each basis.
+
+Fix one CSS encoder and a dual logical Pauli frame. The maps
+$K_Z:C_Z\to\mathbb F_2^k$ and $K_X:C_X\to\mathbb F_2^k$ are its two
+logical outcome maps. In particular,
+\begin{equation}
+ \ker(K_W|_{C_W})=S_W,
+ \qquad
+ c\in C_W,\ |c|<d\ \Longrightarrow\ K_Wc=0.
+ \label{eq:xvi-qiop-small-normalizer}
+\end{equation}
+The requirement of a common encoder is stronger than the two separate
+kernel identities. It is needed to obtain one decoded quantum state for
+both bases. If the code has unused logical qubits, keep the full encoder
+and trace those qubits after recovery.
+
+Choose $\tau>0$ and a partition into $r=O(1)$ blocks, each of size at most
+$m$, satisfying
+\begin{equation}
+ 2\tau M+m<d.
+ \label{eq:xvi-qiop-block-condition}
+\end{equation}
+For example, $\tau=\delta_q/8$ and $m\leq\delta_q M/4$ suffice, with
+rounding handled in the actual partition.
+Define $G_W=\{w:\operatorname{dist}(w,C_W)<\tau M\}$.
+
+\begin{lemma}[A logical label on a neighborhood]
+\label{lem:xvi-qiop-near-label}
+For $w\in G_W$, let $c\in C_W$ satisfy $|w+c|<\tau M$ and set
+$\ell_W(w)=K_Wc$. This is well defined. It is invariant under adding an
+element of $S_W$. Moreover, all good strings with the same restriction
+outside a block of size at most $m$ have the same label.
+\end{lemma}
+
+\begin{proof}
+Two eligible codewords for one $w$ differ by weight less than $2\tau M<d$,
+so \eqref{eq:xvi-qiop-small-normalizer} makes their labels equal. Adding an
+element of $S_W$ translates the code, preserves distance, and preserves
+the logical label. If $w,w'$ agree off the block, their eligible codewords
+$c,c'$ obey
+\[
+ |c+c'|\leq|c+w|+|w+w'|+|w'+c'|<2\tau M+m<d.
+\]
+The same argument applies.
+\end{proof}
+
+The label is only an analytical object. The verifier will not compute it.
+For each Boolean logical predicate, extend its value by a fixed constant
+outside $G_W$. This extension remains $S_W$-invariant.
+
+\subsection{The final PCPP checks an exact-codeword relation}
+
+Let $E_C:\mathbb F_2^m\to\mathbb F_2^{n_C}$ be an efficient classical ECC
+of constant relative distance $\Delta_C$, with a total deterministic
+polynomial-time decoder $D_C$ that corrects a radius
+$\eta_C\Delta_C n_C$. Outside that radius it has arbitrary prescribed
+behavior. Polynomial rate is sufficient; constant rate is harmless.
+Pad the final short block if needed.
+
+The source is
+\[
+ H=\mathbb E_{W,j}h_{W,j},\qquad
+ h_{W,j}=\sum_z f_{W,j}(z)|z_W\rangle\langle z_W|,
+\]
+where $f_{W,j}$ is polynomial-time computable, the basis is uniform, and
+$j$ is sampled conditionally on the basis. The YES bound is $a$ and the
+NO bound is $c>0$. The amplified source in Sun--Vidick Corollary~5.7 has
+the required exponentially small $a$ and constant $c$~\cite{xvi-sv26}.
+
+The extraction messages have the usual form. The initial prover message
+is the encoded witness. After learning $W$, the prover receives one
+physical block at a time and returns claimed outcomes $x_i$, a classical
+ECC record $e_i$, and one PCPP for each bit, asserting
+\[
+ e_i\in\operatorname{im}E_C,
+ \qquad D_C(e_i)_q=(x_i)_q.
+\]
+Each bit-PCPP proximity is inside the ECC decoding radius. The verifier
+never returns previously committed records. The prover may keep private
+copies and arbitrary private entanglement.
+
+There are two equally likely secret test modes.
+\begin{enumerate}
+\item Choose a stage $i$ uniformly from $\{0,\ldots,r\}$, run extraction
+through that stage, and test the partially extracted string. Already
+extracted bits are read through the bit PCPPs; remaining physical qubits
+are measured directly in $W$. Repeat the classical tester a constant
+number of times and stop after the test.
+\item Run all extraction rounds, reveal $j$, and request a PCPP for
+membership of the committed $e=(e_1,\ldots,e_r)$ in
+\begin{equation}
+ \mathcal L_{W,j}
+ =\bigl\{(E_C(c_1),\ldots,E_C(c_r)):
+       c\in C_W,\ f_{W,j}(K_Wc)=0\bigr\}.
+ \label{eq:xvi-qiop-final-language}
+\end{equation}
+\end{enumerate}
+
+This final language is decidable in polynomial time: check each classical
+codeword, decode it, multiply $H_W$ and $K_W$, and evaluate $f_{W,j}$.
+Circuit-Value PCPPs therefore apply; see Sun--Vidick Lemma~2.27 for the
+precise version used here~\cite{xvi-sv26}. No quantum-code decoder occurs.
+
+Choose final proximity $\delta_f$ with $\delta_f r<\eta_C\Delta_C$.
+If $e$ is within $\delta_f rn_C$ of a member $e'=E_C(c')$ of
+\eqref{eq:xvi-qiop-final-language}, every block decoder gives
+$D_C(e_i)=c'_i$. Thus the decoded string $r(e)$ is exactly that accepting
+codeword. Consequently, whenever
+\[
+ r(e)\in G_W,
+ \qquad f_{W,j}(\ell_W(r(e)))=1,
+\]
+the committed record is $\delta_f$-far from the final language.
+A final PCPP with soundness $s_f$ rejects it with probability at least
+$1-s_f$, for every proof. Since all these tests are diagonal on the
+classical records, the pointwise statement also holds for coherent proofs.
+
+\subsection{Extraction through arbitrary causal strategies}
+
+Fix a basis and consider the execution with no intermediate test. Let
+$|\psi_i\rangle$ be a purification after round $i$. The partially extracted
+string $r_i$ uses $D_C(e_1),\ldots,D_C(e_i)$ and the $W$-basis values of the
+remaining physical qubits. Let $P_i$ project onto $r_i\in G_W$, and write
+\[
+ b_i=\langle\psi_i|(I-P_i)|\psi_i\rangle.
+\]
+Let $\epsilon_i$ be stage-$i$ validity-test rejection. Choose a constant
+number $L$ of tester repetitions such that
+$A=1-(1-\rho\tau)^L\geq1/2$. Make the individual bit-PCPP soundness
+small enough that a union bound over all queried bits loses at most $s$.
+Then
+\begin{equation}
+ \epsilon_i\geq A b_i-s,
+ \qquad b_i\leq\frac{\epsilon_i+s}{A}.
+ \label{eq:xvi-qiop-bad-weight}
+\end{equation}
+At stage zero, there are no bit PCPPs and the additive $s$ is unnecessary.
+
+For any final predicate $j$, define the Hermitian unitary
+$Q_i=(-1)^{f_{W,j}(\ell_W(r_i))}$, with the fixed extension outside $G_W$.
+Round $i$ applies a unitary $U_i$ to the current block, private memory,
+and fresh outgoing registers. Lemma~\ref{lem:xvi-qiop-near-label} gives a
+Hermitian unitary $Q_i'$ depending only on the untouched physical qubits
+and earlier committed records, agreeing with $Q_{i-1}$ on $P_{i-1}$ and
+with $Q_i$ on $P_i$. It commutes with $U_i$, including when the private
+memory contains copies of earlier outcomes. Hence
+\begin{align}
+ \|Q_iU_i|\psi_{i-1}\rangle-U_iQ_{i-1}|\psi_{i-1}\rangle\|
+ &\leq2\sqrt{b_i}+2\sqrt{b_{i-1}},
+ \label{eq:xvi-qiop-unitary-step}\\
+ \|Q_rU|\psi_0\rangle-UQ_0|\psi_0\rangle\|
+ &\leq4(r+1)\sqrt{\frac{\mathbb E_i\epsilon_i+s}{A}},
+ \label{eq:xvi-qiop-telescope}
+\end{align}
+where $U=U_r\cdots U_1$. The corresponding outcome probability changes
+by at most half the second bound. The same unitaries apply to every $j$
+because the final term is not revealed during extraction.
+
+\subsection{One recovered state before the basis challenge}
+
+For each joint CSS syndrome $s$, choose a minimum-weight $a_s$ with
+$H_Za_s=s_Z$ and a minimum-weight $b_s$ with $H_Xb_s=s_X$. Set
+$E_s=X(a_s)Z(b_s)$. Pinch the initial state by joint syndrome, apply
+$E_s^\dagger$, inverse-encode, and discard the syndrome and unused logical
+qubits. This defines one CPTP recovery $\mathcal D$ and one logical state
+$\sigma=\mathcal D(\rho)$, independent of $W,j$. Its efficiency is neither
+needed nor asserted.
+
+The observable $Q_0$ is diagonal in $W$ and invariant under complementary
+stabilizer shifts. It therefore commutes with every joint syndrome
+projector, so pinching leaves its expectation unchanged. In a sector with
+$|a_s|<\tau M$, its $Z$-basis label is the corresponding logical outcome
+of $\sigma$. The $X$ statement uses $b_s$. Local testability gives
+\[
+ \mathbb E_s|a_s|/M\leq\epsilon_0^Z/\rho,
+ \qquad
+ \mathbb E_s|b_s|/M\leq\epsilon_0^X/\rho.
+\]
+Markov's inequality bounds the basis-averaged difference between the
+initial predicate rejection probability and
+$\operatorname{Tr}(h_{W,j}\sigma)$ by
+$\mathbb E_W\epsilon_0^W/(\rho\tau)$.
+
+\begin{proposition}[Decoder-free constant-round qIOP]
+\label{prop:xvi-qiop-decoder-free}
+Under the stated uniform code assumptions, the modified protocol has
+polynomial communication, constant rounds and queries, and YES rejection
+at most $a/2$. Its NO rejection exceeds a positive constant $E_*$ specified
+below. In particular, when $a/2<E_*$ it has a constant promise gap.
+\end{proposition}
+
+\begin{proof}
+Let $E$ be total rejection, $T_0=\mathbb E_{W,i}\epsilon_i^W$ the
+extraction-mode rejection, and $F$ final-mode rejection. Thus
+$E=(T_0+F)/2$ and $T_0,F\leq2E$. Put $R=r+1$. Uniform stage sampling gives
+$\mathbb E_W\epsilon_0^W,\mathbb E_W\epsilon_r^W\leq2RE$.
+The common recovered state, \eqref{eq:xvi-qiop-telescope}, the final PCPP,
+and \eqref{eq:xvi-qiop-bad-weight} imply
+\begin{equation}
+ 2E\geq F\geq(1-s_f)
+ \left[c-\frac{2RE}{\rho\tau}
+       -2R\sqrt{\frac{2E+s}{A}}
+       -\frac{2RE+s}{A}\right].
+ \label{eq:xvi-qiop-soundness-inequality}
+\end{equation}
+For $0<c\leq1$, choose
+\begin{equation}
+ s=\frac{Ac^2}{1024R^2},\qquad
+ E_*=\min\left\{
+       \frac{c\rho\tau}{16R},
+       \frac{Ac^2}{1024R^2},
+       \frac{(1-s_f)c}{16}\right\}.
+ \label{eq:xvi-qiop-explicit-constant}
+\end{equation}
+If $E\leq E_*$, the three losses in brackets are at most $c/8$,
+$\sqrt3c/16<c/8$, and $3c/1024<c/8$, respectively. The bracket exceeds
+$5c/8$, contradicting $2E\leq(1-s_f)c/8$. Thus $E>E_*$.
+
+For the honest witness, all extraction checks pass. Final measured
+strings are exact members of $C_W$; whenever the logical predicate is
+zero, a perfectly complete PCPP exists. Hence final-mode rejection is
+at most $a$, giving total rejection at most $a/2$.
+All code, repetition and PCPP parameters are constants, so only constantly
+many input/proof bits are queried. There are constantly many rounds and
+polynomially many polynomial-size proof registers. The uniform verifier
+construction uses only classical polynomial computation.
+\end{proof}
+
+\paragraph{What changed.}
+The proposition removes the efficient quantum-code decoder from this
+variant's premises. It retains the causal quantum interaction. In
+particular, \eqref{eq:xvi-qiop-unitary-step} uses a real isometric strategy
+and preserved earlier records; it cannot be inferred from independent
+low-energy branch states or from locally normalized Choi marginals.

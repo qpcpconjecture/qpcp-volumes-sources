@@ -1,0 +1,80 @@
+\section{Damping and the role of the partition}\label{sec:damping}
+\record{C124, C169, C170, C209, C211 with its tail correction, C213--C215. Independent checks of the signed and positive-product bills are in \path{builders/program/end_to_end_product_audit.md} and \path{reviews/audit/shift_proof.md}.}
+
+\subsection{The actual signed pair}
+Give each computational failure \(f_i\) of the C117 v2 seed a private bit \(h_i\), with computational-one projection \(n_i\). In a single copy put
+\[
+ U=\prod_i(I-2f_i n_i),\qquad
+ V_\eta=\prod_{j=1}^{2m}[I-(2-\eta)E_j],\qquad V=V_0 .
+\]
+The \(E_j\) are the \(m\) Walsh failures and \(m\) private minus pins. Each product is disjoint within its own partition. For an integer \(d\ge1\) use
+\[
+   s_*^{\rm count}=2\left\lceil\frac{k^2+\beta}{\beta}\right\rceil,\quad
+   L'=[s_*^{\rm count}(n+m)]^d,\quad R'=s_*^{\rm count} L',\quad\eta=1/L'.
+\]
+Write \(s_\star=s_*^{\rm count}\) in this section. Use two global charges of weight one, equivalently the following normalized mass-one sum on \(R'(n+m)\) qubits,
+\[
+    K_\eta=\frac{2I-\mathsf U-V_\eta^{\otimes R'}}4,\qquad
+    \mathsf U=U^{\otimes R'},\qquad \mathsf V=V^{\otimes R'} .
+\]
+Only the factors are fixed-arity, of width at most \(k+1\). The \(3mR'\) factors have polynomial-bit rational data. To couple the guards use \(e=\max(32,12+6d)\) instead of 32 throughout synthesis and preparation, and \(\delta_s=3076u^{-e}/(P+1)\). The bounds \(s_\star<2^{199}u^4,\ s_\star(n+m)<2^{241}u^6\) imply
+\[
+ R'\delta_s<2^{211+241d}u^{4+6d-e}\le 2^{211+241d}u^{-8}.
+\]
+Take \(u\ge2^{300(d+1)}\) and test \(R'\delta_s\le1/64\) directly. For fixed \(d\), repeating the previous joint choice with the revised exponent takes \(O_d(\log(N+2))\) repetitions and polynomial work, with \(O_d(Q_0^{1152(d+1)})\) final qubits.
+
+Let \(\Pi\) be the one-copy Walsh pass including private pluses. In NO,
+\(\norm{\Pi U\Pi}=\norm{\Pi_X\Pi_Z\Pi_X}\le k^2/(k^2+\beta)\), since compression to the private pluses suppresses each nonempty computational failure pattern. For any \(s_\star\) selected copies let \(\Pi_S\) require \(\Pi\) on those copies. With \(A=(I-\mathsf U)/2\), the squared norm of \((I-A)\Pi_S\) is at most \((1+e^{-1})/2\). Thus \(A+I-\Pi_S\succeq I/8\).
+
+On a Walsh pattern with \(w\) failures, \(B=(I-V_\eta^{\otimes R'})/2\) has eigenvalue at least \(\min(\eta w,1)/4\). For a uniform subset \(S\) of the stated size, the probability of hitting a failing copy is at most \(\min(s_\star w/R',1)\). This gives the operator comparison \(B\succeq\E_S(I-\Pi_S)/4\) in a single basis. Consequently \(K_\eta\succeq I/64\) on the full space. On the product YES trial with pluses, \(A\) costs at most \(R'/2\) times the seed computational cost, and \(B\) at most \(R'\) times the Walsh cost by the union bound. Thus \(K_\eta\) costs at most \(R'\delta_s/2\le1/128\). No joint assignment across bases is used.
+
+\subsection{Three distinct limits on the signed approach}
+First, with \(N_E\) the count of all \(E_j\) across copies and \(D_\eta=(1-\eta)^{N_E}\), the second charge is exactly
+\[
+              B=(I-D_\eta)/2+D_\eta(I-\mathsf V)/2 .
+\]
+Taking a logarithm of the first filter loses the parity in the other term. Even the logarithm alone gives \(-\ln(1-\eta)N_E\) of mass at least \(2mR'\eta=2m s_\star\). C169 has the necessary phase witness here because \(\tr(I-2f_i n_i)=1-\tr f_i>0\) for each disjoint factor. But its independent insertion count has that same diverging mean \(2m s_\star\).
+
+Second, reducing the damping budget enough is an actual failure. For even \(R'\), let \(\theta\) be the real X-perfect paired ramp with private pluses. On all inputs use the coherent vector proportional to
+\[
+               \sum_{t=-T}^T\big((UV)^t\theta\big)^{\otimes R'} .
+\]
+All Gram entries are nonnegative by reality and even replication, so its squared norm before normalization is at least \(2T+1\). The reflection \(\mathsf V\) preserves this sum, while \(\mathsf U\) has just an endpoint discrepancy. The original sum of computational, Walsh and private failures grows by a factor at most \(1+4(k+1)(k+2)\) per letter. For a check meeting \(a\le k+1\) opposite factors, telescope only those factors after commuting the disjoint others past the check. The change in its failure norm is at most twice the sum of the incident failure norms on the input since the factors in a layer commute. More sharply the change is at most twice the norm of the joint projection onto any incident failure, since the two products agree off that event. Thus a squared norm \(a_0^2\) becomes at most \(2a_0^2+8p_{\rm inc}\), where \(p_{\rm inc}\) is that incident failure probability. Summing uses \(2+8(k+1)\le1+4(k+1)(k+2)\). For \(U\) a private-controlled failure is bounded by its data failure. With \(C=[1+4(k+1)(k+2)]^2\) the C124 estimate is
+\[
+    E_0(K_\eta)\le\frac1{2(2T+1)}
+                   +\frac{\eta(2T+1)R' C^T\Delta}{4}.
+\]
+Indeed the damped charge on the \(\mathsf V\)-perfect sum is at most \(\eta N_E/2\) before averaging, and the vector sum costs at most a further factor \(2T+1\) after normalization. For \(\eta R'/P^2\to0\) let \(T\) grow slowly. The resulting collapse does not apply at \(\eta R'=s_\star\).
+
+Third, at the useful scale there is a calibrated obstruction. Let \(H=mR'\) private sites and \(q=2\lceil1/(2\eta)\rceil\le H\). Starting with a Walsh-perfect input and private pluses, apply \(Z\) on any \(q\) private sites. It commutes with both bare signs by even parity. The normalized pair's increase is exactly \([1-(1-\eta)^q]/4\). A simulation by local terms or bounded-support insertions among arbitrary bare words, with mean distinct private exposure at most \(b\) per occurrence in every fixed strategy of a common family, has mean increase at most \(bq/H\) over these subsets. Use a near optimizer of the auxiliary strategy on the unshifted input and keep it fixed. A term missing the changed set has identical expectation. Thus two-sided error \(\xi\) on all these specified values requires
+\[
+             2\xi+bq/H\ge[1-(1-\eta)^q]/4 .
+\]
+For \(\xi\le1/32\) this gives \(b\ge m s_\star/48\). Neither this test nor the orbit trial rules out arbitrary comparisons of the two minima at the useful scale.
+
+
+\subsection{Positive products give a separate hard test}
+Remove the parity and use the two seed colors directly. With \(0<\eta\le1\) and \(R\) copies, let
+\[
+ D_a=\left[\prod_j(I-\eta f_{a,j})\right]^{\otimes R},\quad
+ K=I-(D_Z+D_X)/2,\quad \kappa=(1+\beta/k^2)^{-1/2}.
+\]
+Both rejections have weight \(1/2\). The two global effects on \(Rn\) bits have \(2mR\) disjoint-within-layer factors. For the coded version add the \(D_c\) static bits and pins of total weight ten. On an individual valid NO sector, or on the uncoded NO input,
+\begin{equation}
+ \frac{1-(1-\eta+\eta\kappa)^R}{2}
+     \le E_0(K)\le\frac{1-(1-\eta\Delta)^R}{2}.
+ \label{eq:weak}
+\end{equation}
+The upper bound applies on every input. In YES the intended cost is at most \(R\eta\delta_s/2\).
+
+Indeed the one-copy product lies below \((1-\eta)I+\eta\Pi_a\) because any nontrivial failure pattern has value at most \(1-\eta\). Tensor the comparison and use the \emph{same} random set of whole copies for both colors, independently including each copy with probability \(\eta\). For a set of size \(h\), the two-projection estimate gives a lower bound \((1-\kappa^h)/2\) on the rejection, yielding \eqref{eq:weak}. The ramp gives the upper bound by tensoring its one-copy expectation. The union bound with coefficient \(\eta\) on the positive YES trial gives the other estimate.
+
+Since \(1-\kappa\ge3\beta/(8k^2)\), taking \(R=\lceil2R_0/\eta\rceil\) gives NO at least \(15/32\) and YES at most \(2^{-25}\). Any polynomial-time rational \(\eta\) of polynomial bit length and polynomial inverse in the original \(N\) is permitted. Here \(R\eta\le3R_0\), so the exponent 32 suffices and \(Rn,mR=O(u^6/\eta)\). The coded raw thresholds are the same by the far-sector pin argument and its densities divide by eleven. In particular the possibility of arbitrarily weak individual factors survives the change to positive rewards. C215 further gives \(\norm{[D_Z,D_X]}\le8kt\) for \(t=-\ln(1-\eta),\ kt\le1/8\), uniformly in the replication. The positivity, weak factors and small commutator do not themselves implement a bounded-arity test.
+
+\subsection{Why an exact common partition fails}
+For \(0<\eta<1\), a common tensor partition for the two \(D_a\)'s on the original sites must have a block with at least \(P-1\) bits. This statement covers exact refactorization after permutation or individual one-site rotations.
+
+To check minimal support, look at the \(P\) distinct propagation occurrences in order. Two consecutive ones have opposite colors and share a clock variable since the active bit occurs in the next guard. Under both splits the corresponding pair of occurrences shares an inner six-bit leg. Each of its five auxiliary coordinates is essential for each of the two predicates. On the single-leg side choose a passing assignment of the preceding predicate, hence its required \(b\). Neither \(C_0\) nor \(C_1\) of Section~\ref{sec:coding} has a nonzero XOR period, as also follows from the rank test. Some valid \(z\) leaves the validity set under the chosen coordinate flip. On the full-sign side the sum of the five-bit labels must lie in \(\{0,1,2,3,4,12,20,28\}\). For XORs \(1,2,4,8,16\) the respective valid sums \(4,4,1,0,0\) leave that set. The independent parity of the one-bit labels realizes either requested decoded sign. These two support witnesses need not be the same state. Distinct consecutive pairs use distinct shared bits by disjointness within each color.
+
+If a product refactors over a partition, its strictly positive diagonal entries in the designated tensor basis equal products of the corresponding block diagonals. Taking logarithms of absolute values makes the function additive across blocks. It is also \(\ln(1-\eta)\) times the sum of the Boolean failures. Vary the support of one original factor, fixing the other sites. A nonconstant Boolean function cannot be additive on two disjoint groups on which it depends, since the two minima and maxima produce at least three distinct sums. Each original factor's essential support lies in one block. The chain of true intersections forces the claimed growing block. This conclusion leaves approximate minimum simulation open.
+

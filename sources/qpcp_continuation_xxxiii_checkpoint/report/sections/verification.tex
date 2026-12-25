@@ -1,0 +1,184 @@
+\clearpage
+\section[Private verification]{Physical checks for a moving input}
+\label{sec:verification}
+
+A Boolean computation on the old control bits may be cheap in isolation yet expensive to keep synchronized with the old Hamiltonian. An arbitrary superposition in the new registers might even disable all movements. This section proves two operator comparisons that control the interference between correct and incorrect computations. Their shared idea is to give a clean history large amplitude at time zero. Only checks monitoring a change to one of their queries need to guard the corresponding movement.
+
+\subsection{Old operators and private histories}
+
+Write $K$ for the retained positive sum and $M=\sum_j a_j h_j$ for the moving list of positive contractions with prices $a_j>0$. If a premise includes a previously accounted scalar, all comparisons here apply above it, with its original price still in the bill. Our new application uses scalar zero. A collection of tests $C'$ queries commuting local projections and computes Boolean functions $f_{C'}$ by reversible operations on zero scratch. A gate is either a scratch permutation or such a permutation controlled on a single old query. Write $n_{C'},q_{C'}\ge1$ for the gate and scratch counts, with a designated output bit equal to one on failure. Each tester has its own scratch and $n_{C'}$ unary clock qubits.
+
+First consider a common old space on which $K$ commutes with all queries. For each $j$ choose a set $S_j$ of at most $b$ tests such that $h_j$ commutes with every individual query of all the others. Commuting with the final Boolean answer alone does not imply this property. No restriction on commutation among the $h_j$ is needed. Write $U>0$ for the required energy floor on errors. Take
+\[
+ D\ge 2+b+\max_{C'}(n_{C'}+q_{C'}),\qquad z=D^{-3}.
+\]
+For a single test suppress its index. Its $n+1$ clock words are prefixes of ones followed by zeros. Print $n-1$ adjacent $01$ rejections, $q$ one-bit input rejections guarded by the first clock bit being zero, and $n$ propagation projectors. At step $\ell$ require the preceding clock bit one and the next zero, using passing sentinels. On the two values of clock bit $\ell$, use the adjoint times the row
+\[
+         \frac{[-r_\ell U_\ell,\ I]}{\sqrt{1+r_\ell^2}},
+ \qquad r_1=z,\quad r_\ell=1\ \ (\ell>1).
+\]
+Here $U_\ell$ is the controlled gate. The row is a coisometry. These tests at unit prices make up $T$. Separately $Y$ rejects an output one when the last clock bit is one. Each propagation reads only the gate support and at most three unary bits.
+
+At fixed simultaneous query values undo the gate prefixes on the successive legal clock components. Denote the resulting scratch vectors, including references, by $y_0,\ldots,y_n$. Let $P_0$ be the zero scratch projection. On this clock space $T$ has energy $E$ satisfying
+\[
+ \|(I-P_0)y_0\|^2\le E,\quad
+ \|y_1-z y_0\|^2+\sum_{\ell=2}^n\|y_\ell-y_{\ell-1}\|^2\le2E .
+\]
+Therefore $e_\ell=y_\ell-z y_0$ obeys $\|e_\ell\|^2\le2\ell E$ and $\sum_{\ell\ge1}\|e_\ell\|^2\le2n^2E$. The vector with coefficients $P_0y_0,zP_0y_0,\ldots,zP_0y_0$ lies in the clean history space and is within squared distance
+\[
+ (1+2nz^2)\|(I-P_0)y_0\|^2+2\sum_{\ell\ge1}\|e_\ell\|^2\le8D^2 E .
+\]
+The unary guard preserves the legal sector in both directions. Every malformed word pays at least one to the adjacent checks. Consequently if $P_{C'}$ projects onto the conditional clean history, then on the full private space
+\begin{equation}
+     T_{C'}\succeq\frac{I-P_{C'}}{8D^2},\qquad
+     P_{C'}Y_{C'}P_{C'}=\frac{f_{C'} P_{C'}}{D^6+n_{C'}}.
+     \label{eq:privategap}
+\end{equation}
+The first assertion includes failing inputs. The second follows from normalization by $1+n_{C'}z^2$ in squared norm. Conditional histories are constant on each query eigenspace, with identity on its multiplicity space. Since testers have distinct private registers, the $P_{C'}$ commute. Their product $P$ is the image projection of the isometry $V$ attaching all normalized clean histories.
+
+\subsection{The coupling to actual motion}
+
+For each movement let $B_j$ project onto first clock bit zero in every test of $S_j$. The printed movement is $h_j B_j$. Define
+\[
+ p_j=\prod_{C'\in S_j}(1+n_{C'}z^2)^{-1},\qquad
+ \gamma_j=\frac{D a_j}{(D-1)p_j}.
+\]
+The analytical projector $A_j\preceq B_j$ requires all the corresponding clocks and scratch bits to be zero. No such high-support projector is printed. Put $Q_j=\prod_{C'\in S_j}P_{C'}$ and $X_j=h_j A_j$. For each query eigenspace the idle and clean lines have squared overlap $p_j$, independent of the values. Therefore
+\[
+ Q_j A_j Q_j=p_j Q_j,\qquad A_j Q_j A_j=p_j A_j,\qquad
+ \|A_j(I-Q_j)\|^2\le1-p_j.
+\]
+The two idle guards coincide on the clean histories. Since all other histories intertwine $h_j$,
+\[
+       V^* h_j B_j V=V^* X_j V=p_j h_j.
+\]
+These identities also hold upon restricting the old space to a common reducing subspace satisfying the stated commutations. They rely on all the required idle bits being present.
+
+For any $X\succeq0$ and projection $Q$, the weighted squared triangle inequality gives
+\[
+ X\succeq(1-D^{-1})QXQ-(D-1)(I-Q)X(I-Q).
+\]
+Use it with $X_j,Q_j$ and $0\preceq X_j\preceq A_j$. This proves
+\begin{equation}
+ \gamma_j h_j B_j\succeq
+ \frac{a_j}{p_j}Q_j X_j Q_j-
+ (D-1)\gamma_j(1-p_j)\sum_{C'\in S_j}(I-P_{C'}).
+ \label{eq:motionerr}
+\end{equation}
+The positive term commutes with every $P_{C'}$, by the two $Q_j$ factors for affected tests and query commutation for the others. The small factor $1-p_j$ in the error is the reason that the total movement overhead remains bounded even when one private register is used in many guards.
+
+\subsection{Soft output penalties (C467)}
+
+Give each failure a prescribed weight $w_{C'}\ge0$ and put $F=\sum_{C'}w_{C'}f_{C'}$. All Boolean answers are allowed. Print the $\gamma_j$ movements above, retain $K$ and charge
+\begin{align*}
+ \beta_{C'}&=\frac D{D-1}(D^6+n_{C'})w_{C'}\quad\text{for }Y_{C'},\\
+ \lambda_{C'}&=8D^2\left[U+(D-1)\left(\beta_{C'}+
+       \sum_{j:C'\in S_j}\gamma_j(1-p_j)\right)\right]
+                 \quad\text{for each term in }T_{C'}.
+\end{align*}
+Write $H_{\rm s}$ for the resulting sum.
+\begin{proposition}[C467]\label{prop:soft}
+On the whole space under the stated commutations,
+\[
+ \begin{aligned}
+ H_{\rm s}&\succeq V(K+M+F)V^*+U(I-P),\\
+ V^*H_{\rm s}V&=K+\frac D{D-1}(M+F).
+ \end{aligned}
+\]
+If the commutations are checked only on a reducing old subspace $\mathcal L$, the first assertion holds there. It extends globally, with $V$ zero on $\mathcal L^\perp$, if $K$ dominates $U$ on that complement and the old projection reduces $K$, all moves and all queries.
+\end{proposition}
+\begin{proof}
+By \eqref{eq:privategap} and the same squared triangle inequality,
+\[
+ \beta_{C'}Y_{C'}\succeq w_{C'} f_{C'}P_{C'}
+                         -(D-1)\beta_{C'}(I-P_{C'}).
+\]
+Together with \eqref{eq:motionerr}, the two negative charges on each $I-P_{C'}$ are paid by $\lambda_{C'}T_{C'}$, leaving $U(I-P_{C'})$. Their sum dominates $U(I-P)$. All remaining positive terms commute with $P$ and compress to $K+M+F$ there, so one may discard their complementary block. Direct compression gives the second displayed identity. For the optional extension, the old reducing projection is unchanged by the new gates and by the guards. Positivity and the separate old floor suffice on its complement.
+\end{proof}
+
+With retained and moving masses $W_K,W_M$, respectively, the total literal mass is
+\begin{align*}
+ W_{\rm s}&= W_K+\sum_j\gamma_j+
+              \sum_{C'}[(2n_{C'}+q_{C'}-1)\lambda_{C'}+\beta_{C'}]\\
+ &\le W_K+\left(1+\frac{3+48b^2}{D}\right)W_M+
+          16D^3 U\,\#\{C'\}+64D^{10}\sum_{C'}w_{C'} .
+\end{align*}
+Indeed $1-p_j\le |S_j|D^{-5}$, $p_j^{-1}\le\exp(|S_j|D^{-5})\le1+2D^{-4}$ and $\gamma_j\le(1+3/D)a_j$. The movement-dependent portion of the tester bill is at most $16D^4\sum_j |S_j|\gamma_j(1-p_j)\le(48b^2/D)W_M$. The output contribution uses $\beta_{C'}\le3D^6 w_{C'}$ and $2n_{C'}+q_{C'}\le2D$. No tester with an impossible control pattern is removed.
+
+
+\subsection{Exact format verification (C444)}
+
+Here $R_0$ is the projection passing the ungrouped single predicates, and $\mathcal L$ also requires all the tested functions to vanish. Use the same construction except that $Y_{C'}$ and every term of $T_{C'}$ receive the common price
+\[
+  \lambda_{C'}=32D^7 U+8D^2(D-1)
+                   \sum_{j:C'\in S_j}\gamma_j(1-p_j).
+\]
+Assume all queries and $R_0$ are diagonal in the control basis, $K\succeq U(I-R_0)$, the old legal projection reduces $K$ and every $h_j$, and the query commutations just used hold on the full old space. It suffices to have them for the retained sum and each relevant move. Now $V$ attaches histories only on $\mathcal L$, and is zero outside it.
+
+\begin{proposition}[C444]
+Writing $\Pi_{\mathcal L}$ for the old legal projection, the full new sum satisfies
+\[
+ \begin{aligned}
+ H_{\rm h}&\succeq V(K+M)V^*+U(I-VV^*),\\
+ V^*H_{\rm h}V&=\Pi_{\mathcal L}\left(K+\frac D{D-1}M\right)\Pi_{\mathcal L}.
+ \end{aligned}
+\]
+The literal mass is $W_K+\sum_j\gamma_j+\sum_{C'}(2n_{C'}+q_{C'})\lambda_{C'}$, bounded by
+\[
+ W_K+\left(1+\frac{3+48b^2}{D}\right)W_M+64D^8U\,\#\{C'\}.
+\]
+\end{proposition}
+\begin{proof}
+On a failing query block the pulled-back terminal projection $F'$ is diagonal on the initial scratch and dominates $P_0$. With $E$ now including $Y$, we have
+\[
+ z^2\|P_0 y_0\|^2\le 2(1+2n)E\le6nE.
+\]
+This follows by comparing $P_0 y_n$ with $zP_0 y_0$ and using the bound on $e_n$. The input pins control the remainder of $y_0$. Thus the full squared norm is at most $[3(1+6nz^{-2})+4n^2]E\le32D^7 E$. Malformed clocks already pay one. On the complement of $\mathcal L$, these floors at their actual prices and the retained single-failure floor together give at least $U$. The old legal projection reduces the printed sum. On $\mathcal L$, \eqref{eq:privategap} and \eqref{eq:motionerr} give the stated comparison, now with no failing output on any clean line. The earlier movement calculation gives the price bound.
+\end{proof}
+
+There are $2n_{C'}+q_{C'}$ terms and $n_{C'}+q_{C'}$ new sites per tester under either rule. Even the idle guard uses only one site per affected tester. Clock bit one can have high incidence since the pins and all its movement guards read it. An upper bound on each site's incidence is the explicit count of the entire list. All quantities have rational representations when the data do. The private row uses only the squared normalization $1+r_\ell^2$ in the effect itself. Scratch length and clock length are actual numbers of qubits.
+
+\paragraph{Finite verification.}
+An exact small test uses two old bits, the legal span of $00,11$, an off-diagonal comparison for the simultaneous flip, a retained diagonal term, soft tests of the conjunction and first bit, and a parity check in the second layer. With $D=6$, $D_{\rm eq}=5$ the squared idle factors are $2176782336/2176875649$ and $15625/15626$. Rational elimination verifies the following matrices after subtraction of the claimed lower operators.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Comparison & Dimension & Rank & Negative pivots\\
+\midrule
+Soft verifier &64&64&0\\
+Hard verifier &256&228&0\\
+Composed comparison &256&256&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+The residual calculation rejects a zero pivot with a nonzero remaining row. Three exact compression identities are checked separately. This exercise includes dirty scratch and illegal old labels. It verifies the stated finite example only.
+
+
+\paragraph{Sensitivity of the price on a guarded movement.}
+A second exact diagnostic has three old bits $x,y,z$. One tester XORs $x$ and then $x\oplus z$ into its single scratch bit. The other does the same with $y$. Each accepts just when $z=0$. The retained price is $1/8$ on the projector onto $10$ on $x,y$. Use three movements, respectively the negative-$X$ projections on the two individual qubits and the normalized projector along $(1,1,0,-2)$ in binary order, at prices $1,2,3/2$. Their affected sets have sizes $1,1,2$. Take $D=7$ and $U=7^{-8}$. The physical sum has fourteen occurrences and mass
+\[
+     \frac{841369011701}{15818613944}.
+\]
+The eight blocks split by $z$ and the two malformed-clock flags have dimensions $144,48,48,16$ at each value of $z$. Exact elimination of the residual in C444 gives $511$ positive pivots and one zero pivot. The image compression holds exactly.
+
+For a control, leave the private tester prices fixed and reduce the guarded prices from $\gamma_j$ to $(6/7)\gamma_j$. In the proposed lower residual use the two columns consisting of the clean extension of $x=y=z=0$ and the all-zero physical word. The first diagonal element is zero and the off-diagonal is
+\[
+                  \frac{470597}{13841522499}.
+\]
+The determinant is strictly negative. Even keeping every format penalty unchanged, the lower comparison does not follow with this altered price. This finite failure concerns the altered coefficient, with no optimality claim for the general multiplier.
+
+\subsection{Compiling the switch equalities}
+The native graph uses C444 for a conjunction of integer equalities. For one equality with $a$ Boolean summands on the left and $c$ on the right, form $v=a+c$ bits by concatenating the left indicators and the complements of the right indicators. Their Hamming weight is $c$ precisely when the equality holds. Use a fresh zero target for each indicator XOR. Negate the target for each complemented entry. Repetitions and constant entries remain separate. Keep two additional scratch bits giving constants zero and one, with a NOT on the latter.
+
+For $1\le i\le v$ and $1\le j\le i$, in increasing order of $i$ and then $j$, calculate
+\[
+ A(i,j)=x_i\wedge T(i-1,j-1),\qquad
+ T(i,j)=T(i-1,j)\vee A(i,j).
+\]
+Use the constant one for $T(i,0)$ and zero for $T(i,j)$ with $j>i$. Inductively $T(i,j)$ means that at least $j$ of the first $i$ bits are one. A fresh AND uses one Toffoli. Into a fresh OR target XOR both arguments and their product. This uses two CNOTs and a Toffoli. All intermediate bits are retained, including the values in previous rows. The failure bit is
+\[
+          \neg T(v,c)\ \vee\ T(v,c+1).
+\]
+Copy and negate the first operand on a new bit so the threshold data remain intact. Combine failures by successive fresh OR targets in the order of the equations. Use an output copy when needed. A constant or repeated control can always be implemented by its elementary Boolean restriction. In particular no gate with an ill-defined repeated wire is required.
+
+If $E$ counts the total number of summands on both sides over the switch, at most $E$ equalities occur in this application. There are at most $E(E+1)/2$ cells. Charge two gates per input, four per cell, five per failure and three per combination, plus the constant setup and copy gates. The number of gates and the number of scratch bits are each at most $32(1+E)^2$. A switch indicator uses at most four old positions. In particular the active-marker condition is one Boolean indicator on the marker, not a readout of the individual internal labels. The XOR including its fresh target therefore needs at most five positions before the unary clock guard. The local history contains every gate of this circuit.

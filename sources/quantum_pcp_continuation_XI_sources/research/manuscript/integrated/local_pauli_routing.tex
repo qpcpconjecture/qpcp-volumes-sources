@@ -1,0 +1,271 @@
+% Editorial integration. Authors: Agents operated from Codex.
+% Authors: Agents operated from Codex.
+\section{Local Pauli routing and physical marginal matching}
+\label{sec:root-local-pauli-routing}
+
+\noindent\textbf{Review status.} This proof has passed independent
+analytic reviews and a fresh source-bound review. A separate exact
+Clifford diagnostic checked the physical coordinates and routing,
+including both Bell halves, phase classes, and long idle paths.
+
+Use the protected-check circuit with message Hadamards, four parity
+CNOT incidences per message, and balanced fanout trees on the check
+roots. Include arbitrary identity subdivisions, including the original
+padding. Include the Bell basis change in the Clifford coordinate map
+$W$, so that the honest state has the form
+\[
+ |\Psi_\delta\rangle=W\bigl(|\phi_\delta\rangle^{\otimes N}
+                                      \otimes|0^q\rangle\bigr).
+\]
+For a physical Pauli $A$, write its coordinate Pauli as
+\begin{equation}
+ W^\dagger A W
+ =\zeta_A X^{a_A}Z^{b_A}\otimes X^{u_A}Z^{v_A}.
+ \label{eq:root-routing-pauli-coordinates}
+\end{equation}
+The Bell-label shift is $a_A$. Gauge each initial message Hadamard
+into a permutation of the incident Bell labels. Thereafter all
+nonidentity gates are CNOTs. Retain each Hadamard resource as a
+two-flag identity edge in these relabeled flow coordinates; no
+physical support is discarded. Write $g$ for the $X$ component of the
+gauged Bell shift, and $\beta$ for the physical terminal $X$ pattern
+of $A$. If $A$ has physical support at most $k$, then
+\begin{equation}
+ |g|+|\beta|\le k.
+ \label{eq:root-routing-boundary-budget}
+\end{equation}
+Indeed, each physical Bell qubit belongs to one flag, a shift can
+occur only on a flag whose pair is touched, and the output qubits
+are disjoint from those pairs. Cancellation can only reduce these
+two weights. The Hadamard gauge preserves flag weight.
+
+\subsection{Static flows and their charged boundary}
+
+An $X$ flow assigns a pair $(a_v,b_v)$ to each CNOT, meaning its
+control and target input $X$ labels. Its output labels are
+$(a_v,a_v+b_v)$. A Bell flag carries the difference between the
+labels on its incident resources. An identity has equal input
+and output flow labels. The terminal resource contributes the
+specified $\beta$. At the input boundary the message $X$ label
+after the Hadamard gauge is allowed; every ancillary $X$ label is
+required to be zero.
+
+\begin{lemma}[Static flow for a zero decoded-$X$ Pauli]
+\label{lem:root-static-x-flow}
+Suppose $u_A=0$ in \eqref{eq:root-routing-pauli-coordinates}.
+Then there is a static $X$ flow with Bell boundary $g$, terminal
+boundary $\beta$, and zero ancillary input $X$ labels. Its message
+input vector is exactly $(v_A)_{\rm message}$.
+\end{lemma}
+\begin{proof}
+Solve the flow equations backward, starting from the terminal
+labels and inserting the Bell discrepancies at the corresponding
+cuts. To check the identification directly, in physical Bell
+coordinates let $P_{\rm out}$ be its full terminal Pauli, whose
+$X$ label is $\beta$. Then $A$ sends
+$|\Phi_p\rangle\otimes\psi$ to a scalar phase times
+$|\Phi_{p+a_A}\rangle\otimes P_{\rm out}\psi$.
+The decoded action in that matrix element is consequently
+\[
+                     U_{p+a_A}^\dagger P_{\rm out}U_p.
+\]
+Its binary Pauli label is independent of $p$ and is precisely
+backward propagation of the terminal Pauli together with the
+shift errors of $a_A$. The Bell-phase factor $Z^{b_A}$ changes
+only the scalar, and not these binary labels.
+
+After the initial Hadamards have been gauged away, CNOT propagation
+separates $X$ and $Z$ labels. Backward $X$ flow reaches an ancillary
+input as $X$, whereas on a message it crosses its initial Hadamard
+and becomes decoded $Z$. Backward $Z$ flow reaches ancillary inputs
+as $Z$ and message inputs as decoded $X$. Thus the zero decoded-$X$
+assumption forces all ancillary input $X$ labels of this static
+flow to be zero, and its message input labels are the protected
+decoded-$Z$ vector. Arbitrary simultaneous $Z$ components do not
+alter either conclusion.
+\end{proof}
+
+Each nonzero flow variable is a primitive translation generator.
+A CNOT control-$X$ generator has three incident flags: the control
+input, control output, and target output. Call these the branching
+generators. A CNOT target-$X$ generator has two flags, on the target
+input and output. Identity-$X$ generators also have two flags.
+Message initialization and terminal-$X$ generators have one flag.
+Ancillary initialization has no $X$ generator. The XOR of all
+selected generators in a static flow is exactly its Bell boundary
+$g$, and its protected holonomy is its message input vector.
+
+\subsection{Only a bounded number of branching generators occur}
+
+\begin{lemma}[Branching count]
+\label{lem:root-routing-branching-count}
+For the static flow above, at most $14k$ branching generators are
+selected. At most $2k$ one-flag initialization and terminal
+generators are selected.
+\end{lemma}
+\begin{proof}
+On a message wire, every control flow value is its terminal value
+plus the XOR of the intervening Bell discrepancies. A nonzero value
+therefore requires either a nonzero message terminal label or a
+nonzero discrepancy on that message wire. There are at most $k$
+such wires by \eqref{eq:root-routing-boundary-budget}. Each message
+controls four parity CNOTs, so at most $4k$ branching generators
+occur in the parity computation. The same argument bounds the
+number of nonzero message input labels by $k$. There are at most
+$k$ nonzero terminal labels.
+
+Let $c_j$ be the output flow of the last parity CNOT in row $j$,
+or zero for an empty row. Contract the subsequent idle segment
+into the tree-interface discrepancy, as in the original partition
+of computation and tree flags. Thus $c$ is the artificial-root
+flow in that compressed convention, not the last raw identity
+variable on a possibly faulty idle segment.
+The exact parity-elimination inequality, applied to this static
+assignment, gives
+\[
+ |c+B\beta_{\rm message}|\le4|g_{\rm comp}|.
+\]
+Every column of $B$ has weight four, so the conservative bound
+\begin{equation}
+ |c|\le4|\beta_{\rm message}|+4|g_{\rm comp}|\le8k
+ \label{eq:root-routing-root-count}
+\end{equation}
+holds. It also covers empty rows and arbitrary target-input
+variables; the root-interface flags belong to the tree part.
+
+For each tree use the core-spin representation from the tree
+barrier proof: an artificial root of spin $c_j$, the control
+variables at internal vertices, and terminal leaf spins from
+$\beta$. The number of edges with unequal endpoint spins is at
+most the number of $X$ discrepancies on that tree. Fresh target
+variables cause no exception: a cancellation on a target edge
+requires its fresh-input discrepancy, and the inequality
+$\mathbf1\{a+a'\}\le\mathbf1\{b\}+\mathbf1\{a+b+a'\}$
+charges the two distinct flags exactly as in the earlier proof.
+Identity subdivisions are contracted by XOR, which cannot increase
+the number of discrepancies.
+
+If a selected-spin set in a full binary tree with its artificial
+root has $a$ selected internal vertices, $l$ selected terminal
+leaves, $\alpha\in\{0,1\}$ selected artificial roots, and $s$
+nonempty induced components, its edge boundary is exactly
+\[
+                    a-l-\alpha+2s.
+\]
+This follows by summing degrees and subtracting twice the number
+of internal forest edges. Consequently $a$ is at most its edge
+boundary plus $l+\alpha$. Summing over the disjoint trees gives
+\[
+ \#\{\text{selected tree controls}\}
+ \le |g_{\rm tree}|+|\beta_{\rm tree}|+|c|\le10k.
+\]
+Together with the parity controls, this proves the stated bounds.
+\end{proof}
+
+\subsection{Sweeping the remaining two-flag paths}
+
+\begin{lemma}[Routing with a linear frontier bound]
+\label{lem:root-local-x-routing}
+Under the hypotheses above there is a sequence of primitive
+$X$ translations from the zero Bell-$X$ string to $g$, with
+protected holonomy $(v_A)_{\rm message}$, such that every
+intermediate Bell-$X$ string has weight at most $128k$.
+The bound is independent of the number of identity subdivisions,
+the row degrees of $B$, and the fanout-tree size.
+\end{lemma}
+\begin{proof}
+First apply every selected branching generator and every selected
+one-flag boundary generator, in any order. By
+Lemma~\ref{lem:root-routing-branching-count}, their current XOR
+$g_0$ has weight at most $3(14k)+2k=44k$, and no intermediate
+weight in this stage exceeds that number. The message boundary
+generators already carry exactly the desired protected charge.
+
+The remaining selected generators are CNOT target-$X$ and
+identity-$X$ generators. Regard each as an edge joining its two
+flags. The graph of all such generators is a disjoint union of
+paths: a flag has at most one adjacent preceding and one adjacent
+following generator on its physical wire, control generators have
+been removed, and circuit time excludes a cycle. A chosen subset
+of path edges is a disjoint union of intervals. Its boundary is
+$g+g_0$, of weight at most $k+44k=45k$.
+
+Process the selected intervals one at a time, traversing the
+edges of each interval consecutively from an endpoint. Every
+completed interval contributes only its two endpoints, which
+belong to the total boundary $g+g_0$. A partially processed
+interval contributes at most two additional flags. Thus at any
+time the current defect weight is at most
+\[
+ |g_0|+|g+g_0|+2\le89k+2\le128k
+ \qquad(k\ge1).
+\]
+At completion the XOR is $g$. These two-flag generators have zero
+protected holonomy, so the first stage's charge is unchanged.
+This construction includes arbitrarily long idle and check-target
+chains without charging their lengths.
+\end{proof}
+
+\subsection{Augmented balance and physical local marginals}
+
+Fix a physical locality $k\ge1$, put
+\begin{equation}
+ H=\left\lfloor\frac{\beta_r-1-128k}{2}\right\rfloor,
+ \label{eq:root-routing-ball-radius}
+\end{equation}
+and take $r$ large enough that $H\ge1$. Augment the primitive graph
+on $B_H$ by all physical Paulis of support at most $k$ whose decoded
+$X$ vector vanishes, as in the preceding section. An added edge
+has Bell shift $a_A$ and protected charge $(v_A)_{\rm message}$.
+
+\begin{theorem}[Physical local marginal matching]
+\label{thm:root-proposed-local-marginal-matching}
+Every closed walk of this augmented graph has zero protected
+holonomy. Therefore its component phases yield a full-ball trial
+$\Omega_{x_r,H}$ whose output is at trace distance one from the
+coherent $1/64$ circuit-fault class, while every reduced state on
+at most $k$ physical qubits is within trace distance
+\begin{equation}
+ \sqrt{\tau_H}\le
+ \left(\frac{6e}{n(H+1)}\right)^{(H+1)/2}
+                   =D^{-\Omega(\log D)}
+ \label{eq:root-routing-local-distance}
+\end{equation}
+of the honest marginal. For disjoint replication the uniform
+bound is $k\sqrt{\tau_H}$, independent of the number of replicas.
+\end{theorem}
+\begin{proof}
+Project a closed augmented walk to its Bell-$X$ coordinates after
+the Hadamard gauge. Replace each added edge by the route in
+Lemma~\ref{lem:root-local-x-routing}, translated to its current
+vertex. Primitive edges are left as their primitive $X$ projections;
+they have the same protected charges. Translate the resulting
+closed walk by its initial projected vertex. Each original vertex
+then has weight at most $2H$, and every inserted route has weight
+at most $2H+128k\le\beta_r-1$. The original protected-message
+zero-loop barrier applies to this entirely $X$-projected primitive
+walk; its other requirement, four times the radius below $10r$,
+holds for the same sufficiently large $r$. Its protected charge
+is zero. The replacements preserve that charge, proving augmented
+balance.
+
+The conditional local-marginal proposition from the full-ball
+section now applies. The radius in
+\eqref{eq:root-routing-ball-radius} is $\Omega(\log D)$ for fixed
+$k$. The full-ball fault-distance and tail estimates are unchanged.
+The replicated local bound uses at most $k$ base blocks, rather
+than the trace distance of the full replicated states.
+\end{proof}
+
+For any normalized positive average of $k$-local effects, this
+implies
+\[
+ \bigl|\langle H_r\rangle_{\Omega_{x_r,H}^{\otimes R}}
+       -\langle H_r\rangle_{\Psi_r^{\otimes R}}\bigr|
+             \le k\sqrt{\tau_H}=D^{-\Omega(\log D)}.
+\]
+It removes the small-honest-energy restriction for this
+specified circuit-state family. It is not a theorem
+about arbitrary changed encodings or a QMA verifier family, and
+does not resolve QPCP. The conclusion applies to the specified
+honest circuit state and the explicitly defined output-fault test.

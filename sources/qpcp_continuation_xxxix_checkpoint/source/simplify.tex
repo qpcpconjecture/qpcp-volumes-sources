@@ -1,0 +1,728 @@
+\chapterx{Reducing private work}{Reducing the verifier before assigning widths}
+
+A private position can have many uses, be entangled with future inputs,
+and still have a small effect on the boundary of its interval. Two tests
+make this observation effective on the original fixed algebraic alphabet.
+The first enumerates channels conditional on controls that are used
+once. The second keeps the part of a general witness space that is
+visible to the output algebra. Both tests construct exact unitary words.
+All fresh environments and working bits remain in the verifier.
+
+\begin{theorem}[Two public reductions]
+\pin{C864, C875} Use the fixed decomposition of the original addressed
+description, with every control included and at most three names per
+gate. Let $G_0,w_0$ be the counts after pruning unused names, including
+the measured name in the width. Apply the backward scan below and either
+of the two selection rules in this chapter. For its selection cost $P$
+the resulting word has
+\[
+ G'\le P\le G_0,\qquad w'\le\min(w_0,3G'+1).
+\]
+The computation is deterministic in polynomial bit time. The new word
+has exactly the same initialized acceptance optimum, allowing arbitrary
+entanglement of the witnesses. Its elementary unitaries have arity at
+most three and uniform polynomial cost to any requested precision.
+
+With the original fixed enlargement $n=\Theta(N)$, $n\ge4N$, the
+corrected list has arity at most $2048$ and satisfies
+\[
+ \noo\ \ge\ \frac{\eta}{2Q},\qquad
+ \yes\text{ trial}\ \le\ \frac{\eta\,2^{-n}}{64Q},\qquad
+ \text{all-input minimum}\ \le\ \frac5Q.
+\]
+On the determinant branch $Q=1$. On the physical branch $Q=W_3/T_3$
+at the recomputed all-mobile \pin{C860} prices. In particular with
+$p_N=\lceil\log_2(2N)\rceil$ and $n(v)$ the new internal block counts,
+\[
+ D=L+\sum_{|v|<m}n(v),\qquad Q=\Theta(D^2),\qquad
+ D=O\big(N/p_N+G'\log_2(2w')\big)=O(N).
+\]
+Both physical counts are $O(P_3tLm^2)$ and thus
+$O(N^{\log_r d+2}p_N^{22042})$, with $d=2r+1$.
+\end{theorem}
+
+In particular the public class $G'\log_2(2w')\le N/f(N)$ for any
+$f(N)\to\infty$ has NO improvement factor at least
+$\Omega(\min(f(N),p_N)^2)$ over $N^{-2}$. There is no requirement to
+identify a classical state that realizes the optimum.
+
+\subsection{The scan and the first rule}
+
+Start with only the measured name marked. Traverse the decomposed word
+backwards. Retain a gate precisely if it meets the marked set, and mark
+its whole support in that case. At every step the pulled-back observable
+is supported within the marked set, so every deletion preserves the
+observable. Prune newly unused names. Acceptance depends only on the
+retained marginal and every such input extends by arbitrary discarded
+witness factors and prescribed initialized factors. Make all tests on
+this retained word before doing any replacements.
+
+\pin{C864} Fix integers $b\ge1$, $M\ge2$, $c\ge1$ and set
+\[
+ C_0=2^{100(b+\lceil\log_2 M\rceil+1)} .
+\]
+Call an unmeasured name occurring once a leaf if initialized or, for
+a witness, if both of its computational-basis projections commute with
+its sole gate. Every other name is persistent. A junction touches at
+least two persistent names. Let $J$ count junctions. Compare the
+following three choices, in this order for ties. A retained gate costs
+one, a compressed block costs $C_0$ in the comparison, and only blocks
+longer than $C_0$ may be compressed.
+\begin{enumerate}
+\item Keep the entire word.
+\item Keep every junction. On each persistent name separately take
+the maximal runs of its other gates between incident junctions, ignoring
+intervening gates on disjoint sets. Test each whole run with that one
+persistent name on the boundary and its leaves private. Replace an
+eligible long run at the first of its old positions and retain all
+other runs.
+\item Minimize over contiguous partitions with a one-gate fallback.
+Within a candidate interval take as private precisely the unmeasured
+initialized names occurring nowhere outside and the witness leaves
+inside. Other touched names form the boundary.
+\end{enumerate}
+The last operation minimizes over prefixes by the last part, breaking
+ties by lexicographic order of the part lengths. A kept gate meets the
+measured name or a name used later. Either is persistent. At the last
+use of any unmeasured persistent name, this argument supplies a
+different persistent name. There are thus at most $3J+1$ persistent
+names and at most $3J$ incidences with junctions. This gives at most
+$6J+1$ nonempty runs. Gathering a run crosses only disjoint gates,
+since each of its other names occurs only once. Incident junctions
+stay ordered. These commutations are valid on every input. In
+particular if all runs pass the block tests, the first rule gives
+$P\le J+C_0(6J+1)$ even for runs separated by long stretches of work.
+
+\notehead{The block test}
+Require between one and $b$ boundary bits. Check first that at every
+cut at most $c p_N$ private initialized names occur on both sides.
+On all matrix units of the complete boundary keep the distinct
+conditional channels to the boundary and the currently live private
+initialized positions. Begin with identity. At each gate branch over
+the basis choices of its private witness leaves. Commutation with all
+their projections gives one restricted unitary for each joint choice.
+Insert zero inputs at first use, conjugate by that unitary, and trace
+each private initialized name at its true last use. Merge exactly
+equal maps and fail if there are now more than $M$. The update
+uses at most $8M$ candidates. It sees at most $b+c p_N+3$ output
+qubits even while a gate adds new positions.
+
+An induction proves that the list contains exactly the possible maps
+after each prefix. In particular two maps once merged have identical
+possible continuations because the controls already used cannot
+reappear. Keeping the complete live outputs through their last use
+is essential for this argument. Equality on all matrix units extends
+to arbitrary reference systems. For $h$ private witness leaves the
+final list length $l_0$ lies in $[1,\min(M,2^h)]$. Use
+$\lceil\log_2 l_0\rceil$ new witness positions as a code. For example
+order by first discovery, using the current list order and then the
+lexicographic assignments on ordered leaves. Assign any excess codes
+to channel zero. Implement a direct sum of the corresponding unitary
+dilations, as given below. Each basis code is returned intact.
+
+Dephase all removed witness controls jointly in their basis. This
+leaves the objective unchanged because these controls are preserved
+and unobserved. The remaining witnesses conditional on the joint
+codes can have arbitrary correlations. In each term of this mixture
+choose the new codes for the same channels and keep this remaining
+conditional state. Disjoint private sets and equality with a reference
+give the same final measurement. Conversely dephase all new codes
+jointly and choose a representative old assignment per channel.
+The same argument in reverse proves equality of optima. A mixed
+witness cannot exceed the pure maximum by linearity. This proof does
+not identify the coherent control states in the two descriptions.
+
+\subsection{A second rule for general private witnesses}
+
+\pin{C875} For a contiguous interval $I$ take as boundary $B$ every
+name touched inside and outside and the measured name if touched.
+The private names consist of $a$ initialized positions $A$ and $j$
+arbitrary witness positions $J_w$. Write $b_I=|B|\ge1$. For each
+of the $4^{b_I}$ tensor Paulis $P_B$ compute
+\[
+ \Phi^*(P_B)=
+ \bra{0_A}U_I^*(P_B\otimes\Id_{J_w,A})U_I\ket{0_A}.
+\]
+The channel runs from $B J_w$ to $B$. The initialized private inputs
+have no prior interaction, while $J_w$ can be entangled with the
+entire exterior. All private outputs are discarded only for this
+channel calculation.
+
+Use the Hermitian basis $\Id,X,Y,Z$ with $Y=iXZ$. Conjugate backwards
+gate by gate, combining equal strings and dropping exactly zero
+coefficients after each gate. Fail if any one combined list exceeds
+$N^2$. At the final sandwich $X,Y$ on any position of $A$ kill the
+term, and $\Id,Z$ contribute one. Combine again. Take the binary span
+of all witness factors with nonzero coefficient across the lists, using
+the $2j$ exponents of $X,Z$ modulo phase. Write $r_I$ for its
+dimension. Require
+\[
+ u=b_I+r_I+1,\qquad |I|> C_I=2^{100u},\qquad a+j\ge10u .
+\]
+The selection cost is $C_I$ for a chosen interval. Use any fixed
+polynomial disjoint selection, including the minimum-cost partition
+with one-gate fallback and the preceding tie rule. The other choice
+used below recognizes an explicit family and fixes the intervals
+there. There is no cut-width test for the private positions in this
+second rule.
+
+A gatewise Clifford word sends each Pauli to a single Pauli up to
+sign, by an invertible binary linear map on labels. Thus $r_I\le2b_I$.
+If there are $c_1$ non-Clifford gates, each acts on at most three bits
+and changes a label only by an element of a subspace of dimension at
+most six. Adjoining these subspaces as one goes gives
+\[
+ \max\text{ list length}\le64^{c_1},\qquad r_I\le2b_I+6c_1.
+\]
+This gives sufficient guards $64^{c_1}\le N^2$,
+$a+j\ge10(3b_I+6c_1+1)$ and $|I|>2^{100(3b_I+6c_1+1)}$.
+The gatewise qualification matters because intermediate lists can
+grow even when the net unitary is identity.
+
+\begin{lemma}[Witness coordinates]
+For a passing interval there are $h\le\min(j,r_I)$ active witness
+positions $J_1$, a Clifford $V$ on $J_w=J_1J_2$ and a channel $\Psi$
+from $B J_1$ to $B$ such that for every $P$
+\[
+ (\Id_B\otimes V)\Phi^*(P)(\Id_B\otimes V^*)
+       =\Psi^*(P)\otimes\Id_{J_2}.
+\]
+The two channels give the same possible exterior outputs under the
+corresponding witness reduction and extension, even with references.
+\end{lemma}
+
+\begin{proof}
+Take an ordered binary basis of the witness span. For each next
+conjugated basis word whose remaining part is nonidentity, use
+one-site Cliffords on the remaining positions to turn all its
+nonidentity factors there into $X$ up to sign. Use CNOT from one
+pivot to all other sites of this support to eliminate their $X$
+factors, and a swap to put the pivot next in the active order.
+Previously processed words have no support on these positions.
+Each basis word adds at most one active position. This works also
+for anticommuting generators. Increasing position order and fixed
+Clifford phase tables suffice to update all strings. $V$ is a
+coordinate change for the proof and the computation of these tables.
+
+The resulting identity on $J_2$ gives the formula. Supplying $J_2$
+zeros and applying $V^*$ before $\Phi$ realizes $\Psi$, hence it is
+completely positive and trace preserving. Testing against every
+output observable tensored with a reference matrix unit proves that
+applying $V$ and tracing $J_2$ on the original witness gives the same
+channel output with its reference. The zero extension and $V^*$ give
+the reverse direction.
+
+For several disjoint intervals these coordinate changes and partial
+traces can be made on the initial witness, since the private names are
+absent from all other intervals and exterior gates. Induct in chronological
+order, retaining the state of every still-used position, including the
+witnesses of future intervals. The converse extensions also commute
+with the preceding work. Linearity again suffices for the pure-state
+optimum. No action restoring old private outputs is needed.
+\end{proof}
+
+
+\subsection{From channel tables to exact unitary words}
+
+Both algorithms over the original decomposition use a fixed number
+field containing the gate entries, their conjugates and $i$. Choose
+rational basis coordinates, fixed multiplication data and isolating
+data there. The first rule has polynomial-dimensional matrix units and
+live outputs. The second skips $b_I=0$ and intervals of length at most
+$2^{100(b_I+1)}$ before enumeration. Thus $4^{b_I}$ is polynomial
+when needed. A conjugation coefficient is a fixed local normalized
+trace and even the first failing list needs at most $64N^2$ provisional
+terms. Each update is a fixed linear operation per local term with
+polynomially many additions. Using a common fixed denominator power,
+the logarithmic numerator bound grows by $O(\log(2N))$ per gate.
+Equalities and cancellations are exact rational-coordinate tests.
+There are at most quadratically many intervals and linearly many runs,
+each with polynomial updates and polynomial-size selection data.
+Only the selected blocks need the synthesis below.
+
+\notehead{One factorization for both rules}
+For a channel $\mathcal A$ on the retained inputs with output the
+boundary, form its Choi matrix in input-output order
+\[
+ J_{\mathcal A}=\sum_{i,j}\ket{i}\bra{j}\otimes
+                   \mathcal A(\ket{i}\bra{j}).
+\]
+For the second rule change the Pauli coordinates to matrix units by
+linearity. These dimensions are polynomial because of the size guard.
+The original realization with its inserted zeros, and the coordinate
+extension where needed, is an isometry followed by discarding outputs.
+Its components $K_e$ in a basis of these outputs give $J_{\mathcal A}$
+as a sum of outer products of the vectors
+$\sum_i\ket{i}\otimes K_e\ket{i}$. Thus $J_{\mathcal A}\ge0$.
+This argument also bounds the rank for the first rule by $2^t$ when
+there are $t$ private initialized positions at a fixed basis assignment.
+
+Successively take the first positive diagonal pivot $\lambda$ of the
+residual, record its column $w$ and subtract $ww^*/\lambda$. The
+complement is positive by block elimination and the rank decreases
+by one. A positive residual with zero diagonal is zero by its
+two-by-two principal minors. Reshape each $w/\sqrt{\lambda}$ into a
+matrix $K_\mu$. Equality of Choi matrices gives equality on all
+matrix units and trace preservation gives
+$\sum_\mu K_\mu^*K_\mu=\Id$. The padded isometry is
+\[
+ V_0\ket{i}=\sum_\mu K_\mu\ket{i}\otimes\ket{\mu}.
+\]
+Use $e=\lceil\log_2\rank J_{\mathcal A}\rceil$ environment bits,
+or the maximum such $e$ across codes in the first rule. Number
+the environment basis from zero.
+
+\notehead{Bounded size for the first rule}
+For $B_0\le b$ boundary bits,
+$e\le\min(2B_0,t)$. Use the initialized environment and complete
+the columns of each $V_0$ to a unitary by orthogonalizing the first
+standard basis vectors with nonzero remainders. Assign the isometry
+columns to the actual zero-environment input indices. The direct sum
+over the codes is on $a_0\le3b+\lceil\log_2 M\rceil$ bits.
+
+For a deterministic synthesis eliminate in increasing column order
+from the bottom up, using normalized rows
+$(\bar u,\bar v),(-v,u)$ on the entry pair $(u,v)$ when nonzero.
+Undo the elimination with the diagonal phases. At most $2\cdot4^{a_0}$
+two-level or phase operations suffice. Move one vertex of each pair
+along a shortest cube path to a neighbor of the second, fix the second
+throughout, operate on the adjacent pair, and reverse the moves.
+A single-string phase uses an incident pair. This costs at most
+$2a_0+1$ adjacent operations per factor.
+
+An adjacent operation is a controlled one-bit unitary, with $X$
+masks for zero controls. For $k\ge2$ positive controls write $A$
+for the AND of the first $k-1$ and $b_0$ for the last bit. With
+$V^2=U$ use $V$ controlled by $b_0$, flip $b_0$ controlled by $A$,
+use $V^*$ controlled by $b_0$, undo the flip, then use $V$ controlled
+by $A$. The exponent of $V$ is
+$b_0-(b_0\mathbin{\rm XOR}A)+A=2Ab_0$. This requires no additional
+names. To obtain $V$, choose a square root $z$ of $\det U$ for
+which $W=U/z$ has nonnegative trace. A determinant-one two-by-two
+unitary has real trace and $W+W^*=(\tr W)\Id$. Thus
+\[
+ V=\sqrt z\,\frac{\Id+W}{\sqrt{2+\tr W}}
+\]
+is unitary and squares to $U$ by the characteristic equation.
+For roots of unit complex numbers use real square roots of
+$(1\pm\operatorname{Re}z)/2$ with the imaginary sign and a fixed
+tie rule. The recursion uses two single-control gates and three
+smaller controlled gates. Its positive-control cost is at most
+$2\cdot3^k$. Including masks gives the bound
+\[
+ 2\cdot4^{a_0}(2a_0+1)(2\cdot3^{a_0}+2a_0)\le C_0 .
+\]
+Allocate the code bits from the removed witness names, and the
+environment from removed initialized names in order.
+
+\notehead{Growing size for the second rule}
+Here $d_{\rm in}=2^{b_I+h}$, $d_{\rm out}=2^{b_I}$. The isometry
+dimension and Choi rank bound give $h\le e\le2b_I+h$.
+Use a flag in addition to the boundary and environment for a register
+of size $a'=b_I+e+1\le3u$. The first $h$ environment bits are the
+active witness inputs, and all remaining private bits are initialized.
+The vectors
+\[
+ f_i=\ket{i,0^{e-h},0},\qquad g_i=(V_0\ket{i})\ket{1},\qquad
+ s_i=(f_i-g_i)/\sqrt2
+\]
+give orthonormal pairs $f_i,g_i$. Reflection in the hyperplane normal
+to $s_i$ exchanges $f_i,g_i$ and fixes the other pairs pointwise.
+Use all $d_{\rm in}$ such reflections and flip the flag. The flag
+returns to zero on the specified inputs. The product is unitary on
+the entire space.
+
+To implement a reflection, prepare $s_i$ from zero, using the mass
+of each binary prefix in the vector. All these masses are in the
+fixed field, being sums of squared moduli with the factor $1/2$.
+At each positive-mass prefix rotate the next zero bit to the pair
+of positive or zero square roots of the two child-to-parent mass
+ratios. For first column $(u_0,v_0)$ take second column $(-v_0,u_0)$.
+Increasing prefix length gives the desired magnitudes. Attach phases
+on full strings of nonzero mass. Each phase is the signed field
+numerator of the entry divided by its own modulus. If $S_i$ prepares
+the state, the reflection is
+$S_i(\Id-2\ket{0}\bra{0})S_i^*$ on this register.
+
+Use at most $a'$ clean working bits. For each controlled one-bit gate
+mask negative controls with $X$, form their AND by a Toffoli chain,
+apply the one-control gate and uncompute the chain and masks. Empty
+and one-control cases are direct. For a selected full-string phase
+use one of the bits as the diagonal target and select the appropriate
+value of that bit as well. The same clean bits are restored after
+each operation. The private positions total at most
+$e+1+a'\le10u$, available by the size test. After reserving $h$
+old witness names take the rest from the private pool in fixed
+order and declare them initialized in the new word. The witness
+extension argument justifies this change of the input space. There
+is no reset during verification.
+
+A preparation takes fewer than $2\cdot2^{a'}$ controlled operations,
+each at most $10(a'+1)$ gates including controls and uncomputation.
+Include the inverse, the zero-string sign, the final flag flip and
+one explicit identity on \emph{each} boundary position even if its
+action is trivial. The total bound is
+\[
+ b_I+1+100(a'+1)2^{a'+b_I+h}\le 2^{100u}=C_I .
+\]
+
+\notehead{Precision and decisions}
+In the growing case the Schur complements are computed in the
+original fixed field before taking any square roots. Each entry is
+a bordered minor divided by the principal minor on the pivot set,
+by elimination of the pivot block in the determinant. Clear all
+matrix denominators by their product. An order-$t'$ determinant
+has $t'!$ terms of product length $t'$, so its field coordinates
+have polynomial bit size using the fixed multiplication data.
+Inversion in this field is a fixed-dimensional rational linear
+solve. Reducing fractions at each pivot gives a polynomial-time
+algorithm. The determinant expansion here bounds heights only.
+Every normalized entry needs just one square root of a positive
+pivot in the denominator. The prefix masses, ratios and squared
+moduli use polynomial-length field data. Only boundedly many
+additional radical operations occur in each elementary table.
+
+In the bounded case orthogonal completion, elimination and recursive
+roots involve only a bounded number of algebraic steps per block,
+depending on $b,M$. One common separation argument suffices.
+Initially denominators of polynomial bit length make the data
+algebraic integers, with all conjugates bounded by $2^{\poly(N)}$.
+Sums and products multiply denominators. If $D\alpha$ is integral
+then $D\sqrt\alpha$ is integral by squaring. For a nonzero algebraic
+integer its nonzero integer norm supplies a denominator for the
+inverse, with size bounded by the product of the conjugate bounds.
+Bounded degree and bounded radical depth in each such expression
+preserve these estimates with effectively enlarged polynomials.
+Thus nonzero quantities have modulus at least $2^{-\poly(N)}$.
+Use exact coordinates when available and otherwise refine real
+intervals below a quarter of the separation bound for sign or
+zero decisions. Fixed algebraic constants admit rational isolation
+by bisection. Division needs polynomial guard precision, and the
+square-root error on nonnegative inputs is at most the square root
+of the input error. This yields polynomial cost in $N$ and requested
+bits without taking a common field of all synthesized radicals.
+
+
+\subsection{Paying for the shorter word}
+
+If $G_{\rm ret}$ gates survive the scan the exact count is
+\[
+ G'=G_{\rm ret}-\sum_{I\ {\rm chosen}}|I|
+                +\sum_{I\ {\rm chosen}}\text{emitted length}(I).
+\]
+Retain all actual names in the emitted supports together with the
+measured name. The disjoint private pools, the gate bounds and the
+three-site arity give both count inequalities of the theorem. The
+selection bounds supply no padding. In particular the input is still
+the original fixed-catalogue description, and the potentially long
+numerical specifications of elementary gates are computed and paid
+for within its polynomial-time generator.
+
+Take the original enlarged $n$ of the fixed decomposition. Decreasing
+both counts preserves the address bounds
+\[
+ G_1=G'+\left\lceil n/\lceil\log_2n\rceil\right\rceil\le3n,\qquad
+ G_1\lceil\log_2 w'\rceil\le256n .
+\]
+Print the measured identities, the fixed number of disjoint full
+copies with the actual reversible majority, and the final padding
+to the least $L=r^m\ge8F(G_1+1)$. Then
+$w'\le w\le2Fw'$ and $w\le L$. In a product eigenbasis of the
+one-copy initialized acceptance operator the majority probability
+is the ordinary independent majority probability on the corresponding
+eigenvalues. This proves the amplified NO bound even on entangled
+witnesses and gives the product YES trial.
+
+If $m$ is below the effective cutoff or $w'\le\lceil\log_2 L\rceil$,
+test the new unamplified circuit. The dimension is bounded in the
+first case and at most $2L$ in the second. Approximate each gate
+in operator norm to $1/[256(G'+1)]$. Product error is at most
+$\exp(1/256)-1<1/200$ and the error in the initialized compression
+of the acceptance operator is less than $1/24$. Test positive
+definiteness of half identity minus this rational approximation
+by leading principal minors. Products use common denominators per
+gate. The minor height bound and rational elimination with reduced
+fractions give polynomial bit cost. On the promise print on one
+qubit the single price-one effect $\Id$ for positive definiteness
+and zero otherwise. This proves the scalar conclusions.
+
+Otherwise use the entire all-mobile \pin{C860} construction. Its
+mechanical comparison needs only the named supports, exact leaf
+unitaries and the initialized leakage bound. Recompute the actual
+child-name sets, even widths, smoothed pressure and individual
+$K_v$ prices. Use $t/d^i$ switches per chronological block at depth
+$i<m$ and the all-mobile multiplicities. Keep every program, off
+pin, idle alternative, narrow selector and equality test, including
+infeasible local contexts. A retained synthesis environment, flag,
+chain bit or code is a true position of each copy. Count its root
+positions and any initialization tests. No Pauli coefficient or
+symbolic map adds a verifier query.
+
+Use the pre-equality list for the first private comparison of
+\pin{C478}. Include $\beta=2Zw$ in the failure price and $2a/p$
+on each affected movement. The affected subtotal remains at most
+$tm^{6000}/L^2$ per graph since the terminal supports have the same
+arity. Apply \pin{C444} at $T_1$ after this legal comparison. For
+the two \pin{C482} v2 successors delete precisely the previous
+$Y$ rows, replace the moving links and keep the strict threshold
+and $13/12$ factor. In the notation of the local-width proof the
+counts are
+\begin{align*}
+ R_1&=B_1(n_K+M_0)+\sum_\alpha(r_{1,\alpha}+1)+\sum_C(2n_C+q_C),\\
+ S_1&=B_1s_{\rm old}+\sum_\alpha s_{1,\alpha}+\sum_C(n_C+q_C),\\
+ R_j&=B_jR_{j-1}+\sum_\alpha(r_{j,\alpha}+1-B_j),\qquad
+ S_j=B_jS_{j-1}+\sum_\alpha s_{j,\alpha},\quad j=2,3 .
+\end{align*}
+Here $C$ ranges over the equality testers of all first copies. Use
+the exact $W_1$ sum there and the increments over $B_j W_{j-1}$ of
+$\sum_\alpha[B_j(\gamma-a_{\rm link})+\lambda t_{j,\alpha}
+ +\beta-w_{\rm out}]$. These sums include all dormant and invalid
+sectors of the private tests.
+
+With $P_j=\prod_{i\le j}B_i$ and $T_j=P_jt/(L^2l)$ use the original
+first two widths and least dyadic $B_3$ making $P_3\ge nm^{22040}$.
+This gives $X_3\ge nm^8/128$, $W_3=\Theta(P_3tl)$ and native NO
+floor $5\eta T_3/8$, YES trial at most $\eta 2^{-n}T_3/1024$ and
+all-input trial at most $4T_3$. Add the exact zero-price pin and
+one common rail, for totals $R_3+1,S_3+2$. The new numerical entries
+occur only in fixed-size controlled terminal actions. Use the
+preceding precision algorithms to reach the entry tolerance
+$\eps/2^{2048}$ at $\eps=\eta2^{-n}/(1024Q)$ with $Q=W_3/T_3$.
+The single symmetric positive correction costs at most $2\eps$
+per effect. This proves the advertised weighted bounds and counts.
+
+To sharpen $D$, the fixed number of main pieces of length $G'$ are
+surrounded by padding and majority work on a bounded number of names.
+The latter contribute $O(\sum_{i<m}r^i)=O(L)$. For $G'>0$ each
+main piece meets at most two blocks at a level of length $\delta\ge
+G'$. These levels contribute $O(G'(1+\log_r(L/G')))=O(L)$. For
+$\delta<G'$ at most $3G'/\delta$ blocks meet it, each contributing
+at most $\min(w',3\delta)$ names. The sum over $\delta>w'$ uses
+a geometric tail and the remaining range has $O(\log_2(2w'))$
+levels. Empty pieces cost zero. Using $L=O(G'+N/p_N)$ proves the
+theorem's bound on $D$, and $Q=\Theta(D^2)$ follows from the actual
+local-width price.
+
+\notehead{The stock admission of the second rule}
+\pin{C875, C869} On the physical branch compare the actual rational
+$\eta/(2Q)$ with $d_B$ before starting. Use \pin{C831} alone on
+a determinant branch of this simplifier. The chosen scale $d_{\rm sel}$
+has all-input upper $10d_{\rm sel}/\eta$, YES upper at most
+$2^{-n}d_{\rm sel}/32$ for the corresponding $n\ge4N$, and
+$\Omega(N^{-2})\le d_{\rm sel}\le O(p_N^2/N^2)$. The original
+$b_{\rm old}$ makes $d_{\rm sel}/b_{\rm old}$ at most polylogarithmic,
+so the YES upper is eventually at most $\rho/16$ with
+$\rho=2^{-2N}b_{\rm old}/64$. Each count separately is little-oh
+of the corresponding original \pin{C693} count by the surviving
+program and clock lower with logarithmic exponent above $22042$.
+
+Keep the original guards, $g=1879/250$, measured sampler and positive
+entry correction $\rho/16\le\beta_0\le\rho/4$. The selected normalized
+list $F_{\rm sel}$ enters first at step two. With the \pin{C869}
+constants $Q_0,J_0$, $Q_0/J_0\le10^{-5}$, put
+$a_j=\min(1,(j-1)/J_0)$ and $R_0=\beta_0/(g b_{\rm old})$.
+The minimum in units $g^jb_{\rm old}$ for the actual disjoint sum
+is exactly
+\[
+ (1-a_j)\frac{\lmin H_*}{M b_{\rm old}}
+       +a_j\frac{\lmin F_{\rm sel}}{d_{\rm sel}}+R_0 .
+\]
+The NO bracket lies in $[1,Q_0+1]$ with changes at most $10^{-5}$.
+The common YES product trial bounds the nonscalar part by
+$10^{-5}R_0$ under the original and selected guards. Thus the
+\pin{C869} stock comparisons apply with the actual \pin{C729} and
+\pin{C728} v2 law at each input, retaining the first actual YES
+exception from zero. Eventually the stop has
+$d_{\rm sel}/(2g)<g^s b_{\rm old}\le d_{\rm sel}/2$ and
+\[
+ 0\le s-s_B=\log_g(d_{\rm sel}/d_B)+O(1),\qquad
+ s=\Theta(\log\log(2N)).
+\]
+The terminal NO order is $\Theta(d_{\rm sel})$, the all-input upper
+$O(d_{\rm sel})$ and one YES upper $O(2^{-2N}d_{\rm sel})$. This
+choice precedes the original entry. It gives no permission to increase
+the coefficient at an exhausted terminal.
+
+
+\subsection{Long runs and the limits of the first rule}
+
+\pin{C864} Take witnesses $z_1,\ldots,z_k$ and initialized measured
+$y$. Put $q=\lceil\log_2 k\rceil$. In each of $2q$ sweeps in increasing
+$i$ apply CNOT to $z_i$ from a fresh single-use control, alternating
+sweeps of initialized zeros and arbitrary witnesses. Finish with two
+consecutive CNOTs from each $z_i$ to $y$. This rejects certainly.
+A terminal $X$ gives a YES version. All gates survive the scan, the
+$2kq$ fresh controls are leaves, $J=2k$ and $N=\Theta(k\log^2 k)$.
+The run on each $z_i$ has no cut-live initialized bits and only the
+two possible conjugations by $\Id,X$.
+
+Each $z_i$ is a persistent witness and therefore a boundary name when
+touched by an interval. An interval touching at most $b$ of these
+names has length at most $b$ in the sweeps and $2b+1$ in the final
+part, thus at most $3b+1$ even across the join for large $k$.
+The run choice wins eventually. It leaves the final pairs, so
+$w',G'=\Theta(k)$ on a physical branch. Here
+$L=\Theta(k\log k)$ and $D=\Theta(L)$, giving true normalized NO
+order $\log^2 N/N^2$. Before compression the distinct-name sum at
+each depth was at least $2kq$, giving $D=\Theta(N)$.
+
+For a remaining obstruction, initialize $y$ and $k$ names $z_i$.
+Apply CNOT from $z_i$ to $y$ followed by $Z(y)$ for $i=1,\ldots,k$,
+then the same CNOT sweep alone. The center rejects certainly and
+each single equal-length $X$ substitution for $Z$ accepts. Every
+gate survives. Each $z_i$ occurs twice, all CNOTs are junctions
+and the unary runs have length one. Any interval containing a full
+pair of uses touches all $k$ names. At most $b$ boundary names then
+force at least $k-b$ private initialized names live at the cut between
+the sweeps, violating the cut limit. Without a full pair there are
+at most $b$ CNOTs and $b+1$ unary gates. Thus even the optimum
+allowed partition leaves the word unchanged. Now $N=\Theta(k\log k)$,
+$L=\Theta(k)$ and every level sees at least $k$ names. The NO
+order is $N^{-2}$.
+
+On this latter star the schedule and all prices agree, and the
+initialized input and the full accepting output ray agree across
+the neighbors, including after majority. The \pin{C860} progress
+trial on the center with these two boundary rays costs $O(N^{-2})$
+on each rounded occurrence. Conditional on the measured nonpayload
+word the boundary factors agree, the other payload is traced, the
+early answers are the same and final rejections vanish. Thus the
+equality and private histories, including their scratch, give the
+designated \pin{C847} record. With injections within each neighbor,
+at least $l_{\rm match}$ matches per tracked addition, normalized
+price ratio at most $D_{\rm match}$, actual normalized exceptions
+$x$ and designated YES cost at most $a_\star$, positivity and the
+record sum give
+\[
+ O(N^{-2})+x+D_{\rm match} k a_\star/l_{\rm match}
+\]
+as an upper on the same trial. No such comparison follows solely
+from a small optimum on the neighbors.
+
+\subsection{Noncommuting private groups}
+
+\pin{C875} Take $k$ ordered groups of $k$ witness names each, another
+$k$ witnesses $h_i$, an initialized measured bit $y$ and
+$q=\lfloor(\log_2 k)/256\rfloor$. Within each group perform, in order,
+CNOT from $y$ to each member, CZ from $y$ to each member, then
+controlled $T$ from $y$ to the first $q$ members,
+$T=\operatorname{diag}(1,e^{i\pi/4})$. Follow each group by a marked
+$Z(y)$. End with a sweep through $h_i$ controlling $R_x(\pi/4)$
+on $y$, and a sweep of the inverses in the same increasing order,
+where $R_x(\theta)=e^{-i\theta X/2}$. Take these as actual catalogue
+gates. The last controlled rotations commute and cancel on all inputs.
+The earlier gates preserve the basis value of $y$ except for an
+optional single $Z$ to equal-length $X$ substitution. The center
+rejects and all $k$ neighbors accept on every witness. The scan keeps
+everything, with $G_0,w_0=\Theta(k^2)$ and $N=\Theta(k^2\log k)$.
+
+Consider the selection that recognizes this syntax including the
+allowed alternatives and compresses each group excluding its mark,
+keeping the marks and sweeps. Use the optimum partition elsewhere or
+until the groups are eligible. This choice is public. For one group
+the boundary is $y$ and the controlled action is $\Id$ or
+\[
+ V_G=\left(\bigotimes_{i\le q} T_i\right)
+      \left(\bigotimes_{i\le k} Z_i X_i\right),
+\]
+with identities implicit. Its list bound is $64^q\le k^{6/256}$.
+The off-diagonal matrix units of $y$ pull back with $V_G$ or
+$V_G^*$, so $X,Y$ jointly give exactly their union of witness
+supports. Each $T$ has two nonzero $\Id,Z$ coefficients. The labels
+therefore consist of the all-$ZX$ vector plus every subset of $Z$
+labels on the first $q$ members. Their span has dimension $q+1$
+because the first vector has nonzero $X$ part. It anticommutes with
+a word obtained by one such $Z$ change. Here $u=q+3$, $a+j=k$ and
+$C_I\le2^{300}k^{100/256}=o(k)$. The specified groups are eventually
+eligible. Both this choice and the minimum-cost partition have
+$G'\le k C_I+3k=O(k^{1+100/256})$.
+
+\notehead{Why the optimum partition is physical}
+Any eligible interval has $b_I=O(\log k)$. Containing both uses of
+some $h_i$ would force contact with all $k$ such positions. At least
+$k-b_I$ would be private, so the interval ends in the second sweep
+with a suffix of $s_0\ge k-b_I$ distinct rotations. Pull $Z_y$
+backwards through just this suffix. On controls of weight $t'$ its
+coefficients of $Z_y,Y_y$ are $\cos(t'\pi/4),\pm\sin(t'\pi/4)$.
+With $\omega=e^{i\pi/4}$ the corresponding complex combination
+factors over the controls as
+\[
+ \bigotimes_{i=1}^{s_0}
+ \left(\frac{1+\omega}{2}\Id+\frac{1-\omega}{2}Z_i\right).
+\]
+Both coefficients are nonzero. Every one of the $2^{s_0}$ control
+labels thus occurs in at least one of the two parts of this single
+Pauli pullback. This exceeds $N^2$ before any possible cancellation
+earlier in the word. Hence no eligible interval contains a full
+pair. All $h_i$ survive either on unchanged gates or as boundary
+positions with explicit identities.
+
+Consequently $w'\ge k$, $L=\Theta(k^2)$ from measured padding,
+$G'\log_2(2w')=o(k^2)$ and $D=\Theta(k^2)$. Both selections have
+NO minimum $\Theta(\log^2 N/N^2)$ and the strong original-length YES
+trial on the accepting neighbors. The maximum choice gives
+$2\log_g\log(2N)+O(1)$ extra steps. In the earlier literal
+\pin{C860, C867, C870} comparisons all these witness positions
+remain, giving $D=\Theta(N)$. For \pin{C864} there are no private
+leaves, all two-position gates are junctions and each other run has
+length one. A candidate of boundary at most $b$ touches at most $b$
+group or suffix names with at most three uses each, hence at most
+$3b$ junctions and $3b+1$ unary gates. This is below $C_0$.
+Those earlier choices give NO order $N^{-2}$.
+
+\notehead{A common environment for the recognized selection}
+For each group choose a unit eigenvector of $V_G$. On this witness
+the original channel on $y$ is a phase gate $D_v$ with eigenvalue
+the selected phase at one. The active marginal of the corresponding
+transformed witness realizes the same channel. In a spectral mixture
+of this marginal every positive-weight pure component does too.
+Indeed the conditioned Choi matrices are positive of the same
+trace and their convex combination has rank one. Choose one such
+component for each group in every alternative.
+
+In the synthesized isometry the output on either basis input of $y$
+is then the prescribed pure phase-gate output times a private vector.
+Applying the channel equality also to the plus input forces the
+two private vectors to agree including phase once $D_v$ is extracted.
+This includes the flag and workspace. Use these active witnesses in
+product and all $h_i$ zero. Thus the full accepting ray, including
+the environment and physical amplification, is common up to scalar
+phase. No eigenvector is needed in the generator.
+
+The marks stay outside the tested groups on this selection. Every
+synthesis, position order, width and activation length agrees. As
+above, the center progress trial with this initialized input and
+accepting boundary costs $O(D^{-2})$ per effect, including the
+last $e^{-X_3}$ and $2\eps$ contributions. Conditional on the measured
+word the common boundary factors, all early answers and the vanishing
+final failures give identical retained records, including the
+coherent private histories. With the same normalized matching and
+exception hypotheses the upper becomes
+\[
+ O(\log^2(2N)/N^2)+x+D_{\rm match} k a_\star/l_{\rm match}.
+\]
+The optimum partition has the energy-order proof independently of
+this record argument.
+
+\notehead{Other branches and a counterfamily}
+On the literal \pin{C872} word the full interval has one boundary
+bit, only private initialized extras and exclusively Clifford gates.
+The fixed charge $2^{200}$ is eventually permitted, so the minimum
+partition has bounded cost, bounded width and a determinant output.
+On \pin{C833, C847} the scan alone removes the disjoint remote gates,
+leaving only the measured name. A one-site unitary then needs neither
+private environment nor controls. The two rules both give the scalar
+decision, with identity on the rejecting centers and zero on the
+accepting neighbors. There is no old physical matching argument for
+these outputs. In the second rule's stock comparison the fallback
+remains \pin{C831}.
+
+Finally keep the two controlled-rotation sweeps alone. The scan
+retains them, $N=\Theta(k\log k)$ and the measured initialized bit
+rejects certainly. A full pair in an interval again exceeds the
+Pauli cap. Without a full pair there are no private names and the
+private-space test fails. Thus even the optimum allowed partition
+leaves $L,w=\Theta(k)$ and $D=\Theta(N)$, giving NO order $N^{-2}$.
+The sweep cancellation itself illustrates the scope of this limitation
+to the stated tests.
+

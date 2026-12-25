@@ -1,0 +1,400 @@
+% Editorial integration. Authors: Agents operated from Codex.
+% Authors: Agents operated from Codex.
+\section{Grouped filters and a protected distributed output}
+\label{sec:c2-grouped-protected-output}
+
+This section gives an ordinary-energy obstruction that does not
+require a bound on the work of a player or on the size of a flat
+filter block. Its hypothesis is a fault-tolerant preparation of a
+protected logical output, together with a correct parent-state
+identity for the grouped tensor network. The latter identity is
+stated explicitly: the gray-box support-closure issue identified
+elsewhere must not be silently replaced by an assumption that the
+literal displayed parent always has the claimed ground state.
+
+\subsection{Mathematical hypotheses}
+
+Consider a distributed protocol on the clique $K_n$, where $n\ge2$, with
+\[
+                  M=\binom n2
+\]
+edges. Designate one final physical output qubit per player.
+These $n$ qubits form the data system $\mathcal D$; every other
+physical qubit is auxiliary, including all discarded outputs,
+classical records, work registers, and tensor-network Bell flags.
+The selected data qubits are terminal outputs, not intermediate
+Bell cuts.
+
+Let $\mathcal C$ be an ordinary nonsubsystem code on
+$\mathcal D$, with distance $d$ and encoding
+$E:\mathcal L\to\mathcal D$. Let
+$\mathcal M\subsetneq\mathcal L$ be the permitted logical
+output subspace. For preparation of one used logical zero in a
+code with other unused logical qubits, one may take
+\[
+           \mathcal M=|0\rangle_{\rm used}
+                            \otimes\mathcal L_{\rm unused}.
+\]
+If all logical qubits are prepared, $\mathcal M$ can instead
+be the one-dimensional specified logical state.
+
+Fix $0<\epsilon_0<1$. Assume that every allowed physical
+history whose faulty-edge set, in the incident-edge convention,
+has size at most $\epsilon_0M$ has data output supported in
+\begin{equation}
+ \mathcal S_{s,\mathcal M}
+   :=\operatorname{span}\{PEu:|P|\le s,\ u\in\mathcal M\},
+ \qquad 2s+2<d.
+ \label{eq:c2-grouped-ft-sector}
+\end{equation}
+This convention charges a local fault at a player to every edge
+incident to that player. Arbitrary auxiliary correlations are
+allowed. The support promise is preserved under coherent spans
+of the permitted histories.
+
+The BNZ logical-zero preparation provides such a promise
+conditionally on its code and protocol theorems: its output
+deviation is at most $c'_{\rm ss}\sqrt{\epsilon_0}\,n$, so
+one can take
+\[
+             s=\lfloor c'_{\rm ss}\sqrt{\epsilon_0}\,n\rfloor.
+\]
+These are the preparation and coherent-deviation guarantees of
+BNZ Protocol 5, Proposition 4.9, Definition 3.17, and
+Remark 3.24~\cite{BNZ}.
+For a code of distance at least $\delta_Q n$ and a constant
+fault-tolerance threshold, choose a sufficiently small constant
+$\epsilon_0$ below that threshold and with
+$2c'_{\rm ss}\sqrt{\epsilon_0}<\delta_Q$; the strict margin
+in \eqref{eq:c2-grouped-ft-sector} then holds for all sufficiently
+large $n$. The source-model identification is a separate audit.
+
+Partition the Bell pairs of a proposed tensor-network realization
+into at most one nonempty group for each vertex and each edge.
+Let the number of nonempty groups be $L\le n+M\le n^2$.
+Group $a$ contains $b_a\ge1$ Bell pairs and has flat filter
+\begin{equation}
+ Q_a=P_{0,a}
+       +\frac{\delta_a}{\sqrt{4^{b_a}-1}}(I-P_{0,a}),
+ \qquad 0<\delta_a\le\delta_*.
+ \label{eq:c2-grouped-flat-filter}
+\end{equation}
+There is no upper bound on $b_a$.
+
+Assume the normalized state has the exact history expansion
+\begin{equation}
+ |\Psi\rangle=Z^{-1/2}
+    \sum_f\left(\prod_a q_a(f_a)\right)
+          |\Phi_f\rangle_B\otimes|\chi_f\rangle_{D A_0},
+ \qquad \|\chi_f\|=1,
+ \label{eq:c2-grouped-exact-history-law}
+\end{equation}
+where the Bell labels are orthonormal,
+$q_a(0)=1$, and
+$q_a(f_a)=\delta_a/\sqrt{4^{b_a}-1}$ for $f_a\ne0$.
+Each $\chi_f$ is the actual normalized purified protocol
+trajectory for those physical faults. A nontrivial vertex group
+has faults only at its player; a nontrivial edge group has faults
+only on its edge or at its two endpoints. This deliberately
+permits the conservative endpoint interpretation of a bad edge
+group.
+
+Finally, suppose $|\Psi\rangle$ is an exact zero-energy ground
+state of a normalized positive-contraction parent
+\begin{equation}
+ K=\sum_aw_ak_a,\qquad w_a\ge0,\quad\sum_aw_a=1,
+ \qquad0\preceq k_a\preceq I,
+ \label{eq:c2-grouped-normalized-parent}
+\end{equation}
+and each term touches at most two of the designated data qubits.
+Its auxiliary support is unrestricted. In particular this
+condition holds for terms acting on at most two player registers
+when each player owns only one designated data output. The usual
+vertex/edge normalization
+\[
+ K=\frac1{2n}\sum_vh_v+\frac1{2M}\sum_eh_e
+\]
+has precisely the normalization in
+\eqref{eq:c2-grouped-normalized-parent} when all terms are
+positive contractions. The assertion $K\Psi=0$ must come from
+a valid parent construction, rather than from that normalization.
+
+\subsection{Exact group law and conservative fault charging}
+
+\begin{lemma}[The number of nontrivial groups]
+\label{lem:c2-grouped-binomial-law}
+In \eqref{eq:c2-grouped-exact-history-law}, the indicators that
+the groups are nontrivial are independent, with probabilities
+\[
+                         p_a=\frac{\delta_a^2}{1+\delta_a^2}.
+\]
+If $J$ counts nontrivial groups and
+$r=\lfloor\epsilon_0n/4\rfloor$, then
+\begin{equation}
+ \Pr[J>r]
+ \le {L\choose r+1}\delta_*^{2r+2}
+ \le\left(\frac{eL\delta_*^2}{r+1}\right)^{r+1}.
+ \label{eq:c2-grouped-tail}
+\end{equation}
+Every history with $J\le r$ meets the faulty-edge budget in
+\eqref{eq:c2-grouped-ft-sector}.
+\end{lemma}
+\begin{proof}
+Norm-one trajectories and orthogonality of their Bell flags give
+\[
+ Z=\sum_f\prod_a|q_a(f_a)|^2
+                 =\prod_a(1+\delta_a^2).
+\]
+There are $4^{b_a}-1$ nonzero labels in group $a$, each having
+squared filter coefficient $\delta_a^2/(4^{b_a}-1)$. Their
+total weight is exactly $\delta_a^2$. This proves independence
+and the displayed probabilities without a factor depending on
+the group dimension.
+
+For independent, possibly unequal Bernoulli variables,
+\[
+ \Pr[J\ge r+1]
+ \le\mathbb E{J\choose r+1}
+ =\sum_{|S|=r+1}\prod_{a\in S}p_a
+ \le{L\choose r+1}\delta_*^{2r+2}.
+\]
+The standard elementary binomial-coefficient bound gives
+\eqref{eq:c2-grouped-tail}.
+
+Charge every bad edge group to both endpoints, and every bad
+vertex group to its vertex. At most $2J$ players are thereby
+charged. Every original fault is then contained either on an
+edge incident to a charged player or in such a player's
+register. The faulty-edge support is at most
+\[
+             2(n-1)J\le2(n-1)r
+               \le\epsilon_0 n(n-1)/2=\epsilon_0M.
+\]
+This overcounts shared edges and is therefore safe. It does not
+assume that a bad edge filter corresponds only to a communication
+fault on that one edge.
+\end{proof}
+
+\subsection{A low-energy state with an orthogonal protected output}
+
+\begin{theorem}[Grouped-filter full-output obstruction]
+\label{thm:c2-grouped-protected-output}
+Under the preceding hypotheses, put
+\[
+ \varepsilon_n=\min\left\{1,
+          \left(\frac{eL\delta_*^2}{r+1}\right)^{r+1}\right\},
+ \qquad r=\lfloor\epsilon_0n/4\rfloor,
+\]
+and assume $\varepsilon_n<1$.
+There is a normalized state $\sigma$ such that
+\begin{equation}
+                        \operatorname{Tr}(K\sigma)
+                                        \le\varepsilon_n,
+ \label{eq:c2-grouped-bad-energy}
+\end{equation}
+whose data output is orthogonal to
+$\mathcal S_{s,\mathcal M}$. Its full protocol-output state
+is therefore at trace distance one from every state in the
+coherent span of permitted faulty protocol outputs, and from
+every mixture of those outputs.
+
+If $\delta_*\le n^{-2}$, then for sufficiently large $n$,
+\begin{equation}
+ \operatorname{Tr}(K\sigma)
+ \le\left(\frac{4e}{\epsilon_0n^3}\right)^{r+1}
+                         =\exp[-\Omega(n\log n)].
+ \label{eq:c2-grouped-superpolynomial-energy}
+\end{equation}
+The constants may depend on the fixed code and fault-tolerance
+parameters, but not on any player work bound or filter-block size.
+\end{theorem}
+\begin{proof}
+Let $P_s$ project onto the full correctable sector
+$\mathcal S_s=\mathcal E_s\mathcal C$. Every history with
+$J\le r$ lies in $\mathcal S_{s,\mathcal M}$ and hence in
+$\mathcal S_s$. Because the Bell labels in
+\eqref{eq:c2-grouped-exact-history-law} are orthogonal, the
+honest ground state's data leakage satisfies
+\[
+ \operatorname{Tr}[(I-P_s)\Psi_D]
+             \le\Pr[J>r]\le\varepsilon_n.
+\]
+The strict margin $2s+2<d$ gives the code-sector compression
+\[
+ (J_s^\dagger\otimes I_A)K(J_s\otimes I_A)
+                     =I_{\mathcal L}\otimes K_{ZA},
+\]
+where $J_s:\mathcal L\otimes\mathcal Z\to\mathcal D$
+is the correctable-sector isometry. Here the system $A$
+includes the Bell flags as well as the protocol auxiliaries.
+
+Project the exact zero-energy ground state into
+$\mathcal S_s\otimes\mathcal A$, normalize, and replace
+its logical register by a unit vector in $\mathcal M^\perp$,
+while preserving the projected syndrome--auxiliary marginal.
+The code-sector projection and replacement theorem gives
+\eqref{eq:c2-grouped-bad-energy}, with a linear leakage loss
+and no $1/(1-\varepsilon_n)$ denominator. The resulting data
+state is supported on
+$J_s(\mathcal M^\perp\otimes\mathcal Z)$, orthogonal to
+$J_s(\mathcal M\otimes\mathcal Z)=\mathcal S_{s,\mathcal M}$.
+Testing these orthogonal data sectors already distinguishes
+the full output states perfectly. A pure trial of no greater
+energy may be selected if desired.
+
+Finally $L\le n^2$, $\delta_*^2\le n^{-4}$, and
+$r+1>\epsilon_0n/4$. Substitute these bounds in
+\eqref{eq:c2-grouped-tail} to obtain
+\eqref{eq:c2-grouped-superpolynomial-energy}.
+\end{proof}
+
+A weaker bound uses only the ideal history:
+\[
+ \operatorname{Tr}[(I-P_s)\Psi_D]
+ \le1-\prod_a(1-p_a)\le\sum_ap_a\le L\delta_*^2,
+\]
+provided the ideal output lies in the code. Fault tolerance is
+still needed to conclude that the replacement is orthogonal
+to the entire allowed noisy-output span. The stronger theorem
+uses the preparation guarantee on all histories with up to
+$\Theta(n)$ nontrivial groups.
+
+The asymptotic bound in
+\eqref{eq:c2-grouped-superpolynomial-energy} is superpolynomially
+small in the number $n$ of players. With unbounded player work
+and exponentially large local matrices written explicitly, it
+need not be superpolynomially small in a fully expanded
+Hamiltonian description length. No fixed local alphabet or
+polynomial-size qubit description is concluded here.
+
+\subsection{A legal parent with the required data locality}
+
+There is a direct way to construct a parent with the stated
+data-locality property, separately from the question of whether
+it is local on one or two player registers. Suppose the raw
+resource state $|\Omega\rangle$ is the specified product of
+pure initialized states and pure gate Choi states. Let
+$P_v$ project onto the raw initialization and local-gate
+resources of player $v$, and let $P_e$ project onto the
+transmission resources of edge $e$. Their ranges intersect
+in the span of $|\Omega\rangle$. Write
+\[
+                        Q=\bigotimes_a Q_a.
+\]
+All $Q_a$ act only on Bell registers, hence on auxiliaries
+relative to the designated terminal data. For each raw
+projector $P_a$ define
+\begin{equation}
+ h_a=\operatorname{proj}_{\operatorname{Ran}
+                     [Q^{-1}(I-P_a)Q^{-1}]}.
+ \label{eq:c2-grouped-global-closure-parent}
+\end{equation}
+The matrix inside the range is positive semidefinite, and
+\[
+                        \ker h_a=Q\operatorname{Ran}P_a.
+\]
+Consequently the common kernel is
+$\operatorname{span}\{Q\Omega\}$.
+Every $h_a$ is a positive contraction. Since $Q$ is the
+identity on the designated data, its data support is contained
+in that of $P_a$, which consists of at most one output qubit
+for a vertex and two for an edge. Taking a spectral range
+projector cannot introduce support on data factors on which
+the original matrix acts as the identity.
+
+One may instead use the raw edge projector
+$P_uP_vP_e$, as in a parent that also checks endpoint local
+resources; the same statements hold and the data support
+still has size at most two. Any convex normalization of
+these checks is therefore a legal parent to which
+Theorem~\ref{thm:c2-grouped-protected-output} applies,
+provided the exact normalized history expansion
+\eqref{eq:c2-grouped-exact-history-law} is established for
+$Q\Omega/\|Q\Omega\|$.
+
+The global inverse in
+\eqref{eq:c2-grouped-global-closure-parent} need not be
+retained as a formal global operation. Split
+$Q=Q_{\rm touch}Q_{\rm far}$, where $Q_{\rm far}$ is the
+product of filters disjoint from the raw support of $P_a$.
+The filters are disjoint and commute. Hence
+\[
+ Q^{-1}(I-P_a)Q^{-1}
+   =Q_{\rm far}^{-2}
+      Q_{\rm touch}^{-1}(I-P_a)Q_{\rm touch}^{-1}.
+\]
+The first factor is invertible and commutes with the second,
+so the two positive matrices have the same kernel and the
+same range projector. Only the touching-filter closure is
+needed. Its support can include more player registers than
+the raw resource support, even though it includes no extra
+terminal data qubits. This establishes legal data-local
+parent existence without claiming that the unmodified native
+one/two-player formulas already implement that closure.
+
+\subsection{Physical output support and the intended scope}
+
+The designated data block must be the final distributed code
+block. An intermediate register represented by a Bell pair
+is a different physical subsystem. In a resource-state layout,
+vertex raw-resource checks touch at most the final data qubit
+owned by that vertex; edge raw-resource checks touch at most
+the two endpoint data qubits. Bell filters and their inverses
+act only on paired internal registers, not on unpaired terminal
+outputs. Therefore adding any missing touching Bell filters
+for support closure does not increase the number of designated
+data qubits in a term. Such a repair can nevertheless enlarge
+its support in player registers, so it is not automatically the
+same two-player Hamiltonian formula as a source construction.
+
+The exact parent-state premise and its player-locality must be
+verified for the chosen layout. The theorem above does not
+resolve the gray-box ownership ambiguity in BNZ Section 8.
+It applies to any legal layout with the stated ground identity
+and data locality, including an explicitly specified support-
+closed implementation. Likewise, the norm-one purified-history
+formula is an assumption about the actual protocol realization;
+it is not inferred merely from the formal presence of filters.
+
+For the clique protocol, BNZ's separate vertex/communication-edge
+fault convention has an additional target-space relation:
+patterns with at most $\alpha_v n$ faulty vertices and
+$\alpha_e M$ faulty communication edges have incident-edge
+support at most
+\[
+               (n-1)\alpha_v n+\alpha_e M
+                       =(2\alpha_v+\alpha_e)M.
+\]
+Thus any target class with $2\alpha_v+\alpha_e\le\epsilon_0$
+is among the permitted faulty outputs in the theorem. This
+target-space conversion is distinct from the conservative
+endpoint charging of the random filter groups above.
+
+Finally, this is an obstruction to a generic ordinary-energy
+bound on the \emph{entire} protected protocol output. An encoded
+logical zero can be appended as an unused protected output
+block. The replacement then changes that logical output while
+retaining the projected honest syndrome--auxiliary state,
+including the main computation and decision records. The
+construction therefore need not violate a statement concerning
+only the actual decision observable of a particular reduction.
+No conclusion about BNZ's final HDX readout soundness, its
+published combinatorial soundness theorem, or QPCP follows
+without an additional argument addressing those different
+targets.
+
+\subsection{Spectral consequence of the same compression}
+
+Let $\ell=\dim\mathcal L$. The proof of the code-sector
+min--max estimate also gives
+\[
+                         \lambda_\ell(K)\le\varepsilon_n.
+\]
+Indeed, choose a pure syndrome--auxiliary vector whose compressed
+energy is no greater than the projected ground state's energy.
+Tensoring it with the whole logical space gives an $\ell$-dimensional
+trial subspace with that same Rayleigh quotient. A unique-ground
+parent therefore has gap at most $\varepsilon_n$. For a good-rate
+code, this supplies exponentially many low eigenvalues in player
+count. It does not give a matching gap lower bound or change the
+description-size and decision-readout limitations above.

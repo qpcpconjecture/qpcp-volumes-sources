@@ -1,0 +1,182 @@
+\subsection{Randomized compression of the explicitly emitted list}
+\label{sec:sampled-or}
+
+The direct Chebyshev list has a larger elementary size bound than its
+coefficient mass. Sampling whole invariant products reduces the list
+bound to the same square-root exponential order. The procedure is
+randomized with an explicit failure probability; it is not a
+deterministic hardness reduction.
+
+Fix the block interface used in \eqref{eq:or-chebyshev-physical}. Its
+positive invariant readouts $F_\pm$ induce $I\pm\rho Z$ and each have
+actual canonical mass at most a common rational charge
+$C\ge1+\rho$. Use a rational logical strength $\rho>0$ and retain
+the parent data $w_0,e_0,\Gamma$. Write the symmetric Chebyshev
+polynomial as
+\[
+ h(z)=\sum_{S\subseteq[r]}\alpha_{|S|}z_S,
+ \qquad k_* =\min(d,r),\qquad \alpha_k=0\quad(k>k_*).
+\]
+The constant coefficient $\alpha_0$ is nonnegative. Its physical
+positive representative is
+\begin{equation}
+ G=\alpha_0 I+
+ \sum_{k=1}^{k_*}\sum_{|S|=k}
+ \frac{|\alpha_k|\rho^{-k}}{2^{k-1}}
+ \sum_{\substack{s\in\{\pm1\}^S\\
+                    \prod_i s_i=\operatorname{sgn}\alpha_k}}
+ \prod_{i\in S}F_{s_i}^{(i)}.
+ \label{eq:sampled-direct-list}
+\end{equation}
+Its code compression is $h+\beta I$, where
+$\beta=\sum_{k=1}^{k_*}\binom rk|\alpha_k|\rho^{-k}$.
+
+\paragraph{A distribution available without enumerating the list.}
+Define
+\[
+ \omega_0=\alpha_0,\qquad
+ \omega_k=\binom rk|\alpha_k|(C/\rho)^k,
+ \qquad W=\sum_{k=0}^{k_*}\omega_k.
+\]
+The preceding weighted-Fourier estimate gives
+\begin{equation}
+ W\le1+V_d(M_{C/\rho})/D
+   =\exp\big(O_{\rho,C}(\sqrt r\log(2/\delta))\big).
+ \label{eq:sampled-charge}
+\end{equation}
+Choose $k$ with probability $\omega_k/W$. For $k=0$, output $A=I$.
+Otherwise choose a uniform $k$-element support $S$, choose uniform
+signs with product $\operatorname{sgn}\alpha_k$, and output
+\[
+ A=C^{-k}\prod_{i\in S}F_{s_i}^{(i)}.
+\]
+Every sampled operator is positive, has actual canonical mass at most
+one, preserves every block code, and has logical diagonal values in
+$[0,1]$. Direct substitution into the sampling probabilities proves
+\begin{equation}
+ W\mathbb E A=G.
+ \label{eq:sampled-expectation}
+\end{equation}
+The common charge $C$ is used even if the two readout masses differ.
+Sampling individual canonical atoms would not preserve the required
+invariance; sampling the whole readout products does.
+
+The symmetric coefficients require only the $r+1$ Hamming layers.
+With
+\[
+ K_k(j)=\sum_{\ell=0}^k(-1)^\ell
+              \binom j\ell\binom{r-j}{k-\ell},
+\]
+the exact transform is
+\begin{equation}
+ \alpha_k=\frac{2^{-r}}{\binom rk}
+       \sum_{j=0}^r\binom rj h(j)K_k(j).
+ \label{eq:sampled-krawtchouk}
+\end{equation}
+Indeed, $K_k(j)$ sums the degree-$k$ characters on a string of
+Hamming weight $j$, and all degree-$k$ Fourier coefficients agree.
+For integer $r,d$, the Chebyshev values $h(j)$ are rational, of
+polynomial bit length. All required coefficients can therefore be
+computed with polynomially many exact arithmetic operations. A
+rational target error permits selection of $d$ by the exact
+Chebyshev recurrence and a rational threshold comparison. The
+distribution above is rational; exact draws have expected polynomial
+bit overhead. Uniform supports and parity-conditioned signs can be
+sampled directly, without enumerating all possibilities. Fixed
+algebraic physical readout coefficients do not enter these logical
+sampling probabilities.
+
+\paragraph{Uniform concentration and an exact accepted value.}
+For independent samples $A_1,\ldots,A_M$, put
+$G_M=(W/M)\sum_{a=1}^M A_a$. For each logical string $z$, the
+random diagonal values $X_a(z)=\bra zA_a\ket z$ lie in $[0,1]$.
+The bounded-variable exponential-moment inequality gives
+\[
+ \Pr\{|G_M(z)-G(z)|>\epsilon\}
+ \le2\exp(-2M\epsilon^2/W^2).
+\]
+One direct proof observes that the second derivative of the centered
+log moment-generating function is a tilted variance, at most $1/4$;
+integrating twice bounds it by $t^2/8$, and Chernoff optimization
+gives the displayed tail. A union bound over the $2^r$ strings shows
+that the logical operator-norm error is at most $\epsilon$ with
+probability at least $1-p$ when
+\begin{equation}
+ M=\left\lceil\frac{W^2}{2\epsilon^2}
+       \big((r+1)\log2+\log(1/p)\big)\right\rceil.
+ \label{eq:sampled-number}
+\end{equation}
+This is a norm estimate on the code, where the compressions are
+diagonal; it does not assert physical norm closeness outside the code.
+
+Define the computable sampled baseline and its logical remainder by
+\[
+ \beta_M=\bra{0^r}G_M\ket{0^r}\ge0,
+ \qquad h_M=G_M|_{\rm code}-\beta_M I.
+\]
+On the successful event, $|\beta_M-\beta|\le\epsilon$, so
+$h_M(0^r)=0$ exactly and $\norm{h_M-h}\le2\epsilon$.
+For $\vartheta=\delta+2\epsilon<1$ this proves
+\begin{equation}
+ (1-\vartheta)Q_r\preceq h_M\preceq(1+\vartheta)Q_r,
+ \qquad\ker h_M=\ker Q_r.
+ \label{eq:sampled-relative}
+\end{equation}
+The physical list is still the positive $G_M$. Subtracting $\beta_M$
+is threshold accounting, not emission of a negative identity atom.
+Its exact value is obtained from the sampled products without checking
+all logical strings.
+
+\paragraph{Full-space parent comparison and total emission cost.}
+Charge each sampled product by $W/M$ at each block in its support,
+and let $d_i$ be the resulting incident charge. Then
+$\sum_i d_i\le k_*W$. Set $J_i=d_i/\Gamma$ on used blocks.
+The invariant reset comparison applies to every realized sample list,
+whether or not concentration succeeds. On the successful event it gives
+\begin{equation}
+ E_0\!\left(\sum_iJ_i h_i+G_M\right)
+   =e_0\sum_iJ_i+\beta_M,
+ \qquad
+ W_{\rm total}\le(1+k_*w_0/\Gamma)W.
+ \label{eq:sampled-parent}
+\end{equation}
+Resetting a rejected block can increase interaction energy by at most
+$d_i$ times its rejected weight, while decreasing parent energy by
+at least $J_i\Gamma$ times that weight. An encoded accepted state
+attains the lower bound. Equality at these penalty strengths is an
+energy statement; it does not assert that every physical ground
+vector belongs to the code. A conservative rational upper bound for
+$1/\Gamma$ is sufficient.
+
+If a fixed readout has at most $L_0$ canonical terms and the parent
+has $L_{\rm par}$ terms, the expanded sampled list has at most
+\[
+ M L_0^{k_*}+rL_{\rm par}
+\]
+terms. For fixed errors, failure probability, and block data,
+\begin{equation}
+ \boxed{\text{list length and expected generation time}
+       =\exp(O(\sqrt r)),\qquad
+       \operatorname{loc}\le q\max(1,k_*)=O(\sqrt r).}
+ \label{eq:sampled-complexity}
+\end{equation}
+Polynomial bit arithmetic contributes only polynomial factors. Final
+rounding of algebraic coefficients must be charged to an aggregate
+operator-norm error. The displayed time order assumes that the
+logarithm of the desired inverse rounding error is polynomial in $r$.
+Exact invariance and kernel assertions refer to the construction
+before that rounding.
+
+No deterministic method of finding a successful sample in the same
+time is established here. Exhaustively verifying all logical strings
+would cost $2^r$. For several clauses, \emph{each admitting the stated
+product-readout OR interface}, a union bound supplies a joint success
+event, and \eqref{eq:sampled-relative} can be summed even when the
+clauses fail to commute. A source promise $E_0(H)\le a$ versus
+$E_0(H)\ge b$ then has guaranteed unnormalized separation
+$(1-\vartheta)b-(1+\vartheta)a$, if positive. Zero YES energy is
+preserved before rounding; a nonzero YES threshold requires a
+sufficiently small relative error. Actual total mass, including all
+parents and scalar terms, remains in the final normalization
+denominator. The shorter list supplies no constant-locality or
+constant-gap hardness theorem.

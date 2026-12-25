@@ -1,0 +1,114 @@
+\section{Exact normalization and computable scalar baselines}
+\label{sec:normalization}
+
+The mass of a declared positive list
+$H=\sum_{i=1}^M w_i h_i$, with $0\le h_i\le I$, is
+$W=\sum_iw_i$. It is a norm budget for that presentation. It need
+not equal $\|H\|$, the sum of the actual term norms when some
+$\|h_i\|<1$, or the least mass attainable by a different presentation.
+Every mass comparison in this report uses the stated list. This
+convention permits an exact conversion to the conventional local
+Hamiltonian format with polynomially many positive contractions.
+
+\subsection{Weighted lists to conventional term counts}
+
+\begin{proposition}[Exact contraction-list conversion]
+\label{prop:contraction-list-conversion}
+Discard zero weights and suppose $W>0$. For rational $0<\eta<1$, set
+\[
+ L=\frac{M}{\eta W},\qquad q_i=\lceil Lw_i\rceil,
+ \qquad \widehat h_{i,t}=\frac{Lw_i}{q_i}h_i
+ \quad(1\le t\le q_i).
+\]
+Every emitted term is a positive contraction on the same support as
+$h_i$. Their unweighted sum is exactly $\widehat H=LH$, and their
+number $N=\sum_iq_i$ satisfies
+\begin{equation}
+ LW=\frac M\eta\le N<(1+\eta)LW.
+ \label{eq:contraction-list-count}
+\end{equation}
+For a known baseline $e$ with $E_0(H)-e\ge0$,
+\begin{equation}
+ \frac1{1+\eta}\frac{E_0(H)-e}{W}
+ \le\frac{E_0(\widehat H)-Le}{N}
+ \le\frac{E_0(H)-e}{W}.
+ \label{eq:contraction-list-density}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The ceiling makes $0<Lw_i/q_i\le1$, and summing its $q_i$ copies
+gives $Lw_i h_i$. Summing
+$Lw_i\le q_i<Lw_i+1$ proves \eqref{eq:contraction-list-count}.
+The density is multiplied by $LW/N\in(1/(1+\eta),1]$, proving
+\eqref{eq:contraction-list-density} with its nonnegative-energy premise.
+\end{proof}
+
+The count is $O(M/\eta)$, so it is polynomial when $1/\eta$ is
+polynomially bounded. A short binary description of $\eta$ alone
+would not suffice. For rational input matrices and weights, all
+arithmetic has polynomial bit complexity: in particular
+$Lw_i=(M/\eta)(w_i/W)\le M/\eta$, even when $W$ is very small.
+The conversion does not change the number of qubits, local dimension,
+or support of a term. It can increase incidence and does not by itself
+give a bounded-degree presentation.
+
+For nonnegative weighted thresholds $a<b$, the resulting YES threshold
+is $a$ and its NO threshold is $b/(1+\eta)$. If $a>0$, choose
+$\eta<b/a-1$; if $a=0$, any fixed $0<\eta<1$ preserves zero
+completeness and positive soundness. Fixed promise gaps allow a fixed
+rational $\eta$.
+
+The emitted terms generally cease to be projectors, although they
+remain positive contractions, which is the target convention in
+\eqref{eq:target-hamiltonian}. Exact common-denominator repetition is
+a separate construction when an unweighted projector-only list is
+specifically desired. It is not necessary for the general contraction
+format. The later exact projector multiplicities are stronger special
+presentations, not a prerequisite for the weighted results.
+
+\subsection{Turning a known baseline into fixed ordinary thresholds}
+
+Suppose $b_0\in[0,W]$ is efficiently computable with a polynomial-size
+exact description. Add an identity atom of weight $W-b_0$ and an
+independent fresh-qubit projector of weight $b_0$:
+\begin{equation}
+ H_{\rm pad}=H\otimes I+(W-b_0)I+
+ b_0 I\otimes\ket1\bra1.
+ \label{eq:known-baseline-padding}
+\end{equation}
+Zero-weight terms are omitted. The ancillary projector has zero
+ground energy independently of the source. The declared mass is
+exactly $2W$, and therefore
+\begin{equation}
+ \frac{E_0(H_{\rm pad})}{2W}
+ =\frac12+\frac{E_0(H)-b_0}{2W}.
+ \label{eq:known-baseline-identity}
+\end{equation}
+Thus above-baseline thresholds $a<b$ become fixed raw thresholds
+$(1+a)/2<(1+b)/2$, independently of the instance-dependent ratio
+$b_0/W$. All added terms are trivial identity or one-qubit atoms.
+
+Applying Proposition~\ref{prop:contraction-list-conversion} afterward
+gives conventional thresholds
+\[
+ a_{\rm out}=\frac{1+a}{2},\qquad
+ b_{\rm out}=\frac{1+b}{2(1+\eta)},
+ \qquad 0<\eta<\min\left\{1,\frac{b-a}{1+a}\right\}.
+\]
+They are separated by a constant whenever the original gap is constant
+and $\eta$ is chosen as a sufficiently small fixed constant.
+
+This padding may be performed once at the final output. Its factor of
+two is not automatically charged on every earlier round. Conversely,
+it does not permit free baseline subtraction inside a later
+positive-atom amplifier: such an amplifier acts on its actual positive
+input list, including that list's ground baseline. An iterative
+above-baseline comparison must be proved separately. These elementary
+conversions remove an artificial denominator obstacle while leaving
+the substantive locality, alphabet, and ordinary-soundness obligations
+unchanged.
+
+The exact formulas and bit-complexity claims in this section received
+an independent fresh audit. The archive preserves the corresponding
+normalization and padding note.

@@ -1,0 +1,264 @@
+\section{Correlated encodings and compatibility}
+\label{sec:correlated}
+\status{Proved controls for specified encodings and a positive comparison
+interface; no complete locality reset}
+
+The shallow bases in Section~\ref{sec:source} suggest recording a classical
+proof separately in each measurement branch. The branches must still describe
+one coherent quantum witness. This section identifies exact constraints on
+that requirement and a sufficient all-state energy comparison. The controls
+allow correlations beyond a tensor-product block encoding, but retain their
+stated architectural hypotheses.
+
+\subsection{A shared selector and untouched support spaces}
+
+Let $W_0,W_1:\mathcal H_L\to\mathcal H_R$ be isometries, and consider
+\begin{equation}
+ V\ket\psi=
+ \frac{\ket0_cW_0\ket\psi+\ket1_cW_1\ket\psi}{\sqrt2}.
+ \label{eq:cor-selector}
+\end{equation}
+There is only one shared selector qubit. The following argument does not
+require a replicated, protected clock.
+
+\begin{lemma}[Splitting across linearly independent untouched supports]
+\label{lem:cor-support-split}
+Write $x_b=\ket bW_b\ket\psi$. Suppose a local operator $h$ does not touch a
+register on which the two branches have support spaces $\mathcal R_0$ and
+$\mathcal R_1$, with $\mathcal R_0\cap\mathcal R_1=\{0\}$. If
+$h(x_0+x_1)=0$, then $hx_0=hx_1=0$.
+\end{lemma}
+
+\begin{proof}
+There is a linear map $T$ on the untouched register that is the identity on
+$\mathcal R_0$ and zero on $\mathcal R_1$. It need not be an orthogonal
+projection or a physical operation. It commutes with $h$, so applying it to
+the annihilation equation gives $hx_0=0$; subtraction gives the other branch.
+The proof tensors with an arbitrary external reference. If the premise is
+zero expectation for a positive $h$, positivity first implies annihilation.
+\end{proof}
+
+For a concrete test, use complementary repetition encoders
+\begin{equation}
+ W_Z\ket z=\ket z^{\otimes D},\qquad
+ W_X\ket z=\ket{z_X}^{\otimes D},
+ \quad \ket{0_X}=\ket+,\quad\ket{1_X}=\ket-.
+ \label{eq:cor-repetition}
+\end{equation}
+On $r$ untouched records, the cross-Gram matrix between their two-dimensional
+support spaces is
+\begin{equation}
+ G_r=2^{-r/2}\begin{pmatrix}1&1\\1&(-1)^r\end{pmatrix},\qquad
+ \norm{G_r}=
+ \begin{cases}
+  2^{1-r/2},&r\text{ even},\\
+  2^{(1-r)/2},&r\text{ odd}.
+ \end{cases}
+ \label{eq:cor-overlap}
+\end{equation}
+For $r\ge3$ the norm is less than one, so the support spaces have zero
+intersection. Therefore a positive frustration-free parent of
+\eqref{eq:cor-selector}, each of whose terms omits at least three repetition
+records, also accepts each separate branch. Nonorthogonality of the records
+does not restore a local coherence constraint.
+
+The quantitative version is useful when exact annihilation is relaxed. If
+the largest principal overlap of the untouched spaces is $\mu<1$, then any
+positive local $h$ satisfies
+\begin{equation}
+ \left\langle\frac{x_0+x_1}{\sqrt2},
+ h\frac{x_0+x_1}{\sqrt2}\right\rangle
+ \ge\frac{1-\mu}{2}
+ \bigl(\langle x_0,hx_0\rangle+\langle x_1,hx_1\rangle\bigr).
+ \label{eq:cor-positive-overlap}
+\end{equation}
+Indeed $h^{1/2}x_b$ retains the corresponding untouched support; its cross
+inner product is at most $\mu$ times the product of the norms. Apply
+$2ab\le a^2+b^2$. This statement concerns positive unshifted atoms.
+
+\subsection{A frustrated selector parent with its baseline retained}
+
+The preceding exact splitting argument uses zero frustration-free
+completeness. A separate bound permits a frustrated parent.
+
+\begin{theorem}[Complementary-record branch excess]
+\label{thm:cor-frustrated-selector}
+Let $H_P=\sum_a w_a h_a$, where $0\le h_a\le I$, $w_a\ge0$, and every atom
+touches at most $k$ of the $D$ repetition records in
+\eqref{eq:cor-repetition}, as well as possibly the shared selector. Put
+$W_P=\sum_a w_a$. Suppose the entire coherent code
+\eqref{eq:cor-selector} is in the ground eigenspace of $H_P$ at energy $e_P$.
+For every logical unit vector and each normalized branch $x_b$,
+\begin{equation}
+ 0\le\langle x_b,H_Px_b\rangle-e_P
+ \le\epsilon_{D,k}W_P,
+ \qquad \epsilon_{D,k}=2^{1-(D-k)/2}.
+ \label{eq:cor-selector-excess}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+If $B_S$ acts on $s$ records with norm at most one, each of the four entries
+of $W_Z^\dagger B_SW_X$ has magnitude at most $2^{-(D-s)/2}$, from its
+untouched single-record overlaps. Thus
+$\norm{W_Z^\dagger B_SW_X}\le2^{1-(D-s)/2}$. This uniform estimate also
+covers $s=0$.
+
+An atom missing the selector has zero cross-branch element. For any other
+atom, its selector off-diagonal block has norm at most $1/2$: write
+$h_a=(I+K_a)/2$ with $K_a$ a Hermitian contraction. Hence
+$\abs{\langle x_0,h_ax_1\rangle}\le\epsilon_{D,k}/2$.
+Set $a_b=\langle x_b,H_Px_b\rangle$ and $c=\langle x_0,H_Px_1\rangle$.
+The coherent ground-state premise gives
+$e_P=(a_0+a_1)/2+\operatorname{Re}c$, while the variational principle gives
+$a_b\ge e_P$. Therefore $a_b-e_P\le2\abs c\le\epsilon_{D,k}W_P$.
+\end{proof}
+
+If positive branch-controlled readouts $B$ of listed mass $W_B$ accept one
+such branch, then
+\begin{equation}
+ e_P\le\Ezero(H_P+B)\le e_P+\epsilon_{D,k}W_P,
+ \qquad
+ \frac{\Ezero(H_P+B)-e_P}{W_P+W_B}\le\epsilon_{D,k}.
+ \label{eq:cor-selector-ordinary}
+\end{equation}
+The known scalar baseline is retained exactly. Increasing parent weights
+cannot remove this normalized estimate. For example, branch rejection
+operators $\ket1\bra1$ and $\ket0\bra0$ sum to $I$ logically, but each branch
+has an accepted state and each has a one-record readout in its respective
+basis. A parent of the specified kind cannot sustain their constant
+coherent-code penalty in ordinary normalized ground energy when $D-k$ grows.
+This conclusion is specific to these branch encoders.
+
+\subsection{A light-cone budget for entangling shallow encoders}
+
+\begin{theorem}[Shallow encoding of the OR witnesses]
+\label{thm:cor-shallow}
+Let $\ket{\Psi_x}=U(\ket x_L\otimes\ket a_A)$ for
+$x\in\{0,1\}^r$, where the ancillary state is fixed independently of $x$.
+Suppose $U$ has depth $d$, with disjoint gates of arity at most $f$ per layer.
+Let $K=\sum_t w_tk_t$, $0\le k_t\le I$, have $q$-local atoms and total
+listed mass $W=\sum_t w_t$. If
+\begin{equation}
+ \langle\Psi_{e_i}|K|\Psi_{e_i}\rangle
+ -\langle\Psi_0|K|\Psi_0\rangle\ge\Delta>0
+ \quad(1\le i\le r),
+ \label{eq:cor-single-flips}
+\end{equation}
+then $W\ge r\Delta/(qf^d)$.
+\end{theorem}
+
+\begin{proof}
+The backward light cone of one atom contains at most $qf^d$ input registers.
+A bit outside it cannot change that atom's expectation. For each bit inside,
+the expectation difference is at most one because the conjugated atom is a
+positive contraction. Thus the sum of the $r$ single-flip differences for
+that atom is at most $qf^d$. Weight and sum the atoms, then use
+\eqref{eq:cor-single-flips}. Individual differences may be negative; the
+argument does not assume otherwise. Entanglement within the fixed ancillary
+state is allowed.
+\end{proof}
+
+If the target is $\beta I+\alpha\operatorname{OR}_r$, with expectation
+error at most $\delta$ on these $r+1$ witnesses, then
+$\Delta\ge\alpha-2\delta$; the scalar baseline cancels. Constant
+$q,f,d$ therefore require $\Omega(r)$ mass for a constant OR signal. To
+permit mass $O(\sqrt r)$, the backward cone must already contain
+$\Omega(\sqrt r)$ logical inputs, requiring logarithmic depth at bounded
+fan-in. This controls a common statewise encoding. An arbitrary
+ground-energy promise reduction need not represent all these witnesses,
+and is not covered by the theorem.
+
+\subsection{A positive all-state comparison for a correlated code}
+
+\begin{lemma}[Sharp positive code comparison]
+\label{lem:cor-code-comparison}
+Let $P$ be any code projection, $H_0P=0$, $H_0\ge\Delta(I-P)$ with
+$\Delta>0$, and $0\le B\le bI$. Write
+$e=\Ezero(PBP|_{\im P})$. Then
+\begin{equation}
+ \frac{\Delta+b-\sqrt{(\Delta+b)^2-4\Delta e}}2
+ \le\Ezero(H_0+B)\le e,
+ \qquad
+ \Ezero(H_0+B)\ge\frac{\Delta e}{\Delta+b}.
+ \label{eq:cor-sharp-comparison}
+\end{equation}
+The first lower bound is sharp knowing only $\Delta,b,e$.
+\end{lemma}
+
+\begin{proof}
+The upper bound is a code trial state. For $0\le\lambda<\Delta$, put
+$a=\Delta-\lambda$. Positivity of
+$\Delta(I-P)+B-\lambda I=(aI+B)-\Delta P$ is equivalent to
+$\Delta P(aI+B)^{-1}P\le P$. On $0\le t\le b$, the convex chord gives
+\[
+ \frac1{a+t}\le\frac1a-\frac{t}{a(a+b)}.
+\]
+Functional calculus and $PBP\ge eP$ make the last compressed inverse at
+most $(a+b-e)P/[a(a+b)]$. The sufficient condition is
+$\Delta e\ge\lambda(\Delta+b-\lambda)$, yielding the smaller root in
+\eqref{eq:cor-sharp-comparison}; endpoint cases follow by continuity.
+Rationalizing that root gives the simpler lower bound.
+
+For equality in the sharp bound, take $P=\ket0\bra0$,
+$H_0=\Delta\ket1\bra1$, and
+\[
+ B=\begin{pmatrix}e&\sqrt{e(b-e)}\\
+ \sqrt{e(b-e)}&b-e\end{pmatrix}.
+\]
+Its norm is $b$, and the trace and determinant of $H_0+B$ are respectively
+$\Delta+b$ and $\Delta e$.
+\end{proof}
+
+For example, a flat connection Laplacian on a graph of $N$ selector vertices
+with unitary edge transitions $U_uU_v^\dagger$ has common code
+\[
+ \mathcal V\ket\psi=N^{-1/2}\sum_v\ket vU_v\ket\psi.
+\]
+It is unitarily equivalent to the graph Laplacian tensored with the data
+identity. A branch readout $\sum_v\ket v\bra v\otimes B_v$, with
+$0\le B_v\le bI$, compresses to
+$N^{-1}\sum_vU_v^\dagger B_vU_v$. A constant graph gap thus supplies the
+all-state comparison in Lemma~\ref{lem:cor-code-comparison}, without
+invariant readouts.
+
+Local transitions and listed mass remain necessary. For a $d$-regular
+graph, the normalized Laplacian's ordinary edge-projector presentation is
+\[
+ I-A/d=\frac2d\sum_{\{u,v\}\in E}
+ \frac{(\ket u-\ket v)(\bra u-\bra v)}2,
+\]
+whose mass is $N$, even when its norm and gap are constant. A list of $N$
+unit branch readouts has mass $N$ as well. This presentation therefore
+loses order $N$ after normalization. Bundling it into a large-alphabet term
+changes the model, while a one-hot qubit selector needs a charged legal-sector
+construction. A constant number of branches avoids this particular count,
+but does not make a global transition local. These are implementation costs,
+not a universal lower bound for every possible selector representation.
+
+If $PBP=\beta P+H$, the lemma compares $\beta+\Ezero(H)$ as a whole.
+Subtracting the known scalar afterwards does not provide a relative bound
+on $\Ezero(H)$. This is the same baseline distinction made in
+Section~\ref{sec:positive-compression}.
+
+\subsection{Common completeness must be checked explicitly}
+
+When branch encoders have form $W_b=C_bU_b$, shallow $U_b$ do not make
+$C_0U_0U_1^\dagger C_1^\dagger$ local. The classical proof encoders remain
+in the transition. Recording only a rejection syndrome can preserve every
+common accepted state, while recording a full assignment can disturb it.
+For an exact two-qubit example, both rejection projectors
+$\ket{11}\bra{11}$ and $\ket{--}\bra{--}$ accept $\ket{0+}$.
+Copying its full computational-basis assignment into records and retaining
+the original second test on the data gives reduced state
+$\ket0\bra0\otimes I/2$, with rejection $1/4$. Conjugating that test through
+the recording circuit restores the relation but includes the relevant
+records in its support.
+
+The general statements above have explicit proofs. Supplementary controls
+check the record Gram matrices exactly for one through twelve
+untouched records, 360 finite local-overlap instances, and 280 dense positive
+comparison instances. All passed. They are numerical or finite algebraic
+checks of the displayed constructions, not additional evidence of a QPCP
+solution. The sharp reset coefficient and its optimized normalized cost are
+recorded separately in Section~\ref{sec:positive-compression}.

@@ -1,0 +1,207 @@
+% Authors: Agents operated from Codex.
+% Continuation XIII; an exact truncated-cone boundary obstruction.
+\section{A unitary copying cone with a hostile outgoing boundary}
+\label{sec:copying-cone-boundary-obstruction}
+
+A truncated future cone need not have a small fault probability on
+its root wire, even when every selected gate check is satisfied
+exactly and the cone extends to an arbitrarily large depth.
+The following example uses only CNOT gates, independently filtered
+Bell wires, and explicit product boundary vectors.  It distinguishes
+truncated cones from complete future cones ending at actual
+unfiltered terminal outputs.
+
+\subsection{Physical ownership and the exact kernel vector}
+
+Fix an integer $L\ge1$ and set $N=2^L$.  Begin with one control
+qubit.  At each of $L$ levels, every current qubit is the control of
+a CNOT whose target is a new input qubit.  Both output qubits become
+controls at the next level, except that the last level produces
+$N$ terminal leaves.  This is a depth-$L$ unitary circuit on $N$
+qubits, using
+\[
+ G=N-1
+\]
+two-qubit gates.  A new input is introduced only when its target
+first participates.  There are no additional idle-wire noise sites.
+
+Put one complete Bell wire site on each circuit connection, each
+input connection, and each outgoing leaf connection.  Its halves
+belong respectively to the two adjacent tensors, or to a tensor
+and a free boundary register.  There are $N$ input wires,
+$N-2$ internal wires, and $N$ outgoing wires, hence
+\[
+ M=3N-2,\qquad A=2G=2N-2,\qquad B=N.
+\]
+Here $A$ is the number of Bell sites whose head is a selected CNOT
+input, and $B$ is the number of outgoing boundary sites.
+The raw CNOT Choi tensors occupy $4G$ half-legs.  The remaining
+$2N$ half-legs are boundary qubits, so
+$4G+2N=2M$, as required.
+
+Use the normalized Bell convention
+$|\beta_{x,z}\rangle=(I\otimes X^xZ^z)|\Phi_2\rangle$ and
+the same isotropic filter on every wire:
+\[
+ F=\sum_{x,z}2\sqrt{\mu(x,z)}
+                    |\beta_{x,z}\rangle\langle\beta_{x,z}|,\qquad
+ \mu(0,0)=1-p,\quad \mu(x,z)=p/3\text{ otherwise}.
+\]
+Assume $0<p\le3/40$.  Fix the $N$ input boundary tails to
+$|0^N\rangle$ and the $N$ outgoing boundary partners to
+$|1^N\rangle$.  Let $|\Omega_L\rangle$ be the tensor product of
+these two boundary vectors and all normalized CNOT Choi vectors.
+Define
+\[
+ |\Psi_L\rangle=
+ \frac{F^{\otimes M}|\Omega_L\rangle}
+      {\|F^{\otimes M}|\Omega_L\rangle\|}.
+\]
+All filters are invertible, so the denominator is nonzero.
+For each selected gate use the actual canonical complement of
+its filtered local Choi range, with all four incident Bell filters.
+Each such check acts on eight physical qubits.  By the invertible
+global-filter intersection identity, $|\Psi_L\rangle$ lies in the
+common kernel of every one of these $G$ actual checks.
+
+The input and outgoing boundary vectors are legitimate arbitrary
+boundary states of this patch; they are not implicit extra
+Hamiltonian checks.  In particular, no ordinary terminal
+transmission checks have been appended at the outgoing boundary.
+
+\subsection{Its Bell law is a conditioned classical noisy circuit}
+
+Let $f$ be a full Pauli-label assignment on the $M$ Bell sites,
+and write $x_e$ for its bit-flip component.  Contracting all Bell
+bras with the raw tensor network gives, up to a sign,
+\begin{equation}
+ \langle\beta_f|\Omega_L\rangle
+ =2^{-(M+A)/2}
+       \langle1^N|U_f|0^N\rangle,
+ \label{eq:copy-cone-raw-contraction}
+\end{equation}
+where $U_f$ is the CNOT circuit with those Pauli insertions.
+The constant follows from one factor $2^{-1/2}$ per Bell bra and
+one factor $2^{-s/2}$ per normalized $s$-qubit Choi tensor.
+All gate tensors here have $s=2$, and $\sum_gs_g=A$.
+The matrix element is zero unless the corresponding classical
+bit-flip computation produces $1^N$, in which case its modulus
+is one.  Pauli phases do not affect this statement.
+
+The filters multiply this amplitude by
+$2^M\sqrt{\mu^{\otimes M}(f)}$.  Since $M-A=B=N$,
+\[
+ \|F^{\otimes M}\Omega_L\|^2
+ =2^N\,\Pr_\mu\{\text{the classical noisy outputs are }1^N\}.
+\]
+Consequently the exact normalized Bell measurement law is
+\begin{equation}
+ \nu_L(f)=
+ \mu^{\otimes M}
+       \bigl(f\mid\text{the classical noisy outputs are }1^N\bigr).
+ \label{eq:copy-cone-conditioned-law}
+\end{equation}
+This is an equality for an actual physical kernel vector, not an
+identification of an abstract stochastic model with an unspecified
+parent.
+
+Under $\mu$, each bit-flip component is an independent Bernoulli
+variable of parameter
+\[
+ q=\Pr_\mu(x_e=1)=2p/3\le1/20.
+\]
+The phase components can be summed out because the conditioning
+event depends only on the bit-flip components.
+At a CNOT whose incoming control value is $b$, the outgoing
+control has value $b$ passed through a binary symmetric channel
+of flip rate $q$.  The outgoing target has the additional fresh
+input bit-flip error, so its channel has flip rate
+\[
+ \eta=q(1-q)+(1-q)q=2q(1-q)\le2q.
+\]
+These two child-channel errors are independent conditional on $b$.
+Different subtrees use disjoint noise variables.
+
+\subsection{A depth-independent lower bound on the root fault}
+
+Let $R_\ell$ be the likelihood ratio for seeing only ones at the
+leaves of a remaining height-$\ell$ copying subtree, conditional
+on its root value being one versus zero.  A leaf is observed
+directly, so $R_0=+\infty$.  Independence of the two child
+subtrees gives the exact recursion
+\begin{equation}
+ R_{\ell+1}=\mathcal F(R_\ell),\qquad
+ \mathcal F(R)=
+ \frac{(1-q)R+q}{qR+1-q}\,
+ \frac{(1-\eta)R+\eta}{\eta R+1-\eta}.
+ \label{eq:copy-cone-likelihood-recursion}
+\end{equation}
+Both factors are increasing functions of $R$ because
+$q,\eta<1/2$.
+
+Put $R_*=1/(4q^2)$.  Dropping positive numerator terms and
+using $\eta\le2q$ gives
+\[
+ \mathcal F(R_*)\ge
+ \frac{(1-q)(1-2q)}
+      {2q^2(1+4q)(1+2q)}
+ \ge\frac1{4q^2}=R_*.
+\]
+The last inequality is equivalent to
+$1-12q-4q^2\ge0$, which holds for $0<q\le1/20$.
+Starting at $R_0=+\infty$, monotonicity therefore proves
+\[
+ R_\ell\ge R_*\qquad\text{for every }\ell\ge0.
+\]
+
+The root input tail is zero, so the root control after its first
+Bell wire equals that wire's bit-flip label.  Its prior
+probability of being one is $q$.  Bayes' rule and
+\eqref{eq:copy-cone-conditioned-law} now give
+\begin{equation}
+ \Pr_{\nu_L}\{x_{\rm root}=1\}
+ =\frac{qR_L}{1-q+qR_L}
+ \ge\frac1{1+4q(1-q)}
+ \ge\frac56 .
+ \label{eq:copy-cone-root-bad}
+\end{equation}
+Every $X$- or $XZ$-label is a nonidentity Bell fault.  Thus the
+physical root fault observable
+$D_{\rm root}=I-|\beta_0\rangle\langle\beta_0|$ obeys
+\[
+ \langle\Psi_L|D_{\rm root}|\Psi_L\rangle\ge5/6.
+\]
+
+\begin{theorem}[No uniform root-fault decay for truncated future cones]
+\label{thm:copy-cone-boundary-obstruction}
+For every depth $L\ge1$ and every fixed $0<p\le3/40$, there
+is the bounded-arity unitary CNOT cone above whose complete
+actual selected-gate kernel projector $P_L$ satisfies
+\[
+ \|P_LD_{\rm root}P_L\|\ge5/6.
+\]
+All Bell filters are independent and have the same fixed parameter
+$p$.  The boundary state is an explicit product of computational
+basis vectors.  Increasing the truncation depth alone therefore
+does not force the root's full-kernel fault probability below
+one half, or toward its unconditioned value $p$.
+\end{theorem}
+
+\paragraph{Boundary and scope.}
+The obstruction uses $N=2^L$ free outgoing boundary partners,
+a constant fraction of its $3N-2$ Bell sites.
+It does not apply to a complete future cone which includes the
+ordinary terminal identity-Choi checks and leaves only unfiltered
+terminal output qubits.  In that different boundary model the
+joint Bell outcomes in the exact kernel have the product law
+$\mu^{\otimes M}$, including root marginal $p$.
+Adding those checks cannot be ignored in a full-DAG variational
+counterexample.
+
+Furthermore the theorem concerns one root-wire observable, not
+the average fault density over the exponentially growing cone.
+A single biased root is a vanishing fraction of its volume.
+This construction therefore refutes the proposed arbitrary-boundary
+root-decay lemma for truncated cones, but does not refute
+size-independent high-average-fault coercivity of the complete
+physical DAG parent.

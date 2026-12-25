@@ -1,0 +1,144 @@
+% Authors: Agents operated from Codex.
+\section{Independent review and the precise complexity consequence}
+\label{sec:x-universal-factor-audit}
+
+An independent full-source review found no gap in the universal
+positive-Pauli comparison proved in
+Section~\ref{sec:x-universal-pauli-factor}. This is an internal
+mathematical review, not external peer review or a proof-assistant
+certificate. The associated audit record binds this conclusion to
+the SHA-256 digest of the reviewed source.
+
+\subsection{The potentially delicate steps}
+
+The projection identity can be checked without the proof's original
+expansion. Write $A=B+D$, where $B$ commutes with the selected Pauli
+$P$ and $D$ anticommutes with it. In a top eigenvector $\psi$, set
+$r=\langle P\rangle$ and $c=\langle D\rangle$. Since
+$\{P,D\}=0$ and $A\psi=\lambda\psi$,
+\[
+ \langle PB\rangle=\tfrac12\langle PA+AP\rangle=\lambda r,
+ \qquad \langle B\rangle=\lambda-c.
+\]
+Conditioning on $P=+1$ therefore gives
+\[
+ \langle B\rangle_+
+ =\frac{\langle B\rangle+\langle PB\rangle}{1+r}
+ =\lambda-\frac{c}{1+r}.
+\]
+The anticommuting part vanishes under compression. This independently
+recovers the claimed energy identity.
+
+The choice of the largest \emph{signed} expectation is legitimate:
+after nonnegative scalar terms are removed, a nonzero weighted Pauli
+sum is traceless and has a strictly positive top eigenvalue. At least
+one positive-weight signed term consequently has positive expectation.
+Negative expectations of other terms do not invalidate their upper
+bound by either $r$ or $\sqrt{1-r^2}$. Repeated unsigned labels,
+opposite signs, and a degenerate top eigenspace are all covered.
+
+The residual operator after compression is a nonnegative scalar plus
+positive Pauli checks on one fewer qubit. In particular, the opposite
+check $-P$ becomes a positive scalar, not a negative offset. The
+induction is applied to the \emph{minimum} of this residual operator;
+the projected input state supplies an upper bound on that minimum.
+It is not required to remain a ground state after projection.
+The final lift is Clifford conjugation of a stabilizer state with one
+fixed stabilizer qubit, so it is a physical pure stabilizer state.
+
+The simultaneous comparison follows from finite-dimensional convex
+separation, not from separately rounding each coordinate. The sum of
+the compact stabilizer-energy polytope and the nonnegative orthant is
+closed. A separating normal must be nonnegative because the set
+contains each of its positive coordinate rays. This gives exactly a
+Hamiltonian covered by the weighted theorem.
+
+\subsection{Checks and their limited evidential role}
+
+An independent script verifies the sharp one-qubit example, the
+ground-state conditioning equality in that example, and the exact
+scalar cancellation in $\mathbb Q(\sqrt2)$. It also implements a
+different recursive construction directly in the original physical
+Hilbert space. At every step it selects commuting original Pauli
+constraints and recomputes the compressed ground state. The script
+checks 260 fixed-seed instances on one through four qubits, including
+opposite signs and sparse supports, and verifies every output by all
+its Pauli moments. These numerical checks test the implementation and
+illustrative cases; they are not used to prove the universal theorem.
+
+\subsection{An offset-aware NP certificate regime}
+
+Let $C=1+1/\sqrt2$. Suppose a promised family of Hermitian qubit
+Hamiltonians has polynomially many explicitly computable rational
+Pauli coefficients,
+\[
+ L=h_0I+\sum_{P\ne I}h_PP,\qquad
+ \delta(L)=\sum_{P\ne I}|h_P|-h_0.
+\]
+Assume a known, polynomially computable upper bound
+$\delta(L)\le\Delta$ on the promised instances.
+The universal comparison immediately gives the following extension.
+
+\begin{proposition}[Offset-aware certificate threshold]
+\label{prop:x-offset-np-window}
+The promise problem
+\[
+ \lambda_{\min}(L)\le a
+ \quad\text{versus}\quad
+ \lambda_{\min}(L)\ge b
+\]
+belongs to NP whenever
+\[
+                  b>Ca+(C-1)\Delta.
+\]
+The statement holds with instance-dependent rational thresholds and
+instance-dependent computable offset bounds, provided the displayed
+separation holds on the promise.
+\end{proposition}
+\begin{proof}
+In a YES instance there is a pure stabilizer state of energy at most
+$Ca+(C-1)\delta(L)\le Ca+(C-1)\Delta$. A stabilizer tableau is a
+polynomial-size certificate, and all its Pauli expectations are
+exactly $0$ or $\pm1$. Its rational energy can be compared exactly
+with the fixed quadratic-algebraic threshold. In a NO instance every
+state has energy at least $b$, so no certificate passes.
+\end{proof}
+
+Consequently, a polynomial-time classical reduction from a
+QMA-complete problem into this regime would imply $\mathrm{QMA}
+=\mathrm{NP}$. This is a conditional restriction on such a reduction;
+no separation of the two complexity classes is assumed or proved.
+The implication applies to arbitrary proposed encodings and
+ancillary registers, because the certificate is checked directly
+against the output Hamiltonian. It does not require a decoder.
+
+The offset cannot simply be dropped. Let $\rho_H$ be the $+1$
+eigenstate of $(X+Z)/\sqrt2$ and consider the positive projector
+\[
+ L_H=I-\rho_H
+     =\frac12I-\frac{X+Z}{2\sqrt2}.
+\]
+Its quantum minimum is zero, but its stabilizer minimum is
+\[
+ \frac{1-1/\sqrt2}{2}>0.
+\]
+Here
+\[
+ \delta(L_H)=\frac1{\sqrt2}-\frac12,
+ \qquad
+ (C-1)\delta(L_H)=\frac{1-1/\sqrt2}{2}.
+\]
+Thus the offset term is already necessary, with equality, for a
+single positive one-qubit projector. This example rules out an
+offset-free extension to arbitrary positive local terms.
+
+Adding a nonnegative scalar baseline does not enlarge the
+relative-gap certificate regime. For $0\le a<b$, $t>0$, and
+$s\ge0$, the ratio $(tb+s)/(ta+s)$ is nonincreasing in $s$
+where it is defined. Subtracting a baseline is a different operation
+and can leave the positive-Pauli-check cone. The normalization and
+the scalar offset must therefore be retained in a QPCP application.
+
+These consequences strengthen the earlier restricted Pauli result.
+They do not resolve the Hamiltonian quantum PCP conjecture, whose
+general local positive terms need not obey the required offset bound.
